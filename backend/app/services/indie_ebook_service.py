@@ -38,6 +38,8 @@ from .trending_service import get_trending_service
 from .storage_service import get_storage, StorageService
 from .indie_royalty_service import RoyaltyCalculationService
 
+MAX_INDIE_CONCURRENT_BORROWS = 5
+
 logger = logging.getLogger(__name__)
 
 # Configuration
@@ -992,6 +994,22 @@ class IndieLendingService:
         """
         Borrow an ebook if available.
         """
+        # --- Patron eligibility checks (fast-fail before row lock) ---
+        from .suspension_service import check_patron_suspension_status
+        user_result = await db.execute(select(User).where(User.id == user_id))
+        user_obj = user_result.scalar_one_or_none()
+        if not user_obj:
+            raise ValueError("User not found")
+
+        can_circ, reason, _code = await check_patron_suspension_status(user_obj, db)
+        if not can_circ:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=403, detail=reason or "Your account is not currently eligible for borrowing.")
+
+        if not user_obj.library_card or user_obj.is_card_expired():
+            from fastapi import HTTPException
+            raise HTTPException(status_code=403, detail="A valid library card is required to borrow.")
+
         # Re-fetch ebook with row lock to prevent concurrent over-borrowing
         locked_result = await db.execute(
             select(IndieEbook).where(IndieEbook.id == ebook.id).with_for_update()
@@ -1013,6 +1031,21 @@ class IndieLendingService:
         )
         if existing.scalar_one_or_none():
             raise ValueError("You have already borrowed this ebook")
+
+        # --- Concurrent borrow limit (after row lock for race safety) ---
+        active_count_result = await db.execute(
+            select(func.count()).where(
+                IndieEbookBorrow.user_id == user_id,
+                IndieEbookBorrow.status == BorrowStatus.ACTIVE,
+            )
+        )
+        active_count = active_count_result.scalar() or 0
+        if active_count >= MAX_INDIE_CONCURRENT_BORROWS:
+            from fastapi import HTTPException
+            raise HTTPException(
+                status_code=400,
+                detail=f"You have reached the maximum of {MAX_INDIE_CONCURRENT_BORROWS} concurrent indie ebook borrows.",
+            )
 
         # --- Subscription enforcement (out-of-county patrons) ---
         card_result = await db.execute(

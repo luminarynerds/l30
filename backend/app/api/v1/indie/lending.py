@@ -32,7 +32,7 @@ from ....schemas.indie_author import (
     BorrowRequest, BorrowResponse, ActiveBorrowResponse,
     ReturnRequest, WaitlistResponse, ReviewDeleteRequest, ReviewRestoreRequest
 )
-from ....services.indie_ebook_service import get_file_service, get_lending_service
+from ....services.indie_ebook_service import get_file_service, get_lending_service, MAX_INDIE_CONCURRENT_BORROWS
 from ....utils.range_response import create_range_response
 from ....utils.ebook_checkout_log import log_ebook_event
 from ....models.reading_status import ReadingStatus, ShelfStatus
@@ -57,7 +57,7 @@ async def get_borrow_info(
     """Get information about borrowing ebooks from the indie catalog."""
     return {
         "borrow_period_days": 21,
-        "max_concurrent_borrows": 5,
+        "max_concurrent_borrows": MAX_INDIE_CONCURRENT_BORROWS,
         "requires_approval": False,
         "formats_supported": ["epub", "pdf", "mobi"],
         "lending_service": "IndieLibrary"
