@@ -236,9 +236,6 @@ class IndieAuthor(Base):
     recommendations = relationship("RecommendationEngine", back_populates="author", cascade="all, delete-orphan")
     export_jobs = relationship("ExportJob", back_populates="author", cascade="all, delete-orphan")
 
-    # AMA sessions
-    ama_sessions = relationship("AmaSession", back_populates="indie_author", lazy="select")
-
     # Engagement platform
     pinned_ebook = relationship("IndieEbook", foreign_keys=[pinned_ebook_id])
     updates = relationship("AuthorUpdate", back_populates="author", lazy="dynamic")

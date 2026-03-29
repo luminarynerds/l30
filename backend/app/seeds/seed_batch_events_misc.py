@@ -519,115 +519,8 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         print("  Skipping subscriber_interests — no interest_categories exist")
 
     # ════════════════════════════════════════════════════════════════
-    # 9. AMA SESSIONS + AMA QUESTIONS + AMA QUESTION UPVOTES
+    # 9. AMA SESSIONS (now managed by MetisLib — no local seeding)
     # ════════════════════════════════════════════════════════════════
-    ia_r = await session.execute(text("SELECT id FROM indie_authors ORDER BY id"))
-    ia_ids = [r[0] for r in ia_r.fetchall()]
-
-    r = await session.execute(text("SELECT COUNT(*) FROM ama_sessions"))
-    if r.scalar() == 0 and event_ids and ia_ids:
-        print("  Seeding ama_sessions...")
-        amas = [
-            ("archived", "A fascinating conversation about writing cozy mysteries.", 48),
-            ("archived", "Great discussion on self-publishing and indie marketing.", 48),
-            ("upcoming", "Upcoming AMA with our newest indie author in residence.", 24),
-        ]
-        ama_ids_created = []
-        for status, bio_note, grace in amas:
-            r2 = await session.execute(text("""
-                INSERT INTO ama_sessions
-                    (event_id, status, indie_author_id, guest_author_name,
-                     guest_author_bio, grace_period_hours,
-                     created_by_id, total_questions, total_answered,
-                     created_at, updated_at)
-                VALUES (:eid, :status, :ia_id, NULL,
-                        :bio, :grace,
-                        :staff, 0, 0,
-                        :created, :created)
-                RETURNING id
-            """), {
-                "eid": random.choice(event_ids), "status": status,
-                "ia_id": random.choice(ia_ids), "bio": bio_note,
-                "grace": grace, "staff": random.choice(staff_ids),
-                "created": _past(random.randint(5, 90)),
-            })
-            ama_ids_created.append(r2.scalar())
-        print(f"    Created {len(amas)} AMA sessions")
-        await session.commit()
-
-    ama_r = await session.execute(text("SELECT id FROM ama_sessions ORDER BY id"))
-    ama_ids = [r[0] for r in ama_r.fetchall()]
-
-    r = await session.execute(text("SELECT COUNT(*) FROM ama_questions"))
-    if r.scalar() == 0 and ama_ids:
-        print("  Seeding ama_questions...")
-        questions_data = [
-            ("What inspired you to write your first book?", "I was sitting in this very library, actually! The seed library garden gave me the setting for chapter one.", True),
-            ("How do you handle writer's block?", "I go for a walk and listen to audiobooks. Sometimes inspiration comes from other authors' rhythms.", True),
-            ("Do you outline before you write or just go for it?", "Loose outline — I call it a 'story compass.' I know north, but the path is flexible.", True),
-            ("What advice do you have for aspiring authors?", "Read voraciously, write daily, and do not wait for permission to call yourself a writer.", True),
-            ("How long did it take to write your latest book?", "About 14 months from first draft to final manuscript, plus another 3 for editing.", True),
-            ("Will there be a sequel?", "I am working on it right now! Hoping for a release next spring.", True),
-            ("What is your favorite library memory?", "Discovering the fantasy section as a kid. The librarian handed me Tamora Pierce and changed my life.", True),
-            ("How do you research for your historical fiction?", None, False),
-            ("Any tips for getting published as an indie author?", "Build your community first. Readers who know you will champion your book.", True),
-            ("What is your writing routine like?", "Early mornings with coffee, 1000 words before 9 AM, then revision in the afternoon.", True),
-        ]
-        q_ids_created = []
-        for i, (question, answer, is_answered) in enumerate(questions_data):
-            r2 = await session.execute(text("""
-                INSERT INTO ama_questions
-                    (ama_session_id, asked_by_id, question_text,
-                     moderation_status, answer_text, answered_at,
-                     upvote_count, display_order, is_featured,
-                     created_at, updated_at)
-                VALUES (:ama_id, :uid, :question,
-                        'approved', :answer, :answered,
-                        :upvotes, :order, :featured,
-                        :created, :created)
-                RETURNING id
-            """), {
-                "ama_id": ama_ids[i % len(ama_ids)],
-                "uid": random.choice(patron_ids) if patron_ids else random.choice(all_ids),
-                "question": question, "answer": answer,
-                "answered": _past(random.randint(1, 30)) if is_answered else None,
-                "upvotes": random.randint(0, 25),
-                "order": i + 1, "featured": i < 3,
-                "created": _past(random.randint(5, 60)),
-            })
-            q_ids_created.append(r2.scalar())
-
-        # Update session totals
-        for aid in ama_ids:
-            await session.execute(text("""
-                UPDATE ama_sessions SET
-                    total_questions = (SELECT COUNT(*) FROM ama_questions WHERE ama_session_id = :aid),
-                    total_answered = (SELECT COUNT(*) FROM ama_questions WHERE ama_session_id = :aid AND answer_text IS NOT NULL)
-                WHERE id = :aid
-            """), {"aid": aid})
-
-        print(f"    Created {len(questions_data)} AMA questions")
-        await session.commit()
-
-    aq_r = await session.execute(text("SELECT id FROM ama_questions ORDER BY id"))
-    aq_ids = [r[0] for r in aq_r.fetchall()]
-
-    r = await session.execute(text("SELECT COUNT(*) FROM ama_question_upvotes"))
-    if r.scalar() == 0 and aq_ids:
-        print("  Seeding ama_question_upvotes...")
-        count = 0
-        used = set()
-        for qid in aq_ids:
-            for uid in random.sample(all_ids, min(len(all_ids), random.randint(1, 6))):
-                if (qid, uid) not in used:
-                    used.add((qid, uid))
-                    await session.execute(text("""
-                        INSERT INTO ama_question_upvotes (question_id, user_id, created_at)
-                        VALUES (:qid, :uid, :created)
-                    """), {"qid": qid, "uid": uid, "created": _past(random.randint(1, 30))})
-                    count += 1
-        print(f"    Created {count} AMA question upvotes")
-        await session.commit()
 
     # ════════════════════════════════════════════════════════════════
     # 10. NOTIFICATION QUEUE + NOTIFICATION HISTORY + NOTIFICATION METRICS
@@ -1854,7 +1747,6 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         "event_review_responses", "repeat_attendees", "shared_events",
         "social_media_configs", "social_sharing_config",
         "generated_marketing_content", "subscriber_interests",
-        "ama_sessions", "ama_questions", "ama_question_upvotes",
         "notification_queue", "notification_history", "notification_metrics",
         "sms_templates", "sms_queue", "sms_delivery_log",
         "sms_cost_records", "sms_opt_outs",

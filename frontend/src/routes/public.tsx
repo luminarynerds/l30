@@ -129,7 +129,7 @@ const BetaInvitePage = lazy(() => import("../pages/BetaInvitePage"))
 const LibrarianConnectPage = lazy(() => import('../pages/LibrarianConnectPage'))
 const BookRequestPage = lazy(() => import('../pages/BookRequestPage'))
 const AmaListingPage = lazy(() => import('../pages/AmaListingPage'))
-const AmaDetailPage = lazy(() => import('../pages/AmaDetailPage'))
+const AmaSessionPage = lazy(() => import('../pages/AmaSessionPage'))
 const PatronReportsDashboardPage = lazy(() => import('../pages/PatronReportsDashboardPage'))
 const PublicLibraryStatsPage = lazy(() => import('../pages/PublicLibraryStatsPage'))
 const ParentMentorsPage = lazy(() => import('../pages/ParentMentorsPage'))
@@ -163,7 +163,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="events/:seriesSlug" element={withFeature('events_enabled', <EventsPage />)} />
       <Route path="events/detail/:eventId" element={withFeature('events_enabled', <EventDetailPage />)} />
       <Route path="amas" element={withFeature('ama_enabled', <AmaListingPage />)} />
-      <Route path="amas/:id" element={withFeature('ama_enabled', <AmaDetailPage />)} />
+      <Route path="amas/:id" element={withFeature('ama_enabled', <AmaSessionPage />)} />
       <Route path="programs" element={withFeature('reading_programs_enabled', <ReadingProgramsPage />)} />
       <Route path="reading-logs" element={withFeature('gamification_enabled', <ReadingLogsPage />)} />
       <Route path="reading-minutes" element={withFeature('gamification_enabled', withAuth(<ReadingMinutesPage />))} />
