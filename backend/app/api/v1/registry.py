@@ -189,9 +189,9 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(shelf_export.router, prefix="/api/v1", dependencies=[Depends(require_shelf_data_export_enabled)])
     app.include_router(reviews_router.router, prefix="/api/v1")
 
-    # --- Author AMAs ---
-    amas = _lazy_import('app.api.v1.amas')
-    app.include_router(amas.router, prefix="/api/v1/amas", tags=["Author AMAs"], dependencies=[Depends(require_ama_enabled)])
+    # --- Author AMAs (proxied to MetisLib) ---
+    metislib_amas = _lazy_import('app.api.v1.metislib_amas')
+    app.include_router(metislib_amas.router, prefix="/api/v1", dependencies=[Depends(require_ama_enabled)])
 
     # --- Notifications ---
     announcements = _lazy_import('app.api.v1.announcements')
