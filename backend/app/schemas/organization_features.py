@@ -84,6 +84,7 @@ class OrganizationFeaturesBase(BaseModel):
     sip2_rfid_enabled: bool = True
     signage_enabled: bool = True
     printing_enabled: bool = True
+    ama_enabled: bool = False
 
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
@@ -169,6 +170,7 @@ class OrganizationFeaturesUpdate(BaseModel):
     sip2_rfid_enabled: Optional[bool] = None
     signage_enabled: Optional[bool] = None
     printing_enabled: Optional[bool] = None
+    ama_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None
