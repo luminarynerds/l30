@@ -379,7 +379,8 @@ async def login(
             "access_token": access_token,
             "token_type": "bearer",
             "requires_2fa_setup": True,
-            "setup_dismissals_remaining": max(0, 3 - user.totp_setup_dismissals),
+            "setup_dismissals_remaining": 0,
+            "2fa_mandatory": True,
         }
 
     # Return only access token in body (refresh token is in cookie)

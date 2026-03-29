@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
+from ....core.pii_scope import filter_patron_data
 from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
 from ....models.catalog import CatalogItem
@@ -776,10 +777,13 @@ async def list_patrons(
         total_count = len(fuzzy_patrons)
         patrons = fuzzy_patrons[offset:offset + limit]
 
-    return PatronListResponse(
-        patrons=[UserResponse.model_validate(p) for p in patrons],
-        total_count=total_count,
-    )
+    # Apply PII masking based on requesting user's role
+    filtered_patrons = []
+    for p in patrons:
+        patron_dict = UserResponse.model_validate(p).model_dump(mode="json")
+        filtered_patrons.append(filter_patron_data(patron_dict, staff_user.role))
+
+    return {"patrons": filtered_patrons, "total_count": total_count}
 
 
 @router.get("/{patron_id}", response_model=PatronDetailResponse)

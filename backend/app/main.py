@@ -43,6 +43,13 @@ async def api_error_handler(request: Request, exc: APIError):
 
 app.add_exception_handler(APIError, api_error_handler)
 
+# Register HTTP and validation exception handlers for consistent JSON responses
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi.exceptions import RequestValidationError
+from app.core.exception_handlers import http_exception_handler, validation_exception_handler
+app.add_exception_handler(StarletteHTTPException, http_exception_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+
 # Request/response logging middleware (add before CORS for proper execution order)
 app.add_middleware(RequestLoggingMiddleware)
 

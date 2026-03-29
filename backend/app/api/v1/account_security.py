@@ -231,6 +231,15 @@ async def dismiss_2fa_setup(
             detail="Two-factor authentication is already enabled.",
         )
 
+    # Admin roles must set up 2FA -- no dismissals allowed
+    from app.models.user import UserRole
+    MANDATORY_2FA_ROLES = {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.LEGAL}
+    if current_user.role in MANDATORY_2FA_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Two-factor authentication is mandatory for your role and cannot be dismissed.",
+        )
+
     current_user.totp_setup_dismissals += 1
     await db.commit()
 
