@@ -152,3 +152,19 @@ async def serve_upload(file_path: str):
         from fastapi import HTTPException
         raise HTTPException(status_code=404)
     return _FileResponse(full)
+
+
+# Serve uploaded catalog images (covers, indie art)
+import os as _os
+from pathlib import Path as _Path
+from fastapi.responses import FileResponse as _FileResponse
+
+
+@app.get("/uploads/{file_path:path}")
+async def serve_upload(file_path: str):
+    base = _Path(_os.getenv("STORAGE_LOCAL_PATH", "/app/uploads"))
+    full = (base / file_path).resolve()
+    if not str(full).startswith(str(base.resolve())) or not full.is_file():
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404)
+    return _FileResponse(full)
