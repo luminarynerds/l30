@@ -23,7 +23,7 @@ async def create_catalog_item_for_ebook(
         item_type=ItemType.ebook,
         status=ItemStatus.available,
         isbn=ebook.isbn,
-        cover_url=ebook.cover_url,
+        cover_url=ebook.cover_url if ebook.cover_url and len(ebook.cover_url) <= 500 else None,
         description=ebook.description,
         subjects=ebook.subjects if isinstance(ebook.subjects, str) else None,
         publication_year=ebook.publication_year,
