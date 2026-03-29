@@ -161,6 +161,13 @@ async def submit_staff_review(
         elif ebook.author.approved_books >= 3:
             ebook.author.trust_level = 1
 
+        # Create catalog item for the approved ebook
+        from ....services.indie_catalog_service import create_catalog_item_for_ebook
+        try:
+            await create_catalog_item_for_ebook(db, ebook, ebook.author)
+        except Exception as e:
+            logger.error("Failed to create catalog item for ebook %d: %s", ebook.id, e)
+
     elif review.decision == ReviewDecision.REJECT:
         ebook.submission_status = EbookSubmissionStatus.REJECTED
         ebook.rejected_at = datetime.now(timezone.utc)
@@ -349,6 +356,13 @@ async def run_ai_review(ebook_id: int):
                     ebook.submission_status = EbookSubmissionStatus.APPROVED
                     ebook.approved_at = datetime.now(timezone.utc)
                     ebook.author.approved_books += 1
+
+                    # Create catalog item for AI-auto-approved ebook
+                    from ....services.indie_catalog_service import create_catalog_item_for_ebook
+                    try:
+                        await create_catalog_item_for_ebook(db, ebook, ebook.author)
+                    except Exception as e:
+                        logger.error("Failed to create catalog item for ebook %d: %s", ebook.id, e)
                 else:
                     # Send to staff for final approval
                     ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW

@@ -574,6 +574,9 @@ async def unpublish_ebook(
 
     author.approved_books = max(0, author.approved_books - 1)
 
+    from ....services.indie_catalog_service import withdraw_catalog_item
+    await withdraw_catalog_item(db, ebook)
+
     await db.commit()
     await db.refresh(ebook)
 
