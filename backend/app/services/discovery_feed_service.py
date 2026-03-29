@@ -16,7 +16,6 @@ from ..models.indie_engagement import (
     PatronAuthorFollow, PatronFavorite, AuthorUpdate,
 )
 from ..models.event import Event
-from ..models.ama_session import AmaSession, AmaSessionStatus
 
 logger = logging.getLogger(__name__)
 
@@ -270,19 +269,8 @@ class DiscoveryFeedService:
             for r in events_result.all()
         ]
 
-        # Live AMAs
-        live_amas_result = await db.execute(
-            select(AmaSession.id, AmaSession.event_id, AmaSession.total_questions)
-            .where(AmaSession.status == AmaSessionStatus.LIVE)
-        )
-        live_amas = [
-            {
-                "id": r.id,
-                "event_id": r.event_id,
-                "total_questions": r.total_questions,
-            }
-            for r in live_amas_result.all()
-        ]
+        # Live AMAs now managed by MetisLib; return empty for local feed
+        live_amas = []
 
         # Recent updates
         updates_result = await db.execute(
