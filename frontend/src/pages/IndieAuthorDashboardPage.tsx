@@ -27,11 +27,9 @@ import {
   Printer,
   Package,
   ShieldCheck,
-  MessageCircle,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
-import AuthorAmaTab from '@/components/ama/AuthorAmaTab'
 import {
   getMyAuthorProfile,
   getAuthorDashboard,
@@ -173,7 +171,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
     enabled: !!profile,
   })
   const [showUpdateForm, setShowUpdateForm] = useState(false)
-  const [activeTab, setActiveTab] = useState<'overview' | 'ama'>('overview')
+  const [activeTab, setActiveTab] = useState<'overview'>('overview')
 
   // Not logged in
   if (!user) {
@@ -226,9 +224,8 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
   const isVerified = profile.verification_status === 'verified'
   const isPending = profile.verification_status === 'pending'
 
-  const TABS: { id: 'overview' | 'ama'; label: string; icon: React.ReactNode }[] = [
+  const TABS: { id: 'overview'; label: string; icon: React.ReactNode }[] = [
     { id: 'overview', label: 'Overview', icon: <BookOpen className="w-4 h-4" /> },
-    { id: 'ama', label: 'AMA Sessions', icon: <MessageCircle className="w-4 h-4" /> },
   ]
 
   return (
@@ -303,7 +300,6 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
       </div>
 
       {/* AMA Sessions Tab */}
-      {activeTab === 'ama' && <AuthorAmaTab />}
 
       {/* Overview Tab Content */}
       {activeTab === 'overview' && <>

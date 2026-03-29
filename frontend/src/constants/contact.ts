@@ -19,3 +19,12 @@ export const EVENTS_EMAIL = 'events@littleschitt.com'
 
 // Phone
 export const CONTACT_PHONE = '(555) 123-4567'
+
+// Support phone
+export const SUPPORT_PHONE = '(555) 123-4567'
+
+// Library address
+export const LIBRARY_ADDRESS = '1234 Main Street'
+export const LIBRARY_CITY = "Schitt's Creek"
+export const LIBRARY_STATE = 'ON'
+export const LIBRARY_ZIP = 'K0L 1T0'
