@@ -2157,7 +2157,8 @@
       "kidsTeens": "Kids & Teens",
       "bookClubs": "Book Clubs",
       "getHelp": "Get Help",
-      "legalAid": "Legal Aid"
+      "legalAid": "Legal Aid",
+      "libraryOfThings": "Library of Things"
     },
     "quickAnswers": {
       "searchPlaceholder": "Search FAQs...",
@@ -2169,6 +2170,14 @@
       "greeting": "Welcome back, {name}",
       "myHolds": "My Holds",
       "renewItems": "Checked Out"
+    },
+    "heartbeat": {
+      "open": "Open now",
+      "closed": "Closed",
+      "openUntil": "Open until {{time}}",
+      "opensAt": "Opens at {{time}}",
+      "checkedOutToday": "items checked out today",
+      "hoursAndLocation": "Hours & Location"
     }
   },
   "getStarted": {
