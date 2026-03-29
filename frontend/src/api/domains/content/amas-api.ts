@@ -219,6 +219,75 @@ export async function toggleFeature(
   )
 }
 
+// ==================== Author endpoints ====================
+
+export async function answerQuestion(
+  token: string,
+  questionId: number,
+  answerText: string,
+  _guestToken?: string,
+): Promise<AmaQuestion> {
+  return fetchApi<AmaQuestion>(`/amas/questions/${questionId}/answer`, {
+    method: 'PUT',
+    token,
+    body: { answer_text: answerText },
+  })
+}
+
+export async function getAuthorSessions(
+  authorId: number,
+): Promise<AmaSessionsResponse> {
+  return fetchApi<AmaSessionsResponse>('/amas/sessions', {
+    params: { author_id: authorId },
+  })
+}
+
+export async function reorderQuestion(
+  token: string,
+  questionId: number,
+  displayOrder: number,
+): Promise<AmaQuestion> {
+  return fetchApi<AmaQuestion>(`/amas/questions/${questionId}/reorder`, {
+    method: 'PUT',
+    token,
+    body: { display_order: displayOrder },
+  })
+}
+
+// ==================== Convenience aliases ====================
+// These map old function names to the new API functions.
+
+/** @deprecated Use getModerationQueue instead */
+export async function getPendingQuestions(
+  token: string,
+  sessionId: number,
+): Promise<AmaQuestion[]> {
+  const result = await getModerationQueue(token, sessionId)
+  return result.items
+}
+
+/** @deprecated Use toggleFeature instead */
+export async function featureQuestion(
+  token: string,
+  questionId: number,
+): Promise<{ is_featured: boolean }> {
+  return toggleFeature(token, questionId)
+}
+
+/** @deprecated Use transitionAmaStatus instead */
+export async function updateAmaStatus(
+  token: string,
+  sessionId: number,
+  status: string,
+): Promise<AmaSessionDetail> {
+  return transitionAmaStatus(token, sessionId, status as AmaSessionStatus)
+}
+
+// ==================== Backward-compatible type alias ====================
+
+/** @deprecated Use AmaQuestion instead */
+export type AmaQuestionResponse = AmaQuestion
+
 // ==================== SSE ====================
 
 const API_BASE = (import.meta.env.VITE_API_URL || '/api/v1') as string
