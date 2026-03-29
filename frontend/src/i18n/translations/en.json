@@ -2174,8 +2174,8 @@
     "heartbeat": {
       "open": "Open now",
       "closed": "Closed",
-      "openUntil": "Open until {{time}}",
-      "opensAt": "Opens at {{time}}",
+      "openUntil": "Open until {time}",
+      "opensAt": "Opens at {time}",
       "checkedOutToday": "items checked out today",
       "hoursAndLocation": "Hours & Location"
     }

@@ -25,7 +25,7 @@ const ActionGrid: React.FC = () => {
   ]
 
   return (
-    <section className="scroll-reveal">
+    <section className="">
       <div className="mb-6 md:mb-10">
         <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream">
           {t('home.actionGrid.title')}
