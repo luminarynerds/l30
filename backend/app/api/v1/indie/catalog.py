@@ -133,6 +133,7 @@ async def browse_indie_catalog(
             average_rating=e.average_rating,
             rating_count=e.rating_count,
             total_borrows=e.total_borrows,
+            catalog_item_id=e.catalog_item_id,
             demand_level=level.value,
             demand_progress=round(progress, 3),
         ))
@@ -190,6 +191,7 @@ async def get_catalog_ebook(
         average_rating=ebook.average_rating,
         rating_count=ebook.rating_count,
         total_borrows=ebook.total_borrows,
+        catalog_item_id=ebook.catalog_item_id,
         demand_level=level.value,
         demand_progress=round(progress, 3),
     )
