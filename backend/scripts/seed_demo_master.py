@@ -50,7 +50,6 @@ CORE_SCRIPTS = [
     ("seed_reading_programs.py", "Reading programs"),
 
     # Phase 6: Specialized content
-    ("seed_cannabis_strains.py", "Cannabis education data"),
     ("seed_indie_reading_lists.py", "Indie author reading lists"),
     ("seed_legal_resources.py", "Legal resource collections"),
     ("seed_learning_paths.py", "Learning paths"),

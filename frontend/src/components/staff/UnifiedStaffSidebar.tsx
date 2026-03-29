@@ -177,7 +177,6 @@ const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Recommendations', path: '/staff/admin/recommendations', icon: Sparkles },
       { label: 'Semantic Search', path: '/staff/admin/semantic-search', icon: Search },
       { label: 'Seed Library', path: '/staff/admin/seed-library', icon: Leaf, featureFlag: 'seed_library_enabled' },
-      { label: 'Cannabis Library', path: '/staff/admin/cannabis', icon: Leaf },
       { label: 'Learning Paths', path: '/staff/admin/learning-paths', icon: GraduationCap, featureFlag: 'learning_platform_enabled' },
       { label: 'Courses', path: '/staff/admin/courses', icon: GraduationCap, featureFlag: 'learning_platform_enabled' },
       { label: 'Reading Programs', path: '/staff/admin/reading-programs', icon: BookMarked, featureFlag: 'reading_programs_enabled' },
