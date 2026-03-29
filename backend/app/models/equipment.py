@@ -48,6 +48,8 @@ class EquipmentType(str, enum.Enum):
     GAMING_CONSOLE = "gaming_console"
     VR_HEADSET = "vr_headset"
     TELESCOPE = "telescope"
+    MAKERSPACE = "makerspace"
+    LENDING = "lending"
     OTHER = "other"
 
 
@@ -130,7 +132,7 @@ class Equipment(Base):
     name = Column(String(255), nullable=False, index=True)
     description = Column(Text, nullable=True)
     equipment_type = Column(
-        SQLEnum(EquipmentType, name="equipment_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True,
     )
@@ -147,12 +149,12 @@ class Equipment(Base):
 
     # Status and condition
     status = Column(
-        SQLEnum(EquipmentStatus, name="equipment_status_enum", native_enum=False),
+        String(50),
         default=EquipmentStatus.AVAILABLE,
         nullable=False,
     )
     condition = Column(
-        SQLEnum(EquipmentCondition, name="equipment_condition_enum", native_enum=False),
+        String(50),
         default=EquipmentCondition.GOOD,
         nullable=False,
     )
@@ -277,11 +279,11 @@ class EquipmentCheckout(Base):
 
     # Condition tracking
     condition_at_checkout = Column(
-        SQLEnum(EquipmentCondition, name="checkout_condition_enum", native_enum=False),
+        String(50),
         nullable=True,
     )
     condition_at_return = Column(
-        SQLEnum(EquipmentCondition, name="return_condition_enum", native_enum=False),
+        String(50),
         nullable=True,
     )
 
@@ -341,7 +343,7 @@ class EquipmentAgreement(Base):
     # Agreement details
     agreement_version = Column(String(20), default="1.0", nullable=False)
     status = Column(
-        SQLEnum(AgreementStatus, name="agreement_status_enum", native_enum=False),
+        String(50),
         default=AgreementStatus.PENDING,
         nullable=False,
     )
@@ -409,13 +411,13 @@ class EquipmentMaintenance(Base):
 
     # Maintenance type
     maintenance_type = Column(
-        SQLEnum(MaintenanceType, name="maintenance_type_enum", native_enum=False),
+        String(50),
         nullable=False,
     )
 
     # Status
     status = Column(
-        SQLEnum(MaintenanceStatus, name="maintenance_status_enum", native_enum=False),
+        String(50),
         default=MaintenanceStatus.SCHEDULED,
         nullable=False,
     )
@@ -432,11 +434,11 @@ class EquipmentMaintenance(Base):
 
     # Condition before/after
     condition_before = Column(
-        SQLEnum(EquipmentCondition, name="maint_condition_before_enum", native_enum=False),
+        String(50),
         nullable=True,
     )
     condition_after = Column(
-        SQLEnum(EquipmentCondition, name="maint_condition_after_enum", native_enum=False),
+        String(50),
         nullable=True,
     )
 
@@ -495,7 +497,7 @@ class EquipmentReservation(Base):
 
     # Status
     status = Column(
-        SQLEnum(ReservationStatus, name="reservation_status_enum", native_enum=False),
+        String(50),
         default=ReservationStatus.PENDING,
         nullable=False,
     )
@@ -551,11 +553,11 @@ class EquipmentConditionLog(Base):
 
     # Condition change
     previous_condition = Column(
-        SQLEnum(EquipmentCondition, name="prev_equip_condition_enum", native_enum=False),
+        String(50),
         nullable=False,
     )
     new_condition = Column(
-        SQLEnum(EquipmentCondition, name="new_equip_condition_enum", native_enum=False),
+        String(50),
         nullable=False,
     )
 

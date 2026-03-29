@@ -222,19 +222,19 @@ class DashboardMetricsService:
         # Run sequentially — shared DB session cannot handle concurrent ops
         r0 = await self.db.execute(text("SELECT COUNT(*) FROM holds WHERE status = 'pending'"))
         total_pending = r0.scalar() or 0
-        r1 = await self.db.execute(text("SELECT COUNT(*) FROM holds WHERE status = 'ready_for_pickup'"))
+        r1 = await self.db.execute(text("SELECT COUNT(*) FROM holds WHERE status = 'ready'"))
         ready_for_pickup = r1.scalar() or 0
         r2 = await self.db.execute(
-            text("SELECT COUNT(*) FROM holds WHERE status = 'pending' AND hold_date < :threshold"),
+            text("SELECT COUNT(*) FROM holds WHERE status = 'pending' AND created_at < :threshold"),
             {"threshold": thirty_days_ago},
         )
         expiring_soon = r2.scalar() or 0
         r3 = await self.db.execute(
-            text("SELECT AVG(EXTRACT(DAY FROM (NOW() - hold_date))) FROM holds WHERE status = 'pending'")
+            text("SELECT AVG(EXTRACT(DAY FROM (NOW() - created_at))) FROM holds WHERE status = 'pending'")
         )
         avg_wait_days = float(r3.scalar() or 0)
         r4 = await self.db.execute(
-            text("SELECT MAX(EXTRACT(DAY FROM (NOW() - hold_date))) FROM holds WHERE status = 'pending'")
+            text("SELECT MAX(EXTRACT(DAY FROM (NOW() - created_at))) FROM holds WHERE status = 'pending'")
         )
         max_wait_days = float(r4.scalar() or 0)
 
@@ -273,7 +273,7 @@ class DashboardMetricsService:
                     SELECT ic.catalog_item_id FROM item_copies ic
                     WHERE ic.id = c.item_copy_id
                 )) AND c.checked_out_at > :start_date
-                LEFT JOIN holds h ON ci.id = h.item_id AND h.hold_date > :start_date
+                LEFT JOIN holds h ON ci.id = h.item_id AND h.created_at > :start_date
                 GROUP BY ci.id, ci.title, ci.author, ci.item_type, ci.isbn, ci.subjects
                 HAVING COUNT(DISTINCT c.id) > 0
                 ORDER BY checkout_count DESC, hold_count DESC
@@ -410,7 +410,7 @@ class DashboardMetricsService:
         r3 = await self.db.execute(text("SELECT COUNT(*) FROM checkouts WHERE status = 'overdue'"))
         overdue_count = r3.scalar() or 0
         r4 = await self.db.execute(
-            text("SELECT COUNT(*) FROM catalog_items WHERE condition_status IN ('damaged', 'lost')")
+            text("SELECT COUNT(*) FROM catalog_items WHERE status IN ('damaged', 'lost')")
         )
         damaged_lost_count = r4.scalar() or 0
 
@@ -493,7 +493,7 @@ class DashboardMetricsService:
             # Check 2: Long-term holds backlog
             holds_backlog = await self.db.execute(
                 text(
-                    "SELECT COUNT(*) FROM holds WHERE status = 'pending' AND hold_date < :threshold"
+                    "SELECT COUNT(*) FROM holds WHERE status = 'pending' AND created_at < :threshold"
                 ),
                 {"threshold": fourteen_days_ago},
             )

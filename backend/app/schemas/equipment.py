@@ -36,7 +36,7 @@ class EquipmentBase(BaseModel):
     model: Optional[str] = Field(None, max_length=100)
     model_year: Optional[int] = None
     requires_agreement: bool = True
-    max_checkout_days: int = Field(7, ge=1, le=365)
+    max_checkout_days: int = Field(7, ge=0, le=365)
     fine_per_day: Decimal = Field(Decimal("5.00"), ge=0)
     max_renewals: int = Field(1, ge=0)
     deposit_required: bool = False
@@ -75,7 +75,7 @@ class EquipmentUpdate(BaseModel):
     status: Optional[EquipmentStatus] = None
     condition: Optional[EquipmentCondition] = None
     requires_agreement: Optional[bool] = None
-    max_checkout_days: Optional[int] = Field(None, ge=1, le=365)
+    max_checkout_days: Optional[int] = Field(None, ge=0, le=365)
     fine_per_day: Optional[Decimal] = Field(None, ge=0)
     max_renewals: Optional[int] = Field(None, ge=0)
     deposit_required: Optional[bool] = None

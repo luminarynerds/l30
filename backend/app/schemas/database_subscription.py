@@ -116,7 +116,7 @@ class ProxyConfigurationUpdate(BaseModel):
 class ProxyConfigurationResponse(ProxyConfigurationBase):
     """Schema for proxy configuration response."""
     id: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
 
@@ -174,7 +174,7 @@ class DatabaseVendorUpdate(BaseModel):
 class DatabaseVendorResponse(DatabaseVendorBase):
     """Schema for database vendor response."""
     id: int
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
@@ -324,7 +324,7 @@ class DatabaseSubscriptionResponse(DatabaseSubscriptionBase):
     status: str
     last_renewal_reminder: Optional[datetime] = None
     last_usage_sync: Optional[datetime] = None
-    created_at: datetime
+    created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
 
