@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   Sparkles, Server, ShieldCheck, EyeOff, Lightbulb, Cpu,
   PenTool, BookOpen, Sprout, ChevronDown, ChevronUp, Headphones,
-  MapPin, Lock, Eye, ExternalLink
+  MapPin, Lock, Eye, ExternalLink, Users, ArrowRight, Scale
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import StandardPageLayout from '@/components/StandardPageLayout'
@@ -13,6 +13,7 @@ import { useTranslation } from '@/i18n'
 interface AITool {
   name: string
   tagline: string
+  summary: string
   description: string
   icon: React.ElementType
   status: 'available' | 'in-library' | 'coming-soon'
@@ -24,6 +25,7 @@ const aiTools: AITool[] = [
   {
     name: 'AI Writing Assistant',
     tagline: 'Your words stay yours.',
+    summary: 'Get help drafting emails, cover letters, and essays. In-library only.',
     description: 'Get help brainstorming, editing, drafting cover letters, or getting unstuck. Runs entirely on library computers.',
     icon: PenTool,
     status: 'in-library',
@@ -32,15 +34,16 @@ const aiTools: AITool[] = [
   {
     name: 'What Should I Read Next?',
     tagline: 'Better than "customers also bought."',
+    summary: 'Tell us what you liked and get personalized book recommendations. Works from home.',
     description: 'Tell us what you liked (or didn\'t), and we\'ll suggest your next read. No tracking, no ads, just books.',
     icon: BookOpen,
     status: 'available',
     iconColor: 'text-lsc-orange',
   },
-
   {
     name: 'Seed Library Helper',
     tagline: 'From our Master Gardeners to your garden.',
+    summary: 'Planting guides, growing tips, and seed lending from local experts.',
     description: 'Planting guides, growing tips, and seed lending. Explore our seed library collection and educational resources.',
     icon: Sprout,
     status: 'available',
@@ -50,15 +53,16 @@ const aiTools: AITool[] = [
   {
     name: 'AR Local History Tours',
     tagline: 'See the past come alive.',
+    summary: 'Point your phone at local landmarks to see how they looked decades ago.',
     description: 'Augmented reality walking tours of our town. Point your device at buildings and landmarks to see how they looked in the past.',
     icon: MapPin,
     status: 'available',
     iconColor: 'text-purple-500 dark:text-purple-400',
   },
-
   {
     name: 'AI Podcasting Assistant',
     tagline: 'From idea to episode.',
+    summary: 'AI-powered script writing and audio editing for local creators and storytellers.',
     description: 'Create professional podcasts with AI-powered script writing, voice cloning, and audio editing. Perfect for local creators, businesses, and storytellers.',
     icon: Headphones,
     status: 'available',
@@ -106,6 +110,9 @@ function AIToolCard({ tool, expanded, onToggle }: {
           </h3>
           <p className="text-sm text-lsc-orange dark:text-lsc-orange-light italic mt-0.5">
             {tool.tagline}
+          </p>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+            {tool.summary}
           </p>
         </div>
         <div className="flex items-center gap-3 flex-shrink-0">
@@ -159,6 +166,10 @@ export default function AIToolsPage(): React.ReactElement {
       icon={Cpu}
     >
 
+      {/* ═══════════════════════════════════════════════════
+          TRACK 1: USE IT — Promise, Tools, Human Option, FAQ
+          ═══════════════════════════════════════════════════ */}
+
       {/* AI Promise */}
       <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-4">
@@ -207,7 +218,172 @@ export default function AIToolsPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Why a Small Library Does AI */}
+      {/* Board Policy Quote — standalone callout */}
+      <blockquote className="border-l-4 border-lsc-orange pl-6 py-4">
+        <p className="text-lg font-serif italic text-lsc-dark dark:text-lsc-cream">
+          "All AI systems deployed by the library shall operate with full transparency. Patrons have the right to understand how automated systems affect their library experience."
+        </p>
+        <footer className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          — Board Policy 2024-07. {t('aITools.passedUnanimouslyEvenHaroldVoted')}
+        </footer>
+      </blockquote>
+
+      {/* All AI Tools — moved to top */}
+      <section>
+        <div className="flex items-center gap-2 mb-4">
+          <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            All AI Tools
+          </h2>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+          Click any tool to learn more about what it does and how it works.
+        </p>
+        <div className="space-y-3">
+          {aiTools.filter(tool => tool.link !== '/seed-library' || isFeatureEnabled('seed_library_enabled')).map(tool => (
+            <AIToolCard
+              key={tool.name}
+              tool={tool}
+              expanded={expandedItems.has(tool.name)}
+              onToggle={() => toggleItem(tool.name)}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Prefer a Human? — repositioned as tool-level option */}
+      <section className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-xl bg-lsc-white dark:bg-earth-800 flex items-center justify-center flex-shrink-0">
+            <Users aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          </div>
+          <div>
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Prefer a Human?</h2>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              Technology is great, but sometimes you just need to talk to a person. Our Reference Librarians are available for 1-on-1 tech help every Tuesday and Thursday.
+            </p>
+            <button className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              Book a 30-min Session
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Consolidated FAQ — after tools, before deep dive */}
+      <section>
+        <div className="flex items-center gap-2 mb-4">
+          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            Questions People Actually Ask
+          </h2>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+          And honest answers
+        </p>
+        <div className="space-y-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Is this really private?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              Yes. The AI runs on a server in our building, not in "the cloud." Your questions and writing stay on our local server and never leave our network. We do not sell your data.
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Is this going to replace the librarians?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              No. These tools handle simple questions at 2 AM so staff can focus on complex help during the day. Patricia has 30 years of experience. No AI can replace that. This just lets her expertise reach more people.
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              How good is it, really?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              Good enough to be useful, limited enough to know when to hand off to a human. The book recommender won't always nail it. Our tools admit when they don't know something. That's by design.
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Why not just use ChatGPT?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              Privacy. ChatGPT sends your data to OpenAI's servers. Ours stays in the building. Also, ours knows our catalog, our community, and our local history. ChatGPT doesn't.
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Did you train this on library data?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              The recommendation engine incorporates Patty's knowledge and local reading patterns. But we don't train on individual patron data. Your checkout history is your business.
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Can I use this from home?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              Some tools (like What Should I Read Next?) work from anywhere with your library card. The Writing Assistant is in-library only — we need the processing power of our server.
+            </p>
+          </div>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              Can AI make mistakes?
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              Yes — AI can "hallucinate" (make things up confidently). Always double-check facts, dates, and names before using AI-generated content. Every tool on this page has passed our eight-criteria evaluation rubric, but no AI is infallible.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Cross-link to /digital and /about/ai-policy */}
+      <div className="flex flex-col sm:flex-row gap-4">
+        <Link
+          to="/digital"
+          className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl hover:shadow-md transition-shadow group"
+        >
+          <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+          <div className="flex-1">
+            <span className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Looking for eBooks, movies, or music?</span>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">See all digital resources</p>
+          </div>
+          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
+        </Link>
+        <Link
+          to="/about/ai-policy"
+          className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl hover:shadow-md transition-shadow group"
+        >
+          <ShieldCheck className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+          <div className="flex-1">
+            <span className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Our position on AI in collections</span>
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Read the full AI policy</p>
+          </div>
+          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
+        </Link>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════
+          TRACK 2: UNDERSTAND IT — Deep dive for curious patrons,
+          board members, journalists, other libraries
+          ═══════════════════════════════════════════════════ */}
+
+      {/* Divider */}
+      <div className="relative py-4">
+        <div className="absolute inset-0 flex items-center" aria-hidden="true">
+          <div className="w-full border-t border-lsc-border dark:border-earth-700" />
+        </div>
+        <div className="relative flex justify-center">
+          <span className="bg-lsc-cream dark:bg-earth-900 px-4 text-sm font-serif font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+            Want to know how it works?
+          </span>
+        </div>
+      </div>
+
+      {/* Why a Small Library Does AI — origin story */}
       <section className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
           Why a Small Library Does AI
@@ -234,11 +410,14 @@ export default function AIToolsPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* What's Changed Since We Launched */}
+      {/* What's Changed Since We Launched — with dates */}
       <section>
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           What's Changed Since We Launched
         </h2>
+        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mb-6">
+          Measured October 2025 – March 2026, compared to the same period one year prior.
+        </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8">
           Real numbers from a real library. No cherry-picking, no spin—just what actually happened.
         </p>
@@ -317,7 +496,7 @@ export default function AIToolsPage(): React.ReactElement {
           </div>
         </div>
 
-        {/* What Folks Are Saying */}
+        {/* What Folks Are Saying — trimmed to 2 */}
         <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-8 mb-8">
           <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
             What Folks Are Saying
@@ -333,22 +512,6 @@ export default function AIToolsPage(): React.ReactElement {
             </div>
             <div className="border-l-4 border-lsc-orange pl-6">
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 italic mb-3">
-                "My son asked for books with Black astronauts. The old catalog gave us nothing. The recommendation tool gave us six titles, including one by a local author I'd never heard of. We've read them all twice."
-              </p>
-              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                — Marcus Williams, parent
-              </p>
-            </div>
-            <div className="border-l-4 border-lsc-orange pl-6">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 italic mb-3">
-                "I used the AI Business Consultant to write a grant application. I got $15,000 for my food truck. The library didn't charge me anything."
-              </p>
-              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                — Sarah Nguyen, small business owner
-              </p>
-            </div>
-            <div className="border-l-4 border-lsc-orange pl-6">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 italic mb-3">
                 "I was the biggest skeptic on staff. I thought AI would replace us. Instead, it handles the routine questions so I can actually do reference work. Last month I helped a genealogist trace her family back five generations. That's why I became a librarian."
               </p>
               <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -356,10 +519,13 @@ export default function AIToolsPage(): React.ReactElement {
               </p>
             </div>
           </div>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-6">
+            More stories from patrons like Marcus Williams, Sarah Nguyen, and others are available at the library.
+          </p>
         </div>
 
-        {/* How We Evaluate Every AI Feature */}
-        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-8 mb-8">
+        {/* How We Evaluate Every AI Feature — anchor-linkable */}
+        <div id="rubric" className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-8 mb-8 scroll-mt-20">
           <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">
             How We Evaluate Every AI Feature
           </h3>
@@ -407,12 +573,6 @@ export default function AIToolsPage(): React.ReactElement {
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{t('aITools.canWeTurnThisOff')}</p>
               <p className="text-xs font-bold text-lsc-orange">Must be YES</p>
             </div>
-          </div>
-          <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-orange mt-6">
-            <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Librarian's Note:</p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
-              AI can make mistakes ("hallucinations"). Always double-check facts, dates, and names before using AI-generated content. Every tool on this page has passed all eight criteria. Feel free to steal this rubric for your own library.
-            </p>
           </div>
         </div>
 
@@ -478,17 +638,6 @@ export default function AIToolsPage(): React.ReactElement {
                   <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Better collection development</span> — More time to talk to patrons and build a collection that reflects our community</span>
                 </li>
               </ul>
-            </div>
-
-            {/* Prefer a Human */}
-            <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl p-6">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Prefer a Human?</h4>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-                Technology is great, but sometimes you just need to talk to a person. Our Reference Librarians are available for 1-on-1 tech help every Tuesday and Thursday.
-              </p>
-              <button className="text-sm font-medium text-lsc-orange hover:underline">
-                Book a 30-min Session
-              </button>
             </div>
           </div>
         </div>
@@ -559,7 +708,7 @@ export default function AIToolsPage(): React.ReactElement {
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 text-sm">
               You can see everything. We don't hide how this works. Any patron can:
             </p>
-            <ul className="space-y-3 text-sm mb-6">
+            <ul className="space-y-3 text-sm">
               <li className="flex gap-2">
                 <span className="text-lsc-orange font-bold">•</span>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('aITools.askToSeeTheSystem')}</span> - We'll print it out for you. It's not secret.</span>
@@ -577,21 +726,17 @@ export default function AIToolsPage(): React.ReactElement {
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/80"><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Suggest improvements</span> - Several of our best prompts came from patron feedback.</span>
               </li>
             </ul>
-            <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-orange">
-              <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Board Policy 2024-07</p>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
-                "All AI systems deployed by the library shall operate with full transparency. Patrons have the right to understand how automated systems affect their library experience."
-              </p>
-              <p className="text-xs text-lsc-orange font-medium mt-3">{t('aITools.passedUnanimouslyEvenHaroldVoted')}</p>
-            </div>
           </div>
         </div>
 
-        {/* The Actual Hardware */}
-        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
-          <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-            The Actual Hardware
-          </h3>
+        {/* The Actual Hardware — with last-updated */}
+        <div id="hardware" className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 scroll-mt-20">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              The Actual Hardware
+            </h3>
+            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Last updated: March 2026</span>
+          </div>
           <div className="space-y-4 max-w-2xl">
             <div className="border-b border-lsc-border dark:border-earth-700 pb-4">
               <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -627,7 +772,7 @@ export default function AIToolsPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* How We Steer It */}
+      {/* How We Steer It — system prompts anchor-linkable */}
       <section>
         <div className="flex items-center gap-2 mb-4">
           <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -640,7 +785,7 @@ export default function AIToolsPage(): React.ReactElement {
         </p>
 
         {/* System Prompts */}
-        <div className="mb-6 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
+        <div id="system-prompts" className="mb-6 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 scroll-mt-20">
           <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
             System Prompts • The personality layer
           </h3>
@@ -721,127 +866,16 @@ export default function AIToolsPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Legal Disclaimers & Copyright */}
-      <section className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6">
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-          Legal Disclaimers & Copyright
-        </h2>
-        <div className="space-y-6 text-lsc-dark/70 dark:text-lsc-cream/80">
-          <div className="border-l-4 border-lsc-orange pl-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              Liability Limits
-            </h3>
-            <p className="text-sm">
-              While we apply human oversight to AI outputs, these tools are statistical models, not subject matter experts. The Library assumes no liability for incorrect, incomplete, or misleading information generated by these tools, especially regarding medical, legal, or financial topics. Always consult qualified professionals for matters of health, law, or finances.
-            </p>
-          </div>
-          <div className="border-l-4 border-lsc-orange pl-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              Copyright Status of AI-Generated Content
-            </h3>
-            <p className="text-sm">
-              The Library recognizes that under current US Copyright Office guidance, content created entirely by AI may not be copyrightable. We treat raw AI outputs as public domain or permissively licensed assets. If you use AI-generated content from our tools, you are free to use, modify, and redistribute it without restriction, though attribution to the Library is appreciated.
-            </p>
-          </div>
-          <div className="border-l-4 border-lsc-orange pl-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              Vendor Compliance & Terms of Service
-            </h3>
-            <p className="text-sm">
-              All third-party tools and services integrated with our AI systems are used in strict adherence to their respective Terms of Service. Staff members verify compliance with age restrictions and vendor requirements before deploying any tool in public programming. Patrons under 13 accessing COPPA-regulated services have additional protections in place.
-            </p>
-          </div>
-          <p className="text-xs italic text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
-            For specific questions about these policies or how they apply to your use of our AI tools, please ask a staff member or contact the library.
-          </p>
-        </div>
-      </section>
-
-      {/* All AI Tools */}
-      <section>
-        <div className="flex items-center gap-2 mb-4">
-          <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            All AI Tools
-          </h2>
-        </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          Click any tool to learn more about what it does and how it works.
+      {/* Legal — short note with link to /ai/legal */}
+      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 flex items-start gap-3">
+        <Scale className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          AI tools are statistical models, not experts. Content may not be copyrightable under current US guidance. All vendor integrations comply with COPPA and Terms of Service.{' '}
+          <Link to="/ai/legal" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">
+            Full legal disclaimers &rarr;
+          </Link>
         </p>
-        <div className="space-y-3">
-          {aiTools.filter(tool => tool.link !== '/seed-library' || isFeatureEnabled('seed_library_enabled')).map(tool => (
-            <AIToolCard
-              key={tool.name}
-              tool={tool}
-              expanded={expandedItems.has(tool.name)}
-              onToggle={() => toggleItem(tool.name)}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section>
-        <div className="flex items-center gap-2 mb-4">
-          <Lightbulb aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Questions People Actually Ask
-          </h2>
-        </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          And honest answers
-        </p>
-        <div className="space-y-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              Is this really private?
-            </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Yes. The AI runs on a server in our building, not in "the cloud." Your questions and writing stay on our local server and never leave our network. We do not sell your data.
-            </p>
-          </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              Is this going to replace the librarians?
-            </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              No. These tools handle simple questions at 2 AM so staff can focus on complex help during the day. Patricia has 30 years of experience. No AI can replace that. This just lets her expertise reach more people.
-            </p>
-          </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              How good is it, really?
-            </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Good enough to be useful, limited enough to know when to hand off to a human. The book recommender won't always nail it. Our tools admit when they don't know something. That's by design.
-            </p>
-          </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              Why not just use ChatGPT?
-            </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Privacy. ChatGPT sends your data to OpenAI's servers. Ours stays in the building. Also, ours knows our catalog, our community, and our local history. ChatGPT doesn't.
-            </p>
-          </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              Did you train this on library data?
-            </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              The recommendation engine incorporates Patty's knowledge and local reading patterns. But we don't train on individual patron data. Your checkout history is your business.
-            </p>
-          </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              Can I use this from home?
-            </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Some tools (like What Should I Read Next?) work from anywhere with your library card. The Writing Assistant is in-library only — we need the processing power of our server.
-            </p>
-          </div>
-        </div>
-      </section>
+      </div>
 
       {/* Ready to Try It */}
       <section className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
@@ -852,19 +886,19 @@ export default function AIToolsPage(): React.ReactElement {
           Come to the library and ask any staff member. We'll show you around.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
-            href="/digital"
+          <Link
+            to="/digital"
             className="inline-flex items-center justify-center px-6 py-3 bg-lsc-orange text-lsc-white rounded-xl font-semibold hover:bg-lsc-orange/90 transition-colors"
           >
             All Digital Resources
-            <span className="ml-2">&gt;</span>
-          </a>
-          <a
-            href="/contact"
+            <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
+          </Link>
+          <Link
+            to="/contact"
             className="inline-flex items-center justify-center px-6 py-3 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light rounded-xl font-semibold hover:bg-lsc-cream/80 dark:hover:bg-lsc-dark/50 transition-colors border border-lsc-orange"
           >
             Get in Touch
-          </a>
+          </Link>
         </div>
       </section>
     </StandardPageLayout>

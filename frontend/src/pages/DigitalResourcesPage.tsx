@@ -81,7 +81,9 @@ const faqs = [
   },
   {
     question: 'Is the library using AI to pick my books?',
-    answer: 'No. Our Indie Author catalog is curated by real library staff. We believe human art deserves human voices and human curation. Our open content collections are selected by librarians, not algorithms.',
+    answer: 'No. Our collections are curated by real library staff, not algorithms.',
+    linkText: 'Read our full AI position',
+    linkHref: '/about/ai-policy',
   },
   {
     question: 'Do these apps track me?',
@@ -131,15 +133,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
           {resource.timeEstimate && (
             <div className="flex items-center gap-2 mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               <Clock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-              <span>{resource.timeEstimate} to get started</span>
-              {resource.difficulty && (
-                <>
-                  <span className="text-lsc-dark/40 dark:text-lsc-cream/70">•</span>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                    {resource.difficulty === 'easy' ? 'Pretty straightforward' : resource.difficulty === 'medium' ? 'One small hoop' : 'Worth the setup'}
-                  </span>
-                </>
-              )}
+              <span>Ready in {resource.timeEstimate}</span>
             </div>
           )}
         </div>
@@ -284,7 +278,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
 
 export default function DigitalResourcesPage(): React.ReactElement {
   const { t } = useTranslation()
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['Palace Project']))
   const { features } = useOrganizationFeatures()
   const streamingEnabled = isStreamingEnabled(features)
 
@@ -621,7 +615,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
                 <strong>{t('digitalResources.wePrioritizeOpenSourceIndie')}</strong> The Palace Project is built by libraries, for libraries - no corporate middlemen taking a cut. Project Gutenberg is the original free digital library. Our Indie Author program pays writers directly. These choices mean more of your tax dollars go to content, not vendor profits.
               </p>
               <p>
-                <strong>{t('digitalResources.ourPositionOnAiContent')}</strong> We believe human creativity deserves human voices. Our Indie Author catalog is curated by real library staff. We advocate for clear labeling and try to prioritize human-narrated content across all our collections.
+                <strong>{t('digitalResources.ourPositionOnAiContent')}</strong> We believe human creativity deserves human voices. Our Indie Author catalog is curated by real library staff, not algorithms.{' '}
+                <Link to="/about/ai-policy" className="text-green-700 dark:text-green-300 hover:underline font-medium">
+                  Read our full AI position &rarr;
+                </Link>
               </p>
             </div>
           </div>
@@ -633,41 +630,24 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <div className="flex gap-4">
           <AlertCircle aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" />
           <div className="space-y-2">
-            <h2 className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Looking for OverDrive, Libby, or Hoopla?
-            </h2>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                Looking for OverDrive, Libby, or Hoopla?
+              </h2>
+              <span className="text-xs font-medium text-green-700 dark:text-green-400 bg-green-100 dark:bg-green-900/40 px-2 py-0.5 rounded-full">
+                Transition completed March 2026
+              </span>
+            </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
               We moved to open-source and indie alternatives. The costs of commercial digital media platforms were unsustainable and the value kept shrinking. Rather than keep paying more for less, we reinvested those dollars in the Palace Project, our Indie Author program, and MakerSpace 3.0.
             </p>
 
-            <details className="group">
-              <summary className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light cursor-pointer hover:underline">
-                See the full transition plan (for board members and directors)
-              </summary>
-              <div className="mt-3 space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Annual Savings</p>
-                    <p>OverDrive + Hoopla cost $38,000/year. Palace Project consortium fee is $4,200/year. Net savings: <strong>$33,800/year</strong> redirected to Indie Authors program, MakerSpace equipment, and programming.</p>
-                  </div>
-                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Timeline</p>
-                    <p><strong>Month 1-2:</strong> Palace Project deployed, staff trained. <strong>Month 3:</strong> OverDrive contract non-renewed. <strong>Month 4:</strong> Hoopla suspended. <strong>Month 6:</strong> Full transition complete with patron feedback review.</p>
-                  </div>
-                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Rollback Plan</p>
-                    <p>Both OverDrive and Hoopla offer month-to-month reactivation. If patron satisfaction drops below 70% in quarterly surveys, the board can vote to restore either service within 30 days. No data is lost during transition.</p>
-                  </div>
-                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Risk Mitigation</p>
-                    <p>State consortium guarantees Palace Project availability. Gutenberg titles are public domain (zero vendor risk). Kanopy and Freegal contracts are independent and unaffected. Staff handles transition support via Ask a Librarian.</p>
-                  </div>
-                </div>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 italic">
-                  Questions? Contact the director's office or review the full cost analysis in the March board packet.
-                </p>
-              </div>
-            </details>
+            <p className="text-sm mt-2">
+              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 italic mr-2">Completed March 2026</span>
+              <Link to="/about/digital-transition" className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline">
+                Read the full transition plan &rarr;
+              </Link>
+            </p>
           </div>
         </div>
       </div>
@@ -678,6 +658,39 @@ export default function DigitalResourcesPage(): React.ReactElement {
         linkText="Explore our AI Tools"
         href="/ai"
       />
+
+      {/* Honest Answers */}
+      <section aria-labelledby="faq-heading" className="text-center">
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <h2 id="faq-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            The Questions Nobody Asks
+          </h2>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+          We answer them anyway
+        </p>
+        <div className="grid md:grid-cols-2 gap-4">
+          {faqs.map(faq => (
+            <div key={faq.question} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 text-left">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                {faq.question}
+              </h3>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                {faq.answer}
+                {'linkHref' in faq && faq.linkHref && (
+                  <>
+                    {' '}
+                    <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">
+                      {(faq as any).linkText || 'Learn more'} &rarr;
+                    </Link>
+                  </>
+                )}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Build Your Own AI Tools - Promotional Section */}
       <section aria-labelledby="build-heading" className="rounded-xl bg-gradient-to-br from-lsc-orange/5 to-lsc-orange/10 dark:from-lsc-orange/10 dark:to-lsc-orange/20 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30 p-6 sm:p-8">
@@ -708,29 +721,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Honest Answers */}
-      <section aria-labelledby="faq-heading" className="text-center">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 id="faq-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            The Questions Nobody Asks
-          </h2>
-        </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          We answer them anyway
-        </p>
-        <div className="grid md:grid-cols-2 gap-4">
-          {faqs.map(faq => (
-            <div key={faq.question} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 text-left">
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                {faq.question}
-              </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{faq.answer}</p>
-            </div>
-          ))}
         </div>
       </section>
     </StandardPageLayout>

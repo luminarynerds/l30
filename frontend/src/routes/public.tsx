@@ -30,6 +30,9 @@ const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 const LearningPathsPage = lazy(() => import('../pages/LearningPathsPage'))
 const LearningPathDetailPage = lazy(() => import('../pages/LearningPathDetailPage'))
 const AboutPage = lazy(() => import('../pages/AboutPage'))
+const DigitalTransitionPage = lazy(() => import('../pages/DigitalTransitionPage'))
+const AiPolicyPage = lazy(() => import('../pages/AiPolicyPage'))
+const AiLegalPage = lazy(() => import('../pages/AiLegalPage'))
 const DonatePage = lazy(() => import('../pages/DonatePage'))
 const OurStoryPage = lazy(() => import('../pages/OurStoryPage'))
 const ReleaseRadarPage = lazy(() => import('../pages/ReleaseRadarPage'))
@@ -170,6 +173,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="databases" element={<DatabasesPage />} />
       <Route path="gutenberg" element={withFeature('free_ebooks_enabled', <GutenbergPage />)} />
       <Route path="ai" element={withFeature('ai_tools_enabled', <AIToolsPage />)} />
+      <Route path="ai/legal" element={withFeature('ai_tools_enabled', <AiLegalPage />)} />
       <Route path="ai/agents" element={withFeature('ai_tools_enabled', <LibraryAgentsPage />)} />
       <Route path="accessibility" element={<AccessibilityPage />} />
       <Route path="account" element={withAuth(<AccountPage />)} />
@@ -196,6 +200,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="about-us" element={<Navigate to="/about/library" replace />} />
       <Route path="about/our-story" element={<OurStoryPage />} />
       <Route path="about/library" element={<AboutPage />} />
+      <Route path="about/digital-transition" element={<DigitalTransitionPage />} />
+      <Route path="about/ai-policy" element={<AiPolicyPage />} />
       <Route path="tech" element={<TechSupportPage />} />
       <Route path="makerspace" element={withFeature('makerspace_enabled', <MakerspacePage />)} />
       <Route path="wifi" element={<WiFiPage />} />
