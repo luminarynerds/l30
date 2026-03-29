@@ -109,6 +109,7 @@ export interface IndieEbookPublic {
   hold_count?: number
   demand_level?: 'none' | 'growing' | 'high' | 'card_available'
   demand_progress?: number
+  catalog_item_id?: number | null
 }
 
 export interface PreorderPublic {
@@ -628,6 +629,29 @@ export async function joinWaitlist(ebookId: number): Promise<WaitlistResponse> {
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to join waitlist')
+    }
+    throw error
+  }
+}
+
+/**
+ * Place a catalog hold for an indie ebook that has been linked to a catalog item.
+ * Delegates to the standard circulation holds endpoint.
+ */
+export async function placeIndieHold(catalogItemId: number): Promise<{ message: string; item_id: number }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ message: string; item_id: number }>('/circulation/holds', {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: { item_id: catalogItemId },
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      if (error.status === 409) {
+        throw new Error('You already have a hold on this item.')
+      }
+      throw new Error(error.detail || 'Failed to place hold')
     }
     throw error
   }

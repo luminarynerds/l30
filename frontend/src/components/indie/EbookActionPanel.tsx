@@ -2,7 +2,7 @@
  * Smart CTA panel for indie ebook detail page.
  * Renders different actions based on patron type and buy-now status.
  */
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   BookMarked,
@@ -19,6 +19,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import {
   borrowEbook,
   joinWaitlist,
+  placeIndieHold,
   getPatronType,
   getBuyNowStatus,
   purchaseDigitalAccess,
@@ -33,6 +34,7 @@ interface EbookActionPanelProps {
 export default function EbookActionPanel({ book }: EbookActionPanelProps) {
   const { t } = useTranslation()
   const { user } = useAuth()
+  const queryClient = useQueryClient()
 
   const isAvailable = (book.available_copies ?? 0) > 0
 
@@ -63,6 +65,17 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
     mutationFn: joinWaitlist,
     onSuccess: () => toast.success(t('indieBookDetail.holdSuccess')),
     onError: (error: Error) => toast.error(error.message || 'Failed to join waitlist'),
+  })
+
+  const holdMutation = useMutation({
+    mutationFn: (catalogItemId: number) => placeIndieHold(catalogItemId),
+    onSuccess: () => {
+      toast.success('Hold placed successfully!')
+      queryClient.invalidateQueries({ queryKey: ['indie-ebook'] })
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to place hold')
+    },
   })
 
   const purchaseMutation = useMutation({
@@ -168,6 +181,19 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
               )}
               {t('indieBookDetail.borrowFor', { days: String(book.borrow_duration_days) })}
             </button>
+          ) : book.catalog_item_id ? (
+            <button
+              onClick={() => holdMutation.mutate(book.catalog_item_id!)}
+              disabled={holdMutation.isPending}
+              className="w-full py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              {holdMutation.isPending ? (
+                <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+              ) : (
+                <Clock className="w-5 h-5" />
+              )}
+              {t('indieBookDetail.placeHold')}
+            </button>
           ) : (
             <button
               onClick={() => waitlistMutation.mutate(book.id)}
@@ -209,13 +235,28 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
             </button>
           ) : (
             <>
-              <button
-                onClick={() => waitlistMutation.mutate(book.id)}
-                disabled={waitlistMutation.isPending}
-                className="w-full py-3 border-2 border-lsc-orange text-lsc-orange rounded-xl font-medium hover:bg-lsc-orange/10 disabled:opacity-50"
-              >
-                {t('indieBookDetail.placeHold')}
-              </button>
+              {book.catalog_item_id ? (
+                <button
+                  onClick={() => holdMutation.mutate(book.catalog_item_id!)}
+                  disabled={holdMutation.isPending}
+                  className="w-full py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {holdMutation.isPending ? (
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                  ) : (
+                    <Clock className="w-5 h-5" />
+                  )}
+                  {t('indieBookDetail.placeHold')}
+                </button>
+              ) : (
+                <button
+                  onClick={() => waitlistMutation.mutate(book.id)}
+                  disabled={waitlistMutation.isPending}
+                  className="w-full py-3 border-2 border-lsc-orange text-lsc-orange rounded-xl font-medium hover:bg-lsc-orange/10 disabled:opacity-50"
+                >
+                  {t('indieBookDetail.placeHold')}
+                </button>
+              )}
               {showBuyNow && (
                 <button
                   onClick={() => purchaseMutation.mutate()}
