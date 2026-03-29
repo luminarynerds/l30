@@ -82,6 +82,7 @@ class MetisLibClient:
         patron_hash: str | None = None,
         patron_email: str | None = None,
         timeout: float | None = None,
+        extra_headers: dict | None = None,
     ) -> dict:
         client = await self._get_http_client()
         headers = {}
@@ -89,6 +90,8 @@ class MetisLibClient:
             headers["X-Patron-Ref"] = patron_hash
         if patron_email:
             headers["X-Patron-Email"] = patron_email
+        if extra_headers:
+            headers.update(extra_headers)
 
         for attempt in range(MAX_RETRIES + 1):
             try:
@@ -389,6 +392,72 @@ class MetisLibClient:
             )
             response.raise_for_status()
             return response.json()
+
+    # ---- AMA ----
+
+    async def ama_list_sessions(self, status=None, page=1, limit=20) -> dict:
+        params = {"page": page, "limit": limit}
+        if status:
+            params["status"] = status
+        return await self._request("GET", "/ama/sessions", params=params)
+
+    async def ama_get_session(self, session_id: int) -> dict:
+        return await self._request("GET", f"/ama/sessions/{session_id}")
+
+    async def ama_get_session_detail(self, session_id: int, patron_hash=None) -> dict:
+        return await self._request("GET", f"/ama/sessions/{session_id}", patron_hash=patron_hash)
+
+    async def ama_create_session(self, data: dict, staff_name=None) -> dict:
+        return await self._request(
+            "POST", "/ama/sessions", json_body=data,
+            extra_headers={"X-Staff-Name": staff_name} if staff_name else None,
+        )
+
+    async def ama_update_session(self, session_id: int, data: dict) -> dict:
+        return await self._request("PUT", f"/ama/sessions/{session_id}", json_body=data)
+
+    async def ama_transition_status(self, session_id: int, status: str) -> dict:
+        return await self._request("PUT", f"/ama/sessions/{session_id}/status", json_body={"status": status})
+
+    async def ama_delete_session(self, session_id: int) -> None:
+        await self._request("DELETE", f"/ama/sessions/{session_id}")
+
+    async def ama_submit_question(self, session_id: int, patron_hash: str, question_text: str, display_name=None) -> dict:
+        body = {"question_text": question_text}
+        if display_name:
+            body["display_name"] = display_name
+        return await self._request("POST", f"/ama/sessions/{session_id}/questions", json_body=body, patron_hash=patron_hash)
+
+    async def ama_toggle_upvote(self, question_id: int, patron_hash: str) -> dict:
+        return await self._request("POST", f"/ama/questions/{question_id}/upvote", patron_hash=patron_hash)
+
+    async def ama_get_my_questions(self, session_id: int, patron_hash: str) -> dict:
+        return await self._request("GET", f"/ama/sessions/{session_id}/my-questions", patron_hash=patron_hash)
+
+    async def ama_get_moderation_queue(self, session_id: int) -> dict:
+        return await self._request("GET", f"/ama/sessions/{session_id}/moderate")
+
+    async def ama_moderate_question(self, question_id: int, action: str, staff_name: str, reason=None) -> dict:
+        body = {"action": action}
+        if reason:
+            body["reason"] = reason
+        return await self._request(
+            "POST", f"/ama/questions/{question_id}/moderate",
+            json_body=body, extra_headers={"X-Staff-Name": staff_name},
+        )
+
+    async def ama_answer_question(self, question_id: int, answer_text: str, author_token: str) -> dict:
+        return await self._request(
+            "POST", f"/ama/questions/{question_id}/answer",
+            json_body={"answer_text": answer_text},
+            extra_headers={"X-Author-Token": author_token},
+        )
+
+    async def ama_toggle_feature(self, question_id: int) -> dict:
+        return await self._request("POST", f"/ama/questions/{question_id}/feature")
+
+    async def ama_reorder_question(self, question_id: int, display_order: int) -> dict:
+        return await self._request("PUT", f"/ama/questions/{question_id}/order", json_body={"display_order": display_order})
 
     # ---- Cleanup ----
 
