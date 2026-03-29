@@ -1049,6 +1049,9 @@ class IndieLendingService:
         ebook.current_borrows += 1
         ebook.total_borrows += 1
 
+        from .indie_catalog_service import sync_catalog_item_status
+        await sync_catalog_item_status(db, ebook)
+
         # Update author stats
         author = await db.get(IndieAuthor, ebook.author_id)
         if author:
@@ -1096,6 +1099,9 @@ class IndieLendingService:
         ebook = await db.get(IndieEbook, borrow.ebook_id)
         if ebook:
             ebook.current_borrows = max(0, ebook.current_borrows - 1)
+
+            from .indie_catalog_service import sync_catalog_item_status
+            await sync_catalog_item_status(db, ebook)
 
             # Update rating
             if rating:
