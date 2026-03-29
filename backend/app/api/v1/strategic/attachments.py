@@ -17,7 +17,7 @@ from .common import require_staff
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(tags=["strategic-attachments"])
+router = APIRouter(prefix="/strategic", tags=["strategic-attachments"])
 
 
 @router.post("/goals/{goal_id}/attachments", response_model=AttachmentResponse)
