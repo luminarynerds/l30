@@ -174,18 +174,6 @@ async def sample_content_flags(db_session: AsyncSession, staff_user: User, secon
             status=FlagStatus.PENDING,
             created_at=now - timedelta(days=1),
         ),
-        # Cannabis review suspicious pattern - medium severity, resolved by first moderator
-        ContentFlag(
-            review_id=5,
-            review_type="cannabis_review",
-            flag_type=FlagType.SUSPICIOUS_PATTERN,
-            confidence_score=85,
-            status=FlagStatus.RESOLVED,
-            resolved_by=staff_user.email,
-            resolved_at=now - timedelta(hours=12),
-            is_correct_flag=True,
-            created_at=now - timedelta(days=2),
-        ),
         # Event review off-topic - borderline severity, pending
         ContentFlag(
             review_id=6,
@@ -270,22 +258,6 @@ class TestContentTypeFiltering:
         assert data["total"] == 3  # 3 indie reviews in sample data
         for item in data["items"]:
             assert item["review_type"] == "indie_review"
-
-    async def test_filter_by_cannabis_review_type(
-        self, async_client: AsyncClient, staff_user_token: str, sample_content_flags
-    ):
-        """Test filtering flags by cannabis_review content type."""
-        headers = {"Authorization": f"Bearer {staff_user_token}"}
-
-        response = await async_client.get(
-            "/api/v1/admin/content-flags/?review_type=cannabis_review&min_score=0",
-            headers=headers
-        )
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data["total"] == 1  # 1 cannabis review in sample data
-        assert data["items"][0]["review_type"] == "cannabis_review"
 
     async def test_filter_by_nonexistent_type_returns_empty(
         self, async_client: AsyncClient, staff_user_token: str, sample_content_flags

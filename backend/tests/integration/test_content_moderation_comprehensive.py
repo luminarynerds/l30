@@ -1262,7 +1262,7 @@ class TestEdgeCasesAndValidation:
         await test_db.refresh(review)
 
         # Test different review types
-        for review_type in ["event_review", "indie_review", "cannabis_review", "other"]:
+        for review_type in ["event_review", "indie_review", "other"]:
             flag = ContentFlag(
                 review_id=review.id,
                 review_type=review_type,

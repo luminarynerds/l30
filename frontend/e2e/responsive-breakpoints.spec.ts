@@ -104,7 +104,6 @@ const PUBLIC_PAGES: PageDef[] = [
   { path: "/card-application", name: "Card Application", category: "community" },
   { path: "/share-experience", name: "Share Experience", category: "community" },
   { path: "/seed-library", name: "Seed Library", category: "community" },
-  { path: "/cannabis", name: "Cannabis Resources", category: "community" },
 
   // Genealogy
   { path: "/genealogy", name: "Genealogy", category: "genealogy" },

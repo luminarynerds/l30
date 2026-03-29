@@ -31,7 +31,6 @@ const adminContentRoutes = [
   { path: '/admin/about', name: 'About Page' },
   { path: '/admin/databases', name: 'Database Management' },
   { path: '/admin/audiobooks', name: 'Audiobook Management' },
-  { path: '/admin/cannabis', name: 'Cannabis Collection' },
   { path: '/admin/recommendations', name: 'Recommendations' },
   { path: '/admin/semantic-search', name: 'Semantic Search' },
   { path: '/admin/overdrive', name: 'OverDrive Settings' },
