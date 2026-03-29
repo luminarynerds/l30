@@ -17,7 +17,6 @@ from ..models.indie_engagement import (
 )
 from ..models.event import Event
 from ..models.event_registration import EventRegistration
-from ..models.ama_session import AmaSession, AmaQuestion
 
 logger = logging.getLogger(__name__)
 
@@ -274,26 +273,14 @@ class IndieEngagementAnalyticsService:
             )
             rsvp_count = rsvp_result.scalar() or 0
 
-            # Questions count (from AMA sessions linked to this event)
-            questions_count = 0
-            ama_result = await db.execute(
-                select(AmaSession.id).where(AmaSession.event_id == event.id)
-            )
-            ama_id = ama_result.scalar_one_or_none()
-            if ama_id:
-                q_result = await db.execute(
-                    select(func.count(AmaQuestion.id)).where(
-                        AmaQuestion.ama_session_id == ama_id
-                    )
-                )
-                questions_count = q_result.scalar() or 0
-
+            # AMA questions count now lives in MetisLib; skip local query
             performances.append({
                 "event_id": event.id,
                 "event_title": event.title,
                 "start_time": event.start_time.isoformat() if event.start_time else None,
                 "rsvp_count": rsvp_count,
-                "questions_count": questions_count,
+                "questions_count": 0,
+                "metislib_ama_session_id": event.metislib_ama_session_id,
             })
 
         return performances
