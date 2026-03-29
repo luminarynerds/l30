@@ -1,0 +1,6 @@
+# Keep only web-ready versions in git
+*.png
+*.jpg
+*.mp4
+*.webp
+!web-ready/
