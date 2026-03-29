@@ -144,6 +144,8 @@ const STAFF_COMMANDS: CommandItem[] = [
   { id: 'nav-indie-platform-settings', label: 'Indie Platform Settings', description: 'Configure the indie author platform', category: 'navigation', url: '/staff/indie-platform-settings', icon: 'Sliders', keywords: ['indie', 'settings', 'platform', 'configuration'] },
   { id: 'nav-indie-updates-queue', label: 'Indie Updates Queue', description: 'Queue of pending indie content updates', category: 'navigation', url: '/staff/indie-updates-queue', icon: 'List', keywords: ['indie', 'queue', 'updates', 'pending'] },
   { id: 'nav-author-applications', label: 'Author Applications', description: 'Review indie author applications', category: 'navigation', url: '/staff/author-applications', icon: 'UserPlus', keywords: ['author', 'application', 'indie', 'signup'] },
+  { id: 'nav-author-amas', label: 'Author AMAs', description: 'Manage author Ask Me Anything sessions', category: 'navigation', url: '/staff/admin/amas', icon: 'MessageSquare', keywords: ['ama', 'ask', 'author', 'qa', 'question', 'answer', 'live'] },
+  { id: 'nav-amas-public', label: 'AMAs (Public)', description: 'Browse live author Q&A sessions', category: 'navigation', url: '/amas', icon: 'MessageSquare', keywords: ['ama', 'ask', 'author', 'qa', 'question', 'live'] },
 
   // Equipment & Tech
   { id: 'nav-rfid', label: 'RFID Management', description: 'RFID operations', category: 'navigation', url: '/staff/rfid', icon: 'Radio' },
