@@ -49,11 +49,20 @@ async def get_buy_now_config(db: AsyncSession) -> BuyNowConfig:
 
 
 async def get_active_holds_count(db: AsyncSession, ebook_id: int) -> int:
-    """Count active holds for an indie ebook."""
+    """Count active holds for an indie ebook via its linked catalog item."""
     from ..models.circulation import Hold
+    from ..models.indie_author import IndieEbook
+
+    ebook_result = await db.execute(
+        select(IndieEbook.catalog_item_id).where(IndieEbook.id == ebook_id)
+    )
+    catalog_item_id = ebook_result.scalar_one_or_none()
+    if not catalog_item_id:
+        return 0
+
     result = await db.execute(
         select(func.count(Hold.id)).where(
-            Hold.item_id == ebook_id,
+            Hold.item_id == catalog_item_id,
             Hold.status.in_(["pending", "ready"]),
         )
     )
