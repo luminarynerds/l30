@@ -7,10 +7,11 @@ import { getAnnouncements } from '@/api/announcements-api'
 import { getIsOpen } from '@/api/domains/content/homepage-content-api'
 import {
   BookOpen, Heart, Search as SearchIcon, HelpCircle,
-  Package, AlertCircle, Info, X,
+  AlertCircle, Info, X,
   ArrowRight, Phone,
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
+import CommunityHeartbeat from '@/components/CommunityHeartbeat'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
@@ -21,29 +22,8 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 import { libraryCardsCategory, borrowingCategory } from '@/data/faq'
 
 // Lazy load below-fold components to reduce initial bundle size
-const InfoCard = lazy(() => import('../components/InfoCard'))
-const CommunityPulse = lazy(() => import('@/components/CommunityPulse'))
 const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
 const ActionGrid = lazy(() => import('@/components/ActionGrid'))
-
-
-// Check if library is currently open based on hours (fallback when API unavailable)
-function isLibraryOpen(): boolean {
-  const now = new Date()
-  const day = now.getDay() // 0 = Sunday, 1 = Monday, etc.
-  const hour = now.getHours()
-
-  // Sunday: 9 AM - 8 PM (updated March 2026)
-  if (day === 0) {
-    return hour >= 9 && hour < 20
-  }
-  // Friday-Saturday: 10 AM - 6 PM
-  if (day === 5 || day === 6) {
-    return hour >= 10 && hour < 18
-  }
-  // Monday-Thursday: 9 AM - 8 PM
-  return hour >= 9 && hour < 20
-}
 
 
 export default function HomePage(): React.ReactElement {
@@ -101,7 +81,6 @@ export default function HomePage(): React.ReactElement {
 
   // Scroll-reveal refs for Greenshift-inspired animations
   // IMPORTANT: All hooks must be called before any early return (Rules of Hooks)
-  const thingsRef = useScrollReveal<HTMLDivElement>()
   const lifelineRef = useScrollReveal<HTMLElement>()
   const discoveryRef = useScrollReveal<HTMLElement>()
   const closingRef = useScrollReveal<HTMLElement>()
@@ -196,47 +175,15 @@ export default function HomePage(): React.ReactElement {
         </Link>
       )}
 
-
-      {/* Community Pulse - Live activity mosaic */}
-      <Suspense fallback={null}>
-        <CommunityPulse {...(upcomingEvent ? { upcomingEvent: { id: upcomingEvent.id, title: upcomingEvent.title, start_time: upcomingEvent.start_time, ...(upcomingEvent.location != null ? { location: upcomingEvent.location } : {}) } } : {})} openStatus={openStatus ?? null} />
-      </Suspense>
-
-      {/* Hours & Location - Modern Heritage Cards */}
-      <Suspense fallback={null}>
-        <section className="grid md:grid-cols-2 gap-6">
-          <InfoCard type="hours" isOpen={openStatus?.is_open ?? isLibraryOpen()} opensAt={openStatus?.opens_at} closesAt={openStatus?.closes_at} />
-          <InfoCard type="location" />
-        </section>
-      </Suspense>
-
-      {/* Library of Things - Compact summary card (elevated for visibility) */}
-      <section ref={thingsRef} className="card-lift bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm scroll-reveal">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-              <Package className="h-6 w-6 text-sage-800 dark:text-lsc-orange-light" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 className="font-serif font-bold text-lg md:text-xl text-lsc-dark dark:text-lsc-cream">
-                {t('home.nonBookLending.title')}
-              </h2>
-              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1 max-w-2xl">
-                {t('home.nonBookLending.description')}
-              </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
-                {t('home.nonBookLending.categories.cakePans')} · {t('home.nonBookLending.categories.tools')} · {t('home.nonBookLending.categories.games')} · {t('home.nonBookLending.categories.instruments')}
-              </p>
-            </div>
-          </div>
-          <Link
-            to="/catalog?type=non-book"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-sage-800 dark:text-lsc-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded whitespace-nowrap"
-          >
-            {t('home.nonBookLending.browseAction')} →
-          </Link>
-        </div>
-      </section>
+      {/* Community Heartbeat - slim status line */}
+      <CommunityHeartbeat
+        openStatus={openStatus ?? null}
+        {...(upcomingEvent ? { upcomingEvent: {
+          id: upcomingEvent.id,
+          title: upcomingEvent.title,
+          start_time: upcomingEvent.start_time,
+        } } : {})}
+      />
 
       {/* What Can You Do Here? — compact action grid */}
       <Suspense fallback={null}>
@@ -325,41 +272,8 @@ export default function HomePage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Discovery Section - What's happening now */}
-      <section ref={discoveryRef} className={`grid ${upcomingEvent ? 'md:grid-cols-2' : 'md:grid-cols-1'} gap-6 scroll-reveal`}>
-        {/* Upcoming Event - Hero card styling (hidden when no events) */}
-        {upcomingEvent && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border-2 border-lsc-orange dark:border-lsc-orange shadow-md hover:shadow-lg motion-safe:transition-all">
-            <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream mb-4">
-              {t('home.featured.comingUp')}
-            </h2>
-            <div className="flex gap-4">
-              <div className="text-center flex-shrink-0">
-                <div className="w-14 h-14 bg-lsc-orange/10 dark:bg-lsc-orange/10 rounded-xl flex flex-col items-center justify-center border border-lsc-orange/30">
-                  <span className="text-xs text-sage-800 dark:text-lsc-orange-light font-medium">
-                    {new Date(upcomingEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
-                  </span>
-                  <span className="text-xl font-bold text-sage-800 dark:text-lsc-orange-light">
-                    {new Date(upcomingEvent.start_time).getDate()}
-                  </span>
-                </div>
-              </div>
-              <div>
-                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange">
-                  {upcomingEvent.title}
-                </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                  {new Date(upcomingEvent.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                  {upcomingEvent.location && ` · ${upcomingEvent.location}`}
-                </p>
-                <Link to="/events" className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
-                  {t('home.featured.seeAllEvents')} →
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-
+      {/* Discovery Section - New in Catalog */}
+      <section ref={discoveryRef} className="scroll-reveal">
         {/* New in Catalog */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
           <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream mb-4">
