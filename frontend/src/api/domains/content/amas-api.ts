@@ -1,92 +1,106 @@
 import { fetchApi } from '@/lib/api-client'
 
-// Types
+// ==================== Types ====================
 
-export interface AuthorSummary {
-  id?: number
-  name: string
-  bio?: string
-  photo_url?: string
-  is_guest: boolean
+export interface AmaAuthorSummary {
+  indie_author_id: number | null
+  pen_name: string | null
+  bio: string | null
+  profile_image_url: string | null
+  guest_author_name: string | null
+  guest_author_bio: string | null
+  guest_author_photo_url: string | null
 }
 
-export interface AmaQuestionResponse {
-  id: number
-  question_text: string
-  asked_by_name?: string
-  moderation_status: string
-  answer_text?: string
-  answered_at?: string
-  upvote_count: number
-  is_featured: boolean
-  display_order?: number
-  user_has_upvoted: boolean
-  created_at: string
-}
+export type AmaSessionStatus = 'draft' | 'open' | 'closed' | 'archived'
 
 export interface AmaSessionListItem {
   id: number
-  event_id: number
-  event_title: string
-  event_start_time?: string
-  event_end_time?: string
-  event_image_url?: string
-  status: string
-  author: AuthorSummary
+  status: AmaSessionStatus
+  title: string
+  scheduled_start: string | null
+  scheduled_end: string | null
   total_questions: number
   total_answered: number
+  author: AmaAuthorSummary
   created_at: string
 }
 
-export interface AmaSessionResponse extends AmaSessionListItem {
+export interface AmaSessionDetail extends AmaSessionListItem {
+  library_id: number
+  description: string | null
   grace_period_hours: number
-  grace_period_ends_at?: string
+  grace_period_ends_at: string | null
+  max_questions_per_patron: number | null
+  created_by_name: string | null
+  updated_at: string
+}
+
+export type AmaModStatus = 'pending' | 'approved' | 'rejected'
+
+export interface AmaQuestion {
+  id: number
+  question_text: string
+  patron_display_name: string | null
+  moderation_status: AmaModStatus
+  trust_auto_approved: boolean
+  answer_text: string | null
+  answered_at: string | null
+  upvote_count: number
+  is_featured: boolean
+  display_order: number | null
+  patron_has_upvoted: boolean
+  created_at: string
 }
 
 export interface AmaDetailResponse {
-  session: AmaSessionResponse
-  questions: AmaQuestionResponse[]
+  session: AmaSessionDetail
+  questions: AmaQuestion[]
 }
 
-export interface AmaSessionListResponse {
+export interface AmaSessionsResponse {
   items: AmaSessionListItem[]
   total: number
+  page: number
+  limit: number
 }
 
-// API functions
+// ==================== Public endpoints ====================
 
 export async function listAmaSessions(
-  params?: { status?: string; limit?: number; offset?: number },
-): Promise<AmaSessionListResponse> {
-  const opts: Record<string, any> = {}
-  if (params) opts.params = params
-  return fetchApi<AmaSessionListResponse>('/amas', opts)
+  params?: {
+    status?: AmaSessionStatus
+    page?: number
+    limit?: number
+  },
+): Promise<AmaSessionsResponse> {
+  return fetchApi<AmaSessionsResponse>('/amas/sessions', { params })
 }
 
 export async function getAmaDetail(
   sessionId: number,
   token?: string,
 ): Promise<AmaDetailResponse> {
-  return fetchApi<AmaDetailResponse>(`/amas/${sessionId}`, {
+  return fetchApi<AmaDetailResponse>(`/amas/sessions/${sessionId}`, {
     ...(token ? { token } : {}),
   })
 }
 
-export async function getAuthorSessions(
-  authorId: number,
-): Promise<AmaSessionListItem[]> {
-  return fetchApi<AmaSessionListItem[]>(`/amas/authors/${authorId}`)
-}
+// ==================== Patron endpoints ====================
 
 export async function submitQuestion(
   token: string,
   sessionId: number,
   questionText: string,
-): Promise<AmaQuestionResponse> {
-  return fetchApi<AmaQuestionResponse>(`/amas/${sessionId}/questions`, {
+  displayName?: string,
+): Promise<AmaQuestion> {
+  return fetchApi<AmaQuestion>(`/amas/sessions/${sessionId}/questions`, {
     method: 'POST',
     token,
-    body: { question_text: questionText },
+    body: {
+      question_text: questionText,
+      ...(displayName !== undefined ? { patron_display_name: displayName } : {}),
+    },
   })
 }
 
@@ -100,20 +114,34 @@ export async function toggleUpvote(
   )
 }
 
-// Staff endpoints
+export async function getMyQuestions(
+  token: string,
+  sessionId: number,
+): Promise<{ items: AmaQuestion[] }> {
+  return fetchApi<{ items: AmaQuestion[] }>(
+    `/amas/sessions/${sessionId}/questions/mine`,
+    { token },
+  )
+}
+
+// ==================== Staff endpoints ====================
 
 export async function createAmaSession(
   token: string,
   data: {
-    event_id: number
+    title: string
+    description?: string
+    scheduled_start?: string
+    scheduled_end?: string
     indie_author_id?: number
     guest_author_name?: string
     guest_author_bio?: string
     guest_author_photo_url?: string
     grace_period_hours?: number
+    max_questions_per_patron?: number
   },
-): Promise<AmaSessionResponse> {
-  return fetchApi<AmaSessionResponse>('/amas', {
+): Promise<AmaSessionDetail> {
+  return fetchApi<AmaSessionDetail>('/amas/sessions', {
     method: 'POST',
     token,
     body: data,
@@ -124,78 +152,78 @@ export async function updateAmaSession(
   token: string,
   sessionId: number,
   data: Record<string, unknown>,
-): Promise<AmaSessionResponse> {
-  return fetchApi<AmaSessionResponse>(`/amas/${sessionId}`, {
+): Promise<AmaSessionDetail> {
+  return fetchApi<AmaSessionDetail>(`/amas/sessions/${sessionId}`, {
     method: 'PUT',
     token,
     body: data,
   })
 }
 
-export async function updateAmaStatus(
+export async function transitionAmaStatus(
   token: string,
   sessionId: number,
-  status: string,
-): Promise<AmaSessionResponse> {
-  return fetchApi<AmaSessionResponse>(`/amas/${sessionId}/status`, {
+  status: AmaSessionStatus,
+): Promise<AmaSessionDetail> {
+  return fetchApi<AmaSessionDetail>(`/amas/sessions/${sessionId}/status`, {
     method: 'PUT',
     token,
     body: { status },
   })
 }
 
-export async function getPendingQuestions(
+export async function deleteAmaSession(
   token: string,
   sessionId: number,
-): Promise<AmaQuestionResponse[]> {
-  return fetchApi<AmaQuestionResponse[]>(`/amas/${sessionId}/questions/pending`, { token })
+): Promise<void> {
+  return fetchApi<void>(`/amas/sessions/${sessionId}`, {
+    method: 'DELETE',
+    token,
+    skipJsonParse: true,
+  })
+}
+
+export async function getModerationQueue(
+  token: string,
+  sessionId: number,
+): Promise<{ items: AmaQuestion[] }> {
+  return fetchApi<{ items: AmaQuestion[] }>(
+    `/amas/sessions/${sessionId}/moderate`,
+    { token },
+  )
 }
 
 export async function moderateQuestion(
   token: string,
   questionId: number,
-  action: string,
+  action: 'approve' | 'reject',
   reason?: string,
-): Promise<AmaQuestionResponse> {
-  return fetchApi<AmaQuestionResponse>(`/amas/questions/${questionId}/moderate`, {
-    method: 'PUT',
+): Promise<AmaQuestion> {
+  return fetchApi<AmaQuestion>(`/amas/questions/${questionId}/moderate`, {
+    method: 'POST',
     token,
-    body: { action, reason },
+    body: {
+      action,
+      ...(reason !== undefined ? { reason } : {}),
+    },
   })
 }
 
-export async function featureQuestion(
+export async function toggleFeature(
   token: string,
   questionId: number,
-): Promise<AmaQuestionResponse> {
-  return fetchApi<AmaQuestionResponse>(`/amas/questions/${questionId}/feature`, {
-    method: 'PUT',
-    token,
-  })
+): Promise<{ is_featured: boolean }> {
+  return fetchApi<{ is_featured: boolean }>(
+    `/amas/questions/${questionId}/feature`,
+    { method: 'POST', token },
+  )
 }
 
-export async function reorderQuestion(
-  token: string,
-  questionId: number,
-  displayOrder: number,
-): Promise<AmaQuestionResponse> {
-  return fetchApi<AmaQuestionResponse>(`/amas/questions/${questionId}/reorder`, {
-    method: 'PUT',
-    token,
-    body: { display_order: displayOrder },
-  })
-}
+// ==================== SSE ====================
 
-export async function answerQuestion(
-  token: string,
-  questionId: number,
-  answerText: string,
-  guestToken?: string,
-): Promise<AmaQuestionResponse> {
-  return fetchApi<AmaQuestionResponse>(`/amas/questions/${questionId}/answer`, {
-    method: 'PUT',
-    token,
-    body: { answer_text: answerText },
-    ...(guestToken ? { headers: { 'X-Guest-Token': guestToken } } : {}),
-  })
+const API_BASE = (import.meta.env.VITE_API_URL || '/api/v1') as string
+
+export function createAmaSSEConnection(sessionId: number): EventSource {
+  const url = `${API_BASE}/amas/sessions/${sessionId}/stream`
+  return new EventSource(url)
 }
