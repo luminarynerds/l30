@@ -101,7 +101,7 @@ class TrackerBook(Base):
     release_date = Column(Date, index=True)
     is_date_exact = Column(Boolean, default=True)
     status = Column(
-        SQLEnum(ReleaseStatus, name="release_status_enum", native_enum=False),
+        String(50),
         default=ReleaseStatus.UPCOMING,
         nullable=False,
         index=True,
@@ -115,7 +115,7 @@ class TrackerBook(Base):
 
     # Metadata
     age_rating = Column(
-        SQLEnum(AgeRating, name="age_rating_enum", native_enum=False),
+        String(50),
         default=AgeRating.ADULT,
     )
     raw_categories = Column(JSONB, server_default="[]")
@@ -170,7 +170,7 @@ class UserFollow(Base):
 
     # Profile type for filtering (parent sees all, child filtered)
     profile_type = Column(
-        SQLEnum(ProfileType, name="profile_type_enum", native_enum=False),
+        String(50),
         default=ProfileType.PARENT,
     )
 

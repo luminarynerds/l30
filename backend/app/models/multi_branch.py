@@ -319,12 +319,12 @@ class Branch(Base, TimestampMixin):
 
     # Type and status
     branch_type = Column(
-        SQLEnum(BranchType, name="branch_type_enum", native_enum=False),
+        String(50),
         default=BranchType.BRANCH,
         nullable=False
     )
     status = Column(
-        SQLEnum(BranchStatus, name="branch_status_enum", native_enum=False),
+        String(50),
         default=BranchStatus.ACTIVE,
         nullable=False
     )
@@ -405,7 +405,7 @@ class BranchHours(TimestampMixin, Base):
     branch_id = Column(Integer, nullable=False)
 
     day_of_week = Column(
-        SQLEnum(DayOfWeek, name="day_of_week_enum", native_enum=False),
+        String(50),
         nullable=False
     )
 
@@ -522,7 +522,7 @@ class BranchSettings(Base):
 
     # Floating collection behavior
     floating_type = Column(
-        SQLEnum(FloatingCollectionType, name="floating_collection_type_enum", native_enum=False),
+        String(50),
         default=FloatingCollectionType.NO_FLOAT
     )
 
@@ -570,7 +570,7 @@ class BranchItemCopy(Base):
     # For floating collections
     is_floating = Column(Boolean, default=False)
     float_scope = Column(
-        SQLEnum(FloatingCollectionType, name="float_scope_enum", native_enum=False),
+        String(50),
         default=FloatingCollectionType.NO_FLOAT
     )
 
@@ -615,16 +615,16 @@ class TransitRequest(Base):
 
     # Request details
     reason = Column(
-        SQLEnum(TransitReason, name="transit_reason_enum", native_enum=False),
+        String(50),
         nullable=False
     )
     priority = Column(
-        SQLEnum(TransitPriority, name="transit_priority_enum", native_enum=False),
+        String(50),
         default=TransitPriority.NORMAL,
         nullable=False
     )
     status = Column(
-        SQLEnum(TransitStatus, name="transit_status_enum", native_enum=False),
+        String(50),
         default=TransitStatus.REQUESTED,
         nullable=False
     )
@@ -798,12 +798,12 @@ class ConsortiumMember(TimestampMixin, Base):
 
     # Membership details
     member_type = Column(
-        SQLEnum(ConsortiumMemberType, name="consortium_member_type_enum", native_enum=False),
+        String(50),
         default=ConsortiumMemberType.FULL,
         nullable=False
     )
     status = Column(
-        SQLEnum(ConsortiumMemberStatus, name="consortium_member_status_enum", native_enum=False),
+        String(50),
         default=ConsortiumMemberStatus.ACTIVE,
         nullable=False
     )
@@ -872,7 +872,7 @@ class ConsortiumSettings(Base):
 
     # Billing
     billing_cycle = Column(
-        SQLEnum(BillingCycleType, name="billing_cycle_type_enum", native_enum=False),
+        String(50),
         default=BillingCycleType.QUARTERLY
     )
 
@@ -934,7 +934,7 @@ class ConsortiumBilling(TimestampMixin, Base):
     billing_period_end = Column(Date, nullable=False)
 
     item_type = Column(
-        SQLEnum(BillingItemType, name="billing_item_type_enum", native_enum=False),
+        String(50),
         nullable=False
     )
 
@@ -945,7 +945,7 @@ class ConsortiumBilling(TimestampMixin, Base):
 
     # Status
     status = Column(
-        SQLEnum(BillingStatus, name="billing_status_enum", native_enum=False),
+        String(50),
         default=BillingStatus.PENDING,
         nullable=False
     )
@@ -1140,7 +1140,7 @@ class SettingDefinition(TimestampMixin, Base):
 
     # What level can configure this
     min_scope_level = Column(
-        SQLEnum(SettingScopeLevel, name="setting_scope_level_enum", native_enum=False),
+        String(50),
         nullable=False
     )
 
@@ -1169,7 +1169,7 @@ class SettingOverride(Base):
 
     # Scope level
     scope_level = Column(
-        SQLEnum(SettingScopeLevel, name="setting_override_scope_enum", native_enum=False),
+        String(50),
         nullable=False
     )
 

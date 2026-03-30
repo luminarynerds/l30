@@ -19,7 +19,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
-from sqlalchemy import Boolean, Column, DateTime, Date, Index
+from sqlalchemy import Boolean, Column, String, DateTime, Date, Index
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
@@ -383,12 +383,12 @@ class ReferenceQuestion(Base):
 
     # Question type (READ scale)
     question_type = Column(
-        SQLEnum(QuestionType, name="question_type_enum", native_enum=False),
+        String(50),
     )
 
     # Contact method
     contact_method = Column(
-        SQLEnum(ContactMethod, name="contact_method_enum", native_enum=False),
+        String(50),
     )
 
     # Duration (optional)
@@ -486,7 +486,7 @@ class VisitCount(Base):
 
     # Source
     count_source = Column(
-        SQLEnum(CountSource, name="count_source_enum", native_enum=False),
+        String(50),
     )
 
     # Hourly breakdown (if available)
@@ -678,7 +678,7 @@ class StatisticalReport(Base):
     # Report identification
     report_name = Column(String(200), nullable=False)
     report_type = Column(
-        SQLEnum(ReportType, name="report_type_enum", native_enum=False),
+        String(50),
         index=True,
     )
 
@@ -702,7 +702,7 @@ class StatisticalReport(Base):
 
     # Status
     status = Column(
-        SQLEnum(ReportStatus, name="report_status_enum", native_enum=False),
+        String(50),
         default=ReportStatus.PENDING,
     )
     error_message = Column(Text)

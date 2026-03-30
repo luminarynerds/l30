@@ -79,13 +79,13 @@ class LiteracyTutorMatch(Base, TimestampMixin):
     # ==================== MATCH INFORMATION ====================
     match_date = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     status = Column(
-        SQLEnum(MatchStatus, name="match_status_enum", native_enum=False),
+        String(50),
         default=MatchStatus.PROPOSED,
         nullable=False,
         index=True
     )
     reason = Column(
-        SQLEnum(MatchReason, name="match_reason_enum", native_enum=False),
+        String(50),
         nullable=True
     )
 
@@ -140,7 +140,7 @@ class LiteracySessionSchedule(Base, TimestampMixin):
     start_time = Column(Time, nullable=False)
     duration_minutes = Column(Integer, nullable=False)  # e.g., 60 for 1 hour
     status = Column(
-        SQLEnum(SessionStatus, name="session_status_enum", native_enum=False),
+        String(50),
         default=SessionStatus.SCHEDULED,
         nullable=False,
         index=True
@@ -195,7 +195,7 @@ class LiteracySessionLog(Base, TimestampMixin):
 
     # ==================== ATTENDANCE ====================
     attendance_status = Column(
-        SQLEnum(AttendanceStatus, name="attendance_status_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )

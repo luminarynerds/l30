@@ -262,7 +262,7 @@ class EquipmentCheckout(Base):
                 "lost": "lost",
             }),
             name="equipment_checkout_status_enum",
-            native_enum=False,
+            
         ),
         default="active",
         nullable=False,
@@ -610,7 +610,7 @@ class EquipmentAlert(Base):
                 "damaged_item": "damaged_item",
             }),
             name="equipment_alert_type_enum",
-            native_enum=False,
+            
         ),
         nullable=False,
     )
@@ -625,7 +625,7 @@ class EquipmentAlert(Base):
                 "urgent": "urgent",
             }),
             name="alert_priority_enum",
-            native_enum=False,
+            
         ),
         default="medium",
         nullable=False,
@@ -641,7 +641,7 @@ class EquipmentAlert(Base):
                 "dismissed": "dismissed",
             }),
             name="alert_status_enum",
-            native_enum=False,
+            
         ),
         default="active",
         nullable=False,

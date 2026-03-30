@@ -115,7 +115,7 @@ class BookDrop(Base):
 
     # Status
     status = Column(
-        SQLEnum(BookDropStatus, name="book_drop_status_enum", native_enum=False),
+        String(50),
         default=BookDropStatus.ACTIVE,
         nullable=False
     )
@@ -134,7 +134,7 @@ class BookDrop(Base):
 
     # Backdating configuration
     backdate_mode = Column(
-        SQLEnum(BackdateMode, name="backdate_mode_enum", native_enum=False),
+        String(50),
         default=BackdateMode.FIXED_TIME,
         nullable=False
     )
@@ -192,7 +192,7 @@ class SIP2Device(Base):
 
     # Status
     status = Column(
-        SQLEnum(SIP2DeviceStatus, name="sip2_device_status_enum", native_enum=False),
+        String(50),
         default=SIP2DeviceStatus.OFFLINE,
         nullable=False,
         index=True
@@ -247,7 +247,7 @@ class CheckInSession(Base):
 
     # Status
     status = Column(
-        SQLEnum(CheckInSessionStatus, name="check_in_session_status_enum", native_enum=False),
+        String(50),
         default=CheckInSessionStatus.ACTIVE,
         nullable=False,
         index=True
@@ -325,12 +325,12 @@ class CheckInResult(Base):
 
     # Result
     status = Column(
-        SQLEnum(CheckInResultStatus, name="check_in_result_status_enum", native_enum=False),
+        String(50),
     )
 
     # Sort destination (for AMH systems)
     sort_destination = Column(
-        SQLEnum(SortDestination, name="sort_destination_enum", native_enum=False),
+        String(50),
     )
     sort_bin = Column(String(50))  # Physical bin identifier
 
@@ -358,7 +358,7 @@ class CheckInResult(Base):
 
     # Exception details
     exception_type = Column(
-        SQLEnum(ExceptionType, name="exception_type_enum", native_enum=False),
+        String(50),
     )
     exception_message = Column(Text)
     exception_resolved = Column(Boolean, default=False)
@@ -479,7 +479,7 @@ class CheckInException(Base):
 
     # Exception details
     exception_type = Column(
-        SQLEnum(ExceptionType, name="checkin_exception_type_enum", native_enum=False),
+        String(50),
         index=True
     )
     severity = Column(String(20), default="normal")  # low, normal, high, critical

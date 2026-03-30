@@ -65,7 +65,7 @@ class Fund(Base, TimestampMixin):
 
     # Settings
     status = Column(
-        SQLEnum(FundStatus, name="fund_status_enum", native_enum=False),
+        String(50),
         default=FundStatus.ACTIVE,
         nullable=False,
     )
@@ -158,14 +158,14 @@ class SelectionListItem(Base, TimestampMixin):
 
     # Source info
     source = Column(
-        SQLEnum(SelectionSource, name="selection_source_enum", native_enum=False),
+        String(50),
         default=SelectionSource.MANUAL,
     )
     source_id = Column(String(100))  # Open Library key or Google Books ID
 
     # Priority and tracking
     priority = Column(
-        SQLEnum(SelectionPriority, name="selection_priority_enum", native_enum=False),
+        String(50),
         default=SelectionPriority.MEDIUM,
     )
     requested_by_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -197,9 +197,7 @@ class PurchaseOrder(Base, TimestampMixin):
     actual_delivery = Column(Date)
 
     status = Column(
-        SQLEnum(
-            PurchaseOrderStatus, name="purchase_order_status_enum", native_enum=False
-        ),
+        String(50),
         default=PurchaseOrderStatus.DRAFT,
         nullable=False,
         index=True,

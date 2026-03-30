@@ -63,7 +63,7 @@ class ShelfReadingSession(Base):
 
     # Status
     status = Column(
-        SQLEnum(ShelfReadingStatus, name="shelf_reading_status_enum", native_enum=False),
+        String(50),
         default=ShelfReadingStatus.IN_PROGRESS,
         nullable=False,
     )
@@ -123,7 +123,7 @@ class ShelfReadingScan(Base):
 
     # Result
     result = Column(
-        SQLEnum(ScanResult, name="scan_result_enum", native_enum=False),
+        String(50),
         nullable=False,
     )
     expected_location = Column(String(100), nullable=True)  # Where item should be
@@ -156,7 +156,7 @@ class ShelfReadingSchedule(Base):
 
     # Schedule
     frequency = Column(
-        SQLEnum(ScheduleFrequency, name="schedule_frequency_enum", native_enum=False),
+        String(50),
         nullable=False,
     )
     is_active = Column(Boolean, default=True, nullable=False)

@@ -771,7 +771,7 @@ class ReadingPrize(Base, TimestampMixin):
 
     # Prize type and value
     prize_type = Column(
-        SQLEnum(PrizeType, name="prize_type_enum", native_enum=False),
+        String(50),
         nullable=False
     )
     prize_value = Column(String(500), nullable=True)  # e.g., "$10", "1 month free pass", "Book title"
@@ -874,7 +874,7 @@ class PrizeRedemption(Base, TimestampMixin):
 
     # Status tracking
     status = Column(
-        SQLEnum(RedemptionStatus, name="redemption_status_enum", native_enum=False),
+        String(50),
         default=RedemptionStatus.PENDING,
         nullable=False,
         index=True
@@ -1106,12 +1106,12 @@ class Leaderboard(Base, TimestampMixin):
 
     # Configuration
     leaderboard_type = Column(
-        SQLEnum(LeaderboardType, name="leaderboard_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
     period = Column(
-        SQLEnum(LeaderboardPeriod, name="leaderboard_period_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )

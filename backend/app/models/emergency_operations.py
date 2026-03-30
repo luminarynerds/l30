@@ -41,7 +41,7 @@ class OfflineMode(Base):
 
     # Mode status
     status = Column(
-        SQLEnum(OfflineModeStatus, name="offline_status_enum", native_enum=False),
+        String(50),
         default=OfflineModeStatus.ONLINE, nullable=False, index=True
     )
 
@@ -352,7 +352,7 @@ class BuildingClosure(Base):
 
     # Closure details
     closure_reason = Column(
-        SQLEnum(BuildingClosureReason, name="closure_reason_enum", native_enum=False),
+        String(50),
         nullable=False, index=True
     )
     reason_details = Column(Text, nullable=False)
@@ -427,7 +427,7 @@ class ServiceContinuityPriority(Base):
 
     # Priority level
     priority = Column(
-        SQLEnum(ServicePriority, name="priority_enum", native_enum=False),
+        String(50),
         nullable=False, index=True
     )
 
@@ -545,7 +545,7 @@ class DamagedItem(Base):
 
     # Assessment outcome
     assessment_status = Column(
-        SQLEnum(DamageAssessmentStatus, name="damage_status_enum", native_enum=False),
+        String(50),
         default=DamageAssessmentStatus.NOT_ASSESSED, nullable=False, index=True
     )
 
@@ -660,7 +660,7 @@ class PostDisasterAssessment(Base):
 
     # Assessment scope
     phase = Column(
-        SQLEnum(DisasterAssessmentPhase, name="assessment_phase_enum", native_enum=False),
+        String(50),
         default=DisasterAssessmentPhase.INITIAL, nullable=False
     )
     areas_assessed = Column(JSON, nullable=False)  # Rooms/sections assessed

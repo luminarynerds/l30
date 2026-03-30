@@ -77,10 +77,10 @@ class RFIDReader(Base):
 
     # Type and protocol
     reader_type = Column(
-        SQLEnum(RFIDReaderType, name="rfid_reader_type_enum", native_enum=False),
+        String(50),
     )
     protocol = Column(
-        SQLEnum(RFIDProtocol, name="rfid_protocol_enum", native_enum=False),
+        String(50),
         default=RFIDProtocol.SIP2,
         nullable=False,
     )
@@ -96,7 +96,7 @@ class RFIDReader(Base):
 
     # Status and health
     status = Column(
-        SQLEnum(RFIDReaderStatus, name="rfid_reader_status_enum", native_enum=False),
+        String(50),
         default=RFIDReaderStatus.OFFLINE,
         nullable=False,
     )
@@ -187,7 +187,7 @@ class RFIDSession(Base):
 
     # Session identification
     session_type = Column(
-        SQLEnum(RFIDSessionType, name="rfid_session_type_enum", native_enum=False),
+        String(50),
     )
 
     # Reader and operator
@@ -290,7 +290,7 @@ class SecurityAlert(Base):
 
     # Alert type
     alert_type = Column(
-        SQLEnum(SecurityAlertType, name="security_alert_type_enum", native_enum=False),
+        String(50),
     )
 
     # Tag/Item info

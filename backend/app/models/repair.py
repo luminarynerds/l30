@@ -54,11 +54,11 @@ class RepairRecord(Base, TimestampMixin):
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True,
     )
     repair_type = Column(
-        SQLEnum(RepairType, name="repair_type_enum", native_enum=False),
+        String(50),
         nullable=False,
     )
     status = Column(
-        SQLEnum(RepairStatus, name="repair_status_enum", native_enum=False),
+        String(50),
         nullable=False, default=RepairStatus.assessed,
     )
     damage_description = Column(Text, nullable=True)

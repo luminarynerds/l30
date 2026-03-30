@@ -98,7 +98,7 @@ class FoundItem(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(FoundItemStatus, name="found_item_status_enum", native_enum=False),
+        String(50),
         default=FoundItemStatus.LOGGED,
         nullable=False,
     )
@@ -107,7 +107,7 @@ class FoundItem(Base):
     retention_period_days = Column(Integer, default=30, nullable=False)
     retention_end_date = Column(DateTime(timezone=True), nullable=False)
     disposal_method = Column(
-        SQLEnum(DisposalMethod, name="disposal_method_enum", native_enum=False),
+        String(50),
         nullable=True,
     )
     disposed_at = Column(DateTime(timezone=True), nullable=True)
@@ -252,7 +252,7 @@ class FoundItemMatch(Base):
 
     # Match scoring
     confidence_level = Column(
-        SQLEnum(MatchConfidenceLevel, name="match_confidence_level_enum", native_enum=False),
+        String(50),
         default=MatchConfidenceLevel.MEDIUM,
         nullable=False,
     )
@@ -320,7 +320,7 @@ class FoundItemClaimVerification(Base):
 
     # Verification status
     status = Column(
-        SQLEnum(ClaimVerificationStatus, name="claim_verification_status_enum", native_enum=False),
+        String(50),
         default=ClaimVerificationStatus.PENDING,
         nullable=False,
     )

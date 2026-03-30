@@ -137,7 +137,7 @@ class ProgramTemplate(Base, TimestampMixin):
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
     category = Column(
-        SQLEnum(TemplateCategory, name="template_category_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
@@ -227,7 +227,7 @@ class TemplateBudgetItem(Base):
 
     description = Column(String(255), nullable=False)
     category = Column(
-        SQLEnum(BudgetItemCategory, name="budget_item_category_enum", native_enum=False),
+        String(50),
         nullable=False
     )
     estimated_amount = Column(Numeric(10, 2), nullable=False)
@@ -271,7 +271,7 @@ class TemplateMarketingMilestone(Base):
     )
 
     milestone_type = Column(
-        SQLEnum(MarketingMilestoneType, name="marketing_milestone_type_enum", native_enum=False),
+        String(50),
         nullable=False
     )
     description = Column(String(500), nullable=False)
@@ -401,7 +401,7 @@ class ProgramBudgetItem(Base, TimestampMixin):
 
     description = Column(String(255), nullable=False)
     category = Column(
-        SQLEnum(BudgetItemCategory, name="budget_item_category_enum", native_enum=False),
+        String(50),
         nullable=False
     )
     estimated_amount = Column(Numeric(10, 2), nullable=False, default=Decimal("0.00"))
@@ -443,7 +443,7 @@ class ProgramSupplyItem(Base, TimestampMixin):
     actual_cost = Column(Numeric(10, 2), nullable=True)
 
     status = Column(
-        SQLEnum(SupplyItemStatus, name="supply_item_status_enum", native_enum=False),
+        String(50),
         default=SupplyItemStatus.NEEDED,
         nullable=False
     )
@@ -493,7 +493,7 @@ class ProgramRoomBooking(Base, TimestampMixin):
     )
 
     status = Column(
-        SQLEnum(BookingStatus, name="program_booking_status_enum", native_enum=False),
+        String(50),
         default=BookingStatus.PENDING,
         nullable=False
     )
@@ -529,7 +529,7 @@ class ProgramEquipmentBooking(Base, TimestampMixin):
     equipment_type_requested = Column(String(100), nullable=False)
     quantity = Column(Integer, default=1, nullable=False)
     status = Column(
-        SQLEnum(BookingStatus, name="program_booking_status_enum", native_enum=False),
+        String(50),
         default=BookingStatus.PENDING,
         nullable=False
     )
@@ -560,7 +560,7 @@ class ProgramMarketingMilestone(Base, TimestampMixin):
     )
 
     milestone_type = Column(
-        SQLEnum(MarketingMilestoneType, name="marketing_milestone_type_enum", native_enum=False),
+        String(50),
         nullable=False
     )
     description = Column(String(500), nullable=False)
@@ -618,7 +618,7 @@ class ProgramVolunteerAssignment(Base, TimestampMixin):
 
     role = Column(String(100), nullable=False)  # e.g., "setup", "registration", "cleanup"
     status = Column(
-        SQLEnum(VolunteerAssignmentStatus, name="volunteer_assignment_status_enum", native_enum=False),
+        String(50),
         default=VolunteerAssignmentStatus.REQUESTED,
         nullable=False
     )
@@ -660,19 +660,19 @@ class ProgramEvaluation(Base, TimestampMixin):
 
     # Overall ratings
     overall_rating = Column(
-        SQLEnum(EvaluationRating, name="evaluation_rating_enum", native_enum=False),
+        String(50),
         nullable=True
     )
     content_quality_rating = Column(
-        SQLEnum(EvaluationRating, name="evaluation_rating_enum", native_enum=False),
+        String(50),
         nullable=True
     )
     logistics_rating = Column(
-        SQLEnum(EvaluationRating, name="evaluation_rating_enum", native_enum=False),
+        String(50),
         nullable=True
     )
     engagement_rating = Column(
-        SQLEnum(EvaluationRating, name="evaluation_rating_enum", native_enum=False),
+        String(50),
         nullable=True
     )
 

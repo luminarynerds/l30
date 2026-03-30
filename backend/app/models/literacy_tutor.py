@@ -77,7 +77,7 @@ class TutorProfile(Base, TimestampMixin):
 
     # ==================== STATUS AND AVAILABILITY ====================
     status = Column(
-        SQLEnum(TutorStatus, name="tutor_status_enum", native_enum=False),
+        String(50),
         default=TutorStatus.PROSPECTIVE,
         nullable=False,
         index=True
@@ -100,7 +100,7 @@ class TutorProfile(Base, TimestampMixin):
 
     # ==================== CERTIFICATION ====================
     primary_qualification = Column(
-        SQLEnum(QualificationType, name="qualification_type_enum", native_enum=False),
+        String(50),
         nullable=True
     )
     is_certified = Column(Boolean, default=False)
@@ -176,7 +176,7 @@ class LiteracyTutorQualification(Base, TimestampMixin):
 
     # ==================== QUALIFICATION DETAILS ====================
     qualification_type = Column(
-        SQLEnum(QualificationType, name="qualification_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
@@ -209,7 +209,7 @@ class LiteracyTutorTrainingRecord(Base, TimestampMixin):
 
     # ==================== TRAINING DETAILS ====================
     training_topic = Column(
-        SQLEnum(TrainingTopic, name="training_topic_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )

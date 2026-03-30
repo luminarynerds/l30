@@ -152,7 +152,7 @@ class ParentOnboardingSession(Base, TimestampMixin):
     branch_id = Column(Integer, nullable=False, index=True)
 
     status = Column(
-        SQLEnum(ParentOnboardingStatus, name="parent_onboarding_status", native_enum=False),
+        String(50),
         default=ParentOnboardingStatus.scheduled,
         nullable=False,
         index=True,
@@ -192,20 +192,20 @@ class CareCoordinatorAssignment(Base, TimestampMixin):
     parent_session_id = Column(Integer, ForeignKey("parent_onboarding_sessions.id", ondelete="SET NULL"), nullable=True)
 
     status = Column(
-        SQLEnum(CareAssignmentStatus, name="care_assignment_status", native_enum=False),
+        String(50),
         default=CareAssignmentStatus.active,
         nullable=False,
         index=True,
     )
 
     check_in_frequency = Column(
-        SQLEnum(CheckInFrequency, name="check_in_frequency", native_enum=False),
+        String(50),
         default=CheckInFrequency.biweekly,
         nullable=False,
     )
 
     risk_level = Column(
-        SQLEnum(RiskLevel, name="care_risk_level", native_enum=False),
+        String(50),
         default=RiskLevel.low,
         nullable=False,
     )
@@ -232,7 +232,7 @@ class CareCoordinatorCheckIn(Base, TimestampMixin):
     assignment_id = Column(Integer, ForeignKey("care_coordinator_assignments.id", ondelete="CASCADE"), nullable=False, index=True)
 
     check_in_type = Column(
-        SQLEnum(CareCheckInType, name="care_check_in_type", native_enum=False),
+        String(50),
         nullable=False,
     )
 
@@ -311,7 +311,7 @@ class ChildcareSession(Base, TimestampMixin):
     age_range_max_months = Column(Integer, default=60)  # Up to 5 years
 
     status = Column(
-        SQLEnum(ChildcareSessionStatus, name="childcare_session_status", native_enum=False),
+        String(50),
         default=ChildcareSessionStatus.available,
         nullable=False,
         index=True,
@@ -340,7 +340,7 @@ class ChildcareRegistration(Base, TimestampMixin):
     emergency_contact_phone = Column(String(50), nullable=False)
 
     status = Column(
-        SQLEnum(ChildcareRegistrationStatus, name="childcare_registration_status", native_enum=False),
+        String(50),
         default=ChildcareRegistrationStatus.registered,
         nullable=False,
     )
@@ -371,7 +371,7 @@ class ParentConnectionGroup(Base, TimestampMixin):
     branch_id = Column(Integer, nullable=False, index=True)
 
     group_type = Column(
-        SQLEnum(ConnectionGroupType, name="connection_group_type", native_enum=False),
+        String(50),
         default=ConnectionGroupType.general,
         nullable=False,
         index=True,
@@ -379,7 +379,7 @@ class ParentConnectionGroup(Base, TimestampMixin):
 
     max_members = Column(Integer, default=12)
     meeting_frequency = Column(
-        SQLEnum(MeetingFrequency, name="meeting_frequency", native_enum=False),
+        String(50),
         default=MeetingFrequency.weekly,
         nullable=False,
     )
@@ -406,7 +406,7 @@ class ParentConnectionGroupMember(Base, TimestampMixin):
     patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     status = Column(
-        SQLEnum(GroupMemberStatus, name="group_member_status", native_enum=False),
+        String(50),
         default=GroupMemberStatus.active,
         nullable=False,
     )
@@ -438,7 +438,7 @@ class ServiceEnrollmentFacilitation(Base, TimestampMixin):
 
     service_name = Column(String(300), nullable=False)
     status = Column(
-        SQLEnum(EnrollmentFacilitationStatus, name="enrollment_facilitation_status", native_enum=False),
+        String(50),
         default=EnrollmentFacilitationStatus.identified,
         nullable=False,
         index=True,
@@ -473,12 +473,12 @@ class ParentHomeVisit(Base, TimestampMixin):
     parent_session_id = Column(Integer, ForeignKey("parent_onboarding_sessions.id", ondelete="SET NULL"), nullable=True)
 
     purpose = Column(
-        SQLEnum(HomeVisitPurpose, name="home_visit_purpose", native_enum=False),
+        String(50),
         nullable=False,
     )
 
     status = Column(
-        SQLEnum(HomeVisitStatus, name="home_visit_status", native_enum=False),
+        String(50),
         default=HomeVisitStatus.scheduled,
         nullable=False,
         index=True,

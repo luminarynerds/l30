@@ -68,12 +68,12 @@ class LiteracyOutcome(Base, TimestampMixin):
 
     # ==================== OUTCOME DETAILS ====================
     outcome_type = Column(
-        SQLEnum(OutcomeType, name="outcome_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
     outcome_category = Column(
-        SQLEnum(OutcomeCategory, name="outcome_category_enum", native_enum=False),
+        String(50),
         nullable=True
     )
     outcome_date = Column(Date, nullable=False, index=True)
@@ -133,7 +133,7 @@ class LiteracyImpactMetrics(Base, TimestampMixin):
 
     # ==================== REPORTING PERIOD ====================
     period_type = Column(
-        SQLEnum(ReportingPeriod, name="reporting_period_enum", native_enum=False),
+        String(50),
         nullable=False
     )
     period_start = Column(Date, nullable=False)

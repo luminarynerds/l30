@@ -73,7 +73,7 @@ class LiteracyAuditLog(Base, TimestampMixin):
 
     # ==================== ACTION TRACKING ====================
     action = Column(
-        SQLEnum(AuditAction, name="audit_action_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
@@ -124,12 +124,12 @@ class LiteracyConsentRecord(Base, TimestampMixin):
 
     # ==================== CONSENT DETAILS ====================
     consent_type = Column(
-        SQLEnum(ConsentType, name="consent_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
     status = Column(
-        SQLEnum(ConsentStatus, name="consent_status_enum", native_enum=False),
+        String(50),
         default=ConsentStatus.PENDING,
         nullable=False,
         index=True

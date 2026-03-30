@@ -54,7 +54,7 @@ class PatronPurchaseRequest(Base, TimestampMixin):
     author = Column(String(255))
     isbn = Column(String(20), index=True)
     material_type = Column(
-        SQLEnum(RequestMaterialType, name="request_material_type_enum", native_enum=False),
+        String(50),
         default=RequestMaterialType.BOOK,
         nullable=False,
     )
@@ -64,7 +64,7 @@ class PatronPurchaseRequest(Base, TimestampMixin):
 
     # Status workflow
     status = Column(
-        SQLEnum(PurchaseRequestStatus, name="purchase_request_status_enum", native_enum=False),
+        String(50),
         default=PurchaseRequestStatus.PENDING,
         nullable=False,
         index=True,

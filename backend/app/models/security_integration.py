@@ -47,7 +47,7 @@ class SecuritySystem(Base):
 
     # System identification
     system_type = Column(
-        SQLEnum(SystemType, name="system_type_enum", native_enum=False),
+        String(50),
         nullable=False, index=True
     )
     system_name = Column(String(200), nullable=False)
@@ -60,7 +60,7 @@ class SecuritySystem(Base):
 
     # Status
     status = Column(
-        SQLEnum(IntegrationStatus, name="integration_status_enum", native_enum=False),
+        String(50),
         default=IntegrationStatus.ACTIVE, nullable=False
     )
 

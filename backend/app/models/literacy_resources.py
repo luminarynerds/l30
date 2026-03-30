@@ -93,29 +93,29 @@ class LiteracyResource(Base, TimestampMixin):
 
     # ==================== RESOURCE CLASSIFICATION ====================
     resource_type = Column(
-        SQLEnum(ResourceType, name="resource_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
     format = Column(
-        SQLEnum(ResourceFormat, name="resource_format_enum", native_enum=False),
+        String(50),
         nullable=False,
         default=ResourceFormat.PRINT
     )
 
     # ==================== LEVEL TARGETING ====================
     min_level = Column(
-        SQLEnum(AssessmentLevel, name="assessment_level_enum", native_enum=False),
+        String(50),
         nullable=True
     )
     max_level = Column(
-        SQLEnum(AssessmentLevel, name="assessment_level_enum", native_enum=False),
+        String(50),
         nullable=True
     )
 
     # ==================== CONTENT CATEGORIZATION ====================
     theme = Column(
-        SQLEnum(ResourceTheme, name="resource_theme_enum", native_enum=False),
+        String(50),
         nullable=True
     )
     keywords = Column(Text, nullable=True)  # Comma-separated search keywords
@@ -217,15 +217,15 @@ class LiteracyCollection(Base, TimestampMixin):
 
     # ==================== TARGETING ====================
     min_level = Column(
-        SQLEnum(AssessmentLevel, name="assessment_level_enum", native_enum=False),
+        String(50),
         nullable=True
     )
     max_level = Column(
-        SQLEnum(AssessmentLevel, name="assessment_level_enum", native_enum=False),
+        String(50),
         nullable=True
     )
     theme = Column(
-        SQLEnum(ResourceTheme, name="resource_theme_enum", native_enum=False),
+        String(50),
         nullable=True
     )
 
