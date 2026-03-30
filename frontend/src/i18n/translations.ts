@@ -9,7 +9,7 @@ import * as Sentry from "@sentry/browser"
 
 import enTranslations from './translations/en.json'
 
-export type Language = 'en'
+export type Language = 'en' | 'es' | 'fr'
 
 interface LanguageInfo {
   name: string
@@ -20,6 +20,8 @@ interface LanguageInfo {
 
 export const languages: Record<Language, LanguageInfo> = {
   en: { name: 'English', nativeName: 'English', flag: '🇺🇸', rtl: false },
+  es: { name: 'Spanish', nativeName: 'Español', flag: '🇲🇽', rtl: false },
+  fr: { name: 'French', nativeName: 'Français', flag: '🇫🇷', rtl: false },
 }
 
 export const LANGUAGES = languages
@@ -27,7 +29,7 @@ export const LANGUAGES = languages
 // Translation storage
 type TranslationObject = Record<string, unknown>
 
-const translations: Record<Language, TranslationObject> = {
+const translations: Partial<Record<Language, TranslationObject>> & { en: TranslationObject } = {
   en: enTranslations,
 }
 
@@ -39,7 +41,24 @@ const loadedLanguages = new Set<Language>(['en'])
  */
 export async function loadLanguage(lang: Language): Promise<void> {
   if (loadedLanguages.has(lang)) return
-  // Only 'en' is supported and pre-loaded; nothing to do for unknown languages
+
+  try {
+    let mod: { default: TranslationObject }
+    switch (lang) {
+      case 'es':
+        mod = await import('./translations/es.json')
+        break
+      case 'fr':
+        mod = await import('./translations/fr.json')
+        break
+      default:
+        return
+    }
+    translations[lang] = mod.default
+    loadedLanguages.add(lang)
+  } catch (err) {
+    Sentry.captureException(err)
+  }
 }
 
 /**

@@ -26,8 +26,21 @@ const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
 const ActionGrid = lazy(() => import('@/components/ActionGrid'))
 
 
+
+const LIBRARY_QUOTES = [
+  { text: "A library is a place where you can lose your innocence without losing your dignity.", author: "John Ciardi" },
+  { text: "A library is not a luxury but one of the necessities of life.", author: "Henry Ward Beecher" },
+  { text: "Whatever the cost of our libraries, the price is cheap compared to that of an ignorant nation.", author: "Walter Cronkite" },
+  { text: "The only thing that you absolutely have to know, is the location of the library.", author: "Albert Einstein" },
+  { text: "When in doubt, go to the library.", author: "J.K. Rowling" },
+  { text: "Libraries store the energy that fuels the imagination.", author: "Sidney Sheldon" },
+  { text: "A great library contains the diary of the human race.", author: "George Mercer Dawson" },
+  { text: "I have always imagined that paradise will be a kind of library.", author: "Jorge Luis Borges" },
+]
+
 export default function HomePage(): React.ReactElement {
   usePageTitle('')
+  const [quoteIndex, setQuoteIndex] = useState(() => Math.floor(Math.random() * LIBRARY_QUOTES.length))
   const navigate = useNavigate()
   const { t } = useTranslation()
   const { isAuthenticated } = useAuth()
@@ -41,6 +54,15 @@ export default function HomePage(): React.ReactElement {
       navigate('/onboarding/welcome', { replace: true })
     }
   }, [isEssentialsMode, shouldShowPatronOnboarding, navigate])
+
+
+  // Rotate quotes every 12 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setQuoteIndex((prev) => (prev + 1) % LIBRARY_QUOTES.length)
+    }, 12000)
+    return () => clearInterval(timer)
+  }, [])
 
   // Fetch upcoming events for homepage
   const { data: eventsData } = useQuery({
@@ -225,9 +247,9 @@ export default function HomePage(): React.ReactElement {
               const formData = new FormData(e.currentTarget)
               const query = formData.get('faqSearch') as string
               if (query?.trim()) {
-                navigate(`/faq?q=${encodeURIComponent(query.trim())}`)
+                navigate(`/help?q=${encodeURIComponent(query.trim())}`)
               } else {
-                navigate('/faq')
+                navigate('/help')
               }
             }}
             className="flex-1 relative"
@@ -241,10 +263,10 @@ export default function HomePage(): React.ReactElement {
             />
           </form>
           <Link
-            to="/faq"
+            to="/help"
             className="text-sm font-medium text-sage-800 dark:text-lsc-orange-light hover:underline whitespace-nowrap"
           >
-            {t('home.quickAnswers.seeAll')} →
+            Help Center →
           </Link>
         </div>
       </section>
@@ -264,7 +286,7 @@ export default function HomePage(): React.ReactElement {
               <a href="tel:988" className="inline-flex items-center justify-center min-h-[44px] text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
                 988 Crisis Line
               </a>
-              <Link to="/community" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+              <Link to="/community" className="inline-flex items-center justify-center min-h-[44px] text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
                 {t('home.lifeline.moreHelp')}
               </Link>
             </div>
@@ -305,11 +327,11 @@ export default function HomePage(): React.ReactElement {
 
       {/* Bottom — the feeling you leave with */}
       <section ref={closingRef} className="text-center py-4 scroll-reveal">
-        <p className="font-serif text-xl md:text-2xl font-bold text-gradient-warm max-w-2xl mx-auto leading-snug">
-          {t('home.closing.statement')}
+        <p className="font-serif text-lg sm:text-xl md:text-2xl font-bold text-gradient-warm max-w-2xl mx-auto leading-snug motion-safe:transition-opacity duration-500" key={quoteIndex}>
+          {LIBRARY_QUOTES[quoteIndex]?.text}
         </p>
         <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1 italic">
-          — John Ciardi
+          — {LIBRARY_QUOTES[quoteIndex]?.author}
         </p>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-3 max-w-lg mx-auto">
           {t('home.closing.subtext')}

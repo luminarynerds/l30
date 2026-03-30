@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   ArrowRightLeft,
-  BookOpen,
   Briefcase,
   MoreHorizontal,
   X,
@@ -18,7 +17,6 @@ import {
   ShoppingCart,
   Feather,
   Scale,
-  Star,
   Bookmark,
   GraduationCap,
   DoorOpen,
@@ -126,40 +124,53 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   // Max 5 items per section for cognitive load management
   // ─────────────────────────────────────────────────────────
 
+  // Services — things you use
   const servicesItems = useMemo(
     () => [
       ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen }] : []),
-      { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
-      { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
+      { to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard },
       ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck }] : []),
-      { to: '/register', label: t('navigation.getALibraryCard'), icon: CreditCard },
-      { to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale },
-      { to: '/donate', label: t('footer.donate'), icon: Heart },
-      { to: '/contact', label: 'Contact Us', icon: PhoneIcon },
-      { to: '/community', label: 'Community Help', icon: UsersIcon },
-      { to: '/help-guide', label: 'Life Situations', icon: Heart },
     ],
     [t, isFeatureEnabled]
   )
 
+  // Help & Support — places you go for help
+  const helpSupportItems = useMemo(
+    () => [
+      { to: '/get-help', label: t('navigation.getHelp'), icon: MessageCircle },
+      { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
+      { to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale },
+      { to: '/contact', label: 'Contact Us', icon: PhoneIcon },
+    ],
+    [t]
+  )
+
+  // Explore — browse, discover, learn
   const exploreItems = useMemo(
     () => [
-      { to: '/digital', label: t('navigation.onlineResources'), icon: Monitor },
-      ...(isAuthenticated ? [{ to: '/my-shelf', label: 'My Shelf', icon: BookOpen }] : []),
+      { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor },
       ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark }] : []),
       ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap }] : []),
       ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather }] : []),
+      { to: '/book-clubs', label: 'Book Clubs', icon: UsersIcon },
       { to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale },
-      { to: '/staff-reviews', label: 'Staff Reviews', icon: Star },
-      ...(isFeatureEnabled('ama_enabled') ? [{ to: '/amas', label: 'Author AMAs', icon: MessageCircle }] : []),
     ],
-    [t, isAuthenticated, isFeatureEnabled]
+    [t, isFeatureEnabled]
   )
 
+  // Community — life beyond books
+  const communityItems = useMemo(
+    () => [
+      { to: '/help-guide', label: 'Life Situations & Community Help', icon: Heart },
+      ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/parent-mentors', label: 'Parent Mentors', icon: Heart }] : []),
+    ],
+    [t, isFeatureEnabled]
+  )
+
+  // Visit — physical library
   const visitItems = useMemo(
     () => [
       ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench }] : []),
-      ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.meetingRooms'), icon: DoorOpen }] : []),
       ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel }] : []),
     ],
     [t, isFeatureEnabled]
@@ -271,7 +282,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
               {/* Quick-action tiles */}
               <div className="flex flex-wrap gap-2 px-4 pb-3 flex-shrink-0">
                 <Link
-                  to="/ask-librarian"
+                  to="/get-help"
                   className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm font-medium transition-colors hover:bg-lsc-orange/15 dark:hover:bg-lsc-orange/20 touch-manipulation"
                 >
                   <MessageCircle aria-hidden="true" className="w-4 h-4" />
@@ -291,7 +302,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
                 >
                   <Monitor aria-hidden="true" className="w-4 h-4" />
-                  {t('navigation.onlineResources')}
+                  {t('navigation.digitalResources')}
                 </Link>
               </div>
 
@@ -313,12 +324,32 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   </div>
                 )}
 
-                {/* Services */}
+                {/* Library Services */}
+                {servicesItems.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                      {t('navigation.libraryServices')}
+                    </h3>
+                    {servicesItems.map(({ to, label, icon: Icon }) => (
+                      <Link
+                        key={to}
+                        to={to}
+                        className={linkClasses(to)}
+                        aria-current={isActive(to) ? 'page' : undefined}
+                      >
+                        <Icon aria-hidden="true" className="w-5 h-5" />
+                        <span className="text-base">{label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                {/* Help & Support */}
                 <div>
                   <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                    {t('navigation.services')}
+                    {t('navigation.helpAndSupport')}
                   </h3>
-                  {servicesItems.map(({ to, label, icon: Icon }) => (
+                  {helpSupportItems.map(({ to, label, icon: Icon }) => (
                     <Link
                       key={to}
                       to={to}
@@ -337,6 +368,24 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     {t('navigation.explore')}
                   </h3>
                   {exploreItems.map(({ to, label, icon: Icon }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={linkClasses(to)}
+                      aria-current={isActive(to) ? 'page' : undefined}
+                    >
+                      <Icon aria-hidden="true" className="w-5 h-5" />
+                      <span className="text-base">{label}</span>
+                    </Link>
+                  ))}
+                </div>
+
+                {/* Community */}
+                <div>
+                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                    {t('navigation.community')}
+                  </h3>
+                  {communityItems.map(({ to, label, icon: Icon }) => (
                     <Link
                       key={to}
                       to={to}
@@ -380,9 +429,9 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       { to: '/staff/circulation', label: 'Circulation', icon: ArrowRightLeft },
                       ...(isFeatureEnabled('acquisition_enabled') ? [{ to: '/staff/acquisition', label: 'Acquisitions', icon: ShoppingCart }] : []),
                       ...(isFeatureEnabled('indie_platform_enabled') ? [
-                        { to: '/staff/indie-dmca', label: t('nav.dmcaReview') || 'DMCA Review', icon: Scale },
-                        { to: '/staff/indie-verification', label: t('nav.verificationQueue') || 'Verification Queue', icon: Feather },
-                        { to: '/staff/indie-downloads', label: t('nav.downloadMonitor') || 'Download Monitor', icon: Monitor },
+                        { to: '/staff/indie-dmca', label: 'DMCA Review', icon: Scale },
+                        { to: '/staff/indie-verification', label: 'Verification Queue', icon: Feather },
+                        { to: '/staff/indie-downloads', label: 'Download Monitor', icon: Monitor },
                       ] : []),
                     ].map(({ to, label, icon: Icon }) => (
                       <Link
