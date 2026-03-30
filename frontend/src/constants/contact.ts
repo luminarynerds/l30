@@ -18,10 +18,10 @@ export const INDIE_EMAIL = 'indie@littleschitt.com'
 export const EVENTS_EMAIL = 'events@littleschitt.com'
 
 // Phone
-export const CONTACT_PHONE = '(555) 123-4567'
+export const CONTACT_PHONE = '(555) 867-5309'
 
 // Support phone
-export const SUPPORT_PHONE = '(555) 123-4567'
+export const SUPPORT_PHONE = '(555) 867-5309'
 
 // Library address
 export const LIBRARY_ADDRESS = '1234 Main Street'

@@ -2157,12 +2157,12 @@
       "kidsTeens": "Kids & Teens",
       "bookClubs": "Book Clubs",
       "getHelp": "Get Help",
-      "legalAid": "Legal Help",
+      "legalAid": "Legal Resources",
       "libraryOfThings": "Library of Things"
     },
     "quickAnswers": {
-      "searchPlaceholder": "Search FAQs...",
-      "seeAll": "See all FAQs",
+      "searchPlaceholder": "Search for help...",
+      "seeAll": "Help Center",
       "title": "Quick Answers"
     },
     "welcome": {
@@ -2300,7 +2300,7 @@
     "getALibraryCard": "Get a Library Card",
     "getALibraryCardDesc": "Sign up for free access to all services",
     "getHelp": "Get Help",
-    "legalHelp": "Legal Help",
+    "legalHelp": "Legal Resources",
     "legalHelpDesc": "Free legal resources, forms, and aid connections",
     "parentMentors": "Parent Mentors",
     "parentMentorsDesc": "Connect with a parent who gets it",
@@ -2348,6 +2348,8 @@
     "seedLibrary": "Seed Library",
     "seedLibraryDesc": "Borrow and share garden seeds",
     "services": "Services",
+    "libraryServices": "Library Services",
+    "helpAndSupport": "Help & Support",
     "settings": "Settings",
     "siteSettings": "Site Settings",
     "skipToMainContent": "Skip to main content",

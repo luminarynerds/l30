@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo, useCallback, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Library, Heart, Star } from 'lucide-react'
+import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Heart, Phone as PhoneIcon } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -102,17 +102,24 @@ export default function Layout(): React.ReactElement {
   // ─────────────────────────────────────────────────────────
 
   // 1. "Services" dropdown - What can the library do for me?
+  // Split into "Library Services" (patron-facing) and "Help & Support"
   const servicesSections = useMemo(
     () => [
       {
-        heading: t('navigation.services'),
+        heading: t('navigation.libraryServices'),
         items: [
           ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen, description: t('navigation.reserveARoomDesc') }] : []),
-          { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: t('navigation.techSupportDesc') },
-          { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle, description: t('components.layout.chatEmailOrCallFor') },
+          { to: '/get-started', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') },
           ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
-          { to: '/register', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') },
+        ],
+      },
+      {
+        heading: t('navigation.helpAndSupport'),
+        items: [
+          { to: '/get-help', label: t('navigation.getHelp'), icon: MessageCircle, description: t('components.layout.chatEmailOrCallFor') },
+          { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: t('navigation.techSupportDesc') },
           { to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale, description: t('navigation.legalHelpDesc') || 'Free legal resources, forms, and aid connections' },
+          { to: '/contact', label: 'Contact Us', icon: PhoneIcon, description: 'Phone, email, and visit information' },
         ],
       },
     ],
@@ -125,20 +132,16 @@ export default function Layout(): React.ReactElement {
       {
         heading: t('navigation.explore'),
         items: [
-          { to: '/digital', label: t('navigation.onlineResources'), icon: Monitor, description: t('navigation.onlineResourcesDesc') },
-          { to: '/ebooks', label: 'eBooks', icon: Library, description: t('components.layout.browseAndBorrowDigitalBooks') },
-          ...(isAuthenticated ? [{ to: '/account?tab=ebooks', label: 'My eBooks', icon: BookMarked, description: 'All your borrowed eBooks in one place' }] : []),
-          ...(isAuthenticated ? [{ to: '/my-shelf', label: 'My Shelf', icon: BookOpen, description: 'Track what you\'re reading' }] : []),
+          { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') },
           ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
           ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap, description: t('navigation.learningAndClassesDesc') }] : []),
           ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),
+          { to: '/book-clubs', label: 'Book Clubs', icon: BookOpen, description: 'Join a reading community' },
           { to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale, description: t('navigation.intellectualFreedomDesc') },
-          { to: '/staff-reviews', label: 'Staff Reviews', icon: Star, description: 'Book reviews by our librarians' },
-          ...(isFeatureEnabled('ama_enabled') ? [{ to: '/amas', label: 'Author AMAs', icon: MessageCircle, description: 'Live Q&A sessions with authors' }] : []),
         ],
       },
     ],
-    [t, isFeatureEnabled, isAuthenticated]
+    [t, isFeatureEnabled]
   )
 
   // 3. "Visit" dropdown - Physical library information
@@ -149,9 +152,7 @@ export default function Layout(): React.ReactElement {
         items: [
           { to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin, description: t('navigation.hoursAndLocationsDesc') },
           ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') }] : []),
-          ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.meetingRooms'), icon: DoorOpen, description: t('navigation.meetingRoomsDesc') }] : []),
           ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
-          ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/parent-mentors', label: t('navigation.parentMentors') || 'Parent Mentors', icon: Heart, description: t('navigation.parentMentorsDesc') || 'Connect with a parent who gets it' }] : []),
         ],
       },
     ],
@@ -283,7 +284,7 @@ export default function Layout(): React.ReactElement {
                     <NavLink to="/branches" isActive={isActive('/branches')} icon={MapPin}>
                       {t('navigation.hoursAndLocations')}
                     </NavLink>
-                    <NavLink to="/ask-librarian" isActive={isActive('/ask-librarian')} icon={MessageCircle}>
+                    <NavLink to="/get-help" isActive={isActive('/get-help')} icon={MessageCircle}>
                       {t('navigation.getHelp')}
                     </NavLink>
                   </>
@@ -328,13 +329,13 @@ export default function Layout(): React.ReactElement {
                       align="center"
                     />
 
-                    {/* Get Help - ALWAYS visible, never breakpoint-gated */}
+                    {/* Ask a Librarian - ALWAYS visible, never breakpoint-gated */}
                     <NavLink
                       to="/ask-librarian"
                       isActive={isActive('/ask-librarian')}
                       icon={MessageCircle}
                     >
-                      {t('navigation.getHelp')}
+                      {t('navigation.askALibrarian')}
                     </NavLink>
 
                     {/* Staff - conditional, visible at 2xl+ */}

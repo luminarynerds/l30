@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Search, Monitor, Calendar, Wrench, BookOpen, Users, HelpCircle, Scale, Package } from 'lucide-react'
+import { Monitor, Wrench, BookOpen, Users, Scale, Package } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 
 interface ActionItem {
@@ -13,15 +13,12 @@ const ActionGrid: React.FC = () => {
   const { t } = useTranslation()
 
   const actions: ActionItem[] = [
-    { icon: Search, titleKey: 'home.actionGrid.browseCatalog', link: '/catalog' },
-    { icon: Monitor, titleKey: 'home.actionGrid.digitalResources', link: '/digital' },
-    { icon: Calendar, titleKey: 'home.actionGrid.eventsPrograms', link: '/events' },
     { icon: Wrench, titleKey: 'home.actionGrid.makerspace', link: '/makerspace' },
     { icon: BookOpen, titleKey: 'home.actionGrid.kidsTeens', link: '/youth' },
     { icon: Users, titleKey: 'home.actionGrid.bookClubs', link: '/book-clubs' },
-    { icon: HelpCircle, titleKey: 'home.actionGrid.getHelp', link: '/help' },
     { icon: Scale, titleKey: 'home.actionGrid.legalAid', link: '/legal' },
-    { icon: Package, titleKey: 'home.actionGrid.libraryOfThings', link: '/catalog?type=non-book' },
+    { icon: Monitor, titleKey: 'home.actionGrid.digitalResources', link: '/digital' },
+    { icon: Package, titleKey: 'home.actionGrid.libraryOfThings', link: '/catalog?format=equipment' },
   ]
 
   return (
@@ -35,7 +32,7 @@ const ActionGrid: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         {actions.map((action) => {
           const Icon = action.icon
           return (

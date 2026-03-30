@@ -21,6 +21,15 @@ function formatCountdown(startTime: string): string | null {
   return `in ${minutes}m`
 }
 
+function formatTo12Hour(time: string): string {
+  const parts = time.split(":").map(Number)
+  const h = parts[0] ?? 0
+  const m = parts[1] ?? 0
+  const suffix = h >= 12 ? "PM" : "AM"
+  const hour12 = h % 12 || 12
+  return m === 0 ? `${hour12} ${suffix}` : `${hour12}:${String(m).padStart(2, "0")} ${suffix}`
+}
+
 interface CommunityHeartbeatProps {
   openStatus: { is_open: boolean; opens_at: string | null; closes_at: string | null } | null
   upcomingEvent?: { id: number; title: string; start_time: string } | null
@@ -52,7 +61,7 @@ export default function CommunityHeartbeat({ openStatus, upcomingEvent }: Commun
             <span className="w-2 h-2 rounded-full bg-forest-500 motion-safe:animate-pulse" aria-hidden="true" />
             <span className="text-forest-600 dark:text-forest-400 font-medium">
               {openStatus?.closes_at
-                ? t('home.heartbeat.openUntil', { time: openStatus.closes_at })
+                ? t('home.heartbeat.openUntil', { time: formatTo12Hour(openStatus.closes_at) })
                 : t('home.heartbeat.open')}
             </span>
           </>
@@ -61,7 +70,7 @@ export default function CommunityHeartbeat({ openStatus, upcomingEvent }: Commun
             <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" />
             <span className="text-amber-600 dark:text-amber-400 font-medium">
               {openStatus?.opens_at
-                ? t('home.heartbeat.opensAt', { time: openStatus.opens_at })
+                ? t('home.heartbeat.opensAt', { time: formatTo12Hour(openStatus.opens_at) })
                 : t('home.heartbeat.closed')}
             </span>
           </>
@@ -89,7 +98,7 @@ export default function CommunityHeartbeat({ openStatus, upcomingEvent }: Commun
 
       {/* Hours link */}
       <span className="text-earth-300 dark:text-earth-600 hidden sm:inline" aria-hidden="true">|</span>
-      <Link to="/hours" className="hidden sm:inline hover:text-lsc-orange transition-colors font-medium">
+      <Link to="/branches" className="hidden sm:inline hover:text-lsc-orange transition-colors font-medium">
         {t('home.heartbeat.hoursAndLocation')}
       </Link>
     </div>

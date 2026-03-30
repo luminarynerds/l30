@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import {
   HelpCircle,
   Briefcase,
@@ -11,6 +11,11 @@ import {
   ChevronDown,
   Phone,
   ArrowRight,
+  Users,
+  ExternalLink,
+  Utensils,
+  Stethoscope,
+  Home,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { usePageTitle } from '@/hooks/usePageTitle'
@@ -23,6 +28,57 @@ interface Situation {
   links: { label: string; to: string; description: string }[]
 }
 
+interface CommunityQuickLink {
+  name: string
+  url: string
+}
+
+interface CommunityQuickSection {
+  title: string
+  icon: React.ReactNode
+  links: CommunityQuickLink[]
+}
+
+const communityQuickAccess: CommunityQuickSection[] = [
+  {
+    title: 'Food & Nutrition',
+    icon: <Utensils aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    links: [
+      { name: 'Local Food Bank', url: '#' },
+      { name: 'Community Kitchen Program', url: '#' },
+      { name: 'Meals on Wheels', url: '#' },
+    ],
+  },
+  {
+    title: 'Health & Wellness',
+    icon: <Stethoscope aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    links: [
+      { name: 'Community Health Centre', url: '#' },
+      { name: 'Mental Health Support Line', url: '#' },
+      { name: 'Addiction Services', url: '#' },
+    ],
+  },
+  {
+    title: 'Housing Support',
+    icon: <Home aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    links: [
+      { name: 'Affordable Housing Registry', url: '#' },
+      { name: 'Emergency Shelter Info', url: '#' },
+      { name: 'Rent Assistance Program', url: '#' },
+    ],
+  },
+  {
+    title: 'Family Services',
+    icon: <Baby aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    links: [
+      { name: 'Parent Mentors Program', url: '/parent-mentors' },
+      { name: 'Childcare Subsidies', url: '#' },
+      { name: 'Parenting Programs', url: '#' },
+      { name: 'Youth Services', url: '#' },
+    ],
+  },
+]
+
 const situations: Situation[] = [
   {
     id: 'job-loss',
@@ -32,8 +88,8 @@ const situations: Situation[] = [
     links: [
       { label: 'Career Services & Resume Help', to: '/business?tab=career', description: 'Free resume reviews, interview prep, and job search strategies' },
       { label: 'Free Computer & WiFi Access', to: '/tech', description: 'Use library computers for job applications and email' },
-      { label: 'Financial Wellness Coaching', to: '/community?tab=financial', description: 'Free budgeting help and benefits enrollment' },
-      { label: 'Community Resources', to: '/community', description: 'Food assistance, housing support, and more' },
+      { label: 'Financial Wellness Coaching', to: '#community', description: 'Free budgeting help and benefits enrollment' },
+      { label: 'Community Resources', to: '#community', description: 'Food assistance, housing support, and more' },
     ],
   },
   {
@@ -43,7 +99,7 @@ const situations: Situation[] = [
     color: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
     links: [
       { label: 'Get a Library Card', to: '/card-application', description: 'Free for all residents - just bring an ID and proof of address' },
-      { label: 'Community Resources Directory', to: '/community', description: 'Find local services, organizations, and support' },
+      { label: 'Community Resources Directory', to: '#community', description: 'Find local services, organizations, and support' },
       { label: 'Events & Programs', to: '/events', description: 'Meet people at book clubs, classes, and community events' },
       { label: 'Tech Support & WiFi', to: '/tech', description: 'Free WiFi, computer access, and tech help' },
     ],
@@ -67,9 +123,9 @@ const situations: Situation[] = [
     color: 'text-pink-600 dark:text-pink-400 bg-pink-50 dark:bg-pink-900/20',
     links: [
       { label: "Children's Programs & Storytime", to: '/youth', description: 'Weekly storytime, crafts, and early literacy activities' },
-      { label: 'Parenting Resources', to: '/community?tab=resources', description: 'Books, guides, and community support for new parents' },
+      { label: 'Parenting Resources', to: '#community', description: 'Books, guides, and community support for new parents' },
       { label: 'Family Reading Challenges', to: '/reading-challenge', description: 'Fun reading goals for the whole family' },
-      { label: 'Community Family Services', to: '/community', description: 'Childcare resources, parenting programs, and support groups' },
+      { label: 'Community Family Services', to: '#community', description: 'Childcare resources, parenting programs, and support groups' },
     ],
   },
   {
@@ -78,9 +134,9 @@ const situations: Situation[] = [
     icon: <Heart aria-hidden="true" className="w-6 h-6" />,
     color: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20',
     links: [
-      { label: 'Food Assistance', to: '/community', description: 'Local food banks, community kitchens, and meal programs' },
-      { label: 'Housing & Shelter Info', to: '/community', description: 'Emergency shelter, affordable housing, and rent assistance' },
-      { label: 'Financial Help & Benefits', to: '/community?tab=financial', description: 'Free financial coaching and benefits enrollment assistance' },
+      { label: 'Food Assistance', to: '#community', description: 'Local food banks, community kitchens, and meal programs' },
+      { label: 'Housing & Shelter Info', to: '#community', description: 'Emergency shelter, affordable housing, and rent assistance' },
+      { label: 'Financial Help & Benefits', to: '#community', description: 'Free financial coaching and benefits enrollment assistance' },
       { label: 'Crisis Support Lines', to: '/contact', description: 'Call 211 for services, 988 for crisis support, 911 for emergencies' },
     ],
   },
@@ -101,9 +157,34 @@ const situations: Situation[] = [
 export default function LifeSituationsPage(): React.ReactElement {
   usePageTitle('Life Situations Guide')
   const [openSituation, setOpenSituation] = useState<string | null>(null)
+  const location = useLocation()
 
   const toggleSituation = (id: string) => {
     setOpenSituation(openSituation === id ? null : id)
+  }
+
+  // Scroll to #community anchor when arriving from redirect
+  useEffect(() => {
+    if (location.hash === '#community') {
+      // Small delay to let the page render
+      const timer = setTimeout(() => {
+        const el = document.getElementById('community')
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+      }, 100)
+      return () => clearTimeout(timer)
+    }
+  }, [location.hash])
+
+  // Handle anchor links within the same page
+  const handleLinkClick = (to: string) => {
+    if (to === '#community') {
+      const el = document.getElementById('community')
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }
   }
 
   return (
@@ -146,6 +227,7 @@ export default function LifeSituationsPage(): React.ReactElement {
                     <Link
                       key={label}
                       to={to}
+                      onClick={() => handleLinkClick(to)}
                       className="flex items-start gap-3 p-4 rounded-xl bg-lsc-cream/50 dark:bg-earth-800/30 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors group"
                     >
                       <ArrowRight
@@ -177,6 +259,110 @@ export default function LifeSituationsPage(): React.ReactElement {
             )}
           </div>
         ))}
+      </div>
+
+      {/* Community Resources Section */}
+      <div id="community" className="mt-12 scroll-mt-24">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-3 rounded-xl text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20">
+            <Users aria-hidden="true" className="w-6 h-6" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+              Community Resources
+            </h2>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              Food, housing, health, jobs, and family services — all free, no judgment.
+            </p>
+          </div>
+        </div>
+
+        {/* Crisis Help Banner */}
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-6">
+          <h3 className="font-semibold text-red-800 dark:text-red-200 mb-2">Need Immediate Help?</h3>
+          <p className="text-red-700 dark:text-red-300 text-sm mb-4">
+            You don&apos;t need to explain. You don&apos;t need an appointment. Just call.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <a
+              href="tel:211"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors"
+            >
+              <Phone aria-hidden="true" className="w-4 h-4" />
+              Call 211 for Community Services
+            </a>
+            <a
+              href="tel:988"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-medium transition-colors"
+            >
+              <Phone aria-hidden="true" className="w-4 h-4" />
+              988 Crisis Line
+            </a>
+          </div>
+        </div>
+
+        {/* Quick Access Resource Cards */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {communityQuickAccess.map((section) => (
+            <div
+              key={section.title}
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                {section.icon}
+                <h3 className="font-medium text-lsc-dark dark:text-earth-50">{section.title}</h3>
+              </div>
+              <ul className="space-y-2">
+                {section.links.map((link) => (
+                  <li key={link.name}>
+                    <a
+                      href={link.url}
+                      className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                    >
+                      {link.name}
+                      <ExternalLink aria-hidden="true" className="w-3 h-3" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Local Services Summary */}
+        <div className="mt-6 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6">
+          <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-4">Local Services Directory</h3>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {[
+              { name: 'Community Food Bank', phone: '(555) 123-6789', hours: 'Tue, Thu: 10 AM - 4 PM, Sat: 9 AM - 12 PM', tags: ['Food Hampers', 'Baby Supplies', 'Pet Food'] },
+              { name: 'Community Health Centre', phone: '(555) 123-7890', hours: 'Mon-Fri: 8 AM - 6 PM', tags: ['Medical', 'Dental', 'Mental Health'] },
+              { name: 'Senior Services Centre', phone: '(555) 123-8901', hours: 'Mon-Fri: 9 AM - 4 PM', tags: ['Meals', 'Transportation', 'Social Programs'] },
+              { name: 'Youth Drop-In Centre', phone: '(555) 123-9012', hours: 'Mon-Sat: 3 PM - 9 PM', tags: ['Homework Help', 'Recreation', 'Counseling'] },
+            ].map((service) => (
+              <div
+                key={service.name}
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+              >
+                <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">{service.name}</h4>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1 mb-1">
+                  <Phone aria-hidden="true" className="w-3 h-3" />
+                  {service.phone}
+                </p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">{service.hours}</p>
+                <div className="flex flex-wrap gap-1">
+                  {service.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-xs"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Bottom CTA */}

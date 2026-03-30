@@ -89,7 +89,7 @@ export default function Footer() {
   const aboutLinks = [
     { to: '/about', label: t('common.about') },
     { to: '/branches', label: t('navigation.hoursAndLocations') },
-    { to: '/faq', label: t('navigation.faq') },
+    { to: '/help', label: 'Help Center' },
     { to: '/careers', label: t('footer.careers') },
     ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('footer.boardMeetings') }] : []),
   ]
@@ -136,7 +136,7 @@ export default function Footer() {
                   {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
                 </span>
               </div>
-              <p className="text-xs text-[#908F89] mt-1 font-mono">(555) 123-4567</p>
+              <p className="text-xs text-[#908F89] mt-1 font-mono">(555) 867-5309</p>
             </div>
 
             <div className="flex items-center gap-1">

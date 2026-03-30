@@ -39,7 +39,7 @@ function getInitialLanguage(): Language {
 }
 
 function isValidLanguage(lang: string): boolean {
-  return lang === 'en'
+  return ['en', 'es', 'fr'].includes(lang)
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {

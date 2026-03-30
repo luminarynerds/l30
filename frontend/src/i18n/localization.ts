@@ -8,6 +8,8 @@ import { Language } from './translations'
 // Map our language codes to BCP 47 locale tags
 const LOCALE_MAP: Record<Language, string> = {
   en: 'en-US',
+  es: 'es-419',
+  fr: 'fr-FR',
 }
 
 /**
