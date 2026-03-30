@@ -3,6 +3,7 @@ import { useTranslation } from '@/i18n/I18nContext'
 import { getCategoryColorClasses, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import { formatTime } from '@/pages/events/utils/formatters'
 import type { Event } from '@/api/api'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 export default function FeaturedEventsSection({
   events,
@@ -14,6 +15,7 @@ export default function FeaturedEventsSection({
   onRegister: (event: Event) => void
 }): React.ReactElement | null {
   const { t } = useTranslation()
+  const { settings } = useAccessibility()
   const featuredEvents = events.filter((e) => e.is_featured)
 
   if (featuredEvents.length === 0) return null
@@ -41,11 +43,13 @@ export default function FeaturedEventsSection({
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white">
-                      <Star className="w-3 h-3" aria-hidden="true" />
-                      {t('events.featured')}
-                    </span>
-                    {event.category && (
+                    {!settings.quietMode && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white">
+                        <Star className="w-3 h-3" aria-hidden="true" />
+                        {t('events.featured')}
+                      </span>
+                    )}
+                    {!settings.quietMode && event.category && (
                       <span className={`text-xs px-2 py-0.5 rounded ${getCategoryColorClasses(event.category)}`}>
                         {getCategoryDisplayName(event.category)}
                       </span>

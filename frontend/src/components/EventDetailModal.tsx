@@ -4,10 +4,12 @@ import FocusTrap from 'focus-trap-react'
 import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown, CheckCircle } from 'lucide-react'
 import { getRelatedEvents, type Event } from '@/api/api'
 import { getCategoryColorClasses, getCategoryHeaderGradient, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
+import { getCapacityUrgency as getCapacityUrgencyShared } from '@/pages/events/utils/eventsPageUtils'
 import { useTranslation } from '@/i18n/I18nContext'
 import EventReviewForm from './EventReviewForm'
 import ShareButton from './ShareButton'
 import { downloadICalEvent, generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/calendarExport'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 // Helper to check if event is new (created within last 7 days)
 function isNewThisWeek(createdAt: string): boolean {
@@ -207,7 +209,7 @@ function WhosGoing({ count }: { count: number }) {
 }
 
 // Star rating display
-function StarRating({ rating, reviewCount }: { rating: number | null; reviewCount: number }) {
+function StarRating({ rating, reviewCount, hideCount = false }: { rating: number | null; reviewCount: number; hideCount?: boolean }) {
   const { t } = useTranslation()
   if (rating === null || reviewCount === 0) return null
 
@@ -227,7 +229,7 @@ function StarRating({ rating, reviewCount }: { rating: number | null; reviewCoun
         ))}
       </div>
       <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-        {rating.toFixed(1)} ({t('events.rating.reviewCount', { count: reviewCount })})
+        {rating.toFixed(1)}{!hideCount && <> ({t("events.rating.reviewCount", { count: reviewCount })})</>}
       </span>
     </div>
   )
@@ -337,6 +339,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
   const calendarMenuRef = useRef<HTMLDivElement>(null)
   const calendarButtonRef = useRef<HTMLButtonElement>(null)
   const { timeLeft, isUrgent } = useCountdown(event.start_time)
+  const { settings } = useAccessibility()
 
   // Close modal on Escape key
   useEffect(() => {
@@ -406,7 +409,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
 
   const isPastEvent = new Date(event.start_time) < new Date()
   const isNew = event.created_at && isNewThisWeek(event.created_at) && !isPastEvent
-  const capacityInfo = getCapacityUrgency(event.spots_remaining, event.max_attendees, t)
+  const capacityInfo = getCapacityUrgencyShared(event.spots_remaining, event.max_attendees, t, settings.noUrgentLanguage)
   const isFull = capacityInfo.level === 'full'
 
   const spotsInfo = event.max_attendees !== null
@@ -564,11 +567,11 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
           <div className="p-6 space-y-6">
             {/* Rating for past events */}
             {isPastEvent && event.average_rating !== undefined && (
-              <StarRating rating={event.average_rating} reviewCount={event.review_count || 0} />
+              <StarRating rating={event.average_rating} reviewCount={event.review_count || 0} hideCount={settings.noFOMO} />
             )}
 
             {/* Who's Going section for upcoming events */}
-            {!isPastEvent && event.registration_count > 0 && (
+            {!isPastEvent && !settings.noFOMO && event.registration_count > 0 && (
               <div className="p-4 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl">
                 <WhosGoing count={event.registration_count} />
               </div>
