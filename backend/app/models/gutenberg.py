@@ -1,6 +1,5 @@
 """Project Gutenberg integration models.
 
-from app.models.mixins import TimestampMixin
 Project Gutenberg is a digital library of free public domain ebooks.
 This module provides models for caching and tracking Gutenberg catalog items.
 """

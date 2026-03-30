@@ -1,6 +1,5 @@
 """End-of-Shift Checklist Models"""
 from enum import Enum
-from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy.orm import relationship
 from ..core.database import Base

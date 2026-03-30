@@ -5,6 +5,7 @@ UserNotificationPreference model for persisting notification settings.
 from sqlalchemy import Boolean, Column, ForeignKey, Integer, String
 from sqlalchemy.dialects.postgresql import JSON
 from sqlalchemy.orm import relationship
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 from .mixins import TimestampMixin

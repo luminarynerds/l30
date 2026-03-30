@@ -1,6 +1,5 @@
 """Streaming service models for Palace Project and Kanopy integration."""
 
-from app.models.mixins import TimestampMixin
 from decimal import Decimal
 from enum import Enum as PyEnum
 

@@ -1,6 +1,5 @@
 """
 Vector Embedding Models for AI-Powered Semantic Search
-from app.models.mixins import TimestampMixin
 
 Supports:
 - Text embeddings with pgvector storage (real Vector columns)

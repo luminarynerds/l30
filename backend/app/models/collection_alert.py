@@ -1,6 +1,5 @@
 """
 Collection Management Alerts Model
-from app.models.mixins import TimestampMixin
 
 Tracks alerts for staff regarding collection health and inventory management:
 - Last available copy checkout alerts
@@ -14,6 +13,7 @@ from datetime import datetime
 from sqlalchemy import Column, DateTime, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

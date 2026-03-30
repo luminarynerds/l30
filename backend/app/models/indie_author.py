@@ -1,6 +1,5 @@
 """
 Indie Author Portal Models
-from app.models.mixins import TimestampMixin
 
 Models for indie ebook authors to upload and manage their content for library lending.
 """

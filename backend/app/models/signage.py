@@ -1,6 +1,5 @@
 """
 Signage Control System Models
-from app.models.mixins import TimestampMixin
 
 Provides comprehensive digital signage management with:
 - Display management across all locations
@@ -33,6 +32,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

@@ -1,6 +1,5 @@
 """
 SIP2 Transaction Log Model
-from app.models.mixins import TimestampMixin
 
 Records all SIP2 protocol transactions for auditing and troubleshooting.
 """

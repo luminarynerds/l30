@@ -1,6 +1,5 @@
 """Strategic Planning models for board governance - ALL 5 PHASES."""
 
-from app.models.mixins import TimestampMixin
 import enum
 from datetime import datetime
 

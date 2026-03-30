@@ -1,6 +1,5 @@
 """
 Link Health Monitoring Models.
-from app.models.mixins import TimestampMixin
 
 These models track the health status of external digital resource links:
 - LinkHealthCheck: Individual check results for URLs

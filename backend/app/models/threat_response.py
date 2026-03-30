@@ -1,6 +1,5 @@
 """
 Active Threat Response System Models
-from app.models.mixins import TimestampMixin
 
 Provides:
 - Threat alert management

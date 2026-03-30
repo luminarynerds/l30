@@ -1,6 +1,5 @@
 """
 Found Items Management Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive models for managing items found by library staff including:
 - Found item logging with photos, descriptions, and location details

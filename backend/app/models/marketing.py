@@ -1,6 +1,5 @@
 """
 Marketing Communication Models
-from app.models.mixins import TimestampMixin
 
 Handles:
 - Newsletter subscriptions with patron account integration

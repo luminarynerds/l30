@@ -15,6 +15,7 @@ from typing import Optional
 from sqlalchemy import Boolean, Column, DateTime, Float, Integer, String, Text, Index, func
 from sqlalchemy.dialects.postgresql import JSON
 from sqlalchemy.sql import and_
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 from .mixins import TimestampMixin

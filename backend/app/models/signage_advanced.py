@@ -1,6 +1,5 @@
 """
 Advanced Signage Features Models
-from app.models.mixins import TimestampMixin
 
 Extends base signage system with:
 - Weather-based content triggers

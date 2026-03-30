@@ -1,6 +1,5 @@
 """
 Lifecycle tracking models.
-from app.models.mixins import TimestampMixin
 ItemLifecycleEvent
 """
 

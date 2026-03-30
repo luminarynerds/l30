@@ -1,8 +1,8 @@
 """Recent search history tracking for staff."""
 
-from app.models.mixins import TimestampMixin
 from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

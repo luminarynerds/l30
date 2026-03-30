@@ -1,9 +1,9 @@
 """AI Tools model for configurable AI personalities."""
 
-from app.models.mixins import TimestampMixin
 from sqlalchemy import (JSON, Boolean, Column, DateTime, Float, ForeignKey,
                         Integer, String, Text)
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

@@ -14,7 +14,6 @@ from datetime import datetime
 from enum import Enum
 from typing import Optional
 
-from app.models.mixins import TimestampMixin
 from sqlalchemy import (
     Boolean,
     Column,
@@ -31,6 +30,7 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

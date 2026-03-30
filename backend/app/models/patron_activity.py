@@ -1,6 +1,5 @@
 """
 Patron Activity Model - Tracks patron activities for activity timeline
-from app.models.mixins import TimestampMixin
 
 This module provides:
 - PatronActivity model for tracking various patron events

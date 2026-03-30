@@ -1,6 +1,5 @@
 """
 Building Security Systems Integration Models
-from app.models.mixins import TimestampMixin
 
 Manages integration with:
 - CCTV/Camera systems

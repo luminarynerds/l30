@@ -1,6 +1,5 @@
 """
 SMS Notification Models
-from app.models.mixins import TimestampMixin
 
 Models for SMS messaging, delivery tracking, cost tracking, and templates.
 Supports Twilio integration with opt-out handling and do-not-disturb hours.
@@ -16,6 +15,7 @@ from sqlalchemy import (
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

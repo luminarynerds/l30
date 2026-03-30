@@ -1,6 +1,5 @@
 """
 Emergency Operations Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive system for managing library operations during and after crisis situations:
 - Offline mode for system outages and data loss prevention

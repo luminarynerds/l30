@@ -1,6 +1,5 @@
 """
 Patron Segmentation Models
-from app.models.mixins import TimestampMixin
 
 This module provides models for:
 - Tags: Labels for categorizing patrons (Senior, Student, Staff, VIP, etc.)

@@ -1,9 +1,9 @@
 """Community features - staff bios, Ernie sightings, cookie of the week."""
 
-from app.models.mixins import TimestampMixin
 from sqlalchemy import (Boolean, Column, Date, DateTime, ForeignKey, Integer,
                         String, Text)
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

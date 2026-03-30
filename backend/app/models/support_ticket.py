@@ -1,6 +1,5 @@
 """
 Support Ticket Model
-from app.models.mixins import TimestampMixin
 Manages support tickets and escalations from guides and support requests
 """
 

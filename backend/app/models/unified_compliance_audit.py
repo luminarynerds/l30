@@ -1,6 +1,5 @@
 """
 Unified Compliance Audit Platform Models
-from app.models.mixins import TimestampMixin
 
 Consolidates L30's scattered compliance features into a unified audit platform:
 - ComplianceRequirement: Maps regulation → implementation → verification

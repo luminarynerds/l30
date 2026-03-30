@@ -1,6 +1,5 @@
 """
 PTO (Paid Time Off) Management Models
-from app.models.mixins import TimestampMixin
 
 This module handles PTO requests, approvals, accruals, and balance tracking.
 Emphasizes positive messaging: time off is essential, not weakness.

@@ -1,6 +1,5 @@
 """
 Monitoring and Alerting Models for Privacy Changes and Moderation Issues.
-from app.models.mixins import TimestampMixin
 
 Provides:
 - Alert definitions for privacy anomalies

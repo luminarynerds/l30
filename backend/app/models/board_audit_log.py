@@ -1,6 +1,5 @@
 """
 Board Audit Log Model for tracking all board governance activities.
-from app.models.mixins import TimestampMixin
 
 This model provides comprehensive audit trails for board operations including:
 - Meeting creation, updates, cancellations

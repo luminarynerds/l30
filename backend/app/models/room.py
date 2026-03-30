@@ -1,6 +1,5 @@
 """Room and RoomReservation models for the library room reservation system."""
 
-from app.models.mixins import TimestampMixin
 from datetime import datetime
 from enum import Enum
 
@@ -10,6 +9,7 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

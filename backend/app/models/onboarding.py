@@ -1,6 +1,5 @@
 """
 Comprehensive Staff Onboarding System Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Pre-arrival checklist items and completion

@@ -1,6 +1,5 @@
 """
 CIPA Compliance Models
-from app.models.mixins import TimestampMixin
 
 Models for Children's Internet Protection Act (CIPA) compliance:
 - Internet Policy Acceptance (AUP acknowledgment)

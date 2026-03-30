@@ -1,6 +1,5 @@
 """
 Task Batching Models
-from app.models.mixins import TimestampMixin
 
 Intelligent task batching system that analyzes pending work and suggests
 grouping similar tasks together to reduce context-switching and improve efficiency.

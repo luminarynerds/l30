@@ -1,6 +1,5 @@
 """
 State-Specific Compliance Configuration Models.
-from app.models.mixins import TimestampMixin
 
 Supports:
 - Patron confidentiality laws (varies by state)

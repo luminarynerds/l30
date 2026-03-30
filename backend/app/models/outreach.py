@@ -1,6 +1,5 @@
 """
 Outreach Program Tracking models for school/organization partnerships,
-from app.models.mixins import TimestampMixin
 classroom checkouts, deposits, visit scheduling, and institutional cards.
 """
 

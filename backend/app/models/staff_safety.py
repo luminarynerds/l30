@@ -1,6 +1,5 @@
 """
 Staff Safety and Panic System Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive staff protection features including:
 - Panic button alerts with confidentiality

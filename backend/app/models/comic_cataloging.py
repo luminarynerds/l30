@@ -1,6 +1,5 @@
 """
 Comic & Graphic Novel Cataloging Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive cataloging system for comics, graphic novels, and sequential art with:
 - Issue number tracking for single issues and collected editions
