@@ -245,7 +245,8 @@ async def get_my_registrations(
         .join(Event, Event.id == EventRegistration.event_id)
         .where(EventRegistration.patron_email == current_user.email)
         .where(EventRegistration.status != RegistrationStatus.CANCELLED.value)
-        .order_by(Event.start_time.desc())
+        .where(Event.start_time >= datetime.now(timezone.utc))
+        .order_by(Event.start_time.asc())
     )
     rows = result.all()
     return [

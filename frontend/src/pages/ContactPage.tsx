@@ -7,59 +7,16 @@ import {
   Clock,
   MessageCircle,
   HelpCircle,
-  ChevronDown,
   Send,
   Car,
   Navigation,
   ArrowRight,
-  FileText,
-  ClipboardList
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import QuickContactCard from '@/components/QuickContactCard'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { CONTACT_EMAIL } from '@/constants/contact'
-
-interface FAQItem {
-  question: string
-  answer: string
-}
-
-const faqItems: FAQItem[] = [
-  {
-    question: 'How do I get a library card?',
-    answer: 'Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all local residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.',
-  },
-  {
-    question: 'What are the loan periods?',
-    answer: 'Books and audiobooks: 3 weeks. DVDs and Blu-rays: 1 week. Magazines: 2 weeks. New releases: 2 weeks (no renewal). Digital items vary by platform but are typically 2-3 weeks.',
-  },
-  {
-    question: 'How do I renew items?',
-    answer: 'You can renew items online through your account, by calling us at (555) 123-4567, or in person. Items can be renewed up to 2 times unless there is a hold placed by another patron.',
-  },
-  {
-    question: 'Do you offer interlibrary loan?',
-    answer: 'Yes! If we do not have what you are looking for, we can request it from another library in our consortium. Requests typically take 1-2 weeks. There is no charge for books; a small fee may apply for special materials.',
-  },
-  {
-    question: 'How do I book a meeting room?',
-    answer: 'Meeting rooms can be booked online through our Events page or by calling the library. Rooms are available free for non-profit community groups and $25/hour for private events. Booking opens 30 days in advance.',
-  },
-  {
-    question: 'What is the WiFi password?',
-    answer: 'Our public WiFi network is "L30-Library-Guest" and no password is required. For faster speeds on "L30-Library-Plus", use your library card number as the password. Free WiFi is available during all open hours.',
-  },
-  {
-    question: 'Is the system down? How do I check the status?',
-    answer: 'Check our System Status page anytime to see if the library system is working. You\'ll see the overall status, database health, and which services are online or offline. No login needed - it\'s available to everyone.',
-  },
-  {
-    question: 'Something seems broken. Where do I report it?',
-    answer: `First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn't working, call us at (555) 123-4567 or email ${CONTACT_EMAIL}. Please describe what you were trying to do - that helps us fix it faster.`,
-  },
-]
 
 const subjectOptions = [
   'General Inquiry',
@@ -79,7 +36,6 @@ export default function ContactPage(): React.ReactElement {
     subject: '',
     message: '',
   })
-  const [openFAQ, setOpenFAQ] = useState<number | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
 
@@ -104,10 +60,6 @@ export default function ContactPage(): React.ReactElement {
     } finally {
       setIsSubmitting(false)
     }
-  }
-
-  const toggleFAQ = (index: number): void => {
-    setOpenFAQ(openFAQ === index ? null : index)
   }
 
   return (
@@ -197,33 +149,13 @@ export default function ContactPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Hours of Operation */}
-      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <div className="flex items-center gap-2 mb-6">
-          <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
-            Hours of Operation
-          </h2>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Monday - Thursday</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">9:00 AM - 8:00 PM</p>
-          </div>
-          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Friday - Saturday</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">10:00 AM - 6:00 PM</p>
-          </div>
-          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Sunday</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">9:00 AM - 8:00 PM</p>
-          </div>
-          <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-4">
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Holidays</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold text-sm">{t('contact.closedOnStatutoryHolidaysCheck')}</p>
-          </div>
-        </div>
-      </section>
+      {/* Hours link */}
+      <div className="flex items-center gap-2 px-2">
+        <Clock aria-hidden="true" className="w-4 h-4 text-lsc-orange" />
+        <Link to="/branches" className="text-sm text-lsc-orange hover:underline font-medium">
+          View hours and locations →
+        </Link>
+      </div>
 
       {/* Contact Form */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
@@ -343,87 +275,13 @@ export default function ContactPage(): React.ReactElement {
         </form>
       </section>
 
-      {/* FAQ Section */}
-      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2">
-            <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-            <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
-              Frequently Asked Questions
-            </h2>
-          </div>
-          <Link
-            to="/faq"
-            className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium flex items-center gap-1"
-          >
-            View All FAQs
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-        <div className="space-y-3">
-          {faqItems.map((item, index) => (
-            <div
-              key={index}
-              className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
-            >
-              <button
-                onClick={() => toggleFAQ(index)}
-                aria-expanded={openFAQ === index}
-                aria-label={`Toggle FAQ: ${item.question}`}
-                className="w-full flex items-center justify-between p-4 text-left bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-white dark:hover:bg-lsc-brown/90 transition-colors"
-              >
-                <span className="font-medium text-lsc-dark dark:text-lsc-cream">
-                  {item.question}
-                </span>
-                <ChevronDown
-                  className={`w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80 transition-transform ${
-                    openFAQ === index ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-              {openFAQ === index && (
-                <div className="p-4 bg-lsc-white dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700">
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
-                    {item.answer}
-                  </p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Forms & Applications */}
-      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <div className="flex items-center gap-2 mb-6">
-          <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
-            Forms & Applications
-          </h2>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {[
-            { label: 'Library Card Application', to: '/register', description: 'Get your free library card' },
-            { label: 'Room Booking', to: '/rooms', description: 'Reserve a meeting room' },
-            { label: 'Interlibrary Loan Request', to: '/interlibrary-loan', description: 'Request items from other libraries' },
-            { label: 'Program Registration', to: '/events', description: 'Sign up for events and classes' },
-            { label: 'Volunteer Application', to: '/community?tab=volunteer', description: 'Join our volunteer team' },
-            { label: 'Suggest a Purchase', to: '/suggest-purchase', description: 'Request a book or item' },
-          ].map(({ label, to, description }) => (
-            <Link
-              key={label}
-              to={to}
-              className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40 dark:hover:border-lsc-orange/30 transition-colors group"
-            >
-              <ClipboardList aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
-              <div>
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">{label}</span>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{description}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* Need more help? */}
+      <div className="flex items-center gap-2 px-2">
+        <HelpCircle aria-hidden="true" className="w-4 h-4 text-lsc-orange" />
+        <Link to="/help" className="text-sm text-lsc-orange hover:underline font-medium">
+          Browse our Help Center →
+        </Link>
+      </div>
 
       {/* Directions Section */}
       <section className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-earth-800 dark:to-earth-800 rounded-xl p-6">
