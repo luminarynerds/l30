@@ -194,13 +194,13 @@ class Settings(BaseSettings):
     db_pool_recycle: int = Field(default=1800, alias="DB_POOL_RECYCLE")
     database_require_ssl: bool = Field(default=False, alias="DATABASE_REQUIRE_SSL")
 
-    # MetisLib Platform Integration
-    metislib_enabled: bool = Field(default=False, alias="METISLIB_ENABLED")
-    metislib_mock: bool = Field(default=True, alias="METISLIB_MOCK")
-    metislib_base_url: str = Field(default="http://localhost:8803", alias="METISLIB_BASE_URL")
-    metislib_api_key: str = Field(default="", alias="METISLIB_API_KEY")
-    metislib_library_id: str = Field(default="", alias="METISLIB_LIBRARY_ID")
-    metislib_timeout_seconds: int = Field(default=10, alias="METISLIB_TIMEOUT_SECONDS")
+    # LiberLibrary Platform Integration
+    liberlibrary_enabled: bool = Field(default=False, alias="LIBERLIBRARY_ENABLED")
+    liberlibrary_mock: bool = Field(default=True, alias="LIBERLIBRARY_MOCK")
+    liberlibrary_base_url: str = Field(default="http://localhost:8803", alias="LIBERLIBRARY_BASE_URL")
+    liberlibrary_api_key: str = Field(default="", alias="LIBERLIBRARY_API_KEY")
+    liberlibrary_library_id: str = Field(default="", alias="LIBERLIBRARY_LIBRARY_ID")
+    liberlibrary_timeout_seconds: int = Field(default=10, alias="LIBERLIBRARY_TIMEOUT_SECONDS")
 
     # Watermark / Social DRM
     watermark_enabled: bool = Field(default=False, alias="WATERMARK_ENABLED")

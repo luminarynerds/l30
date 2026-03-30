@@ -1,8 +1,8 @@
 """
 Ebook Curation — Staff-managed featured ebooks and collections.
 
-Local to L30 (not MetisLib). Stores references to MetisLib ebook IDs.
-Ebook metadata is hydrated from MetisLib at display time via Redis-cached client.
+Local to L30 (not LiberLibrary). Stores references to LiberLibrary ebook IDs.
+Ebook metadata is hydrated from LiberLibrary at display time via Redis-cached client.
 """
 from sqlalchemy import (
     Column, Integer, String, Text, DateTime, ForeignKey, UniqueConstraint, Enum as SAEnum
@@ -24,7 +24,7 @@ class EbookFeatured(Base):
     __tablename__ = "ebook_featured"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    metislib_ebook_id = Column(Integer, nullable=False, unique=True, index=True)
+    liberlibrary_ebook_id = Column(Integer, nullable=False, unique=True, index=True)
     display_order = Column(Integer, nullable=False, default=0)
     theme_title = Column(String(255), nullable=True)
     featured_from = Column(DateTime(timezone=True), nullable=True)
@@ -58,12 +58,12 @@ class EbookCollectionItem(Base):
     __tablename__ = "ebook_collection_items"
 
     collection_id = Column(Integer, ForeignKey("ebook_collections.id", ondelete="CASCADE"), primary_key=True)
-    metislib_ebook_id = Column(Integer, primary_key=True)
+    liberlibrary_ebook_id = Column(Integer, primary_key=True)
     display_order = Column(Integer, nullable=False, default=0)
     added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     collection = relationship("EbookCollection", back_populates="items")
 
     __table_args__ = (
-        UniqueConstraint("collection_id", "metislib_ebook_id", name="uq_collection_ebook"),
+        UniqueConstraint("collection_id", "liberlibrary_ebook_id", name="uq_collection_ebook"),
     )

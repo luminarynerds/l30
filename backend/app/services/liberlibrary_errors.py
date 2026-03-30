@@ -1,8 +1,8 @@
-"""MetisLib platform error types."""
+"""LiberLibrary platform error types."""
 
 
-class MetisLibError(Exception):
-    """Base exception for MetisLib errors."""
+class LiberLibraryError(Exception):
+    """Base exception for LiberLibrary errors."""
 
     def __init__(self, message: str, status_code: int | None = None):
         super().__init__(message)
@@ -10,31 +10,31 @@ class MetisLibError(Exception):
         self.status_code = status_code
 
 
-class MetisLibUnavailable(MetisLibError):
-    """MetisLib service is unreachable."""
+class LiberLibraryUnavailable(LiberLibraryError):
+    """LiberLibrary service is unreachable."""
 
     pass
 
 
-class MetisLibTimeout(MetisLibError):
-    """MetisLib request timed out."""
+class LiberLibraryTimeout(LiberLibraryError):
+    """LiberLibrary request timed out."""
 
     pass
 
 
-class MetisLibNotFound(MetisLibError):
+class LiberLibraryNotFound(LiberLibraryError):
     """Requested resource not found."""
 
     pass
 
 
-class MetisLibAuthError(MetisLibError):
+class LiberLibraryAuthError(LiberLibraryError):
     """Authentication/authorization failed."""
 
     pass
 
 
-class MetisLibValidationError(MetisLibError):
+class LiberLibraryValidationError(LiberLibraryError):
     """Request validation failed."""
 
     pass

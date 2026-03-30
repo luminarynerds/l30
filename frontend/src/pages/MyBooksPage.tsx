@@ -1,6 +1,6 @@
 /**
  * My Books - Unified view of all borrowed ebooks across sources
- * Combines MetisLib checkouts, Indie borrows, and Vault cards.
+ * Combines LiberLibrary checkouts, Indie borrows, and Vault cards.
  */
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -20,7 +20,7 @@ import {
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
-import { getMyMetisLibCheckouts, returnMetisLibEbook, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
+import { getMyLiberLibraryCheckouts, returnLiberLibraryEbook, type LiberLibraryCheckout } from '@/api/domains/catalog/liberlibrary-api'
 import { fetchApi } from '@/lib/api-client'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
@@ -52,11 +52,11 @@ interface VaultCard {
 }
 
 type UnifiedBook =
-  | { source: 'metislib'; data: MetisLibCheckout }
+  | { source: 'liberlibrary'; data: LiberLibraryCheckout }
   | { source: 'indie'; data: IndieBorrow }
 
 function getDueDate(book: UnifiedBook): Date | null {
-  if (book.source === 'metislib') {
+  if (book.source === 'liberlibrary') {
     return book.data.expires_at ? new Date(book.data.expires_at) : null
   }
   return new Date(book.data.due_at)
@@ -160,10 +160,10 @@ function BookCard({
   const overdue = days !== null && days < 0
   const urgent = days !== null && days >= 0 && days <= 2
 
-  const title = book.source === 'metislib' ? book.data.title : book.data.ebook_title
-  const author = book.source === 'metislib' ? book.data.author_name : book.data.author_pen_name
-  const coverUrl = book.source === 'metislib' ? book.data.cover_url : book.data.ebook_cover_url
-  const detailLink = book.source === 'metislib'
+  const title = book.source === 'liberlibrary' ? book.data.title : book.data.ebook_title
+  const author = book.source === 'liberlibrary' ? book.data.author_name : book.data.author_pen_name
+  const coverUrl = book.source === 'liberlibrary' ? book.data.cover_url : book.data.ebook_cover_url
+  const detailLink = book.source === 'liberlibrary'
     ? `/ebooks/${book.data.ebook_id}`
     : `/indie/book/${book.data.ebook_id}`
 
@@ -202,7 +202,7 @@ function BookCard({
             {book.source === 'indie' ? 'Indie' : 'Library'}
           </span>
 
-          {book.source === 'metislib' && book.data.format && (
+          {book.source === 'liberlibrary' && book.data.format && (
             <span className="text-xs px-2 py-0.5 rounded bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300 uppercase">
               {book.data.format}
             </span>
@@ -233,7 +233,7 @@ function BookCard({
 
       {/* Actions */}
       <div className="flex flex-col gap-2 items-end flex-shrink-0">
-        {book.source === 'metislib' && book.data.download_url && (
+        {book.source === 'liberlibrary' && book.data.download_url && (
           <a
             href={book.data.download_url}
             className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
@@ -296,13 +296,13 @@ function VaultCardRow({ card }: { card: VaultCard }) {
 export default function MyBooksPage(): React.ReactElement {
   const { user } = useAuth()
   const queryClient = useQueryClient()
-  const [filter, setFilter] = useState<'all' | 'metislib' | 'indie'>('all')
+  const [filter, setFilter] = useState<'all' | 'liberlibrary' | 'indie'>('all')
   const [returningBook, setReturningBook] = useState<UnifiedBook | null>(null)
 
   // Fetch all three sources in parallel
-  const metislib = useQuery({
-    queryKey: ['metislib-checkouts'],
-    queryFn: getMyMetisLibCheckouts,
+  const liberlibrary = useQuery({
+    queryKey: ['liberlibrary-checkouts'],
+    queryFn: getMyLiberLibraryCheckouts,
     enabled: !!user,
   })
 
@@ -318,12 +318,12 @@ export default function MyBooksPage(): React.ReactElement {
     enabled: !!user,
   })
 
-  const returnMetislibMutation = useMutation({
+  const returnLiberlibraryMutation = useMutation({
     mutationFn: ({ accessId, rating }: { accessId: number; rating: number | null }) =>
-      returnMetisLibEbook(accessId, rating ?? undefined),
+      returnLiberLibraryEbook(accessId, rating ?? undefined),
     onSuccess: () => {
       toast.success('Ebook returned')
-      queryClient.invalidateQueries({ queryKey: ['metislib-checkouts'] })
+      queryClient.invalidateQueries({ queryKey: ['liberlibrary-checkouts'] })
     },
     onError: (err: unknown) => {
       toast.error(err instanceof Error ? err.message : 'Failed to return ebook')
@@ -344,8 +344,8 @@ export default function MyBooksPage(): React.ReactElement {
 
   function handleReturnConfirm(rating: number | null) {
     if (!returningBook) return
-    if (returningBook.source === 'metislib') {
-      returnMetislibMutation.mutate({ accessId: returningBook.data.access_id, rating })
+    if (returningBook.source === 'liberlibrary') {
+      returnLiberlibraryMutation.mutate({ accessId: returningBook.data.access_id, rating })
     } else {
       returnIndieMutation.mutate({ borrowId: returningBook.data.id, rating })
     }
@@ -367,16 +367,16 @@ export default function MyBooksPage(): React.ReactElement {
     )
   }
 
-  const isLoading = metislib.isLoading || indie.isLoading
+  const isLoading = liberlibrary.isLoading || indie.isLoading
 
   // Build unified list sorted by due date (soonest first)
   const allBooks: UnifiedBook[] = []
-  if (filter !== 'indie' && metislib.data) {
-    for (const c of metislib.data) {
-      allBooks.push({ source: 'metislib', data: c })
+  if (filter !== 'indie' && liberlibrary.data) {
+    for (const c of liberlibrary.data) {
+      allBooks.push({ source: 'liberlibrary', data: c })
     }
   }
-  if (filter !== 'metislib' && indie.data) {
+  if (filter !== 'liberlibrary' && indie.data) {
     for (const b of indie.data) {
       allBooks.push({ source: 'indie', data: b })
     }
@@ -390,14 +390,14 @@ export default function MyBooksPage(): React.ReactElement {
     return da.getTime() - db.getTime()
   })
 
-  const metislibCount = metislib.data?.length ?? 0
+  const liberlibraryCount = liberlibrary.data?.length ?? 0
   const indieCount = indie.data?.length ?? 0
-  const totalCount = metislibCount + indieCount
+  const totalCount = liberlibraryCount + indieCount
   const vaultCards = vault.data?.items ?? []
-  const isReturning = returnMetislibMutation.isPending || returnIndieMutation.isPending
+  const isReturning = returnLiberlibraryMutation.isPending || returnIndieMutation.isPending
 
   const returningTitle = returningBook
-    ? (returningBook.source === 'metislib' ? returningBook.data.title : returningBook.data.ebook_title)
+    ? (returningBook.source === 'liberlibrary' ? returningBook.data.title : returningBook.data.ebook_title)
     : ''
 
   return (
@@ -435,11 +435,11 @@ export default function MyBooksPage(): React.ReactElement {
       </div>
 
       {/* Filter tabs */}
-      {!isLoading && totalCount > 0 && (metislibCount > 0 && indieCount > 0) && (
+      {!isLoading && totalCount > 0 && (liberlibraryCount > 0 && indieCount > 0) && (
         <div className="flex gap-2 mb-4">
           {([
             ['all', `All (${totalCount})`],
-            ['metislib', `Library (${metislibCount})`],
+            ['liberlibrary', `Library (${liberlibraryCount})`],
             ['indie', `Indie (${indieCount})`],
           ] as const).map(([key, label]) => (
             <button
@@ -466,12 +466,12 @@ export default function MyBooksPage(): React.ReactElement {
       )}
 
       {/* Error */}
-      {!isLoading && (metislib.error || indie.error) && (
+      {!isLoading && (liberlibrary.error || indie.error) && (
         <div className="text-center py-8 mb-4">
           <p className="text-earth-500 dark:text-earth-400 text-sm">
-            {metislib.error && indie.error
+            {liberlibrary.error && indie.error
               ? 'Unable to load your books. Please try again later.'
-              : metislib.error
+              : liberlibrary.error
                 ? 'Unable to load library eBooks. Showing indie borrows only.'
                 : 'Unable to load indie borrows. Showing library eBooks only.'}
           </p>
@@ -483,7 +483,7 @@ export default function MyBooksPage(): React.ReactElement {
         <div className="space-y-3">
           {allBooks.map((book) => (
             <BookCard
-              key={book.source === 'metislib' ? `m-${book.data.access_id}` : `i-${book.data.id}`}
+              key={book.source === 'liberlibrary' ? `m-${book.data.access_id}` : `i-${book.data.id}`}
               book={book}
               onReturn={setReturningBook}
               isReturning={isReturning}
@@ -493,7 +493,7 @@ export default function MyBooksPage(): React.ReactElement {
       )}
 
       {/* Empty state */}
-      {!isLoading && totalCount === 0 && !metislib.error && !indie.error && vaultCards.length === 0 && (
+      {!isLoading && totalCount === 0 && !liberlibrary.error && !indie.error && vaultCards.length === 0 && (
         <div className="text-center py-20">
           <BookOpen className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
           <h3 className="font-serif text-lg text-lsc-dark dark:text-lsc-cream mb-1">

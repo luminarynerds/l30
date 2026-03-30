@@ -219,7 +219,7 @@ em { font-style: italic; }
 <p>Copyright &copy; {year} {author}. All rights reserved.</p>
 <p>This is a work of fiction. Names, characters, places, and incidents are the product of the author&apos;s imagination or are used fictitiously.</p>
 <p>Published through L30 Community Library&apos;s Indie Author Program.</p>
-<p>Available for lending through the MetisLib network.</p>
+<p>Available for lending through the LiberLibrary network.</p>
 <p class="sample-notice">This is a sample edition containing the first three chapters. The full edition is available for borrowing through your local library.</p>
 </div>
 </body></html>"""

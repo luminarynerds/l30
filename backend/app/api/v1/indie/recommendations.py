@@ -61,7 +61,7 @@ async def get_personalized_recommendations(
     3. Highly rated books user hasn't borrowed
 
     Note: This endpoint always uses local DB because it requires
-    user-specific data (borrow history, follows) that MetisLib
+    user-specific data (borrow history, follows) that LiberLibrary
     does not have access to.
     """
     # Get user's borrow history

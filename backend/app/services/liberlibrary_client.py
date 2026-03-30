@@ -1,4 +1,4 @@
-"""MetisLib platform API client with Redis caching."""
+"""LiberLibrary platform API client with Redis caching."""
 import json
 import hashlib
 import asyncio
@@ -14,9 +14,9 @@ except ImportError:
     REDIS_AVAILABLE = False
 
 from ..core.config import get_settings
-from .metislib_errors import (
-    MetisLibError, MetisLibUnavailable, MetisLibTimeout,
-    MetisLibNotFound, MetisLibAuthError, MetisLibValidationError
+from .liberlibrary_errors import (
+    LiberLibraryError, LiberLibraryUnavailable, LiberLibraryTimeout,
+    LiberLibraryNotFound, LiberLibraryAuthError, LiberLibraryValidationError
 )
 
 logger = logging.getLogger(__name__)
@@ -33,15 +33,15 @@ RETRY_DELAY = 1.0
 RETRYABLE_STATUS_CODES = {502, 503, 504}
 
 
-class MetisLibClient:
-    """Async client for MetisLib platform API."""
+class LiberLibraryClient:
+    """Async client for LiberLibrary platform API."""
 
     def __init__(self):
         settings = get_settings()
-        self._base_url = settings.metislib_base_url.rstrip("/")
-        self._api_key = settings.metislib_api_key
-        self._library_id = settings.metislib_library_id
-        self._timeout = float(settings.metislib_timeout_seconds)
+        self._base_url = settings.liberlibrary_base_url.rstrip("/")
+        self._api_key = settings.liberlibrary_api_key
+        self._library_id = settings.liberlibrary_library_id
+        self._timeout = float(settings.liberlibrary_timeout_seconds)
         self._http_client: Optional[httpx.AsyncClient] = None
         self._redis_client: Optional[aioredis.Redis] = None
 
@@ -107,14 +107,14 @@ class MetisLibClient:
                     continue
 
                 if response.status_code == 401 or response.status_code == 403:
-                    raise MetisLibAuthError("API key rejected", response.status_code)
+                    raise LiberLibraryAuthError("API key rejected", response.status_code)
                 if response.status_code == 404:
-                    raise MetisLibNotFound("Resource not found", 404)
+                    raise LiberLibraryNotFound("Resource not found", 404)
                 if response.status_code == 400:
                     detail = response.json().get("detail", "Validation error")
-                    raise MetisLibValidationError(str(detail), 400)
+                    raise LiberLibraryValidationError(str(detail), 400)
                 if response.status_code >= 500:
-                    raise MetisLibError(f"Server error: {response.status_code}", response.status_code)
+                    raise LiberLibraryError(f"Server error: {response.status_code}", response.status_code)
 
                 return response.json()
 
@@ -122,16 +122,16 @@ class MetisLibClient:
                 if attempt < MAX_RETRIES:
                     await asyncio.sleep(RETRY_DELAY)
                     continue
-                raise MetisLibUnavailable("MetisLib is unreachable")
+                raise LiberLibraryUnavailable("LiberLibrary is unreachable")
             except httpx.TimeoutException:
                 if attempt < MAX_RETRIES:
                     await asyncio.sleep(RETRY_DELAY)
                     continue
-                raise MetisLibTimeout("Request timed out")
-            except (MetisLibError,):
+                raise LiberLibraryTimeout("Request timed out")
+            except (LiberLibraryError,):
                 raise
             except Exception as e:
-                raise MetisLibError(f"Unexpected error: {e}")
+                raise LiberLibraryError(f"Unexpected error: {e}")
 
     async def _cached_get(
         self, cache_key: str, path: str, *, params: dict | None = None, ttl: int = CACHE_TTL_SHORT
@@ -144,11 +144,11 @@ class MetisLibClient:
                 if cached:
                     return json.loads(cached)
             except Exception:
-                logger.debug("MetisLib Redis cache read failed", exc_info=True)
+                logger.debug("LiberLibrary Redis cache read failed", exc_info=True)
 
         try:
             data = await self._request("GET", path, params=params)
-        except MetisLibUnavailable:
+        except LiberLibraryUnavailable:
             if cached:
                 return json.loads(cached)
             raise
@@ -157,7 +157,7 @@ class MetisLibClient:
             try:
                 await redis.setex(cache_key, int(ttl), json.dumps(data, default=str))
             except Exception:
-                logger.debug("MetisLib Redis cache write failed", exc_info=True)
+                logger.debug("LiberLibrary Redis cache write failed", exc_info=True)
 
         return data
 
@@ -173,7 +173,7 @@ class MetisLibClient:
                 if keys:
                     await redis.delete(*keys)
             except Exception:
-                logger.debug("MetisLib Redis cache invalidation failed", exc_info=True)
+                logger.debug("LiberLibrary Redis cache invalidation failed", exc_info=True)
 
     def _hash_params(self, **kwargs) -> str:
         raw = json.dumps(kwargs, sort_keys=True, default=str)
@@ -188,29 +188,29 @@ class MetisLibClient:
             params["q"] = query
         if filters:
             params.update(filters)
-        key = f"metislib:catalog:{self._hash_params(**params)}"
+        key = f"liberlibrary:catalog:{self._hash_params(**params)}"
         return await self._cached_get(key, "/catalog", params=params)
 
     async def get_ebook(self, ebook_id: int) -> dict:
-        key = f"metislib:ebook:{ebook_id}"
+        key = f"liberlibrary:ebook:{ebook_id}"
         return await self._cached_get(key, f"/catalog/{ebook_id}", ttl=CACHE_TTL_MEDIUM)
 
     async def get_featured(self) -> dict:
-        return await self._cached_get("metislib:featured", "/catalog", params={"featured": True, "limit": 10})
+        return await self._cached_get("liberlibrary:featured", "/catalog", params={"featured": True, "limit": 10})
 
     async def get_popular_ebooks(self, limit: int = 20) -> dict:
-        key = f"metislib:popular:{limit}"
+        key = f"liberlibrary:popular:{limit}"
         return await self._cached_get(key, "/analytics/popular", params={"limit": limit})
 
     async def list_genres(self) -> list[dict]:
-        data = await self._cached_get("metislib:genres", "/catalog", params={"genres_only": True}, ttl=CACHE_TTL_MEDIUM)
+        data = await self._cached_get("liberlibrary:genres", "/catalog", params={"genres_only": True}, ttl=CACHE_TTL_MEDIUM)
         return data if isinstance(data, list) else data.get("items", [])
 
     async def get_collections(self, include_library: bool = True) -> dict:
         params = {}
         if include_library:
             params["include_library"] = True
-        return await self._cached_get("metislib:collections", "/collections", params=params)
+        return await self._cached_get("liberlibrary:collections", "/collections", params=params)
 
     # ---- Lending ----
 
@@ -220,7 +220,7 @@ class MetisLibClient:
             json_body={"ebook_id": ebook_id},
             patron_hash=patron_hash,
         )
-        await self._invalidate(f"metislib:ebook:{ebook_id}", "metislib:trending:*")
+        await self._invalidate(f"liberlibrary:ebook:{ebook_id}", "liberlibrary:trending:*")
         return result
 
     async def return_ebook(self, access_id: int, patron_hash: str, rating: int | None = None) -> dict:
@@ -232,7 +232,7 @@ class MetisLibClient:
             json_body=body,
             patron_hash=patron_hash,
         )
-        await self._invalidate("metislib:ebook:*", "metislib:trending:*")
+        await self._invalidate("liberlibrary:ebook:*", "liberlibrary:trending:*")
         return result
 
     async def get_download_url(self, access_id: int, patron_hash: str, patron_email: str | None = None) -> dict:
@@ -246,7 +246,7 @@ class MetisLibClient:
         try:
             data = await self._request("GET", "/access", patron_hash=patron_hash, params={"active": True})
             return data if isinstance(data, list) else data.get("items", [])
-        except MetisLibNotFound:
+        except LiberLibraryNotFound:
             return []
 
     # ---- Holds ----
@@ -284,38 +284,38 @@ class MetisLibClient:
     # ---- Analytics ----
 
     async def get_library_usage(self, days: int = 30) -> dict:
-        key = f"metislib:usage:{days}"
+        key = f"liberlibrary:usage:{days}"
         return await self._cached_get(key, "/analytics/usage", params={"days": days})
 
-    # ---- Indie Lending (L30 → MetisLib) ----
+    # ---- Indie Lending (L30 → LiberLibrary) ----
 
-    async def borrow_indie(self, metislib_ebook_id: int, patron_hash: str) -> dict:
-        """Notify MetisLib about an indie ebook borrow."""
+    async def borrow_indie(self, liberlibrary_ebook_id: int, patron_hash: str) -> dict:
+        """Notify LiberLibrary about an indie ebook borrow."""
         result = await self._request(
-            "POST", f"/access/indie/{metislib_ebook_id}/borrow",
+            "POST", f"/access/indie/{liberlibrary_ebook_id}/borrow",
             patron_hash=patron_hash,
         )
-        await self._invalidate(f"metislib:ebook:{metislib_ebook_id}", "metislib:trending:*")
+        await self._invalidate(f"liberlibrary:ebook:{liberlibrary_ebook_id}", "liberlibrary:trending:*")
         return result
 
-    async def return_indie(self, metislib_borrow_id: int, patron_hash: str) -> dict:
-        """Notify MetisLib about an indie ebook return."""
+    async def return_indie(self, liberlibrary_borrow_id: int, patron_hash: str) -> dict:
+        """Notify LiberLibrary about an indie ebook return."""
         result = await self._request(
-            "POST", f"/access/indie/{metislib_borrow_id}/return",
+            "POST", f"/access/indie/{liberlibrary_borrow_id}/return",
             patron_hash=patron_hash,
         )
-        await self._invalidate("metislib:ebook:*", "metislib:trending:*")
+        await self._invalidate("liberlibrary:ebook:*", "liberlibrary:trending:*")
         return result
 
-    # ---- Indie Publish (L30 → MetisLib) ----
+    # ---- Indie Publish (L30 → LiberLibrary) ----
 
     async def register_or_get_author(self, pen_name: str, email: str, bio: str | None = None) -> dict:
-        """Register an indie author in MetisLib or get existing. Returns author data with token."""
+        """Register an indie author in LiberLibrary or get existing. Returns author data with token."""
         try:
             # Try to register
             data = await self._request("POST", "/author/register", json_body={
                 "email": email,
-                "password": email,  # MetisLib will hash it; author won't use this login
+                "password": email,  # LiberLibrary will hash it; author won't use this login
                 "display_name": pen_name,
                 "pen_name": pen_name,
                 "bio": bio or "",
@@ -330,7 +330,7 @@ class MetisLibClient:
                 })
                 return data
             except Exception as e:
-                logger.error("Failed to register/login author in MetisLib: %s", e)
+                logger.error("Failed to register/login author in LiberLibrary: %s", e)
                 raise
 
     async def publish_ebook(
@@ -346,7 +346,7 @@ class MetisLibClient:
         content_warnings: list[str] | None = None,
         purchase_url: str | None = None,
     ) -> dict:
-        """Submit ebook metadata to MetisLib. Returns ebook data with id."""
+        """Submit ebook metadata to LiberLibrary. Returns ebook data with id."""
         async with httpx.AsyncClient(timeout=self._timeout) as client:
             response = await client.post(
                 f"{self._base_url}/content/submit",
@@ -369,25 +369,25 @@ class MetisLibClient:
     async def upload_ebook_file(
         self,
         author_token: str,
-        metislib_ebook_id: int,
+        liberlibrary_ebook_id: int,
         file_content: bytes,
         filename: str,
     ) -> dict:
-        """Upload ebook file to MetisLib."""
+        """Upload ebook file to LiberLibrary."""
         async with httpx.AsyncClient(timeout=max(self._timeout, 30)) as client:
             response = await client.post(
-                f"{self._base_url}/content/{metislib_ebook_id}/upload",
+                f"{self._base_url}/content/{liberlibrary_ebook_id}/upload",
                 files={"file": (filename, file_content, "application/octet-stream")},
                 headers={"Authorization": f"Bearer {author_token}"},
             )
             response.raise_for_status()
             return response.json()
 
-    async def submit_for_review(self, author_token: str, metislib_ebook_id: int) -> dict:
-        """Submit ebook for review in MetisLib."""
+    async def submit_for_review(self, author_token: str, liberlibrary_ebook_id: int) -> dict:
+        """Submit ebook for review in LiberLibrary."""
         async with httpx.AsyncClient(timeout=self._timeout) as client:
             response = await client.post(
-                f"{self._base_url}/content/{metislib_ebook_id}/submit-for-review",
+                f"{self._base_url}/content/{liberlibrary_ebook_id}/submit-for-review",
                 headers={"Authorization": f"Bearer {author_token}"},
             )
             response.raise_for_status()
@@ -469,22 +469,22 @@ class MetisLibClient:
 
 
 # Singleton
-_client: MetisLibClient | None = None
+_client: LiberLibraryClient | None = None
 _mock_client = None
 
 
-def get_metislib_client():
-    """Return MetisLib client - mock or real based on config."""
+def get_liberlibrary_client():
+    """Return LiberLibrary client - mock or real based on config."""
     settings = get_settings()
-    if settings.metislib_mock:
+    if settings.liberlibrary_mock:
         global _mock_client
         if _mock_client is None:
-            from .metislib_mock import MetisLibMockClient
-            _mock_client = MetisLibMockClient()
-            logger.info("Using MetisLib MOCK client (demo mode)")
+            from .liberlibrary_mock import LiberLibraryMockClient
+            _mock_client = LiberLibraryMockClient()
+            logger.info("Using LiberLibrary MOCK client (demo mode)")
         return _mock_client
 
     global _client
     if _client is None:
-        _client = MetisLibClient()
+        _client = LiberLibraryClient()
     return _client

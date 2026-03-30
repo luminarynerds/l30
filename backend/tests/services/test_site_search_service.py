@@ -96,7 +96,7 @@ class TestSearchIndieEbooks:
         assert results[0].score >= 0.72
 
     @pytest.mark.asyncio
-    async def test_score_below_metislib_network_score(self, service, mock_db):
+    async def test_score_below_liberlibrary_network_score(self, service, mock_db):
         row = MagicMock()
         row.id = 1
         row.title = "exact match"
@@ -106,7 +106,7 @@ class TestSearchIndieEbooks:
 
         results = await service._search_indie_ebooks("%exact match%", "exact match", limit=20)
 
-        # Base score 0.72 + up to 1.0 delta; MetisLib network base is 0.75
+        # Base score 0.72 + up to 1.0 delta; LiberLibrary network base is 0.75
         # On exact title match, delta = 1.0, so score = 1.72.
         # What we verify: base score is 0.72, not 0.75 or higher.
         assert results[0].score == pytest.approx(0.72 + 1.0, abs=0.01)
@@ -125,7 +125,7 @@ class TestSearchIndieEbooks:
 class TestEbookDedup:
     @pytest.mark.asyncio
     async def test_deduplicates_ebooks_by_title_keeps_higher_score(self, service, mock_db):
-        """Same title from local indie catalog and MetisLib network — keep higher score."""
+        """Same title from local indie catalog and LiberLibrary network — keep higher score."""
         low = _make_result("indie_ebook:5", "ebook", "The Garden", 0.82, "/indie/book/the-garden-5", "ebooks")
         high = _make_result("ebook:99", "ebook", "The Garden", 0.95, "/ebooks/99", "ebooks")
 

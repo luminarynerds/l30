@@ -51,8 +51,8 @@ class Event(Base, TimestampMixin):
     # Event type — "standard" for regular events, "ama" for Author AMA sessions
     event_type = Column(String(50), nullable=False, default="standard", index=True)
 
-    # MetisLib AMA session reference (only when event_type == "ama")
-    metislib_ama_session_id = Column(Integer, nullable=True)
+    # LiberLibrary AMA session reference (only when event_type == "ama")
+    liberlibrary_ama_session_id = Column(Integer, nullable=True)
 
     # Indie author link (engagement platform)
     indie_author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="SET NULL"), nullable=True)

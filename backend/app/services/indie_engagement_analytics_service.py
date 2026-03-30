@@ -273,14 +273,14 @@ class IndieEngagementAnalyticsService:
             )
             rsvp_count = rsvp_result.scalar() or 0
 
-            # AMA questions count now lives in MetisLib; skip local query
+            # AMA questions count now lives in LiberLibrary; skip local query
             performances.append({
                 "event_id": event.id,
                 "event_title": event.title,
                 "start_time": event.start_time.isoformat() if event.start_time else None,
                 "rsvp_count": rsvp_count,
                 "questions_count": 0,
-                "metislib_ama_session_id": event.metislib_ama_session_id,
+                "liberlibrary_ama_session_id": event.liberlibrary_ama_session_id,
             })
 
         return performances

@@ -1,7 +1,7 @@
 """
 Indie Ebook Procurement API
 
-Staff endpoints for purchasing indie ebook copies from MetisLib.
+Staff endpoints for purchasing indie ebook copies from LiberLibrary.
 """
 import logging
 from typing import Optional
@@ -10,8 +10,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from ...models.user import User
-from ...services.metislib_client import get_metislib_client
-from ...services.metislib_errors import MetisLibError, MetisLibUnavailable
+from ...services.liberlibrary_client import get_liberlibrary_client
+from ...services.liberlibrary_errors import LiberLibraryError, LiberLibraryUnavailable
 from .auth import get_current_user
 from ._core.indie_auth import check_indie_admin
 from .indie.error_codes import error_detail, PAGE_DEFAULT, PAGE_SIZE_DEFAULT
@@ -37,7 +37,7 @@ async def browse_available(
 ):
     """Browse indie titles available for purchase."""
     check_indie_admin(current_user)
-    client = get_metislib_client()
+    client = get_liberlibrary_client()
     try:
         return await client.search_catalog(
             query=q,
@@ -45,9 +45,9 @@ async def browse_available(
             page=page,
             per_page=per_page,
         )
-    except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail=error_detail("METISLIB_UNAVAILABLE"))
-    except MetisLibError as e:
+    except LiberLibraryUnavailable:
+        raise HTTPException(status_code=503, detail=error_detail("LIBERLIBRARY_UNAVAILABLE"))
+    except LiberLibraryError as e:
         logger.error(f"Procurement catalog error: {e}")
         raise HTTPException(status_code=502, detail=error_detail("PROCUREMENT_ERROR"))
 
@@ -62,7 +62,7 @@ async def purchase_copies(
     if req.copies < 1 or req.copies > 10:
         raise HTTPException(status_code=400, detail=error_detail("INVALID_COPY_COUNT"))
 
-    client = get_metislib_client()
+    client = get_liberlibrary_client()
     try:
         order = await client.create_order(
             ebook_id=req.ebook_id,
@@ -81,9 +81,9 @@ async def purchase_copies(
             "copies_owned": confirmation["copies_owned"],
             "purchased_by": current_user.email,
         }
-    except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail=error_detail("METISLIB_UNAVAILABLE"))
-    except MetisLibError as e:
+    except LiberLibraryUnavailable:
+        raise HTTPException(status_code=503, detail=error_detail("LIBERLIBRARY_UNAVAILABLE"))
+    except LiberLibraryError as e:
         logger.error(f"Purchase error: {e}")
         raise HTTPException(status_code=502, detail=f"Purchase failed: {e}")
 
@@ -94,13 +94,13 @@ async def purchase_history(
     page_size: int = 20,
     current_user: User = Depends(get_current_user),
 ):
-    """Get library's purchase history from MetisLib."""
+    """Get library's purchase history from LiberLibrary."""
     check_indie_admin(current_user)
-    client = get_metislib_client()
+    client = get_liberlibrary_client()
     try:
         return await client.get_order_history(page=page, page_size=page_size)
-    except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail=error_detail("METISLIB_UNAVAILABLE"))
-    except MetisLibError as e:
+    except LiberLibraryUnavailable:
+        raise HTTPException(status_code=503, detail=error_detail("LIBERLIBRARY_UNAVAILABLE"))
+    except LiberLibraryError as e:
         logger.error(f"History error: {e}")
         raise HTTPException(status_code=502, detail=error_detail("PROCUREMENT_ERROR"))

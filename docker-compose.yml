@@ -158,12 +158,12 @@ services:
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
       - DB_POOL_SIZE=${DB_POOL_SIZE:-10}
       - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-15}
-      - METISLIB_ENABLED=${METISLIB_ENABLED:-false}
-      - METISLIB_BASE_URL=${METISLIB_BASE_URL:-http://metislib-backend:8000/api/v1}
-      - METISLIB_API_KEY=${METISLIB_API_KEY}
-      - METISLIB_LIBRARY_ID=${METISLIB_LIBRARY_ID:-lsc}
-      - METISLIB_TIMEOUT_SECONDS=${METISLIB_TIMEOUT_SECONDS:-10}
-      - METISLIB_PATRON_HASH_SECRET=${METISLIB_PATRON_HASH_SECRET}
+      - LIBERLIBRARY_ENABLED=${LIBERLIBRARY_ENABLED:-false}
+      - LIBERLIBRARY_BASE_URL=${LIBERLIBRARY_BASE_URL:-http://liberlibrary-backend:8000/api/v1}
+      - LIBERLIBRARY_API_KEY=${LIBERLIBRARY_API_KEY}
+      - LIBERLIBRARY_LIBRARY_ID=${LIBERLIBRARY_LIBRARY_ID:-lsc}
+      - LIBERLIBRARY_TIMEOUT_SECONDS=${LIBERLIBRARY_TIMEOUT_SECONDS:-10}
+      - LIBERLIBRARY_PATRON_HASH_SECRET=${LIBERLIBRARY_PATRON_HASH_SECRET}
     volumes:
       - l30_uploads:/app/uploads
       - ./backend/scripts:/app/scripts:ro
@@ -181,7 +181,7 @@ services:
     restart: always
     networks:
       - l30_network
-      - metislib_default
+      - liberlibrary_default
       - ollama-zcuy_default
     ports:
       - "127.0.0.1:8804:8000"
@@ -295,7 +295,7 @@ networks:
     driver: bridge
     driver_opts:
       com.docker.network.bridge.default_bridge: "false"
-  metislib_default:
+  liberlibrary_default:
     external: true
   ollama-zcuy_default:
     external: true

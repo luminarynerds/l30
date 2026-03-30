@@ -1114,11 +1114,14 @@ async def get_patron_context_card(
     )
     recent_items = recent_checkouts_result.all()
 
-    # Count genres
+    # Count genres from subjects field
     genre_counts: dict[str, int] = {}
     for checkout, item in recent_items:
-        if item.genre:
-            genre_counts[item.genre] = genre_counts.get(item.genre, 0) + 1
+        if item.subjects:
+            for subject in item.subjects.split(","):
+                subject = subject.strip()
+                if subject:
+                    genre_counts[subject] = genre_counts.get(subject, 0) + 1
 
     # Sort by count and get top 5
     top_genres = sorted(genre_counts.items(), key=lambda x: x[1], reverse=True)[:5]

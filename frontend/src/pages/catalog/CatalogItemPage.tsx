@@ -45,6 +45,8 @@ export default function CatalogItemPage(): React.ReactElement {
   const { user, token } = useAuth()
   const {
     simplifiedView,
+    quietMode,
+    noFOMO,
     reduceMotion,
     showImages,
     announceToScreenReader,
@@ -285,10 +287,12 @@ export default function CatalogItemPage(): React.ReactElement {
         </Link>
 
         {/* Keyboard hints */}
+        {!quietMode && (
         <div className="hidden sm:flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <Keyboard className="w-3 h-3" aria-hidden="true" />
           <span>Press <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">r</kbd> to read aloud</span>
         </div>
+        )}
       </div>
 
       {/* Main content card */}
@@ -473,7 +477,7 @@ export default function CatalogItemPage(): React.ReactElement {
                   <div className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     <Star className="w-4 h-4 text-lsc-orange fill-lsc-orange" aria-hidden="true" />
                     <span>{reviews.aggregate.average_rating}</span>
-                    <span>({reviews.aggregate.rating_count} rating{reviews.aggregate.rating_count !== 1 ? 's' : ''})</span>
+                    {!noFOMO && <span>({reviews.aggregate.rating_count} rating{reviews.aggregate.rating_count !== 1 ? 's' : ''})</span>}
                   </div>
                 )}
               </div>

@@ -312,7 +312,7 @@ async def get_cache_metrics(
     Get cache hit/miss metrics for recommendations and trending services.
 
     This endpoint is useful for monitoring cache effectiveness.
-    Note: This endpoint always uses local services (no MetisLib path).
+    Note: This endpoint always uses local services (no LiberLibrary path).
     Requires staff authentication.
     """
     recommendation_service = get_recommendation_service()

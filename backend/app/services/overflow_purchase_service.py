@@ -24,7 +24,7 @@ from ..models.indie_author import (
     AuthorBalance,
 )
 from ..utils.patron_hash import generate_patron_hash
-from .metislib_client import get_metislib_client
+from .liberlibrary_client import get_liberlibrary_client
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +40,7 @@ class OverflowPurchaseService:
     async def create_checkout_session(
         self,
         user_id: int,
-        metislib_ebook_id: int,
+        liberlibrary_ebook_id: int,
         ebook_title: str,
         ebook_author: str | None,
         success_url: str,
@@ -74,7 +74,7 @@ class OverflowPurchaseService:
             metadata={
                 "type": "overflow_purchase",
                 "user_id": str(user_id),
-                "metislib_ebook_id": str(metislib_ebook_id),
+                "liberlibrary_ebook_id": str(liberlibrary_ebook_id),
             },
             success_url=success_url,
             cancel_url=cancel_url,
@@ -82,7 +82,7 @@ class OverflowPurchaseService:
 
         purchase = OverflowPurchase(
             user_id=user_id,
-            metislib_ebook_id=metislib_ebook_id,
+            liberlibrary_ebook_id=liberlibrary_ebook_id,
             ebook_title=ebook_title,
             ebook_author=ebook_author,
             stripe_checkout_session_id=session.id,
@@ -157,22 +157,22 @@ class OverflowPurchaseService:
         purchase.library_kickback_cents = kickback_cents
         purchase.author_royalty_cents = author_cents
 
-        # Grant ebook access via MetisLib
+        # Grant ebook access via LiberLibrary
         try:
-            client = get_metislib_client()
+            client = get_liberlibrary_client()
             patron_hash = generate_patron_hash(purchase.user_id)
             access_result = await client.checkout(
-                purchase.metislib_ebook_id, patron_hash
+                purchase.liberlibrary_ebook_id, patron_hash
             )
             access_id = access_result.get("access_id") or access_result.get("id")
             if access_id:
-                purchase.metislib_access_id = access_id
+                purchase.liberlibrary_access_id = access_id
         except Exception:
             logger.error(
-                "MetisLib checkout failed for purchase %d (ebook %d), "
+                "LiberLibrary checkout failed for purchase %d (ebook %d), "
                 "continuing with payment processing",
                 purchase.id,
-                purchase.metislib_ebook_id,
+                purchase.liberlibrary_ebook_id,
                 exc_info=True,
             )
 
@@ -282,10 +282,10 @@ class OverflowPurchaseService:
     ) -> None:
         """Create a royalty transaction for indie author purchases.
 
-        Looks up IndieEbook by metislib_ebook_id to find the author.
+        Looks up IndieEbook by title to find the author.
         If no indie author is found (e.g. public domain), this is a no-op.
 
-        Note: IndieEbook does not currently have a metislib_ebook_id column.
+        Note: IndieEbook does not currently have a direct LiberLibrary ID column.
         We do a best-effort title match. When a direct mapping column or
         table is added, this lookup should be updated.
         """
@@ -298,9 +298,9 @@ class OverflowPurchaseService:
 
         if not indie_ebook:
             logger.debug(
-                "No indie ebook found for '%s' (metislib_id=%d), skipping royalty",
+                "No indie ebook found for '%s' (liberlibrary_id=%d), skipping royalty",
                 purchase.ebook_title,
-                purchase.metislib_ebook_id,
+                purchase.liberlibrary_ebook_id,
             )
             return
 

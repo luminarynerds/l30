@@ -595,7 +595,7 @@ patron_groups
 patron_medical_info
 patron_merge_audits
 patron_messages
-patron_notes
+## patron_notes  # undeferred: needed by context-card endpoint
 patron_notifications
 patron_onboarding_progress
 patron_preferences
