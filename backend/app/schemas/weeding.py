@@ -20,7 +20,7 @@ from ..models.weeding import (
 
 class WeedingCandidateBase(BaseModel):
     item_copy_id: int
-    reason: WeedingReason
+    reason: str
     reason_notes: str | None = None
 
 
@@ -31,8 +31,8 @@ class WeedingCandidateCreate(WeedingCandidateBase):
 class WeedingCandidateResponse(BaseModel):
     id: int
     item_copy_id: int
-    status: WeedingStatus
-    reason: WeedingReason
+    status: str
+    reason: str
     reason_notes: str | None
 
     # Item details (populated from joins)
@@ -53,7 +53,7 @@ class WeedingCandidateResponse(BaseModel):
     days_since_last_circulation: int | None
 
     # CREW analysis
-    crew_category: CREWCategory | None
+    crew_category: str | None
     crew_score: float | None
     is_outdated_content: bool
     outdated_flags: str | None
@@ -64,7 +64,7 @@ class WeedingCandidateResponse(BaseModel):
     section_fill_rate: float | None
 
     # Disposition
-    disposition_recommendation: DispositionRecommendation | None
+    disposition_recommendation: str | None
     disposition_rationale: str | None
 
     auto_generated: bool
@@ -98,7 +98,7 @@ class WeedingReviewRequest(BaseModel):
 
 
 class WeedingWithdrawRequest(BaseModel):
-    disposal_method: DisposalMethod
+    disposal_method: str
     disposal_notes: str | None = None
     disposal_recipient: str | None = None
 
@@ -109,7 +109,7 @@ class WeedingWithdrawRequest(BaseModel):
 class WeedingAnalysisRequest(BaseModel):
     """Request to run the smart weeding analysis engine"""
     location_filter: str | None = None
-    crew_category: CREWCategory | None = None
+    crew_category: str | None = None
     min_crew_score: float = Field(default=50.0, ge=0, le=100)
     include_reasons: list[WeedingReason] | None = None
     max_results: int = Field(default=100, ge=1, le=500)
@@ -202,7 +202,7 @@ class WeedingSummaryResponse(BaseModel):
 class WeedingRuleCreate(BaseModel):
     name: str = Field(..., max_length=255)
     description: str | None = None
-    crew_category: CREWCategory | None = None
+    crew_category: str | None = None
     max_age_years: int | None = None
     max_years_no_circulation: int | None = None
     min_condition_score: float | None = None
@@ -217,7 +217,7 @@ class WeedingRuleResponse(BaseModel):
     name: str
     description: str | None
     is_active: bool
-    crew_category: CREWCategory | None
+    crew_category: str | None
     max_age_years: int | None
     max_years_no_circulation: int | None
     min_condition_score: float | None
