@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
@@ -92,8 +92,8 @@ async def get_patron_fine_analytics(
             Fine.user_id == patron_id,
             Fine.created_at >= twelve_months_ago,
         )
-        .group_by(func.to_char(Fine.created_at, 'YYYY-MM'))
-        .order_by(func.to_char(Fine.created_at, 'YYYY-MM'))
+        .group_by(text('month'))
+        .order_by(text('month'))
     )
     accumulation_rows = accumulation_result.all()
 

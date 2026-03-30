@@ -292,7 +292,7 @@ class MakerspaceCertificationType(Base):
     patron_certifications = relationship("MakerspaceCertification", back_populates="certification_type")
 
 
-class MakerspaceCertification(Base):
+class MakerspaceCertification(Base, TimestampMixin):
     """A patron's certification for using makerspace equipment."""
     __tablename__ = "makerspace_certifications"
 
@@ -1019,7 +1019,7 @@ class RegistrationStatus(str, Enum):
     cancelled = "cancelled"
 
 
-class WorkshopRegistration(Base):
+class WorkshopRegistration(Base, TimestampMixin):
     """Registration for a workshop."""
     __tablename__ = "makerspace_workshop_registrations"
 

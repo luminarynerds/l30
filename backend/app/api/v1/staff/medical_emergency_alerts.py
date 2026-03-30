@@ -350,7 +350,7 @@ async def get_emergency_response_package(
 
 
 @router.get("/medical-emergency/active", response_model=ActiveEmergenciesResponse)
-async def get_active_emergencies(
+async def list_active_emergencies(
     branch_id: Optional[int] = Query(None, description="Filter by branch"),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),

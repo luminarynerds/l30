@@ -46,7 +46,7 @@ class FineResponse(BaseModel):
     user_id: int
     checkout_id: int | None
     fine_type: FineType
-    status: FineStatus
+    status: str
     amount: Decimal
     amount_paid: Decimal
     balance: Decimal

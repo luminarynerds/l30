@@ -210,7 +210,7 @@ async def export_transactions_csv(
 
     query = """
         SELECT rt.created_at, ia.pen_name, ie.title, rt.amount,
-               rt.platform_fee, rt.net_amount, rt.status
+               round(rt.amount * 0.30, 2) as platform_fee, round(rt.amount * 0.70, 2) as net_amount, rt.status
         FROM royalty_transactions rt
         LEFT JOIN indie_authors ia ON rt.author_id = ia.id
         LEFT JOIN indie_ebooks ie ON rt.ebook_id = ie.id
@@ -261,7 +261,7 @@ async def export_author_summary_csv(
 
     result = await db.execute(text("""
         SELECT ia.pen_name,
-               COALESCE(ab.total_earned, 0) as total_earned,
+               COALESCE(ab.available_balance + ab.paid_balance + ab.pending_payout_amount, 0) as total_earned,
                COALESCE(ab.available_balance, 0) as available,
                COALESCE(ab.paid_balance, 0) as paid,
                COALESCE(ab.pending_payout_amount, 0) as pending,
@@ -269,7 +269,7 @@ async def export_author_summary_csv(
                (SELECT COUNT(*) FROM indie_ebooks ie WHERE ie.author_id = ia.id) as books
         FROM indie_authors ia
         LEFT JOIN author_balances ab ON ab.author_id = ia.id
-        ORDER BY COALESCE(ab.total_earned, 0) DESC
+        ORDER BY COALESCE(ab.available_balance + ab.paid_balance + ab.pending_payout_amount, 0) DESC
     """))
     rows = result.fetchall()
 
@@ -310,7 +310,7 @@ async def export_financial_report(
     author_count = (await db.execute(select(func.count(IndieAuthor.id)))).scalar() or 0
 
     query = """
-        SELECT rt.created_at, ia.pen_name, ie.title, rt.amount, rt.platform_fee, rt.net_amount, rt.status
+        SELECT rt.created_at, ia.pen_name, ie.title, rt.amount, round(rt.amount * 0.30, 2) as platform_fee, round(rt.amount * 0.70, 2) as net_amount, rt.status
         FROM royalty_transactions rt
         LEFT JOIN indie_authors ia ON rt.author_id = ia.id
         LEFT JOIN indie_ebooks ie ON rt.ebook_id = ie.id

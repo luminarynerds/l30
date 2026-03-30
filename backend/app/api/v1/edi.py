@@ -801,7 +801,7 @@ def _invoice_to_response(inv: EDIInvoice) -> EDIInvoiceResponse:
         updated_at=inv.updated_at,
         vendor_name=inv.vendor.name if inv.vendor else None,
         po_number=inv.purchase_order.po_number if inv.purchase_order else None,
-        approved_by_name=inv.approved_by.display_name if inv.approved_by else None
+        approved_by_name=inv.approved_by.full_name if inv.approved_by else None
     )
 
 
@@ -858,7 +858,7 @@ def _invoice_to_detail(inv: EDIInvoice) -> EDIInvoiceDetail:
         updated_at=inv.updated_at,
         vendor_name=inv.vendor.name if inv.vendor else None,
         po_number=inv.purchase_order.po_number if inv.purchase_order else None,
-        approved_by_name=inv.approved_by.display_name if inv.approved_by else None,
+        approved_by_name=inv.approved_by.full_name if inv.approved_by else None,
         line_items=line_items
     )
 

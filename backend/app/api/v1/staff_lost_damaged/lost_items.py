@@ -631,7 +631,7 @@ async def get_lost_items_write_off_info(
     # Get the lost item record
     lost_record = await get_or_404(db, LostItemRecord, record_id, "Lost item record not found")
 
-    can_write_off = lost_record.status.value in ["reported", "charged"]
+    can_write_off = lost_record.status in ["reported", "charged"]
 
     return {
         "endpoint": f"POST /staff/lost-damaged/lost-items/{record_id}/write-off",
@@ -639,8 +639,8 @@ async def get_lost_items_write_off_info(
         "method": "POST",
         "lost_item": {
             "id": lost_record.id,
-            "status": lost_record.status.value,
-            "lost_type": lost_record.lost_type.value,
+            "status": lost_record.status,
+            "lost_type": lost_record.lost_type,
             "replacement_cost": str(lost_record.replacement_cost),
             "reported_at": lost_record.reported_at.isoformat() if lost_record.reported_at else None,
         },

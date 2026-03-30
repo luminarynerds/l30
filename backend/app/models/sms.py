@@ -56,7 +56,7 @@ class SMSNotificationType(str, Enum):
     AD_HOC = "ad_hoc"
 
 
-class SMSQueue(Base):
+class SMSQueue(Base, TimestampMixin):
     """Queue of SMS messages to be sent"""
 
     __tablename__ = "sms_queue"

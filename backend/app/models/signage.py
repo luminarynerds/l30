@@ -115,7 +115,7 @@ signage_display_branch = Table(
 )
 
 
-class SignageDisplay(Base):
+class SignageDisplay(Base, TimestampMixin):
     """
     Represents a physical digital signage display.
 
@@ -176,7 +176,7 @@ class SignageDisplay(Base):
     created_by = relationship("User", foreign_keys=[created_by_user_id])
 
 
-class SignageTemplate(Base):
+class SignageTemplate(Base, TimestampMixin):
     """
     Reusable templates for common signage content.
 
@@ -212,7 +212,7 @@ class SignageTemplate(Base):
     )
 
 
-class SignageContent(Base):
+class SignageContent(Base, TimestampMixin):
     """
     Content that can be displayed on signage displays.
 

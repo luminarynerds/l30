@@ -293,7 +293,7 @@ async def export_visits_csv(
             v.scheduled_date, v.scheduled_start_time, v.scheduled_end_time,
             v.location_name, v.location_room,
             v.expected_attendees, v.actual_attendees, v.age_group,
-            v.lead_staff.display_name if v.lead_staff else "",
+            v.lead_staff.full_name if v.lead_staff else "",
             v.items_delivered, v.items_picked_up,
             v.new_cards_issued, v.books_checked_out,
             v.partner_rating, v.follow_up_needed,
@@ -434,8 +434,8 @@ async def export_deposits_csv(
             d.amount, d.amount_applied, d.amount_refunded, balance,
             d.payment_method, d.payment_reference, d.receipt_number,
             d.collected_date, d.refund_date, d.expiry_date,
-            d.collected_by.display_name if d.collected_by else "",
-            d.refunded_by.display_name if d.refunded_by else "",
+            d.collected_by.full_name if d.collected_by else "",
+            d.refunded_by.full_name if d.refunded_by else "",
             d.notes, d.refund_reason
         ])
 
@@ -491,7 +491,7 @@ async def export_institutional_cards_csv(
             c.deposit_required, c.deposit_amount,
             c.issued_date, c.expiry_date,
             c.total_checkouts, c.current_checkouts, c.current_holds, c.current_fines,
-            c.issued_by.display_name if c.issued_by else ""
+            c.issued_by.full_name if c.issued_by else ""
         ])
 
     output.seek(0)
@@ -767,7 +767,7 @@ async def get_visit_completion_audit(
     staff_stats = {}
     for visit in visits:
         staff_id = visit.lead_staff_id or 0
-        staff_name = visit.lead_staff.display_name if visit.lead_staff else "Unassigned"
+        staff_name = visit.lead_staff.full_name if visit.lead_staff else "Unassigned"
 
         if staff_id not in staff_stats:
             staff_stats[staff_id] = {
@@ -1033,7 +1033,7 @@ async def preview_notification(
                 "visit_date": visit.scheduled_date.isoformat() if visit.scheduled_date else "",
                 "visit_time": visit.scheduled_time or "",
                 "visit_type": visit.visit_type,
-                "staff_name": visit.lead_staff.display_name if visit.lead_staff else "",
+                "staff_name": visit.lead_staff.full_name if visit.lead_staff else "",
             })
 
     # Add bulk checkout variables

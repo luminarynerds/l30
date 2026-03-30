@@ -62,7 +62,7 @@ def _build_feature_response(feature: EditorialFeature) -> EditorialFeatureRespon
     if feature.created_by:
         created_by = CreatedByBrief(
             id=feature.created_by.id,
-            display_name=getattr(feature.created_by, 'display_name', None),
+            display_name=getattr(feature.created_by, 'full_name', None),
         )
 
     return EditorialFeatureResponse(

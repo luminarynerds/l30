@@ -80,7 +80,7 @@ class FundResponse(FundBase):
     encumbered_amount: Decimal
     spent_amount: Decimal
     available_amount: Decimal
-    status: FundStatus
+    status: str
     created_at: datetime | None = None
     class Config:
         from_attributes = True
@@ -152,6 +152,7 @@ class SelectionItemResponse(SelectionItemBase):
     id: int
     source: SelectionSource
     source_id: str | None
+    priority: str = "medium"
     requested_by_id: int
     requested_by_name: str | None = None
     status: str = "pending"

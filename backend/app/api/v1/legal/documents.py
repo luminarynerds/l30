@@ -30,7 +30,7 @@ router = APIRouter(prefix="/legal/documents", tags=["legal-documents"])
 async def list_documents(
     status: Optional[DocumentStatus] = None,
     category: Optional[DocumentCategory] = None,
-    document_type: Optional[DocumentType] = None,
+    document_type: Optional[str] = None,
     search: Optional[str] = None,
     expiring_within_days: Optional[int] = None,
     review_overdue: bool = False,
@@ -94,7 +94,7 @@ async def list_documents(
                 "id": doc.id,
                 "title": doc.title,
                 "document_number": doc.document_number,
-                "document_type": doc.document_type.value,
+                "document_type": doc.document_type,
                 "category": doc.category.value,
                 "status": doc.status.value,
                 "effective_date": doc.effective_date.isoformat() if doc.effective_date else None,
@@ -145,7 +145,7 @@ async def get_document(
         "id": document.id,
         "title": document.title,
         "document_number": document.document_number,
-        "document_type": document.document_type.value,
+        "document_type": document.document_type,
         "category": document.category.value,
         "description": document.description,
         "purpose": document.purpose,
@@ -185,7 +185,7 @@ async def get_document(
 @router.post("")
 async def create_document(
     title: str,
-    document_type: DocumentType,
+    document_type: str,
     category: DocumentCategory,
     description: Optional[str] = None,
     purpose: Optional[str] = None,
@@ -233,7 +233,7 @@ async def create_document(
         document_id=document.id,
         event_type=AuditEventType.created,
         event_description=f"Document created: {title}",
-        new_values={"title": title, "document_type": document_type.value, "category": category.value},
+        new_values={"title": title, "document_type": document_type, "category": category.value},
         user_id=staff_user.id,
         user_role=staff_user.role.value
     )

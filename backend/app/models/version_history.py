@@ -19,7 +19,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
-from .mixins import SoftDeleteMixin
+from .mixins import SoftDeleteMixin, TimestampMixin
 
 
 class EntityType(str, Enum):
@@ -47,7 +47,7 @@ class ChangeType(str, Enum):
     MERGE = "MERGE"
 
 
-class VersionHistory(Base):
+class VersionHistory(Base, TimestampMixin):
     """
     Complete version history for entities in the system.
 
@@ -100,7 +100,7 @@ class VersionHistory(Base):
     user_agent = Column(String(500), nullable=True)
     change_reason = Column(String(500), nullable=True)  # Why was this changed?
 
-    # Timestamps, server_default=func.now(), index=True)
+    # Timestamps
 
     # Relationships
     changed_by = relationship(

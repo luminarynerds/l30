@@ -55,7 +55,7 @@ class MessageChannel(str, Enum):
     SMS = "sms"
 
 
-class PatronNote(Base):
+class PatronNote(Base, TimestampMixin):
     """
     Staff-only notes on patron accounts.
 
@@ -291,6 +291,7 @@ class PatronPreference(Base):
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="preferences")

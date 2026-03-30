@@ -429,7 +429,7 @@ class FAQPattern(Base):
         return f"<FAQPattern(pattern='{self.pattern_text}', match_type='{self.match_type}')>"
 
 
-class FAQAnalytics(Base):
+class FAQAnalytics(Base, TimestampMixin):
     """
     Track top questions and chatbot performance.
     Used for identifying signage improvements and FAQ updates.

@@ -198,7 +198,7 @@ class EDITransaction(Base):
     order_responses = relationship("EDIOrderResponse", back_populates="edi_transaction", cascade="all, delete-orphan")
 
 
-class EDIInvoice(Base):
+class EDIInvoice(Base, TimestampMixin):
     """EDI invoices received from vendors"""
 
     __tablename__ = "edi_invoices"

@@ -9,7 +9,7 @@ Provides endpoints for:
 - Usage statistics
 - Access logging
 """
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from hashlib import sha256
 from typing import List, Optional
@@ -739,7 +739,7 @@ async def get_subscription_dashboard(
         .where(
             DatabaseSubscription.is_active == True,
             DatabaseSubscription.subscription_end >= today,
-            DatabaseSubscription.subscription_end <= today.replace(day=today.day) if today.month < 3 else today,
+            DatabaseSubscription.subscription_end <= today + timedelta(days=60),
         )
         .order_by(DatabaseSubscription.subscription_end)
         .limit(10)

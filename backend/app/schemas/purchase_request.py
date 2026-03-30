@@ -29,11 +29,11 @@ class PurchaseRequestResponse(BaseModel):
     title: str
     author: str | None
     isbn: str | None
-    material_type: RequestMaterialType
+    material_type: str
     publisher: str | None
     publication_year: int | None
     patron_notes: str | None
-    status: PurchaseRequestStatus
+    status: str
     decline_reason: str | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -59,11 +59,11 @@ class PurchaseRequestStaffResponse(BaseModel):
     title: str
     author: str | None
     isbn: str | None
-    material_type: RequestMaterialType
+    material_type: str
     publisher: str | None
     publication_year: int | None
     patron_notes: str | None
-    status: PurchaseRequestStatus
+    status: str
 
     # Patron info
     patron_id: int

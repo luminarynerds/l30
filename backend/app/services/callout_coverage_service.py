@@ -12,8 +12,8 @@ Priority-ranked approach:
 
 from datetime import date, datetime, time, timedelta
 from typing import Dict, List, Optional, Tuple
-from sqlalchemy.orm import Session
-from sqlalchemy import and_, func
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import and_, func, select
 import logging
 
 from app.models.fair_scheduling import (
@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 class CalloutCoverageService:
     """Manages rapid coverage finding when staff call out."""
 
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         self.db = db
 
     async def create_callout(
@@ -51,7 +51,10 @@ class CalloutCoverageService:
         Returns the coverage request with initial candidate ranking.
         """
         # Get the original shift
-        shift = self.db.query(StaffShift).filter(StaffShift.id == shift_id).first()
+        result = await self.db.execute(
+            select(StaffShift).where(StaffShift.id == shift_id)
+        )
+        shift = result.scalar_one_or_none()
         if not shift:
             raise ValueError(f"Shift {shift_id} not found")
 
@@ -93,9 +96,10 @@ class CalloutCoverageService:
         self, request_id: int
     ) -> List[Dict]:
         """Get ranked candidates for a coverage request."""
-        request = self.db.query(CalloutCoverageRequest).filter(
-            CalloutCoverageRequest.id == request_id
-        ).first()
+        result = await self.db.execute(
+            select(CalloutCoverageRequest).where(CalloutCoverageRequest.id == request_id)
+        )
+        request = result.scalar_one_or_none()
 
         if not request:
             raise ValueError(f"Coverage request {request_id} not found")
@@ -106,9 +110,10 @@ class CalloutCoverageService:
         self, request_id: int, covering_staff_id: int, notes: Optional[str] = None
     ) -> CalloutCoverageRequest:
         """Assign a staff member to cover a call-out."""
-        request = self.db.query(CalloutCoverageRequest).filter(
-            CalloutCoverageRequest.id == request_id
-        ).first()
+        result = await self.db.execute(
+            select(CalloutCoverageRequest).where(CalloutCoverageRequest.id == request_id)
+        )
+        request = result.scalar_one_or_none()
 
         if not request:
             raise ValueError(f"Coverage request {request_id} not found")
@@ -130,9 +135,10 @@ class CalloutCoverageService:
         )
 
         # Copy shift type from original
-        original = self.db.query(StaffShift).filter(
-            StaffShift.id == request.original_shift_id
-        ).first()
+        orig_result = await self.db.execute(
+            select(StaffShift).where(StaffShift.id == request.original_shift_id)
+        )
+        original = orig_result.scalar_one_or_none()
         if original:
             covering_shift.shift_type = original.shift_type
             covering_shift.is_holiday = original.is_holiday
@@ -154,20 +160,23 @@ class CalloutCoverageService:
         self, branch_id: Optional[int] = None
     ) -> List[CalloutCoverageRequest]:
         """Get all open/searching coverage requests."""
-        query = self.db.query(CalloutCoverageRequest).filter(
+        stmt = select(CalloutCoverageRequest).where(
             CalloutCoverageRequest.status.in_([CalloutStatus.OPEN, CalloutStatus.SEARCHING])
         )
         if branch_id:
-            query = query.filter(CalloutCoverageRequest.branch_id == branch_id)
-        return query.order_by(CalloutCoverageRequest.callout_time.desc()).all()
+            stmt = stmt.where(CalloutCoverageRequest.branch_id == branch_id)
+        stmt = stmt.order_by(CalloutCoverageRequest.callout_time.desc())
+        result = await self.db.execute(stmt)
+        return list(result.scalars().all())
 
     async def record_staff_response(
         self, request_id: int, staff_id: int, response: str, reason: Optional[str] = None
     ) -> CalloutCoverageRequest:
         """Record a staff member's response to a coverage request."""
-        request = self.db.query(CalloutCoverageRequest).filter(
-            CalloutCoverageRequest.id == request_id
-        ).first()
+        result = await self.db.execute(
+            select(CalloutCoverageRequest).where(CalloutCoverageRequest.id == request_id)
+        )
+        request = result.scalar_one_or_none()
 
         if not request:
             raise ValueError(f"Coverage request {request_id} not found")
@@ -193,26 +202,32 @@ class CalloutCoverageService:
         candidates = []
 
         # Get all active staff at this branch (excluding the caller-out)
-        profiles = self.db.query(StaffSchedulingProfile).filter(
-            and_(
-                StaffSchedulingProfile.is_active == True,
-                StaffSchedulingProfile.staff_id != request.callout_staff_id,
-                (StaffSchedulingProfile.branch_id == request.branch_id) |
-                (StaffSchedulingProfile.branch_id.is_(None)),
+        profiles_result = await self.db.execute(
+            select(StaffSchedulingProfile).where(
+                and_(
+                    StaffSchedulingProfile.is_active == True,
+                    StaffSchedulingProfile.staff_id != request.callout_staff_id,
+                    (StaffSchedulingProfile.branch_id == request.branch_id) |
+                    (StaffSchedulingProfile.branch_id.is_(None)),
+                )
             )
-        ).all()
+        )
+        profiles = profiles_result.scalars().all()
 
         for profile in profiles:
             staff_id = profile.staff_id
 
             # Check if already working this shift
-            existing = self.db.query(StaffShift).filter(
-                and_(
-                    StaffShift.staff_id == staff_id,
-                    StaffShift.shift_date == request.shift_date,
-                    StaffShift.status.in_([ShiftStatus.ASSIGNED, ShiftStatus.CONFIRMED]),
-                )
-            ).first()
+            existing_result = await self.db.execute(
+                select(StaffShift).where(
+                    and_(
+                        StaffShift.staff_id == staff_id,
+                        StaffShift.shift_date == request.shift_date,
+                        StaffShift.status.in_([ShiftStatus.ASSIGNED, ShiftStatus.CONFIRMED]),
+                    )
+                ).limit(1)
+            )
+            existing = existing_result.scalar_one_or_none()
             if existing:
                 continue
 
@@ -225,28 +240,37 @@ class CalloutCoverageService:
             factors = []
 
             # 1. Wants extra hours (strongest signal)
-            pref_profile = self.db.query(StaffPreferenceProfile).filter(
-                StaffPreferenceProfile.user_id == staff_id
-            ).first()
+            pref_result = await self.db.execute(
+                select(StaffPreferenceProfile).where(
+                    StaffPreferenceProfile.user_id == staff_id
+                )
+            )
+            pref_profile = pref_result.scalar_one_or_none()
             if pref_profile and pref_profile.wants_extra_hours:
                 score += 30
                 factors.append("wants_extra_hours")
 
             # 2. Reliability score
-            reliability = self.db.query(SwapperReliabilityScore).filter(
-                SwapperReliabilityScore.user_id == staff_id
-            ).first()
+            rel_result = await self.db.execute(
+                select(SwapperReliabilityScore).where(
+                    SwapperReliabilityScore.user_id == staff_id
+                )
+            )
+            reliability = rel_result.scalar_one_or_none()
             if reliability:
                 score += reliability.reliability_score * 0.2
                 factors.append(f"reliability:{reliability.reliability_score:.0f}")
 
             # 3. Fatigue level (prefer less fatigued staff)
-            fatigue = self.db.query(StaffFatigueRecord).filter(
-                and_(
-                    StaffFatigueRecord.staff_id == staff_id,
-                    StaffFatigueRecord.record_date == date.today(),
+            fatigue_result = await self.db.execute(
+                select(StaffFatigueRecord).where(
+                    and_(
+                        StaffFatigueRecord.staff_id == staff_id,
+                        StaffFatigueRecord.record_date == date.today(),
+                    )
                 )
-            ).first()
+            )
+            fatigue = fatigue_result.scalar_one_or_none()
             if fatigue:
                 fatigue_penalty = {
                     FatigueLevel.LOW: 0,
@@ -262,14 +286,17 @@ class CalloutCoverageService:
                 factors.append("fatigue:unknown")
 
             # 4. Hours headroom
-            weekly_hours = self.db.query(func.sum(StaffShift.scheduled_hours)).filter(
-                and_(
-                    StaffShift.staff_id == staff_id,
-                    StaffShift.shift_date >= request.shift_date - timedelta(days=request.shift_date.weekday()),
-                    StaffShift.shift_date <= request.shift_date,
-                    StaffShift.status != ShiftStatus.CANCELLED,
+            hours_result = await self.db.execute(
+                select(func.sum(StaffShift.scheduled_hours)).where(
+                    and_(
+                        StaffShift.staff_id == staff_id,
+                        StaffShift.shift_date >= request.shift_date - timedelta(days=request.shift_date.weekday()),
+                        StaffShift.shift_date <= request.shift_date,
+                        StaffShift.status != ShiftStatus.CANCELLED,
+                    )
                 )
-            ).scalar() or 0
+            )
+            weekly_hours = hours_result.scalar() or 0
 
             headroom = profile.max_hours_per_week - weekly_hours
             shift_hours = self._calculate_hours(request.shift_start, request.shift_end)
@@ -282,7 +309,10 @@ class CalloutCoverageService:
             else:
                 continue  # Would exceed max hours
 
-            user = self.db.query(User).filter(User.id == staff_id).first()
+            user_result = await self.db.execute(
+                select(User).where(User.id == staff_id)
+            )
+            user = user_result.scalar_one_or_none()
             name = f"{user.first_name} {user.last_name}" if user and hasattr(user, 'first_name') else f"Staff #{staff_id}"
 
             candidates.append({

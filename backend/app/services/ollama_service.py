@@ -1,6 +1,7 @@
 """Ollama AI provider for local LLM inference."""
 
 import logging
+import os
 import time
 from typing import List, Optional
 
@@ -194,7 +195,7 @@ def get_ollama_service(base_url: str = None, model: str = None) -> OllamaService
     global _default_service
 
     # Use environment variables or defaults
-    base_url = base_url or OLLAMA_BASE_URL
+    base_url = base_url or get_settings().ollama_base_url
     model = model or os.getenv("OLLAMA_MODEL", "llama3.2")
 
     if (

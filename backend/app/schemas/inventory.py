@@ -38,6 +38,7 @@ class ItemCopyUpdate(BaseModel):
 
 
 class ItemCopyResponse(ItemCopyBase):
+    condition: str = "good"
     id: int
     catalog_item_id: int
     purchase_order_item_id: int | None
@@ -64,8 +65,8 @@ class ConditionChangeCreate(BaseModel):
 class ConditionChangeResponse(BaseModel):
     id: int
     item_copy_id: int
-    previous_condition: ItemCondition
-    new_condition: ItemCondition
+    previous_condition: str
+    new_condition: str
     damage_type: DamageType | None
     damage_description: str | None
     photo_url: str | None

@@ -185,7 +185,7 @@ class LegalDocument(Base):
     title = Column(String(500), nullable=False, index=True)
     document_number = Column(String(100), unique=True, index=True)
     document_type = Column(
-        SQLEnum(DocumentType, name="documenttype", create_type=False),
+        String(50),
         nullable=False,
         index=True
     )

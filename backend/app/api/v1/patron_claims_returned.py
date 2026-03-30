@@ -201,7 +201,7 @@ async def file_claim(
         checkout_id=dispute.checkout_id,
         item_title=checkout.item.title if checkout.item else "Unknown",
         item_author=checkout.item.author if checkout.item else None,
-        status=dispute.status.value,
+        status=dispute.status,
         status_display=_get_status_display(dispute.status),
         patron_statement=dispute.patron_statement,
         claimed_return_date=dispute.claimed_return_date,
@@ -277,7 +277,7 @@ async def list_my_claims(
             checkout_id=dispute.checkout_id,
             item_title=item_title,
             item_author=item_author,
-            status=dispute.status.value,
+            status=dispute.status,
             status_display=_get_status_display(dispute.status),
             patron_statement=dispute.patron_statement,
             claimed_return_date=dispute.claimed_return_date,
@@ -328,7 +328,7 @@ async def get_claim_details(
         checkout_id=dispute.checkout_id,
         item_title=item_title,
         item_author=item_author,
-        status=dispute.status.value,
+        status=dispute.status,
         status_display=_get_status_display(dispute.status),
         patron_statement=dispute.patron_statement,
         claimed_return_date=dispute.claimed_return_date,
@@ -406,7 +406,7 @@ def _get_status_display(status: ClaimDisputeStatus) -> str:
         ClaimDisputeStatus.DENIED: "Denied",
         ClaimDisputeStatus.ITEM_FOUND: "Item Found",
     }
-    return display_map.get(status, status.value)
+    return display_map.get(status, str(status))
 
 
 
