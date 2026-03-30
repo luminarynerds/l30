@@ -37,7 +37,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     { icon: IdCard, label: t('home.hero.highlights.getCard'), link: '/get-started' },
     { icon: DoorOpen, label: t('home.hero.highlights.bookSpace'), link: '/rooms' },
     { icon: Wifi, label: t('home.hero.highlights.borrowHotspot'), link: '/catalog?q=hotspot' },
-    { icon: Printer, label: t('home.hero.highlights.printScan'), link: '/guides/wireless-printing' },
+    { icon: Printer, label: t('home.hero.highlights.printScan'), link: '/tech' },
   ]
 
   const quickChips = [

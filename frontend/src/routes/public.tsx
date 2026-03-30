@@ -25,7 +25,6 @@ const MakerspacePage = lazy(() => import('../pages/MakerspacePage'))
 const WiFiPage = lazy(() => import('../pages/WiFiPage'))
 const RoomBookingPage = lazy(() => import('../pages/RoomBookingPage'))
 const ContactPage = lazy(() => import('../pages/ContactPage'))
-const FAQPage = lazy(() => import('../pages/FAQPage'))
 const PrivacyPage = lazy(() => import('../pages/PrivacyPage'))
 const TermsOfServicePage = lazy(() => import('../pages/TermsOfServicePage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
@@ -214,7 +213,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="invite/:code" element={<BetaInvitePage />} />
       <Route path="donate" element={<DonatePage />} />
       <Route path="careers" element={<CareersPage />} />
-      <Route path="faq" element={<FAQPage />} />
+      <Route path="faq" element={<Navigate to="/help" replace />} />
+      <Route path="hours" element={<Navigate to="/branches" replace />} />
       <Route path="privacy" element={<PrivacyPage />} />
       <Route path="terms" element={<TermsOfServicePage />} />
       <Route path="announcements" element={<AnnouncementsPage />} />
