@@ -1,6 +1,6 @@
 /**
  * My eBooks Page
- * View active ebook checkouts from MetisLib
+ * View active ebook checkouts from LiberLibrary
  */
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -17,14 +17,14 @@ import {
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
-import { getMyMetisLibCheckouts, returnMetisLibEbook, getMetisLibDownloadUrl, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
+import { getMyLiberLibraryCheckouts, returnLiberLibraryEbook, getLiberLibraryDownloadUrl, type LiberLibraryCheckout } from '@/api/domains/catalog/liberlibrary-api'
 
 function DownloadButton({ accessId, title }: { accessId: number; title: string }): React.ReactElement {
   const [loading, setLoading] = useState(false)
   const handleClick = async () => {
     setLoading(true)
     try {
-      const data = await getMetisLibDownloadUrl(accessId)
+      const data = await getLiberLibraryDownloadUrl(accessId)
       if ('provider' in data) {
         const blob = new Blob([JSON.stringify(data)], { type: 'application/vnd.readium.lcp.license.v1.0+json' })
         const url = URL.createObjectURL(blob)
@@ -55,7 +55,7 @@ function DownloadButton({ accessId, title }: { accessId: number; title: string }
   )
 }
 
-function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibCheckout; onReturn: (accessId: number) => void; isReturning: boolean }): React.ReactElement {
+function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: LiberLibraryCheckout; onReturn: (accessId: number) => void; isReturning: boolean }): React.ReactElement {
   const [coverFailed, setCoverFailed] = useState(false)
   const daysLeft = checkout.expires_at
     ? Math.max(0, Math.ceil((new Date(checkout.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
@@ -124,16 +124,16 @@ export default function MyEbooksPage(): React.ReactElement {
   const queryClient = useQueryClient()
 
   const { data: checkouts, isLoading, error } = useQuery({
-    queryKey: ['metislib-checkouts'],
-    queryFn: getMyMetisLibCheckouts,
+    queryKey: ['liberlibrary-checkouts'],
+    queryFn: getMyLiberLibraryCheckouts,
     enabled: !!user,
   })
 
   const returnMutation = useMutation({
-    mutationFn: (accessId: number) => returnMetisLibEbook(accessId),
+    mutationFn: (accessId: number) => returnLiberLibraryEbook(accessId),
     onSuccess: () => {
       toast.success('Ebook returned')
-      queryClient.invalidateQueries({ queryKey: ['metislib-checkouts'] })
+      queryClient.invalidateQueries({ queryKey: ['liberlibrary-checkouts'] })
     },
     onError: (err: unknown) => {
       toast.error(err instanceof Error ? err.message : 'Failed to return ebook')

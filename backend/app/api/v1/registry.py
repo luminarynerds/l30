@@ -102,7 +102,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     inventory = _lazy_import('app.api.v1.inventory')
     reports = _lazy_import('app.api.v1.reports')
     patron_requests = _lazy_import('app.api.v1.patron_requests')
-    metislib_ebooks = _lazy_import('app.api.v1.metislib_ebooks')
+    liberlibrary_ebooks = _lazy_import('app.api.v1.liberlibrary_ebooks')
     overflow_webhook = _lazy_import('app.api.v1.overflow_webhook')
 
     app.include_router(auth.router, prefix="/api/v1")
@@ -118,7 +118,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(inventory.router, prefix="/api/v1")
     app.include_router(reports.router, prefix="/api/v1")
     app.include_router(patron_requests.router, prefix="/api/v1")
-    app.include_router(metislib_ebooks.router, prefix="/api/v1")
+    app.include_router(liberlibrary_ebooks.router, prefix="/api/v1")
     app.include_router(overflow_webhook.router, prefix="/api/v1")
 
     # --- Events ---
@@ -189,9 +189,9 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(shelf_export.router, prefix="/api/v1", dependencies=[Depends(require_shelf_data_export_enabled)])
     app.include_router(reviews_router.router, prefix="/api/v1")
 
-    # --- Author AMAs (proxied to MetisLib) ---
-    metislib_amas = _lazy_import('app.api.v1.metislib_amas')
-    app.include_router(metislib_amas.router, prefix="/api/v1", dependencies=[Depends(require_ama_enabled)])
+    # --- Author AMAs (proxied to LiberLibrary) ---
+    liberlibrary_amas = _lazy_import('app.api.v1.liberlibrary_amas')
+    app.include_router(liberlibrary_amas.router, prefix="/api/v1", dependencies=[Depends(require_ama_enabled)])
 
     # --- Notifications ---
     announcements = _lazy_import('app.api.v1.announcements')

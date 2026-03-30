@@ -1,12 +1,12 @@
-"""Proxy patron request endpoints to MetisLib. Public — no auth required."""
+"""Proxy patron request endpoints to LiberLibrary. Public — no auth required."""
 import logging
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, EmailStr
 from typing import Optional
 
-from ...services.metislib_client import get_metislib_client
-from ...services.metislib_errors import (
-    MetisLibError, MetisLibUnavailable, MetisLibNotFound, MetisLibValidationError
+from ...services.liberlibrary_client import get_liberlibrary_client
+from ...services.liberlibrary_errors import (
+    LiberLibraryError, LiberLibraryUnavailable, LiberLibraryNotFound, LiberLibraryValidationError
 )
 
 logger = logging.getLogger(__name__)
@@ -46,11 +46,11 @@ class LibraryDirectoryAdd(BaseModel):
 @router.get("/libraries/search", response_model=list[LibrarySearchResult])
 async def search_libraries(q: str = Query(min_length=2)):
     """Search libraries for autocomplete. Public — no auth."""
-    client = get_metislib_client()
+    client = get_liberlibrary_client()
     try:
         response = await client._request("GET", "/requests/libraries/search", params={"q": q})
         return response
-    except MetisLibError as e:
+    except LiberLibraryError as e:
         logger.error(f"Library search failed: {e}")
         raise HTTPException(status_code=502, detail="Library search unavailable")
 
@@ -58,15 +58,15 @@ async def search_libraries(q: str = Query(min_length=2)):
 @router.post("/", response_model=PatronRequestResponse)
 async def submit_patron_request(data: PatronRequestCreate):
     """Submit a book request at a library. Public — no auth."""
-    client = get_metislib_client()
+    client = get_liberlibrary_client()
     try:
         response = await client._request("POST", "/requests/", json_body=data.model_dump())
         return response
-    except MetisLibNotFound as e:
+    except LiberLibraryNotFound as e:
         raise HTTPException(status_code=404, detail=str(e))
-    except MetisLibValidationError as e:
+    except LiberLibraryValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except MetisLibError as e:
+    except LiberLibraryError as e:
         logger.error(f"Request submission failed: {e}")
         raise HTTPException(status_code=502, detail="Request submission unavailable")
 
@@ -74,13 +74,13 @@ async def submit_patron_request(data: PatronRequestCreate):
 @router.get("/stats/{library_directory_id}")
 async def get_request_stats(library_directory_id: int):
     """Get request stats for a library. Used by pitch page."""
-    client = get_metislib_client()
+    client = get_liberlibrary_client()
     try:
         response = await client._request("GET", f"/requests/stats/{library_directory_id}")
         return response
-    except MetisLibNotFound as e:
+    except LiberLibraryNotFound as e:
         raise HTTPException(status_code=404, detail=str(e))
-    except MetisLibError as e:
+    except LiberLibraryError as e:
         logger.error(f"Stats fetch failed: {e}")
         raise HTTPException(status_code=502, detail="Stats unavailable")
 
@@ -88,12 +88,12 @@ async def get_request_stats(library_directory_id: int):
 @router.post("/libraries/add")
 async def add_library(data: LibraryDirectoryAdd):
     """Add a library to the directory. Public — no auth."""
-    client = get_metislib_client()
+    client = get_liberlibrary_client()
     try:
         response = await client._request("POST", "/requests/libraries/add", json_body=data.model_dump())
         return response
-    except MetisLibValidationError as e:
+    except LiberLibraryValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except MetisLibError as e:
+    except LiberLibraryError as e:
         logger.error(f"Library add failed: {e}")
         raise HTTPException(status_code=502, detail="Could not add library")

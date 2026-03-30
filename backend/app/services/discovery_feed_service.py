@@ -269,7 +269,7 @@ class DiscoveryFeedService:
             for r in events_result.all()
         ]
 
-        # Live AMAs now managed by MetisLib; return empty for local feed
+        # Live AMAs now managed by LiberLibrary; return empty for local feed
         live_amas = []
 
         # Recent updates

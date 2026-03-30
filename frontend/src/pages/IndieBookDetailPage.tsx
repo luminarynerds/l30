@@ -36,7 +36,7 @@ import {
   type BookCard,
   type PublicReview,
 } from '@/api/indie-api'
-import { overflowPurchase } from '@/api/domains/catalog/metislib-api'
+import { overflowPurchase } from '@/api/domains/catalog/liberlibrary-api'
 import {
   favoriteEbook,
   unfavoriteEbook,

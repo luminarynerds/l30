@@ -31,7 +31,7 @@ router = APIRouter(prefix="/staff/ebook-curation", tags=["staff-ebook-curation"]
 # --- Featured ---
 
 class FeaturedCreate(BaseModel):
-    metislib_ebook_id: int
+    liberlibrary_ebook_id: int
     display_order: Optional[int] = 0
     theme_title: Optional[str] = None
     featured_from: Optional[datetime] = None
@@ -47,7 +47,7 @@ class FeaturedUpdate(BaseModel):
 
 class FeaturedResponse(BaseModel):
     id: int
-    metislib_ebook_id: int
+    liberlibrary_ebook_id: int
     display_order: int
     theme_title: Optional[str] = None
     featured_from: Optional[datetime] = None
@@ -93,13 +93,13 @@ class CollectionResponse(BaseModel):
 
 
 class CollectionItemCreate(BaseModel):
-    metislib_ebook_id: int
+    liberlibrary_ebook_id: int
     display_order: Optional[int] = 0
 
 
 class CollectionItemResponse(BaseModel):
     collection_id: int
-    metislib_ebook_id: int
+    liberlibrary_ebook_id: int
     display_order: int
     added_at: datetime
 
@@ -107,7 +107,7 @@ class CollectionItemResponse(BaseModel):
 
 
 class CollectionReorderItem(BaseModel):
-    metislib_ebook_id: int
+    liberlibrary_ebook_id: int
     display_order: int
 
 
@@ -137,17 +137,17 @@ async def add_featured_ebook(
     # Check duplicate
     existing = await db.execute(
         select(EbookFeatured).where(
-            EbookFeatured.metislib_ebook_id == body.metislib_ebook_id
+            EbookFeatured.liberlibrary_ebook_id == body.liberlibrary_ebook_id
         )
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"Ebook {body.metislib_ebook_id} is already featured",
+            detail=f"Ebook {body.liberlibrary_ebook_id} is already featured",
         )
 
     featured = EbookFeatured(
-        metislib_ebook_id=body.metislib_ebook_id,
+        liberlibrary_ebook_id=body.liberlibrary_ebook_id,
         display_order=body.display_order or 0,
         theme_title=body.theme_title,
         featured_from=body.featured_from,
@@ -162,7 +162,7 @@ async def add_featured_ebook(
         "Featured ebook added",
         extra={
             "featured_id": featured.id,
-            "metislib_ebook_id": body.metislib_ebook_id,
+            "liberlibrary_ebook_id": body.liberlibrary_ebook_id,
             "staff_id": current_user.id,
         },
     )
@@ -445,18 +445,18 @@ async def add_item_to_collection(
     existing = await db.execute(
         select(EbookCollectionItem).where(
             EbookCollectionItem.collection_id == collection_id,
-            EbookCollectionItem.metislib_ebook_id == body.metislib_ebook_id,
+            EbookCollectionItem.liberlibrary_ebook_id == body.liberlibrary_ebook_id,
         )
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"Ebook {body.metislib_ebook_id} is already in this collection",
+            detail=f"Ebook {body.liberlibrary_ebook_id} is already in this collection",
         )
 
     item = EbookCollectionItem(
         collection_id=collection_id,
-        metislib_ebook_id=body.metislib_ebook_id,
+        liberlibrary_ebook_id=body.liberlibrary_ebook_id,
         display_order=body.display_order or 0,
     )
     db.add(item)
@@ -467,7 +467,7 @@ async def add_item_to_collection(
         "Ebook added to collection",
         extra={
             "collection_id": collection_id,
-            "metislib_ebook_id": body.metislib_ebook_id,
+            "liberlibrary_ebook_id": body.liberlibrary_ebook_id,
             "staff_id": current_user.id,
         },
     )
@@ -488,7 +488,7 @@ async def remove_item_from_collection(
     result = await db.execute(
         select(EbookCollectionItem).where(
             EbookCollectionItem.collection_id == collection_id,
-            EbookCollectionItem.metislib_ebook_id == ebook_id,
+            EbookCollectionItem.liberlibrary_ebook_id == ebook_id,
         )
     )
     item = result.scalar_one_or_none()
@@ -505,7 +505,7 @@ async def remove_item_from_collection(
         "Ebook removed from collection",
         extra={
             "collection_id": collection_id,
-            "metislib_ebook_id": ebook_id,
+            "liberlibrary_ebook_id": ebook_id,
             "staff_id": current_user.id,
         },
     )
@@ -538,7 +538,7 @@ async def reorder_collection_items(
             update(EbookCollectionItem)
             .where(
                 EbookCollectionItem.collection_id == collection_id,
-                EbookCollectionItem.metislib_ebook_id == item.metislib_ebook_id,
+                EbookCollectionItem.liberlibrary_ebook_id == item.liberlibrary_ebook_id,
             )
             .values(display_order=item.display_order)
         )

@@ -1,7 +1,7 @@
 """
 Unified Ebook Checkout Log — append-only circ stats across all ebook providers.
 
-Sources: 'metislib', 'indie', 'vault'
+Sources: 'liberlibrary', 'indie', 'vault'
 Actions: 'borrow', 'return', 'hold', 'download', 'purchase'
 
 Design decisions:
@@ -9,7 +9,7 @@ Design decisions:
 - Denormalized title/author — avoids cross-system joins for reports
 - JSONB metadata — flexible for different ebook providers
 - Append-only log — fast writes, no row contention
-- No FKs to external systems — MetisLib IDs, indie IDs, vault IDs coexist safely
+- No FKs to external systems — LiberLibrary IDs, indie IDs, vault IDs coexist safely
 """
 from sqlalchemy import (
     Column, BigInteger, Integer, String, DateTime, Index
@@ -25,7 +25,7 @@ class EbookCheckoutLog(Base):
 
     id = Column(BigInteger, primary_key=True, autoincrement=True)
     user_id = Column(Integer, nullable=False, index=True)
-    source = Column(String(20), nullable=False)        # metislib, indie, vault
+    source = Column(String(20), nullable=False)        # liberlibrary, indie, vault
     source_ref_id = Column(Integer, nullable=True)      # provider-specific ID
     ebook_title = Column(String(500), nullable=False)
     ebook_author = Column(String(300), nullable=False, server_default="")

@@ -25,8 +25,8 @@ from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.config import get_settings
-from ....services.metislib_client import get_metislib_client
-from ....services.metislib_errors import MetisLibError, MetisLibNotFound, MetisLibUnavailable
+from ....services.liberlibrary_client import get_liberlibrary_client
+from ....services.liberlibrary_errors import LiberLibraryError, LiberLibraryNotFound, LiberLibraryUnavailable
 from ....models.indie_author import (
     IndieAuthor, IndieEbook,
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
@@ -256,7 +256,7 @@ async def get_book_detail(
     Example: /indie/public/book/the-great-adventure-123
 
     Always tries the local DB first (catalog IDs are local), then falls back
-    to MetisLib for books not stored locally.
+    to LiberLibrary for books not stored locally.
     """
     ebook_id = parse_slug_id(slug)
 
@@ -302,10 +302,10 @@ async def get_book_detail(
             created_at=ebook.created_at
         )
 
-    # --- Fall back to MetisLib for network-only books ---
+    # --- Fall back to LiberLibrary for network-only books ---
     settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
+    if settings.liberlibrary_enabled:
+        client = get_liberlibrary_client()
         try:
             data = await client.get_ebook(ebook_id)
             # Normalize nullable array fields that frontend expects as []
@@ -315,7 +315,7 @@ async def get_book_detail(
                 data["content_warnings"] = []
             if data.get("subjects") is None:
                 data["subjects"] = []
-            # Normalize MetisLib field names to match frontend expectations
+            # Normalize LiberLibrary field names to match frontend expectations
             if "author_name" in data and "author_pen_name" not in data:
                 data["author_pen_name"] = data.pop("author_name")
             data.setdefault("author_pen_name", "Unknown Author")
@@ -333,9 +333,9 @@ async def get_book_detail(
             data.setdefault("slug", slug)
             data.setdefault("created_at", None)
             return data
-        except MetisLibNotFound:
+        except LiberLibraryNotFound:
             pass
-        except (MetisLibUnavailable, MetisLibError):
+        except (LiberLibraryUnavailable, LiberLibraryError):
             pass
 
     raise HTTPException(status_code=404, detail=error_detail("BOOK_NOT_FOUND"))

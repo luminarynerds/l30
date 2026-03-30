@@ -27,7 +27,7 @@ class OverflowPurchase(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    metislib_ebook_id = Column(Integer, nullable=False, index=True)
+    liberlibrary_ebook_id = Column(Integer, nullable=False, index=True)
     ebook_title = Column(String(500), nullable=False)
     ebook_author = Column(String(300), nullable=True)
 
@@ -52,8 +52,8 @@ class OverflowPurchase(Base):
         index=True,
     )
 
-    # MetisLib access granted after payment
-    metislib_access_id = Column(Integer, nullable=True)
+    # LiberLibrary access granted after payment
+    liberlibrary_access_id = Column(Integer, nullable=True)
 
     # Linked royalty transaction
     # use_alter=True defers the FK as an ALTER TABLE so this table can be created

@@ -1,5 +1,5 @@
 /**
- * MetisLib Ebook Detail Page
+ * LiberLibrary Ebook Detail Page
  * Full detail view with borrow/hold actions
  */
 import { useState, useEffect } from 'react'
@@ -24,12 +24,12 @@ import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import {
-  getMetisLibEbook,
-  borrowMetisLibEbook,
-  placeMetisLibHold,
-  getMetisLibDownloadUrl,
+  getLiberLibraryEbook,
+  borrowLiberLibraryEbook,
+  placeLiberLibraryHold,
+  getLiberLibraryDownloadUrl,
   overflowPurchase,
-} from '@/api/domains/catalog/metislib-api'
+} from '@/api/domains/catalog/liberlibrary-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 
@@ -41,17 +41,17 @@ export default function EbookDetailPage(): React.ReactElement {
   const [coverFailed, setCoverFailed] = useState(false)
 
   const { data: ebook, isLoading, error } = useQuery({
-    queryKey: ['metislib-ebook', id],
-    queryFn: () => getMetisLibEbook(Number(id)),
+    queryKey: ['liberlibrary-ebook', id],
+    queryFn: () => getLiberLibraryEbook(Number(id)),
     enabled: !!id,
   })
 
   const borrowMutation = useMutation({
-    mutationFn: () => borrowMetisLibEbook(Number(id)),
+    mutationFn: () => borrowLiberLibraryEbook(Number(id)),
     onSuccess: (data) => {
       toast.success('Ebook borrowed successfully!')
-      queryClient.invalidateQueries({ queryKey: ['metislib-ebook', id] })
-      queryClient.invalidateQueries({ queryKey: ['metislib-checkouts'] })
+      queryClient.invalidateQueries({ queryKey: ['liberlibrary-ebook', id] })
+      queryClient.invalidateQueries({ queryKey: ['liberlibrary-checkouts'] })
       if (data.download_url) {
         toast.success(t('ebookDetail.yourDownloadIsReady'), { duration: 6000 })
       }
@@ -68,7 +68,7 @@ export default function EbookDetailPage(): React.ReactElement {
     if (!downloadId) return
     setDownloading(true)
     try {
-      const data = await getMetisLibDownloadUrl(downloadId)
+      const data = await getLiberLibraryDownloadUrl(downloadId)
       if ('provider' in data) {
         // LCP license — save as .lcpl file
         const blob = new Blob([JSON.stringify(data)], { type: 'application/vnd.readium.lcp.license.v1.0+json' })
@@ -90,10 +90,10 @@ export default function EbookDetailPage(): React.ReactElement {
   }
 
   const holdMutation = useMutation({
-    mutationFn: () => placeMetisLibHold(Number(id)),
+    mutationFn: () => placeLiberLibraryHold(Number(id)),
     onSuccess: (data) => {
       toast.success(`Hold placed! You're #${data.position} in the queue.`)
-      queryClient.invalidateQueries({ queryKey: ['metislib-ebook', id] })
+      queryClient.invalidateQueries({ queryKey: ['liberlibrary-ebook', id] })
     },
     onError: (err: { userMessage?: string; message?: string }) => {
       toast.error(err.userMessage || err.message || 'Failed to place hold')

@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/api-client'
 
-export interface MetisLibEbook {
+export interface LiberLibraryEbook {
   id: number
   title: string
   author_name: string
@@ -18,14 +18,14 @@ export interface MetisLibEbook {
   total_copies?: number
 }
 
-export interface MetisLibCatalogResponse {
-  items: MetisLibEbook[]
+export interface LiberLibraryCatalogResponse {
+  items: LiberLibraryEbook[]
   total: number
   page: number
   pages: number
 }
 
-export interface MetisLibBorrowResponse {
+export interface LiberLibraryBorrowResponse {
   access_id: number
   ebook_id: number
   status: string
@@ -33,7 +33,7 @@ export interface MetisLibBorrowResponse {
   download_url: string
 }
 
-export interface MetisLibCheckout {
+export interface LiberLibraryCheckout {
   access_id: number
   ebook_id: number
   title: string
@@ -45,50 +45,50 @@ export interface MetisLibCheckout {
   download_url: string | null
 }
 
-export async function browseMetisLibEbooks(params: {
+export async function browseLiberLibraryEbooks(params: {
   q?: string
   source_type?: 'open_access' | 'indie'
   page?: number
   per_page?: number
-}): Promise<MetisLibCatalogResponse> {
-  return apiClient<MetisLibCatalogResponse>('/ebooks', { params: params as any })
+}): Promise<LiberLibraryCatalogResponse> {
+  return apiClient<LiberLibraryCatalogResponse>('/ebooks', { params: params as any })
 }
 
-export async function getMetisLibEbook(id: number): Promise<MetisLibEbook> {
-  return apiClient<MetisLibEbook>(`/ebooks/${id}`)
+export async function getLiberLibraryEbook(id: number): Promise<LiberLibraryEbook> {
+  return apiClient<LiberLibraryEbook>(`/ebooks/${id}`)
 }
 
-export async function getMetisLibFeatured(): Promise<MetisLibCatalogResponse> {
-  return apiClient<MetisLibCatalogResponse>('/ebooks/featured')
+export async function getLiberLibraryFeatured(): Promise<LiberLibraryCatalogResponse> {
+  return apiClient<LiberLibraryCatalogResponse>('/ebooks/featured')
 }
 
-export async function getMetisLibPopular(limit = 20): Promise<MetisLibCatalogResponse> {
-  return apiClient<MetisLibCatalogResponse>(`/ebooks/popular?limit=${limit}`)
+export async function getLiberLibraryPopular(limit = 20): Promise<LiberLibraryCatalogResponse> {
+  return apiClient<LiberLibraryCatalogResponse>(`/ebooks/popular?limit=${limit}`)
 }
 
-export async function getMetisLibCollections(): Promise<{ items: Array<{ id: number; title: string; description: string }>; total: number }> {
+export async function getLiberLibraryCollections(): Promise<{ items: Array<{ id: number; title: string; description: string }>; total: number }> {
   return apiClient('/ebooks/collections')
 }
 
-export async function borrowMetisLibEbook(ebookId: number): Promise<MetisLibBorrowResponse> {
-  return apiClient<MetisLibBorrowResponse>(`/ebooks/${ebookId}/borrow`, { method: 'POST' })
+export async function borrowLiberLibraryEbook(ebookId: number): Promise<LiberLibraryBorrowResponse> {
+  return apiClient<LiberLibraryBorrowResponse>(`/ebooks/${ebookId}/borrow`, { method: 'POST' })
 }
 
-export async function placeMetisLibHold(ebookId: number): Promise<{ hold_id: number; position: number; status: string }> {
+export async function placeLiberLibraryHold(ebookId: number): Promise<{ hold_id: number; position: number; status: string }> {
   return apiClient(`/ebooks/${ebookId}/hold`, { method: 'POST' })
 }
 
-export async function getMetisLibDownloadUrl(ebookId: number): Promise<{ download_url: string }> {
+export async function getLiberLibraryDownloadUrl(ebookId: number): Promise<{ download_url: string }> {
   return apiClient(`/ebooks/${ebookId}/download`)
 }
 
-export async function returnMetisLibEbook(accessId: number, rating?: number): Promise<{ status: string }> {
+export async function returnLiberLibraryEbook(accessId: number, rating?: number): Promise<{ status: string }> {
   const body = rating ? { rating } : {}
   return apiClient(`/ebooks/${accessId}/return`, { method: 'POST', body: JSON.stringify(body) })
 }
 
-export async function getMyMetisLibCheckouts(): Promise<MetisLibCheckout[]> {
-  const result = await apiClient<MetisLibCheckout[] | { items: MetisLibCheckout[] }>('/ebooks/me/checkouts')
+export async function getMyLiberLibraryCheckouts(): Promise<LiberLibraryCheckout[]> {
+  const result = await apiClient<LiberLibraryCheckout[] | { items: LiberLibraryCheckout[] }>('/ebooks/me/checkouts')
   return Array.isArray(result) ? result : result.items || []
 }
 
