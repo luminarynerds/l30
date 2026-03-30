@@ -1,6 +1,5 @@
 """
 Focus Time Management Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive focus time management system allowing staff to schedule protected
 deep work periods with manager approval workflows, emergency override capabilities,
@@ -11,6 +10,7 @@ from typing import Optional
 
 from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, Index, func
 from sqlalchemy.orm import relationship
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

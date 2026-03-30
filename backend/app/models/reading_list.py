@@ -1,11 +1,11 @@
 """Reading list models for users to create and manage lists."""
 
-from app.models.mixins import TimestampMixin
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String, Text,
                         UniqueConstraint)
 from sqlalchemy.dialects.postgresql import JSON
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

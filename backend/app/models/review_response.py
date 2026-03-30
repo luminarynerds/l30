@@ -1,6 +1,5 @@
 """Review Response Models for authors and staff to respond to reviews.
 
-from app.models.mixins import TimestampMixin
 Supports responses on:
 - Event reviews (EventReviewResponse)
 - Indie ebook reviews (IndieEbookReviewResponse)

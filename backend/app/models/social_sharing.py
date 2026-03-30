@@ -1,12 +1,12 @@
 """Social sharing models for tracking shares and social media engagement."""
 
-from app.models.mixins import TimestampMixin
 from enum import Enum
 
 from sqlalchemy import (Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, String,
                         Text)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

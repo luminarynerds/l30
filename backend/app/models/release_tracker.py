@@ -1,6 +1,5 @@
 """
 Release Tracker models.
-from app.models.mixins import TimestampMixin
 Tracks upcoming book releases and patron author follows.
 """
 

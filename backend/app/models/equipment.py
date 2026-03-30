@@ -1,6 +1,5 @@
 """
 Equipment Lending Models.
-from app.models.mixins import TimestampMixin
 
 Manages equipment inventory (laptops, hotspots, projectors, etc.) with:
 - Equipment-specific attributes (serial numbers, maintenance schedules)

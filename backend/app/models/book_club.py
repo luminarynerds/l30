@@ -1,6 +1,5 @@
 """
 Book Club models for managing reading groups, kits, and discussion materials.
-from app.models.mixins import TimestampMixin
 """
 
 from datetime import datetime

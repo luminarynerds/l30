@@ -1,6 +1,5 @@
 """
 Public Records Request Models for handling FOIA and state open records requests.
-from app.models.mixins import TimestampMixin
 
 This module provides tracking for Freedom of Information Act (FOIA) requests,
 state public records requests, and media inquiries regarding library operations.

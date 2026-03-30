@@ -2,6 +2,7 @@
 
 from sqlalchemy import Boolean, Column, ForeignKey, Integer
 from sqlalchemy.orm import relationship
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 from .mixins import TimestampMixin

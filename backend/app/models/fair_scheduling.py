@@ -1,6 +1,5 @@
 """
 Fair Scheduling System Models
-from app.models.mixins import TimestampMixin
 
 Extends the staff scheduling system with:
 - Constraint-based schedule generation tracking

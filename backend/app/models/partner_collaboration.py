@@ -1,6 +1,5 @@
 """
 Comprehensive Partner Collaboration System Models
-from app.models.mixins import TimestampMixin
 
 Provides enhanced partnership management features including:
 - Shared event calendar and coordination

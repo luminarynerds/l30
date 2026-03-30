@@ -1,6 +1,5 @@
 """
 Comprehensive Volunteer Management System Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Volunteer application and onboarding

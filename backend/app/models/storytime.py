@@ -1,6 +1,5 @@
 """
 Comprehensive Storytime Program Management System Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Storytime session scheduling and series management

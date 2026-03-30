@@ -1,6 +1,5 @@
 """
 Patron Boundary Management Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive patron boundary management system to protect library staff from
 scope creep and patron manipulation with proper escalation procedures and appeal processes.

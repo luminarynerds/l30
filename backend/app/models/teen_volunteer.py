@@ -1,6 +1,5 @@
 """
 Teen Volunteer Program Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Teen volunteer registration and profiles

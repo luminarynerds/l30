@@ -1,6 +1,5 @@
 """
 Staff scheduling fairness rules and equity management.
-from app.models.mixins import TimestampMixin
 
 This module provides:
 - Staff shift scheduling and assignment

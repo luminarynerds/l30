@@ -1,6 +1,5 @@
 """
 EDI (Electronic Data Interchange) models for automated vendor ordering.
-from app.models.mixins import TimestampMixin
 Supports EDIFACT message generation and parsing for library acquisitions.
 """
 
@@ -14,6 +13,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
+from app.models.mixins import TimestampMixin
 
 
 class EDIStandard(str, enum.Enum):

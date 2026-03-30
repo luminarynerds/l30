@@ -1,6 +1,5 @@
 """
 Professional Judgment Models
-from app.models.mixins import TimestampMixin
 
 Supports staff as trusted professionals by providing:
 - Policy override tracking with reason-based (not permission-based) accountability

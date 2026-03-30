@@ -1,6 +1,5 @@
 """
 End-of-Day (EOD) Automation Models.
-from app.models.mixins import TimestampMixin
 
 This module provides models for:
 - EOD closing checklists and task templates

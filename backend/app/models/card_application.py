@@ -1,6 +1,5 @@
 """
 Library Card Application Model
-from app.models.mixins import TimestampMixin
 
 Provides a workflow for patrons to apply for library cards with staff approval.
 """

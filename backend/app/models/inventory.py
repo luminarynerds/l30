@@ -1,6 +1,5 @@
 """
 Inventory models.
-from app.models.mixins import TimestampMixin
 ItemCopy, ConditionChange
 """
 

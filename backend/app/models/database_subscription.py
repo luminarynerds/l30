@@ -1,6 +1,5 @@
 """
 Database Subscription Management Models.
-from app.models.mixins import TimestampMixin
 
 Models for managing licensed database subscriptions with:
 - Subscription tracking with expiration dates

@@ -1,6 +1,5 @@
 """
 Publisher and Imprint Models for L30
-from app.models.mixins import TimestampMixin
 
 Comprehensive publisher management supporting:
 - Publisher/Imprint hierarchies (Viz Media > Shonen Jump)

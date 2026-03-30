@@ -1,6 +1,5 @@
 """
 Usage Statistics Models for IMLS/PLA Reporting
-from app.models.mixins import TimestampMixin
 
 Comprehensive models for tracking library usage statistics including:
 - Circulation statistics (checkouts, renewals, holds)

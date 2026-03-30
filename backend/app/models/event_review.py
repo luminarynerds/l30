@@ -1,11 +1,11 @@
 """Event Review Model for post-event feedback."""
 
-from app.models.mixins import TimestampMixin
 from enum import Enum
 from sqlalchemy import Column, DateTime, Integer, String, Text, CheckConstraint, ForeignKey
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

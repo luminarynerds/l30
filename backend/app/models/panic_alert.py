@@ -1,6 +1,5 @@
 """
 Staff Panic Alert System
-from app.models.mixins import TimestampMixin
 
 Discreet panic alert system for staff safety. Allows staff to silently request
 immediate assistance without visible indication to patrons.
@@ -12,6 +11,7 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 from .mixins import TimestampMixin

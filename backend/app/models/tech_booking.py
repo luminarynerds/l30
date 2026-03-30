@@ -1,6 +1,5 @@
 """Technology assistance booking models for one-on-one tech help sessions."""
 
-from app.models.mixins import TimestampMixin
 from datetime import datetime
 from enum import Enum
 

@@ -1,6 +1,5 @@
 """Book challenge tracking models for intellectual freedom documentation."""
 
-from app.models.mixins import TimestampMixin
 from enum import Enum
 
 from sqlalchemy import (
@@ -9,6 +8,7 @@ from sqlalchemy import (
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

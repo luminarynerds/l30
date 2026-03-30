@@ -1,6 +1,5 @@
 """
 Shift Swap Board Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - Shift swap listings (offering and requesting shifts)

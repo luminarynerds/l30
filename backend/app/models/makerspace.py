@@ -1,6 +1,5 @@
 """
 Makerspace resource management models.
-from app.models.mixins import TimestampMixin
 
 Includes equipment/resources, reservations, 3D print job queue,
 patron certifications, safety incidents, and maintenance scheduling.
@@ -15,6 +14,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

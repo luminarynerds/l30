@@ -1,11 +1,11 @@
 """Knowledge Base models for library staff expertise sharing and staff knowledge base."""
 
-from app.models.mixins import TimestampMixin
 from enum import Enum
 from sqlalchemy import (JSON, Boolean, Column, DateTime, ForeignKey, Index,
                         Integer, String, Text)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

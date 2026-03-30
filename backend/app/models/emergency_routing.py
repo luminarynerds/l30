@@ -1,6 +1,5 @@
 """
 After-Hours Emergency Routing Models
-from app.models.mixins import TimestampMixin
 
 Provides comprehensive emergency incident management:
 - Building open/closed status tracking

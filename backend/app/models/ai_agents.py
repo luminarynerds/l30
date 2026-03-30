@@ -1,6 +1,5 @@
 """AI Agent models for staff personas."""
 
-from app.models.mixins import TimestampMixin
 import enum
 from datetime import datetime
 from typing import Optional

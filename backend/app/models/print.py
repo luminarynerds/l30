@@ -1,6 +1,5 @@
 """
 Print Management Models
-from app.models.mixins import TimestampMixin
 
 Manages print job submission, release, payment, quotas, and device integration
 for a complete printing ecosystem with device-agnostic job submission,
@@ -17,6 +16,7 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import Index
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

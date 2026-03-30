@@ -1,6 +1,5 @@
 """
 Law Enforcement Request Models for handling government data requests.
-from app.models.mixins import TimestampMixin
 
 This module provides secure, auditable tracking of law enforcement requests
 for patron data, including subpoenas, warrants, and national security letters.

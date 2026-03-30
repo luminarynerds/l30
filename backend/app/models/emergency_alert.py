@@ -1,6 +1,5 @@
 """
 Medical Emergency Alerts Model
-from app.models.mixins import TimestampMixin
 
 Tracks alerts for critical medical incidents requiring immediate staff response:
 - Medical emergencies (patron or staff)

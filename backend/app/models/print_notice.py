@@ -1,6 +1,5 @@
 """
 Print Notice Models
-from app.models.mixins import TimestampMixin
 
 Manages print notice queue, batches, costs, and history for patrons
 who prefer or require physical mail notices.

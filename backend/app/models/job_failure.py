@@ -1,6 +1,5 @@
 """
 Job Failure Tracking Models for background job failure handling.
-from app.models.mixins import TimestampMixin
 
 This module provides:
 - FailedJobRecord: Dead letter queue for tracking failed job items

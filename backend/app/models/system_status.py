@@ -1,6 +1,5 @@
 """
 System Status Monitoring Models
-from app.models.mixins import TimestampMixin
 
 Comprehensive system status monitoring, transparent health reporting,
 offline mode tracking, paper backup procedures, and staff notification

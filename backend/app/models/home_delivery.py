@@ -1,6 +1,5 @@
 """
 HomeDelivery Patron Delivery Service Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - HomeDelivery patron enrollment and applications

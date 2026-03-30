@@ -1,6 +1,5 @@
 """
 Genealogy Management Models.
-from app.models.mixins import TimestampMixin
 
 Models for managing:
 - Genealogy research training courses and enrollment

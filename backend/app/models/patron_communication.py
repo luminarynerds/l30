@@ -1,6 +1,5 @@
 """
 Patron Communication Models
-from app.models.mixins import TimestampMixin
 
 Models for staff-patron communication:
 - PatronNote: Staff notes on patron accounts (internal use only)
@@ -13,6 +12,7 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

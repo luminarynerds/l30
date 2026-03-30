@@ -1,6 +1,5 @@
 """
 Genealogy Research Platform Models.
-from app.models.mixins import TimestampMixin
 
 Comprehensive models for a collaborative genealogy research platform:
 - Research projects with team collaboration and permissions

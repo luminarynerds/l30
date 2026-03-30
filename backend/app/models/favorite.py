@@ -1,9 +1,9 @@
 """Favorite model for users to favorite catalog items."""
 
-from app.models.mixins import TimestampMixin
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from app.models.mixins import TimestampMixin
 
 from ..core.database import Base
 

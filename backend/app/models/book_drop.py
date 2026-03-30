@@ -1,6 +1,5 @@
 """
 Book Drop and Automated Check-in Models.
-from app.models.mixins import TimestampMixin
 
 This module provides models for:
 - Book drop locations and configurations

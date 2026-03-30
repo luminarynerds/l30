@@ -1,6 +1,5 @@
 """
 Comprehensive Compliance Tracking System Models
-from app.models.mixins import TimestampMixin
 
 Provides models for:
 - ADA accessibility status and requirements
