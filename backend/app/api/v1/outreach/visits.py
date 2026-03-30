@@ -98,7 +98,7 @@ async def list_visits(
     for v in visits:
         response = OutreachVisitResponse.model_validate(v)
         response.partner_name = v.partner.name if v.partner else None
-        response.lead_staff_name = v.lead_staff.display_name if v.lead_staff else None
+        response.lead_staff_name = v.lead_staff.full_name if v.lead_staff else None
         visit_responses.append(response)
 
     return OutreachVisitListResponse(
@@ -129,7 +129,7 @@ async def get_visit(
 
     response = OutreachVisitResponse.model_validate(visit)
     response.partner_name = visit.partner.name if visit.partner else None
-    response.lead_staff_name = visit.lead_staff.display_name if visit.lead_staff else None
+    response.lead_staff_name = visit.lead_staff.full_name if visit.lead_staff else None
     return response
 
 

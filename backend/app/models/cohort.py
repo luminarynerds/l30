@@ -23,7 +23,7 @@ class CohortMemberStatus(str, Enum):
     PENDING = "pending"
 
 
-class Cohort(Base):
+class Cohort(Base, TimestampMixin):
     __tablename__ = "cohorts"
 
     id = Column(Integer, primary_key=True, index=True)

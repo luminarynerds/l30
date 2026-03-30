@@ -22,7 +22,7 @@ class ReadingLogStatus(str, Enum):
     rejected = "rejected"  # Rejected by staff
 
 
-class ReadingLog(Base):
+class ReadingLog(Base, TimestampMixin):
     """Track reading minutes logged by patrons for the Read to Reduce program."""
 
     __tablename__ = "reading_logs"
@@ -51,7 +51,7 @@ class ReadingLog(Base):
     # Timestamps
     reading_date = Column(
         DateTime(timezone=True), nullable=False
-    )  # When they did the reading, server_default=func.now())
+    )  # When they did the reading
 
     __table_args__ = (
         CheckConstraint(

@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.dependencies import get_db, get_current_user
 from app.services.perfectionism_antidotes_service import PerfectionismAntidotesService
@@ -23,20 +23,24 @@ router = APIRouter(prefix="/perfectionism-antidotes", tags=["perfectionism-antid
 # ============================================================================
 
 @router.get("/antidotes", summary="Get all perfectionism antidotes")
-async def get_antidotes(db: Session = Depends(get_db)):
+async def get_antidotes(db: AsyncSession = Depends(get_db)):
     """Get list of all available perfectionism antidotes"""
-    service = PerfectionismAntidotesService(db)
-    antidotes = service.get_all_antidotes()
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.get_all_antidotes()
+    antidotes = await db.run_sync(_run)
     return {"antidotes": antidotes, "count": len(antidotes)}
 
 
 @router.get("/antidotes/{antidote_type}", summary="Get specific antidote")
-async def get_antidote(antidote_type: str, db: Session = Depends(get_db)):
+async def get_antidote(antidote_type: str, db: AsyncSession = Depends(get_db)):
     """Get specific antidote by type"""
     try:
         atype = AntidoteType[antidote_type.upper()]
-        service = PerfectionismAntidotesService(db)
-        antidote = service.get_antidote_by_type(atype)
+        def _run(sync_session):
+            svc = PerfectionismAntidotesService(sync_session)
+            return svc.get_antidote_by_type(atype)
+        antidote = await db.run_sync(_run)
 
         if not antidote:
             raise HTTPException(
@@ -60,11 +64,13 @@ async def get_antidote(antidote_type: str, db: Session = Depends(get_db)):
 @router.get("/user/antidotes", summary="Get user's antidote progress")
 async def get_user_antidotes(
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get user's personal progress with antidotes"""
-    service = PerfectionismAntidotesService(db)
-    antidotes = service.get_user_antidotes(current_user.id)
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.get_user_antidotes(current_user.id)
+    antidotes = await db.run_sync(_run)
     return {"antidotes": antidotes, "count": len(antidotes)}
 
 
@@ -73,7 +79,7 @@ async def track_antidote(
     antidote_id: int,
     action: str = "acknowledged",
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Track that user acknowledged or applied an antidote"""
     if action not in ["acknowledged", "applied"]:
@@ -82,8 +88,10 @@ async def track_antidote(
             detail="Action must be 'acknowledged' or 'applied'"
         )
 
-    service = PerfectionismAntidotesService(db)
-    result = await service.track_antidote_application(current_user.id, antidote_id, action)
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.track_antidote_application(current_user.id, antidote_id, action)
+    result = await db.run_sync(_run)
     return {"result": result}
 
 
@@ -92,11 +100,13 @@ async def mark_favorite(
     antidote_id: int,
     is_favorite: bool = True,
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Mark or unmark antidote as user favorite"""
-    service = PerfectionismAntidotesService(db)
-    result = await service.mark_favorite(current_user.id, antidote_id, is_favorite)
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.mark_favorite(current_user.id, antidote_id, is_favorite)
+    result = await db.run_sync(_run)
     return {"result": result}
 
 
@@ -110,28 +120,32 @@ async def create_session(
     challenge: str,
     antidote_id: Optional[int] = None,
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Create a new coaching session for perfectionism challenges"""
-    service = PerfectionismAntidotesService(db)
-    session = await service.create_coaching_session(
-        user_id=current_user.id,
-        topic=topic,
-        challenge=challenge,
-        antidote_id=antidote_id
-    )
-    return {"session": session}
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.create_coaching_session(
+            user_id=current_user.id,
+            topic=topic,
+            challenge=challenge,
+            antidote_id=antidote_id
+        )
+    session_data = await db.run_sync(_run)
+    return {"session": session_data}
 
 
 @router.get("/coaching-sessions", summary="Get user's coaching sessions")
 async def get_sessions(
     status: Optional[str] = None,
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get user's coaching sessions"""
-    service = PerfectionismAntidotesService(db)
-    sessions = service.get_user_coaching_sessions(current_user.id, status)
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.get_user_coaching_sessions(current_user.id, status)
+    sessions = await db.run_sync(_run)
     return {"sessions": sessions, "count": len(sessions)}
 
 
@@ -140,13 +154,15 @@ async def update_session(
     session_id: int,
     updates: dict,
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Update a coaching session"""
-    service = PerfectionismAntidotesService(db)
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.update_coaching_session(session_id, updates)
     try:
-        session = await service.update_coaching_session(session_id, updates)
-        return {"session": session}
+        session_data = await db.run_sync(_run)
+        return {"session": session_data}
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -166,18 +182,20 @@ async def create_milestone(
     what_learned: Optional[str] = None,
     how_felt: Optional[str] = None,
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Record a milestone in overcoming perfectionism"""
-    service = PerfectionismAntidotesService(db)
-    milestone = await service.create_milestone(
-        user_id=current_user.id,
-        title=title,
-        what_happened=what_happened,
-        milestone_type=milestone_type,
-        what_learned=what_learned,
-        how_felt=how_felt
-    )
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.create_milestone(
+            user_id=current_user.id,
+            title=title,
+            what_happened=what_happened,
+            milestone_type=milestone_type,
+            what_learned=what_learned,
+            how_felt=how_felt
+        )
+    milestone = await db.run_sync(_run)
     return {"milestone": milestone}
 
 
@@ -185,11 +203,13 @@ async def create_milestone(
 async def get_milestones(
     only_celebrated: bool = False,
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get user's perfectionism journey milestones"""
-    service = PerfectionismAntidotesService(db)
-    milestones = service.get_user_milestones(current_user.id, only_celebrated)
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.get_user_milestones(current_user.id, only_celebrated)
+    milestones = await db.run_sync(_run)
     return {"milestones": milestones, "count": len(milestones)}
 
 
@@ -197,12 +217,14 @@ async def get_milestones(
 async def celebrate_milestone(
     milestone_id: int,
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Celebrate and mark a milestone as celebrated"""
-    service = PerfectionismAntidotesService(db)
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.celebrate_milestone(milestone_id)
     try:
-        milestone = await service.celebrate_milestone(milestone_id)
+        milestone = await db.run_sync(_run)
         return {"milestone": milestone}
     except ValueError as e:
         raise HTTPException(
@@ -218,11 +240,13 @@ async def celebrate_milestone(
 @router.get("/reminders/pending", summary="Get pending reminders")
 async def get_pending_reminders(
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get unacknowledged reminders for user"""
-    service = PerfectionismAntidotesService(db)
-    reminders = service.get_pending_reminders(current_user.id)
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.get_pending_reminders(current_user.id)
+    reminders = await db.run_sync(_run)
     return {"reminders": reminders, "count": len(reminders)}
 
 
@@ -231,12 +255,14 @@ async def acknowledge_reminder(
     reminder_id: int,
     reflection: Optional[str] = None,
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Mark reminder as acknowledged with optional reflection"""
-    service = PerfectionismAntidotesService(db)
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.acknowledge_reminder(reminder_id, reflection)
     try:
-        reminder = await service.acknowledge_reminder(reminder_id, reflection)
+        reminder = await db.run_sync(_run)
         return {"reminder": reminder}
     except ValueError as e:
         raise HTTPException(
@@ -256,28 +282,32 @@ async def create_balance_model(
     mistake_sharing: Optional[str] = None,
     grace_examples: Optional[str] = None,
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Record how manager models healthy work-life balance"""
-    service = PerfectionismAntidotesService(db)
-    model = await service.create_manager_model(
-        manager_id=current_user.id,
-        commitment=commitment,
-        boundaries=boundaries,
-        mistake_sharing=mistake_sharing,
-        grace_examples=grace_examples
-    )
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.create_manager_model(
+            manager_id=current_user.id,
+            commitment=commitment,
+            boundaries=boundaries,
+            mistake_sharing=mistake_sharing,
+            grace_examples=grace_examples
+        )
+    model = await db.run_sync(_run)
     return {"balance_model": model}
 
 
 @router.get("/manager/balance-model", summary="Get manager's balance model")
 async def get_balance_model(
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Get manager's balance modeling profile"""
-    service = PerfectionismAntidotesService(db)
-    model = service.get_manager_model(current_user.id)
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.get_manager_model(current_user.id)
+    model = await db.run_sync(_run)
 
     if not model:
         raise HTTPException(
@@ -292,9 +322,11 @@ async def get_balance_model(
 async def update_balance_model(
     updates: dict,
     current_user = Depends(get_current_user),
-    db: Session = Depends(get_db)
+    db: AsyncSession = Depends(get_db)
 ):
     """Update manager's balance modeling information"""
-    service = PerfectionismAntidotesService(db)
-    model = await service.update_manager_model(current_user.id, updates)
+    def _run(sync_session):
+        svc = PerfectionismAntidotesService(sync_session)
+        return svc.update_manager_model(current_user.id, updates)
+    model = await db.run_sync(_run)
     return {"balance_model": model}

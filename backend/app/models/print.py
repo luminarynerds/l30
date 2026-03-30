@@ -490,7 +490,7 @@ class ScanToEmail(Base):
     user = relationship("User", back_populates="scan_to_emails")
 
 
-class PrinterAlert(Base):
+class PrinterAlert(Base, TimestampMixin):
     """Alerts for staff about printer issues (low toner, paper, etc.)"""
 
     __tablename__ = "printer_alerts"
@@ -509,7 +509,7 @@ class PrinterAlert(Base):
     message = Column(String(500), nullable=False)
     resolved = Column(Boolean, default=False, nullable=False, index=True)
 
-    # Tracking, server_default=func.now(), index=True)
+    # Tracking
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolved_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"),

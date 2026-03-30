@@ -116,7 +116,7 @@ async def get_knowledge_articles(
 
     query = query.offset(skip).limit(limit)
     result = await db.execute(query)
-    return result.scalars().all()
+    return result.unique().scalars().all()
 
 
 @router.get("/articles/search", response_model=SearchResponse)
@@ -153,7 +153,7 @@ async def search_articles(
 
     query = query.offset(skip).limit(limit)
     result = await db.execute(query)
-    articles = result.scalars().all()
+    articles = result.unique().scalars().all()
 
     return SearchResponse(
         total=total,
@@ -300,7 +300,7 @@ async def get_decision_trees(
         query = query.where(DecisionTree.category == category)
 
     result = await db.execute(query)
-    return result.scalars().all()
+    return result.unique().scalars().all()
 
 
 @router.get("/decision-trees/{tree_id}", response_model=DecisionTreeResponse)
@@ -384,7 +384,7 @@ async def get_video_tutorials(
         query = query.where(VideoTutorial.category == category)
 
     result = await db.execute(query)
-    return result.scalars().all()
+    return result.unique().scalars().all()
 
 
 @router.get("/video-tutorials/{video_id}", response_model=VideoTutorialResponse)
@@ -469,7 +469,7 @@ async def get_user_onboarding_checklists(
         .where(OnboardingChecklist.user_id == user_id)
         .order_by(OnboardingChecklist.start_date.desc())
     )
-    return result.scalars().all()
+    return result.unique().scalars().all()
 
 
 @router.put("/onboarding-checklists/{checklist_id}", response_model=OnboardingChecklistResponse)
@@ -545,7 +545,7 @@ async def get_qa_questions(
 
     query = query.order_by(StaffQA.created_at.desc()).offset(skip).limit(limit)
     result = await db.execute(query)
-    return result.scalars().all()
+    return result.unique().scalars().all()
 
 
 @router.post("/qa/{qa_id}/answer", response_model=StaffQAResponse)
@@ -646,7 +646,7 @@ async def get_user_bookmarks(
         .offset(skip)
         .limit(limit)
     )
-    return result.scalars().all()
+    return result.unique().scalars().all()
 
 
 @router.delete("/bookmarks/{article_id}", status_code=204)
@@ -719,7 +719,7 @@ async def get_content_flags(
 
     query = query.order_by(KnowledgeContentFlag.created_at.desc())
     result = await db.execute(query)
-    return result.scalars().all()
+    return result.unique().scalars().all()
 
 
 @router.put("/flags/{flag_id}", response_model=ContentFlagResponse)

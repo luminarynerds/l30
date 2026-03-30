@@ -53,7 +53,7 @@ async def activate_offline_mode(
     db: AsyncSession = Depends(get_db)
 ):
     """Activate offline mode for library operations"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     offline_mode = await OfflineModeService.activate_offline_mode(
@@ -75,7 +75,7 @@ async def deactivate_offline_mode(
     db: AsyncSession = Depends(get_db)
 ):
     """Deactivate offline mode and prepare for synchronization"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     offline_mode = await OfflineModeService.deactivate_offline_mode(
@@ -104,7 +104,7 @@ async def create_paper_form(
     db: AsyncSession = Depends(get_db)
 ):
     """Create a paper backup form template"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     form = await PaperBackupService.create_paper_form_template(
@@ -149,7 +149,7 @@ async def get_pending_submissions(
     db: AsyncSession = Depends(get_db)
 ):
     """Get paper submissions waiting for synchronization"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     submissions = await PaperBackupService.get_pending_paper_submissions(
@@ -189,7 +189,7 @@ async def get_pending_sync_items(
     db: AsyncSession = Depends(get_db)
 ):
     """Get pending items for synchronization"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     items = await DataSyncService.get_pending_sync_items(
@@ -207,7 +207,7 @@ async def mark_sync_complete(
     db: AsyncSession = Depends(get_db)
 ):
     """Mark synchronization item as complete"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     sync_item = await DataSyncService.mark_sync_complete(
@@ -224,7 +224,7 @@ async def get_sync_statistics(
     db: AsyncSession = Depends(get_db)
 ):
     """Get synchronization statistics"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     return await DataSyncService.get_sync_statistics(db=db)
@@ -287,7 +287,7 @@ async def execute_cascade(
     db: AsyncSession = Depends(get_db)
 ):
     """Execute emergency contact cascade"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     execution = await EmergencyContactService.execute_cascade(
@@ -318,7 +318,7 @@ async def create_closure(
     db: AsyncSession = Depends(get_db)
 ):
     """Create a building closure record"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     closure = await BuildingClosureService.create_closure(
@@ -343,7 +343,7 @@ async def notify_about_closure(
     db: AsyncSession = Depends(get_db)
 ):
     """Send patron notification about closure"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     closure = await BuildingClosureService.notify_patrons(
@@ -414,7 +414,7 @@ async def create_recovery_project(
     db: AsyncSession = Depends(get_db)
 ):
     """Create a collection recovery project"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     project = await CollectionRecoveryService.create_recovery_project(
@@ -497,7 +497,7 @@ async def activate_hub(
     db: AsyncSession = Depends(get_db)
 ):
     """Activate a community resource hub"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.MANAGER]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     hub = await CommunityResourceHubService.activate_hub(

@@ -185,7 +185,7 @@ async def ingest_manual(
         content=payload.content,
         category=payload.category,
         added_by_id=current_user.id,
-        added_by_name=getattr(current_user, "display_name", None) or current_user.username,
+        added_by_name=getattr(current_user, "full_name", None) or current_user.username,
         tags=payload.tags,
         persona_domain=payload.persona_domain,
         location_id=payload.location_id,
@@ -260,7 +260,7 @@ async def update_entry(
         review_status=payload.review_status,
         persona_domain=payload.persona_domain,
         changed_by_id=current_user.id,
-        changed_by_name=getattr(current_user, "display_name", None) or current_user.username,
+        changed_by_name=getattr(current_user, "full_name", None) or current_user.username,
         change_reason=payload.change_reason,
     )
     if entry is None:
@@ -524,7 +524,7 @@ async def approve_training_example(
     te.bucket = "approved"
     te.reviewed_at = datetime.now(tz.utc)
     te.reviewed_by_id = current_user.id
-    te.reviewed_by_name = getattr(current_user, "display_name", None) or current_user.username
+    te.reviewed_by_name = getattr(current_user, "full_name", None) or current_user.username
     await db.commit()
     return {"id": te.id, "bucket": "approved"}
 
@@ -544,7 +544,7 @@ async def reject_training_example(
     te.bucket = "rejected"
     te.reviewed_at = datetime.now(tz.utc)
     te.reviewed_by_id = current_user.id
-    te.reviewed_by_name = getattr(current_user, "display_name", None) or current_user.username
+    te.reviewed_by_name = getattr(current_user, "full_name", None) or current_user.username
     await db.commit()
     return {"id": te.id, "bucket": "rejected"}
 
@@ -567,7 +567,7 @@ async def override_training_example(
     te.override_reason = payload.reason
     te.reviewed_at = datetime.now(tz.utc)
     te.reviewed_by_id = current_user.id
-    te.reviewed_by_name = getattr(current_user, "display_name", None) or current_user.username
+    te.reviewed_by_name = getattr(current_user, "full_name", None) or current_user.username
     await db.commit()
     return {"id": te.id, "bucket": payload.bucket, "overridden": True}
 

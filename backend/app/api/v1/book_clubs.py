@@ -103,6 +103,7 @@ async def list_book_clubs(
             BookClub.is_public == True,
             BookClub.status == BookClubStatus.active,
         )
+        .options(selectinload(BookClub.members), selectinload(BookClub.meetings))
         .order_by(BookClub.created_at.desc())
         .offset(skip)
         .limit(limit)
@@ -146,7 +147,9 @@ async def update_book_club(
 ) -> BookClubResponse:
     """Update book club."""
     result = await db.execute(
-        select(BookClub).where(BookClub.id == club_id)
+        select(BookClub)
+        .where(BookClub.id == club_id)
+        .options(selectinload(BookClub.members), selectinload(BookClub.meetings))
     )
     club = result.scalar_one_or_none()
 
@@ -194,7 +197,9 @@ async def add_club_member(
     """Add member to book club."""
     # Get club
     result = await db.execute(
-        select(BookClub).where(BookClub.id == club_id)
+        select(BookClub)
+        .where(BookClub.id == club_id)
+        .options(selectinload(BookClub.members))
     )
     club = result.scalar_one_or_none()
 

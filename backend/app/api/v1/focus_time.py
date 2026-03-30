@@ -54,7 +54,7 @@ async def create_focus_block(
             FocusTimeSettings.organization_id == (current_user.home_library_system_id or 1)
         )
     )
-    settings = result.scalar_one_or_none()
+    settings = result.scalars().first()
 
     requires_approval = settings.requires_manager_approval if settings else True
 
@@ -492,7 +492,7 @@ async def get_settings(
             FocusTimeSettings.organization_id == (current_user.home_library_system_id or 1)
         )
     )
-    settings = result.scalar_one_or_none()
+    settings = result.scalars().first()
 
     if not settings:
         raise HTTPException(status_code=404, detail="Settings not found")

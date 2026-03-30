@@ -364,8 +364,9 @@ async def get_shared_list(
     # Get patron display name for public view
     from ....models.user import User as UserModel
     user_result = await db.execute(
-        select(UserModel.display_name).where(UserModel.id == reading_list.patron_id)
+        select(UserModel.first_name, UserModel.last_name).where(UserModel.id == reading_list.patron_id)
     )
-    patron_name = user_result.scalar_one_or_none()
+    user_row = user_result.one_or_none()
+    patron_name = f"{user_row[0]} {user_row[1]}" if user_row else None
 
     return await _build_detail_response(reading_list, db, patron_name=patron_name)

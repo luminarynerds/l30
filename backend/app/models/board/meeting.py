@@ -36,6 +36,7 @@ class BoardMeeting(Base):
     cancellation_reason = Column(Text)
 
     notice_status = Column(String(50), default="draft")
+    notice_posted_at = Column(DateTime(timezone=True), nullable=True)
     public_comment_enabled = Column(Boolean, default=False)
     public_comment_instructions = Column(Text)
     accessibility_info = Column(Text)

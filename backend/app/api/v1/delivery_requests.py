@@ -392,7 +392,7 @@ def _enrich_delivery_request(dr: DeliveryRequest) -> DeliveryRequestResponse:
         approved_by_id=dr.approved_by_id,
         item_title=dr.item.title if dr.item else None,
         item_author=dr.item.author if dr.item else None,
-        patron_name=dr.user.display_name if dr.user else None,
+        patron_name=dr.user.full_name if dr.user else None,
     )
 
 
@@ -401,7 +401,7 @@ def _enrich_list_response(dr: DeliveryRequest) -> DeliveryRequestListResponse:
     return DeliveryRequestListResponse(
         id=dr.id,
         user_id=dr.user_id,
-        patron_name=dr.user.display_name if dr.user else None,
+        patron_name=dr.user.full_name if dr.user else None,
         item_id=dr.item_id,
         item_title=dr.item.title if dr.item else None,
         status=dr.status,

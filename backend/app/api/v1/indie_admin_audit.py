@@ -54,10 +54,10 @@ async def list_audit_logs(
 ):
     check_indie_admin(current_user)
 
-    where = "WHERE al.action LIKE 'INDIE_%'"
+    where = "WHERE al.action::text LIKE 'INDIE_%'"
     params: dict = {}
     if action:
-        where += " AND al.action = :action"
+        where += " AND al.action::text = :action"
         params["action"] = action
     if start_date:
         where += " AND al.created_at >= :start_date"
@@ -72,7 +72,7 @@ async def list_audit_logs(
     offset = (page - 1) * page_size
     result = await db.execute(text(f"""
         SELECT al.id, COALESCE(u.username, u.email, 'Unknown') as admin_username,
-               al.action, al.entity_type, al.entity_id, al.details, al.created_at
+               al.action::text, al.details->>'entity_type' as entity_type, (NULLIF(al.details->>'entity_id', ''))::int as entity_id, al.details, al.created_at
         FROM audit_logs al
         LEFT JOIN users u ON al.admin_id = u.id
         {where}

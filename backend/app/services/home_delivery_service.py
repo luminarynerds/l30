@@ -988,6 +988,8 @@ class HomeDeliveryReportService:
             .where(VolunteerHourLog.date >= month_start.date())
         )
 
+        _avg_rating_val = avg_rating.scalar()
+
         return {
             "total_enrolled_patrons": total_enrolled.scalar() or 0,
             "active_enrolled_patrons": active_enrolled.scalar() or 0,
@@ -995,7 +997,7 @@ class HomeDeliveryReportService:
             "active_volunteers": active_volunteers.scalar() or 0,
             "total_deliveries_this_month": deliveries_month.scalar() or 0,
             "total_items_delivered_this_month": items_month.scalar() or 0,
-            "average_delivery_rating": round(avg_rating.scalar() or 0, 2) if avg_rating.scalar() else None,
+            "average_delivery_rating": round(_avg_rating_val, 2) if _avg_rating_val else None,
             "total_volunteer_hours_this_month": round(volunteer_hours.scalar() or 0, 2)
         }
 

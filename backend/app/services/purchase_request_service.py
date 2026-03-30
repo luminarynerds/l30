@@ -157,8 +157,8 @@ async def get_fulfillment_stats(db: AsyncSession) -> FulfillmentStatsResponse:
     avg_review_result = await db.execute(
         select(
             func.avg(
-                func.julianday(PatronPurchaseRequest.reviewed_at)
-                - func.julianday(PatronPurchaseRequest.created_at)
+                (func.extract("epoch", PatronPurchaseRequest.reviewed_at)
+                - func.extract("epoch", PatronPurchaseRequest.created_at)) / 86400.0
             )
         ).where(PatronPurchaseRequest.reviewed_at.isnot(None))
     )
@@ -168,8 +168,8 @@ async def get_fulfillment_stats(db: AsyncSession) -> FulfillmentStatsResponse:
     avg_fulfill_result = await db.execute(
         select(
             func.avg(
-                func.julianday(PatronPurchaseRequest.updated_at)
-                - func.julianday(PatronPurchaseRequest.created_at)
+                (func.extract("epoch", PatronPurchaseRequest.updated_at)
+                - func.extract("epoch", PatronPurchaseRequest.created_at)) / 86400.0
             )
         ).where(PatronPurchaseRequest.status == PurchaseRequestStatus.RECEIVED)
     )

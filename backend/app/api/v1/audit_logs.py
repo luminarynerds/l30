@@ -13,6 +13,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, desc, func, select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -515,6 +516,7 @@ async def get_staff_activity_audit_logs(
     query = select(AuditLog).where(
         AuditLog.created_at >= start_dt,
         AuditLog.created_at <= end_dt,
+    ).options(selectinload(AuditLog.admin), selectinload(AuditLog.target_user)
     )
 
     if admin_id is not None:

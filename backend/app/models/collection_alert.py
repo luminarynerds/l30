@@ -41,7 +41,7 @@ class AlertStatus(str, Enum):
     RESOLVED = "resolved"
 
 
-class CollectionAlert(Base):
+class CollectionAlert(Base, TimestampMixin):
     """Collection management alert for staff"""
     __tablename__ = "collection_alerts"
 
@@ -79,7 +79,7 @@ class CollectionAlert(Base):
     # Location-specific alerts (for low_inventory and branch-specific alerts)
     location = Column(String(100), nullable=True, index=True)
 
-    # Timestamps, server_default=func.now(), nullable=False)
+    # Timestamps
     dismissed_at = Column(DateTime(timezone=True), nullable=True)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     dismissed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
