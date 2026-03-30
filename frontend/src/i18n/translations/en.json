@@ -1901,7 +1901,7 @@
   },
   "home": {
     "about": {
-      "boardMeetings": "Board meetings",
+      "boardMeetings": "Board Meetings",
       "learnMore": "About us",
       "mission": "The L30 Community Library connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
       "title": "Your Community Library"
@@ -1964,7 +1964,7 @@
         "upcomingEvents": "Upcoming Events"
       },
       "highlights": {
-        "bookSpace": "Book a Space",
+        "bookSpace": "Book a Room",
         "books": "10,000+ titles",
         "borrowHotspot": "Borrow a Hotspot",
         "events": "Weekly events",
@@ -2137,7 +2137,7 @@
     },
     "support": {
       "description": "Your donations keep programs running, shelves stocked, and doors open. Every gift makes a difference.",
-      "donateButton": "Make a Gift",
+      "donateButton": "Donate",
       "title": "Support Your Library"
     },
     "placeHold": {
@@ -2157,7 +2157,7 @@
       "kidsTeens": "Kids & Teens",
       "bookClubs": "Book Clubs",
       "getHelp": "Get Help",
-      "legalAid": "Legal Aid",
+      "legalAid": "Legal Help",
       "libraryOfThings": "Library of Things"
     },
     "quickAnswers": {
@@ -2177,7 +2177,7 @@
       "openUntil": "Open until {time}",
       "opensAt": "Opens at {time}",
       "checkedOutToday": "items checked out today",
-      "hoursAndLocation": "Hours & Location"
+      "hoursAndLocation": "Hours & Locations"
     }
   },
   "getStarted": {
@@ -2249,6 +2249,14 @@
     "title": "Title",
     "work": "Work"
   },
+  "nav": {
+    "dmcaReview": "DMCA Review",
+    "verificationQueue": "Verification Queue",
+    "downloadMonitor": "Download Monitor",
+    "podConfig": "Print on Demand",
+    "podOrders": "My Print Orders",
+    "verification": "Verification"
+  },
   "navigation": {
     "account": "Account",
     "acquisitions": "Acquisitions",
@@ -2260,7 +2268,7 @@
     "askALibrarian": "Ask a Librarian",
     "bannedBooks": "Banned Books",
     "bannedBooksDesc": "Challenged and censored titles",
-    "boardAndGovernance": "Board & Governance",
+    "boardAndGovernance": "Board Meetings",
     "boardAndGovernanceDesc": "Trustee meetings, agendas, and public comment",
     "boardOfDirectors": "Board of Directors",
     "browse": "Browse",
@@ -2323,7 +2331,7 @@
     "menu": "Menu",
     "mobileNavigation": "Mobile navigation",
     "myAccount": "My Account",
-    "onlineResources": "Online Resources",
+    "onlineResources": "Digital Resources",
     "onlineResourcesDesc": "eBooks, audiobooks, databases, and streaming",
     "programs": "Programs",
     "programsAndEvents": "Programs & Events",
@@ -2332,7 +2340,7 @@
     "readingPrograms": "Reading Programs",
     "readingProgramsDesc": "Reading challenges and book clubs",
     "register": "Register",
-    "reserveARoom": "Reserve a Room",
+    "reserveARoom": "Book a Room",
     "reserveARoomDesc": "Book a study room or meeting space",
     "resources": "Resources",
     "rooms": "Rooms",
@@ -3077,7 +3085,7 @@
     "informationalInterviewsConnectWithLibrarians": "Informational Interviews - Connect with librarians in your community!"
   },
   "rooms": {
-    "title": "Reserve a Room",
+    "title": "Book a Room",
     "subtitle": "Need a quiet space to study, a room for your book club, or a place for a community meeting? We have you covered.",
     "loadingRooms": "Loading available rooms...",
     "noRooms": "No Rooms Available",
