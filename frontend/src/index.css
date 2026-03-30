@@ -78,6 +78,7 @@ body {
   .light body,
   .light #root {
     background-color: #FAF8FA;
+    color: #1E1A24;
   }
   .light {
     color: #1E1A24;
