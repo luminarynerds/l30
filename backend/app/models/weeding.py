@@ -97,7 +97,7 @@ class WeedingCandidate(Base):
 
     # Workflow status
     status = Column(
-        SQLEnum(WeedingStatus, name="weeding_status_enum", native_enum=False),
+        String(50),
         default=WeedingStatus.CANDIDATE,
         nullable=False,
         index=True,
@@ -105,7 +105,7 @@ class WeedingCandidate(Base):
 
     # Weeding reason
     reason = Column(
-        SQLEnum(WeedingReason, name="weeding_reason_enum", native_enum=False),
+        String(50),
         nullable=False,
     )
     reason_notes = Column(Text)  # Additional explanation
@@ -118,7 +118,7 @@ class WeedingCandidate(Base):
 
     # CREW method fields
     crew_category = Column(
-        SQLEnum(CREWCategory, name="crew_category_enum", native_enum=False),
+        String(50),
         nullable=True,
     )
     crew_score = Column(Float, default=0.0)  # Composite weeding score 0-100
@@ -135,7 +135,7 @@ class WeedingCandidate(Base):
 
     # Disposition recommendation
     disposition_recommendation = Column(
-        SQLEnum(DispositionRecommendation, name="disposition_recommendation_enum", native_enum=False),
+        String(50),
         nullable=True,
     )
     disposition_rationale = Column(Text)
@@ -162,7 +162,7 @@ class WeedingCandidate(Base):
 
     # Disposal tracking
     disposal_method = Column(
-        SQLEnum(DisposalMethod, name="disposal_method_enum", native_enum=False)
+        String(50)
     )
     disposal_date = Column(Date)
     disposal_notes = Column(Text)
@@ -199,7 +199,7 @@ class WeedingRule(Base):
 
     # CREW criteria thresholds
     crew_category = Column(
-        SQLEnum(CREWCategory, name="rule_crew_category_enum", native_enum=False),
+        String(50),
         nullable=True,
     )
     max_age_years = Column(Integer)  # Max years since publication

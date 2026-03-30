@@ -90,12 +90,12 @@ class Program(Base, TimestampMixin):
 
     # Program categorization
     program_type = Column(
-        SQLEnum(ProgramType, name="program_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
     audience = Column(
-        SQLEnum(ProgramAudience, name="program_audience_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
@@ -127,7 +127,7 @@ class Program(Base, TimestampMixin):
 
     # ==================== STATUS ====================
     status = Column(
-        SQLEnum(ProgramStatus, name="program_status_enum", native_enum=False),
+        String(50),
         default=ProgramStatus.PLANNED,
         nullable=False,
         index=True
@@ -218,7 +218,7 @@ class ProgramRegistration(Base, TimestampMixin):
 
     # ==================== REGISTRATION STATUS ====================
     status = Column(
-        SQLEnum(RegistrationStatus, name="registration_status_enum", native_enum=False),
+        String(50),
         default=RegistrationStatus.REGISTERED,
         nullable=False,
         index=True

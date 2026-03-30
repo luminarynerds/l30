@@ -30,11 +30,11 @@ class MarcBatchJob(Base, TimestampMixin):
 
     id = Column(Integer, primary_key=True, index=True)
     job_type = Column(
-        SQLEnum(MarcBatchJobType, name="marc_batch_job_type_enum", native_enum=False),
+        String(50),
         nullable=False,
     )
     status = Column(
-        SQLEnum(MarcBatchJobStatus, name="marc_batch_job_status_enum", native_enum=False),
+        String(50),
         nullable=False, default=MarcBatchJobStatus.pending,
     )
     file_name = Column(String(500), nullable=True)

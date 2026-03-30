@@ -94,9 +94,7 @@ class ItemLifecycleEvent(Base):
 
     # Event type
     event_type = Column(
-        SQLEnum(
-            LifecycleEventType, name="lifecycle_event_type_enum", native_enum=False
-        ),
+        String(50),
         nullable=False,
         index=True,
     )

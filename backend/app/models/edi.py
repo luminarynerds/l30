@@ -75,7 +75,7 @@ class VendorEDIProfile(Base):
     # EDI Settings
     is_enabled = Column(Boolean, default=False, nullable=False)
     edi_standard = Column(
-        SQLEnum(EDIStandard, name="edi_standard_enum", native_enum=False),
+        String(50),
         default=EDIStandard.EDIFACT,
         nullable=False
     )
@@ -88,7 +88,7 @@ class VendorEDIProfile(Base):
 
     # Transport Configuration
     transport_protocol = Column(
-        SQLEnum(TransportProtocol, name="transport_protocol_enum", native_enum=False),
+        String(50),
         default=TransportProtocol.SFTP,
         nullable=False
     )
@@ -157,7 +157,7 @@ class EDITransaction(Base):
 
     # Message Details
     message_type = Column(
-        SQLEnum(EDIMessageType, name="edi_message_type_enum", native_enum=False),
+        String(50),
         index=True
     )
     direction = Column(String(10), nullable=False)  # "outbound" or "inbound"
@@ -166,7 +166,7 @@ class EDITransaction(Base):
 
     # Status
     status = Column(
-        SQLEnum(EDITransactionStatus, name="edi_transaction_status_enum", native_enum=False),
+        String(50),
         default=EDITransactionStatus.PENDING,
         nullable=False,
         index=True
@@ -243,7 +243,7 @@ class EDIInvoice(Base):
 
     # Status
     status = Column(
-        SQLEnum(EDIInvoiceStatus, name="edi_invoice_status_enum", native_enum=False),
+        String(50),
         default=EDIInvoiceStatus.PENDING,
         nullable=False,
         index=True

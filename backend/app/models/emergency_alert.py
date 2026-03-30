@@ -65,15 +65,15 @@ class MedicalEmergencyAlert(Base):
 
     # Emergency classification
     emergency_type = Column(
-        SQLEnum(EmergencyAlertType, name="emergency_type_enum", native_enum=False),
+        String(50),
         nullable=False, index=True
     )
     severity = Column(
-        SQLEnum(EmergencyAlertSeverity, name="emergency_severity_enum", native_enum=False),
+        String(50),
         default=EmergencyAlertSeverity.URGENT, nullable=False
     )
     status = Column(
-        SQLEnum(EmergencyAlertStatus, name="emergency_status_enum", native_enum=False),
+        String(50),
         default=EmergencyAlertStatus.ACTIVE, nullable=False, index=True
     )
 

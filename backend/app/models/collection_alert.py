@@ -55,15 +55,15 @@ class CollectionAlert(Base):
 
     # Alert classification
     alert_type = Column(
-        SQLEnum(AlertType, name="alert_type_enum", native_enum=False),
+        String(50),
         nullable=False, index=True
     )
     severity = Column(
-        SQLEnum(AlertSeverity, name="alert_severity_enum", native_enum=False),
+        String(50),
         default=AlertSeverity.WARNING, nullable=False
     )
     status = Column(
-        SQLEnum(AlertStatus, name="alert_status_enum", native_enum=False),
+        String(50),
         default=AlertStatus.ACTIVE, nullable=False, index=True
     )
 

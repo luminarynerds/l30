@@ -80,7 +80,7 @@ class SerialTitle(Base, TimestampMixin):
     country_of_publication = Column(String(3), nullable=True)
     language = Column(String(10), nullable=True)
     frequency = Column(
-        SQLEnum(PublicationFrequency, name="publication_frequency_enum", native_enum=False),
+        String(50),
         nullable=False, default=PublicationFrequency.monthly,
     )
     is_active = Column(Boolean, default=True, nullable=False)
@@ -119,7 +119,7 @@ class SerialPredictionPattern(Base, TimestampMixin):
         nullable=False, index=True,
     )
     frequency = Column(
-        SQLEnum(PublicationFrequency, name="publication_frequency_enum", native_enum=False),
+        String(50),
         nullable=False,
     )
     # JSONB for flexible pattern storage:
@@ -172,7 +172,7 @@ class SerialSubscription(Base, TimestampMixin):
     end_date = Column(Date, nullable=False)
     cost = Column(Numeric(12, 2), nullable=True)
     renewal_status = Column(
-        SQLEnum(SubscriptionRenewalStatus, name="subscription_renewal_status_enum", native_enum=False),
+        String(50),
         nullable=False, default=SubscriptionRenewalStatus.active,
     )
     cancelled_date = Column(Date, nullable=True)
@@ -214,7 +214,7 @@ class SerialIssue(Base, TimestampMixin):
     received_date = Column(Date, nullable=True)
     received_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     status = Column(
-        SQLEnum(SerialIssueStatus, name="serial_issue_status_enum", native_enum=False),
+        String(50),
         nullable=False, default=SerialIssueStatus.expected,
     )
     is_combined = Column(Boolean, default=False, nullable=False)
@@ -264,7 +264,7 @@ class SerialClaimLog(Base, TimestampMixin):
     )
     claim_date = Column(Date, nullable=False)
     claim_type = Column(
-        SQLEnum(ClaimType, name="serial_claim_type_enum", native_enum=False),
+        String(50),
         nullable=False, default=ClaimType.not_received,
     )
     claim_number = Column(String(100), nullable=True)
@@ -273,7 +273,7 @@ class SerialClaimLog(Base, TimestampMixin):
     vendor_response_date = Column(Date, nullable=True)
     replacement_expected_date = Column(Date, nullable=True)
     resolution = Column(
-        SQLEnum(ClaimResolution, name="serial_claim_resolution_enum", native_enum=False),
+        String(50),
         nullable=True,
     )
     resolved_date = Column(Date, nullable=True)

@@ -130,7 +130,7 @@ class EODSession(Base):
 
     # Status
     status = Column(
-        SQLEnum(EODSessionStatus, name="eod_session_status_enum", native_enum=False),
+        String(50),
         default=EODSessionStatus.STARTED,
         nullable=False,
         index=True
@@ -199,7 +199,7 @@ class EODTask(Base):
 
     # Task identification
     task_type = Column(
-        SQLEnum(EODTaskType, name="eod_task_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
@@ -207,7 +207,7 @@ class EODTask(Base):
 
     # Status
     status = Column(
-        SQLEnum(EODTaskStatus, name="eod_task_status_enum", native_enum=False),
+        String(50),
         default=EODTaskStatus.PENDING,
         nullable=False,
         index=True
@@ -270,7 +270,7 @@ class EODSecurityCheck(Base):
 
     # Check type
     check_type = Column(
-        SQLEnum(SecurityCheckType, name="security_check_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )

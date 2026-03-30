@@ -93,7 +93,7 @@ class AttendanceSession(Base, TimestampMixin):
     session_name = Column(String(255), nullable=False)
     session_date = Column(Date, nullable=False, index=True)
     status = Column(
-        SQLEnum(AttendanceSessionStatus, name="attendance_session_status_enum", native_enum=False),
+        String(50),
         default=AttendanceSessionStatus.OPEN,
         nullable=False,
         index=True,
@@ -190,7 +190,7 @@ class AttendanceCheckIn(Base, TimestampMixin):
 
     # Check-in details
     check_in_method = Column(
-        SQLEnum(CheckInMethod, name="check_in_method_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True,
     )
@@ -210,7 +210,7 @@ class AttendanceCheckIn(Base, TimestampMixin):
 
     # Age range estimation
     age_range = Column(
-        SQLEnum(AgeRange, name="age_range_enum", native_enum=False),
+        String(50),
         default=AgeRange.UNKNOWN,
         nullable=False,
     )
@@ -222,7 +222,7 @@ class AttendanceCheckIn(Base, TimestampMixin):
 
     # Post-event survey
     survey_status = Column(
-        SQLEnum(SurveyStatus, name="survey_status_enum", native_enum=False),
+        String(50),
         default=SurveyStatus.PENDING,
         nullable=False,
     )

@@ -96,7 +96,7 @@ class LiteracyLearner(Base, TimestampMixin):
     program_id = Column(Integer, ForeignKey("programs.id", ondelete="CASCADE"), nullable=False, index=True)
     enrollment_date = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     status = Column(
-        SQLEnum(LiteracyLearnerStatus, name="literacy_learner_status_enum", native_enum=False),
+        String(50),
         default=LiteracyLearnerStatus.INTAKE_SCHEDULED,
         nullable=False,
         index=True
@@ -123,7 +123,7 @@ class LiteracyLearner(Base, TimestampMixin):
 
     # ==================== ASSESSMENT TRACKING ====================
     current_level = Column(
-        SQLEnum(LearnerAssessmentLevel, name="learner_assessment_level_enum", native_enum=False),
+        String(50),
         nullable=True
     )
     last_assessment_date = Column(DateTime(timezone=True), nullable=True)
@@ -136,7 +136,7 @@ class LiteracyLearner(Base, TimestampMixin):
 
     # ==================== PROGRAM ENGAGEMENT ====================
     primary_goal_type = Column(
-        SQLEnum(GoalType, name="goal_type_enum", native_enum=False),
+        String(50),
         nullable=True
     )
     referred_from = Column(String(255), nullable=True)  # How learner found the program
@@ -210,7 +210,7 @@ class LiteracyAssessmentRecord(Base, TimestampMixin):
 
     # ==================== ASSESSMENT DETAILS ====================
     assessment_type = Column(
-        SQLEnum(AssessmentType, name="assessment_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
@@ -220,7 +220,7 @@ class LiteracyAssessmentRecord(Base, TimestampMixin):
     score = Column(Numeric(5, 2), nullable=False)  # Raw score
     percentage = Column(Numeric(5, 2), nullable=True)  # Percentage score
     level = Column(
-        SQLEnum(LearnerAssessmentLevel, name="learner_assessment_level_enum", native_enum=False),
+        String(50),
         nullable=False
     )
     reading_speed_wpm = Column(Integer, nullable=True)  # Words per minute
@@ -234,7 +234,7 @@ class LiteracyAssessmentRecord(Base, TimestampMixin):
     # ==================== PROGRESSION ====================
     level_progression = Column(String(50), nullable=True)  # "improved", "maintained", "regressed"
     recommended_next_level = Column(
-        SQLEnum(LearnerAssessmentLevel, name="learner_assessment_level_enum", native_enum=False),
+        String(50),
         nullable=True
     )
 
@@ -262,20 +262,20 @@ class LiteracyGoal(Base, TimestampMixin):
 
     # ==================== GOAL DEFINITION ====================
     goal_type = Column(
-        SQLEnum(GoalType, name="goal_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
     goal_statement = Column(Text, nullable=False)  # SMART goal description
     target_level = Column(
-        SQLEnum(LearnerAssessmentLevel, name="learner_assessment_level_enum", native_enum=False),
+        String(50),
         nullable=True
     )
 
     # ==================== TIMELINE ====================
     target_date = Column(Date, nullable=False)
     status = Column(
-        SQLEnum(GoalStatus, name="goal_status_enum", native_enum=False),
+        String(50),
         default=GoalStatus.ACTIVE,
         nullable=False,
         index=True

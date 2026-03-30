@@ -89,7 +89,7 @@ class StaffPanicAlert(Base):
 
     # Alert status
     status = Column(
-        SQLEnum(PanicAlertStatus, name="panic_alert_status_enum", native_enum=False),
+        String(50),
         default=PanicAlertStatus.ACTIVATED,
         nullable=False,
         index=True
@@ -140,7 +140,7 @@ class StaffIncidentReport(Base):
 
     # Incident details
     incident_type = Column(
-        SQLEnum(IncidentType, name="incident_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )
@@ -148,13 +148,13 @@ class StaffIncidentReport(Base):
     incident_location = Column(String(200), nullable=True)
 
     severity = Column(
-        SQLEnum(IncidentSeverity, name="incident_severity_enum", native_enum=False),
+        String(50),
         default=IncidentSeverity.MEDIUM,
         nullable=False
     )
 
     status = Column(
-        SQLEnum(IncidentStatus, name="incident_status_enum", native_enum=False),
+        String(50),
         default=IncidentStatus.REPORTED,
         nullable=False,
         index=True
@@ -166,7 +166,7 @@ class StaffIncidentReport(Base):
 
     # Anonymity
     anonymity_level = Column(
-        SQLEnum(AnonymityLevel, name="anonymity_level_enum", native_enum=False),
+        String(50),
         default=AnonymityLevel.IDENTIFIED,
         nullable=False
     )
@@ -211,7 +211,7 @@ class AnonymousIncidentPattern(Base):
 
     # Pattern aggregation
     incident_type = Column(
-        SQLEnum(IncidentType, name="pattern_incident_type_enum", native_enum=False),
+        String(50),
         nullable=False,
         index=True
     )

@@ -65,7 +65,7 @@ class AnnualReport(Base):
     # Report Status & Tracking
     # =======================
     status = Column(
-        SQLEnum(ReportStatus, name="report_status_enum", native_enum=False),
+        String(50),
         nullable=False,
         default=ReportStatus.DRAFT,
         index=True,

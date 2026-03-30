@@ -84,7 +84,7 @@ class ItemCopy(Base):
 
     # Condition
     condition = Column(
-        SQLEnum(ItemCondition, name="item_condition_enum", native_enum=False),
+        String(50),
         default=ItemCondition.GOOD,
         nullable=False,
         index=True,
@@ -93,7 +93,7 @@ class ItemCopy(Base):
     # Acquisition
     acquisition_date = Column(Date, default=date.today)
     acquisition_source = Column(
-        SQLEnum(AcquisitionSource, name="acquisition_source_enum", native_enum=False),
+        String(50),
         default=AcquisitionSource.PURCHASE,
     )
     purchase_order_item_id = Column(Integer, ForeignKey("purchase_order_items.id", ondelete="SET NULL"))
@@ -104,7 +104,7 @@ class ItemCopy(Base):
 
     # Processing queue
     processing_step = Column(
-        SQLEnum(ProcessingStep, name="processingstep", native_enum=False),
+        String(50),
         nullable=True,
     )
 
@@ -158,17 +158,17 @@ class ConditionChange(Base):
 
     # Condition change
     previous_condition = Column(
-        SQLEnum(ItemCondition, name="prev_condition_enum", native_enum=False),
+        String(50),
         nullable=False,
     )
     new_condition = Column(
-        SQLEnum(ItemCondition, name="new_condition_enum", native_enum=False),
+        String(50),
         nullable=False,
     )
 
     # Damage details (optional)
     damage_type = Column(
-        SQLEnum(DamageType, name="damage_type_enum", native_enum=False)
+        String(50)
     )
     damage_description = Column(Text)
     photo_url = Column(Text)  # URL to damage photo

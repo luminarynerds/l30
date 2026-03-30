@@ -108,12 +108,12 @@ class LostItemRecord(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(LostItemStatus, name="lost_item_status_enum", native_enum=False),
+        String(50),
         default=LostItemStatus.REPORTED,
         nullable=False,
     )
     lost_type = Column(
-        SQLEnum(LostItemType, name="lost_item_type_enum", native_enum=False),
+        String(50),
     )
 
     # Financial tracking
@@ -212,12 +212,12 @@ class DamagedItemRecord(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(DamagedItemStatus, name="damaged_item_status_enum", native_enum=False),
+        String(50),
         default=DamagedItemStatus.REPORTED,
         nullable=False,
     )
     severity = Column(
-        SQLEnum(DamageSeverity, name="damage_severity_enum", native_enum=False),
+        String(50),
     )
 
     # Damage details (can have multiple types)
@@ -313,7 +313,7 @@ class ClaimsReturnedDispute(Base):
 
     # Status
     status = Column(
-        SQLEnum(ClaimDisputeStatus, name="claim_dispute_status_enum", native_enum=False),
+        String(50),
         default=ClaimDisputeStatus.PENDING,
         nullable=False,
     )

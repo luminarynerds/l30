@@ -57,7 +57,7 @@ class PatronOnboardingProgress(Base):
     preferred_genres = Column(Text, nullable=True)  # JSON array: ["fiction","mystery",...]
     preferred_formats = Column(Text, nullable=True)  # JSON array: ["book","ebook",...]
     reading_goal = Column(
-        SQLEnum(ReadingGoal, name="reading_goal_enum", native_enum=False),
+        String(50),
     )
 
     # Skipping
