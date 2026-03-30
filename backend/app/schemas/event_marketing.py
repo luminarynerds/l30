@@ -66,9 +66,8 @@ class EventMarketingCampaignResponse(BaseModel):
     archived_at: datetime | None
     feedback_requested_at: datetime | None
     feedback_deadline: datetime | None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -97,8 +96,7 @@ class DistributionResponse(BaseModel):
     shares: int
     comments: int
     calendar_provider: str | None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -156,8 +154,7 @@ class FlyerResponse(BaseModel):
     include_logo: bool
     include_map: bool
     print_count: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -198,8 +195,7 @@ class GraphicResponse(BaseModel):
     template_name: str | None
     download_count: int
     share_count: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -230,8 +226,7 @@ class TrackingLinkResponse(BaseModel):
     click_count: int
     first_clicked_at: datetime | None
     converted_at: datetime | None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -320,8 +315,7 @@ class FeedbackResponse(BaseModel):
     suggestions: str | None
     heard_from_source: str | None
     is_anonymous: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

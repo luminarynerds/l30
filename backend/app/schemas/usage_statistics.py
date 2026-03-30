@@ -128,8 +128,7 @@ class CirculationStatisticsResponse(CirculationStatisticsBase):
     """Schema for circulation statistics response."""
     id: int
     generated_at: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -184,8 +183,7 @@ class CollectionStatisticsResponse(CollectionStatisticsBase):
     """Schema for collection statistics response."""
     id: int
     generated_at: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -236,8 +234,7 @@ class PatronStatisticsResponse(PatronStatisticsBase):
     """Schema for patron statistics response."""
     id: int
     generated_at: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -294,8 +291,7 @@ class ProgramStatisticsResponse(ProgramStatisticsBase):
     """Schema for program statistics response."""
     id: int
     generated_at: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -346,8 +342,7 @@ class ComputerUsageStatisticsResponse(ComputerUsageStatisticsBase):
     """Schema for computer usage statistics response."""
     id: int
     generated_at: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -390,8 +385,7 @@ class ReferenceQuestionResponse(ReferenceQuestionBase):
     id: int
     asked_at: datetime
     answered_by_id: Optional[int] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -421,8 +415,7 @@ class ReferenceStatisticsResponse(ReferenceStatisticsBase):
     """Schema for reference statistics response."""
     id: int
     generated_at: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -473,8 +466,7 @@ class VisitCountResponse(VisitCountBase):
     id: int
     adjusted_count: Optional[int] = None
     recorded_by_id: Optional[int] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -505,8 +497,7 @@ class VisitStatisticsResponse(VisitStatisticsBase):
     """Schema for visit statistics response."""
     id: int
     generated_at: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -566,8 +557,7 @@ class PeerLibraryResponse(PeerLibraryBase):
     id: int
     is_active: bool
     added_by_id: Optional[int] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -611,8 +601,7 @@ class PeerComparisonDataResponse(PeerComparisonDataBase):
     peer_library_id: int
     imported_at: datetime
     imported_by_id: Optional[int] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -673,8 +662,7 @@ class StatisticalReportResponse(StatisticalReportBase):
     generated_at: Optional[datetime] = None
     download_count: int = 0
     last_downloaded_at: Optional[datetime] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -732,7 +720,7 @@ class UsageStatisticsSettingsResponse(UsageStatisticsSettingsBase):
     id: int
     is_active: bool
     created_by_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:

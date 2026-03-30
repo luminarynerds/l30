@@ -45,7 +45,7 @@ class BoardMemberUpdate(BaseModel):
 class BoardMemberResponse(BoardMemberBase):
     id: int
     user_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -123,7 +123,7 @@ class BoardMeetingResponse(BoardMeetingBase):
     notice_posted_by_id: Optional[int] = None
     notice_posting_locations: Optional[List[NoticePostingLocation]] = []
     notice_document_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     # Legacy production rows can have NULL creator IDs; keep responses resilient.
     created_by_id: Optional[int] = None
     updated_at: Optional[datetime] = None
@@ -238,7 +238,7 @@ class AgendaItemResponse(AgendaItemBase):
     meeting_id: int
     action_taken: Optional[str] = None
     vote_result: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -281,7 +281,7 @@ class BoardMinutesResponse(BoardMinutesBase):
     approval_vote_result: Optional[str] = None
     published_at: Optional[datetime] = None
     published_by_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -325,7 +325,7 @@ class BoardDocumentResponse(BoardDocumentBase):
     published_by_id: Optional[int] = None
     view_count: int | None = 0
     download_count: int | None = 0
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -351,8 +351,7 @@ class DocumentVersionResponse(DocumentVersionBase):
     document_id: int
     version_number: int
     created_by_id: Optional[int] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -392,7 +391,7 @@ class BoardVoteResponse(BoardVoteBase):
     final_tally_abstain: int = 0
     closed_at_actual: Optional[datetime] = None
     closed_by_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     created_by_id: int
     updated_at: Optional[datetime] = None
 
@@ -461,7 +460,7 @@ class AttendanceResponse(AttendanceBase):
     remote_connection_method: Optional[str] = None
     absence_reason: Optional[str] = None
     rsvp_at: Optional[datetime] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -514,7 +513,7 @@ class ActionItemResponse(ActionItemBase):
     completed_at: Optional[datetime] = None
     board_update_provided: bool = False
     board_update_meeting_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -535,8 +534,7 @@ class BriefResponse(BaseModel):
     model_used: Optional[str] = None
     generation_time_ms: Optional[int] = None
     error_message: Optional[str] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -610,7 +608,7 @@ class CommitteeResponse(CommitteeBase):
     established_date: Optional[datetime] = None
     dissolution_date: Optional[datetime] = None
     dissolution_reason: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     created_by_id: int
     updated_at: Optional[datetime] = None
 
@@ -649,7 +647,7 @@ class CommitteeMemberResponse(CommitteeMemberBase):
     removed_date: Optional[datetime] = None
     removal_reason: Optional[str] = None
     removed_by_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     created_by_id: int
     updated_at: Optional[datetime] = None
 
@@ -727,7 +725,7 @@ class MotionResponse(MotionBase):
     tabled_reason: Optional[str] = None
     withdrawn_at: Optional[datetime] = None
     withdrawn_reason: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     created_by_id: int
     updated_at: Optional[datetime] = None
 
@@ -806,7 +804,7 @@ class ResolutionResponse(ResolutionBase):
     published_date: Optional[datetime] = None
     published_by_id: Optional[int] = None
     attachment_document_ids: Optional[List[int]] = []
-    created_at: datetime
+    created_at: datetime | None = None
     created_by_id: int
     updated_at: Optional[datetime] = None
 
@@ -878,7 +876,7 @@ class PublicCommentResponse(PublicCommentBase):
     staff_response_at: Optional[datetime] = None
     board_response: Optional[str] = None
     board_response_at: Optional[datetime] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -946,7 +944,7 @@ class CommentPeriodResponse(CommentPeriodBase):
     actual_start_time: Optional[datetime] = None
     actual_end_time: Optional[datetime] = None
     is_active: bool = True
-    created_at: datetime
+    created_at: datetime | None = None
     created_by_id: int
     updated_at: Optional[datetime] = None
 
@@ -997,7 +995,7 @@ class BoardReportResponse(BoardReportBase):
     format_generated: str
     email_sent: bool = False
     email_sent_at: Optional[datetime] = None
-    created_at: datetime
+    created_at: datetime | None = None
     generated_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
@@ -1043,7 +1041,7 @@ class BoardReportTemplateUpdate(BaseModel):
 class BoardReportTemplateResponse(BoardReportTemplateBase):
     """Response containing template details."""
     id: int
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -1091,7 +1089,7 @@ class BoardReportScheduleResponse(BoardReportScheduleBase):
     last_run_at: Optional[datetime] = None
     next_run_at: Optional[datetime] = None
     last_status: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:

@@ -79,9 +79,8 @@ class AttendanceSessionResponse(BaseModel):
     closed_by_id: Optional[int] = None
     closed_at: Optional[datetime] = None
     notes: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     # Computed fields
     effective_total: Optional[int] = Field(None, description="Total attendance including head count")
     cost_per_attendee: Optional[Decimal] = Field(None, description="ROI: cost per attendee")

@@ -89,9 +89,8 @@ class StorytimeSeriesResponse(BaseModel):
     is_virtual: bool
     virtual_link: Optional[str]
     image_url: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -150,9 +149,8 @@ class StorytimeSessionResponse(BaseModel):
     weather_alert: Optional[str]
     reminder_sent_at: Optional[datetime]
     cancellation_notification_sent_at: Optional[datetime]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -191,8 +189,7 @@ class StorytimeAttendanceResponse(BaseModel):
     feedback: Optional[str]
     rating: Optional[int]
     checked_in_at: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -215,9 +212,8 @@ class RepeatAttendeeResponse(BaseModel):
     recognition_announcement_sent: bool
     prefers_contact: bool
     theme_preferences: List[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -268,9 +264,8 @@ class StorytimeThemeResponse(BaseModel):
     image_url: Optional[str]
     times_used: int
     last_used_date: Optional[date]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -328,9 +323,8 @@ class StorytimeBookResponse(BaseModel):
     average_rating: Optional[float]
     librarian_notes: Optional[str]
     image_url: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -372,9 +366,8 @@ class StorytimeSongResponse(BaseModel):
     last_used_date: Optional[date]
     librarian_notes: Optional[str]
     movement_suggestions: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -408,9 +401,8 @@ class StorytimeRhymeResponse(BaseModel):
     times_used: int
     last_used_date: Optional[date]
     librarian_notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -458,9 +450,8 @@ class StorytimeCraftResponse(BaseModel):
     librarian_notes: Optional[str]
     success_tips: Optional[str]
     cleanup_notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -495,9 +486,8 @@ class CraftSupplyInventoryResponse(BaseModel):
     times_used: int
     average_usage_per_session: Optional[float]
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -554,9 +544,8 @@ class CaregiverContactResponse(BaseModel):
     interested_age_groups: List[str]
     sessions_attended: int
     last_contact_date: Optional[date]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -587,9 +576,8 @@ class CaregiverCommunicationResponse(BaseModel):
     responded: bool
     response_received_at: Optional[datetime]
     response_text: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -648,9 +636,8 @@ class StorytimeSubLeaderResponse(BaseModel):
     average_rating: Optional[float]
     feedback_notes: Optional[str]
     prefers_contact_method: str
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -674,9 +661,8 @@ class SubLeaderAssignmentResponse(BaseModel):
     rating: Optional[int]
     feedback: Optional[str]
     special_instructions: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -708,9 +694,8 @@ class StorytimeAnnualPlanResponse(BaseModel):
     expected_total_attendance: int
     estimated_budget: Optional[float]
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -740,9 +725,8 @@ class StorytimeMonthlyPlanResponse(BaseModel):
     special_dates: List[str]
     craft_supply_needs: List[str]
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -775,9 +759,8 @@ class WeatherAlertResponse(BaseModel):
     should_cancel_programs: bool
     recommended_action: Optional[str]
     sessions_cancelled: int
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

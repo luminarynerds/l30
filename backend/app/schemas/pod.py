@@ -38,8 +38,7 @@ class PodConfigResponse(BaseModel):
     paper_type: str
     currency: str
     lulu_printable_id: Optional[str] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -82,7 +81,7 @@ class PodOrderResponse(BaseModel):
     author_royalty_cents: Optional[int] = None
     tracking_number: Optional[str] = None
     tracking_url: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     shipped_at: Optional[datetime] = None
 
     model_config = {"from_attributes": True}

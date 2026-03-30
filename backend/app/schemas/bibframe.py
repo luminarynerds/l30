@@ -62,7 +62,7 @@ class AuthorityLinkResponse(AuthorityLinkBase):
     verified_by_id: Optional[int] = None
     verified_at: Optional[datetime] = None
     cached_data: Optional[dict[str, Any]] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -122,7 +122,7 @@ class ContributorResponse(ContributorBase, LinkedDataMixin):
     isni: Optional[str] = None
     orcid: Optional[str] = None
     wikidata_id: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -179,7 +179,7 @@ class SubjectResponse(SubjectBase, LinkedDataMixin):
     lcsh_id: Optional[str] = None
     fast_id: Optional[str] = None
     wikidata_id: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -258,7 +258,7 @@ class WorkResponse(WorkBase, LinkedDataMixin):
     source: Optional[str] = None
     source_record_id: Optional[str] = None
     catalog_item_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     # Nested relationships (optional, loaded when requested)
@@ -378,7 +378,7 @@ class InstanceResponse(InstanceBase, LinkedDataMixin):
     source: Optional[str] = None
     source_record_id: Optional[str] = None
     catalog_item_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     # Nested relationships
@@ -459,7 +459,7 @@ class ItemResponse(ItemBase, LinkedDataMixin):
     id: int
     instance_id: int
     item_copy_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     # Nested relationships

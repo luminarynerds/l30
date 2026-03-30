@@ -142,7 +142,7 @@ class UserResponse(BaseModel):
     address: str | None
     email_verified: bool
     track_reading_history: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
     # Login tracking
     last_login: datetime | None = None
@@ -276,7 +276,7 @@ class SessionInfo(BaseModel):
     id: int
     device_info: str | None
     ip_address: str | None
-    created_at: datetime
+    created_at: datetime | None = None
     last_active_at: datetime | None = None
     is_current: bool = False
 

@@ -20,8 +20,7 @@ class AccountBalanceResponse(BaseModel):
     auto_reload_enabled: bool
     last_deposit_at: Optional[datetime] = None
     last_charge_at: Optional[datetime] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -58,8 +57,7 @@ class TransactionResponse(BaseModel):
     reference_id: Optional[int] = None
     receipt_number: Optional[str] = None
     notes: Optional[str] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

@@ -52,7 +52,7 @@ class FineResponse(BaseModel):
     balance: Decimal
     description: str | None
     notes: str | None
-    created_at: datetime
+    created_at: datetime | None = None
     paid_at: datetime | None
     waived_at: datetime | None
     waived_by_id: int | None
@@ -99,8 +99,7 @@ class PaymentHistoryResponse(BaseModel):
     receipt_number: str | None
     processed_by_id: int | None
     processed_by_name: str | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -171,7 +170,7 @@ class PaymentPlanResponse(BaseModel):
     notes: str | None
     created_by_id: int | None
     created_by_name: str | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None
 
     class Config:
@@ -293,8 +292,7 @@ class FinePaymentDetail(BaseModel):
     notes: str | None = None
     receipt_number: str | None = None
     processed_by_name: str | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -308,7 +306,7 @@ class FineDetailItem(BaseModel):
     balance: Decimal
     description: str | None = None
     notes: str | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     paid_at: datetime | None = None
     waived_at: datetime | None = None
     waived_by_name: str | None = None

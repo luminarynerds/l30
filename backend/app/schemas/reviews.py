@@ -24,9 +24,8 @@ class ReviewResponse(BaseModel):
     is_staff_review: bool
     is_published: bool
     reviewer_name: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

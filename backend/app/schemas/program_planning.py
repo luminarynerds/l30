@@ -123,8 +123,8 @@ class ProgramTemplateResponse(ProgramTemplateBase):
     times_used: int
     source_program_id: int | None = None
     created_by_id: int | None = None
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     template_budget_items: list[TemplateBudgetItemResponse] = []
     template_supply_items: list[TemplateSupplyItemResponse] = []
     template_marketing_milestones: list[TemplateMarketingMilestoneResponse] = []
@@ -137,8 +137,7 @@ class ProgramTemplateListResponse(ProgramTemplateBase):
     id: int
     is_active: bool
     times_used: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -170,9 +169,8 @@ class ProgramPlanResponse(BaseModel):
     total_budget: Decimal
     total_spent: Decimal
     created_by_id: int | None = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -228,8 +226,7 @@ class ProgramBudgetItemResponse(BaseModel):
     receipt_reference: str | None = None
     vendor: str | None = None
     notes: str | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -279,8 +276,7 @@ class ProgramSupplyItemResponse(BaseModel):
     expected_delivery: date | None = None
     assigned_to_id: int | None = None
     notes: str | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -314,8 +310,7 @@ class ProgramRoomBookingResponse(BaseModel):
     setup_notes: str | None = None
     setup_time_minutes: int | None = None
     teardown_time_minutes: int | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -344,8 +339,7 @@ class ProgramEquipmentBookingResponse(BaseModel):
     quantity: int
     status: str
     notes: str | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -383,8 +377,7 @@ class ProgramMarketingMilestoneResponse(BaseModel):
     completed_by_id: int | None = None
     assigned_to_id: int | None = None
     notes: str | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -420,8 +413,7 @@ class ProgramVolunteerAssignmentResponse(BaseModel):
     confirmed_at: datetime | None = None
     hours_worked: float | None = None
     notes: str | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -477,8 +469,7 @@ class ProgramEvaluationResponse(BaseModel):
     comparison_metrics: dict | None = None
     evaluated_by_id: int | None = None
     evaluated_at: datetime | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

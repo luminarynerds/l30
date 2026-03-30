@@ -31,8 +31,7 @@ class CardResponse(BaseModel):
     expires_at: Optional[datetime] = None
     last_accessed_at: Optional[datetime] = None
     access_count: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -53,8 +52,8 @@ class OrderResponse(BaseModel):
     approved_by_id: Optional[int] = None
     approved_at: Optional[datetime] = None
     notes: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     card: Optional[CardResponse] = None
 
     class Config:

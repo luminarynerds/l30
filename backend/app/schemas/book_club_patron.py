@@ -18,7 +18,7 @@ class BookClubListItem(BaseModel):
 
 
 class BookClubDetail(BookClubListItem):
-    created_at: datetime
+    created_at: datetime | None = None
     members: List["BookClubMemberInfo"] = []
     upcoming_meetings: List["BookClubMeetingInfo"] = []
 
@@ -47,7 +47,7 @@ class DiscussionThread(BaseModel):
     author_name: str
     title: str
     content: str
-    created_at: datetime
+    created_at: datetime | None = None
     is_pinned: bool = False
     reply_count: int = 0
 
@@ -58,18 +58,14 @@ class DiscussionReply(BaseModel):
     user_id: int
     author_name: str
     content: str
-    created_at: datetime
-
-
+    created_at: datetime | None = None
 class ChatMessage(BaseModel):
     id: int
     meeting_id: int
     user_id: int
     author_name: str
     content: str
-    created_at: datetime
-
-
+    created_at: datetime | None = None
 class CreateDiscussionRequest(BaseModel):
     title: str
     content: str

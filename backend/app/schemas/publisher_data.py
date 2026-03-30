@@ -74,9 +74,8 @@ class PublisherResponse(PublisherBase):
     phone: Optional[str]
     default_rating_system: Optional[ContentRatingSystem]
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -120,8 +119,7 @@ class MangaMagazineResponse(BaseModel):
     description: Optional[str]
     target_demographic: Optional[str]
     issn: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -154,8 +152,7 @@ class MangaSerializationResponse(BaseModel):
     start_chapter: Optional[str]
     end_chapter: Optional[str]
     notes: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -185,8 +182,7 @@ class PublisherSeriesResponse(BaseModel):
     is_featured: bool
     total_published_books: Optional[int]
     books_in_library: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -229,8 +225,7 @@ class MangaMetadataResponse(BaseModel):
     reading_direction: str
     original_publication_date: Optional[str]
     english_publication_date: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

@@ -44,8 +44,7 @@ class GutenbergBookResponse(GutenbergBookBase):
     cover_url: str | None = None
     catalog_item_id: int | None = None
     last_synced_at: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -148,7 +147,7 @@ class GutenbergFavoriteResponse(BaseModel):
     user_id: int
     book_id: int
     notes: str | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     book: GutenbergBookSummary | None = None
 
     class Config:
@@ -170,9 +169,8 @@ class GutenbergSyncStatusResponse(BaseModel):
     is_syncing: bool
     sync_started_at: datetime | None = None
     sync_error: str | None = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

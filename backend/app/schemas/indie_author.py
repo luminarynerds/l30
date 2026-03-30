@@ -655,7 +655,7 @@ class IndieEbookResponse(IndieEbookBase):
     preorder_release_date: Optional[datetime] = None
     catalog_item_id: Optional[int] = None
 
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -744,8 +744,7 @@ class EbookReviewResponse(BaseModel):
     reviewer_id: Optional[int] = None
     decision: ReviewDecision
     notes: Optional[str] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -858,9 +857,7 @@ class WaitlistResponse(BaseModel):
     ebook_title: str
     position: int
     estimated_wait_days: Optional[int] = None
-    created_at: datetime
-
-
+    created_at: datetime | None = None
 # ============================================================================
 # AI Review Schemas
 # ============================================================================
@@ -906,8 +903,7 @@ class AuthorEbookSummary(BaseModel):
     current_borrows: int
     average_rating: Optional[float] = None
     rating_count: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

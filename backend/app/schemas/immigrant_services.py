@@ -87,9 +87,8 @@ class CitizenshipResourceResponse(BaseModel):
     availability_notes: Optional[str]
     tags: List[str]
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -185,9 +184,8 @@ class ESLClassResponse(BaseModel):
     contact_phone: Optional[str]
     is_virtual: bool
     is_in_person: bool
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -221,9 +219,8 @@ class ESLEnrollmentResponse(BaseModel):
     certificate_earned: bool
     assessment_score: Optional[float]
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -301,9 +298,8 @@ class ConversationCircleResponse(BaseModel):
     is_free: bool
     is_active: bool
     esl_class_id: Optional[int]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -399,9 +395,8 @@ class CulturalProgramResponse(BaseModel):
     status: str
     contact_email: Optional[str]
     contact_phone: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -462,9 +457,8 @@ class TranslationServiceResponse(BaseModel):
     is_active: bool
     service_area: Optional[str]
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -513,9 +507,8 @@ class TranslationRequestResponse(BaseModel):
     completion_date: Optional[date]
     result_url: Optional[str]
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -584,9 +577,8 @@ class CommunityLiaisonContactResponse(BaseModel):
     is_active: bool
     notes: Optional[str]
     last_contact_date: Optional[date]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -656,9 +648,8 @@ class MultilingualResourceResponse(BaseModel):
     community_request: bool
     acquisition_date: Optional[date]
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -710,9 +701,8 @@ class WelcomePacketResponse(BaseModel):
     creation_date: date
     last_updated_date: Optional[date]
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -814,9 +804,8 @@ class PartnerOrganizationResponse(BaseModel):
     eligibility_requirements: Optional[str]
     accessibility_notes: Optional[str]
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -896,9 +885,8 @@ class ImpactStoryResponse(BaseModel):
     reviewer_name: Optional[str]
     review_date: Optional[date]
     review_notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

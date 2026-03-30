@@ -118,9 +118,8 @@ class ShiftSwapListingResponse(BaseModel):
     status: ShiftSwapListingStatus
     description: Optional[str]
     expires_at: datetime
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -172,8 +171,7 @@ class ShiftSwapClaimResponse(BaseModel):
     rejected_at: Optional[datetime]
     rejected_reason: Optional[str]
     completed_at: Optional[datetime]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -230,9 +228,8 @@ class StaffPreferenceProfileResponse(BaseModel):
     auto_claim_compatible: bool
     notify_on_new_matches: bool
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -276,8 +273,7 @@ class ShiftSwapMatchResponse(BaseModel):
     accepted_at: Optional[datetime]
     rejected_at: Optional[datetime]
     rejection_reason: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -304,8 +300,7 @@ class ShiftSwapNotificationResponse(BaseModel):
     message: str
     is_read: bool
     read_at: Optional[datetime]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

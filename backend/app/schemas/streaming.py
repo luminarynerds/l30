@@ -49,9 +49,8 @@ class StreamingServiceConfigUpdate(BaseModel):
 class StreamingServiceConfigResponse(StreamingServiceConfigBase):
     """Schema for streaming service configuration response."""
     id: int
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -90,9 +89,8 @@ class StreamingBudgetResponse(BaseModel):
     current_checkouts: int
     remaining_checkouts: int | None = None
     utilization_percentage: float = 0.0
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -142,8 +140,7 @@ class DefaultPatronStreamingLimitResponse(BaseModel):
     service_config_id: int
     user_role: str
     monthly_limit: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -183,8 +180,7 @@ class StreamingCatalogItemResponse(StreamingCatalogItemBase):
     service_name: str | None = None
     catalog_item_id: int | None = None
     last_synced_at: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     # Deep links
     app_deep_link: str | None = None
     web_deep_link: str | None = None
@@ -293,8 +289,7 @@ class StreamingUsageStatsResponse(BaseModel):
     cost_per_checkout: Decimal = Decimal("0.00")
     checkouts_by_type: dict | None = None
     top_items: list[dict] | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

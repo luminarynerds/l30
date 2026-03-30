@@ -44,7 +44,7 @@ class OutreachPartnerContactResponse(BaseModel):
     receives_notifications: bool
     preferred_contact_method: Optional[str] = None
     notes: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -184,7 +184,7 @@ class OutreachPartnerResponse(BaseModel):
     custom_fields: dict = {}
 
     created_by_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     # Related counts (populated by API)
@@ -289,7 +289,7 @@ class OutreachDepositResponse(BaseModel):
     refunded_by_id: Optional[int] = None
     refunded_by_name: Optional[str] = None
 
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -466,7 +466,7 @@ class OutreachVisitResponse(BaseModel):
     parent_visit_id: Optional[int] = None
 
     created_by_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -568,7 +568,7 @@ class InstitutionalCardResponse(BaseModel):
 
     issued_by_id: Optional[int] = None
     issued_by_name: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -730,7 +730,7 @@ class BulkCheckoutItemResponse(BaseModel):
     replacement_cost: Optional[float] = None
     fine_amount: float
 
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -781,7 +781,7 @@ class BulkCheckoutResponse(BaseModel):
 
     processed_by_id: Optional[int] = None
     processed_by_name: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     items: list[BulkCheckoutItemResponse] = []
@@ -957,7 +957,7 @@ class OutreachNotificationTemplateResponse(BaseModel):
 
     created_by_id: Optional[int] = None
     updated_by_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -1004,8 +1004,7 @@ class OutreachNotificationLogResponse(BaseModel):
 
     triggered_by: Optional[str] = None
     triggered_by_user_id: Optional[int] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

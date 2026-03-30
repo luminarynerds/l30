@@ -78,7 +78,7 @@ class ComicSeriesResponse(BaseModel):
     is_crossover_series: bool
     cover_image_url: Optional[str]
     series_logo_url: Optional[str]
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     model_config = ConfigDict(from_attributes=True)
@@ -191,7 +191,7 @@ class ComicIssueResponse(BaseModel):
     guest_stars: Optional[list[str]]
     is_part_of_crossover: bool
     crossover_event: Optional[str]
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     model_config = ConfigDict(from_attributes=True)
@@ -229,8 +229,7 @@ class VariantCoverResponse(BaseModel):
     production_notes: Optional[str]
     cover_image_url: Optional[str]
     thumbnail_url: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -260,8 +259,7 @@ class ComicIssueCreatorResponse(BaseModel):
     display_order: Optional[int]
     creator_authority_id: Optional[str]
     creator_authority_source: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -346,7 +344,7 @@ class StoryArcResponse(BaseModel):
     recommended_reading_order: bool
     skip_notes: Optional[str]
     contains_major_spoilers_for: Optional[list[str]]
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     model_config = ConfigDict(from_attributes=True)
@@ -378,8 +376,7 @@ class ComicContentAdvisoryResponse(BaseModel):
     description: str
     appears_in_pages: Optional[str]
     recurring: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -413,7 +410,7 @@ class ReadingOrderEventResponse(BaseModel):
     total_issues: Optional[int]
     start_date: Optional[datetime]
     end_date: Optional[datetime]
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     model_config = ConfigDict(from_attributes=True)

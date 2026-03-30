@@ -38,8 +38,7 @@ class PathCourseResponse(PathCourseBase):
 
     id: int
     learning_path_id: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -96,7 +95,7 @@ class LearningPathResponse(LearningPathBase):
     """Basic response schema for a learning path."""
 
     id: int
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
     created_by_id: Optional[int]
 

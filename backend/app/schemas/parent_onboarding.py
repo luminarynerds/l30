@@ -65,9 +65,8 @@ class ParentOnboardingSessionResponse(BaseModel):
     needs_identified: list[dict] = []
     services_referred: list[dict] = []
     welcome_packet_id: Optional[int] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -117,9 +116,8 @@ class CareCoordinatorAssignmentResponse(BaseModel):
     start_date: date
     end_date: Optional[date] = None
     notes: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -156,8 +154,7 @@ class CareCheckInResponse(BaseModel):
     actions_taken: Optional[str] = None
     follow_up_needed: bool
     next_check_in_date: Optional[date] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -235,8 +232,7 @@ class ResourceGuideSectionResponse(BaseModel):
     is_active: bool
     branch_id: Optional[int] = None
     items: list[ResourceGuideItemResponse] = []
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -282,8 +278,7 @@ class ChildcareSessionResponse(BaseModel):
     age_range_max_months: int
     status: ChildcareSessionStatus
     registered_count: int = 0
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -324,8 +319,7 @@ class ChildcareRegistrationResponse(BaseModel):
     status: ChildcareRegistrationStatus
     checked_in_at: Optional[datetime] = None
     checked_out_at: Optional[datetime] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -380,8 +374,7 @@ class ParentConnectionGroupResponse(BaseModel):
     languages: list[str] = []
     is_active: bool
     member_count: int = 0
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -448,9 +441,8 @@ class ServiceEnrollmentResponse(BaseModel):
     documents_provided: list[str] = []
     notes: Optional[str] = None
     outcome_notes: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -519,9 +511,8 @@ class ParentHomeVisitResponse(BaseModel):
     services_discussed: list[dict] = []
     follow_up_needed: bool
     next_visit_date: Optional[date] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

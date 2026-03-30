@@ -58,8 +58,7 @@ class MarcBatchJobResponse(BaseModel):
     skipped: int
     errors: list[dict]
     completed_at: datetime | None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

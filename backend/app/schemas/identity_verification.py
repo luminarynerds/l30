@@ -19,8 +19,7 @@ class EvidenceResponse(BaseModel):
     file_name: Optional[str] = None
     review_notes: Optional[str] = None
     reviewed_at: Optional[datetime] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -56,6 +55,5 @@ class StaffQueueItemResponse(BaseModel):
     url: Optional[str] = None
     has_file: bool = False
     notes: Optional[str] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}

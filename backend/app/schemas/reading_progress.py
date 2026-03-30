@@ -37,8 +37,7 @@ class ProgressLogResponse(BaseModel):
     percent: int
     note: Optional[str] = None
     logged_at: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

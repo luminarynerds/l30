@@ -24,8 +24,8 @@ class PositivityEntryResponse(BaseModel):
     id: int
     entry_type: str
     text: str
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     created_by_name: Optional[str] = None
 
     model_config = {"from_attributes": True}
@@ -36,8 +36,8 @@ class PositivityEntryFullResponse(BaseModel):
     id: int
     entry_type: str
     text: str
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     created_by_name: Optional[str] = None
     source: str = "staff"
     patron_name: Optional[str] = None

@@ -46,8 +46,7 @@ class ShelfReadingSessionResponse(BaseModel):
     created_by_id: int
     created_by_name: str | None = None
     branch_name: str | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -132,8 +131,7 @@ class ShelfReadingScheduleResponse(BaseModel):
     assigned_to_name: str | None = None
     created_by_id: int
     branch_name: str | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

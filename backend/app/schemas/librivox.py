@@ -53,7 +53,7 @@ class LibriVoxAudiobookDetail(BaseModel):
     gutenberg_id: int | None = None
     catalog_item_id: int | None = None
     last_synced_at: datetime
-    created_at: datetime
+    created_at: datetime | None = None
     is_favorited: bool = False
     listen_history: list["LibriVoxListenResponse"] | None = None
 
@@ -106,7 +106,7 @@ class LibriVoxFavoriteResponse(BaseModel):
     user_id: int
     audiobook_id: int
     notes: str | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     audiobook: LibriVoxAudiobookSummary | None = None
 
     class Config:
@@ -125,9 +125,8 @@ class LibriVoxSyncStatusResponse(BaseModel):
     is_syncing: bool
     sync_started_at: datetime | None = None
     sync_error: str | None = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

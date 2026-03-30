@@ -103,7 +103,7 @@ class EquipmentResponse(EquipmentBase):
     last_maintenance_date: Optional[date] = None
     next_maintenance_date: Optional[date] = None
     total_checkouts: int
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
     retired_at: Optional[datetime] = None
     is_available: bool
@@ -249,7 +249,7 @@ class AgreementResponse(BaseModel):
     valid_until: Optional[datetime] = None
     equipment_types_covered: Optional[str] = None
     is_valid: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     # Patron details
@@ -347,7 +347,7 @@ class MaintenanceResponse(BaseModel):
     requires_followup: bool
     followup_notes: Optional[str] = None
     followup_date: Optional[date] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     # Equipment details
@@ -413,7 +413,7 @@ class ReservationResponse(BaseModel):
     confirmed_at: Optional[datetime] = None
     cancelled_at: Optional[datetime] = None
     cancellation_reason: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     # Equipment details
@@ -467,7 +467,7 @@ class AlertResponse(BaseModel):
     message: Optional[str] = None
     days_overdue: Optional[int] = None
     escalation_level: int
-    created_at: datetime
+    created_at: datetime | None = None
     acknowledged_at: Optional[datetime] = None
     resolved_at: Optional[datetime] = None
 

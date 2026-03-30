@@ -67,9 +67,8 @@ class StorageLocationResponse(BaseModel):
     requires_verification: bool
     access_restricted: bool
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -87,8 +86,7 @@ class FoundItemPhotoResponse(BaseModel):
     is_primary: bool
     photo_notes: Optional[str]
     upload_timestamp: datetime
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -110,8 +108,7 @@ class FoundItemMatchResponse(BaseModel):
     confirmation_notes: Optional[str]
     patron_notified: bool
     patron_notified_at: Optional[datetime]
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -143,8 +140,7 @@ class ClaimVerificationResponse(BaseModel):
     distinctive_features_mentioned: Optional[dict]
     approval_decision: Optional[bool]
     picked_up_at: Optional[datetime]
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -263,9 +259,8 @@ class FoundItemResponse(BaseModel):
     claim: Optional[ClaimVerificationResponse] = None
     found_by_id: int
     logged_by_id: int
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 

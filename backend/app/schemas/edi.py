@@ -108,7 +108,7 @@ class VendorEDIProfileResponse(VendorEDIProfileBase):
     has_password: bool = False
     has_ssh_key: bool = False
     vendor_settings: dict | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
     last_transmission_at: datetime | None = None
     last_successful_transmission_at: datetime | None = None
@@ -136,7 +136,7 @@ class EDITransactionResponse(EDITransactionBase):
     retry_count: int
     next_retry_at: datetime | None
     last_error: str | None
-    created_at: datetime
+    created_at: datetime | None = None
     sent_at: datetime | None
     received_at: datetime | None
     processed_at: datetime | None
@@ -195,7 +195,7 @@ class EDIInvoiceResponse(EDIInvoiceBase):
     approved_at: datetime | None
     rejection_reason: str | None
     notes: str | None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None
 
     # Related info
@@ -246,8 +246,7 @@ class EDIShipmentNoticeResponse(BaseModel):
     total_items_shipped: int
     is_processed: bool
     processed_at: datetime | None
-    created_at: datetime
-
+    created_at: datetime | None = None
     # Related info
     vendor_name: str | None = None
     po_number: str | None = None
@@ -293,8 +292,7 @@ class EDIOrderResponseResponse(BaseModel):
     expected_delivery_date: datetime | None
     is_processed: bool
     processed_at: datetime | None
-    created_at: datetime
-
+    created_at: datetime | None = None
     # Related info
     vendor_name: str | None = None
     po_number: str | None = None

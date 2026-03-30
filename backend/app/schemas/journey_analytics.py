@@ -209,7 +209,7 @@ class RegressionAlert(BaseModel):
     percent_change: float = Field(..., description="Negative number for drops, positive for increases")
     description: str = Field(..., description="Human-readable alert message")
     segment_affected: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     is_resolved: bool = False
 
     class Config:

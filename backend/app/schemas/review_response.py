@@ -34,9 +34,8 @@ class EventReviewResponseResponse(ReviewResponseBase):
     author_email: str | None
     is_staff_response: bool
     moderation_status: str
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -60,9 +59,8 @@ class IndieEbookReviewResponseResponse(ReviewResponseBase):
     author_email: str | None
     is_staff_response: bool
     moderation_status: str
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

@@ -16,8 +16,7 @@ class ArticleVersionResponse(BaseModel):
     title: str
     change_notes: Optional[str] = None
     changed_by_id: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -64,9 +63,8 @@ class StaffKnowledgeArticleResponse(BaseModel):
     helpful_count: int
     unhelpful_count: int
     created_by_id: int
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -104,9 +102,8 @@ class DecisionTreeResponse(BaseModel):
     is_published: bool
     view_count: int
     created_by_id: int
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -151,9 +148,8 @@ class VideoTutorialResponse(BaseModel):
     is_published: bool
     view_count: int
     created_by_id: int
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -196,9 +192,8 @@ class OnboardingChecklistResponse(BaseModel):
     start_date: datetime
     completed_date: Optional[datetime] = None
     assigned_by_id: Optional[int] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -230,7 +225,7 @@ class StaffQAResponse(BaseModel):
     answer: Optional[str] = None
     answered_by_id: Optional[int] = None
     answer_upvotes: int
-    created_at: datetime
+    created_at: datetime | None = None
     answered_at: Optional[datetime] = None
 
     model_config = {"from_attributes": True}
@@ -248,8 +243,7 @@ class ArticleBookmarkResponse(BaseModel):
     id: int
     user_id: int
     article_id: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -277,7 +271,7 @@ class ContentFlagResponse(BaseModel):
     status: str
     flagged_by_id: int
     reviewed_by_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     reviewed_at: Optional[datetime] = None
     reviewer_notes: Optional[str] = None
 
@@ -295,8 +289,7 @@ class ArticleSearchResult(BaseModel):
     category: str
     view_count: int
     bookmark_count: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 

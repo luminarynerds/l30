@@ -61,8 +61,7 @@ class ReservationResponse(BaseModel):
     actual_end_time: Optional[datetime] = None
     extensions_used: int = 0
     extended_until: Optional[datetime] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -106,7 +105,7 @@ class WaitlistPositionResponse(BaseModel):
     computer_id: int
     queue_position: int
     status: str
-    created_at: datetime
+    created_at: datetime | None = None
     expires_at: datetime
 
     class Config:

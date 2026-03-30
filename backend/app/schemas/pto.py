@@ -47,9 +47,8 @@ class PTORequestResponse(BaseModel):
     denial_reason: Optional[str] = None
     gradual_return_enabled: bool
     return_inbox_date: Optional[date] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

@@ -48,7 +48,7 @@ class PanicAlertResponse(BaseModel):
 
     metadata: Optional[dict] = Field(None, alias="alert_metadata")
 
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     class Config:
@@ -70,8 +70,7 @@ class PanicAlertListResponse(BaseModel):
     activation_source: PanicAlertSource
     status: PanicAlertStatus
 
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -123,8 +122,7 @@ class PanicAlertHistoryResponse(BaseModel):
     new_status: Optional[str]
     notes: Optional[str]
     metadata: Optional[dict] = Field(None, alias="action_metadata")
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
         populate_by_name = True

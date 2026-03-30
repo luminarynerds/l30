@@ -72,7 +72,7 @@ class BanReportResponse(BanReportBase):
     catalog_match_id: int | None = None
     matched_at: datetime | None = None
     created_by_id: int | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
     class Config:
@@ -145,7 +145,7 @@ class BanAlertResponse(BaseModel):
     id: int
     ban_report_id: int
     seen_at: datetime | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     ban_report: BanReportResponse | None = None
 
     class Config:
@@ -190,7 +190,7 @@ class LetterTemplateUpdate(BaseModel):
 class LetterTemplateResponse(LetterTemplateBase):
     """Schema for letter template responses."""
     id: int
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
     class Config:

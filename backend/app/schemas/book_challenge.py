@@ -94,7 +94,7 @@ class BookChallengeResponse(BookChallengeBase):
     assigned_staff_id: int | None = None
     resolved_by_id: int | None = None
     is_public: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
     class Config:
@@ -150,8 +150,7 @@ class BookChallengeNoteResponse(BaseModel):
     note: str
     is_internal: bool
     created_by_id: int | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -190,7 +189,7 @@ class IntellectualFreedomResourceUpdate(BaseModel):
 class IntellectualFreedomResourceResponse(IntellectualFreedomResourceBase):
     """Schema for resource responses."""
     id: int
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
     class Config:

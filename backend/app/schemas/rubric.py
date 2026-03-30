@@ -102,7 +102,7 @@ class RubricResponse(RubricBase):
     course_id: Optional[int] = None
     lesson_id: Optional[int] = None
     created_by_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -156,7 +156,7 @@ class RubricAssessmentResponse(RubricAssessmentBase):
     percentage: Optional[int] = None
     is_complete: bool
     completed_at: Optional[datetime] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:

@@ -59,9 +59,8 @@ class ResearchProjectResponse(BaseModel):
     person_count: int
     document_count: int
     generation_count: int
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -75,8 +74,7 @@ class ResearchProjectSummary(BaseModel):
     is_public: bool
     person_count: int
     document_count: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -105,8 +103,7 @@ class CollaboratorResponse(BaseModel):
     role: str
     is_active: bool
     accepted_at: Optional[datetime]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -205,9 +202,8 @@ class PersonResponse(BaseModel):
     is_verified: bool
     notes: Optional[str]
 
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -274,8 +270,7 @@ class RelationshipResponse(BaseModel):
     source_citation: Optional[str]
     confidence_level: int
     notes: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -366,9 +361,8 @@ class DocumentResponse(BaseModel):
     annotations: Optional[str]
     tags: Optional[str]
 
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -381,8 +375,7 @@ class DocumentSummary(BaseModel):
     status: str
     document_date: Optional[str]
     thumbnail_url: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -406,8 +399,7 @@ class PersonDocumentLinkResponse(BaseModel):
     page_number: Optional[int]
     excerpt: Optional[str]
     notes: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -468,8 +460,7 @@ class TimelineEventResponse(BaseModel):
     source_citation: Optional[str]
     confidence_level: int
     media_url: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -533,9 +524,8 @@ class ResearchNoteResponse(BaseModel):
     is_pinned: bool
     priority: int
     tags: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -558,8 +548,7 @@ class RecordLinkResponse(BaseModel):
     matched_fields: Optional[str]
     status: str
     reviewer_notes: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -601,9 +590,8 @@ class DNAProfileResponse(BaseModel):
     ethnicity_estimate: Optional[str]
     consent_given: bool
     consent_scope: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -620,8 +608,7 @@ class DNAMatchResponse(BaseModel):
     confidence_level: Optional[float]
     status: str
     notes: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -660,8 +647,7 @@ class ResearchGuidanceResponse(BaseModel):
     priority: int
     is_dismissed: bool
     is_completed: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -705,8 +691,7 @@ class ExternalReferenceResponse(BaseModel):
     record_type: Optional[str]
     last_synced_at: Optional[datetime]
     sync_status: str
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

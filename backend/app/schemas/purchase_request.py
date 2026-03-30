@@ -35,7 +35,7 @@ class PurchaseRequestResponse(BaseModel):
     patron_notes: str | None
     status: PurchaseRequestStatus
     decline_reason: str | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
     class Config:
@@ -90,7 +90,7 @@ class PurchaseRequestStaffResponse(BaseModel):
     purchase_order_id: int | None
 
     # Timestamps
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
     class Config:
@@ -186,8 +186,7 @@ class DeclineReasonTemplateResponse(BaseModel):
     is_active: bool
     usage_count: int
     created_by_id: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

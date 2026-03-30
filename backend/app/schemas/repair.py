@@ -55,8 +55,7 @@ class RepairRecordResponse(BaseModel):
     returned_date: date | None
     completed_by_name: str | None = None
     completed_date: date | None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

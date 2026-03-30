@@ -31,8 +31,7 @@ class DmcaNoticeResponse(BaseModel):
     infringing_material_description: str
     review_notes: Optional[str] = None
     reviewed_at: Optional[datetime] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -59,8 +58,7 @@ class DmcaCounterNoticeResponse(BaseModel):
     statement: str
     waiting_period_ends_at: Optional[datetime] = None
     resolved: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -72,8 +70,7 @@ class DmcaAuditLogResponse(BaseModel):
     action: str
     actor_type: str
     details: Optional[dict] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -84,6 +81,5 @@ class DmcaStrikeResponse(BaseModel):
     author_id: int
     notice_id: int
     reason: Optional[str] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}

@@ -70,7 +70,7 @@ class PolicyOverrideResponse(BaseModel):
     led_to_policy_review: bool
     policy_change_reference: Optional[str]
     financial_impact: Optional[float]
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     class Config:
@@ -86,8 +86,7 @@ class PolicyOverrideListResponse(BaseModel):
     category: OverrideCategory
     status: OverrideStatus
     outcome: Optional[ExceptionOutcome]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -129,7 +128,7 @@ class CommitteeResponse(BaseModel):
     approved_date: Optional[datetime]
     focus_areas: list[str]
     expected_outcomes: Optional[str]
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     class Config:
@@ -159,8 +158,7 @@ class CommitteeMemberResponse(BaseModel):
     joined_date: datetime
     departed_date: Optional[datetime]
     contributions_summary: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -229,7 +227,7 @@ class StaffProjectResponse(BaseModel):
     lessons_learned: Optional[str]
     is_innovation_project: bool
     tags: list[str]
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     class Config:
@@ -244,8 +242,7 @@ class StaffProjectListResponse(BaseModel):
     status: ProjectStatus
     is_innovation_project: bool
     tags: list[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -293,7 +290,7 @@ class PolicyFeedbackResponse(BaseModel):
     review_response: Optional[str]
     led_to_change: bool
     change_description: Optional[str]
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     class Config:
@@ -309,8 +306,7 @@ class PolicyFeedbackListResponse(BaseModel):
     status: PolicyFeedbackStatus
     is_anonymous: bool
     led_to_change: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -358,7 +354,7 @@ class StaffExpertiseResponse(BaseModel):
     willing_to_train: bool
     willing_to_consult: bool
     is_public: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     class Config:
@@ -390,8 +386,7 @@ class ExpertiseRecognitionResponse(BaseModel):
     event_name: Optional[str]
     event_date: Optional[datetime]
     external_url: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -435,7 +430,7 @@ class ProfessionalDevelopmentPlanResponse(BaseModel):
     is_active: bool
     last_review_date: Optional[datetime]
     review_notes: Optional[str]
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     class Config:
@@ -487,7 +482,7 @@ class DevelopmentActivityResponse(BaseModel):
     provider: Optional[str]
     external_url: Optional[str]
     certificate_earned: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     class Config:

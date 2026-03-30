@@ -191,7 +191,7 @@ class CourseUpdate(BaseModel):
 class CourseResponse(CourseBase):
     id: int
     is_published: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -367,8 +367,7 @@ class UserPreferencesUpdate(BaseModel):
 class UserPreferencesResponse(UserPreferencesBase):
     id: int
     user_id: int
-    updated_at: datetime
-
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -489,9 +488,8 @@ class ExternalResourceUpdate(BaseModel):
 class ExternalResourceResponse(ExternalResourceBase):
     id: int
     is_featured: bool = False
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -523,9 +521,8 @@ class ExternalResourceEnrollmentResponse(BaseModel):
     completion_date: Optional[datetime] = None
     rating: Optional[int] = None
     notes: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -649,7 +646,7 @@ class CourseFeedbackResponse(BaseModel):
     admin_notes: Optional[str] = None
     reviewed_by_id: Optional[int] = None
     reviewed_at: Optional[datetime] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:

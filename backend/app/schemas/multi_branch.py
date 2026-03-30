@@ -112,7 +112,7 @@ class LibrarySystemResponse(LibrarySystemBase):
 
     id: int
     is_active: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
 
@@ -193,7 +193,7 @@ class RegionResponse(RegionBase):
     id: int
     library_system_id: int
     is_active: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
 
@@ -286,7 +286,7 @@ class BranchResponse(BranchBase):
     branch_manager_id: int | None = None
     opened_date: date | None = None
     closed_date: date | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
 
@@ -337,7 +337,7 @@ class BranchHoursResponse(BranchHoursBase):
 
     id: int
     branch_id: int
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
 
@@ -369,7 +369,7 @@ class BranchClosureResponse(BranchClosureBase):
     id: int
     branch_id: int
     created_by_id: int | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_by_id: int | None = None
     updated_at: datetime | None = None
 
@@ -585,7 +585,7 @@ class TransitShipmentResponse(TransitShipmentBase):
     from_branch_id: int
     to_branch_id: int
     item_count: int
-    created_at: datetime
+    created_at: datetime | None = None
     created_by_id: int
     shipped_at: datetime | None = None
     shipped_by_id: int | None = None
@@ -665,7 +665,7 @@ class ConsortiumResponse(ConsortiumBase):
 
     id: int
     is_active: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
 
@@ -719,7 +719,7 @@ class ConsortiumMemberResponse(ConsortiumMemberBase):
     expiry_date: date | None = None
     fee_paid_through: date | None = None
     liaison_user_id: int | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
 
@@ -841,7 +841,7 @@ class ConsortiumBillingResponse(ConsortiumBillingBase):
     disputed_at: datetime | None = None
     dispute_reason: str | None = None
     dispute_resolved_at: datetime | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
 
@@ -922,7 +922,7 @@ class ConsortiumPatronLinkResponse(ConsortiumPatronLinkBase):
     blocked_reason: str | None = None
     last_used_at: datetime | None = None
     total_checkouts: int
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
 

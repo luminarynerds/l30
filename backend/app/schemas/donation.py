@@ -81,7 +81,7 @@ class DonationResponse(BaseModel):
     staff_notes: Optional[str] = None
     catalog_item_id: Optional[int] = None
     item_copy_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:

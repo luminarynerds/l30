@@ -47,9 +47,8 @@ class ParentGuardianConsentResponse(BaseModel):
     acknowledges_health_risks: bool
     authorizes_transportation: bool
     authorizes_photo_use: bool
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -137,9 +136,8 @@ class TeenVolunteerProfile(BaseModel):
 
     # Dates
     approved_at: Optional[datetime] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -194,8 +192,7 @@ class TeenVolunteerHourLogResponse(BaseModel):
     programs_assisted: int
     patrons_helped: int
     books_cataloged: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -353,9 +350,8 @@ class CollegeApplicationSupportResponse(BaseModel):
     college_counselor_contacted: bool
     target_colleges: List[str]
     college_interests: List[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

@@ -40,8 +40,7 @@ class SeriesReadingOrderResponse(BaseModel):
     is_recommended_starting_point: bool
     skip_note: Optional[str]
     verified: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -72,8 +71,7 @@ class PatronReadingHistoryResponse(BaseModel):
     favorite: bool
     did_not_finish: bool
     format_read: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -99,8 +97,7 @@ class SeriesCompletionResponse(BaseModel):
     is_following: bool
     preferred: bool
     completion_percentage: float = Field(..., ge=0, le=100)
-    updated_at: datetime
-
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -136,8 +133,7 @@ class SeriesWaitlistResponse(BaseModel):
     notification_method: Optional[str]
     notified_at: Optional[datetime]
     fulfilled_date: Optional[datetime]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -159,8 +155,7 @@ class SeriesRecommendationResponse(BaseModel):
     clicked: bool
     added_to_wishlist: bool
     started_series: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -189,8 +184,7 @@ class SeriesNotificationRuleResponse(BaseModel):
     is_active: bool
     last_notification_sent: Optional[datetime]
     notification_count: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

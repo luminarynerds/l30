@@ -98,9 +98,8 @@ class EditorialFeatureResponse(BaseModel):
     display_priority: int = 0
     expires_at: Optional[datetime] = None
     created_by: Optional[CreatedByBrief] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 

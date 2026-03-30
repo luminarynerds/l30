@@ -49,7 +49,7 @@ class HoldResponse(BaseModel):
     status: HoldStatus
     position: int
     pickup_location_id: int | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     notified_at: datetime | None = None
     expires_at: datetime | None = None
 

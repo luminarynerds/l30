@@ -36,9 +36,8 @@ class ComputerResponse(BaseModel):
     status: str
     is_active: bool
     image_url: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -87,9 +86,8 @@ class ReservationResponse(BaseModel):
     cancelled_at: Optional[datetime] = None
     cancellation_reason: Optional[str] = None
     five_min_warning_sent_at: Optional[datetime] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -114,9 +112,8 @@ class SessionResponse(BaseModel):
     auto_logout_executed: bool
     logoff_reason: Optional[str] = None
     print_jobs_count: int
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -150,9 +147,8 @@ class GuestPassResponse(BaseModel):
     first_used_at: Optional[datetime] = None
     last_used_at: Optional[datetime] = None
     notes: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -172,7 +168,7 @@ class WaitlistResponse(BaseModel):
     queue_position: int
     notified_at: Optional[datetime] = None
     notification_method: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     expires_at: datetime
 
     class Config:
@@ -192,9 +188,8 @@ class ExtensionRequestResponse(BaseModel):
     approved_at: Optional[datetime] = None
     approved_by: Optional[int] = None
     denial_reason: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

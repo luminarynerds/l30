@@ -77,8 +77,7 @@ class FilterBypassResponse(BaseModel):
     bypass_start: datetime
     bypass_end: datetime
     duration_minutes: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

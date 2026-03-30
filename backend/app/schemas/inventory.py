@@ -44,8 +44,7 @@ class ItemCopyResponse(ItemCopyBase):
     catalog_title: str | None = None
     catalog_author: str | None = None
     is_available: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -75,8 +74,7 @@ class ConditionChangeResponse(BaseModel):
     repaired_at: datetime | None
     reported_by_id: int
     reported_by_name: str | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

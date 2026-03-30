@@ -32,8 +32,7 @@ class LifecycleEventResponse(BaseModel):
     related_po_id: Optional[int] = None
     related_audit_id: Optional[int] = None
     related_weeding_id: Optional[int] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     # Include performer details for convenience
     performed_by_name: Optional[str] = None
     performed_by_email: Optional[str] = None
