@@ -101,6 +101,7 @@ const StaffEditorialManagerPage = lazy(() => import('../pages/StaffEditorialMana
 const StaffIndiePlatformSettingsPage = lazy(() => import('../pages/StaffIndiePlatformSettingsPage'))
 const StaffAuthorUpdatesQueuePage = lazy(() => import('../pages/StaffAuthorUpdatesQueuePage'))
 const StaffHomepageManagerPage = lazy(() => import('../pages/StaffHomepageManagerPage'))
+const StaffAmasPage = lazy(() => import('../pages/StaffAmasPage'))
 
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
@@ -379,6 +380,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/virus-scan" element={<AdminAuth><AdminVirusScanSettingsPage /></AdminAuth>} />
       <Route path="admin/search-engine" element={<AdminAuth><AdminSearchEngineSettingsPage /></AdminAuth>} />
       <Route path="admin/storage" element={<AdminAuth><AdminStorageSettingsPage /></AdminAuth>} />
+      <Route path="admin/amas" element={<RequireFeature feature="ama_enabled"><Auth><StaffAmasPage /></Auth></RequireFeature>} />
 
       {/* Parent Onboarding */}
       <Route path="parent-onboarding" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentOnboardingDashboardPage /></Auth></RequireFeature>} />
