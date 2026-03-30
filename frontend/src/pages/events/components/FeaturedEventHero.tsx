@@ -3,6 +3,7 @@ import { Calendar, MapPin, Star, UserPlus } from 'lucide-react'
 import type { Event } from '@/api/api'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { formatTime } from '@/pages/events/utils/formatters'
 import { getCategoryColorClasses, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import ShareButton from '@/components/ShareButton'
@@ -40,6 +41,7 @@ export default function FeaturedEventHero({
 }: FeaturedEventHeroProps): React.ReactElement {
   const { t } = useTranslation()
   const { shouldHideFOMO } = useNeurodivergentUX()
+  const { settings } = useAccessibility()
 
   const timeUntil = useMemo(() => getTimeUntilLabel(event.start_time), [event.start_time])
 
@@ -76,11 +78,13 @@ export default function FeaturedEventHero({
       <div className="relative z-10 flex flex-col gap-4 p-6 md:p-8 lg:p-10">
         {/* Top row: badges + time-until */}
         <div className="flex flex-wrap items-center gap-3">
-          {/* Featured badge */}
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-lsc-orange px-3 py-1 text-xs font-bold text-white">
-            <Star className="h-3.5 w-3.5" aria-hidden="true" />
-            {t('events.featured')}
-          </span>
+          {/* Featured badge (hidden in quiet mode) */}
+          {!settings.quietMode && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-lsc-orange px-3 py-1 text-xs font-bold text-white">
+              <Star className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('events.featured')}
+            </span>
+          )}
 
           {/* Category badge */}
           {event.category && (
@@ -161,8 +165,8 @@ export default function FeaturedEventHero({
             </button>
           )}
 
-          {/* Already registered indicator */}
-          {isRegistered && (
+          {/* Already registered indicator (hidden when noFOMO) */}
+          {!settings.noFOMO && isRegistered && (
             <span className="inline-flex items-center gap-2 rounded-xl bg-green-700/30 border border-green-500/40 px-5 py-2.5 text-sm font-semibold text-green-300">
               {t('events.registered')}
             </span>

@@ -89,7 +89,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
               className={`p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
                 isBookmarked
                   ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-                  : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800 opacity-0 group-hover:opacity-100 focus:opacity-100'
+                  : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800'
               }`}
               aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
               aria-pressed={isBookmarked}
@@ -219,7 +219,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   )}
 
                   {/* Event Tags Pills */}
-                  {event.tags && event.tags.length > 0 && (
+                  {!settings.quietMode && event.tags && event.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1" role="list" aria-label="Event tags">
                       {event.tags.slice(0, 3).map((tag) => (
                         <span
