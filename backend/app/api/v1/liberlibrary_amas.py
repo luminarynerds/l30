@@ -1,7 +1,7 @@
-"""MetisLib AMA Proxy Router — forwards AMA requests to MetisLib.
+"""LiberLibrary AMA Proxy Router — forwards AMA requests to LiberLibrary.
 
-Exposes MetisLib's Author AMA feature to L30 patrons and staff
-via /api/v1/amas/* endpoints. All state lives in MetisLib; this
+Exposes LiberLibrary's Author AMA feature to L30 patrons and staff
+via /api/v1/amas/* endpoints. All state lives in LiberLibrary; this
 router handles auth, patron hashing, and error translation.
 """
 import logging
@@ -12,10 +12,10 @@ from starlette.responses import Response
 
 from ...core.config import get_settings
 from ...models.user import User
-from ...services.metislib_client import get_metislib_client
-from ...services.metislib_errors import (
-    MetisLibError, MetisLibUnavailable, MetisLibNotFound,
-    MetisLibValidationError,
+from ...services.liberlibrary_client import get_liberlibrary_client
+from ...services.liberlibrary_errors import (
+    LiberLibraryError, LiberLibraryUnavailable, LiberLibraryNotFound,
+    LiberLibraryValidationError,
 )
 from ...utils.patron_hash import generate_patron_hash
 from .auth import get_current_user, get_current_user_optional
@@ -30,12 +30,12 @@ router = APIRouter(prefix="/amas", tags=["amas"])
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _require_metislib():
-    """Return MetisLib client or raise 503 if the integration is disabled."""
+def _require_liberlibrary():
+    """Return LiberLibrary client or raise 503 if the integration is disabled."""
     settings = get_settings()
-    if not settings.metislib_enabled:
+    if not settings.liberlibrary_enabled:
         raise HTTPException(status_code=503, detail="AMA service not available")
-    return get_metislib_client()
+    return get_liberlibrary_client()
 
 
 def _patron_hash(user: User) -> str:
@@ -59,13 +59,13 @@ async def list_sessions(
     limit: int = Query(20, ge=1, le=100),
 ):
     """List AMA sessions (optionally filtered by status)."""
-    client = _require_metislib()
+    client = _require_liberlibrary()
     try:
         return await client.ama_list_sessions(status=status, page=page, limit=limit)
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA list error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA list error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching AMA sessions")
 
 
@@ -75,16 +75,16 @@ async def get_session_detail(
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """Get AMA session detail. Optionally includes patron_has_upvoted when authed."""
-    client = _require_metislib()
+    client = _require_liberlibrary()
     patron_hash = _patron_hash(current_user) if current_user else None
     try:
         return await client.ama_get_session_detail(session_id, patron_hash=patron_hash)
-    except MetisLibNotFound:
+    except LiberLibraryNotFound:
         raise HTTPException(status_code=404, detail="AMA session not found")
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA detail error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA detail error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching AMA session")
 
 
@@ -99,7 +99,7 @@ async def submit_question(
     current_user: User = Depends(get_current_user),
 ):
     """Submit a question to an AMA session."""
-    client = _require_metislib()
+    client = _require_liberlibrary()
     patron_hash = _patron_hash(current_user)
     question_text = body.get("question_text", "")
     display_name = body.get("display_name") or current_user.first_name
@@ -107,14 +107,14 @@ async def submit_question(
         return await client.ama_submit_question(
             session_id, patron_hash, question_text, display_name=display_name,
         )
-    except MetisLibNotFound:
+    except LiberLibraryNotFound:
         raise HTTPException(status_code=404, detail="AMA session not found")
-    except MetisLibValidationError as e:
+    except LiberLibraryValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA submit error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA submit error: {e}")
         raise HTTPException(status_code=502, detail="Error submitting question")
 
 
@@ -124,16 +124,16 @@ async def toggle_upvote(
     current_user: User = Depends(get_current_user),
 ):
     """Toggle upvote on a question."""
-    client = _require_metislib()
+    client = _require_liberlibrary()
     patron_hash = _patron_hash(current_user)
     try:
         return await client.ama_toggle_upvote(question_id, patron_hash)
-    except MetisLibNotFound:
+    except LiberLibraryNotFound:
         raise HTTPException(status_code=404, detail="Question not found")
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA upvote error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA upvote error: {e}")
         raise HTTPException(status_code=502, detail="Error toggling upvote")
 
 
@@ -143,16 +143,16 @@ async def get_my_questions(
     current_user: User = Depends(get_current_user),
 ):
     """Get the current patron's questions for a session."""
-    client = _require_metislib()
+    client = _require_liberlibrary()
     patron_hash = _patron_hash(current_user)
     try:
         return await client.ama_get_my_questions(session_id, patron_hash)
-    except MetisLibNotFound:
+    except LiberLibraryNotFound:
         raise HTTPException(status_code=404, detail="AMA session not found")
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA my-questions error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA my-questions error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching your questions")
 
 
@@ -167,16 +167,16 @@ async def create_session(
 ):
     """Create a new AMA session (staff only)."""
     check_staff_access(current_user)
-    client = _require_metislib()
+    client = _require_liberlibrary()
     staff = _staff_name(current_user)
     try:
         return await client.ama_create_session(body, staff_name=staff)
-    except MetisLibValidationError as e:
+    except LiberLibraryValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA create error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA create error: {e}")
         raise HTTPException(status_code=502, detail="Error creating AMA session")
 
 
@@ -188,17 +188,17 @@ async def update_session(
 ):
     """Update an AMA session (staff only)."""
     check_staff_access(current_user)
-    client = _require_metislib()
+    client = _require_liberlibrary()
     try:
         return await client.ama_update_session(session_id, body)
-    except MetisLibNotFound:
+    except LiberLibraryNotFound:
         raise HTTPException(status_code=404, detail="AMA session not found")
-    except MetisLibValidationError as e:
+    except LiberLibraryValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA update error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA update error: {e}")
         raise HTTPException(status_code=502, detail="Error updating AMA session")
 
 
@@ -210,18 +210,18 @@ async def transition_session_status(
 ):
     """Transition AMA session status (staff only)."""
     check_staff_access(current_user)
-    client = _require_metislib()
+    client = _require_liberlibrary()
     new_status = body.get("status", "")
     try:
         return await client.ama_transition_status(session_id, new_status)
-    except MetisLibNotFound:
+    except LiberLibraryNotFound:
         raise HTTPException(status_code=404, detail="AMA session not found")
-    except MetisLibValidationError as e:
+    except LiberLibraryValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA status transition error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA status transition error: {e}")
         raise HTTPException(status_code=502, detail="Error transitioning session status")
 
 
@@ -232,18 +232,18 @@ async def delete_session(
 ):
     """Delete an upcoming AMA session (staff only)."""
     check_staff_access(current_user)
-    client = _require_metislib()
+    client = _require_liberlibrary()
     try:
         await client.ama_delete_session(session_id)
         return Response(status_code=204)
-    except MetisLibNotFound:
+    except LiberLibraryNotFound:
         raise HTTPException(status_code=404, detail="AMA session not found")
-    except MetisLibValidationError as e:
+    except LiberLibraryValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA delete error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA delete error: {e}")
         raise HTTPException(status_code=502, detail="Error deleting AMA session")
 
 
@@ -254,15 +254,15 @@ async def get_moderation_queue(
 ):
     """Get moderation queue for an AMA session (staff only)."""
     check_staff_access(current_user)
-    client = _require_metislib()
+    client = _require_liberlibrary()
     try:
         return await client.ama_get_moderation_queue(session_id)
-    except MetisLibNotFound:
+    except LiberLibraryNotFound:
         raise HTTPException(status_code=404, detail="AMA session not found")
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA moderation queue error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA moderation queue error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching moderation queue")
 
 
@@ -274,20 +274,20 @@ async def moderate_question(
 ):
     """Moderate a question: approve, reject, or hide (staff only)."""
     check_staff_access(current_user)
-    client = _require_metislib()
+    client = _require_liberlibrary()
     staff = _staff_name(current_user)
     action = body.get("action", "")
     reason = body.get("reason")
     try:
         return await client.ama_moderate_question(question_id, action, staff, reason=reason)
-    except MetisLibNotFound:
+    except LiberLibraryNotFound:
         raise HTTPException(status_code=404, detail="Question not found")
-    except MetisLibValidationError as e:
+    except LiberLibraryValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA moderate error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA moderate error: {e}")
         raise HTTPException(status_code=502, detail="Error moderating question")
 
 
@@ -298,13 +298,13 @@ async def toggle_featured(
 ):
     """Toggle featured status on a question (staff only)."""
     check_staff_access(current_user)
-    client = _require_metislib()
+    client = _require_liberlibrary()
     try:
         return await client.ama_toggle_feature(question_id)
-    except MetisLibNotFound:
+    except LiberLibraryNotFound:
         raise HTTPException(status_code=404, detail="Question not found")
-    except MetisLibUnavailable:
+    except LiberLibraryUnavailable:
         raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
-    except MetisLibError as e:
-        logger.error(f"MetisLib AMA feature toggle error: {e}")
+    except LiberLibraryError as e:
+        logger.error(f"LiberLibrary AMA feature toggle error: {e}")
         raise HTTPException(status_code=502, detail="Error toggling featured status")

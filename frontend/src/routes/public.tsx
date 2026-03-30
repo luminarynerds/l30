@@ -7,6 +7,8 @@ const HomePage = lazy(() => import('../pages/HomePage'))
 
 const EventsPage = lazy(() => import('../pages/EventsPage'))
 const EventDetailPage = lazy(() => import('../pages/EventDetailPage'))
+const AmasPage = lazy(() => import('../pages/AmasPage'))
+const AmaDetailPage = lazy(() => import('../pages/AmaDetailPage'))
 const ReadingProgramsPage = lazy(() => import('../pages/ReadingProgramsPage'))
 const ReadingLogsPage = lazy(() => import('../pages/ReadingLogsPage'))
 const ReadingMinutesPage = lazy(() => import('../pages/ReadingMinutesPage'))
@@ -15,7 +17,7 @@ const DigitalResourcesPage = lazyWithRetry(() => import('../pages/DigitalResourc
 const AIToolsPage = lazy(() => import('../pages/AIToolsPage'))
 const AccountPage = lazy(() => import('../pages/AccountPage'))
 const BusinessResourcesPage = lazy(() => import('../pages/BusinessResourcesPage'))
-const CommunityResourcesPage = lazyWithRetry(() => import('../pages/CommunityResourcesPage'), 'community-resources-page')
+// CommunityResourcesPage merged into LifeSituationsPage - redirect below
 // AboutUsPage merged into AboutPage - redirect below
 const AccessibilityPage = lazy(() => import('../pages/AccessibilityPage'))
 const TechSupportPage = lazy(() => import('../pages/TechSupportPage'))
@@ -134,6 +136,7 @@ const ParentMentorsPage = lazy(() => import('../pages/ParentMentorsPage'))
 const ParentMentorRequestPage = lazy(() => import('../pages/ParentMentorRequestPage'))
 const ParentMentorVolunteerPage = lazy(() => import('../pages/ParentMentorVolunteerPage'))
 const LifeSituationsPage = lazy(() => import('../pages/LifeSituationsPage'))
+const GetHelpPage = lazy(() => import('../pages/GetHelpPage'))
 
 export const publicAuthRoutes: React.ReactElement = (
   <>
@@ -160,6 +163,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="events" element={withFeature('events_enabled', <EventsPage />)} />
       <Route path="events/:seriesSlug" element={withFeature('events_enabled', <EventsPage />)} />
       <Route path="events/detail/:eventId" element={withFeature('events_enabled', <EventDetailPage />)} />
+      <Route path="amas" element={withFeature('ama_enabled', <AmasPage />)} />
+      <Route path="amas/:sessionId" element={withFeature('ama_enabled', <AmaDetailPage />)} />
       <Route path="programs" element={withFeature('reading_programs_enabled', <ReadingProgramsPage />)} />
       <Route path="reading-logs" element={withFeature('gamification_enabled', <ReadingLogsPage />)} />
       <Route path="reading-minutes" element={withFeature('gamification_enabled', withAuth(<ReadingMinutesPage />))} />
@@ -191,7 +196,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="book-clubs/:id/discuss/:meetingId" element={withFeature('community_features_enabled', <BookClubDiscussionPage />)} />
       <Route path="notifications/preferences" element={withAuth(<NotificationPreferencesPage />)} />
       <Route path="business" element={<BusinessResourcesPage />} />
-      <Route path="community" element={withFeature('community_features_enabled', <CommunityResourcesPage />)} />
+      <Route path="community" element={<Navigate to="/help-guide#community" replace />} />
       <Route path="about" element={<Navigate to="/about/library" replace />} />
       <Route path="about-us" element={<Navigate to="/about/library" replace />} />
       <Route path="about/our-story" element={<OurStoryPage />} />
@@ -216,6 +221,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="help" element={<KnowledgeBasePage />} />
       <Route path="knowledge-base" element={<KnowledgeBasePage />} />
       <Route path="strategic-plan" element={<StrategicPlanPage />} />
+      <Route path="get-help" element={<GetHelpPage />} />
       <Route path="ask-librarian" element={<AskLibrarianPage />} />
       <Route path="transparency" element={<Navigate to="/transparency/material-costs" replace />} />
       <Route path="transparency/material-costs" element={<MaterialCostComparisonPage />} />
