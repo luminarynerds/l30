@@ -13,8 +13,7 @@ class DownloadEventResponse(BaseModel):
     ip_hash: str
     file_format: Optional[str] = None
     is_range_request: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -28,8 +27,7 @@ class DownloadAnomalyResponse(BaseModel):
     details: Optional[str] = None
     review_notes: Optional[str] = None
     reviewed_at: Optional[datetime] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 

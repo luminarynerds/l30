@@ -44,10 +44,9 @@ class GenealogyInquiryResponse(BaseModel):
     current_challenges: Optional[str]
     status: str
     response_from_genealogist: Optional[str]
-    created_at: datetime
+    created_at: datetime | None = None
     responded_at: Optional[datetime]
-    updated_at: datetime
-
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -60,8 +59,7 @@ class GenealogyInquirySummary(BaseModel):
     email: str
     research_topic: str
     status: str
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -120,9 +118,8 @@ class GenealogyTrainingCourseResponse(BaseModel):
     is_active: bool
     is_virtual: bool
     max_enrollment: Optional[int]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -205,8 +202,8 @@ class CommunityArchiveSubmissionResponse(BaseModel):
     date_or_period: Optional[str]
     location: Optional[str]
     status: str
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     reviewed_at: Optional[datetime]
 
     class Config:

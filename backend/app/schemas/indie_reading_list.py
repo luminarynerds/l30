@@ -33,7 +33,7 @@ class ReadingListBase(BaseModel):
     title: str
     description: Optional[str]
     is_public: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     model_config = ConfigDict(from_attributes=True)
@@ -111,7 +111,7 @@ class PublicReadingListResponse(BaseModel):
     title: str
     description: Optional[str]
     creator_name: str = Field(..., description="Name of the user who created this list")
-    created_at: datetime
+    created_at: datetime | None = None
     item_count: int
 
     model_config = ConfigDict(from_attributes=True)

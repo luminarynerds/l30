@@ -102,7 +102,7 @@ class BookDropResponse(BaseModel):
 
     sip2_device_id: Optional[int]
 
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     class Config:
@@ -177,7 +177,7 @@ class SIP2DeviceResponse(BaseModel):
 
     sort_bin_mapping: dict[str, str]
 
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
 
     class Config:
@@ -364,8 +364,7 @@ class CheckInExceptionResponse(BaseModel):
     resolved_by_id: Optional[int]
     resolved_at: Optional[datetime]
 
-    created_at: datetime
-
+    created_at: datetime | None = None
     # Additional context
     item_title: Optional[str] = None
     patron_name: Optional[str] = None

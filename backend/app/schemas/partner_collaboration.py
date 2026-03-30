@@ -84,9 +84,8 @@ class SharedEventResponse(BaseModel):
     expected_attendance: Optional[int]
     actual_attendance: Optional[int]
     outcomes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -137,9 +136,8 @@ class ResourceSharingRequestResponse(BaseModel):
     quantity: Optional[int]
     cost_estimate: Optional[float]
     approved_at: Optional[datetime]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -191,9 +189,8 @@ class CoSponsoredProgramResponse(BaseModel):
     total_budget: Optional[float]
     participants: Optional[int]
     completion_rate: Optional[float]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -236,9 +233,8 @@ class PartnerContactResponse(BaseModel):
     is_primary: bool
     is_backup: bool
     last_contact_date: Optional[date]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -281,9 +277,8 @@ class PartnershipMeetingResponse(BaseModel):
     meeting_notes: str
     next_steps: List[Dict[str, str]]
     follow_up_date: Optional[date]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -319,9 +314,8 @@ class PartnershipAgreementResponse(BaseModel):
     end_date: Optional[date]
     renewal_date: Optional[date]
     signed_at: Optional[datetime]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -358,9 +352,8 @@ class JointGrantOpportunityResponse(BaseModel):
     notification_date: Optional[date]
     awarded_amount: Optional[float]
     award_date: Optional[date]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -411,9 +404,8 @@ class PartnerImpactReportResponse(BaseModel):
     impact_summary: Optional[str]
     estimated_value_provided: Optional[float]
     metrics: List[ImpactMetricCreate] = []
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -444,9 +436,8 @@ class PartnerRecognitionResponse(BaseModel):
     recognition_date: date
     certificate_issued: bool
     award_name: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -475,8 +466,7 @@ class ThankYouMessageResponse(BaseModel):
     sent_to_name: Optional[str]
     received_confirmation: bool
     response_received: Optional[datetime]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True

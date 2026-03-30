@@ -93,9 +93,8 @@ class PartnerLibraryResponse(BaseModel):
     reciprocal_agreement: bool
     agreement_expires_at: date | None = None
     notes: str | None = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -165,7 +164,7 @@ class ILLTrackingUpdateResponse(BaseModel):
     status: ILLRequestStatus
     message: str
     is_patron_visible: bool
-    created_at: datetime
+    created_at: datetime | None = None
     created_by_id: int | None = None
 
     class Config:
@@ -206,9 +205,8 @@ class ILLRequestResponse(BaseModel):
     actual_cost: Decimal
     renewal_count: int
     max_renewals: int
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -226,8 +224,7 @@ class ILLRequestPatronView(BaseModel):
     renewal_count: int
     max_renewals: int
     tracking_updates: list[ILLTrackingUpdateResponse] = []
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -250,8 +247,7 @@ class ILLCostRecordResponse(BaseModel):
     amount: Decimal
     is_invoiced: bool
     invoiced_at: datetime | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

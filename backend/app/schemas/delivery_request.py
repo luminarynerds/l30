@@ -48,8 +48,8 @@ class DeliveryRequestResponse(BaseModel):
     delivery_address: Optional[str] = None
     delivery_notes: Optional[str] = None
     preferred_window: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     approved_at: Optional[datetime] = None
     declined_at: Optional[datetime] = None
     decline_reason: Optional[str] = None
@@ -77,7 +77,7 @@ class DeliveryRequestListResponse(BaseModel):
     item_title: Optional[str] = None
     status: DeliveryRequestStatus
     frequency: DeliveryFrequency
-    created_at: datetime
+    created_at: datetime | None = None
     requested_by_date: Optional[datetime] = None
     next_delivery_date: Optional[datetime] = None
     approved_by_id: Optional[int] = None
@@ -93,7 +93,7 @@ class DeliveryRequestHistoryResponse(BaseModel):
     item_id: int
     status: DeliveryRequestStatus
     frequency: DeliveryFrequency
-    created_at: datetime
+    created_at: datetime | None = None
     delivered_at: Optional[datetime] = None
     completed_at: Optional[datetime] = None
 

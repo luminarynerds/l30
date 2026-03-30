@@ -130,7 +130,7 @@ class PrintNoticeResponse(BaseModel):
     delivered_at: Optional[datetime] = None
     returned_at: Optional[datetime] = None
     return_reason: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -182,7 +182,7 @@ class PrintNoticeBatchResponse(BaseModel):
     mailed_at: Optional[datetime] = None
     completed_at: Optional[datetime] = None
     notes: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -258,7 +258,7 @@ class CostConfigResponse(BaseModel):
     effective_from: datetime
     effective_to: Optional[datetime] = None
     notes: Optional[str] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -286,8 +286,7 @@ class PrintNoticeHistoryResponse(BaseModel):
     return_reason: Optional[str] = None
     total_cost: Decimal
     context_summary: Optional[str] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

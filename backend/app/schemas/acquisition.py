@@ -81,8 +81,7 @@ class FundResponse(FundBase):
     spent_amount: Decimal
     available_amount: Decimal
     status: FundStatus
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -124,8 +123,7 @@ class VendorUpdate(BaseModel):
 class VendorResponse(VendorBase):
     id: int
     is_active: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -158,8 +156,7 @@ class SelectionItemResponse(SelectionItemBase):
     requested_by_name: str | None = None
     status: str = "pending"
     purchase_request_id: int | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -202,8 +199,7 @@ class POItemResponse(POItemBase):
     line_total: Decimal
     is_fully_received: bool
     catalog_item_id: int | None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -244,8 +240,7 @@ class PurchaseOrderResponse(PurchaseOrderBase):
     rejection_notes: str | None
     actual_delivery: date | None
     created_by_id: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -454,7 +449,7 @@ class OrderTemplateResponse(OrderTemplateBase):
     fund_name: str | None = None
     template_items: list[TemplateItemBase]
     item_count: int = 0
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
     class Config:

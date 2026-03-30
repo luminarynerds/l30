@@ -43,7 +43,7 @@ class OpenLibraryBookDetail(BaseModel):
     edition_count: int = 0
     catalog_item_id: int | None = None
     last_synced_at: datetime
-    created_at: datetime
+    created_at: datetime | None = None
     read_url: str | None = None
     is_favorited: bool = False
     download_history: list["OpenLibraryDownloadResponse"] | None = None
@@ -100,7 +100,7 @@ class OpenLibraryFavoriteResponse(BaseModel):
     user_id: int
     book_id: int
     notes: str | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     book: OpenLibraryBookSummary | None = None
 
     class Config:
@@ -122,9 +122,8 @@ class OpenLibrarySyncStatusResponse(BaseModel):
     is_syncing: bool
     sync_started_at: datetime | None = None
     sync_error: str | None = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

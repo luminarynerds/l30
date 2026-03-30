@@ -85,8 +85,7 @@ class PaperSubmissionResponse(BaseModel):
     synced: bool
     synced_at: Optional[datetime]
     sync_resolution: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -112,7 +111,7 @@ class DataSyncItemResponse(BaseModel):
     priority: int
     retry_count: int
     last_error: Optional[str]
-    created_at: datetime
+    created_at: datetime | None = None
     processed_at: Optional[datetime]
 
     class Config:
@@ -175,8 +174,7 @@ class CascadeResponse(BaseModel):
     auto_trigger_events: Optional[List[str]]
     manual_approval_required: bool
     max_contact_levels: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -223,8 +221,7 @@ class ClosureResponse(BaseModel):
     staff_notified: bool
     services_affected: Optional[List[str]]
     interim_services: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -301,8 +298,7 @@ class ProjectResponse(BaseModel):
     items_salvaged: int
     items_lost: int
     is_active: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -350,8 +346,7 @@ class InsuranceDocumentationResponse(BaseModel):
     documentation_complete: bool
     claim_submitted: bool
     claim_approved: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -390,8 +385,7 @@ class AssessmentResponse(BaseModel):
     estimated_content_loss: Optional[float]
     estimated_recovery_cost: Optional[float]
     assessment_complete: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -434,7 +428,6 @@ class HubResponse(BaseModel):
     supplies_stocked: bool
     equipment_tested: bool
     staff_trained: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True

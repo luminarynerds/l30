@@ -63,9 +63,8 @@ class TechAssistanceStaffResponse(TechAssistanceStaffBase):
     id: int
     staff_id: int
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -143,9 +142,8 @@ class TechAssistanceBookingResponse(TechAssistanceBookingBase):
     checked_in_at: Optional[datetime] = None
     session_start_actual: Optional[datetime] = None
     session_end_actual: Optional[datetime] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -160,8 +158,7 @@ class TechAssistanceBookingListResponse(BaseModel):
     status: str
     contact_name: Optional[str] = None
     contact_email: Optional[str] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -200,9 +197,8 @@ class TechSessionNoteResponse(TechSessionNoteBase):
     id: int
     booking_id: int
     created_by: Optional[int] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -240,9 +236,8 @@ class TechFollowUpBookingResponse(TechFollowUpBookingBase):
     original_booking_id: int
     follow_up_booking_id: Optional[int] = None
     patron_agreed_at: Optional[datetime] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -284,8 +279,7 @@ class TechResourceHandoutResponse(TechResourceHandoutBase):
     sent_to_patron: bool
     sent_at: Optional[datetime] = None
     sent_method: Optional[str] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -329,9 +323,8 @@ class TechSkillImpactResponse(TechSkillImpactBase):
     """Schema for skill impact response."""
     id: int
     booking_id: int
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -375,9 +368,8 @@ class TechVolunteerTutorResponse(TechVolunteerTutorBase):
     approved_at: Optional[datetime] = None
     total_sessions: int
     average_rating: float
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

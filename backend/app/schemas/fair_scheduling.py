@@ -96,8 +96,7 @@ class ScheduleGenerationResponse(BaseModel):
     fairness_score: Optional[float]
     constraint_summary: Optional[Dict[str, Any]]
     is_published: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -121,8 +120,7 @@ class ScheduleExplanationResponse(BaseModel):
     explanation_text: str
     contributing_factors: List[Dict[str, Any]]
     fairness_impact: float
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -213,8 +211,7 @@ class CalloutCoverageResponse(BaseModel):
     covering_staff_id: Optional[int]
     resolved_at: Optional[datetime]
     resolution_notes: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -409,8 +406,7 @@ class StaffSchedulingProfileResponse(BaseModel):
     max_closing_shifts_per_week: int
     desirable_shift_score: float
     is_active: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

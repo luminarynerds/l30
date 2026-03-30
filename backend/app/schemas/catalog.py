@@ -129,7 +129,7 @@ class CatalogItemResponse(CatalogItemBase):
     # Images
     images: list["CatalogImageResponse"] = Field(default_factory=list)
     # Timestamps
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
 
     model_config = {"from_attributes": True}

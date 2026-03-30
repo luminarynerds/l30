@@ -25,7 +25,7 @@ class PatronResponse(BaseModel):
     address: Optional[str] = None
     email_verified: bool
     track_reading_history: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
     # Login tracking
     last_login: Optional[datetime] = None

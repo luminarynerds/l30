@@ -45,9 +45,8 @@ class BuildingStatusLogResponse(BaseModel):
     status: BuildingStatus
     changed_by_id: Optional[int] = None
     reason: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -119,9 +118,8 @@ class EmergencyContactResponse(BaseModel):
     escalation_level: int
     notes: Optional[str] = None
     external_system_id: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -161,9 +159,8 @@ class OnCallScheduleResponse(BaseModel):
     phone_override: Optional[str] = None
     email_override: Optional[str] = None
     notes: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -249,9 +246,8 @@ class EmergencyIncidentResponse(BaseModel):
     resolved: bool
     resolution_notes: Optional[str] = None
     resolved_at: Optional[datetime] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -264,7 +260,7 @@ class EmergencyIncidentListResponse(BaseModel):
     response_type: ResponseType
     location_description: Optional[str] = None
     resolved: bool
-    created_at: datetime
+    created_at: datetime | None = None
     reporter_name: Optional[str] = None
 
     class Config:
@@ -305,8 +301,7 @@ class EmergencyNotificationResponse(BaseModel):
     acknowledged_at: Optional[datetime] = None
     response_notes: Optional[str] = None
     retry_count: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -358,9 +353,8 @@ class IncidentFollowUpResponse(BaseModel):
     priority: int
     estimated_hours: Optional[float] = None
     actual_hours: Optional[float] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -404,9 +398,8 @@ class SystemSecurityCheckResponse(BaseModel):
     remote_access_available: bool
     camera_review_url: Optional[str] = None
     access_log_url: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

@@ -28,8 +28,7 @@ class FavoriteResponse(BaseModel):
     id: int
     catalog_item_id: int
     catalog_item: CatalogItemSummary
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -66,7 +65,7 @@ class ReadingListResponse(BaseModel):
     name: str
     description: Optional[str] = None
     is_public: bool = False  # Privacy setting
-    created_at: datetime
+    created_at: datetime | None = None
     item_count: int = 0
 
     class Config:

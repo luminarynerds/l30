@@ -50,8 +50,8 @@ class SerialTitleResponse(BaseModel):
     preceding_title_id: int | None
     succeeding_title_id: int | None
     notes: str | None
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     active_subscription_count: int | None = None
 
     class Config:
@@ -92,8 +92,7 @@ class PredictionPatternResponse(BaseModel):
     effective_from: date
     effective_to: date | None
     is_active: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -145,8 +144,7 @@ class SerialSubscriptionResponse(BaseModel):
     cancelled_date: date | None
     cancellation_reason: str | None
     notes: str | None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -187,8 +185,7 @@ class SerialIssueResponse(BaseModel):
     barcode: str | None
     branch_name: str | None = None
     notes: str | None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -228,8 +225,7 @@ class SerialClaimResponse(BaseModel):
     replacement_expected_date: date | None
     resolution: str | None
     resolved_date: date | None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

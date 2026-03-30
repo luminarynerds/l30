@@ -65,8 +65,7 @@ class GoalResponse(GoalBase):
     plan_id: int
     completed_date: Optional[datetime] = None
     updates: List[dict] = []
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -115,7 +114,7 @@ class PlanResponse(PlanBase):
     id: int
     last_reviewed: Optional[datetime] = None
     next_review: Optional[datetime] = None
-    created_at: datetime
+    created_at: datetime | None = None
     goals: List[GoalResponse] = []
 
     class Config:
@@ -203,8 +202,7 @@ class MilestoneUpdate(BaseModel):
 class MilestoneResponse(MilestoneBase):
     id: int
     plan_id: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -240,7 +238,7 @@ class CommentResponse(BaseModel):
     user_id: int
     content: str
     parent_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
     user: Optional[CommentUserInfo] = None
     replies: List["CommentResponse"] = []
@@ -262,8 +260,7 @@ class NotificationResponse(BaseModel):
     related_goal_id: Optional[int] = None
     related_milestone_id: Optional[int] = None
     is_read: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -284,8 +281,7 @@ class AttachmentResponse(BaseModel):
     file_type: Optional[str] = None
     file_size: Optional[int] = None
     uploaded_by_id: Optional[int] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

@@ -34,9 +34,8 @@ class CashDrawerResponse(BaseModel):
     mode: DrawerMode
     discrepancy_threshold: Decimal
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -112,7 +111,7 @@ class CashTransactionResponse(BaseModel):
     reference_type: str | None
     reference_id: int | None
     voided: bool
-    created_at: datetime
+    created_at: datetime | None = None
     staff_name: str | None = None
 
     model_config = {"from_attributes": True}

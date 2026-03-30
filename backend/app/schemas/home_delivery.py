@@ -418,8 +418,7 @@ class DeliveryRouteResponse(BaseModel):
     total_items: int
     notes: Optional[str] = None
     created_by_id: Optional[int] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -542,8 +541,7 @@ class DeliveryResponse(BaseModel):
     patron_notes: Optional[str] = None
     volunteer_notes: Optional[str] = None
     has_feedback: Optional[bool] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -632,8 +630,7 @@ class HomeDeliveryItemRequestResponse(BaseModel):
     fulfilled: bool
     fulfilled_in_delivery_id: Optional[int] = None
     staff_notes: Optional[str] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -810,7 +807,7 @@ class ExportResponse(BaseModel):
     download_url: Optional[str] = None
     file_name: Optional[str] = None
     record_count: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     expires_at: Optional[datetime] = None
 
 

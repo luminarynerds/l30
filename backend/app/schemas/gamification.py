@@ -44,8 +44,7 @@ class AchievementCreate(AchievementBase):
 
 class AchievementResponse(AchievementBase):
     id: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -110,7 +109,7 @@ class UserStatsResponse(UserStatsBase):
     id: int
     user_id: int
     last_activity_date: Optional[date]
-    updated_at: datetime
+    updated_at: datetime | None = None
     level: int = 1  # computed from XP
 
     class Config:
@@ -173,8 +172,7 @@ class LearningLabUpdate(BaseModel):
 class LearningLabResponse(LearningLabBase):
     id: int
     is_published: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

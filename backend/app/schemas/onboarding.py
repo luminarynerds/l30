@@ -54,9 +54,8 @@ class PreArrivalChecklistItemResponse(BaseModel):
     completed_by_id: Optional[int]
     notes: Optional[str]
     evidence_url: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -102,9 +101,8 @@ class OrientationScheduleResponse(BaseModel):
     status: str
     completed_at: Optional[datetime]
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -139,8 +137,7 @@ class TrainingModuleResponse(BaseModel):
     delivery_type: str
     passing_score: int
     order: Optional[int]
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -178,9 +175,8 @@ class TrainingModuleAssignmentResponse(BaseModel):
     verified_by_id: Optional[int]
     verified_at: Optional[datetime]
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -212,9 +208,8 @@ class PolicyResponse(BaseModel):
     is_mandatory: bool
     effective_date: date
     supersedes_policy_id: Optional[int]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -234,8 +229,7 @@ class PolicyAcknowledgmentResponse(BaseModel):
     acknowledged_by_id: int
     ip_address: Optional[str]
     notes: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -262,8 +256,7 @@ class SystemAccessResponse(BaseModel):
     access_type: str
     provisioning_instructions: Optional[str]
     deprovisioning_instructions: Optional[str]
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -304,9 +297,8 @@ class SystemAccessProvisioningResponse(BaseModel):
     revoked_by_id: Optional[int]
     revocation_reason: Optional[str]
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -359,9 +351,8 @@ class CheckInMeetingResponse(BaseModel):
     feedback_from_manager: Optional[str]
     action_items: List[str]
     next_steps: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -403,9 +394,8 @@ class IntroductionAnnouncementResponse(BaseModel):
     created_by_id: Optional[int]
     published_at: Optional[datetime]
     published_by_id: Optional[int]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -431,8 +421,7 @@ class OnboardingFeedbackResponse(BaseModel):
     comments: Optional[str]
     provided_by_id: int
     is_anonymous: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -492,9 +481,8 @@ class StaffOnboardingProgressResponse(BaseModel):
     all_policies_acknowledged: bool
     all_systems_provisioned: bool
     notes: Optional[str]
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     # Related data
     pre_arrival_checklist: List[PreArrivalChecklistItemResponse] = []
     orientation_schedule: List[OrientationScheduleResponse] = []
@@ -525,9 +513,8 @@ class StaffOnboardingBasicResponse(BaseModel):
     progress_percentage: int
     all_policies_acknowledged: bool
     all_systems_provisioned: bool
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -550,8 +537,7 @@ class StaffOnboardingListResponse(BaseModel):
     manager_id: Optional[int]
     buddy_mentor_id: Optional[int]
     probation_status: str
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 

@@ -40,8 +40,7 @@ class EventReviewResponse(BaseModel):
     rating: int
     comment: str | None
     moderation_status: str
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -62,9 +61,8 @@ class EventReviewDetailResponse(BaseModel):
     removal_reason: str | None
     removed_by: str | None
     removed_at: datetime | None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -85,7 +83,7 @@ class ReviewModerationQueue(BaseModel):
     patron_email: str
     rating: int
     comment: str | None
-    created_at: datetime
+    created_at: datetime | None = None
     moderation_status: str
 
     class Config:
@@ -126,9 +124,8 @@ class ContentFlagListResponse(BaseModel):
     flag_type: str
     confidence_score: int
     status: str
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -167,8 +164,8 @@ class ContentFlagResponse(BaseModel):
     resolution_notes: str | None
     is_correct_flag: bool | None
     staff_feedback: str | None
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     review_content: ContentFlagReviewContent | None = None
 
     class Config:

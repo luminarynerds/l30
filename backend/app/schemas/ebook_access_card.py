@@ -30,8 +30,7 @@ class EbookCardResponse(BaseModel):
     total_borrows: int
     auto_renew: bool
     can_borrow: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

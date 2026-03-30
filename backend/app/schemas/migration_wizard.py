@@ -85,7 +85,7 @@ class MigrationHistoryItem(BaseModel):
     total_rows: int
     processed_rows: int
     failed_rows: int
-    created_at: datetime
+    created_at: datetime | None = None
     completed_at: Optional[datetime] = None
 
     class Config:

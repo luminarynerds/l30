@@ -77,9 +77,8 @@ class ReadingListResponse(BaseModel):
     is_public: bool = False
     share_token: Optional[str] = None
     item_count: int = 0
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 

@@ -61,7 +61,7 @@ class RFIDReaderResponse(RFIDReaderBase):
     last_heartbeat: datetime | None
     last_error: str | None
     is_active: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None
 
     class Config:
@@ -122,7 +122,7 @@ class RFIDTagResponse(RFIDTagBase):
     is_active: bool
     deactivated_at: datetime | None
     deactivation_reason: str | None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None
     # Enriched fields
     item_title: str | None = None
@@ -334,7 +334,7 @@ class SecurityAlertResponse(BaseModel):
     resolved_at: datetime | None
     resolved_by_id: int | None
     resolution_notes: str | None
-    created_at: datetime
+    created_at: datetime | None = None
     # Enriched
     reader_name: str | None = None
     reader_location: str | None = None

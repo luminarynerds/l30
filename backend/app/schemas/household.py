@@ -71,9 +71,8 @@ class HouseholdLinkResponse(BaseModel):
     status: str  # pending, approved, declined
     message: Optional[str] = None
     decline_reason: Optional[str] = None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -92,8 +91,7 @@ class Hold(BaseModel):
     user_id: int
     user_name: str
     position: int
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -119,8 +117,7 @@ class Fine(BaseModel):
     user_name: str
     amount: float
     reason: str
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

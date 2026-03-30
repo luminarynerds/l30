@@ -107,7 +107,7 @@ class OrganizationFeaturesResponse(OrganizationFeaturesBase):
     """Response schema with metadata."""
 
     id: int
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime]
     updated_by_id: Optional[int]
 

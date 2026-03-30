@@ -167,8 +167,7 @@ class RoomResponse(BaseModel):
     operating_hours: dict | None
     image_url: str | None
     is_active: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -321,7 +320,7 @@ class ReservationResponse(BaseModel):
         return bool(v) if v is not None else False
     confirmation_sent_at: datetime | None
     reminder_sent_at: datetime | None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None
 
     # Joined data
@@ -430,7 +429,7 @@ class WaitlistResponse(BaseModel):
     status: str
     position: int | None = None  # Position in queue (1-indexed), None if not pending
     notified_at: datetime | None
-    created_at: datetime
+    created_at: datetime | None = None
     expires_at: datetime
 
     class Config:
@@ -474,9 +473,8 @@ class PrepNoteResponse(BaseModel):
     is_completed: bool
     completed_by: int | None
     completed_at: datetime | None
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

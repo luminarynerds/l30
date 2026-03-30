@@ -189,8 +189,7 @@ class AuditLogResponse(BaseModel):
     performed_by_name: Optional[str] = None
     details: Optional[dict[str, Any]] = None
     ip_address: Optional[str] = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -235,7 +234,7 @@ class ResponseTemplateResponse(BaseModel):
     subject_template: Optional[str] = None
     body_template: str
     is_active: bool
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     model_config = {"from_attributes": True}
@@ -317,7 +316,7 @@ class LawEnforcementRequestResponse(BaseModel):
 
     # Metadata
     created_by_id: Optional[int] = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
     # Progress
@@ -337,8 +336,7 @@ class LawEnforcementRequestListItem(BaseModel):
     patron_name_on_request: Optional[str] = None
     legal_review_status: LegalReviewStatus
     workflow_status: WorkflowStatus
-    created_at: datetime
-
+    created_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 

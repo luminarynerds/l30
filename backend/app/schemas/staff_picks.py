@@ -73,8 +73,8 @@ class StaffPicksListResponse(BaseModel):
     is_active: bool
     display_order: int
     item_count: int = 0
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     created_by_name: Optional[str] = None
 
     model_config = {"from_attributes": True}

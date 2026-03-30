@@ -67,9 +67,8 @@ class WorkRelationshipResponse(BaseModel):
     show_in_discovery: bool
     recommendation_reason: Optional[str]
     verified: bool
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -99,9 +98,8 @@ class FormatSuggestionResponse(BaseModel):
     suggested_count: int
     clicked_count: int
     conversion_count: int
-    created_at: datetime
-    updated_at: datetime
-
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     class Config:
         from_attributes = True
 

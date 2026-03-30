@@ -114,8 +114,8 @@ class AuthorUpdateResponse(BaseModel):
     staff_approved: bool = False
     rejection_note: Optional[str] = None
     published_at: Optional[datetime] = None
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     reaction_count: int = 0
     user_reacted: bool = False
 

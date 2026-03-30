@@ -112,7 +112,7 @@ class ReadingProgramResponse(BaseModel):
     curriculum_alignment: Optional[str]
     grade_levels: List[str]
     reading_levels: List[str]
-    created_at: datetime
+    created_at: datetime | None = None
     created_by_id: Optional[int]
 
     # Stats (calculated)
@@ -327,8 +327,7 @@ class SharedReadingListItemResponse(BaseModel):
     librarian_notes: Optional[str]
     teacher_notes: Optional[str]
     suggested_by_id: Optional[int]
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -360,8 +359,8 @@ class SharedReadingListResponse(BaseModel):
     reading_levels: List[str]
     topics: List[str]
     is_active: bool
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
     created_by_id: Optional[int]
     items: List[SharedReadingListItemResponse] = []
 
@@ -399,8 +398,7 @@ class SchoolBadgeResponse(BaseModel):
     threshold_type: str
     threshold_value: int
     is_active: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -478,8 +476,7 @@ class FamilyReadingChallengeResponse(BaseModel):
     parent_reward_description: Optional[str]
     child_reward_description: Optional[str]
     is_active: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -511,9 +508,7 @@ class TakeHomeReadingBundleResponse(BaseModel):
     copies_available: int
     copies_distributed: int
     is_active: bool
-    created_at: datetime
-
-
+    created_at: datetime | None = None
     @field_validator("grade_levels", "reading_levels", mode="before")
     @classmethod
     def coerce_dict_to_list(cls, v):
@@ -554,8 +549,7 @@ class TeacherTrainingModuleResponse(BaseModel):
     category: str
     level: str
     is_active: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -598,8 +592,7 @@ class ReadingAmbassadorCertificationResponse(BaseModel):
     certified_at: Optional[datetime]
     expires_at: Optional[datetime]
     is_active: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -636,7 +629,6 @@ class LibrarianConsultationSlotResponse(BaseModel):
     current_participants: int
     is_booked: bool
     is_completed: bool
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True

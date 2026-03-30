@@ -68,7 +68,7 @@ class WeedingCandidateResponse(BaseModel):
     disposition_rationale: str | None
 
     auto_generated: bool
-    created_at: datetime
+    created_at: datetime | None = None
     created_by_id: int
 
     # Review/approval info
@@ -225,8 +225,7 @@ class WeedingRuleResponse(BaseModel):
     section_fill_threshold: float | None
     subject_keywords: str | None
     location_filter: str | None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 

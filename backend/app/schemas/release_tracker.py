@@ -65,8 +65,7 @@ class AuthorResponse(AuthorBase):
     last_scanned_at: datetime | None = None
     is_active: bool
     follower_count: int = 0
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -125,8 +124,7 @@ class BookResponse(BookBase):
     status: str
     google_books_id: str | None = None
     raw_categories: list = []
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
@@ -183,8 +181,7 @@ class FollowResponse(BaseModel):
     notify_on_release: bool
     notify_days_before: int
     author: AuthorResponse | None = None
-    created_at: datetime
-
+    created_at: datetime | None = None
     class Config:
         from_attributes = True
 
