@@ -40,6 +40,7 @@ import {
 } from '@/api/review-response-api'
 import { clsx, formatDate } from '@/utils/helpers'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const REVIEW_TYPE_LABELS: Record<ReviewType, string> = {
   'event': 'Event Reviews',
@@ -835,7 +836,8 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <StaffLayout title="Review Responses">    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -1161,5 +1163,6 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
         />
       )}
     </div>
+  </StaffLayout>
   )
 }

@@ -30,6 +30,7 @@ import {
   CheckCircle,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 type TabType = 'overview' | 'budgets' | 'settings'
 
@@ -602,8 +603,10 @@ function ContentTypeIcon({ type }: { type: string }) {
   const Icon = icons[type] || Play
 
   return (
-    <div className="w-8 h-8 rounded bg-earth-100 dark:bg-earth-700 flex items-center justify-center">
+
+    <StaffLayout title="Streaming Services">    <div className="w-8 h-8 rounded bg-earth-100 dark:bg-earth-700 flex items-center justify-center">
       <Icon className="w-4 h-4 text-earth-600 dark:text-earth-300" />
     </div>
+  </StaffLayout>
   )
 }

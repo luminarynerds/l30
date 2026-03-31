@@ -32,6 +32,7 @@ import {
 import { fetchApi } from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 // ==================== Types ====================
 
@@ -569,7 +570,8 @@ export default function AdminSemanticSearchPage() {
   const loading = healthLoading || statsLoading
 
   return (
-    <PageShell
+
+    <StaffLayout title="Semantic Search">    <PageShell
       title="Semantic Search Admin"
       subtitle={t('admin.adminSemanticSearch.manageEmbeddingGenerationMonitorSystem')}
       icon={<Brain className="h-8 w-8 text-indigo-600" />}
@@ -1208,5 +1210,6 @@ export default function AdminSemanticSearchPage() {
         </div>
       </div>
     </PageShell>
+  </StaffLayout>
   )
 }

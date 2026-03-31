@@ -20,6 +20,7 @@ import {
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
 import { useState } from 'react'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const GROUP_TYPE_LABELS: Record<ConnectionGroupType, string> = {
   first_time_parents: 'First-Time Parents',
@@ -160,7 +161,8 @@ export default function ParentConnectionGroupsPage() {
           {groups.map((group: ParentConnectionGroup) => {
             const hasAvailability = group.current_members < group.max_members
             return (
-              <div
+
+    <StaffLayout title="Parent Connection Groups">              <div
                 key={group.id}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 flex flex-col"
               >
@@ -261,7 +263,8 @@ export default function ParentConnectionGroupsPage() {
                   </button>
                 </div>
               </div>
-            )
+            </StaffLayout>
+  )
           })}
         </div>
       )}

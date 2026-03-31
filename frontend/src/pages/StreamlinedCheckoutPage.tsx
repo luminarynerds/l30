@@ -8,6 +8,7 @@ import { searchPatrons, getPatronCheckouts } from '../api/staff-api/patrons';
 import { staffCheckoutItem, staffCheckinItem } from '../api/staff-api/circulation';
 import { getPatronFineHistory } from '../api/staff-api/fines';
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface CheckoutItem {
   id: string;
@@ -823,7 +824,8 @@ export const StreamlinedCheckoutPage: React.FC = () => {
   // Render done mode
   if (mode === 'done') {
     return (
-      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 flex items-center">
+
+    <StaffLayout title="Fast Checkout">      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 flex items-center">
         <div className="max-w-2xl mx-auto w-full">
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
             <div className="mb-6">
@@ -887,7 +889,8 @@ export const StreamlinedCheckoutPage: React.FC = () => {
           </div>
         </div>
       </div>
-    );
+    </StaffLayout>
+  );
   }
 
   return null;

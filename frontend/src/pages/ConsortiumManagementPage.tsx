@@ -16,6 +16,7 @@ import {
   WhiteLabelTab,
 } from '../components/admin/consortium'
 import type { ConsortiumDetail } from '../api/consortium-api'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 type TabType = 'consortiums' | 'members' | 'resources' | 'billing' | 'whitelabel'
 
@@ -101,7 +102,8 @@ export default function ConsortiumManagementPage(): React.ReactElement {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
             return (
-              <button
+
+    <StaffLayout title="Consortium Management">              <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
@@ -113,7 +115,8 @@ export default function ConsortiumManagementPage(): React.ReactElement {
                 <Icon className="w-4 h-4" />
                 <span className="hidden sm:inline">{tab.label}</span>
               </button>
-            )
+            </StaffLayout>
+  )
           })}
         </div>
       </div>

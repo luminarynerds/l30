@@ -7,6 +7,7 @@ import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Searc
 import toast from 'react-hot-toast'
 import { toApiDateTime, toDateTimeLocalValue } from '@/pages/events/utils/eventDateTime'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function EventManagementPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -277,7 +278,8 @@ export default function EventManagementPage(): React.ReactElement {
                   {events.map((event) => {
                     const status = getEventStatus(event)
                     return (
-                      <tr
+
+    <StaffLayout title="Event Management">                      <tr
                         key={event.id}
                         className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
                       >
@@ -337,7 +339,8 @@ export default function EventManagementPage(): React.ReactElement {
                           </div>
                         </td>
                       </tr>
-                    )
+                    </StaffLayout>
+  )
                   })}
                 </tbody>
               </table>

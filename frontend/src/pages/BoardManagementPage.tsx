@@ -15,6 +15,7 @@ import MeetingsSection from '../components/board/MeetingsSection'
 import VotingSection from '../components/board/VotingSection'
 import MinutesSection from '../components/board/MinutesSection'
 import DocumentsSection from '../components/board/DocumentsSection'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 type TabType = 'members' | 'meetings' | 'voting' | 'minutes' | 'documents' | 'prep'
 
@@ -81,7 +82,8 @@ export default function BoardManagementPage(): React.ReactElement {
             const Icon = tab.icon
             const isActive = activeTab === tab.id
             return (
-              <button
+
+    <StaffLayout title="Board Management">              <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
@@ -93,7 +95,8 @@ export default function BoardManagementPage(): React.ReactElement {
                 <Icon className="w-4 h-4" />
                 <span className="hidden sm:inline">{tab.label}</span>
               </button>
-            )
+            </StaffLayout>
+  )
           })}
         </div>
       </div>

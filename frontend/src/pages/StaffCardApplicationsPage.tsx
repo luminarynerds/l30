@@ -13,6 +13,7 @@ import {
   CardApplicationReview,
 } from '@/api/card-applications-api'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 function StatusBadge({ status }: { status: CardApplicationStatus }) {
   const styles = {
@@ -158,7 +159,8 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
   }
 
   return (
-    <main className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <StaffLayout title="Card Applications">    <main className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -504,5 +506,6 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
         </div>
       )}
     </main>
+  </StaffLayout>
   )
 }

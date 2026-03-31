@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface Certification {
   id: string
@@ -112,7 +113,8 @@ export default function ReadingAmbassadorPage() {
   const statuses = [...new Set(certifications.map((c) => c.status))]
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+
+    <StaffLayout title="Reading Ambassadors">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -375,5 +377,6 @@ export default function ReadingAmbassadorPage() {
         )}
       </div>
     </div>
+  </StaffLayout>
   )
 }

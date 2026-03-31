@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Users, Save, CreditCard, Shield, Bell, UserPlus, Pencil, X, Check } from 'lucide-react';
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const safeInt = (val: string, fallback: number) => { const n = parseInt(val); return isNaN(n) ? fallback : n; };
 
@@ -158,7 +159,8 @@ export default function AdminPatronSettingsPage() {
   );
 
   return (
-    <div className="max-w-5xl mx-auto p-6 space-y-6">
+
+    <StaffLayout title="Patron Settings">    <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3">
           <Users className="w-8 h-8 text-yellow-600" />
           <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
@@ -553,5 +555,6 @@ export default function AdminPatronSettingsPage() {
           </button>
         </div>
     </div>
+  </StaffLayout>
   );
 }

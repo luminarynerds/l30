@@ -28,6 +28,7 @@ import {
 } from '@/api/verification-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
 
@@ -190,7 +191,8 @@ export default function StaffVerificationReviewPage(): React.ReactElement {
   const queue = queueQuery.data ?? []
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+
+    <StaffLayout title="Verification Review">    <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
         <ShieldCheck className="w-6 h-6 text-lsc-green" />
@@ -229,5 +231,6 @@ export default function StaffVerificationReviewPage(): React.ReactElement {
         </div>
       )}
     </div>
+  </StaffLayout>
   )
 }

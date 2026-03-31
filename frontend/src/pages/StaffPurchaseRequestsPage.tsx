@@ -12,6 +12,7 @@ import {
   PurchaseRequestStaff, PurchaseRequestStatus, FulfillmentStats, DeclineReasonTemplate
 } from '@/api/purchase-requests-api'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
   { value: '', label: 'All Statuses' },
@@ -254,7 +255,8 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+
+    <StaffLayout title="Purchase Requests">    <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
           <BookOpen className="w-7 h-7 text-brand-600" />
@@ -732,5 +734,6 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
         </div>
       )}
     </div>
+  </StaffLayout>
   )
 }

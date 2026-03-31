@@ -43,6 +43,7 @@ import {
 } from '../api/attendance-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const AGE_RANGES = [
   { value: '0-5', label: 'Child (0-5)' },
@@ -1059,9 +1060,11 @@ function StatusBadge({ status }: { status: string }) {
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="text-center">
+
+    <StaffLayout title="Attendance Tracking">    <div className="text-center">
       <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
       <p className="text-xl font-bold text-gray-900 dark:text-white">{value}</p>
     </div>
+  </StaffLayout>
   )
 }

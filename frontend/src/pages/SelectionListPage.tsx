@@ -33,6 +33,7 @@ import {
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const PRIORITIES = [
   { value: 'low', label: 'Low' },
@@ -420,7 +421,8 @@ export default function SelectionListPage(): React.ReactElement {
                     const pendingIds = pendingItems.map(i => i.id)
                     const pendingIndex = pendingItems.findIndex(i => i.id === item.id)
                     return (
-                    <tr key={item.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
+
+    <StaffLayout title="Selection List">                    <tr key={item.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
                       <td className="py-3 px-4">
                         {item.status === 'pending' && (
                           <input
@@ -462,7 +464,8 @@ export default function SelectionListPage(): React.ReactElement {
                         </button>
                       </td>
                     </tr>
-                  )})}
+                  </StaffLayout>
+  )})}
 
                 </tbody>
               </table>

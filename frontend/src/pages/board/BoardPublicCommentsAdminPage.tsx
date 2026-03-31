@@ -48,6 +48,7 @@ import {
 } from '../../api/board-public-comments-api'
 import api from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface BoardMeeting {
   id: number
@@ -719,7 +720,8 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
               const hasEnded = !!period.actual_end_time
 
               return (
-                <div
+
+    <StaffLayout title="Public Comments Management">                <div
                   key={period.id}
                   className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
                 >
@@ -813,7 +815,8 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                     </div>
                   </div>
                 </div>
-              )
+              </StaffLayout>
+  )
             })
           )}
         </div>

@@ -25,6 +25,7 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function StreamingReportsPage() {
   const { t } = useTranslation()
@@ -436,7 +437,8 @@ function SummaryCard({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+
+    <StaffLayout title="Collection Development Report">    <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
       <div className="flex items-center gap-4">
         <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${colors[color]}`}>
           <Icon className="w-6 h-6" />
@@ -447,6 +449,7 @@ function SummaryCard({
         </div>
       </div>
     </div>
+  </StaffLayout>
   )
 }
 

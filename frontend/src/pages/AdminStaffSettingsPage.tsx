@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Save, RefreshCw, Users, Building2, Lock, Calendar, GraduationCap, ChevronDown, ChevronRight, Plus, Shield } from 'lucide-react';
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const safeInt = (val: string, fallback: number) => { const n = parseInt(val); return isNaN(n) ? fallback : n; };
 
@@ -211,7 +212,8 @@ export default function AdminStaffSettingsPage() {
   const inputClasses = "w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white";
 
   return (
-    <div className="max-w-5xl mx-auto p-6 space-y-6">
+
+    <StaffLayout title="Staff Settings">    <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <Shield className="w-8 h-8 text-yellow-600" />
@@ -577,5 +579,6 @@ export default function AdminStaffSettingsPage() {
           </button>
         </div>
     </div>
+  </StaffLayout>
   );
 }

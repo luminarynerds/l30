@@ -7,6 +7,7 @@ import {
   ChevronDown, ChevronRight, RefreshCw, Settings2, Copy,
   ArrowRight, GripVertical,
 } from 'lucide-react'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -494,7 +495,8 @@ export default function StaffWorkflowsPage() {
   const selectedWorkflow = detailData?.workflow || null
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+
+    <StaffLayout title="Workflow Automation">    <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Page header */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">Workflow Automation</h1>
@@ -644,5 +646,6 @@ export default function StaffWorkflowsPage() {
         </div>
       )}
     </div>
+  </StaffLayout>
   )
 }

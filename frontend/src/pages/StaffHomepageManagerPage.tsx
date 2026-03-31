@@ -23,6 +23,7 @@ import {
   type QuickLink, type QuickLinkCreate, type QuickLinkUpdate,
   type DayHours, type HoursOverride, type LibraryHoursResponse,
 } from '@/api/domains/content/homepage-content-api'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 // ─── Icon registry ───────────────────────────────────────────────
 
@@ -336,7 +337,8 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
   // ═════════════════════════════════════════════════════════════
 
   return (
-    <div className="space-y-6">
+
+    <StaffLayout title="Homepage Manager">    <div className="space-y-6">
       {/* Toast */}
       {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
 
@@ -872,6 +874,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
         </div>
       )}
     </div>
+  </StaffLayout>
   )
 }
 

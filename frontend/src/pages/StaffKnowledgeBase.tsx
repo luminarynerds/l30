@@ -21,6 +21,7 @@ import QuickAnswers from '../components/knowledge-base/QuickAnswers';
 import ContentFlagsReview from '../components/knowledge-base/ContentFlagsReview';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../api/api';
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 type Tab =
   | 'quick-answers'
@@ -139,7 +140,8 @@ export default function StaffKnowledgeBase() {
               const Icon = tab.icon;
               const badge = 'badge' in tab ? tab.badge : undefined;
               return (
-                <button
+
+    <StaffLayout title="Staff Knowledge Base">                <button
                   key={tab.id}
                   onClick={() => {
                     setActiveTab(tab.id);
@@ -160,7 +162,8 @@ export default function StaffKnowledgeBase() {
                     </span>
                   )}
                 </button>
-              );
+              </StaffLayout>
+  );
             })}
           </nav>
         </div>

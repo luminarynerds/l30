@@ -11,6 +11,7 @@ import {
   type ChatSessionSummary,
   type SessionDetail,
 } from "../api/library-agents-api"
+import { StaffLayout } from "../components/staff/StaffLayout"
 
 const QUESTION_TYPES = [
   { value: "directional", label: "Directional" },
@@ -90,7 +91,8 @@ export default function StaffReferenceChatPage() {
   }
 
   return (
-    <div className="space-y-6">
+
+    <StaffLayout title="Reference Chat">    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -308,5 +310,6 @@ export default function StaffReferenceChatPage() {
         </div>
       </div>
     </div>
+  </StaffLayout>
   )
 }

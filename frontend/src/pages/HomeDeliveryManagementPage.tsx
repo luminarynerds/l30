@@ -50,6 +50,7 @@ import {
 import toast from 'react-hot-toast';
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 type Tab = 'dashboard' | 'applications' | 'enrollments' | 'volunteers' | 'deliveries' | 'routes' | 'preferences' | 'reports';
 
@@ -347,7 +348,8 @@ export default function HomeDeliveryManagementPage() {
   }
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+
+    <StaffLayout title="Home Delivery Service">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
       <div className="bg-white dark:bg-earth-800 border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1340,5 +1342,6 @@ export default function HomeDeliveryManagementPage() {
         </div>
       )}
     </div>
+  </StaffLayout>
   );
 }

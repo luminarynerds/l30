@@ -26,6 +26,7 @@ import {
 } from '@/api/acquisition-api'
 import { getVendorEDIProfile } from '@/api/domains/admin/edi-api'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function AcquisitionVendorsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -148,7 +149,8 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+
+    <StaffLayout title="Acquisition Vendors">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
@@ -492,5 +494,6 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
         )}
       </div>
     </div>
+  </StaffLayout>
   )
 }

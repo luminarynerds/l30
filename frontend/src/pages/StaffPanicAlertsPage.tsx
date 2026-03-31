@@ -15,6 +15,7 @@ import {
 import toast from 'react-hot-toast'
 import { acknowledgePanicAlert, resolvePanicAlert } from '../api/panic-alert-api'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function StaffPanicAlertsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -115,7 +116,8 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-cream-50">
+
+    <StaffLayout title="Panic Alerts">    <div className="min-h-screen bg-cream-50">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
@@ -337,5 +339,6 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
         </div>
       </div>
     </div>
+  </StaffLayout>
   )
 }

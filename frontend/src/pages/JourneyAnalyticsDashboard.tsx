@@ -34,6 +34,7 @@ import {
 } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
 import { clsx as cn } from '@/utils/helpers'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 // Journey types
 const JOURNEYS = {
@@ -468,7 +469,8 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
   const currentDropOffData = dashboardData?.dropoffs?.[selectedJourney]
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 sm:p-6">
+
+    <StaffLayout title="Journey Analytics Dashboard">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -611,6 +613,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
         </div>
       </div>
     </div>
+  </StaffLayout>
   )
 }
 

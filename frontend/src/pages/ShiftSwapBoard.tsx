@@ -25,6 +25,7 @@ import ReliabilityScore from '../components/shift-swap/ReliabilityScore'
 import MatchesPanel from '../components/shift-swap/MatchesPanel'
 import '../styles/shift-swap-board.css'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 export interface Listing {
   id: number
@@ -236,7 +237,8 @@ export const ShiftSwapBoard: React.FC = () => {
   const activeMatches = matches.filter(m => m.status === 'notified' || m.status === 'pending_notification')
 
   return (
-    <div className="shift-swap-board">
+
+    <StaffLayout title="Shift Swap Board">    <div className="shift-swap-board">
       <header className="board-header">
         <h1>Shift Swap Board</h1>
         <div className="header-actions">
@@ -445,6 +447,7 @@ export const ShiftSwapBoard: React.FC = () => {
         />
       )}
     </div>
+  </StaffLayout>
   )
 }
 

@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { API_BASE as API_ROOT } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface Vendor {
   id: number
@@ -231,7 +232,8 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
+
+    <StaffLayout title="Acquisition Management">    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -447,5 +449,6 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         onCancel={() => setDeleteOrderConfirm(null)}
       />
     </div>
+  </StaffLayout>
   )
 }
