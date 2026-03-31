@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/event_registration.py
-# hypothesis_version: 6.151.8
-
-[255, 'CASCADE', 'Event', 'cancelled', 'confirmed', 'event_registrations', 'events.id', 'registrations', 'waitlisted']

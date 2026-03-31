@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/patron_merge_audit.py
-# hypothesis_version: 6.151.8
-
-['SET NULL', 'User', 'patron_merge_audits', 'users.id']

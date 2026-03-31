@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/book_drop.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 404, 500, '/book-drop', '/exceptions', '/locations', '/process-book-drop', '/sessions', '/sessions/active', '/sip2-devices', '/statistics', '/statistics/summary', 'Book drop not found', 'Check-in failed', 'Device not found', 'Filter by branch', 'Resource not found', 'Session not found', 'avg_daily_checkins', 'blue', 'book-drop', 'branch_location', 'device_id', 'error', 'error_message', 'exception', 'exceptions_total', 'green', 'holds', 'holds_trapped_total', 'last_communication', 'online', 'peak_day_of_week', 'peak_hour', 'period_end', 'period_start', 'red', 'resolved', 'result_id', 'shelve', 'staff_checkins_pct', 'status', 'total_checkins', 'total_fines', 'total_fines_waived', 'transit', 'transits_total', 'yellow']

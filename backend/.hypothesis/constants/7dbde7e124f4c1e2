@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/reports/builders/financial.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100, 10000, '0', '0.01', 'Financial Report', 'amount', 'amount_paid', 'balance', 'budget', 'budget_vs_actual', 'by_type', 'categories', 'count', 'created_at', 'current_0_30_days', 'daily_collection', 'date', 'day', 'days_31_60', 'days_61_90', 'days_90_plus', 'days_outstanding', 'detail_rows', 'financial', 'fine_type', 'fines', 'id', 'method', 'methods', 'month', 'monthly_actual', 'monthly_breakdown', 'original_amount', 'outstanding', 'outstanding_aging', 'patron_id', 'payment_methods', 'percentage', 'revenue', 'revenue_by_type', 'summary', 'total', 'total_collected', 'total_revenue', 'total_waived_amount', 'total_waived_count', 'trends', 'type', 'value', 'waived', 'year']

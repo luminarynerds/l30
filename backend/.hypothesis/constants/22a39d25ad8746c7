@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/utils/title_extraction_utils.py
-# hypothesis_version: 6.151.8
-
-['Unknown Title', 'a ', 'an ', 'bf:mainTitle', 'bf:subtitle', 'bf:title', 'bf:variantTitle', 'das ', 'der ', 'die ', 'el ', 'la ', 'las ', 'le ', 'les ', 'los ', 'mainTitle', 'subtitle', 'the ', 'title', 'title_variant', 'variantTitle']

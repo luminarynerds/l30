@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/overdrive.py
-# hypothesis_version: 6.151.8
-
-['Local checkout ID', 'Local hold ID', 'active', 'audiobook-mp3', 'audiobook-overdrive', 'available', 'cancelled', 'ebook-epub-adobe', 'ebook-epub-open', 'ebook-kindle', 'ebook-pdf-adobe', 'ebook-pdf-open', 'expired', 'fulfilled', 'id', 'local', 'magazine-overdrive', 'overdrive', 'pending', 'ready', 'returned', 'suspended', 'unavailable', 'unknown', 'video-streaming', 'wait_list']

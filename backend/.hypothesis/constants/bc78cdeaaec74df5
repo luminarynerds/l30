@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/sms.py
-# hypothesis_version: 6.151.8
-
-[160, 200, 255, 'America/New_York', 'CASCADE', 'SET NULL', 'SMSQueue', 'User', 'account_alert', 'ad_hoc', 'cancelled', 'checkout_receipt', 'delivered', 'do_not_disturb_hours', 'due_date_reminder', 'event_cancelled', 'event_reminder', 'event_updated', 'failed', 'hold_expired', 'hold_ready', 'ix_sms_cost_period', 'month', 'notification_type', 'overdue_notice', 'pending', 'phone_number', 'phone_verification', 'phone_verifications', 'queued_dnd', 'scheduled_for', 'sent', 'sms_cost_records', 'sms_delivery_log', 'sms_opt_outs', 'sms_queue', 'sms_queue.id', 'sms_templates', 'smsdeliverystatus', 'smsnotificationtype', 'status', 'undelivered', 'uq_dnd_user', 'user_id', 'users.id', 'walk_in_alert', 'year']

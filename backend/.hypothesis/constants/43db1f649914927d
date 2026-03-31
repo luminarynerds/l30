@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/job_failure_service.py
-# hypothesis_version: 6.151.8
-
-[0.0, 0.05, 0.25, 0.5, 1.0, 2.0, 10.0, 30.0, 60.0, 300.0, 100, 'HOSTNAME', 'INSTANCE_ID', 'JobExecutionContext', 'P', 'T', 'abandoned', 'attempt', 'avg_duration', 'avg_duration_seconds', 'checkout', 'consecutive_failures', 'context', 'critical', 'default', 'delay_seconds', 'duration_seconds', 'entity_id', 'entity_type', 'error', 'error_message', 'error_rate', 'error_type', 'errors', 'failed', 'failure_ratio', 'final_error', 'instance_id', 'item_error_rate', 'items_failed', 'items_processed', 'items_succeeded', 'job', 'job_duration_seconds', 'job_id', 'job_name', 'jobs', 'level', 'max_retries', 'pending', 'pending_in_dlq', 'processed', 'retention_days', 'retried', 'severity', 'stack_trace', 'started_at', 'success', 'successful', 'system', 'threshold_error_rate', 'total', 'total_attempts', 'total_item_failures', 'total_items', 'total_runs', 'warning', 'window_hours']

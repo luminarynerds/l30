@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/manga_cataloging.py
-# hypothesis_version: 6.151.8
-
-[100, 255, 500, '741.5952', 'CatalogItem', 'Japanese', 'Manga Section', 'MangaVolumeRecord', 'PN1997.2', 'User', 'book', 'catalog_items.id', 'dewey_decimal', 'graphic_novel_series', 'lc_classification', 'location', 'manga,graphic novels', 'manga_volume_records', 'next_volume', 'users.id', 'volume']

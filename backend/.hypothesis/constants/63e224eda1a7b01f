@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/route_optimization_service.py
-# hypothesis_version: 6.151.8
-
-[0.0, 2.5, 25.0, 30.0, 1609.34, 3959, '-', '00000', ';', 'OK', 'Ok', 'Route not found', 'access_token', 'address', 'addresses', 'annotations', 'code', 'delivery_count', 'delivery_id', 'delivery_ids', 'destination', 'distance', 'driving', 'duration', 'duration,distance', 'estimated_arrival', 'false', 'first', 'full', 'geojson', 'geometries', 'geometry', 'google_maps', 'inf', 'key', 'legs', 'mapbox', 'mode', 'none', 'openstreetmap', 'origin', 'overview', 'overview_polyline', 'points', 'roundtrip', 'routes', 'source', 'status', 'stop_number', 'suggested_name', 'trips', 'true', 'value', 'waypoint_index', 'waypoint_order', 'waypoints', '|']

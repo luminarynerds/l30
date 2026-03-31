@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/reports/builders/compliance.py
-# hypothesis_version: 6.151.8
-
-[100, '0', 'NA', 'active_patrons', 'checkout_growth', 'circulation', 'collection', 'compliance', 'financial', 'fine_revenue', 'fiscal_end', 'fiscal_start', 'fiscal_year', 'items_added', 'new_patrons', 'patron_growth', 'patrons', 'prior_year', 'prior_year_data', 'programs', 'state_code', 'total_attendance', 'total_checkouts', 'total_holds', 'total_holds_placed', 'total_items', 'total_items_owned', 'total_patrons', 'total_programs', 'total_registered', 'total_renewals', 'total_titles', 'validation_warnings', 'year_over_year']

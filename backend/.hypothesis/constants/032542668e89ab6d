@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/trending_service.py
-# hypothesis_version: 6.151.8
-
-[0.0, 0.1, 100, 1800, '1', '30d', '7d', '90d', 'all', 'author_id', 'available_copies', 'average_rating', 'borrows_30d', 'borrows_7d', 'cache_hits', 'cache_misses', 'calculated_at', 'cover_url', 'ebook_id', 'error_type', 'genre', 'hit_rate_percent', 'indie_trending', 'period', 'title', 'total_borrows', 'total_requests', 'trending_score']

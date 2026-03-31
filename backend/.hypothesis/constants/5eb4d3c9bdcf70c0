@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/legal/emergency.py
-# hypothesis_version: 6.151.8
-
-['/emergency', 'English', 'description', 'hours_description', 'id', 'is_24_7', 'is_featured', 'languages_available', 'legal-resources', 'name', 'phone', 'phone_toll_free', 'resource_type', 'resources', 'situation', 'text_number', 'total', 'website', 'when_to_call']

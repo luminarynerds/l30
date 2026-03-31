@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/purchase_request.py
-# hypothesis_version: 6.151.8
-
-[100, 255, 500, 'CatalogItem', 'PurchaseOrder', 'SET NULL', 'User', 'approved', 'audiobook', 'author', 'book', 'cancelled', 'catalog_items.id', 'cd', 'declined', 'dvd', 'ebook', 'magazine', 'ordered', 'other', 'patron_id', 'pending', 'purchase_orders.id', 'received', 'status', 'title', 'under_review', 'users.id']

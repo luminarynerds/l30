@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/consortium_billing_service.py
-# hypothesis_version: 6.151.8
-
-[100, '0.00', 'active', 'adjusted', 'amount', 'as_borrowing_library', 'as_lending_library', 'checkout', 'count', 'from', 'ill_loan', 'ill_request', 'member_id', 'member_owes', 'net_balance', 'owed_to_member', 'paid', 'period', 'reciprocal_checkout', 'to', 'total_by_status', 'total_by_type', 'total_transactions', 'transit', 'transit_request', 'written_off']

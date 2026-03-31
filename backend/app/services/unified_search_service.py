@@ -463,6 +463,19 @@ class UnifiedSearchService:
                 # Merge with existing result
                 existing = seen[key]
 
+                # Prefer indie source over local catalog — indie has richer data and correct links
+                if result.source.value == 'indie' and existing.source.value == 'local':
+                    # Swap: make indie the primary, demote local to related
+                    result.related_sources.append({
+                        "source": existing.source.value,
+                        "source_id": existing.source_id,
+                        "format": existing.format.value,
+                        "is_available": existing.is_available,
+                        "formats_available": existing.format_details,
+                    })
+                    seen[key] = result
+                    continue
+
                 # Add to related sources
                 existing.related_sources.append({
                     "source": result.source.value,

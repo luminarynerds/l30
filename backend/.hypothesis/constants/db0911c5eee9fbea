@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/overdrive.py
-# hypothesis_version: 6.151.8
-
-[100, 255, 500, 'CASCADE', 'CatalogItem', 'User', 'active', 'audiobook-mp3', 'audiobook-overdrive', 'bearer', 'cancelled', 'catalog_items.id', 'ebook-epub-adobe', 'ebook-epub-open', 'ebook-kindle', 'ebook-pdf-adobe', 'ebook-pdf-open', 'expired', 'expires_at', 'fulfilled', 'isbn', 'magazine-overdrive', 'overdrive_checkouts', 'overdrive_holds', 'overdrive_link', 'overdrive_product_id', 'overdrive_token', 'overdriveformat', 'overdriveholdstatus', 'pending', 'position', 'ready', 'returned', 'stat_date', 'status', 'suspended', 'user_id', 'users.id', 'video-streaming']

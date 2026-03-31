@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/gutenberg.py
-# hypothesis_version: 6.151.8
-
-[100, 'Filter by languages', 'Filter by title', 'General search query', 'Page number', 'Results per page', 'Text']

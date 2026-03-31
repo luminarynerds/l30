@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/task_batching.py
-# hypothesis_version: 6.151.8
-
-[255, 'CASCADE', 'SET NULL', 'TaskBatchSuggestion', 'User', 'all, delete-orphan', 'batch_checkins', 'catalog_updates', 'context_similarity', 'critical', 'deadline_clustering', 'fine_payments', 'high', 'holds_shelf', 'ill_requests', 'inventory_tasks', 'low', 'material_transfers', 'medium', 'overdue_notices', 'patron_experience', 'patron_outreach', 'pattern_detected', 'print_hold_slips', 'process_cards', 'program_prep', 'proximity', 'reference_questions', 'resource_sharing', 'return_phone_calls', 'sessions', 'skill_match', 'staff_request', 'suggestion', 'tech_support', 'time_efficiency', 'users.id', 'volume_threshold', 'weeding_decisions']

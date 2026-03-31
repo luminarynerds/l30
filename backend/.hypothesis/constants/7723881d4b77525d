@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/bibframe_catalog.py
-# hypothesis_version: 6.151.8
-
-[100, 3600, '%', '/', '/bibframe-catalog', '/search', '/{work_id}', '120/minute', '60/minute', 'Filter by genre form', 'Filter by title', 'Work not found', '\\', '\\%', '\\\\', '\\_', '_', 'asc', 'author', 'barcode', 'bibframe-catalog', 'bibframe:list', 'bibframe:search', 'bibframe:work', 'call_number', 'carrier_type', 'circulation_status', 'desc', 'dewey_classification', 'genre_form', 'id', 'instance_count', 'instance_type', 'instances', 'isbn_10', 'isbn_13', 'item_count', 'items', 'language', 'lc_classification', 'library_branch', 'media_type', 'origin_date', 'page', 'pages', 'per_page', 'publication_date', 'publisher', 'relevance', 'series_number', 'series_title', 'subtitle', 'summary', 'title', 'total', 'year']

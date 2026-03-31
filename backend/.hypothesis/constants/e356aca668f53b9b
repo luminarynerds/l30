@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/patron_query_builder.py
-# hypothesis_version: 6.151.8
-
-['0.00', 'PatronQueryBuilder', 'all', 'asc', 'checkout_count', 'fines_balance', 'has_overdue', 'member_date', 'name', 'no_overdue', 'total_checkouts']

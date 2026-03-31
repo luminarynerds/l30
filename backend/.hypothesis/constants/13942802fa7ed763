@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/legal/providers.py
-# hypothesis_version: 6.151.8
-
-[100, 200, '/providers', '/providers/search', 'English', 'Filter by city', 'Filter by state', 'accepts_walkins', 'address_line1', 'address_line2', 'appointment_required', 'city', 'created_at', 'created_by_id', 'description', 'eligibility_criteria', 'email', 'hours', 'hours_notes', 'id', 'income_limits', 'is_active', 'is_verified', 'languages_spoken', 'legal-resources', 'limit', 'name', 'offset', 'other_requirements', 'phone', 'phone_toll_free', 'provider_type', 'providers', 'referral_count', 'services', 'slug', 'special_populations', 'specializations', 'state', 'topic_ids', 'total', 'updated_at', 'verified_at', 'view_count', 'virtual_services', 'website', 'zip_code']

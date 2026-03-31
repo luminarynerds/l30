@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/analytics.py
-# hypothesis_version: 6.151.8
-
-[0.0, 1.0, 100.0, 100, 300, '30d', '365d', '7d', '90d', 'Cache TTL in seconds', 'Checkouts today', 'Current period value', 'New patron trend', 'Overdue items', 'Reading time trend', 'Returns today', 'Total pages read', 'TrendData', 'all', 'down', 'stable', 'today', 'up']

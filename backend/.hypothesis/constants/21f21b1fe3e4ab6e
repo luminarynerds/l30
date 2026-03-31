@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/staff/collection_alerts.py
-# hypothesis_version: 6.151.8
-
-[100, 404, '/collection-alerts', '/staff', 'Alert not found', 'Filter by alert type', 'Filter by severity', 'Items per page', 'Page number', 'count']

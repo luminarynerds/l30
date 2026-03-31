@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/batch_checkin_service.py
-# hypothesis_version: 6.151.8
-
-[100, 1000, 10000, 'backdate_to', 'book_drop_id', 'branch_location', 'ended_at', 'exception_breakdown', 'exceptions_count', 'fines_waived', 'holds_trapped', 'items_per_minute', 'overdue_count', 'session_code', 'session_id', 'sort_breakdown', 'staff_id', 'started_at', 'status', 'status_breakdown', 'success_rate', 'successful_checkins', 'total_fines', 'total_items', 'transits_created', 'unknown', 'use_backdating']

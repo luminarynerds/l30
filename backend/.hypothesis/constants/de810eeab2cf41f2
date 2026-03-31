@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/board/committee.py
-# hypothesis_version: 6.151.8
-
-[200, 500, 'BoardDocument', 'BoardMeeting', 'BoardMember', 'CASCADE', 'Committee', 'CommitteeMember', 'User', 'active', 'ad_hoc', 'advisory', 'all, delete-orphan', 'board_committees', 'board_committees.id', 'board_members.id', 'chair', 'committee', 'dissolved', 'inactive', 'member', 'members', 'parent_committee', 'secretary', 'select', 'standing', 'subcommittee', 'subcommittees', 'users.id', 'vice_chair']

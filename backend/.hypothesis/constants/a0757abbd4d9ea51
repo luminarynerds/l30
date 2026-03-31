@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/admin.py
-# hypothesis_version: 6.151.8
-
-['/admin', '/endpoint-stats', 'GET', 'HEAD', 'OPTIONS', 'admin', 'cleared_by_user_id', 'email', 'enabled', 'endpoint', 'endpoint_stats', 'endpoints', 'hit_count', 'last_accessed', 'message', 'methods', 'most_accessed', 'orphaned_endpoints', 'path', 'queried_by', 'routes', 'status_codes', 'summary', 'total_endpoints', 'total_requests', 'unique_status_codes', 'uptime', 'user_id', 'user_role']

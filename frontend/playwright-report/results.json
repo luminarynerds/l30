@@ -1,26 +1,30 @@
 {
   "config": {
-    "configFile": "/opt/lsc/frontend/playwright.config.ts",
-    "rootDir": "/opt/lsc/frontend/e2e",
+    "configFile": "/opt/l30/frontend/playwright.config.ts",
+    "rootDir": "/opt/l30/frontend/e2e",
     "forbidOnly": false,
     "fullyParallel": true,
-    "globalSetup": null,
+    "globalSetup": "/opt/l30/frontend/e2e/global-setup.ts",
     "globalTeardown": null,
     "globalTimeout": 0,
     "grep": {},
     "grepInvert": null,
     "maxFailures": 0,
-    "metadata": {},
+    "metadata": {
+      "actualWorkers": 2
+    },
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "/opt/lsc/frontend/test-results",
+        "outputDir": "/opt/l30/frontend/test-results",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {},
+        "metadata": {
+          "actualWorkers": 2
+        },
         "id": "chromium",
         "name": "chromium",
-        "testDir": "/opt/lsc/frontend/e2e",
+        "testDir": "/opt/l30/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -28,13 +32,15 @@
         "timeout": 60000
       },
       {
-        "outputDir": "/opt/lsc/frontend/test-results",
+        "outputDir": "/opt/l30/frontend/test-results",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {},
+        "metadata": {
+          "actualWorkers": 2
+        },
         "id": "mobile-375px",
         "name": "mobile-375px",
-        "testDir": "/opt/lsc/frontend/e2e",
+        "testDir": "/opt/l30/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -42,13 +48,15 @@
         "timeout": 60000
       },
       {
-        "outputDir": "/opt/lsc/frontend/test-results",
+        "outputDir": "/opt/l30/frontend/test-results",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {},
+        "metadata": {
+          "actualWorkers": 2
+        },
         "id": "mobile-390px",
         "name": "mobile-390px",
-        "testDir": "/opt/lsc/frontend/e2e",
+        "testDir": "/opt/l30/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -56,13 +64,15 @@
         "timeout": 60000
       },
       {
-        "outputDir": "/opt/lsc/frontend/test-results",
+        "outputDir": "/opt/l30/frontend/test-results",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {},
+        "metadata": {
+          "actualWorkers": 2
+        },
         "id": "tablet-768px",
         "name": "tablet-768px",
-        "testDir": "/opt/lsc/frontend/e2e",
+        "testDir": "/opt/l30/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -70,13 +80,15 @@
         "timeout": 60000
       },
       {
-        "outputDir": "/opt/lsc/frontend/test-results",
+        "outputDir": "/opt/l30/frontend/test-results",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {},
+        "metadata": {
+          "actualWorkers": 2
+        },
         "id": "firefox",
         "name": "firefox",
-        "testDir": "/opt/lsc/frontend/e2e",
+        "testDir": "/opt/l30/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -84,13 +96,63 @@
         "timeout": 60000
       },
       {
-        "outputDir": "/opt/lsc/frontend/test-results",
+        "outputDir": "/opt/l30/frontend/test-results",
         "repeatEach": 1,
         "retries": 0,
-        "metadata": {},
+        "metadata": {
+          "actualWorkers": 2
+        },
         "id": "webkit",
         "name": "webkit",
-        "testDir": "/opt/lsc/frontend/e2e",
+        "testDir": "/opt/l30/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/opt/l30/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "chromium-admin",
+        "name": "chromium-admin",
+        "testDir": "/opt/l30/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/opt/l30/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "chromium-staff",
+        "name": "chromium-staff",
+        "testDir": "/opt/l30/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/opt/l30/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "chromium-patron",
+        "name": "chromium-patron",
+        "testDir": "/opt/l30/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -173,8 +235,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 4637,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:18.462Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-6a087cd8792de422630a",
@@ -193,8 +269,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "passed",
+                          "duration": 4549,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:18.268Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-2f50c22b64f9607f6d3e",
@@ -221,8 +311,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "passed",
+                          "duration": 3673,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:23.135Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-18233fccb6aeafcb945a",
@@ -241,8 +345,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 3648,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:23.441Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-08febf133382074e3230",
@@ -261,8 +379,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "passed",
+                          "duration": 2826,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:26.841Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-1940c6b8ee51a00c3f31",
@@ -281,8 +413,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 3149,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:27.152Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-2c558e2b0b66f250f4be",
@@ -309,8 +455,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "passed",
+                          "duration": 3921,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:29.709Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-a98abff7ed5f9054196a",
@@ -329,8 +489,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 4040,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:30.363Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-585d7af9e808bed4ff6e",
@@ -349,8 +523,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "passed",
+                          "duration": 3402,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:33.674Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-90e6ef2c4193f69013a0",
@@ -369,8 +557,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 3827,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:34.471Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-74206316e0dd97f7f869",
@@ -397,8 +599,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "passed",
+                          "duration": 4204,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:37.113Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-314ecb78f82943c35795",
@@ -417,8 +633,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 4652,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:38.379Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-1b02ac036cb825aa1b87",
@@ -437,8 +667,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "passed",
+                          "duration": 3375,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:41.499Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-df8c34398853e31f6f1f",
@@ -457,8 +701,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 3347,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:43.089Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-62543dc88b2672e743b6",
@@ -485,8 +743,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "passed",
+                          "duration": 4480,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:44.960Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-d1ba92448cf1e5df9a92",
@@ -505,8 +777,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "passed",
+                          "duration": 3097,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:46.505Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-90ecfc4ae2cbeb976786",
@@ -525,8 +811,22 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "passed",
+                          "duration": 1484,
+                          "errors": [],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:49.481Z",
+                          "annotations": [],
+                          "attachments": []
+                        }
+                      ],
+                      "status": "expected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-4ab1e6e28de94ed25bce",
@@ -536,7 +836,7 @@
                 },
                 {
                   "title": "should support Tab navigation through all interactive elements on mobile",
-                  "ok": true,
+                  "ok": false,
                   "tags": [],
                   "tests": [
                     {
@@ -545,8 +845,52 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 0,
+                          "parallelIndex": 0,
+                          "status": "failed",
+                          "duration": 2350,
+                          "error": {
+                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m1\u001b[39m\nReceived:   \u001b[31m1\u001b[39m",
+                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m1\u001b[39m\nReceived:   \u001b[31m1\u001b[39m\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:265:37",
+                            "location": {
+                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                              "column": 37,
+                              "line": 265
+                            },
+                            "snippet": "  263 |         // Should have tabbed to multiple different element types\n  264 |         const uniqueElements = new Set(tabbedElements)\n> 265 |         expect(uniqueElements.size).toBeGreaterThan(1)\n      |                                     ^\n  266 |       })\n  267 |\n  268 |       test(`should support Shift+Tab (reverse Tab) navigation on ${viewport.name}`, async ({ page }) => {"
+                          },
+                          "errors": [
+                            {
+                              "location": {
+                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                                "column": 37,
+                                "line": 265
+                              },
+                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m1\u001b[39m\nReceived:   \u001b[31m1\u001b[39m\n\n  263 |         // Should have tabbed to multiple different element types\n  264 |         const uniqueElements = new Set(tabbedElements)\n> 265 |         expect(uniqueElements.size).toBeGreaterThan(1)\n      |                                     ^\n  266 |       })\n  267 |\n  268 |       test(`should support Shift+Tab (reverse Tab) navigation on ${viewport.name}`, async ({ page }) => {\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:265:37"
+                            }
+                          ],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:49.644Z",
+                          "annotations": [],
+                          "attachments": [
+                            {
+                              "name": "screenshot",
+                              "contentType": "image/png",
+                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-80182-eractive-elements-on-mobile-chromium/test-failed-1.png"
+                            }
+                          ],
+                          "errorLocation": {
+                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                            "column": 37,
+                            "line": 265
+                          }
+                        }
+                      ],
+                      "status": "unexpected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-ce8643233678cc581a01",
@@ -556,7 +900,7 @@
                 },
                 {
                   "title": "should support Shift+Tab (reverse Tab) navigation on mobile",
-                  "ok": true,
+                  "ok": false,
                   "tags": [],
                   "tests": [
                     {
@@ -565,8 +909,52 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 1,
+                          "parallelIndex": 1,
+                          "status": "failed",
+                          "duration": 257,
+                          "error": {
+                            "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n",
+                            "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:274:20",
+                            "location": {
+                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                              "column": 20,
+                              "line": 274
+                            },
+                            "snippet": "  272 |         })\n  273 |\n> 274 |         await page.goto('/account')\n      |                    ^\n  275 |         await page.waitForLoadState('networkidle')\n  276 |\n  277 |         // Tab forward"
+                          },
+                          "errors": [
+                            {
+                              "location": {
+                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                                "column": 20,
+                                "line": 274
+                              },
+                              "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n\n  272 |         })\n  273 |\n> 274 |         await page.goto('/account')\n      |                    ^\n  275 |         await page.waitForLoadState('networkidle')\n  276 |\n  277 |         // Tab forward\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:274:20"
+                            }
+                          ],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:51.017Z",
+                          "annotations": [],
+                          "attachments": [
+                            {
+                              "name": "screenshot",
+                              "contentType": "image/png",
+                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-8b03e-se-Tab-navigation-on-mobile-chromium/test-failed-1.png"
+                            }
+                          ],
+                          "errorLocation": {
+                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                            "column": 20,
+                            "line": 274
+                          }
+                        }
+                      ],
+                      "status": "unexpected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-f514fb011a4fcdd98d7e",
@@ -576,7 +964,7 @@
                 },
                 {
                   "title": "should support Enter/Space on buttons on mobile",
-                  "ok": true,
+                  "ok": false,
                   "tags": [],
                   "tests": [
                     {
@@ -585,8 +973,52 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 2,
+                          "parallelIndex": 1,
+                          "status": "failed",
+                          "duration": 466,
+                          "error": {
+                            "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n",
+                            "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:295:20",
+                            "location": {
+                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                              "column": 20,
+                              "line": 295
+                            },
+                            "snippet": "  293 |         })\n  294 |\n> 295 |         await page.goto('/account')\n      |                    ^\n  296 |         await page.waitForLoadState('networkidle')\n  297 |\n  298 |         // Find first button"
+                          },
+                          "errors": [
+                            {
+                              "location": {
+                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                                "column": 20,
+                                "line": 295
+                              },
+                              "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n\n  293 |         })\n  294 |\n> 295 |         await page.goto('/account')\n      |                    ^\n  296 |         await page.waitForLoadState('networkidle')\n  297 |\n  298 |         // Find first button\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:295:20"
+                            }
+                          ],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:53.222Z",
+                          "annotations": [],
+                          "attachments": [
+                            {
+                              "name": "screenshot",
+                              "contentType": "image/png",
+                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-80722--Space-on-buttons-on-mobile-chromium/test-failed-1.png"
+                            }
+                          ],
+                          "errorLocation": {
+                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                            "column": 20,
+                            "line": 295
+                          }
+                        }
+                      ],
+                      "status": "unexpected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-b8632866f027a7eb0e54",
@@ -604,7 +1036,7 @@
               "specs": [
                 {
                   "title": "should have main content landmark",
-                  "ok": true,
+                  "ok": false,
                   "tags": [],
                   "tests": [
                     {
@@ -613,8 +1045,52 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 3,
+                          "parallelIndex": 0,
+                          "status": "failed",
+                          "duration": 517,
+                          "error": {
+                            "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n",
+                            "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:322:18",
+                            "location": {
+                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                              "column": 18,
+                              "line": 322
+                            },
+                            "snippet": "  320 |   test.describe('Screen Reader Landmarks', () => {\n  321 |     test('should have main content landmark', async ({ page }) => {\n> 322 |       await page.goto('/account')\n      |                  ^\n  323 |       await page.waitForLoadState('networkidle')\n  324 |\n  325 |       const main = page.locator('main, [role=\"main\"], [aria-label=\"main content\"]')"
+                          },
+                          "errors": [
+                            {
+                              "location": {
+                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                                "column": 18,
+                                "line": 322
+                              },
+                              "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n\n  320 |   test.describe('Screen Reader Landmarks', () => {\n  321 |     test('should have main content landmark', async ({ page }) => {\n> 322 |       await page.goto('/account')\n      |                  ^\n  323 |       await page.waitForLoadState('networkidle')\n  324 |\n  325 |       const main = page.locator('main, [role=\"main\"], [aria-label=\"main content\"]')\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:322:18"
+                            }
+                          ],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:54.656Z",
+                          "annotations": [],
+                          "attachments": [
+                            {
+                              "name": "screenshot",
+                              "contentType": "image/png",
+                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-9cd62--have-main-content-landmark-chromium/test-failed-1.png"
+                            }
+                          ],
+                          "errorLocation": {
+                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                            "column": 18,
+                            "line": 322
+                          }
+                        }
+                      ],
+                      "status": "unexpected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-f7fe3b06f3eaccd5ef7c",
@@ -624,7 +1100,7 @@
                 },
                 {
                   "title": "should have navigation landmark",
-                  "ok": true,
+                  "ok": false,
                   "tags": [],
                   "tests": [
                     {
@@ -633,8 +1109,52 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 4,
+                          "parallelIndex": 1,
+                          "status": "failed",
+                          "duration": 631,
+                          "error": {
+                            "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n",
+                            "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:330:18",
+                            "location": {
+                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                              "column": 18,
+                              "line": 330
+                            },
+                            "snippet": "  328 |\n  329 |     test('should have navigation landmark', async ({ page }) => {\n> 330 |       await page.goto('/account')\n      |                  ^\n  331 |       await page.waitForLoadState('networkidle')\n  332 |\n  333 |       const nav = page.locator('nav, [role=\"navigation\"]')"
+                          },
+                          "errors": [
+                            {
+                              "location": {
+                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                                "column": 18,
+                                "line": 330
+                              },
+                              "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n\n  328 |\n  329 |     test('should have navigation landmark', async ({ page }) => {\n> 330 |       await page.goto('/account')\n      |                  ^\n  331 |       await page.waitForLoadState('networkidle')\n  332 |\n  333 |       const nav = page.locator('nav, [role=\"navigation\"]')\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:330:18"
+                            }
+                          ],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:57.345Z",
+                          "annotations": [],
+                          "attachments": [
+                            {
+                              "name": "screenshot",
+                              "contentType": "image/png",
+                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-8a9a5-ld-have-navigation-landmark-chromium/test-failed-1.png"
+                            }
+                          ],
+                          "errorLocation": {
+                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                            "column": 18,
+                            "line": 330
+                          }
+                        }
+                      ],
+                      "status": "unexpected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-da77dd63bdba158d8815",
@@ -652,7 +1172,7 @@
               "specs": [
                 {
                   "title": "should have proper heading hierarchy",
-                  "ok": true,
+                  "ok": false,
                   "tags": [],
                   "tests": [
                     {
@@ -661,8 +1181,52 @@
                       "expectedStatus": "passed",
                       "projectId": "chromium",
                       "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
+                      "results": [
+                        {
+                          "workerIndex": 5,
+                          "parallelIndex": 0,
+                          "status": "failed",
+                          "duration": 351,
+                          "error": {
+                            "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n",
+                            "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:342:18",
+                            "location": {
+                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                              "column": 18,
+                              "line": 342
+                            },
+                            "snippet": "  340 |   test.describe('Page Structure', () => {\n  341 |     test('should have proper heading hierarchy', async ({ page }) => {\n> 342 |       await page.goto('/account')\n      |                  ^\n  343 |       await page.waitForLoadState('networkidle')\n  344 |\n  345 |       // Get all headings"
+                          },
+                          "errors": [
+                            {
+                              "location": {
+                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                                "column": 18,
+                                "line": 342
+                              },
+                              "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n\n  340 |   test.describe('Page Structure', () => {\n  341 |     test('should have proper heading hierarchy', async ({ page }) => {\n> 342 |       await page.goto('/account')\n      |                  ^\n  343 |       await page.waitForLoadState('networkidle')\n  344 |\n  345 |       // Get all headings\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:342:18"
+                            }
+                          ],
+                          "stdout": [],
+                          "stderr": [],
+                          "retry": 0,
+                          "startTime": "2026-03-31T17:34:59.277Z",
+                          "annotations": [],
+                          "attachments": [
+                            {
+                              "name": "screenshot",
+                              "contentType": "image/png",
+                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-4bb5f-ve-proper-heading-hierarchy-chromium/test-failed-1.png"
+                            }
+                          ],
+                          "errorLocation": {
+                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
+                            "column": 18,
+                            "line": 342
+                          }
+                        }
+                      ],
+                      "status": "unexpected"
                     }
                   ],
                   "id": "3d99fc672c1ef9f8bd39-6c2fc1fb79f726a6377d",
@@ -675,2397 +1239,15 @@
           ]
         }
       ]
-    },
-    {
-      "title": "journey-account.spec.ts",
-      "file": "journey-account.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "Patron Journey: Account",
-          "file": "journey-account.spec.ts",
-          "line": 26,
-          "column": 6,
-          "specs": [],
-          "suites": [
-            {
-              "title": "Account Navigation (desktop)",
-              "file": "journey-account.spec.ts",
-              "line": 28,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should load account page on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-6de4846f4c6a9c8949fe",
-                  "file": "journey-account.spec.ts",
-                  "line": 36,
-                  "column": 7
-                },
-                {
-                  "title": "should display account navigation tabs on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-a9e62f9fab9b16c8252a",
-                  "file": "journey-account.spec.ts",
-                  "line": 46,
-                  "column": 7
-                },
-                {
-                  "title": "should display account overview on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-40b017afe8cddafcbc2f",
-                  "file": "journey-account.spec.ts",
-                  "line": 61,
-                  "column": 7
-                },
-                {
-                  "title": "should navigate between checkouts and holds on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-dd0411023b2a5875e9d0",
-                  "file": "journey-account.spec.ts",
-                  "line": 75,
-                  "column": 7
-                },
-                {
-                  "title": "should display account settings on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-c176efaaeb44838ce2e2",
-                  "file": "journey-account.spec.ts",
-                  "line": 102,
-                  "column": 7
-                },
-                {
-                  "title": "should handle accessibility on account page (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-ecfcaf09e68fb6a98fdd",
-                  "file": "journey-account.spec.ts",
-                  "line": 117,
-                  "column": 7
-                },
-                {
-                  "title": "should verify tab keyboard navigation on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-67aba9ae5ab0292c7eb8",
-                  "file": "journey-account.spec.ts",
-                  "line": 133,
-                  "column": 7
-                },
-                {
-                  "title": "should display fines or billing info on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-3dfdbc9e08bac65a5317",
-                  "file": "journey-account.spec.ts",
-                  "line": 158,
-                  "column": 7
-                },
-                {
-                  "title": "should verify ARIA live region updates on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-f1bf4ce7274aeef951c3",
-                  "file": "journey-account.spec.ts",
-                  "line": 173,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Account Navigation (mobile)",
-              "file": "journey-account.spec.ts",
-              "line": 28,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should load account page on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-70076b9765af6971bf0e",
-                  "file": "journey-account.spec.ts",
-                  "line": 36,
-                  "column": 7
-                },
-                {
-                  "title": "should display account navigation tabs on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-29783ef22dc55707eb62",
-                  "file": "journey-account.spec.ts",
-                  "line": 46,
-                  "column": 7
-                },
-                {
-                  "title": "should display account overview on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-70d7c1584ced2b7480a4",
-                  "file": "journey-account.spec.ts",
-                  "line": 61,
-                  "column": 7
-                },
-                {
-                  "title": "should navigate between checkouts and holds on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-5af69566b2a25390aa22",
-                  "file": "journey-account.spec.ts",
-                  "line": 75,
-                  "column": 7
-                },
-                {
-                  "title": "should display account settings on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-117fceb2c900b3c2188c",
-                  "file": "journey-account.spec.ts",
-                  "line": 102,
-                  "column": 7
-                },
-                {
-                  "title": "should handle accessibility on account page (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-1ee569f4da956f44a6b6",
-                  "file": "journey-account.spec.ts",
-                  "line": 117,
-                  "column": 7
-                },
-                {
-                  "title": "should verify tab keyboard navigation on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-2744c68986e0682e3e3d",
-                  "file": "journey-account.spec.ts",
-                  "line": 133,
-                  "column": 7
-                },
-                {
-                  "title": "should display fines or billing info on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-25db26c8be05d369a706",
-                  "file": "journey-account.spec.ts",
-                  "line": 158,
-                  "column": 7
-                },
-                {
-                  "title": "should verify ARIA live region updates on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-8c1e28c53b23c952462d",
-                  "file": "journey-account.spec.ts",
-                  "line": 173,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Account Navigation (tablet)",
-              "file": "journey-account.spec.ts",
-              "line": 28,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should load account page on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-e83660044615b58447d3",
-                  "file": "journey-account.spec.ts",
-                  "line": 36,
-                  "column": 7
-                },
-                {
-                  "title": "should display account navigation tabs on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-4be9e159becf490fde2e",
-                  "file": "journey-account.spec.ts",
-                  "line": 46,
-                  "column": 7
-                },
-                {
-                  "title": "should display account overview on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-d103c0ee17326542a090",
-                  "file": "journey-account.spec.ts",
-                  "line": 61,
-                  "column": 7
-                },
-                {
-                  "title": "should navigate between checkouts and holds on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-a42d078e4890faf20335",
-                  "file": "journey-account.spec.ts",
-                  "line": 75,
-                  "column": 7
-                },
-                {
-                  "title": "should display account settings on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-f17e913dd71aad42c54f",
-                  "file": "journey-account.spec.ts",
-                  "line": 102,
-                  "column": 7
-                },
-                {
-                  "title": "should handle accessibility on account page (tablet)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-3e74293e5f6c11bc6a57",
-                  "file": "journey-account.spec.ts",
-                  "line": 117,
-                  "column": 7
-                },
-                {
-                  "title": "should verify tab keyboard navigation on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-3108871d868bed8907e8",
-                  "file": "journey-account.spec.ts",
-                  "line": 133,
-                  "column": 7
-                },
-                {
-                  "title": "should display fines or billing info on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-023e033fddc015836bb1",
-                  "file": "journey-account.spec.ts",
-                  "line": 158,
-                  "column": 7
-                },
-                {
-                  "title": "should verify ARIA live region updates on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-4ca9f1dbc2ee77a11890",
-                  "file": "journey-account.spec.ts",
-                  "line": 173,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Performance",
-              "file": "journey-account.spec.ts",
-              "line": 189,
-              "column": 8,
-              "specs": [
-                {
-                  "title": "account page should load within performance budget",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-00b863cc4cec02027fba",
-                  "file": "journey-account.spec.ts",
-                  "line": 190,
-                  "column": 5
-                },
-                {
-                  "title": "account interactions should be responsive",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4f8c765f771700366be5-21615276cc97346a2b28",
-                  "file": "journey-account.spec.ts",
-                  "line": 200,
-                  "column": 5
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "journey-checkin.spec.ts",
-      "file": "journey-checkin.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "Patron Journey: Check-in",
-          "file": "journey-checkin.spec.ts",
-          "line": 24,
-          "column": 6,
-          "specs": [],
-          "suites": [
-            {
-              "title": "Check-in Flow (desktop)",
-              "file": "journey-checkin.spec.ts",
-              "line": 26,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should navigate to check-in interface on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-8c8b41fa4a0097be5002",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 34,
-                  "column": 7
-                },
-                {
-                  "title": "should display check-in form or interface on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-6abe98212bf18a169e21",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 61,
-                  "column": 7
-                },
-                {
-                  "title": "should handle barcode input on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-49ee064d5acadbf13236",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 84,
-                  "column": 7
-                },
-                {
-                  "title": "should verify check-in modal accessibility on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-2a66e55a7b63b7238eba",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 106,
-                  "column": 7
-                },
-                {
-                  "title": "should handle modal dialog if check-in shows holds interrupt on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-7e5c06c12b6c3cf4bf94",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 122,
-                  "column": 7
-                },
-                {
-                  "title": "should verify focus management in check-in flow on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-04b1fafea8752e98ac55",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 144,
-                  "column": 7
-                },
-                {
-                  "title": "should display confirmation message on successful check-in on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-bfc1fae65f3558ad53eb",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 160,
-                  "column": 7
-                },
-                {
-                  "title": "should verify live region for check-in updates on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-ea31277004c4e43f2e97",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 178,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Check-in Flow (tablet)",
-              "file": "journey-checkin.spec.ts",
-              "line": 26,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should navigate to check-in interface on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-2a0cc9f69aa945987250",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 34,
-                  "column": 7
-                },
-                {
-                  "title": "should display check-in form or interface on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-807023ffee04d9dc8377",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 61,
-                  "column": 7
-                },
-                {
-                  "title": "should handle barcode input on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-faf444ee9e966d8a85ee",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 84,
-                  "column": 7
-                },
-                {
-                  "title": "should verify check-in modal accessibility on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-fd14dbcf1a853f48f646",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 106,
-                  "column": 7
-                },
-                {
-                  "title": "should handle modal dialog if check-in shows holds interrupt on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-20380d929584ba72a68e",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 122,
-                  "column": 7
-                },
-                {
-                  "title": "should verify focus management in check-in flow on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-0d64391befe86d1a48f6",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 144,
-                  "column": 7
-                },
-                {
-                  "title": "should display confirmation message on successful check-in on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-f499f3c54cf60de3b332",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 160,
-                  "column": 7
-                },
-                {
-                  "title": "should verify live region for check-in updates on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-5f7eef78baaa9baa21f7",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 178,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Performance",
-              "file": "journey-checkin.spec.ts",
-              "line": 194,
-              "column": 8,
-              "specs": [
-                {
-                  "title": "check-in interface should load within performance budget",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-63e71b409b9a60f83807",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 195,
-                  "column": 5
-                },
-                {
-                  "title": "check-in interactions should be fast",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "5b7f24b52511ace0b672-02bc75206ad01fef0fe9",
-                  "file": "journey-checkin.spec.ts",
-                  "line": 205,
-                  "column": 5
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "journey-register.spec.ts",
-      "file": "journey-register.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "Patron Journey: Register",
-          "file": "journey-register.spec.ts",
-          "line": 24,
-          "column": 6,
-          "specs": [],
-          "suites": [
-            {
-              "title": "Registration (desktop)",
-              "file": "journey-register.spec.ts",
-              "line": 26,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should load registration page on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-33f6aad1854cb489fe42",
-                  "file": "journey-register.spec.ts",
-                  "line": 34,
-                  "column": 7
-                },
-                {
-                  "title": "should display all form fields on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-4d943682f355cd6b3541",
-                  "file": "journey-register.spec.ts",
-                  "line": 46,
-                  "column": 7
-                },
-                {
-                  "title": "should validate required fields on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-b67e903eddf4b12089d7",
-                  "file": "journey-register.spec.ts",
-                  "line": 68,
-                  "column": 7
-                },
-                {
-                  "title": "should handle form submission flow on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-fdc5242e97eca4be9356",
-                  "file": "journey-register.spec.ts",
-                  "line": 89,
-                  "column": 7
-                },
-                {
-                  "title": "should handle accessibility on registration form (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-aaec0bfa2e8a4a47adbc",
-                  "file": "journey-register.spec.ts",
-                  "line": 142,
-                  "column": 7
-                },
-                {
-                  "title": "should manage focus properly on form errors (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-620807c45b283aab8665",
-                  "file": "journey-register.spec.ts",
-                  "line": 158,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Registration (mobile)",
-              "file": "journey-register.spec.ts",
-              "line": 26,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should load registration page on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-2ab350a835abe81d0080",
-                  "file": "journey-register.spec.ts",
-                  "line": 34,
-                  "column": 7
-                },
-                {
-                  "title": "should display all form fields on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-fe1025e854910ae7944f",
-                  "file": "journey-register.spec.ts",
-                  "line": 46,
-                  "column": 7
-                },
-                {
-                  "title": "should validate required fields on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-30555b14ac947efcc4db",
-                  "file": "journey-register.spec.ts",
-                  "line": 68,
-                  "column": 7
-                },
-                {
-                  "title": "should handle form submission flow on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-64215cc73ac7c4c843d1",
-                  "file": "journey-register.spec.ts",
-                  "line": 89,
-                  "column": 7
-                },
-                {
-                  "title": "should handle accessibility on registration form (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-ba6aef5c6b89ca7c67e2",
-                  "file": "journey-register.spec.ts",
-                  "line": 142,
-                  "column": 7
-                },
-                {
-                  "title": "should manage focus properly on form errors (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-b2f896802b7d69d03744",
-                  "file": "journey-register.spec.ts",
-                  "line": 158,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Registration (tablet)",
-              "file": "journey-register.spec.ts",
-              "line": 26,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should load registration page on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-5fd9d69efccbf7021498",
-                  "file": "journey-register.spec.ts",
-                  "line": 34,
-                  "column": 7
-                },
-                {
-                  "title": "should display all form fields on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-be07db7ed36fbd1ee856",
-                  "file": "journey-register.spec.ts",
-                  "line": 46,
-                  "column": 7
-                },
-                {
-                  "title": "should validate required fields on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-97daed8b5425dd869354",
-                  "file": "journey-register.spec.ts",
-                  "line": 68,
-                  "column": 7
-                },
-                {
-                  "title": "should handle form submission flow on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-858da96224c51fce3298",
-                  "file": "journey-register.spec.ts",
-                  "line": 89,
-                  "column": 7
-                },
-                {
-                  "title": "should handle accessibility on registration form (tablet)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-3b827d7c26d39babf4eb",
-                  "file": "journey-register.spec.ts",
-                  "line": 142,
-                  "column": 7
-                },
-                {
-                  "title": "should manage focus properly on form errors (tablet)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-02c1d326d0cd540f62bc",
-                  "file": "journey-register.spec.ts",
-                  "line": 158,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Performance",
-              "file": "journey-register.spec.ts",
-              "line": 184,
-              "column": 8,
-              "specs": [
-                {
-                  "title": "registration page should load within performance budget",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "f3742217bf5bf5d5d349-d0f7fc64424f12b218ea",
-                  "file": "journey-register.spec.ts",
-                  "line": 185,
-                  "column": 5
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "journey-renewal.spec.ts",
-      "file": "journey-renewal.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "Patron Journey: Renewal",
-          "file": "journey-renewal.spec.ts",
-          "line": 24,
-          "column": 6,
-          "specs": [],
-          "suites": [
-            {
-              "title": "Renewal Flow (desktop)",
-              "file": "journey-renewal.spec.ts",
-              "line": 26,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should navigate to account/checkouts on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-b39a5ffe8089cd7058f4",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 34,
-                  "column": 7
-                },
-                {
-                  "title": "should display checkouts section on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-229604ea75ee815985de",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 46,
-                  "column": 7
-                },
-                {
-                  "title": "should display renewal button on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-78f4ad0b7f4c9de4f7e4",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 65,
-                  "column": 7
-                },
-                {
-                  "title": "should handle renewal interaction on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-9a4a2b45d6697e2ac487",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 80,
-                  "column": 7
-                },
-                {
-                  "title": "should verify accessibility on renewal flow (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-7b4e121228973274f6af",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 111,
-                  "column": 7
-                },
-                {
-                  "title": "should handle modal accessibility (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-dca7624a423ffc6bf584",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 127,
-                  "column": 7
-                },
-                {
-                  "title": "should verify renewal confirmation text (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-202b70168b43a928e693",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 159,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Renewal Flow (mobile)",
-              "file": "journey-renewal.spec.ts",
-              "line": 26,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should navigate to account/checkouts on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-f835809e4da52b8d3aee",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 34,
-                  "column": 7
-                },
-                {
-                  "title": "should display checkouts section on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-53529238abe1d59291c1",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 46,
-                  "column": 7
-                },
-                {
-                  "title": "should display renewal button on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-2343e24c0311bfc2a22e",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 65,
-                  "column": 7
-                },
-                {
-                  "title": "should handle renewal interaction on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-3ff1f7d3fe7c4c78c430",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 80,
-                  "column": 7
-                },
-                {
-                  "title": "should verify accessibility on renewal flow (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-ba8becc30cc650b48adb",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 111,
-                  "column": 7
-                },
-                {
-                  "title": "should handle modal accessibility (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-4638166121d6db935c1d",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 127,
-                  "column": 7
-                },
-                {
-                  "title": "should verify renewal confirmation text (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-dc89eaf7e778ccd17528",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 159,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Renewal Flow (tablet)",
-              "file": "journey-renewal.spec.ts",
-              "line": 26,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should navigate to account/checkouts on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-3314b92c2211a59ef65c",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 34,
-                  "column": 7
-                },
-                {
-                  "title": "should display checkouts section on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-7b30e3828626a83bb723",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 46,
-                  "column": 7
-                },
-                {
-                  "title": "should display renewal button on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-3d27c3d1504e380459e8",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 65,
-                  "column": 7
-                },
-                {
-                  "title": "should handle renewal interaction on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-eaaa9e03ab7d3bab24bb",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 80,
-                  "column": 7
-                },
-                {
-                  "title": "should verify accessibility on renewal flow (tablet)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-8731d3bd051c2798a11e",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 111,
-                  "column": 7
-                },
-                {
-                  "title": "should handle modal accessibility (tablet)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-8d6f8a101cd82920c495",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 127,
-                  "column": 7
-                },
-                {
-                  "title": "should verify renewal confirmation text (tablet)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-c8bc5c1d1f16e2508dc0",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 159,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Performance",
-              "file": "journey-renewal.spec.ts",
-              "line": 176,
-              "column": 8,
-              "specs": [
-                {
-                  "title": "account/renewal page should load within performance budget",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "4d9417bb68ff38777cf3-1d8adf47890700b43769",
-                  "file": "journey-renewal.spec.ts",
-                  "line": 177,
-                  "column": 5
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "journey-search-hold.spec.ts",
-      "file": "journey-search-hold.spec.ts",
-      "column": 0,
-      "line": 0,
-      "specs": [],
-      "suites": [
-        {
-          "title": "Patron Journey: Search → Hold",
-          "file": "journey-search-hold.spec.ts",
-          "line": 29,
-          "column": 6,
-          "specs": [],
-          "suites": [
-            {
-              "title": "Search & Hold (desktop)",
-              "file": "journey-search-hold.spec.ts",
-              "line": 31,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should load catalog on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-437f24d02204a23946a7",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 39,
-                  "column": 7
-                },
-                {
-                  "title": "should search for \"fiction\" and display results on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-70d7cd4e44a8674d2874",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 54,
-                  "column": 9
-                },
-                {
-                  "title": "should search for \"technology\" and display results on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-3e7e9dce07e0982e2ab9",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 54,
-                  "column": 9
-                },
-                {
-                  "title": "should search for \"mystery\" and display results on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-dff4e6555b2074bbe81e",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 54,
-                  "column": 9
-                },
-                {
-                  "title": "should handle accessibility on search results (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-5ac771fb6ad69e3ebac2",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 84,
-                  "column": 7
-                },
-                {
-                  "title": "should verify keyboard navigation on search (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-a8ff9e4a8f145fdf5461",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 96,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Search & Hold (mobile)",
-              "file": "journey-search-hold.spec.ts",
-              "line": 31,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should load catalog on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-f7ec92325b82d38e1ff7",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 39,
-                  "column": 7
-                },
-                {
-                  "title": "should search for \"fiction\" and display results on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-f0c63135ef66179ffb4b",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 54,
-                  "column": 9
-                },
-                {
-                  "title": "should search for \"technology\" and display results on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-912f98957feb3ecab828",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 54,
-                  "column": 9
-                },
-                {
-                  "title": "should search for \"mystery\" and display results on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-691b5c4573ae39beaad1",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 54,
-                  "column": 9
-                },
-                {
-                  "title": "should handle accessibility on search results (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-2c76bd9b2ea188cb8ad4",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 84,
-                  "column": 7
-                },
-                {
-                  "title": "should verify keyboard navigation on search (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-d24ceecff26c5fb9b7c2",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 96,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Search & Hold (tablet)",
-              "file": "journey-search-hold.spec.ts",
-              "line": 31,
-              "column": 10,
-              "specs": [
-                {
-                  "title": "should load catalog on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-3f46043d6a1e6282c8dd",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 39,
-                  "column": 7
-                },
-                {
-                  "title": "should search for \"fiction\" and display results on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-33345887dc895a29ec10",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 54,
-                  "column": 9
-                },
-                {
-                  "title": "should search for \"technology\" and display results on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-488dac8979f8d7010a2e",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 54,
-                  "column": 9
-                },
-                {
-                  "title": "should search for \"mystery\" and display results on tablet",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-9d5ee3971713991ed86c",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 54,
-                  "column": 9
-                },
-                {
-                  "title": "should handle accessibility on search results (tablet)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-99c40161ee195694f615",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 84,
-                  "column": 7
-                },
-                {
-                  "title": "should verify keyboard navigation on search (tablet)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-10bb684cfe0e7b281beb",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 96,
-                  "column": 7
-                }
-              ]
-            },
-            {
-              "title": "Performance",
-              "file": "journey-search-hold.spec.ts",
-              "line": 110,
-              "column": 8,
-              "specs": [
-                {
-                  "title": "catalog should load within performance budget",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [],
-                      "status": "skipped"
-                    }
-                  ],
-                  "id": "587bff148be68bc2f12c-a8027beaded6e35f6fbc",
-                  "file": "journey-search-hold.spec.ts",
-                  "line": 111,
-                  "column": 5
-                }
-              ]
-            }
-          ]
-        }
-      ]
     }
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-02-22T20:38:50.023Z",
-    "duration": 417.0049999999999,
-    "expected": 0,
-    "skipped": 130,
-    "unexpected": 0,
+    "startTime": "2026-03-31T17:34:14.627Z",
+    "duration": 45416.876000000004,
+    "expected": 17,
+    "skipped": 0,
+    "unexpected": 6,
     "flaky": 0
   }
 }

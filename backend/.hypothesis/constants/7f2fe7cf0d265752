@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/annual_report_service.py
-# hypothesis_version: 6.151.8
-
-[100, 2000, '0', 'Report not found', 'active_patrons', 'adult', 'adult_programs_count', 'child_0_5', 'child_6_12', 'children', 'days_open_per_week', 'facility_expenditure', 'fines', 'has_bookmobile', 'items_by_format', 'min_value', 'non_resident_patrons', 'number_of_locations', 'other', 'patrons_by_age_group', 'programs_by_audience', 'required', 'resident_patrons', 'revenue_by_source', 'senior', 'senior_65', 'teen', 'teen_13_18', 'total_', 'total_checkouts', 'total_expenditure', 'total_holds_filled', 'total_holds_placed', 'total_items_owned', 'total_library_visits', 'total_patrons', 'total_programs', 'total_renewals', 'total_returns', 'total_staff_fte', 'total_titles_owned', 'total_visits', 'visit_growth_percent', 'volunteer_hours', 'wifi_enabled', 'wifi_sessions']

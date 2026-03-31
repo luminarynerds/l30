@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/notifications/base.py
-# hypothesis_version: 6.151.8
-
-['Max retries exceeded', 'failed', 'pending_retries', 'processed', 'sent']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/board/attendance.py
-# hypothesis_version: 6.151.8
-
-[400, 403, 404, 500, '/board/meetings', 'ADMIN', 'DIRECTOR', 'Meeting not found', 'MeetingAttendance', 'Reason for absence', 'STAFF', 'SUPER_ADMIN', 'User ID to check in', 'User ID to check out', '^(present|tardy)$', 'attendance_status', 'attended_remotely', 'board-attendance', 'checked_in_at', 'checked_in_by', 'checked_out_at', 'checked_out_by', 'excused', 'marked_at', 'marked_by', 'new_status', 'old_status', 'present', 'reason', 'remote_method', 'user_id']

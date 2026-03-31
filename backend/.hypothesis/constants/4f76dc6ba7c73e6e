@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/domain/finance/value_objects/__init__.py
-# hypothesis_version: 6.151.8
-
-['FinePolicyType', 'FineStatus', 'FineType', 'PaymentMethod']

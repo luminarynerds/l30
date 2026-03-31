@@ -595,11 +595,11 @@ RETRY_COUNT=0
 BACKEND_HEALTHY=false
 
 while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-    HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/api/v1/health 2>/dev/null || echo "000")
+    HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8804/api/v1/health 2>/dev/null || echo "000")
     if [ "$HTTP_CODE" = "200" ]; then
         BACKEND_HEALTHY=true
         log_success "Backend health check passed (HTTP $HTTP_CODE)"
-        HEALTH_RESPONSE=$(curl -s http://localhost:8000/api/v1/health 2>/dev/null)
+        HEALTH_RESPONSE=$(curl -s http://localhost:8804/api/v1/health 2>/dev/null)
         if command -v jq > /dev/null 2>&1 && echo "$HEALTH_RESPONSE" | jq . > /dev/null 2>&1; then
             echo "$HEALTH_RESPONSE" | jq '.' | tee -a "$LOG_FILE"
         else
@@ -622,7 +622,7 @@ fi
 
 # Frontend health check
 log "Checking frontend accessibility..."
-FRONTEND_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000 2>/dev/null || echo "000")
+FRONTEND_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:808181 2>/dev/null || echo "000")
 if [ "$FRONTEND_CODE" = "200" ] || [ "$FRONTEND_CODE" = "304" ]; then
     log_success "Frontend accessible (HTTP $FRONTEND_CODE)"
 else
@@ -631,7 +631,7 @@ fi
 
 # Nginx health check
 log "Checking nginx..."
-NGINX_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:80 2>/dev/null || echo "000")
+NGINX_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8081 2>/dev/null || echo "000")
 if [ "$NGINX_CODE" != "000" ]; then
     log_success "Nginx responding (HTTP $NGINX_CODE)"
 else

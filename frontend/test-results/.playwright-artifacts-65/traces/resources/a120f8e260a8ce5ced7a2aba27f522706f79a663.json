@@ -1,1 +1,0 @@
-{"error":{"code":"RATE_LIMIT_EXCEEDED","message":"Rate limit exceeded for auth endpoints. Limit: 10 requests per minute.","category":"auth","limit":10,"window_seconds":60}}

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/unified_reversal_service.py
-# hypothesis_version: 6.151.8
-
-['Payment error', 'Recovery requested', 'Staff correction', 'Suspension reversed']

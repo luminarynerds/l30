@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/utils/identifier_normalizer.py
-# hypothesis_version: 6.151.8
-
-['978', 'X', 'Xx', '[^0-9Xx]', '\\D', '\\s+', '^(ocm|ocn|on)', '^\\(OCoLC\\)', '^\\d{9}[0-9X]$']

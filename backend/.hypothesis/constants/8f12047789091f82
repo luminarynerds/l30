@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/learning_platform_service.py
-# hypothesis_version: 6.151.8
-
-[0.5, 1.0, 100, 'Checkpoint not found', 'answer', 'answers', 'assessments', 'attempt_id', 'badge_type', 'checkpoint_id', 'course_ids', 'courses', 'daily', 'description', 'duration', 'earned_at', 'end', 'end_date', 'error', 'explicit', 'icon_url', 'id', 'is_completed', 'is_correct', 'length', 'lesson_ids', 'lessons', 'lessons_completed', 'max_points', 'max_score', 'medium', 'milestone_type', 'min_score', 'min_streak', 'min_xp', 'multiple_choice', 'name', 'passed', 'percentage', 'period', 'points', 'progress_percentage', 'question_id', 'quizzes_taken', 'rarity', 'score', 'session_id', 'skill_ids', 'start', 'status', 'streak_days', 'title', 'total_completions', 'total_enrollments', 'total_time_minutes', 'total_users', 'true_false', 'value', 'weekly', 'xp_awarded', 'xp_earned', 'xp_reward']

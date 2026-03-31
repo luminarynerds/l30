@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/journey_instrumentation.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100, 255, 'Account Self-Service', 'Register', 'Renewal', 'Search→Hold', 'Staff Check-in', 'account_self_service', 'alert_timestamp', 'created_at', 'device_type', 'event_timestamp', 'idx_alert_unresolved', 'idx_dropoff_journey', 'idx_dropoff_stage', 'idx_journey_session', 'is_resolved', 'journey_alerts', 'journey_dropoffs', 'journey_events', 'journey_metrics', 'journey_type', 'last_completed_stage', 'metric_time', 'register', 'renewal', 'search_to_hold', 'segment_key', 'session_id', 'staff_checkin', 'user_type']

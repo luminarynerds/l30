@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/genealogy_research_service.py
-# hypothesis_version: 6.151.8
-
-[0.0, 0.1, 0.15, 0.2, 0.25, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 100.0, 100, 200, 'CC-BY-4.0', 'active_guidance', 'birth_date', 'birth_date_match', 'birth_place', 'both', 'census', 'children', 'collaborator_count', 'document', 'down', 'en', 'gender', 'generation_count', 'id', 'immigration', 'location', 'location_match', 'name', 'name_match', 'name_similarity', 'nodes', 'note', 'ocr_complete', 'parents', 'pending_record_links', 'person', 'person_count', 'project_id', 'recent_documents', 'recent_persons', 'relationships', 'relevance_score', 'result_type', 'root_person_id', 'same_birth_date', 'same_gender', 'siblings', 'similar_birth_date', 'similar_birth_place', 'snippet', 'spouses', 'surname', 'surname_match', 'title', 'unresolved_notes', 'up', 'vital_records']

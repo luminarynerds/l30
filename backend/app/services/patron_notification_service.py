@@ -21,7 +21,7 @@ from typing import Optional
 from sqlalchemy import select, and_, func, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.domain.shared.events.base import DomainEvent
+from app.core.domain_events import DomainEvent
 from app.models.notification import (
     PatronNotification,
     PatronNotificationCategory,

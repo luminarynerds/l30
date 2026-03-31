@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/ai_tools.py
-# hypothesis_version: 6.151.8
-
-[0.7, 100, 500, 'ai_tools', 'llama3.2:3b', 'users.id']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/health.py
-# hypothesis_version: 6.151.8
-
-[',', '/health', '/health/cache', '/health/cache/warm', '/health/detailed', '/health/live', '/health/ready', '/health/startup', '1.0.0', 'Basic liveness check', 'Cache warming status', 'Liveness probe', 'SELECT 1', 'SELECT version()', 'Startup probe', 'alive', 'checks', 'completed', 'connected', 'connected_clients', 'database', 'degraded', 'environment', 'error', 'failed', 'health', 'healthy', 'lsc-library', 'ok', 'postgresql', 'ready', 'redis', 'redis_connected', 'redis_version', 'response_time_ms', 'service', 'started', 'starting', 'status', 'timestamp', 'type', 'unhealthy', 'unknown', 'uptime', 'uptime_days', 'uptime_in_days', 'used_memory_human', 'utf-8', 'version']

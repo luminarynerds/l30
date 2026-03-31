@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/ai_tools.py
-# hypothesis_version: 6.151.8
-
-[0.0, 0.7, 2.0, 120.0, 100, 200, 500, 1000, 2000, 4000, '/admin/tools', '/ai-tools', '/{tool_id}', '/{tool_id}/chat', 'OLLAMA_BASE_URL', 'ai-tools', 'base_url', 'content', 'enabled_tools', 'last_used_at', 'llama3.2:3b', 'model', 'name', 'num_predict', 'ollama', 'options', 'prompt', 'response', 'role', 'stream', 'system', 'temperature', 'tool_id', 'tools', 'total_tools', 'total_usage', 'usage_count', 'user']

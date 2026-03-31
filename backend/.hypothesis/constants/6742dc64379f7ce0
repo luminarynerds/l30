@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/reversal/enhanced_strategy.py
-# hypothesis_version: 6.151.8
-
-['Recovery requested', 'Suspension reversed', 'amount_paid', 'amount_refunded', 'checkout_id', 'due_date', 'entity_id', 'entity_type', 'fine_id', 'hold_id', 'hold_status', 'item_id', 'new_due_date', 'new_renewal_count', 'new_status', 'old_due_date', 'old_renewal_count', 'old_status', 'patron_id', 'patron_status', 'reason', 'recovered', 'renewal_count', 'status']

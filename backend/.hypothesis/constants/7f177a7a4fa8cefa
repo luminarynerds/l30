@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/barcode_service.py
-# hypothesis_version: 6.151.8
-
-[127, 128, '$', '%', '*', '+', '-', '.', '/', '0', '0123456789-$:/.+', '1', '2', '3', '4', '5', '6', '7', '8', '9', ':', 'A', 'ABCD', 'ABCDTN*E', 'ABCDabcdTNtn*Ee', 'B', 'C', 'D', 'E', 'Empty barcode', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'codabar', 'code_128', 'code_39', 'ean_13', 'interleaved_2_of_5', 'unknown', 'upc_a']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/inventory.py
-# hypothesis_version: 6.151.8
-
-[100, 255, 'AuditScan', 'CASCADE', 'CatalogItem', 'Checkout', 'ConditionChange', 'InventoryAudit', 'ItemCopy', 'PurchaseOrderItem', 'User', 'all, delete-orphan', 'audit', 'audit_scans', 'binding_loose', 'catalog_item_id', 'catalog_items.id', 'condition_changes', 'copy_number', 'damage_type_enum', 'damaged', 'donation', 'fair', 'good', 'grant', 'inventory_audits', 'inventory_audits.id', 'item_condition_enum', 'item_copies', 'item_copies.id', 'item_copy', 'missing_cover', 'missing_disc', 'missing_pages', 'new', 'new_condition_enum', 'other', 'poor', 'prev_condition_enum', 'purchase', 'scanned_items', 'spine_damage', 'stains', 'torn_pages', 'transfer', 'users.id', 'water_damage', 'withdrawn', 'writing_marks']

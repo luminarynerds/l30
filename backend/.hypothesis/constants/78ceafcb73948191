@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/suspension_service.py
-# hypothesis_version: 6.151.8
-
-['%B %d, %Y', '0.00', 'Account is inactive', 'amount', 'auto', 'blocked_by', 'fine', 'fine_id', 'lifted_by', 'lifted_count', 'overdue', 'patron_id', 'payment_id', 'reason', 'staff_id', 'suspended_by', 'unblocked_by', 'until', 'user_id']

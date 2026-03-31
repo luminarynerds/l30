@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/google_books_fetcher.py
-# hypothesis_version: 6.151.8
-
-[10.0, '&zoom=1', '&zoom=2', 'ISBN_10', 'ISBN_13', 'MATURE', '^\\d{4}$', '^\\d{4}-\\d{2}$', '^\\d{4}-\\d{2}-\\d{2}$', 'amount', 'authors', 'board book', 'books', 'categories', 'children', 'description', 'early reader', 'fetch_author_books', 'google_books', 'http://', 'https://', 'id', 'identifier', 'imageLinks', 'industryIdentifiers', 'items', 'juvenile', 'key', 'kids', 'listPrice', 'maturityRating', 'maxResults', 'newest', 'orderBy', 'pageCount', 'picture book', 'printType', 'publishedDate', 'publisher', 'q', 'saleInfo', 'search_authors', 'search_books', 'smallThumbnail', 'subtitle', 'teen', 'teenage', 'thumbnail', 'title', 'type', 'volumeInfo', 'ya fiction', 'young adult']

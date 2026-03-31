@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/staff/catalog.py
-# hypothesis_version: 6.151.8
-
-[100, '/catalog', '/catalog/items', '/catalog/{item_id}', '/staff', 'Filter by item type', 'Filter by status', 'Item not found', 'Search query', 'staff-catalog']

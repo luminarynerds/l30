@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/permissions.py
-# hypothesis_version: 6.151.8
-
-['/permissions', '/{permission_id}', 'Permission not found', 'permissions']

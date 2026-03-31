@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/board/reports.py
-# hypothesis_version: 6.151.8
-
-[100, 403, 404, '/board/reports', '/generate', '/schedules', '/templates', '/{report_id}', '/{report_id}/pdf', 'Board Report', 'Library System', 'PDF file not found', 'Report not found', 'Schedule not found', 'application/pdf', 'board-reports', 'both', 'generated', 'message', 'narrative_prompts', 'pdf', 'powerpoint']

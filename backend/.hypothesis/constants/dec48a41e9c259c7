@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/notification_failure.py
-# hypothesis_version: 6.151.8
-
-[255, 500, 'abandoned', 'channel', 'created_at', 'delivered', 'email', 'next_retry_at', 'notification_metrics', 'pending', 'retrying', 'sms', 'status', 'template_name', 'window_start']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/domain/finance/value_objects/finance_types.py
-# hypothesis_version: 6.151.8
-
-['card', 'cash', 'check', 'daily_rate', 'damaged_item', 'in_collections', 'lost_item', 'maximum_cap', 'online', 'other', 'overdue', 'paid', 'partial', 'processing_fee', 'progressive', 'reading_minutes', 'tiered', 'unpaid', 'waived', 'waiver']

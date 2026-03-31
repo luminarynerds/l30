@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/core/performance_monitoring.py
-# hypothesis_version: 6.151.8
-
-[0.0, 0.6, 0.95, 0.99, 5.0, 100, 200, 500, 1000, 1024, 3600, 5000, '_deltas', '_durations', 'app', 'avg_delta_bytes', 'avg_delta_mb', 'avg_duration_ms', 'avg_error_rate', 'count', 'duration_ms', 'endpoint', 'endpoints', 'error_count', 'error_rate', 'inf', 'is_slow', 'max_delta_bytes', 'max_delta_mb', 'max_duration_ms', 'max_peak_bytes', 'max_peak_mb', 'method', 'min_delta_bytes', 'min_delta_mb', 'min_duration_ms', 'p95_delta_bytes', 'p95_delta_mb', 'p95_duration_ms', 'p99_delta_bytes', 'p99_delta_mb', 'p99_duration_ms', 'problematic', 'queries', 'query', 'slow', 'slow_rate', 'slowest', 'status_codes', 'threshold_ms', 'timestamp', 'top_frequent_queries', 'top_slow_queries', 'total', 'total_endpoints', 'total_requests', 'uptime_hours']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/financial_reports.py
-# hypothesis_version: 6.151.8
-
-[0.01, 100, 120, 365, 1000, 2000, 2100, 10000, '+00:00', '/board/funds', '/cache/clear', '/financial', '/reports/fine-trends', '0.01', '10/minute', '5/minute', 'Cache cleared', 'Content-Disposition', 'Download format', 'Filter by year', 'Pagination offset', 'Use cached results', 'Year for the report', 'Year to analyze', 'Z', '^(pdf|csv|json)$', 'application/pdf', 'budget_variance', 'collection_rate', 'csv', 'data', 'delinquent_accounts', 'delinquent_count', 'excel', 'financial-reports', 'fine_trends', 'limit', 'message', 'month', 'offset', 'ok', 'outstanding_balance', 'outstanding_balances', 'payment_methods', 'pdf', 'report_id', 'report_type', 'reports', 'revenue_summary', 'status', 'success', 'text/csv', 'total_collected', 'total_count', 'total_outstanding', 'total_revenue', 'variance_percentage', 'xlsx', 'year']

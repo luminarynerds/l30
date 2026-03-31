@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/checkout_service.py
-# hypothesis_version: 6.151.8
-
-['Item not found', 'Returned by patron', 'new_due_date', 'old_due_date', 'patron_id', 'renewal_count', 'was_overdue']
