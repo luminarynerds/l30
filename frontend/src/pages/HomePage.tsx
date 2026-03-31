@@ -28,7 +28,7 @@ const ActionGrid = lazy(() => import('@/components/ActionGrid'))
 
 
 const LIBRARY_QUOTES = [
-  { text: "I would kill for a good library.", author: "Moira Rose" },
+  { text: "Nah, who gave yall a whole building full of free books? That is wild.", author: "Druski" },
   { text: "The library is the worst group of people ever assembled in history. They're mean, conniving, rude, and extremely well-read, which makes them dangerous.", author: "Leslie Knope" },
   { text: "I've been to this library before. I spent a lot of time here as a kid, hiding from bullies. You know what's a good book? Everything by Roald Dahl.", author: "Andy Dwyer" },
   { text: "I am not a bookworm. I am a book dragon.", author: "Matilda Wormwood" },
@@ -36,6 +36,7 @@ const LIBRARY_QUOTES = [
   { text: "When you read a book as a child, it becomes a part of your identity in a way that no other reading in your whole life does.", author: "Meg Ryan, You've Got Mail" },
   { text: "I declare after all there is no enjoyment like reading! How much sooner one tires of any thing than of a book!", author: "Caroline Bingley, Pride and Prejudice" },
   { text: "So many books, so little time.", author: "Frank Zappa" },
+  { text: "I love libraries. They're very accepting places.", author: "J.K. Rowling" },
 ]
 
 export default function HomePage(): React.ReactElement {
