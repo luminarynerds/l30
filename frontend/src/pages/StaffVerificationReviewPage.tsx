@@ -87,10 +87,10 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
           <span className={clsx('inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium', badge.color)}>
             {badge.label}
           </span>
-          <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+          <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">
             {new Date(item.created_at).toLocaleDateString()}
           </span>
-          {expanded ? <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" /> : <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />}
+          {expanded ? <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" /> : <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />}
         </div>
       </button>
 

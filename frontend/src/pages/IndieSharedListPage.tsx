@@ -37,7 +37,7 @@ export default function IndieSharedListPage(): React.ReactElement {
   if (error || !list) {
     return (
       <div className="text-center py-16">
-        <Lock className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
+        <Lock className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           List Not Found
         </h1>

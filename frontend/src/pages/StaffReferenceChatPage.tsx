@@ -209,7 +209,7 @@ export default function StaffReferenceChatPage() {
                               <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
                                 Patron
                               </span>
-                              <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 ml-2">
+                              <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 ml-2">
                                 {new Date(msg.created_at).toLocaleString()}
                               </span>
                             </div>
@@ -223,7 +223,7 @@ export default function StaffReferenceChatPage() {
                       <div className="flex justify-end">
                         <div className="max-w-[80%]">
                           <div className="flex items-center justify-end gap-1 mb-1">
-                            <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mr-2">
+                            <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mr-2">
                               {new Date(msg.created_at).toLocaleString()}
                             </span>
                             <span className={`text-xs font-medium ${msg.is_staff_reply ? "text-green-600 dark:text-green-400" : "text-lsc-orange"}`}>

@@ -129,7 +129,7 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
           <Settings className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
           Indie Platform Settings
         </h1>
-        <button onClick={() => saveMutation.mutate()} disabled={!dirty || saveMutation.isPending} className={clsx('flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors', dirty ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90' : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/40 dark:text-lsc-cream/40 cursor-not-allowed')}>
+        <button onClick={() => saveMutation.mutate()} disabled={!dirty || saveMutation.isPending} className={clsx('flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors', dirty ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90' : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/40 dark:text-lsc-cream/60 cursor-not-allowed')}>
           {saved ? <><Check className="w-4 h-4" /> Saved</> : saveMutation.isPending ? <><Loader2 className="w-4 h-4 motion-safe:animate-spin" /> Saving...</> : <><Save className="w-4 h-4" /> Save Changes</>}
         </button>
       </div>
@@ -225,7 +225,7 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
               <div>
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t.label}</span>
                 <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">({t.slug})</span>
-                {t.description && <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">{t.description}</p>}
+                {t.description && <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">{t.description}</p>}
               </div>
               <button onClick={() => toggleUpdateTypeMutation.mutate({ id: t.id, is_active: !t.is_active })} className={clsx('text-xs px-3 py-1 rounded-full font-medium', t.is_active ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300')}>
                 {t.is_active ? 'Active' : 'Disabled'}

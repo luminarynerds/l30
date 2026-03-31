@@ -685,7 +685,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         {/* Empty State */}
         {!loading && searchResults && searchResults.items.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border">
-            <Search className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+            <Search className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
             <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No results yet - let's try again</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center max-w-sm mb-2">
               We didn't find a match, but here are some tips:
@@ -712,7 +712,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         {/* Initial State */}
         {!loading && !searchResults && !error && (
           <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border">
-            <Search className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+            <Search className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
             <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Find something to enjoy</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center max-w-sm mb-4">
               Type anything to get started - a title, author name, topic, or even just a word

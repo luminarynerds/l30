@@ -155,7 +155,7 @@ export default function AdminSettingsHubPage() {
     >
       {/* Search */}
       <div className="mb-6 relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
         <input
           type="text"
           placeholder="Search settings..."
@@ -221,7 +221,7 @@ export default function AdminSettingsHubPage() {
                               {item.description}
                             </p>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange flex-shrink-0 ml-2 transition-colors" />
+                          <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange flex-shrink-0 ml-2 transition-colors" />
                         </Link>
                       </li>
                     ))}

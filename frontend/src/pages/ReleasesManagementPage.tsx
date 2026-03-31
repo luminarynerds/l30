@@ -597,7 +597,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                                 />
                               ) : (
                                 <div className="w-10 h-14 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center">
-                                  <BookOpen className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                                  <BookOpen className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />
                                 </div>
                               )}
                               <div>

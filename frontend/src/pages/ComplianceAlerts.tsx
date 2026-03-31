@@ -170,7 +170,7 @@ export default function ComplianceAlerts(): React.ReactElement {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
               <input
                 type="text"
                 placeholder="Search alerts..."
@@ -298,7 +298,7 @@ export default function ComplianceAlerts(): React.ReactElement {
 
                       <button
                         onClick={() => handleArchive(alert.id)}
-                        className="p-2 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-dark/60 dark:text-lsc-cream/60 dark:hover:text-lsc-cream/60 transition-colors"
+                        className="p-2 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-dark/60 dark:text-lsc-cream/60 dark:hover:text-lsc-cream/60 transition-colors"
                         title="Archive alert"
                       >
                         <Archive className="w-5 h-5" />

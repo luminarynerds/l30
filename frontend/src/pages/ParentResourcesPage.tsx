@@ -96,14 +96,14 @@ export default function ParentResourcesPage() {
           >
             {t('Expand All')}
           </button>
-          <span className="text-lsc-dark/30 dark:text-lsc-cream/30">|</span>
+          <span className="text-lsc-dark/30 dark:text-lsc-cream/60">|</span>
           <button
             onClick={() => setExpandedSections(new Set())}
             className="text-sm text-lsc-orange hover:text-lsc-orange/80 transition-colors"
           >
             {t('Collapse All')}
           </button>
-          <span className="text-lsc-dark/30 dark:text-lsc-cream/30">|</span>
+          <span className="text-lsc-dark/30 dark:text-lsc-cream/60">|</span>
           <button
             onClick={() => window.print()}
             className="flex items-center gap-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
@@ -117,7 +117,7 @@ export default function ParentResourcesPage() {
       {/* Sections */}
       {sections.length === 0 ? (
         <div className="text-center py-12">
-          <BookOpen className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/30 mx-auto mb-3" />
+          <BookOpen className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/50 dark:text-lsc-cream/60">{t('No resources available yet')}</p>
         </div>
       ) : (

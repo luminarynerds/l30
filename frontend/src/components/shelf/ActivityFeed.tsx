@@ -46,9 +46,9 @@ export default function ActivityFeed() {
           Activity & Milestones
         </h2>
         {collapsed ? (
-          <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream transition-colors" aria-hidden="true" />
+          <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream transition-colors" aria-hidden="true" />
         ) : (
-          <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream transition-colors" aria-hidden="true" />
+          <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream transition-colors" aria-hidden="true" />
         )}
       </button>
 
@@ -76,7 +76,7 @@ export default function ActivityFeed() {
                   <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
                     {a.summary}
                   </p>
-                  <span className="text-[10px] text-lsc-dark/40 dark:text-lsc-cream/40 shrink-0 ml-3">
+                  <span className="text-[10px] text-lsc-dark/40 dark:text-lsc-cream/60 shrink-0 ml-3">
                     {new Date(a.occurred_at).toLocaleDateString()}
                   </span>
                 </div>

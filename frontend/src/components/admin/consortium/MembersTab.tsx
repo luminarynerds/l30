@@ -90,7 +90,7 @@ function MembersTab({
   if (!selectedConsortium) {
     return (
       <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-12 text-center">
-        <Users className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
+        <Users className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
         <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
           Select a consortium
         </h3>
@@ -127,7 +127,7 @@ function MembersTab({
 
       {members.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-12 text-center">
-          <Building2 className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
+          <Building2 className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
             No members yet
           </h3>

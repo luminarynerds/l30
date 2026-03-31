@@ -112,7 +112,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
                         />
                       ) : (
                         <div className="w-12 h-16 bg-earth-100 dark:bg-earth-700 rounded-lg flex items-center justify-center">
-                          <BookOpen className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
+                          <BookOpen className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
                         </div>
                       )}
                       <span className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 text-center leading-tight">

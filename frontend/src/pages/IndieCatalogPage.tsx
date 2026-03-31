@@ -177,7 +177,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
           {/* Stats */}
           <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             <span className="flex items-center gap-1">
-              <Star aria-hidden="true" className={clsx('w-3 h-3', ebook.average_rating ? 'text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400' : 'text-lsc-dark/30 dark:text-lsc-cream/30')} />
+              <Star aria-hidden="true" className={clsx('w-3 h-3', ebook.average_rating ? 'text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400' : 'text-lsc-dark/30 dark:text-lsc-cream/60')} />
               {ebook.average_rating
                 ? <>{ebook.average_rating.toFixed(1)} ({ebook.rating_count})</>
                 : <span className="text-lsc-dark/50 dark:text-lsc-cream/50">No ratings yet</span>
@@ -691,7 +691,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             </div>
           ) : (
             <div className="text-center py-12">
-              <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
+              <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 No indie eBooks found. Try adjusting your filters.
               </p>

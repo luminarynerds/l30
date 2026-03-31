@@ -252,7 +252,7 @@ export default function GettingStartedChecklist({
                       </p>
                     </div>
                     {!item.completed && item.action && (
-                      <ChevronDown className="w-4 h-4 -rotate-90 text-lsc-dark/30 dark:text-lsc-cream/30" />
+                      <ChevronDown className="w-4 h-4 -rotate-90 text-lsc-dark/30 dark:text-lsc-cream/60" />
                     )}
                   </button>
                 </li>

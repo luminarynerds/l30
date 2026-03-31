@@ -228,7 +228,7 @@ export default function QuizQuestionEditor({
         <div className="text-center py-12 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
           <HelpCircle
             aria-hidden="true"
-            className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3"
+            className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-3"
           />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
             No quiz questions yet
@@ -268,7 +268,7 @@ export default function QuizQuestionEditor({
                 >
                   <GripVertical
                     aria-hidden="true"
-                    className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30"
+                    className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60"
                   />
                   <span className="w-8 h-8 rounded-full bg-lsc-orange/10 flex items-center justify-center text-sm font-medium text-lsc-orange flex-shrink-0">
                     {qIndex + 1}

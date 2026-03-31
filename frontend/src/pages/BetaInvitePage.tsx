@@ -101,7 +101,7 @@ export default function BetaInvitePage() {
               </Link>
             </div>
 
-            <p className="text-center text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-6">
+            <p className="text-center text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-6">
               Beta access is limited. By joining, you agree to our{' '}
               <Link to="/terms" className="underline">Terms</Link> and{' '}
               <Link to="/privacy" className="underline">Privacy Policy</Link>.

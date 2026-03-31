@@ -260,7 +260,7 @@ export default function AdminCourseFeedbackPage() {
                     <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
                       {fb.user_name || fb.user_email || 'Anonymous'}
                     </p>
-                    <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+                    <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">
                       {new Date(fb.created_at).toLocaleDateString()}
                     </p>
                   </div>

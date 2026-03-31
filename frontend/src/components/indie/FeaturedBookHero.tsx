@@ -35,7 +35,7 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
           className={`h-4 w-4 ${
             i <= rounded
               ? 'text-yellow-400 fill-yellow-400'
-              : 'text-lsc-dark/30 dark:text-lsc-cream/30'
+              : 'text-lsc-dark/30 dark:text-lsc-cream/60'
           }`}
           aria-hidden="true"
         />
@@ -133,7 +133,7 @@ export default function FeaturedBookHero({
             )}
             {!shouldHideFOMO && book.total_borrows > 0 && (
               <span className="flex items-center gap-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-                <Users className="h-4 w-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+                <Users className="h-4 w-4 text-lsc-dark/40 dark:text-lsc-cream/60" aria-hidden="true" />
                 {book.total_borrows} reader{book.total_borrows === 1 ? '' : 's'}
               </span>
             )}

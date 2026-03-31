@@ -85,7 +85,7 @@ export default function CollectibleCardTemplate({
           </div>
 
           <div className="flex items-end justify-between">
-            <span className="text-xs text-gray-400 font-mono">
+            <span className="text-xs text-gray-500 font-mono">
               {card.serial_number}
             </span>
             {card.is_signed && (

@@ -231,7 +231,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                 <img src={formData.cover_url} alt="Cover preview" className="w-20 h-28 object-cover rounded shadow-sm" />
               ) : (
                 <div className="w-20 h-28 bg-lsc-border dark:bg-earth-700 rounded flex items-center justify-center">
-                  <Image className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30" />
+                  <Image className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/60" />
                 </div>
               )}
               <div className="flex-1">

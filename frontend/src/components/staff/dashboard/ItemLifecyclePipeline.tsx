@@ -125,7 +125,7 @@ export default function ItemLifecyclePipeline() {
                 </span>
               </button>
               {idx < PIPELINE_STAGES.length - 1 && (
-                <ChevronRight className="w-5 h-5 text-lsc-dark/20 dark:text-lsc-cream/30 flex-shrink-0 mx-0.5" />
+                <ChevronRight className="w-5 h-5 text-lsc-dark/20 dark:text-lsc-cream/60 flex-shrink-0 mx-0.5" />
               )}
             </div>
           )

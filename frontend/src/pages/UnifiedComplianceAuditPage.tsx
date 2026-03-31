@@ -513,7 +513,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                         {label}
                       </span>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
                   </div>
                 </Link>
               ))}

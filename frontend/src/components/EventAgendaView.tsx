@@ -459,7 +459,7 @@ const EventAgendaView = React.memo(function EventAgendaView({
   if (dayGroups.length === 0) {
     return (
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm p-8 text-center">
-        <Calendar className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
+        <Calendar className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
         <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           No upcoming events
         </h3>

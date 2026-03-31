@@ -463,7 +463,7 @@ export default function TreasurerDashboardPage() {
             </div>
           ) : filteredRecords.length === 0 ? (
             <div className="p-12 text-center">
-              <FileText className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
+              <FileText className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">No invoices found</h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 Adjust your filters or check back when invoices are generated.

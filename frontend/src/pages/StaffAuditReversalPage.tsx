@@ -299,7 +299,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                   </div>
                 ) : auditEntries.length === 0 ? (
                   <div className="p-8 text-center">
-                    <History className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                    <History className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffAuditReversal.noReversibleAuditEntriesFound')}</p>
                   </div>
                 ) : (

@@ -49,7 +49,7 @@ export default function CoverUploadCard({
           {selectedCover && (
             <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <span>{selectedCover.name} ({(selectedCover.size / 1024 / 1024).toFixed(2)} MB)</span>
-              <button onClick={onCoverClear} className="text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/40 dark:hover:text-lsc-cream">
+              <button onClick={onCoverClear} className="text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/60 dark:hover:text-lsc-cream">
                 <X className="w-4 h-4" />
               </button>
             </div>

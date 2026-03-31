@@ -356,7 +356,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
             <div className="space-y-4">
               <div className="flex items-center gap-3 flex-wrap">
                 <div className="relative flex-1 min-w-48">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
                   <input
                     type="text"
                     placeholder="Search volunteers..."
@@ -1134,7 +1134,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                       </div>
                       <button
                         onClick={() => deleteScheduleMutation.mutate({ volunteerId: scheduleVolunteerId, date: entry.date })}
-                        className="p-1 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-red-500 rounded"
+                        className="p-1 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-red-500 rounded"
                         title="Remove entry"
                       >
                         <X className="w-4 h-4" />

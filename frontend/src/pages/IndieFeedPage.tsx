@@ -310,7 +310,7 @@ export default function IndieFeedPage(): React.ReactElement {
               </div>
             ) : (
               <div className="text-center py-16 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl">
-                <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
+                <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                   No books found with the selected filters.
                 </p>

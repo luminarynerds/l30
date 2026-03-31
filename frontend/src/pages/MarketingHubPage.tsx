@@ -197,7 +197,7 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
         </div>
       ) : items.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center border border-lsc-border dark:border-earth-700">
-          <Clock className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
+          <Clock className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             {favoritesOnly ? 'No favorite content yet' : 'No saved content yet. Generate some content and save it!'}
           </p>

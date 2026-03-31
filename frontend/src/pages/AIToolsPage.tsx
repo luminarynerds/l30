@@ -351,7 +351,7 @@ export default function AIToolsPage(): React.ReactElement {
             <span className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Looking for eBooks, movies, or music?</span>
             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">See all digital resources</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
         </Link>
         <Link
           to="/about/ai-policy"
@@ -362,7 +362,7 @@ export default function AIToolsPage(): React.ReactElement {
             <span className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Our position on AI in collections</span>
             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Read the full AI policy</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
+          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors flex-shrink-0" aria-hidden="true" />
         </Link>
       </div>
 

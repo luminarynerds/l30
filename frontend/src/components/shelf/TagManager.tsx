@@ -93,7 +93,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
                       <button
                         onClick={() => setEditingTag(null)}
                         aria-label="Cancel editing"
-                        className="text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        className="text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
                       >
                         <X className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -124,14 +124,14 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
                       <button
                         onClick={() => startEdit(tag)}
                         aria-label={`Rename tag ${tag}`}
-                        className="text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                        className="text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
                       >
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => setConfirmDelete(tag)}
                         aria-label={`Delete tag ${tag}`}
-                        className="text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                        className="text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-red-500 dark:hover:text-red-400 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>

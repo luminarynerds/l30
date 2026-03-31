@@ -436,7 +436,7 @@ export default function MigrationWizardPage() {
                 className={`text-center text-sm font-medium ${
                   STEP_SEQUENCE.indexOf(step) >= i
                     ? 'text-lsc-orange'
-                    : 'text-gray-400 dark:text-gray-600'
+                    : 'text-gray-500 dark:text-gray-600'
                 }`}
               >
                 <div className="text-xs">{STEP_LABELS[s]}</div>
@@ -563,7 +563,7 @@ function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
         </div>
       ) : (
         <div className="space-y-2">
-          <Upload className="w-8 h-8 text-gray-400 mx-auto" />
+          <Upload className="w-8 h-8 text-gray-500 mx-auto" />
           <p className="font-medium text-gray-900 dark:text-white">{t('migrationWizard.dragYourFileHereOr')}</p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Supported formats: CSV, TSV, MARC (.mrc, .xml)

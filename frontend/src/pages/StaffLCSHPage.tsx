@@ -164,7 +164,7 @@ export default function StaffLCSHPage(): React.ReactElement {
               </div>
               {searchResults.length === 0 ? (
                 <div className="p-8 text-center">
-                  <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                     {isSearching ? "Searching..." : "Search for subject headings to see results"}
                   </p>
@@ -209,7 +209,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                 </div>
               ) : !selectedSubject ? (
                 <div className="p-8 text-center">
-                  <Tag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <Tag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                     Select a subject heading to view details
                   </p>

@@ -303,7 +303,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                   </div>
                 ) : states.length === 0 ? (
                   <div className="p-8 text-center">
-                    <Building2 className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                    <Building2 className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No states configured</p>
                   </div>
                 ) : (
@@ -345,7 +345,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                 </div>
                 {!selectedState ? (
                   <div className="p-8 text-center">
-                    <Eye className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                    <Eye className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminStateCompliance.selectAStateToView')}</p>
                   </div>
                 ) : stateDetails ? (
@@ -405,7 +405,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
               </div>
               {deadlines.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Calendar className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <Calendar className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No upcoming deadlines</p>
                 </div>
               ) : (

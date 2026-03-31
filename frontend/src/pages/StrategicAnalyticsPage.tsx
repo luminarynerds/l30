@@ -452,7 +452,7 @@ function UpcomingDeadlinesTable({ goals }: { goals: StrategicGoal[] }) {
   if (goals.length === 0) {
     return (
       <div className="text-center py-8">
-        <Calendar className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
+        <Calendar className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-3" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('strategicAnalytics.noUpcomingDeadlinesInThe')}</p>
       </div>
     );
@@ -514,7 +514,7 @@ function RecentActivityFeed({ updates }: { updates: ProgressUpdate[] }) {
   if (updates.length === 0) {
     return (
       <div className="text-center py-8">
-        <Activity className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
+        <Activity className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-3" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No recent activity</p>
       </div>
     );

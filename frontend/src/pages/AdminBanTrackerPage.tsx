@@ -959,7 +959,7 @@ function AllReportsTab({
         <div className="flex flex-wrap gap-2 items-center">
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
             <input
               type="text"
               placeholder={t('admin.adminBanTracker.searchTitleOrAuthor')}
@@ -1131,7 +1131,7 @@ function AllReportsTab({
         </div>
       ) : reports.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
-          <ShieldAlert className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-2" />
+          <ShieldAlert className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-2" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             No reports match your filters
           </p>
@@ -1380,7 +1380,7 @@ function LetterTemplatesTab({
       {/* Template List */}
       {templates.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
-          <FileText className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-2" />
+          <FileText className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-2" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             No letter templates yet. Create one to get started with advocacy.
           </p>
@@ -1422,7 +1422,7 @@ function LetterTemplatesTab({
                     {template.is_active ? (
                       <Eye className="w-4 h-4 text-green-600 dark:text-green-400" />
                     ) : (
-                      <EyeOff className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      <EyeOff className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
                     )}
                   </button>
                   <button

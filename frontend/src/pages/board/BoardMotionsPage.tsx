@@ -432,7 +432,7 @@ export default function BoardMotionsPage() {
                           <span>{formatDate(motion.created_at)}</span>
                         </div>
                       </div>
-                      <ChevronRight className="h-5 w-5 text-lsc-dark/30 dark:text-lsc-cream/30 shrink-0 mt-2" />
+                      <ChevronRight className="h-5 w-5 text-lsc-dark/30 dark:text-lsc-cream/60 shrink-0 mt-2" />
                     </div>
                   </div>
                 </Link>

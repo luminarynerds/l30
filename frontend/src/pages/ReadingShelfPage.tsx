@@ -30,7 +30,7 @@ export default function ReadingShelfPage() {
   if (!user) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
-        <BookMarked className="w-12 h-12 mx-auto mb-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+        <BookMarked className="w-12 h-12 mx-auto mb-4 text-lsc-dark/40 dark:text-lsc-cream/60" aria-hidden="true" />
         <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">My Reading Shelf</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">Sign in to track your reading.</p>
         <Link to="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">

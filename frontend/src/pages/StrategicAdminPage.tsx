@@ -776,7 +776,7 @@ export default function StrategicAdminPage() {
                 >
                   {/* Drag Handle */}
                   <div className="flex-shrink-0 pt-1 cursor-grab active:cursor-grabbing">
-                    <GripVertical className="h-5 w-5 text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70" />
+                    <GripVertical className="h-5 w-5 text-lsc-dark/30 dark:text-lsc-cream/60 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">

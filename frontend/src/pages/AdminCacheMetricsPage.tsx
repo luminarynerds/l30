@@ -547,7 +547,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                     </h3>
                     {Object.keys(stats.app_metrics.per_prefix).length === 0 ? (
                       <div className="text-center py-8">
-                        <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                        <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminCacheMetrics.noCacheDataYet')}</p>
                         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
                           Metrics will appear after cached requests are made
@@ -610,7 +610,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                     </h3>
                     {Object.keys(stats.app_metrics.ttl_distribution).length === 0 ? (
                       <div className="text-center py-8">
-                        <Clock className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                        <Clock className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No TTL data available</p>
                       </div>
                     ) : (

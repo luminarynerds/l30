@@ -509,7 +509,7 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
         <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">Search External Catalogs</h3>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
             <input
               type="text"
               value={searchQuery}
@@ -534,7 +534,7 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
                   <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
                     {r.author ?? 'Unknown'} {r.isbn ? `· ${r.isbn}` : ''} {r.price != null ? `· ${formatCurrency(r.price)}` : ''}
                   </p>
-                  <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">{r.source}</span>
+                  <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">{r.source}</span>
                 </div>
                 <Button
                   size="sm"
@@ -846,7 +846,7 @@ function SelectionListPanel() {
                     </td>
                     <td className="px-4 py-3 text-right font-mono text-lsc-dark dark:text-lsc-cream">
                       {price != null ? formatCurrency(price) : (
-                        <span className="text-lsc-dark/30 dark:text-lsc-cream/30">—</span>
+                        <span className="text-lsc-dark/30 dark:text-lsc-cream/60">—</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-lsc-dark/60 dark:text-lsc-cream/60">{formatDate(item.requested_at)}</td>

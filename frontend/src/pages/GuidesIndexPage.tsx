@@ -126,7 +126,7 @@ export default function GuidesIndexPage(): React.ReactElement {
                     {guide.description}
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all flex-shrink-0 mt-1" />
+                <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all flex-shrink-0 mt-1" />
               </div>
             </Link>
           ))}

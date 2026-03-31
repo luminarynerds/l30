@@ -191,9 +191,9 @@ export function FinesReviewSection() {
                   )}
                 </div>
                 {isExpanded ? (
-                  <ChevronUp className="w-4 h-4 ml-2 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  <ChevronUp className="w-4 h-4 ml-2 text-lsc-dark/40 dark:text-lsc-cream/60" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 ml-2 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                  <ChevronDown className="w-4 h-4 ml-2 text-lsc-dark/40 dark:text-lsc-cream/60" />
                 )}
               </button>
 
@@ -225,7 +225,7 @@ export function FinesReviewSection() {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 py-2">
+                    <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 py-2">
                       No payments recorded yet.
                     </p>
                   )}

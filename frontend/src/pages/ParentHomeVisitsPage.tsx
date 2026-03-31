@@ -134,7 +134,7 @@ export default function ParentHomeVisitsPage() {
 
       {visits.length === 0 ? (
         <div className="text-center py-12">
-          <Home className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/30 mx-auto mb-3" />
+          <Home className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/50 dark:text-lsc-cream/60">{t('No home visits scheduled')}</p>
         </div>
       ) : (

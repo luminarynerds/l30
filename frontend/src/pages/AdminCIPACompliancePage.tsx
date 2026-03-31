@@ -369,7 +369,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
               </div>
               {sessions.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Monitor className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <Monitor className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active sessions</p>
                 </div>
               ) : (
@@ -434,7 +434,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
               </div>
               {bypasses.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Shield className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <Shield className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active bypasses</p>
                 </div>
               ) : (

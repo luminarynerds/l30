@@ -206,7 +206,7 @@ export default function ReadingAdvisor() {
                           </span>
                         ))}
                       </div>
-                      <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 flex-shrink-0" aria-hidden="true" />
+                      <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 flex-shrink-0" aria-hidden="true" />
                     </Link>
                     <div className="absolute right-12 top-1/2 -translate-y-1/2">
                       <ShelfBookmark catalogItemId={item.id} />

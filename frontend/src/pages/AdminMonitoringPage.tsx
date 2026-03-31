@@ -510,7 +510,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
               </div>
               {thresholds.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Settings className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <Settings className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No thresholds configured</p>
                 </div>
               ) : (

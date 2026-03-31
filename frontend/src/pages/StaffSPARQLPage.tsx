@@ -273,7 +273,7 @@ LIMIT 10`)
               </div>
               {results.results.bindings.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No results found</p>
                 </div>
               ) : (
@@ -313,7 +313,7 @@ LIMIT 10`)
                                   <span className="break-all">{binding[variable].value}</span>
                                 )
                               ) : (
-                                <span className="text-lsc-dark/30 dark:text-lsc-cream/30">-</span>
+                                <span className="text-lsc-dark/30 dark:text-lsc-cream/60">-</span>
                               )}
                             </td>
                           ))}

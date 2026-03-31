@@ -497,7 +497,7 @@ function FilterBar({
         {/* Search */}
         <div className="relative">
           <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60"
             aria-hidden="true"
           />
           <input
@@ -696,7 +696,7 @@ function Pagination({
           p === 'ellipsis' ? (
             <span
               key={`ellipsis-${idx}`}
-              className="px-2 text-lsc-dark/40 dark:text-lsc-cream/40"
+              className="px-2 text-lsc-dark/40 dark:text-lsc-cream/60"
               aria-hidden="true"
             >
               ...

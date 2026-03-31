@@ -166,7 +166,7 @@ export default function SelectionEnrichment({ token, items, onRefresh }: Props) 
                   />
                 ) : (
                   <div className="w-12 h-16 rounded bg-earth-100 dark:bg-earth-700 flex items-center justify-center flex-shrink-0">
-                    <BookOpen className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30" />
+                    <BookOpen className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60" />
                   </div>
                 )}
 
@@ -182,7 +182,7 @@ export default function SelectionEnrichment({ token, items, onRefresh }: Props) 
                         </p>
                       )}
                       {item.isbn && (
-                        <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-0.5">
+                        <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-0.5">
                           ISBN: {item.isbn}
                         </p>
                       )}

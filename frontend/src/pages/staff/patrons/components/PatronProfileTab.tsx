@@ -247,7 +247,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 disabled
                 className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-earth-100 dark:bg-earth-900 text-lsc-dark/50 dark:text-lsc-cream/50 cursor-not-allowed"
               />
-              <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1">{t('patronProfileTab.emailChangesMustBeMade')}</p>
+              <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-1">{t('patronProfileTab.emailChangesMustBeMade')}</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.phone')}</label>

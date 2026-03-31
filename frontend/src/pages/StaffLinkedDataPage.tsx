@@ -383,7 +383,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                   </div>
                 ) : works.length === 0 ? (
                   <div className="p-8 text-center">
-                    <Book className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                    <Book className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No works found</p>
                   </div>
                 ) : (
@@ -468,7 +468,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 {instances.length === 0 ? (
                   <div className="p-8 text-center">
-                    <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                    <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No instances found</p>
                   </div>
                 ) : (
@@ -506,7 +506,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 Search and import bibliographic records from the Library of Congress linked data service.
               </p>
               <div className="p-8 border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-lg text-center">
-                <Globe className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                <Globe className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                   Use the cataloging interface to search and import records from Library of Congress
                 </p>

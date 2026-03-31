@@ -70,7 +70,7 @@ export default function IndieAuthorBrowsePage() {
       {/* Search Bar */}
       <div className="mb-8">
         <div className="relative">
-          <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+          <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" aria-hidden="true" />
           <input
             type="text"
             placeholder="Search authors by name or bio..."
@@ -91,7 +91,7 @@ export default function IndieAuthorBrowsePage() {
         </div>
       ) : lists.length === 0 ? (
         <div className="text-center py-16">
-          <BookOpen className="w-12 h-12 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
+          <BookOpen className="w-12 h-12 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
           <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No Author Collections Yet</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Check back soon for curated indie author collections from our librarians.</p>
         </div>
@@ -140,7 +140,7 @@ function AuthorCard({ author, staffNote }: AuthorCardProps) {
           />
         ) : (
           <div className="w-16 h-16 rounded-full bg-lsc-dark/10 dark:bg-earth-600 flex items-center justify-center shrink-0">
-            <Users className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
+            <Users className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
           </div>
         )}
 

@@ -751,7 +751,7 @@ export default function AdminAISettingsPage() {
                 className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
                 title={tool.enabled ? "Disable" : "Enable"}
               >
-                {tool.enabled ? <ToggleRight className="h-5 w-5 text-green-600" /> : <ToggleLeft className="h-5 w-5 text-lsc-dark/40 dark:text-lsc-cream/40" />}
+                {tool.enabled ? <ToggleRight className="h-5 w-5 text-green-600" /> : <ToggleLeft className="h-5 w-5 text-lsc-dark/40 dark:text-lsc-cream/60" />}
               </button>
               <button
                 onClick={() => setEditingTool(tool)}
@@ -940,7 +940,7 @@ export default function AdminAISettingsPage() {
         <SectionCard key={g.id}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Shield className={`h-5 w-5 ${g.enabled ? "text-green-600" : "text-lsc-dark/30 dark:text-lsc-cream/30"}`} />
+              <Shield className={`h-5 w-5 ${g.enabled ? "text-green-600" : "text-lsc-dark/30 dark:text-lsc-cream/60"}`} />
               <div>
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{g.name}</h4>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">

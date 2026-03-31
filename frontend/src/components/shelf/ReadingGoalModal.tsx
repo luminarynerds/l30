@@ -61,7 +61,7 @@ export default function ReadingGoalModal({
             <button
               onClick={onClose}
               aria-label="Close"
-              className="text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              className="text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
             >
               <X className="w-5 h-5" />
             </button>
@@ -97,7 +97,7 @@ export default function ReadingGoalModal({
                   'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-colors',
                   isValid
                     ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
-                    : 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/40 dark:text-lsc-cream/40 cursor-not-allowed',
+                    : 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/40 dark:text-lsc-cream/60 cursor-not-allowed',
                 )}
               >
                 {currentTarget ? 'Update Goal' : 'Set Goal'}

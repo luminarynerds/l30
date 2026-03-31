@@ -42,7 +42,7 @@ export default function FileUploadCard({
         </div>
       ) : (
         <div className="text-center py-8 border-2 border-dashed border-lsc-border dark:border-earth-500 rounded-lg">
-          <Upload className="w-12 h-12 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
+          <Upload className="w-12 h-12 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
           <p className="text-lsc-dark dark:text-lsc-cream mb-2">
             {t('indieBookForm.noFileUploaded')}
           </p>

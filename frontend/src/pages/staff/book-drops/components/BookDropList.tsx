@@ -62,7 +62,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
           </div>
         ) : bookDrops.length === 0 ? (
           <div className="p-8 text-center">
-            <Inbox className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+            <Inbox className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
               No Book Drops Found
             </h3>

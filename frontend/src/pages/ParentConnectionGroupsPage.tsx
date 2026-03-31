@@ -152,7 +152,7 @@ export default function ParentConnectionGroupsPage() {
       {/* Groups Grid */}
       {groups.length === 0 ? (
         <div className="text-center py-12">
-          <UsersRound className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/30 mx-auto mb-3" />
+          <UsersRound className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/50 dark:text-lsc-cream/60">{t('No groups available at this time')}</p>
         </div>
       ) : (

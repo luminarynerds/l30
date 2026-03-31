@@ -260,7 +260,7 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
                   activeTab === tab.id
                     ? 'border-sage text-sage-700 dark:text-sage-300'
                     : disabled
-                      ? 'border-transparent text-lsc-dark/30 dark:text-lsc-cream/30 cursor-not-allowed'
+                      ? 'border-transparent text-lsc-dark/30 dark:text-lsc-cream/60 cursor-not-allowed'
                       : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-sage hover:border-sage/50'
                 }`}
               >
@@ -980,7 +980,7 @@ function DeliveriesTab() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={statusBadge(d.status)}>{formatStatus(d.status)}</span>
-                    {expandedId === d.id ? <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" /> : <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />}
+                    {expandedId === d.id ? <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" /> : <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />}
                   </div>
                 </button>
                 {expandedId === d.id && (
@@ -1060,7 +1060,7 @@ function DeliveryTimeline({ delivery }: { delivery: Delivery }) {
         <div key={step.label} className="flex items-center gap-1 shrink-0">
           <div className="flex flex-col items-center">
             <div className={`w-3 h-3 rounded-full ${step.done ? 'bg-sage' : 'bg-gray-300 dark:bg-earth-600'}`} />
-            <span className={`text-[10px] mt-1 whitespace-nowrap ${step.done ? 'text-sage font-medium' : 'text-lsc-dark/40 dark:text-lsc-cream/40'}`}>
+            <span className={`text-[10px] mt-1 whitespace-nowrap ${step.done ? 'text-sage font-medium' : 'text-lsc-dark/40 dark:text-lsc-cream/60'}`}>
               {step.label}
             </span>
           </div>

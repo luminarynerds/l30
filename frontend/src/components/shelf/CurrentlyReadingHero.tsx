@@ -38,7 +38,7 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
           Currently Reading
         </h2>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-8 text-center">
-          <BookOpen className="w-10 h-10 mx-auto mb-3 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
+          <BookOpen className="w-10 h-10 mx-auto mb-3 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
             Nothing on the go right now. Pick something from your shelf or browse the catalog!
           </p>
@@ -98,7 +98,7 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
                   />
                 ) : (
                   <div className="w-14 h-20 bg-earth-100 dark:bg-earth-700 rounded-lg flex items-center justify-center">
-                    <BookOpen className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
+                    <BookOpen className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
                   </div>
                 )}
               </Link>

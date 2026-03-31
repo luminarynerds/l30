@@ -190,7 +190,7 @@ function DecisionForm({ authorId, onDone }: { authorId: number; onDone: () => vo
       {/* Notes */}
       <div>
         <label className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-          Notes for Author <span className="text-lsc-dark/40 dark:text-lsc-cream/40">(shown on deferral)</span>
+          Notes for Author <span className="text-lsc-dark/40 dark:text-lsc-cream/60">(shown on deferral)</span>
         </label>
         <textarea
           value={notes}

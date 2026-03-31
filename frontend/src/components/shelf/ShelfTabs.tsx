@@ -208,7 +208,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
       >
         {filteredBooks.length === 0 ? (
           <div className="text-center py-16">
-            <BookOpen className="w-10 h-10 mx-auto mb-3 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
+            <BookOpen className="w-10 h-10 mx-auto mb-3 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">No books here yet. Browse the catalog to add some!</p>
             <Link to="/catalog" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
               Browse Catalog
@@ -231,7 +231,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                         <img src={item.cover_url} alt="" className="w-16 h-24 object-cover rounded-lg" loading="lazy" />
                       ) : (
                         <div className="w-16 h-24 bg-earth-100 dark:bg-earth-700 rounded-lg flex items-center justify-center">
-                          <BookOpen className="w-6 h-6 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
+                          <BookOpen className="w-6 h-6 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
                         </div>
                       )}
                     </Link>

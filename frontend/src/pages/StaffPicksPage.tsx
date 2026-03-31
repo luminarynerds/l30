@@ -420,7 +420,7 @@ export default function StaffPicksPage(): React.ReactElement {
             <div className="space-y-4">
               {lists.length === 0 ? (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
-                  <List className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <List className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                     No Staff Picks Lists
                   </h3>
@@ -678,7 +678,7 @@ export default function StaffPicksPage(): React.ReactElement {
 
                   {selectedList.items.length === 0 ? (
                     <div className="p-8 text-center">
-                      <Book className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                      <Book className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                         No items in this list yet. Add some books to get started.
                       </p>
