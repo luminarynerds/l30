@@ -28,14 +28,14 @@ const ActionGrid = lazy(() => import('@/components/ActionGrid'))
 
 
 const LIBRARY_QUOTES = [
-  { text: "A library is a place where you can lose your innocence without losing your dignity.", author: "John Ciardi" },
-  { text: "A library is not a luxury but one of the necessities of life.", author: "Henry Ward Beecher" },
-  { text: "Whatever the cost of our libraries, the price is cheap compared to that of an ignorant nation.", author: "Walter Cronkite" },
-  { text: "The only thing that you absolutely have to know, is the location of the library.", author: "Albert Einstein" },
-  { text: "When in doubt, go to the library.", author: "J.K. Rowling" },
-  { text: "Libraries store the energy that fuels the imagination.", author: "Sidney Sheldon" },
-  { text: "A great library contains the diary of the human race.", author: "George Mercer Dawson" },
-  { text: "I have always imagined that paradise will be a kind of library.", author: "Jorge Luis Borges" },
+  { text: "I would kill for a good library.", author: "Moira Rose" },
+  { text: "The library is the worst group of people ever assembled in history. They're mean, conniving, rude, and extremely well-read, which makes them dangerous.", author: "Leslie Knope" },
+  { text: "I've been to this library before. I spent a lot of time here as a kid, hiding from bullies. You know what's a good book? Everything by Roald Dahl.", author: "Andy Dwyer" },
+  { text: "I am not a bookworm. I am a book dragon.", author: "Matilda Wormwood" },
+  { text: "A room without books is like a body without a soul.", author: "The Doctor" },
+  { text: "When you read a book as a child, it becomes a part of your identity in a way that no other reading in your whole life does.", author: "Meg Ryan, You've Got Mail" },
+  { text: "I declare after all there is no enjoyment like reading! How much sooner one tires of any thing than of a book!", author: "Caroline Bingley, Pride and Prejudice" },
+  { text: "So many books, so little time.", author: "Frank Zappa" },
 ]
 
 export default function HomePage(): React.ReactElement {
