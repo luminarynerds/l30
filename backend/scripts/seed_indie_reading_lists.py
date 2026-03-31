@@ -39,7 +39,7 @@ async def seed_reading_lists():
             # Create some test patrons
             for i in range(1, 5):
                 patron = User(
-                    email=f"patron{i}@library.test",
+                    email=f"patron{i}@littleschitt.com",
                     first_name="Reader",
                     last_name=f"#{i}",
                     role="patron",

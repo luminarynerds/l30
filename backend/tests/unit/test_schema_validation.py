@@ -47,7 +47,7 @@ class TestEmailValidation:
     def test_validate_email_test_domain_allowed(self):
         """Test that .test domain emails are accepted."""
         test_emails = [
-            "user@library.test",
+            "user@littleschitt.com",
             "test@example.test",
             "admin@system.test",
         ]

@@ -58,7 +58,7 @@ async def async_client(db_session):
 async def staff_user(db_session: AsyncSession) -> User:
     """Create a staff user for testing."""
     user = User(
-        email="moderator@library.test",
+        email="moderator@littleschitt.com",
         password_hash=hash_password("TestPassword123!"),
         first_name="Staff",
         last_name="Moderator",
@@ -76,7 +76,7 @@ async def staff_user(db_session: AsyncSession) -> User:
 async def second_staff_user(db_session: AsyncSession) -> User:
     """Create a second staff user for moderator filter testing."""
     user = User(
-        email="moderator2@library.test",
+        email="moderator2@littleschitt.com",
         password_hash=hash_password("TestPassword123!"),
         first_name="Second",
         last_name="Moderator",
@@ -106,7 +106,7 @@ def second_staff_token(second_staff_user: User) -> str:
 async def patron_user(db_session: AsyncSession) -> User:
     """Create a patron user for testing."""
     user = User(
-        email="patron@library.test",
+        email="patron@littleschitt.com",
         password_hash=hash_password("TestPassword123!"),
         first_name="Test",
         last_name="Patron",
@@ -552,7 +552,7 @@ class TestAssignedModeratorFiltering:
         headers = {"Authorization": f"Bearer {staff_user_token}"}
 
         response = await async_client.get(
-            "/api/v1/admin/content-flags/?resolved_by=nonexistent@library.test&min_score=0",
+            "/api/v1/admin/content-flags/?resolved_by=nonexistent@littleschitt.com&min_score=0",
             headers=headers
         )
 

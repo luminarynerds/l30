@@ -39,6 +39,7 @@ from ....schemas.indie_author import (
     IndieEbookRevertRequest, IndieEbookRevertResponse,
     IndieEbookDeleteRequest, IndieEbookDeleteResponse, FileCleanupDetail
 )
+from ....services.storage_service import get_storage
 from ..auth import get_current_user
 from ....services.indie_ebook_service import get_file_service
 from ....services.virus_scanner import get_virus_scanner, ScanResult
@@ -495,6 +496,46 @@ async def upload_ebook_file(
         page_count_estimate=page_count,
         message="File uploaded successfully"
     )
+
+
+@router.post("/ebooks/mine/{ebook_id}/cover")
+@limiter.limit("20/hour")
+async def upload_ebook_cover(
+    request: Request,
+    ebook_id: int,
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Upload a cover image for an indie ebook."""
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
+
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Cover image must be under 10MB")
+
+    detected_mime = validate_file_type(content[:16], file.filename or "cover")
+    if detected_mime not in ("image/jpeg", "image/png", "image/webp", "image/gif"):
+        raise HTTPException(status_code=400, detail="Cover must be a JPEG, PNG, WebP, or GIF image")
+
+    storage = get_storage()
+    storage_key = storage.generate_unique_key(
+        prefix=f"indie-covers/{author.id}/{ebook_id}",
+        filename=file.filename or "cover.jpg",
+    )
+    storage_path, _, _ = await storage.upload_file(
+        file_data=BytesIO(content),
+        key=storage_key,
+        content_type=detected_mime,
+    )
+
+    ebook.cover_url = storage_path
+    await db.commit()
+
+    log_ebook_action("ebook_cover_uploaded", ebook.id, author.id, current_user.id, {})
+
+    return {"success": True, "cover_url": storage_path}
 
 
 @router.post("/ebooks/mine/{ebook_id}/submit", response_model=IndieEbookResponse)

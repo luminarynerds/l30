@@ -503,7 +503,7 @@ class TestWorkflowEngine:
             step_type=StepType.notification,
             config={
                 "channel": "email",
-                "recipient": "staff@library.test",
+                "recipient": "staff@littleschitt.com",
                 "message": "Test notification",
             },
         )

@@ -7,9 +7,9 @@ if (!API_BASE) {
 }
 
 const TEST_USERS = {
-  admin: { email: 'admin@library.test', password: 'Admin123!' },
-  staff: { email: 'staff.main@library.test', password: 'Admin123!' },
-  patron: { email: 'patron.good-standing@library.test', password: 'Admin123!' },
+  admin: { email: 'admin@littleschitt.com', password: 'Admin123!' },
+  staff: { email: 'staff.main@littleschitt.com', password: 'Admin123!' },
+  patron: { email: 'patron.good-standing@littleschitt.com', password: 'Admin123!' },
 }
 
 async function globalSetup(config: FullConfig) {

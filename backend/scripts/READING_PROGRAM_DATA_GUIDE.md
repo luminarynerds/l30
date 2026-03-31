@@ -178,27 +178,27 @@ To add certificates and prizes, consider:
 All test users follow naming patterns for easy identification:
 
 ### Summer Programs
-- `reader.just-started-kids@library.test` → Kids program, started
-- `reader.halfway-kids@library.test` → Kids program, 50% complete
-- `reader.completed-kids@library.test` → Kids program, 100% complete
-- `reader.just-started-teens@library.test` → Teens program, started
-- `reader.halfway-teens@library.test` → Teens program, 50% complete
-- `reader.completed-teens@library.test` → Teens program, 100% complete
-- `reader.just-started-adults@library.test` → Adults program, started
-- `reader.halfway-adults@library.test` → Adults program, 50% complete
-- `reader.completed-adults@library.test` → Adults program, 100% complete
+- `reader.just-started-kids@littleschitt.com` → Kids program, started
+- `reader.halfway-kids@littleschitt.com` → Kids program, 50% complete
+- `reader.completed-kids@littleschitt.com` → Kids program, 100% complete
+- `reader.just-started-teens@littleschitt.com` → Teens program, started
+- `reader.halfway-teens@littleschitt.com` → Teens program, 50% complete
+- `reader.completed-teens@littleschitt.com` → Teens program, 100% complete
+- `reader.just-started-adults@littleschitt.com` → Adults program, started
+- `reader.halfway-adults@littleschitt.com` → Adults program, 50% complete
+- `reader.completed-adults@littleschitt.com` → Adults program, 100% complete
 
 ### Winter Program
-- `reader.winter-just-started@library.test`
-- `reader.winter-halfway@library.test`
-- `reader.winter-completed@library.test`
+- `reader.winter-just-started@littleschitt.com`
+- `reader.winter-halfway@littleschitt.com`
+- `reader.winter-completed@littleschitt.com`
 
 ### Specialized Programs
-- `reader.completed-past@library.test` → Completed 2025 program
-- `reader.child-restricted@library.test` → Age-restricted children's program
-- `reader.teen-program@library.test` → Teen-specific program
-- `reader.adult-program@library.test` → Adult-specific program
-- `reader.family-1/2/3@library.test` → Family program participants
+- `reader.completed-past@littleschitt.com` → Completed 2025 program
+- `reader.child-restricted@littleschitt.com` → Age-restricted children's program
+- `reader.teen-program@littleschitt.com` → Teen-specific program
+- `reader.adult-program@littleschitt.com` → Adult-specific program
+- `reader.family-1/2/3@littleschitt.com` → Family program participants
 
 **Default Password** (if needed): Can be set during user creation
 
@@ -300,7 +300,7 @@ Access `/api/v1/reading-programs?active_only=true`
 Expected: 4 active programs (3 summer + 1 winter)
 
 ### Scenario 2: View User Progress
-1. Login as `reader.halfway-kids@library.test`
+1. Login as `reader.halfway-kids@littleschitt.com`
 2. View `GET /api/v1/reading-programs/my-programs`
 3. Expected: Shows "Active Summer Reading Challenge 2026 - Kids" at 50% progress
 
@@ -313,7 +313,7 @@ Expected: 4 active programs (3 summer + 1 winter)
 2. Check that system respects age restrictions
 
 ### Scenario 5: View Completed Program
-1. Login as `reader.completed-past@library.test`
+1. Login as `reader.completed-past@littleschitt.com`
 2. View reading history for 2025 program
 3. Expected: Shows completed status with all logs and badges
 

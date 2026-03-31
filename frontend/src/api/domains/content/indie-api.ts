@@ -484,6 +484,23 @@ export async function uploadEbookFile(ebookId: number, file: File): Promise<File
   return res.json()
 }
 
+export async function uploadEbookCover(ebookId: number, file: File): Promise<{ success: boolean; cover_url: string }> {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  const token = getAccessToken()
+  const res = await fetch(`${API_BASE}/indie/ebooks/mine/${ebookId}/cover`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Upload failed' }))
+    throw new Error(err.detail || 'Upload failed')
+  }
+  return res.json()
+}
+
 export async function submitEbookForReview(ebookId: number): Promise<IndieEbook> {
   const token = getAccessToken()
   try {

@@ -104,7 +104,7 @@ class AuthorProfileResponse(BaseModel):
     approved_books: int
     total_borrows: int
     follower_count: int
-    joined_at: datetime
+    joined_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

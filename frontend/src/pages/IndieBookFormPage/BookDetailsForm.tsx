@@ -347,21 +347,6 @@ export default function BookDetailsForm({
         </div>
 
         <div>
-          <label htmlFor="cover" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-            {t('indieBookForm.coverImageUrlLabel')}
-          </label>
-          <input
-            type="url"
-            id="cover"
-            value={coverUrl}
-            onChange={(e) => setCoverUrl(e.target.value)}
-            disabled={!canEdit}
-            className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
-            placeholder="https://..."
-          />
-        </div>
-
-        <div>
           <label htmlFor="purchaseUrl" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
             {t('indieBookForm.purchaseUrlLabel')}
           </label>

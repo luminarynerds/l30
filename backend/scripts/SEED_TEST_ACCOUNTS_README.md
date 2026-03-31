@@ -31,22 +31,22 @@ TEST ACCOUNT CREDENTIALS
 ======================================================================
 
 Account: Admin Account - Full system access
-  Email:    admin@library.test
+  Email:    admin@littleschitt.com
   Password: Admin123!
   Role:     ADMIN
 
 Account: Staff Account - Staff member operations
-  Email:    staff@library.test
+  Email:    staff@littleschitt.com
   Password: Staff123!
   Role:     STAFF
 
 Account: Patron 1 - Regular patron
-  Email:    patron.reader@library.test
+  Email:    patron.reader@littleschitt.com
   Password: Patron123!
   Role:     PATRON
 
 Account: Patron 2 - Active patron for testing
-  Email:    patron.active@library.test
+  Email:    patron.active@littleschitt.com
   Password: Patron123!
   Role:     PATRON
 
@@ -58,25 +58,25 @@ BASE API URL: http://localhost:8000/api/v1
 SEEDING TEST ACCOUNTS
 ======================================================================
 
-✓ CREATED: admin@library.test
+✓ CREATED: admin@littleschitt.com
   Name: Admin User
   Role: ADMIN
   Description: Admin Account - Full system access
   User ID: 1
 
-✓ CREATED: staff@library.test
+✓ CREATED: staff@littleschitt.com
   Name: Library Staff
   Role: STAFF
   Description: Staff Account - Staff member operations
   User ID: 2
 
-✓ CREATED: patron.reader@library.test
+✓ CREATED: patron.reader@littleschitt.com
   Name: Reader Patron
   Role: PATRON
   Description: Patron 1 - Regular patron
   User ID: 3
 
-✓ CREATED: patron.active@library.test
+✓ CREATED: patron.active@littleschitt.com
   Name: Active Member
   Role: PATRON
   Description: Patron 2 - Active patron for testing
@@ -90,7 +90,7 @@ SEED COMPLETE: 4 created, 0 skipped
 VERIFYING TEST ACCOUNTS
 ======================================================================
 
-✓ VERIFIED: admin@library.test
+✓ VERIFIED: admin@littleschitt.com
   ID: 1
   Name: Admin User
   Role: ADMIN
@@ -99,7 +99,7 @@ VERIFYING TEST ACCOUNTS
   Active: True
   Created: 2026-02-02 10:30:45.123456+00:00
 
-✓ VERIFIED: staff@library.test
+✓ VERIFIED: staff@littleschitt.com
   ID: 2
   Name: Library Staff
   Role: STAFF
@@ -108,7 +108,7 @@ VERIFYING TEST ACCOUNTS
   Active: True
   Created: 2026-02-02 10:30:45.234567+00:00
 
-✓ VERIFIED: patron.reader@library.test
+✓ VERIFIED: patron.reader@littleschitt.com
   ID: 3
   Name: Reader Patron
   Role: PATRON
@@ -117,7 +117,7 @@ VERIFYING TEST ACCOUNTS
   Active: True
   Created: 2026-02-02 10:30:45.345678+00:00
 
-✓ VERIFIED: patron.active@library.test
+✓ VERIFIED: patron.active@littleschitt.com
   ID: 4
   Name: Active Member
   Role: PATRON
@@ -161,25 +161,25 @@ docker exec lsc-backend python /app/scripts/seed_test_accounts.py  # No duplicat
 ## Test Accounts
 
 ### Admin Account
-- **Email**: admin@library.test
+- **Email**: admin@littleschitt.com
 - **Password**: Admin123!
 - **Role**: ADMIN
 - **Use**: System administration, user management, configuration
 
 ### Staff Account
-- **Email**: staff@library.test
+- **Email**: staff@littleschitt.com
 - **Password**: Staff123!
 - **Role**: STAFF
 - **Use**: Library operations, patron assistance, circulation
 
 ### Patron 1 (Regular)
-- **Email**: patron.reader@library.test
+- **Email**: patron.reader@littleschitt.com
 - **Password**: Patron123!
 - **Role**: PATRON
 - **Use**: Basic patron features, no prior activity
 
 ### Patron 2 (Active)
-- **Email**: patron.active@library.test
+- **Email**: patron.active@littleschitt.com
 - **Password**: Patron123!
 - **Role**: PATRON
 - **Use**: Patron features with activity for testing
@@ -193,7 +193,7 @@ docker exec lsc-backend python /app/scripts/seed_test_accounts.py  # No duplicat
 TOKEN=$(curl -s -X POST http://localhost:8000/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "admin@library.test",
+    "email": "admin@littleschitt.com",
     "password": "Admin123!"
   }' | jq -r '.access_token')
 
@@ -205,7 +205,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 REFRESH=$(curl -s -X POST http://localhost:8000/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "admin@library.test",
+    "email": "admin@littleschitt.com",
     "password": "Admin123!"
   }' | jq -r '.refresh_token')
 
@@ -241,7 +241,7 @@ curl -H "Authorization: Bearer $PATRON_TOKEN" \
 TOKEN=$(curl -s -X POST http://localhost:8000/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "admin@library.test",
+    "email": "admin@littleschitt.com",
     "password": "Admin123!"
   }' | jq -r '.access_token')
 
@@ -249,7 +249,7 @@ curl -X POST http://localhost:8000/api/v1/users \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "newstaff@library.test",
+    "email": "newstaff@littleschitt.com",
     "password": "NewStaff123!",
     "first_name": "New",
     "last_name": "Staff",
@@ -278,7 +278,7 @@ docker exec -it lsc-database psql -U lsc -d lsc_library
 # Query test accounts
 SELECT id, email, first_name, last_name, role, is_active, created_at
 FROM users
-WHERE email LIKE '%@library.test'
+WHERE email LIKE '%@littleschitt.com'
 ORDER BY created_at;
 ```
 
@@ -287,7 +287,7 @@ ORDER BY created_at;
 ```bash
 # Check password hash format (bcrypt)
 SELECT id, email, password_hash FROM users
-WHERE email = 'admin@library.test';
+WHERE email = 'admin@littleschitt.com';
 
 # Output should show bcrypt hash starting with $2b$
 # e.g., $2b$12$... (bcrypt format)
@@ -296,7 +296,7 @@ WHERE email = 'admin@library.test';
 ### Count Test Accounts
 
 ```bash
-SELECT COUNT(*) FROM users WHERE email LIKE '%@library.test';
+SELECT COUNT(*) FROM users WHERE email LIKE '%@littleschitt.com';
 # Should return 4
 ```
 
@@ -309,15 +309,15 @@ SELECT COUNT(*) FROM users WHERE email LIKE '%@library.test';
 ```bash
 # Using Docker
 docker exec lsc-database psql -U lsc -d lsc_library \
-  -c "DELETE FROM users WHERE email LIKE '%@library.test';"
+  -c "DELETE FROM users WHERE email LIKE '%@littleschitt.com';"
 
 # Or using direct psql
 psql -U lsc -d lsc_library \
-  -c "DELETE FROM users WHERE email LIKE '%@library.test';"
+  -c "DELETE FROM users WHERE email LIKE '%@littleschitt.com';"
 
 # Verify deletion
 docker exec lsc-database psql -U lsc -d lsc_library \
-  -c "SELECT COUNT(*) FROM users WHERE email LIKE '%@library.test';"
+  -c "SELECT COUNT(*) FROM users WHERE email LIKE '%@littleschitt.com';"
 # Should return 0
 ```
 
@@ -394,7 +394,7 @@ docker exec lsc-backend python /app/scripts/seed_test_accounts.py
 
 # Option 2: Delete accounts and reseed
 docker exec lsc-database psql -U lsc -d lsc_library \
-  -c "DELETE FROM users WHERE email LIKE '%@library.test';"
+  -c "DELETE FROM users WHERE email LIKE '%@littleschitt.com';"
 docker exec lsc-backend python /app/scripts/seed_test_accounts.py
 ```
 

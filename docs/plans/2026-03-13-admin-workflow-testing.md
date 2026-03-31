@@ -4,7 +4,7 @@
 
 **Goal:** Fix known bugs in admin/management pages, scan for remaining anti-patterns, and verify all admin workflows render correctly against the live backend.
 
-**Architecture:** Frontend React pages call FastAPI backend via `api` client (`/opt/l30/frontend/src/api/client.ts`). Backend runs in Docker, frontend built locally and copied in. Auth: `admin@library.test / Admin123!`.
+**Architecture:** Frontend React pages call FastAPI backend via `api` client (`/opt/l30/frontend/src/api/client.ts`). Backend runs in Docker, frontend built locally and copied in. Auth: `admin@littleschitt.com / Admin123!`.
 
 **Tech Stack:** React + TypeScript (Vite), FastAPI + SQLAlchemy, PostgreSQL, Docker
 
@@ -44,7 +44,7 @@ Expected: Files copied
 
 Run:
 ```bash
-curl -s -X POST http://localhost:8081/api/v1/auth/login -H 'Content-Type: application/json' -d '{"email":"admin@library.test","password":"Admin123!"}' | python3 -c "import sys,json; d=json.load(sys.stdin); print('OK' if d.get('access_token') else 'FAIL')"
+curl -s -X POST http://localhost:8081/api/v1/auth/login -H 'Content-Type: application/json' -d '{"email":"admin@littleschitt.com","password":"Admin123!"}' | python3 -c "import sys,json; d=json.load(sys.stdin); print('OK' if d.get('access_token') else 'FAIL')"
 ```
 Expected: `OK`
 

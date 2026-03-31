@@ -42,72 +42,72 @@ NOW = datetime.now(timezone.utc)
 EVENT_REVIEWS = [
     # Approved reviews with various ratings
     {
-        "patron_email": "patron.reader@library.test",
+        "patron_email": "patron.reader@littleschitt.com",
         "rating": 5,
         "comment": "The Neurodivergent Book Club was amazing! Devon Price's book really resonated with me and the discussion was so validating. Marlene facilitated beautifully.",
         "moderation_status": "APPROVED",
-        "moderated_by": "staff@library.test",
+        "moderated_by": "staff@littleschitt.com",
         "event_title": "Neurodivergent Book Club: Unmasking Autism Discussion",
     },
     {
-        "patron_email": "patron.active@library.test",
+        "patron_email": "patron.active@littleschitt.com",
         "rating": 4,
         "comment": "Great discussion but the room was a bit warm. Would love if they kept the temperature a little lower for sensory comfort. Content was excellent though!",
         "moderation_status": "APPROVED",
-        "moderated_by": "staff@library.test",
+        "moderated_by": "staff@littleschitt.com",
         "event_title": "Neurodivergent Book Club: Unmasking Autism Discussion",
     },
     {
-        "patron_email": "guardian@library.test",
+        "patron_email": "guardian@littleschitt.com",
         "rating": 5,
         "comment": "Donna Fay's cookies are legendary! My kids loved the double chocolate chip. The community vibe at Elmdale is unmatched.",
         "moderation_status": "APPROVED",
-        "moderated_by": "staff.main@library.test",
+        "moderated_by": "staff.main@littleschitt.com",
         "event_title": "Friday Cookie Social @ Elmdale",
     },
     {
-        "patron_email": "patron.reader@library.test",
+        "patron_email": "patron.reader@littleschitt.com",
         "rating": 3,
         "comment": "Decent workshop but moved a bit fast for true beginners. I think they assumed some prior knowledge of AI. Good handouts though.",
         "moderation_status": "APPROVED",
-        "moderated_by": "staff@library.test",
+        "moderated_by": "staff@littleschitt.com",
         "event_title": "Tech Help Tuesday: AI Literacy",
     },
     {
-        "patron_email": "patron.active@library.test",
+        "patron_email": "patron.active@littleschitt.com",
         "rating": 5,
         "comment": "My daughter absolutely loved the sensory-friendly story time! The dim lights and calm atmosphere made it possible for her to enjoy the full session. Thank you so much.",
         "moderation_status": "APPROVED",
-        "moderated_by": "staff.main@library.test",
+        "moderated_by": "staff.main@littleschitt.com",
         "event_title": "Story Time: Sensory-Friendly Session",
     },
     {
-        "patron_email": "guardian@library.test",
+        "patron_email": "guardian@littleschitt.com",
         "rating": 4,
         "comment": "Fun evening! We played Wingspan and the staff were really helpful explaining the rules. Only wish it ran a bit later.",
         "moderation_status": "APPROVED",
-        "moderated_by": "staff@library.test",
+        "moderated_by": "staff@littleschitt.com",
         "event_title": "Board Game Night",
     },
     {
-        "patron_email": "patron.reader@library.test",
+        "patron_email": "patron.reader@littleschitt.com",
         "rating": 2,
         "comment": "The writers circle felt a bit cliquey. Hard to break in as a new member. The feedback wasn't very constructive for beginners.",
         "moderation_status": "APPROVED",
-        "moderated_by": "staff@library.test",
+        "moderated_by": "staff@littleschitt.com",
         "event_title": "Writers Circle",
     },
     {
-        "patron_email": "patron.active@library.test",
+        "patron_email": "patron.active@littleschitt.com",
         "rating": 1,
         "comment": "Very disappointing. The AI class was mostly just reading slides. No hands-on practice despite the description promising it. Felt like a waste of time.",
         "moderation_status": "APPROVED",
-        "moderated_by": "staff.main@library.test",
+        "moderated_by": "staff.main@littleschitt.com",
         "event_title": "AI Tools Class: Introduction to ChatGPT",
     },
     # Pending reviews (awaiting moderation)
     {
-        "patron_email": "patron.active@library.test",
+        "patron_email": "patron.active@littleschitt.com",
         "rating": 4,
         "comment": "The sports card meetup was great for trading! Met some serious collectors. Would be nice to have display cases or tables for showing cards.",
         "moderation_status": "PENDING",
@@ -115,7 +115,7 @@ EVENT_REVIEWS = [
         "event_title": "Sports Cards Collectors Meetup",
     },
     {
-        "patron_email": "guardian@library.test",
+        "patron_email": "guardian@littleschitt.com",
         "rating": 5,
         "comment": "The WNBA watch party was incredible! Great energy in the room. The library providing snacks was a nice touch. Can we make this a regular thing?",
         "moderation_status": "PENDING",
@@ -123,7 +123,7 @@ EVENT_REVIEWS = [
         "event_title": "WNBA Watch Party: Championship Game",
     },
     {
-        "patron_email": "patron.reader@library.test",
+        "patron_email": "patron.reader@littleschitt.com",
         "rating": 3,
         "comment": "Informative workshop on card grading but would have liked more hands-on practice with actual grading tools. The PSA standards explanation was helpful.",
         "moderation_status": "PENDING",
@@ -132,28 +132,28 @@ EVENT_REVIEWS = [
     },
     # Rejected review
     {
-        "patron_email": "patron.active@library.test",
+        "patron_email": "patron.active@littleschitt.com",
         "rating": 1,
         "comment": "TERRIBLE!! This library is going downhill. Everything is woke garbage now. Fire the director!!",
         "moderation_status": "REJECTED",
-        "moderated_by": "staff@library.test",
+        "moderated_by": "staff@littleschitt.com",
         "moderation_reason": "Rejected: Contains personal attacks against staff and does not provide constructive feedback about the event.",
         "event_title": "Writers Circle",
     },
     # Flagged/reported review (approved but later flagged)
     {
-        "patron_email": "patron.reader@library.test",
+        "patron_email": "patron.reader@littleschitt.com",
         "rating": 2,
         "comment": "BUY DISCOUNT SUPPLEMENTS at healthpills.example.com!!! Best prices guaranteed. Use code LIBRARY20 for 20% off your first order!!!",
         "moderation_status": "PENDING",
         "moderated_by": None,
         "is_removed": 1,
         "removal_reason": "Spam content detected - promotional material unrelated to event",
-        "removed_by": "staff@library.test",
+        "removed_by": "staff@littleschitt.com",
         "event_title": "Board Game Night",
     },
     {
-        "patron_email": "patron.active@library.test",
+        "patron_email": "patron.active@littleschitt.com",
         "rating": 1,
         "comment": "THIS EVENT WAS THE WORST THING I HAVE EVER ATTENDED!!!! COMPLETELY USELESS!!!! DON'T WASTE YOUR TIME!!!!",
         "moderation_status": "PENDING",
@@ -211,7 +211,7 @@ CONTENT_FLAGS = [
         "flag_type": "OFF_TOPIC",
         "confidence_score": 45,
         "status": "RESOLVED",
-        "resolved_by": "staff@library.test",
+        "resolved_by": "staff@littleschitt.com",
         "resolution_notes": "Review is legitimate negative feedback about the event atmosphere. Not off-topic.",
         "is_correct_flag": False,
         "staff_feedback": "Low confidence flag on legitimate criticism. Model should learn to distinguish constructive negative feedback from off-topic content.",
@@ -222,7 +222,7 @@ CONTENT_FLAGS = [
         "flag_type": "SUSPICIOUS_PATTERN",
         "confidence_score": 52,
         "status": "RESOLVED",
-        "resolved_by": "staff.main@library.test",
+        "resolved_by": "staff.main@littleschitt.com",
         "resolution_notes": "Genuine patron feedback. Harsh but fair criticism of the workshop content delivery.",
         "is_correct_flag": False,
         "staff_feedback": "Model flagged strong negative sentiment as suspicious. Needs tuning to accept legitimate low ratings.",
@@ -234,7 +234,7 @@ CONTENT_FLAGS = [
         "flag_type": "DUPLICATE",
         "confidence_score": 40,
         "status": "FALSE_POSITIVE",
-        "resolved_by": "staff@library.test",
+        "resolved_by": "staff@littleschitt.com",
         "resolution_notes": "Not a duplicate. Patron attended the event and left a unique review. Similar sentiment to another review but different content.",
         "is_correct_flag": False,
         "staff_feedback": "False positive: two positive reviews about the same event are not duplicates.",
@@ -245,7 +245,7 @@ CONTENT_FLAGS = [
         "flag_type": "SUSPICIOUS_PATTERN",
         "confidence_score": 35,
         "status": "FALSE_POSITIVE",
-        "resolved_by": "staff.main@library.test",
+        "resolved_by": "staff.main@littleschitt.com",
         "resolution_notes": "Genuine, heartfelt review from a parent. The emotional language triggered the suspicious pattern detector incorrectly.",
         "is_correct_flag": False,
         "staff_feedback": "Emotional/grateful language in reviews should not be flagged as suspicious. Adjust sensitivity for positive sentiment patterns.",
@@ -260,43 +260,43 @@ REVIEW_RESPONSES = [
     # Staff response to the book club review
     {
         "review_index": 0,
-        "author_email": "staff@library.test",
+        "author_email": "staff@littleschitt.com",
         "content": "Thank you so much for your kind words! We're thrilled the discussion resonated with you. Marlene puts a lot of thought into creating a welcoming space. We meet monthly - hope to see you at the next one!",
         "is_staff_response": True,
         "moderation_status": "APPROVED",
-        "moderated_by_email": "staff.main@library.test",
+        "moderated_by_email": "staff.main@littleschitt.com",
     },
     # Staff response to the warm room feedback
     {
         "review_index": 1,
-        "author_email": "staff.main@library.test",
+        "author_email": "staff.main@littleschitt.com",
         "content": "Thank you for the feedback about the room temperature! We've noted this and will adjust the thermostat for future meetings. Sensory comfort is a priority for us. Glad you enjoyed the content!",
         "is_staff_response": True,
         "moderation_status": "APPROVED",
-        "moderated_by_email": "staff@library.test",
+        "moderated_by_email": "staff@littleschitt.com",
     },
     # Staff response to the negative writers circle review
     {
         "review_index": 6,
-        "author_email": "staff@library.test",
+        "author_email": "staff@littleschitt.com",
         "content": "We're sorry to hear about your experience. We want the Writers Circle to be welcoming to everyone. We're implementing a new onboarding process for newcomers and revising our feedback guidelines. Please consider giving us another try!",
         "is_staff_response": True,
         "moderation_status": "APPROVED",
-        "moderated_by_email": "staff.main@library.test",
+        "moderated_by_email": "staff.main@littleschitt.com",
     },
     # Staff response to the disappointing AI class review
     {
         "review_index": 7,
-        "author_email": "staff.main@library.test",
+        "author_email": "staff.main@littleschitt.com",
         "content": "We appreciate your honest feedback. You're right that hands-on practice is essential. We've restructured the next session to be 70% hands-on with computers provided. We hope you'll give us another chance.",
         "is_staff_response": True,
         "moderation_status": "APPROVED",
-        "moderated_by_email": "staff@library.test",
+        "moderated_by_email": "staff@littleschitt.com",
     },
     # Pending staff response (awaiting moderation)
     {
         "review_index": 3,
-        "author_email": "staff@library.test",
+        "author_email": "staff@littleschitt.com",
         "content": "Thank you for the feedback! We've heard from several attendees that the pace was a bit fast. For next month's session, we're splitting into Beginner and Intermediate tracks. Stay tuned for details!",
         "is_staff_response": True,
         "moderation_status": "PENDING",
@@ -311,7 +311,7 @@ REVIEW_RESPONSES = [
 READING_LISTS = [
     # Public reading list
     {
-        "patron_email": "patron.reader@library.test",
+        "patron_email": "patron.reader@littleschitt.com",
         "name": "Neurodivergent Must-Reads",
         "description": "My favorite books on neurodiversity - understanding and celebrating different minds",
         "is_public": True,
@@ -325,7 +325,7 @@ READING_LISTS = [
     },
     # Public reading list
     {
-        "patron_email": "patron.active@library.test",
+        "patron_email": "patron.active@littleschitt.com",
         "name": "2026 Reading Challenge",
         "description": "Trying to read 52 books this year! Tracking my progress here.",
         "is_public": True,
@@ -341,7 +341,7 @@ READING_LISTS = [
     },
     # Private reading list
     {
-        "patron_email": "patron.reader@library.test",
+        "patron_email": "patron.reader@littleschitt.com",
         "name": "Books That Changed My Life",
         "description": "Personal collection - these shaped who I am",
         "is_public": False,
@@ -355,7 +355,7 @@ READING_LISTS = [
     },
     # Private reading list
     {
-        "patron_email": "guardian@library.test",
+        "patron_email": "guardian@littleschitt.com",
         "name": "For the Kids - To Review",
         "description": "Books I want to preview before my kids read them",
         "is_public": False,
@@ -368,7 +368,7 @@ READING_LISTS = [
     },
     # Shared list (public with share token and share_count)
     {
-        "patron_email": "patron.active@library.test",
+        "patron_email": "patron.active@littleschitt.com",
         "name": "Local Book Club Picks - Spring 2026",
         "description": "Our neighborhood book club selections. Join us at Elmdale every other Thursday!",
         "is_public": True,
@@ -384,7 +384,7 @@ READING_LISTS = [
     },
     # Shared list (public with active sharing)
     {
-        "patron_email": "patron.reader@library.test",
+        "patron_email": "patron.reader@littleschitt.com",
         "name": "Staff Picks - Marlene's Favorites",
         "description": "Library Director Marlene's recommendations for this season",
         "is_public": True,

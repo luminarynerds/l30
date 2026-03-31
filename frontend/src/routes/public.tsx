@@ -293,6 +293,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="indie/author/edit" element={withFeature('indie_platform_enabled', withAuth(<IndieAuthorEditProfilePage />))} />
       <Route path="indie/author/register" element={withFeature('indie_platform_enabled', <IndieAuthorRegisterPage />)} />
       <Route path="indie-authors/books/new" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
+      <Route path="indie/book/new" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
+      <Route path="indie/book/edit/:id" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
       <Route path="indie/author/:slug" element={withFeature('indie_platform_enabled', <IndieAuthorProfilePage />)} />
       <Route path="interlibrary-loan" element={withFeature('ill_enabled', withAuth(<InterlibraryLoanPage />))} />
       <Route path="ill" element={<Navigate to="/interlibrary-loan" replace />} />

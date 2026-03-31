@@ -6,7 +6,7 @@ test.describe('Auth Flows', () => {
       await page.goto('/login')
       await page.waitForLoadState('networkidle')
 
-      await page.getByRole('textbox', { name: /email/i }).fill('admin@library.test')
+      await page.getByRole('textbox', { name: /email/i }).fill('admin@littleschitt.com')
       await page.getByRole('textbox', { name: /password/i }).or(page.locator('input[type="password"]')).fill('Admin123!')
       await page.getByRole('button', { name: /log in|sign in/i }).click()
 

@@ -12,6 +12,7 @@ import DraftRestorationDialog from './DraftRestorationDialog'
 import ConflictResolutionDialog from './ConflictResolutionDialog'
 import BookDetailsForm from './BookDetailsForm'
 import FileUploadCard from './FileUploadCard'
+import CoverUploadCard from './CoverUploadCard'
 import LendingSettingsCard from './LendingSettingsCard'
 import SubmitForReviewCard from './SubmitForReviewCard'
 
@@ -203,6 +204,18 @@ export default function IndieBookFormPage(): React.ReactElement {
           onFileSelect={form.handleFileSelect}
           onUpload={form.handleUpload}
           isUploading={form.isUploading}
+        />
+      )}
+
+      {/* Cover Image Upload - Only show after book is created */}
+      {!form.isNew && form.canEdit && (
+        <CoverUploadCard
+          currentCoverUrl={form.coverUrl || null}
+          selectedCover={form.selectedCover}
+          onCoverSelect={form.setSelectedCover}
+          onCoverClear={() => form.setSelectedCover(null)}
+          onUpload={form.handleCoverUpload}
+          isUploading={form.isCoverUploading}
         />
       )}
 
