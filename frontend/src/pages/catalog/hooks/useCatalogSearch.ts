@@ -197,20 +197,23 @@ export function useCatalogSearch() {
   } = useUnifiedAccessibility()
 
   const [searchParams, setSearchParams] = useSearchParams()
+  // Read URL params directly from window.location to avoid stale searchParams
+  // when React Router's v7_startTransition wraps navigation in a transition
+  const initialParams = useRef(new URLSearchParams(window.location.search))
   const isInitialMount = useRef(true)
-  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '')
-  const [submittedQuery, setSubmittedQuery] = useState(() => searchParams.get('q') || '')
-  const [showNewArrivals, setShowNewArrivals] = useState(() => searchParams.get('is_new') === 'true')
+  const [searchQuery, setSearchQuery] = useState(() => initialParams.current.get('q') || '')
+  const [submittedQuery, setSubmittedQuery] = useState(() => initialParams.current.get('q') || '')
+  const [showNewArrivals, setShowNewArrivals] = useState(() => initialParams.current.get('is_new') === 'true')
   const [showLargePrintOnly, setShowLargePrintOnly] = useState(false)
   const [simplifiedView, setSimplifiedView] = useState(accessibilitySimplifiedView)
   const [speakingItemId, setSpeakingItemId] = useState<number | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
   const [sortBy, setSortBy] = useState<CatalogSortBy>(() => {
-    const urlSort = searchParams.get('sort')
+    const urlSort = initialParams.current.get('sort')
     return urlSort && ['relevance', 'title', 'author', 'year'].includes(urlSort) ? urlSort as CatalogSortBy : 'relevance'
   })
   const [sortDirection, setSortDirection] = useState<CatalogSortDirection>(() => {
-    const urlDir = searchParams.get('sort_dir')
+    const urlDir = initialParams.current.get('sort_dir')
     return urlDir === 'asc' || urlDir === 'desc' ? urlDir : 'desc'
   })
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
@@ -227,10 +230,10 @@ export function useCatalogSearch() {
   const resultsRef = useRef<HTMLDivElement>(null)
   const virtualScrollRef = useRef<HTMLElement>(null)
 
-  // Filter states — initialized from URL params to avoid race with useQuery
+  // Filter states — initialized from window.location to avoid stale searchParams race
   const [filters, setFilters] = useState<CatalogFilters>(() => {
-    const urlType = searchParams.get('type') || searchParams.get('item_type')
-    const urlStatus = searchParams.get('status')
+    const urlType = initialParams.current.get('type') || initialParams.current.get('item_type')
+    const urlStatus = initialParams.current.get('status')
     return {
       ...EMPTY_FILTERS,
       item_type: urlType || '',
@@ -250,8 +253,8 @@ export function useCatalogSearch() {
 
   // URL params for year filters (not common enough to warrant useState initializers)
   useEffect(() => {
-    const urlYearMin = searchParams.get('year_min')
-    const urlYearMax = searchParams.get('year_max')
+    const urlYearMin = initialParams.current.get('year_min')
+    const urlYearMax = initialParams.current.get('year_max')
     if (urlYearMin) {
       const parsed = parseInt(urlYearMin, 10)
       if (!isNaN(parsed)) setFilters(prev => ({ ...prev, year_min: String(parsed) }))
@@ -263,9 +266,20 @@ export function useCatalogSearch() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Sync type filter from URL when searchParams change (back/forward navigation)
+  useEffect(() => {
+    if (isInitialMount.current) return
+    const urlType = searchParams.get('type') || searchParams.get('item_type')
+    if (urlType && urlType !== filters.item_type) {
+      setFilters(prev => ({ ...prev, item_type: urlType }))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams])
+
   // Load saved search preferences (skip if URL has explicit filters)
   useEffect(() => {
-    const hasUrlFilters = searchParams.get('type') || searchParams.get('item_type') || searchParams.get('q') || searchParams.get('is_new') || searchParams.get('status') || searchParams.get('year_min') || searchParams.get('year_max') || searchParams.get('sort') || searchParams.get('sort_dir')
+    const p = initialParams.current
+    const hasUrlFilters = p.get('type') || p.get('item_type') || p.get('q') || p.get('is_new') || p.get('status') || p.get('year_min') || p.get('year_max') || p.get('sort') || p.get('sort_dir')
     if (hasUrlFilters) return
 
     try {
