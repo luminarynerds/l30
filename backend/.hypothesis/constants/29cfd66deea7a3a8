@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/board/public_comment.py
-# hypothesis_version: 6.151.8
-
-[100, 180, 200, 255, 500, 1000, 'AgendaItem', 'BoardMeeting', 'CASCADE', 'SET NULL', 'User', 'agenda_items.id', 'approved', 'board_meetings.id', 'comment_periods', 'in_person', 'pending', 'public_comments', 'read_into_record', 'rejected', 'users.id', 'virtual', 'written']

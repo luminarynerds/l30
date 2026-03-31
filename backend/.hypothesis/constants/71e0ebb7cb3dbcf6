@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/weeding.py
-# hypothesis_version: 6.151.8
-
-['ItemCopy', 'User', 'approved', 'candidate', 'discard', 'disposal_method_enum', 'disposed', 'donation', 'duplicate', 'item_copies.id', 'low_circulation', 'missing_long_term', 'other', 'out_of_scope', 'outdated', 'poor_condition', 'recycling', 'rejected', 'sale', 'superseded', 'transfer', 'under_review', 'users.id', 'weeding_candidates', 'weeding_reason_enum', 'weeding_status_enum']

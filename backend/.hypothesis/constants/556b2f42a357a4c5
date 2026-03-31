@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/community.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 500, '/admin/cookie', '/admin/ernie', '/admin/staff', '/community', '/cookie', '/cookie/history', '/ernie', '/ernie/history', '/staff', '/staff/{staff_id}', 'ADMIN', 'STAFF', 'SUPER_ADMIN', 'Staff bio not found', 'community']

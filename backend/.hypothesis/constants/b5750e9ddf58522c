@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/board/report.py
-# hypothesis_version: 6.151.8
-
-[255, 500, 1000, 'BoardReport', 'BoardReportTemplate', 'annually', 'archived', 'board_reports', 'both', 'draft', 'generated', 'monthly', 'on_demand', 'pdf', 'powerpoint', 'quarterly', 'reports', 'scheduled', 'sent', 'template', 'users.id']

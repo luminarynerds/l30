@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/core/websocket.py
-# hypothesis_version: 6.151.8
-
-[100, 300, 600, 'active_connections', 'all', 'catalog', 'channel', 'channels', 'checkouts', 'connection_init', 'data', 'event_type', 'fines', 'holds', 'message', 'programs', 'queued_at', 'queued_count', 'timestamp', 'total_messages_sent', 'unique_users']

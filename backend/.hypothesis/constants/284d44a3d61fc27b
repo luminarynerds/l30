@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/makerspace/reports_service.py
-# hypothesis_version: 6.151.8
-
-[100, 3600, '%H:%M', '0.00', 'Unknown', 'by_resource', 'by_resource_type', 'by_severity', 'consumables_revenue', 'count', 'epoch', 'hours_used', 'machine_time_revenue', 'name', 'period_end', 'period_start', 'reservation_count', 'resource_id', 'resource_name', 'resource_type', 'revenue', 'setup_fees_revenue', 'total_hours', 'total_hours_reserved', 'total_hours_used', 'total_incidents', 'total_reservations', 'total_revenue', 'type', 'unresolved_count']

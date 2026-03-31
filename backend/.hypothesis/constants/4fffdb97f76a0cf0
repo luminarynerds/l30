@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/undo_operations.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 403, 500, 720, '/api/v1/undo', '/deleted-entities', '/recent-activity', 'Mistaken return', 'Recovery requested', 'Staff role required', 'Suspension reversed', 'USER', 'audit_log_id', 'can_undo', 'changes', 'delete', 'deleted_entities', 'entity_id', 'entity_state', 'entity_type', 'fine_payment', 'history', 'hours', 'limit', 'message', 'offset', 'recent_activity', 'reverted_changes', 'success', 'suspension', 'total', 'undo-operations', 'user_id', 'warnings']

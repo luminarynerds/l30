@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/hold_jobs.py
-# hypothesis_version: 6.151.8
-
-['%B %d', '%B %d, %Y', 'available', 'error', 'expires_at', 'expires_date', 'hold_id', 'holds_checked', 'holds_expired', 'item_id', 'item_title', 'items_released', 'library_phone', 'notifications_sent', 'phone', 'queue_advances', 'reminders_sent', 'title', 'today', 'tomorrow', 'user_id']

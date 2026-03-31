@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/storage_service.py
-# hypothesis_version: 6.151.8
-
-[3600, '%Y%m%d_%H%M%S', '..', '/', '/app/uploads', '404', 'AWS_ACCESS_KEY_ID', 'Body', 'Bucket', 'Code', 'ContentType', 'Error', 'Key', 'S3_BUCKET', 'S3_ENDPOINT_URL', 'S3_REGION', 'STORAGE_BACKEND', 'STORAGE_LOCAL_PATH', 'aws_access_key_id', 'config', 'endpoint_url', 'error_type', 'get_object', 'key', 'local', 'max_attempts', 'mode', 'rb', 'read', 's3', 's3v4', 'seek', 'standard', 'trash', 'us-east-1', 'utf-8', 'wb']

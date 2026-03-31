@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/board/brief.py
-# hypothesis_version: 6.151.8
-
-[100, 'BoardMeeting', 'CASCADE', 'SET NULL', 'User', 'board_meeting_briefs', 'board_meetings.id', 'brief', 'completed', 'failed', 'generating', 'pending', 'users.id']

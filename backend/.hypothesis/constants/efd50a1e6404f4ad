@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/middleware/security_headers.py
-# hypothesis_version: 6.151.8
-
-['0', '1; mode=block', 'Cache-Control', 'Expires', 'Permissions-Policy', 'Pragma', 'Referrer-Policy', 'SAMEORIGIN', 'X-Frame-Options', 'X-XSS-Protection', '^/api/v\\d+/account', '^/api/v\\d+/auth/', '^/api/v\\d+/billing', '^/api/v\\d+/checkouts', '^/api/v\\d+/favorites', '^/api/v\\d+/financial', '^/api/v\\d+/fines', '^/api/v\\d+/holds', '^/api/v\\d+/me$', '^/api/v\\d+/patrons', '^/api/v\\d+/payments', '^/api/v\\d+/privacy', '^/api/v\\d+/sessions', 'no-cache', 'nosniff']

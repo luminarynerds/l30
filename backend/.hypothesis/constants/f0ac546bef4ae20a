@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/review_response.py
-# hypothesis_version: 6.151.8
-
-[255, 'APPROVED', 'CASCADE', 'EventReview', 'IndieEbookBorrow', 'PENDING', 'REJECTED', 'SET NULL', 'StrainReview', 'User', 'event_reviews.id', 'responses', 'select', 'strain_reviews.id', 'users.id']

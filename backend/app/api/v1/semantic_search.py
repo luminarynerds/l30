@@ -38,7 +38,7 @@ from ...schemas.embeddings import (
     EmbeddingStatusResponse,
 )
 from ...services.semantic_search_service import get_semantic_search_service
-from ...services.autocomplete_service import get_autocomplete_service
+from ...services.autocomplete_service_cached import get_cached_autocomplete_service as get_autocomplete_service
 from ...services.discovery_service import get_discovery_service
 
 router = APIRouter(prefix="/search", tags=["semantic-search"])

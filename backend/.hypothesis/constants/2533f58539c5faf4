@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/print_notice.py
-# hypothesis_version: 6.151.8
-
-[100, 168, 200, 255, '2-letter state code', 'Apt, Suite, etc.', 'Street address', 'USA', 'ZIP or ZIP+4']

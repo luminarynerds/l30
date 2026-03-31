@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/clients/hoopla_client.py
-# hypothesis_version: 6.151.8
-
-[100, 404, '+00:00', ',', '/api/v1/borrows', '/api/v1/patrons/info', 'AUDIOBOOK', 'Accept', 'Authorization', 'COMIC', 'Content-Type', 'DELETE', 'EBOOK', 'GET', 'Hoopla', 'MOVIE', 'MUSIC', 'POST', 'TELEVISION', 'Unknown Title', 'Z', 'accessUrl', 'active', 'application/json', 'artistName', 'artworkUrl', 'author', 'available', 'availableUntil', 'borrowId', 'borrows', 'borrowsRemaining', 'borrowsThisMonth', 'coverImageUrl', 'description', 'duration', 'expiresAt', 'genres', 'id', 'isbn', 'kind', 'libraryId', 'limit', 'monthlyLimit', 'page', 'patronBarcode', 'patronId', 'q', 'rating', 'since', 'status', 'synopsis', 'title', 'titleId', 'titles', 'totalCount', 'year']

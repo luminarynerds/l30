@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/home_delivery_deliveries.py
-# hypothesis_version: 6.151.8
-
-[200, 404, 500, '/deliveries/my', '/home-delivery', '/staff/deliveries', '/staff/routes', 'Awaiting delivery', 'Cancelled', 'Delivered', 'Delivery not found', 'Items Being Selected', 'Items Picked Up', 'New delivery date', 'No enrollment found', 'Out for Delivery', 'Out for delivery', 'Ready for Delivery', 'Resource not found', 'Route not found', 'Scheduled', '_', 'can_reschedule', 'completed', 'delivered', 'delivery_address', 'delivery_failed', 'delivery_id', 'description', 'enrollment_status', 'estimated_arrival', 'event', 'feedback', 'id', 'is_out_for_delivery', 'items_count', 'items_selected', 'next_delivery', 'out_for_delivery', 'packed', 'scheduled', 'scheduled_date', 'status', 'status_display', 'time_window', 'timeline', 'timestamp', 'total_deliveries', 'upcoming', 'volunteer_name']

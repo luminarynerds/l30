@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/reading_prizes.py
-# hypothesis_version: 6.151.8
-
-[100, 255, 500, 1000, '/admin/redemptions', '/my/redemptions', '/prizes/{prize_id}', '/reading/prizes', '10/minute', '30/minute', '60/minute', 'Prize not found', 'Redemption not found', 'approved', 'cancelled', 'delivered', 'pending', 'reading-prizes']

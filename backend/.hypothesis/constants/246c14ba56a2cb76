@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/legal/__init__.py
-# hypothesis_version: 6.151.8
-
-['ClinicStatus', 'CourtLocation', 'CourtType', 'DeadlineCalculation', 'DeadlineRule', 'DeadlineType', 'EmergencyResource', 'FeeWaiverEligibility', 'FeedbackType', 'FormCompletionStatus', 'FormDifficulty', 'FormFinderQuestion', 'FormFinderRule', 'FormStatus', 'GuideReadingLevel', 'KnowYourRightsGuide', 'LegalCatalogLink', 'LegalClinic', 'LegalCollection', 'LegalContentAuditLog', 'LegalContentFeedback', 'LegalForm', 'LegalFormLinkCheck', 'LegalFormPacket', 'LegalFormPacketItem', 'LegalGlossaryTerm', 'LegalGuide', 'LegalSearchLog', 'LegalServiceProvider', 'LegalStaffGuideline', 'LegalTopic', 'ProviderType', 'RegistrationStatus', 'ResourceType', 'WizardSessionStatus']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/reading_certificates.py
-# hypothesis_version: 6.151.8
-
-[100, 255, 1000, '/admin/certificates', '/my/certificates', '/{certificate_code}', '/{id}/email', '120/minute', '30/minute', '60/minute', 'draft', 'emailed', 'generated', 'reading-certificates', 'revoked', 'verified']

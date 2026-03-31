@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/roles.py
-# hypothesis_version: 6.151.8
-
-[100, 404, 500, '/roles', '/{role_id}', '10/minute', '20/minute', 'Library system role', 'Permission not found', 'Role not found', '_', 'roles']

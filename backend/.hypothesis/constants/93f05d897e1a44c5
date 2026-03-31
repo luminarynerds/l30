@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/storytime.py
-# hypothesis_version: 6.151.8
-
-[100, 180, 255, 'email', 'simple', 'weekly']

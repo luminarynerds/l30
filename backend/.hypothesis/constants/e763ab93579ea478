@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/content_flags.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100, 365, 400, 403, 404, 500, '/', '/admin/content-flags', '/statistics/by-type', '/statistics/summary', '/{flag_id}', '/{flag_id}/feedback', '/{flag_id}/resolve', 'Flag not found', 'avg_score', 'content-flags', 'count', 'event_review', 'false_negative', 'false_positive', 'items', 'page', 'per_page', 'period_days', 'resolved', 'stats_by_review_type', 'stats_by_type', 'total', 'total_pages']

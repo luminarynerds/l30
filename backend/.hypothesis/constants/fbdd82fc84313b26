@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/storytime.py
-# hypothesis_version: 6.151.8
-
-[100, 404, 1000, '/annual-plans', '/annual-plans/{year}', '/attendance', '/books', '/books/{book_id}', '/caregiver-contacts', '/craft-supplies', '/crafts', '/dashboard/summary', '/monthly-plans', '/repeat-attendees', '/rhymes', '/series', '/series/{series_id}', '/sessions', '/songs', '/storytime', '/sub-leaders', '/themes', '/themes/{theme_id}', '/weather-alerts', 'Book not found', 'Contact not found', 'Series not found', 'Session not found', 'Sub leader not found', 'Theme not found', 'active_series', 'affected_locations', 'alert_id', 'books_in_library', 'cancelled_weather', 'crafts_available', 'deleted', 'devoted', 'devoted_family', 'frequent', 'frequent_friend', 'low_stock_supplies', 'regular', 'regular_reader', 'repeat_attendees', 'scheduled', 'sessions_cancelled', 'sessions_this_week', 'storytime', 'super_fan', 'total_attendees', 'total_series', 'unknown-child']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/domain/makerspaces/value_objects/makerspace_types.py
-# hypothesis_version: 6.151.8
-
-['advanced', 'available', 'basic', 'cancelled', 'completed', 'confirmed', 'in_progress', 'in_use', 'instructor', 'intermediate', 'maintenance', 'no_show', 'none', 'out_of_order', 'pending', 'retired']

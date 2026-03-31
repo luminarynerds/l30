@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/found_item_service.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100, 'access_restricted', 'additional_details', 'brand_or_label', 'category', 'color', 'condition', 'confirmed', 'description', 'estimated_value', 'is_active', 'is_secure_storage', 'location_details', 'location_found', 'location_name', 'max_items', 'reported', 'secure_storage_flag', 'size', 'staff_notes']

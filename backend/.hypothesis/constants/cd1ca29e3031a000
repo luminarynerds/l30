@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/core/datetime_utils.py
-# hypothesis_version: 6.151.8
-
-[3600, '+00:00', '1 day ago', '1 hour ago', '1 minute ago', 'In the future', 'Never', 'Z', 'inf']

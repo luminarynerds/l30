@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/annual_report.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 255, 500, 1000, 'CASCADE', 'SET NULL', 'User', 'annual_report_id', 'annual_reports', 'annual_reports.id', 'changed_at', 'draft', 'fiscal_year', 'generated', 'rejected', 'report_status_enum', 'state_code', 'status', 'submitted', 'users.id', 'validated']

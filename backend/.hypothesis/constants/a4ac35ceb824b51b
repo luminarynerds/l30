@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/release_tracker.py
-# hypothesis_version: 6.151.8
-
-[100, 255, 500, 'CASCADE', 'TrackerAuthor', 'TrackerBook', 'USD', 'User', 'UserFollow', '[]', 'adult', 'age_rating_enum', 'all, delete-orphan', 'author', 'author_id', 'books', 'cancelled', 'child', 'delayed', 'en', 'followers', 'in_print', 'parent', 'profile_type_enum', 'release_status_enum', 'released', 'teen', 'tracker_authors', 'tracker_authors.id', 'tracker_books', 'upcoming', 'user_follows', 'user_id', 'users.id']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/board/document_version.py
-# hypothesis_version: 6.151.8
-
-[100, 1000, 'BoardDocument', 'CASCADE', 'SET NULL', 'User', 'board_documents.id', 'users.id', 'versions']

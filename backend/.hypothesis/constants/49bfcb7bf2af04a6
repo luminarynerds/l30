@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/program.py
-# hypothesis_version: 6.151.8
-
-[255, 500, 'Branch', 'CASCADE', 'Program', 'ProgramRegistration', 'SET NULL', 'User', 'adult', 'all, delete-orphan', 'all_ages', 'arts_crafts', 'attended', 'audience', 'book_club', 'branch_id', 'branches.id', 'cancelled', 'children', 'completed', 'educational', 'family', 'in_progress', 'ix_programs_status', 'lecture', 'music', 'no_show', 'other', 'outreach', 'patron_id', 'performance', 'planned', 'postponed', 'program', 'program_date', 'program_id', 'program_status_enum', 'program_type_enum', 'programs', 'programs.id', 'reading_program', 'recreational', 'registered', 'registrations', 'scheduled', 'select', 'senior', 'status', 'stem', 'storytime', 'technology', 'teen', 'users.id', 'waitlisted', 'workshop']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/board/voting.py
-# hypothesis_version: 6.151.8
-
-[400, 403, '/board/votes', '/{vote_id}', '/{vote_id}/cast', '/{vote_id}/close', '/{vote_id}/open', 'Vote closed', 'Vote deleted', 'Vote is not open', 'Vote not found', 'Vote opened', 'abstain', 'closed', 'message', 'no', 'open', 'passed', 'quorum_met', 'simple_majority', 'two_thirds', 'unanimous', 'upcoming', 'voting', 'yes']

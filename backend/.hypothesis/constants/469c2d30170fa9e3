@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/core/input_validation.py
-# hypothesis_version: 6.151.8
-
-[200, 254, 255, 500, 1000, 2048, 5000, 10000, '\x00', '%[0-9a-fA-F]{2}', '(-{2}|\\/\\*|\\*\\/)', '..', '/', '<embed[^>]*>', '<iframe[^>]*>', '<object[^>]*>', '[;&|`$].*[;&|`$]', '\\', '\\\\x[0-9a-fA-F]{2}', '\\s+', '^[a-zA-Z]:', '__import__', '_likelihood', '_score', 'address', 'alert_level', 'author', 'barcode', 'challenger_name', 'comment', 'confidence_score', 'description', 'email', 'eval\\s*\\(', 'exec\\s*\\(', 'import\\s+os', 'isbn', 'javascript:', 'name', 'note', 'on\\w+\\s*=', 'phone', 'query', 'reason', 'reasoning', 'recommended_action', 'search', 'sentiment_score', 'system\\s*\\(', 'tags', 'title', 'url']

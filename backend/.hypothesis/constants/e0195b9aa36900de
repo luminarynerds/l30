@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/book_challenges.py
-# hypothesis_version: 6.151.8
-
-[100, '/book-challenges', '/public', '/public/stats', '/stats', '/{challenge_id}', '/{resource_id}', 'Filter by status', 'Filter by type', 'OTHER', 'PENDING', 'Resource not found', 'book-challenges', 'intellectual-freedom']

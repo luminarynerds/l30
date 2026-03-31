@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/call_number_service.py
-# hypothesis_version: 6.151.8
-
-[100, '(\\d+(?:\\.\\d+)?)', 'A', 'B', 'C', 'GN', 'Z', 'ZZZ', '^(GN|MANGA|COMIC)\\s', '^[A-Za-z]{1,3}\\s*\\d', '^\\d{3}', 'class', 'class_letters', 'class_number', 'copy', 'cutter1', 'cutter1_num', 'cutter2', 'cutter2_num', 'cutter3', 'cutter3_num', 'prefix', 'series_name', 'subclass', 'volume', 'year']

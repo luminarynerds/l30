@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/announcements.py
-# hypothesis_version: 6.151.8
-
-[200, '/admin/announcements', '/announcements', '/{announcement_id}', 'ADMIN', 'Filter by priority', 'Results per page', 'SUPER_ADMIN', 'active_now', 'all', 'announcements', 'by_priority', 'important', 'normal', 'scheduled_future', 'total_announcements', 'urgent']

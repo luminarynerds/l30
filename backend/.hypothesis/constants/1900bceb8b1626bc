@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/makerspace/reservation_service.py
-# hypothesis_version: 6.151.8
-
-[3600, '0.00', 'Resource not found', 'consumable_id', 'quantity_used']

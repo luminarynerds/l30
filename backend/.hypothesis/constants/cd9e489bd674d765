@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/interlibrary_loan_service.py
-# hypothesis_version: 6.151.8
-
-[100, 86400, '0', 'Cancelled', 'Cancelled by user', 'Checked out to you', 'Completed', 'Lost', 'Request submitted', 'US', 'active_borrows', 'active_lends', 'active_partners', 'available', 'balance', 'call_number', 'cancelled_requests', 'cost_by_category', 'epoch', 'fill_rate_percent', 'filled_requests', 'from_address', 'from_library', 'generated_at', 'items_borrowed', 'items_lent', 'label_format', 'lending_fee', 'net_cost', 'overall_balance', 'partner_library_code', 'partner_library_id', 'partner_library_name', 'partner_stats', 'pdf', 'period_end', 'period_start', 'request_id', 'shipping_method', 'status', 'title', 'to_address', 'to_city', 'to_country', 'to_library', 'to_state', 'to_zip', 'total_borrowing_cost', 'total_items_borrowed', 'total_items_lent', 'total_partners', 'total_requests', 'tracking_number', 'unfilled_requests', 'usps', 'weight_estimate_oz']

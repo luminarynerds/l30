@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/staff/knowledge.py
-# hypothesis_version: 6.151.8
-
-[100, 204, 400, 403, 404, '/articles', '/articles/search', '/bookmarks', '/decision-trees', '/flags', '/flags/{flag_id}', '/qa', '/qa/{qa_id}/answer', '/qa/{qa_id}/upvote', '/staff-knowledge', '/video-tutorials', 'Article not found', 'Bookmark not found', 'Checklist not found', 'Flag not found', 'Initial version', 'Not authorized', 'Question not found', 'Staff Knowledge Base', 'completed', 'staff', 'status', 'success', 'upvotes']

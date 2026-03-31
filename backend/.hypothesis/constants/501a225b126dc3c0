@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/staff_schedule_fairness_service.py
-# hypothesis_version: 6.151.8
-
-[0.0, 0.2, 0.25, 0.3, 1.0, 1.5, 10.0, 100, 'STAFF', 'count', 'inf', 'max_hours_per_week', 'min_consecutive_days', 'min_hours_per_week']

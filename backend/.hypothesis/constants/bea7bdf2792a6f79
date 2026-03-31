@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/legal/resources.py
-# hypothesis_version: 6.151.8
-
-[100, 150, 200, 300, 500, 'English', 'LegalTopic', 'SET NULL', 'User', 'emergency_resources', 'legal_glossary_terms', 'legal_topics.id', 'users.id']

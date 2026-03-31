@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/emergency_operations.py
-# hypothesis_version: 6.151.8
-
-['email', 'moderate', 'normal']

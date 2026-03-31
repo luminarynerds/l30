@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/middleware/memory_profiler.py
-# hypothesis_version: 6.151.8
-
-[0.0, 1.0, '/api/v1/health', '/api/v1/health/db', '/api/v1/metrics', '/health', '/metrics', 'app']

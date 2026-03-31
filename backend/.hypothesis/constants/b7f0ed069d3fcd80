@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/core/financial_config.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100.0, 999, '0.0', '0.25', '0.50', '1', '1.00', '14', '25.00', '3', '5.00', '7', 'DAMAGE_CHARGE_MAJOR', 'DAMAGE_CHARGE_MINOR', 'DAMAGE_CHARGE_NONE', 'FINE_BASE_DAILY_RATE', 'FINE_MAX_PER_USER', 'FINE_TIER_1_MAX_DAYS', 'FINE_TIER_1_RATE', 'FINE_TIER_2_MAX_DAYS', 'FINE_TIER_2_RATE', 'FINE_TIER_3_RATE', 'MAX_CLAIMS_PER_YEAR', 'PROCESSING_FEE', 'base_daily_rate', 'claims', 'daily_rate', 'damage_charges', 'destroyed', 'fees', 'fines', 'major', 'max_days', 'max_per_user', 'max_per_year', 'min_days', 'minor', 'moderate', 'none', 'processing_fee', 'sms', 'tier', 'tiers']

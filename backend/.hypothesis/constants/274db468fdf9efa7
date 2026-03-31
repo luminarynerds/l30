@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/edi.py
-# hypothesis_version: 6.151.8
-
-[100, 255, 500, '/inbound', '/outbound', '0.00', '5.00', 'CASCADE', 'EDIInvoice', 'EDIOrderResponse', 'EDIShipmentNotice', 'EDITransaction', 'LB', 'PurchaseOrder', 'SET NULL', 'USD', 'User', 'Vendor', 'VendorEDIProfile', 'ZZ', 'acknowledged', 'all, delete-orphan', 'approved', 'as2', 'desadv', 'disputed', 'edi_invoices', 'edi_order_responses', 'edi_profile', 'edi_shipment_notices', 'edi_standard_enum', 'edi_transaction', 'edi_transactions', 'edi_transactions.id', 'edifact', 'email', 'failed', 'ftp', 'ftps', 'invoic', 'invoices', 'matched', 'order_responses', 'orders', 'ordrsp', 'paid', 'partial_match', 'pending', 'processed', 'purchase_orders.id', 'retry', 'sent', 'sftp', 'shipment_notices', 'transactions', 'users.id', 'vendor_edi_profile', 'vendor_edi_profiles', 'vendors.id', 'x12']

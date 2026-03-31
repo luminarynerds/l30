@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/emergency_operations.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 255, 'CASCADE', 'CascadeExecutionLog', 'CatalogItem', 'ItemCopy', 'PaperBackupForm', 'SET NULL', 'User', 'Vendor', 'assessed', 'building_closures', 'catalog_items.id', 'closure_reason_enum', 'contacts', 'critical', 'damage_status_enum', 'damaged_items', 'data_sync_queue', 'degraded', 'detailed', 'email', 'high', 'initial', 'item_copies.id', 'low', 'medium', 'moderate', 'natural_disaster', 'normal', 'not_assessed', 'offline', 'offline_modes', 'offline_status_enum', 'online', 'other', 'pandemic', 'paper_backup_forms', 'pending', 'power_outage', 'priority_enum', 'recovered', 'recovery', 'recovery_execution', 'recovery_planning', 'salvageable', 'security_incident', 'system_failure', 'under_treatment', 'unsalvageable', 'users.id', 'vendors.id', 'weather']

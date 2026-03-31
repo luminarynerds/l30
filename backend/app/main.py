@@ -12,6 +12,8 @@ from .core.logging import setup_logging, get_logger
 from .core.monitoring import setup_sentry
 from .services.schedulers.main import init_scheduler
 from .middleware.logging_middleware import RequestLoggingMiddleware
+from .middleware.performance_middleware import PerformanceMiddleware
+from .middleware.query_counter import QueryCounterMiddleware, install_query_counter_hook
 from .api.v1.registry import register_all_routers
 
 # Initialize logging and monitoring
@@ -52,6 +54,8 @@ app.add_exception_handler(RequestValidationError, validation_exception_handler)
 
 # Request/response logging middleware (add before CORS for proper execution order)
 app.add_middleware(RequestLoggingMiddleware)
+app.add_middleware(PerformanceMiddleware)
+app.add_middleware(QueryCounterMiddleware, threshold=15, debug=settings.debug)
 
 # CORS
 app.add_middleware(
@@ -81,6 +85,9 @@ async def startup_event():
         "environment": settings.environment,
         "debug": settings.debug,
     })
+
+    from .core.database import engine
+    install_query_counter_hook(engine)
 
     # Validate and log PII encryption configuration
     _validate_pii_encryption_startup()

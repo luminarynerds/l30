@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/branch_service.py
-# hypothesis_version: 6.151.8
-
-['%A', '1', 'Branch not found', 'Closed today', 'No hours set', 'UTC', 'boolean', 'branch_id', 'consortium_id', 'decimal', 'false', 'integer', 'json', 'library_system_id', 'region_id', 'true', 'yes']

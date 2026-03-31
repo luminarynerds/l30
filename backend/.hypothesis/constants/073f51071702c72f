@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/board/agenda.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 500, 'AgendaItem', 'BoardMeeting', 'CASCADE', 'User', 'agenda_items', 'agenda_items.id', 'board_meetings.id', 'sub_items', 'users.id']

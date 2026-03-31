@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/core/logging.py
-# hypothesis_version: 6.151.8
-
-[104857600, '%Y-%m-%d %H:%M:%S', '()', '/tmp/logs', 'ERROR', 'WARNING', 'app', 'backupCount', 'class', 'console', 'datefmt', 'detailed', 'error_file', 'ext://sys.stdout', 'file', 'filename', 'format', 'formatter', 'formatters', 'handlers', 'json', 'level', 'loggers', 'logs', 'maxBytes', 'propagate', 'root', 'sqlalchemy', 'stream', 'text', 'timestamp', 'uvicorn', 'uvicorn.access', 'version']

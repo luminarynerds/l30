@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/outreach.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100, 200, 255, 300, 500, '^\\d{2}:\\d{2}$', 'refund_amount']

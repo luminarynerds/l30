@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/rubric.py
-# hypothesis_version: 6.151.8
-
-[100, 255, 500, '1', '2', '3', '4', 'Display order', 'Excellent', 'Fair', 'Good', 'Original source URL', 'Poor', 'Searchable tags', 'Title of the rubric', 'patron']

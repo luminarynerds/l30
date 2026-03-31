@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/immigrant_services.py
-# hypothesis_version: 6.151.8
-
-[200, '/cultural-programs', '/esl-classes', '/esl-enrollments', '/immigrant-services', '/impact-stories', '/welcome-packets', 'Circle not found', 'Class not found', 'Contact not found', 'Enrollment not found', 'Packet not found', 'Program not found', 'Request not found', 'Resource not found', 'Service not found', 'Story not found', 'immigrant-services']
