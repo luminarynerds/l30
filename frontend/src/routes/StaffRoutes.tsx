@@ -103,6 +103,9 @@ const StaffAuthorUpdatesQueuePage = lazy(() => import('../pages/StaffAuthorUpdat
 const StaffHomepageManagerPage = lazy(() => import('../pages/StaffHomepageManagerPage'))
 const StaffAmasPage = lazy(() => import('../pages/StaffAmasPage'))
 const StaffFocusTimePage = lazy(() => import('../pages/StaffFocusTimePage'))
+const ComputersPage = lazy(() => import("../pages/ComputersPage"))
+const StaffVolunteerManagementPage = lazy(() => import("../pages/StaffVolunteerManagementPage"))
+const StaffOnboardingPage = lazy(() => import("../pages/StaffOnboardingPage"))
 
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
@@ -276,6 +279,9 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="releases" element={<Auth><ReleasesManagementPage /></Auth>} />
       <Route path="shift-swap" element={<Auth><ShiftSwapBoard /></Auth>} />
       <Route path="focus-time" element={<Auth><StaffFocusTimePage /></Auth>} />
+      <Route path="computers" element={<Auth><ComputersPage /></Auth>} />
+      <Route path="volunteers" element={<Auth><StaffVolunteerManagementPage /></Auth>} />
+      <Route path="onboarding" element={<Auth><StaffOnboardingPage /></Auth>} />
       <Route path="workflows" element={<Auth><StaffWorkflowsPage /></Auth>} />
       <Route path="end-of-day" element={<Auth><EndOfDayPage /></Auth>} />
       <Route path="cash-drawer" element={<Auth><CashDrawerPage /></Auth>} />
