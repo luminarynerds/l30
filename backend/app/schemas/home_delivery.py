@@ -266,25 +266,25 @@ class DeliveryVolunteerResponse(BaseModel):
     phone: str
     emergency_contact_name: Optional[str] = None
     emergency_contact_phone: Optional[str] = None
-    has_vehicle: bool
+    has_vehicle: bool = False
     vehicle_type: Optional[str] = None
-    can_transport_large_items: bool
-    background_check_completed: bool
+    can_transport_large_items: bool = False
+    background_check_completed: bool = False
     background_check_date: Optional[date] = None
     background_check_expiry: Optional[date] = None
-    training_completed: bool
+    training_completed: bool = False
     training_date: Optional[date] = None
-    available_days: list[str]
+    available_days: list[str] = []
     available_time_start: Optional[str] = None
     available_time_end: Optional[str] = None
-    max_deliveries_per_day: int
-    max_deliveries_per_week: int
-    preferred_areas: list[str]
+    max_deliveries_per_day: int = 0
+    max_deliveries_per_week: int = 0
+    preferred_areas: list[str] = []
     max_driving_distance: Optional[int] = None
-    total_deliveries: int
-    total_volunteer_hours: float
-    recognition_level: str
-    achievements: list[dict]
+    total_deliveries: int = 0
+    total_volunteer_hours: float = 0.0
+    recognition_level: str = "new"
+    achievements: list[dict] = []
     approved_at: Optional[datetime] = None
     last_active_at: Optional[datetime] = None
     assigned_patrons_count: Optional[int] = None

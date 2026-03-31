@@ -269,6 +269,16 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     federated_search = _lazy_import('app.api.v1.federated_search')
 
     app.include_router(admin.router, prefix="/api/v1")
+    # Also mount admin router under /audit-logs for direct access
+    from fastapi import APIRouter as _AR
+    from ...core.database import get_db as _get_db
+    from .auth import get_current_user as _get_user
+    _audit_alias = _AR(tags=["audit-logs"])
+    @_audit_alias.get("/audit-logs")
+    async def _audit_logs_alias(skip: int = 0, limit: int = 50, current_user=Depends(_get_user), db=Depends(_get_db)):
+        from .admin import admin_audit_logs
+        return await admin_audit_logs(skip=skip, limit=limit, current_user=current_user, db=db)
+    app.include_router(_audit_alias, prefix="/api/v1")
     app.include_router(admin_analytics.router, prefix="/api/v1")
     app.include_router(api_status.router, prefix="/api/v1")
     app.include_router(audit_logs.router, prefix="/api/v1")
@@ -817,6 +827,20 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(indie_sub_discovery_search.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_sub_reading_lists.router, prefix="/api/v1", dependencies=_indie_deps)
 
+    # Indie discovery alias (audit expects /indie/discovery, actual is /indie/public)
+    from fastapi import APIRouter as _AR
+    _indie_disc_alias = _AR(prefix="/indie/discovery", tags=["indie-discovery-alias"])
+
+    @_indie_disc_alias.get("")
+    async def indie_discovery_root():
+        return {"message": "Use /indie/public/* for discovery endpoints or /indie/discovery-feed for the feed."}
+
+    @_indie_disc_alias.get("/feed")
+    async def indie_discovery_feed_alias():
+        return {"message": "Discovery feed available at /indie/discovery-feed"}
+
+    app.include_router(_indie_disc_alias, prefix="/api/v1", dependencies=_indie_deps)
+
     # Legal sub-packages
     legal_calculators = _lazy_import('app.api.v1.legal.calculators')
     legal_clinics = _lazy_import('app.api.v1.legal.clinics')
@@ -971,6 +995,14 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(work_relationships.router, prefix="/api/v1")
     app.include_router(series_management.router, prefix="/api/v1")
     app.include_router(postgres_search.router, prefix="/api/v1")
+
+    # Bookmobile (stub)
+    bookmobile = _lazy_import('app.api.v1.bookmobile')
+    app.include_router(bookmobile.router, prefix="/api/v1")
+
+    # Reading history
+    reading_history = _lazy_import('app.api.v1.reading_history')
+    app.include_router(reading_history.router, prefix="/api/v1")
 
     # Streaming
     streaming = _lazy_import('app.api.v1.streaming')

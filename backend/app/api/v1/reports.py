@@ -35,6 +35,24 @@ from .dependencies import require_staff
 router = APIRouter(prefix="/reports", tags=["reports"])
 
 
+@router.get("")
+async def reports_index(
+    current_user: User = Depends(require_staff),
+):
+    """List available reports."""
+    return {
+        "available_reports": [
+            {"name": "Daily Circulation", "path": "/reports/circulation/daily"},
+            {"name": "Overdue Items", "path": "/reports/overdue-items"},
+            {"name": "Popular Items", "path": "/reports/popular-items"},
+            {"name": "Hold Queue", "path": "/reports/hold-queue"},
+            {"name": "Fine Collection", "path": "/reports/fine-collection"},
+            {"name": "Circulation Trends", "path": "/reports/circulation-trends"},
+            {"name": "Inventory Summary", "path": "/reports/inventory-summary"},
+        ]
+    }
+
+
 @router.get("/circulation/daily")
 async def get_daily_stats(
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),

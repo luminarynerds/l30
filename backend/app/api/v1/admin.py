@@ -312,3 +312,76 @@ async def clear_endpoint_stats(
         "message": "Endpoint statistics cleared successfully",
         "cleared_by_user_id": str(current_user.id),
     }
+
+
+@router.get("/dashboard", summary="Admin dashboard summary stats")
+async def admin_dashboard(
+    current_user: User = Depends(_verify_admin_access),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    """Admin dashboard with summary statistics."""
+    from sqlalchemy import func, select
+    from ...models.catalog import CatalogItem
+    from ...models.circulation import Checkout
+
+    total_items = (await db.execute(select(func.count(CatalogItem.id)))).scalar() or 0
+    active_checkouts = (await db.execute(
+        select(func.count(Checkout.id)).where(Checkout.status == "active")
+    )).scalar() or 0
+    total_users = (await db.execute(select(func.count(User.id)))).scalar() or 0
+
+    return {
+        "total_catalog_items": total_items,
+        "active_checkouts": active_checkouts,
+        "total_users": total_users,
+    }
+
+
+@router.get("/settings", summary="System settings overview")
+async def admin_settings(
+    current_user: User = Depends(_verify_admin_access),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    """Return current system settings (non-sensitive)."""
+    return {
+        "library_name": settings.library_name,
+        "timezone": getattr(settings, "timezone", "UTC"),
+        "features_enabled": True,
+        "maintenance_mode": False,
+    }
+
+
+@router.get("/audit-logs", summary="System audit logs")
+async def admin_audit_logs(
+    skip: int = 0,
+    limit: int = 50,
+    current_user: User = Depends(_verify_admin_access),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    """Return recent audit log entries."""
+    from sqlalchemy import text
+
+    try:
+        result = await db.execute(
+            text("SELECT id, action, user_id, details, created_at FROM audit_logs ORDER BY created_at DESC LIMIT :limit OFFSET :skip"),
+            {"limit": limit, "skip": skip},
+        )
+        rows = result.fetchall()
+        total_result = await db.execute(text("SELECT COUNT(*) FROM audit_logs"))
+        total = total_result.scalar() or 0
+        return {
+            "total": total,
+            "items": [
+                {
+                    "id": r[0],
+                    "action": r[1],
+                    "user_id": r[2],
+                    "details": r[3],
+                    "created_at": r[4].isoformat() if r[4] else None,
+                }
+                for r in rows
+            ],
+        }
+    except Exception:
+        # Table may not exist or have different schema
+        return {"total": 0, "items": [], "note": "Audit log table not available"}

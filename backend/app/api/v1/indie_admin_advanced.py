@@ -29,6 +29,21 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/indie/admin", tags=["indie-admin-advanced"])
 
 
+@router.get("")
+async def indie_admin_overview(
+    current_user: User = Depends(get_current_user),
+):
+    """Indie admin dashboard overview."""
+    return {
+        "sections": [
+            {"name": "Payouts", "path": "/indie/admin/payouts/schedule/next-dates"},
+            {"name": "Tax Reporting", "path": "/indie/admin/tax-reporting/annual-summary/{year}"},
+            {"name": "Analytics", "path": "/indie/admin/analytics/benchmarks"},
+            {"name": "Financials", "path": "/indie/admin/financials"},
+        ]
+    }
+
+
 # ============================================================================
 # Scheduled Payout Management
 # ============================================================================

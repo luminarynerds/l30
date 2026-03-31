@@ -434,22 +434,22 @@ class OutreachVisitResponse(BaseModel):
     expected_attendees: Optional[int] = None
     actual_attendees: Optional[int] = None
     age_group: Optional[str] = None
-    grade_levels: list[str] = []
+    grade_levels: Optional[list[str]] = []
 
     lead_staff_id: Optional[int] = None
     lead_staff_name: Optional[str] = None
-    additional_staff_ids: list[int] = []
+    additional_staff_ids: Optional[list[int]] = []
 
-    materials_needed: list[str] = []
-    items_to_deliver: int
-    items_delivered: int
-    items_to_pickup: int
-    items_picked_up: int
+    materials_needed: Optional[list[str]] = []
+    items_to_deliver: Optional[int] = 0
+    items_delivered: Optional[int] = 0
+    items_to_pickup: Optional[int] = 0
+    items_picked_up: Optional[int] = 0
 
     outcome_notes: Optional[str] = None
-    new_cards_issued: int
-    books_checked_out: int
-    follow_up_needed: bool
+    new_cards_issued: Optional[int] = 0
+    books_checked_out: Optional[int] = 0
+    follow_up_needed: Optional[bool] = False
     follow_up_notes: Optional[str] = None
     next_visit_date: Optional[date] = None
 
@@ -461,7 +461,7 @@ class OutreachVisitResponse(BaseModel):
     cancelled_by_id: Optional[int] = None
     cancelled_at: Optional[datetime] = None
 
-    is_recurring: bool
+    is_recurring: Optional[bool] = False
     recurrence_pattern: Optional[str] = None
     parent_visit_id: Optional[int] = None
 
