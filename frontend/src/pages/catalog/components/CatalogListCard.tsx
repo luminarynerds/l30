@@ -148,6 +148,7 @@ export default function CatalogListCard({
                 className="w-full h-full object-cover"
                 loading="lazy"
                 onError={() => setImageError(true)}
+            onLoad={(e) => { const img = e.currentTarget; if (img.naturalWidth <= 1 && img.naturalHeight <= 1) setImageError(true) }}
               />
             ) : (
               <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} size="sm" />
