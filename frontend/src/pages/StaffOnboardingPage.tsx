@@ -1,8 +1,9 @@
+import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CreateOnboardingForm } from '../components/staff/CreateOnboardingForm'
-import { StaffListWithOnboardingStatus } from '../components/staff/StaffListWithOnboardingStatus'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
+import { onboardingApi } from '../api/onboarding-api'
 
 const MANAGER_ROLES = ['ADMIN', 'DIRECTOR', 'SUPER_ADMIN']
 
@@ -12,6 +13,22 @@ export default function StaffOnboardingPage(): React.ReactElement {
   const { t } = useTranslation()
   const isManager = user?.role ? MANAGER_ROLES.includes(user.role) : false
   const tab = searchParams.get('tab') || 'overview'
+  const [onboardings, setOnboardings] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const res = await onboardingApi.listOnboardings()
+        setOnboardings(Array.isArray(res) ? res : res?.data ?? [])
+      } catch {
+        setOnboardings([])
+      } finally {
+        setLoading(false)
+      }
+    }
+    load()
+  }, [])
 
   const activeClass = 'px-4 py-2 text-sm font-medium border-b-2 border-lsc-orange text-lsc-orange'
   const inactiveClass = 'px-4 py-2 text-sm font-medium border-b-2 border-transparent text-earth-500 hover:text-earth-700'
@@ -37,8 +54,30 @@ export default function StaffOnboardingPage(): React.ReactElement {
           </button>
         )}
       </div>
-      {tab === 'overview' && <StaffListWithOnboardingStatus />}
-      {tab === 'new' && isManager && <CreateOnboardingForm onSuccess={() => setSearchParams({ tab: 'overview' })} />}
+      {tab === 'overview' && (
+        loading ? (
+          <div className="text-earth-500">{t('common.loading', 'Loading...')}</div>
+        ) : onboardings.length === 0 ? (
+          <div className="text-earth-500">{t('staff.onboarding.noRecords', 'No onboarding records found.')}</div>
+        ) : (
+          <div className="space-y-3">
+            {onboardings.map((ob: any) => (
+              <div key={ob.id} className="p-4 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <span className="font-medium text-earth-900 dark:text-earth-100">{ob.user_name || `Staff #${ob.user_id}`}</span>
+                    <span className="ml-2 text-sm text-earth-500">{ob.department} &middot; {ob.position}</span>
+                  </div>
+                  <span className="text-xs px-2 py-1 rounded-full bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-300">
+                    {ob.status || 'in_progress'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      )}
+      {tab === 'new' && isManager && <CreateOnboardingForm onSuccess={() => { setSearchParams({ tab: 'overview' }); setLoading(true) }} />}
     </div>
   )
 }
