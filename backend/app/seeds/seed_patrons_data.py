@@ -41,31 +41,37 @@ PATRONS = [
 
 async def seed_patrons():
     async with AsyncSessionLocal() as session:
-        # Check if already seeded
-        result = await session.execute(text("SELECT count(*) FROM users"))
-        if result.scalar() > 20:
-            print("Extra patrons already seeded, skipping user creation")
-            new_patron_ids = []
-            r = await session.execute(text("SELECT id FROM users WHERE role = 'PATRON' OR role = 'CHILD'"))
-            all_patron_ids = [row[0] for row in r.fetchall()]
-        else:
-            print("Creating 20 new patron accounts...")
-            new_users = []
-            for first, last, email, role in PATRONS:
-                user = User(
-                    email=email, first_name=first, last_name=last,
-                    role=role, password_hash=PATRON_HASH,
-                    is_active=True, email_verified=True,
-                )
-                user.created_at = past(random.randint(30, 700))
-                session.add(user)
-                new_users.append(user)
+        # Create patron accounts idempotently — skip existing by email
+        print("Seeding patron accounts (skipping existing)...")
+        new_users = []
+        skipped = 0
+        for first, last, email, role in PATRONS:
+            result = await session.execute(
+                text("SELECT id FROM users WHERE email = :email"),
+                {"email": email},
+            )
+            if result.scalar_one_or_none() is not None:
+                skipped += 1
+                continue
+            user = User(
+                email=email, first_name=first, last_name=last,
+                role=role, password_hash=PATRON_HASH,
+                is_active=True, email_verified=True,
+            )
+            user.created_at = past(random.randint(30, 700))
+            session.add(user)
+            new_users.append(user)
+        if new_users:
             await session.flush()
             new_patron_ids = [u.id for u in new_users]
             print(f"  Created {len(new_users)} patrons (IDs: {new_patron_ids[0]}-{new_patron_ids[-1]})")
+        else:
+            new_patron_ids = []
+        if skipped:
+            print(f"  Skipped {skipped} existing patrons")
 
-            r = await session.execute(text("SELECT id FROM users WHERE role = 'PATRON' OR role = 'CHILD'"))
-            all_patron_ids = [row[0] for row in r.fetchall()]
+        r = await session.execute(text("SELECT id FROM users WHERE role = 'PATRON' OR role = 'CHILD'"))
+        all_patron_ids = [row[0] for row in r.fetchall()]
 
         # Get catalog items
         items_r = await session.execute(text("SELECT id FROM catalog_items"))
