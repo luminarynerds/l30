@@ -15,6 +15,7 @@ import {
   type ReportType,
   type OutputFormat,
 } from '@/api/unified-reports-api'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const REPORT_TYPE_CONFIG: Record<ReportType, { label: string; icon: React.ElementType; description: string }> = {
   circulation: { label: 'Circulation', icon: BookOpen, description: 'Checkouts, returns, holds, and overdue items' },
@@ -138,7 +139,8 @@ export default function UnifiedReportsPage(): React.ReactElement {
           const isSelected = type === selectedType
 
           return (
-            <button
+
+    <StaffLayout title="Unified Reports">            <button
               key={type}
               role="radio"
               aria-checked={isSelected}
@@ -155,7 +157,8 @@ export default function UnifiedReportsPage(): React.ReactElement {
               </h2>
               <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">{config.description}</p>
             </button>
-          )
+          </StaffLayout>
+  )
         })}
       </div>
 

@@ -21,6 +21,7 @@ import {
   type FundCreateData,
 } from '@/api/api'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function AcquisitionFundsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -278,7 +279,8 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                       ? ((Number(fund.spent_amount) + Number(fund.encumbered_amount)) / Number(fund.allocated_amount)) * 100
                       : 0
                     return (
-                      <tr key={fund.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
+
+    <StaffLayout title="Acquisition Funds">                      <tr key={fund.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
                         <td className="py-3 px-4">
                           <div>
                             <p className="font-medium text-earth-900 dark:text-earth-100">{fund.name}</p>
@@ -317,7 +319,8 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                           </button>
                         </td>
                       </tr>
-                    )
+                    </StaffLayout>
+  )
                   })}
                 </tbody>
               </table>

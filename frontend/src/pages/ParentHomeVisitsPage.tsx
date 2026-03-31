@@ -19,6 +19,7 @@ import {
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
 import toast from 'react-hot-toast'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 function formatDate(d: string): string {
   return new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
@@ -219,7 +220,8 @@ export default function ParentHomeVisitsPage() {
                 {pastVisits.map((visit: ParentHomeVisit) => {
                   const config = STATUS_CONFIG[visit.status]
                   return (
-                    <div
+
+    <StaffLayout title="Parent Home Visits">                    <div
                       key={visit.id}
                       className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 opacity-80"
                     >
@@ -255,7 +257,8 @@ export default function ParentHomeVisitsPage() {
                         </div>
                       )}
                     </div>
-                  )
+                  </StaffLayout>
+  )
                 })}
               </div>
             </div>

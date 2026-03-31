@@ -32,6 +32,7 @@ import {
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 type TabType = 'copies' | 'audits' | 'lookup'
 
@@ -201,7 +202,8 @@ export default function InventoryManagementPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+
+    <StaffLayout title="Inventory Management">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
@@ -761,5 +763,6 @@ export default function InventoryManagementPage(): React.ReactElement {
         />
       </div>
     </div>
+  </StaffLayout>
   )
 }

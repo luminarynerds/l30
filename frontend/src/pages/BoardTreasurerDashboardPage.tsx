@@ -20,6 +20,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { fetchApi } from '../lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 // ==================== Types ====================
 
@@ -447,7 +448,8 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   // ==================== Render ====================
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-8">
+
+    <StaffLayout title="Board Treasurer Dashboard">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-8">
       {/* Header */}
       <div className="max-w-7xl mx-auto mb-8">
         <div className="flex justify-between items-start">
@@ -722,6 +724,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
         </div>
       </div>
     </div>
+  </StaffLayout>
   )
 }
 

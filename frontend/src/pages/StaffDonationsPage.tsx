@@ -10,6 +10,7 @@ import {
   getDonationStats,
   DonationRecord, DonationStatus, DonationCreate, DonationProcessRequest, DonationStats,
 } from '@/api/donations-api'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 // ============ Constants ============
 
@@ -261,7 +262,8 @@ export default function StaffDonationsPage(): React.ReactElement {
   // ============ Render ============
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+
+    <StaffLayout title="Donations">    <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
@@ -840,5 +842,6 @@ export default function StaffDonationsPage(): React.ReactElement {
         </div>
       )}
     </div>
+  </StaffLayout>
   )
 }

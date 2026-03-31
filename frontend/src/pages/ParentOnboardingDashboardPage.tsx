@@ -24,6 +24,7 @@ import {
   type ParentHomeVisit,
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 function StatCard({
   label,
@@ -112,7 +113,8 @@ export default function ParentOnboardingDashboardPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
+
+    <StaffLayout title="Parent Onboarding">    <div className="max-w-7xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -297,5 +299,6 @@ export default function ParentOnboardingDashboardPage() {
         )}
       </div>
     </div>
+  </StaffLayout>
   )
 }

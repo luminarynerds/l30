@@ -4,6 +4,7 @@ import { useTranslation } from '../i18n/I18nContext'
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 function useDarkMode() {
   const [isDark, setIsDark] = useState(() =>
@@ -204,7 +205,8 @@ export default function SchoolImpactReportingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+
+    <StaffLayout title="School Comparison Report">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
@@ -448,5 +450,6 @@ export default function SchoolImpactReportingPage() {
         ) : null}
       </div>
     </div>
+  </StaffLayout>
   )
 }

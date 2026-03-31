@@ -11,6 +11,7 @@ import {
 import GenerateReportModal from '../components/annual-reports/GenerateReportModal'
 import ReportsList from '../components/annual-reports/ReportsList'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const STATES = [
   { code: 'CA', name: 'California' },
@@ -100,7 +101,8 @@ export default function AnnualReportsPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 py-8">
+
+    <StaffLayout title="State Annual Reports">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
@@ -240,5 +242,6 @@ export default function AnnualReportsPage(): React.ReactElement {
         />
       )}
     </div>
+  </StaffLayout>
   )
 }

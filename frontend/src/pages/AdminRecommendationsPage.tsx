@@ -49,6 +49,7 @@ import {
   type SimilarityStrategy,
 } from '../api/recommendations-api'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 type TabType = 'settings' | 'algorithms' | 'statistics'
 
@@ -1076,7 +1077,8 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+
+    <StaffLayout title="Recommendations">    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
       <div className="flex items-center gap-4">
         <div className={`p-3 rounded-lg ${colorClasses[color]}`}>
           <Icon className="h-6 w-6" />
@@ -1087,5 +1089,6 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
         </div>
       </div>
     </div>
+  </StaffLayout>
   )
 }

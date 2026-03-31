@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Newspaper, Plus, Pencil, Trash2, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ChevronUp, Loader2, AlertCircle, X, Settings } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { getEditorialFeatures, getEditorialTypes, createEditorialFeature, updateEditorialFeature, deleteEditorialFeature, reorderEditorialFeatures, createEditorialType, updateEditorialType, type EditorialFeatureResponse, type EditorialFeatureTypeResponse } from '@/api/domains/content/indie-engagement-api'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface FeatureFormData {
   title: string
@@ -164,7 +165,8 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-6">
+
+    <StaffLayout title="Editorial Manager">    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="flex items-center gap-2 text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -336,5 +338,6 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
         </div>
       )}
     </div>
+  </StaffLayout>
   )
 }

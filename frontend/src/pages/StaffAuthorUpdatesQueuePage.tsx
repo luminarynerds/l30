@@ -22,6 +22,7 @@ import {
 } from '@/api/domains/content/indie-engagement-api'
 import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
 import toast from 'react-hot-toast'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function StaffAuthorUpdatesQueuePage(): React.ReactElement {
   const queryClient = useQueryClient()
@@ -75,7 +76,8 @@ export default function StaffAuthorUpdatesQueuePage(): React.ReactElement {
   }
 
   return (
-    <div className="space-y-6">
+
+    <StaffLayout title="Author Updates Queue">    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -214,5 +216,6 @@ export default function StaffAuthorUpdatesQueuePage(): React.ReactElement {
         </div>
       )}
     </div>
+  </StaffLayout>
   )
 }

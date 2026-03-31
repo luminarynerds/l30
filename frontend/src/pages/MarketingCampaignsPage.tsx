@@ -50,6 +50,7 @@ import {
 } from '@/api/marketing-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 type TabId = 'campaigns' | 'subscribers' | 'analytics' | 'interests'
 
@@ -1305,7 +1306,8 @@ function StatCard({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+
+    <StaffLayout title="Marketing Campaigns">    <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{title}</p>
@@ -1321,5 +1323,6 @@ function StatCard({
         </div>
       </div>
     </div>
+  </StaffLayout>
   )
 }
