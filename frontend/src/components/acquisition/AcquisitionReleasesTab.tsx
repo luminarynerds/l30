@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react"
+import FocusTrap from 'focus-trap-react'
 import { API_BASE } from '@/api/types';
 import {
   Calendar,
@@ -418,7 +419,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
         </div>
       ) : filteredAndSorted.length === 0 ? (
         <div className="text-center py-12">
-          <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+          <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">{t('components.acquisition.acquisitionReleasesTab.noUpcomingReleasesFound')}</p>
           <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
             Follow authors in the Release Radar to track their upcoming books, then refresh here.
@@ -508,7 +509,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                             />
                           ) : (
                             <div className="w-8 h-12 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0">
-                              <BookOpen className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
+                              <BookOpen className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
                             </div>
                           )}
                           <div className="min-w-0">
@@ -550,7 +551,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                             {release.demand_score}
                           </span>
                         ) : (
-                          <span className="text-lsc-dark/40 dark:text-lsc-cream/40">-</span>
+                          <span className="text-lsc-dark/40 dark:text-lsc-cream/60">-</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -597,6 +598,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
 
       {/* Release Detail Slide-over */}
       {detailRelease && (
+        <FocusTrap active={!!detailRelease} focusTrapOptions={{ escapeDeactivates: true }}>
         <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Release details">
           <div className="absolute inset-0 bg-black/40" onClick={() => setDetailRelease(null)} />
           <div className="relative w-full max-w-lg bg-lsc-white dark:bg-earth-800 shadow-xl overflow-y-auto">
@@ -773,6 +775,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
             </div>
           </div>
         </div>
+        </FocusTrap>
       )}
 
       {/* Create PO Modal */}

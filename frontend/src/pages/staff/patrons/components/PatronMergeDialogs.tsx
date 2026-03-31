@@ -1,4 +1,5 @@
 import { useState } from "react"
+import FocusTrap from 'focus-trap-react'
 import { X, Loader2, AlertTriangle, ArrowRight, Check, GitMerge, Users, ChevronLeft } from "lucide-react"
 import type { DuplicatePatron, MergePreview } from "@/api/staff-api"
 import { useTranslation } from '@/i18n'
@@ -372,12 +373,13 @@ export function PatronMergeDialogs({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={(e) => { if (e.target === e.currentTarget && !isMerging) onClose() }}>
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <FocusTrap active={showDuplicatesModal} focusTrapOptions={{ escapeDeactivates: true }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="patron-merge-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
             <GitMerge className="w-5 h-5 text-lsc-orange" />
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 id="patron-merge-title" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {showPreview ? "Merge Preview" : "Merge Patrons"}
             </h2>
           </div>
@@ -409,6 +411,7 @@ export function PatronMergeDialogs({
           />
         )}
       </div>
+      </FocusTrap>
     </div>
   )
 }

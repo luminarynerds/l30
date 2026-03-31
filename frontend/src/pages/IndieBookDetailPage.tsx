@@ -3,6 +3,7 @@
  * SEO-friendly page for individual indie ebooks
  */
 import { useEffect, useState } from 'react'
+import FocusTrap from 'focus-trap-react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -620,9 +621,10 @@ export default function IndieBookDetailPage(): React.ReactElement {
         {/* Embed Modal */}
         {showEmbedModal && book && (
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowEmbedModal(false)}>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <FocusTrap active={showEmbedModal} focusTrapOptions={{ escapeDeactivates: true }}>
+            <div role="dialog" aria-modal="true" aria-labelledby="embed-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">Embed This Book</h3>
+                <h3 id="embed-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">Embed This Book</h3>
                 <button
                   onClick={() => setShowEmbedModal(false)}
                   className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
@@ -655,6 +657,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 </button>
               </div>
             </div>
+            </FocusTrap>
           </div>
         )}
       </div>

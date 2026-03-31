@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import FocusTrap from 'focus-trap-react'
 import {
   BookOpen, Users, TrendingUp, Shield, Search, Heart,
   Eye, Sparkles, ChevronRight, ChevronLeft, Play, Pause,
@@ -383,8 +384,9 @@ function useSwipe(onLeft: () => void, onRight: () => void) {
 function OverviewGrid({ onSelect, currentScene }: { onSelect: (i: number) => void; currentScene: number }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => onSelect(currentScene)}>
-      <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="scene-overview-title" className="bg-white dark:bg-earth-800 rounded-2xl p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <h2 id="scene-overview-title" className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
           <Grid3X3 className="w-5 h-5 text-lsc-orange" />
           Scene Overview
         </h2>
@@ -409,6 +411,7 @@ function OverviewGrid({ onSelect, currentScene }: { onSelect: (i: number) => voi
           ))}
         </div>
       </div>
+      </FocusTrap>
     </div>
   )
 }
