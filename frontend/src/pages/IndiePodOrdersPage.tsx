@@ -17,6 +17,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/i18n'
 import { getMyPodOrders, type PodOrderResponse, type PodOrderStatus } from '@/api/pod-api'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 function formatCents(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`
@@ -134,6 +135,7 @@ export default function IndiePodOrdersPage(): React.ReactElement {
   })
 
   return (
+    <StaffLayout title="Print-on-Demand Orders">
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -175,5 +177,6 @@ export default function IndiePodOrdersPage(): React.ReactElement {
         </div>
       )}
     </div>
+  </StaffLayout>
   )
 }

@@ -26,6 +26,7 @@ import {
 } from '@/api/indie-api'
 import { clean } from '@/lib/utils'
 import { formatGenre } from '@/utils/format-utils'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -193,6 +194,7 @@ export default function IndieFeedPage(): React.ReactElement {
   }, [])
 
   return (
+    <StaffLayout title="Indie Feed">
     <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -339,5 +341,6 @@ export default function IndieFeedPage(): React.ReactElement {
           </>
         )}
       </div>
+  </StaffLayout>
   )
 }

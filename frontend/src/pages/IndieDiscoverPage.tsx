@@ -41,6 +41,7 @@ import {
 } from '@/api/domains/content/indie-engagement-api'
 import HappeningNowSection from '@/components/indie/HappeningNowSection'
 import EditorialFeatureCard from '@/components/indie/EditorialFeatureCard'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -228,6 +229,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
   }
 
   return (
+    <StaffLayout title="Discover">
     <div className="space-y-10">
         {/* Hero Section */}
         <div className="text-center py-8 bg-gradient-to-b from-lsc-orange/10 to-transparent dark:from-lsc-orange/5 rounded-xl">
@@ -432,5 +434,6 @@ export default function IndieDiscoverPage(): React.ReactElement {
           </div>
         </section>
       </div>
+  </StaffLayout>
   )
 }

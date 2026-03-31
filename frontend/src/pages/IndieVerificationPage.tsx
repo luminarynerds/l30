@@ -33,6 +33,7 @@ import {
 } from '@/api/verification-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const LEVEL_NAMES = [
   'Unverified',
@@ -379,6 +380,7 @@ export default function IndieVerificationPage(): React.ReactElement {
                 {evidence.map((item: EvidenceResponse) => {
                   const statusCfg = STATUS_CONFIG[item.status]
                   return (
+    <StaffLayout title="Identity Verification">
                     <div key={item.id} className="p-3 rounded-lg border border-lsc-border dark:border-earth-700">
                       <div className="flex items-center justify-between flex-wrap gap-2">
                         <div className="flex items-center gap-2">
@@ -412,7 +414,8 @@ export default function IndieVerificationPage(): React.ReactElement {
                         </div>
                       )}
                     </div>
-                  )
+                  </StaffLayout>
+  )
                 })}
               </div>
             )}

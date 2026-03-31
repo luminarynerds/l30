@@ -2,12 +2,14 @@ import { useAuth } from '../../contexts/AuthContext'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import MinutesSection from '../../components/board/MinutesSection'
+import { StaffLayout } from '../../components/staff/StaffLayout'
 
 export default function BoardMinutesPage() {
   const { token, user } = useAuth()
   const userRole = user?.role || 'PATRON'
 
   return (
+    <StaffLayout title="Board Minutes">
     <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <Link
@@ -21,5 +23,6 @@ export default function BoardMinutesPage() {
         <MinutesSection token={token} userRole={userRole} />
       </div>
     </div>
+  </StaffLayout>
   )
 }

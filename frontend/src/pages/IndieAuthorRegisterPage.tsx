@@ -30,6 +30,7 @@ import {
   type AuthorApplication,
 } from '@/api/domains/content/indie-api'
 import { clean } from '@/lib/utils'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const INPUT_CLASS =
   'w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange'
@@ -442,6 +443,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
 
   // No application — show form with benefits header
   return (
+    <StaffLayout title="Author Registration">
     <div className="max-w-2xl mx-auto space-y-8">
       {/* Header */}
       <div className="text-center">
@@ -516,5 +518,6 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
         </ol>
       </div>
     </div>
+  </StaffLayout>
   )
 }

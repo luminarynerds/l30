@@ -43,6 +43,7 @@ import { getMyUpdates } from '@/api/domains/content/indie-engagement-api'
 import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
 import AuthorUpdateForm from '@/components/indie/AuthorUpdateForm'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const STATUS_LABELS: Record<EbookSubmissionStatus, { labelKey: string; color: string; icon: React.ReactNode }> = {
   draft: { labelKey: 'indieAuthorDashboard.statusDraft', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: <Edit className="w-3 h-3" /> },
@@ -229,6 +230,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
   ]
 
   return (
+    <StaffLayout title="Author Dashboard">
     <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -638,5 +640,6 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
 
       </>}
     </div>
+  </StaffLayout>
   )
 }

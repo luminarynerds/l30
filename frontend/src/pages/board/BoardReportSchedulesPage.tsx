@@ -6,6 +6,7 @@ import api from "../../api/api";
 import toast from "react-hot-toast";
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface ReportSchedule {
   id: number;
@@ -343,6 +344,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
   };
 
   return (
+    <StaffLayout title="Report Schedules">
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
       <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full my-8">
         <div className="p-6">
@@ -509,5 +511,6 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
         </div>
       </div>
     </div>
+  </StaffLayout>
   );
 }

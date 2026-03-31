@@ -4,6 +4,7 @@ import { BookOpen, Users, Search } from 'lucide-react'
 import { getPublicAuthorLists } from '@/api/domains/content/indie-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import toast from 'react-hot-toast'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface AuthorItemResponse {
   id: number
@@ -130,6 +131,7 @@ interface AuthorCardProps {
 
 function AuthorCard({ author, staffNote }: AuthorCardProps) {
   return (
+    <StaffLayout title="Browse Authors">
     <div className="bg-earth-50 dark:bg-earth-700/50 rounded-xl p-4 hover:shadow-md transition-shadow">
       <div className="flex gap-4">
         {author.profile_image_url ? (
@@ -162,5 +164,6 @@ function AuthorCard({ author, staffNote }: AuthorCardProps) {
         </div>
       </div>
     </div>
+  </StaffLayout>
   )
 }

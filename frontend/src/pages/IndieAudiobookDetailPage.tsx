@@ -115,6 +115,7 @@ export function IndieAudiobookDetailPage() {
       : audiobook.description
 
   return (
+    <StaffLayout title="Audiobook Detail">
     <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back Button */}
@@ -366,9 +367,11 @@ export function IndieAudiobookDetailPage() {
         </div>
       </div>
     </div>
+  </StaffLayout>
   )
 }
 
 import { Music } from 'lucide-react'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default IndieAudiobookDetailPage

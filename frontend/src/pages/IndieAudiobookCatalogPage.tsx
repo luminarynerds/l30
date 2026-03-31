@@ -16,6 +16,7 @@ import {
 import { AudiobookCard } from '@/components/indie/AudiobookCard'
 import { Button } from '@/components/ui/Button'
 import { clean } from '@/lib/utils'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 export function IndieAudiobookCatalogPage() {
   const [searchQuery, setSearchQuery] = useState('')
@@ -94,6 +95,7 @@ export function IndieAudiobookCatalogPage() {
   }
 
   return (
+    <StaffLayout title="Audiobook Catalog">
     <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
@@ -329,6 +331,7 @@ export function IndieAudiobookCatalogPage() {
         )}
       </div>
     </div>
+  </StaffLayout>
   )
 }
 

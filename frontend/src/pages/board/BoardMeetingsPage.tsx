@@ -6,6 +6,7 @@ import { searchMeetings } from "../../api/board-api";
 import type { MeetingSearchParams } from "../../api/board-api";
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface BoardMeeting {
   id: number;
@@ -269,6 +270,7 @@ export default function BoardMeetingsPage() {
   }
 
   return (
+    <StaffLayout title="Board Meetings">
     <div className="container mx-auto py-8 px-4">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Meetings</h1>
@@ -466,5 +468,6 @@ export default function BoardMeetingsPage() {
         </p>
       </div>
     </div>
+  </StaffLayout>
   );
 }

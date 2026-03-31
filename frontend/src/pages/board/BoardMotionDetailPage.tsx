@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import api from "../../api/api";
 import { clean } from '@/lib/utils';
+import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface BoardMotion {
   id: number;
@@ -330,6 +331,7 @@ export default function BoardMotionDetailPage() {
   const timeline = buildTimeline(motion);
 
   return (
+    <StaffLayout title="Motion Detail">
     <div className="container mx-auto py-8 px-4">
       <Link to="/board/motions" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
         <ChevronLeft className="h-4 w-4" /> Back to Motions
@@ -585,5 +587,6 @@ export default function BoardMotionDetailPage() {
         </div>
       </div>
     </div>
+  </StaffLayout>
   );
 }
