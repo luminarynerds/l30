@@ -19,46 +19,6 @@ function isNewThisWeek(createdAt: string): boolean {
   return created >= sevenDaysAgo
 }
 
-// Helper to get capacity urgency info
-function getCapacityUrgency(spotsRemaining: number | null, maxAttendees: number | null, t: (key: string, params?: Record<string, unknown>) => string): {
-  message: string | null
-  level: 'critical' | 'urgent' | 'warning' | 'normal' | 'full'
-  ariaLabel: string | null
-} {
-  if (spotsRemaining === null || maxAttendees === null) {
-    return { message: null, level: 'normal', ariaLabel: null }
-  }
-
-  if (spotsRemaining === 0) {
-    return {
-      message: t('events.capacityFull'),
-      level: 'full',
-      ariaLabel: t('events.capacityFullAria')
-    }
-  }
-
-  if (spotsRemaining === 1) {
-    return {
-      message: t('events.capacityLast'),
-      level: 'critical',
-      ariaLabel: t('events.capacityLastAria')
-    }
-  }
-
-  if (spotsRemaining < 5) {
-    return {
-      message: t('events.capacityUrgent', { count: spotsRemaining }),
-      level: 'urgent',
-      ariaLabel: t('events.capacityUrgentAria', { count: spotsRemaining })
-    }
-  }
-
-  return {
-    message: t('events.capacityNormal', { remaining: spotsRemaining, total: maxAttendees }),
-    level: 'normal',
-    ariaLabel: t('events.capacityNormalAria', { remaining: spotsRemaining, total: maxAttendees })
-  }
-}
 
 interface EventDetailModalProps {
   event: Event
