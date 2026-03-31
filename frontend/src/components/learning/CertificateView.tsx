@@ -57,9 +57,8 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
       if (cert) {
         setCertificate(cert);
       }
-    } catch (error: any) {
+    } catch {
       // Certificate might not exist yet
-      console.log('Certificate not yet issued');
     } finally {
       setLoading(false);
     }
