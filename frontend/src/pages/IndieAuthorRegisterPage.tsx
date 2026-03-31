@@ -236,16 +236,16 @@ function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () 
     )
   }
 
-  // Rejected
+  // Returned
   if (status === 'rejected') {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <XCircle className="w-16 h-16 mx-auto mb-4 text-red-400" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Application Not Approved
+          Application Returned
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-          Your application was not approved at this time. If you have questions, please contact the library.
+          Your application has been returned at this time. If you have questions, please contact the library.
         </p>
       </div>
     )

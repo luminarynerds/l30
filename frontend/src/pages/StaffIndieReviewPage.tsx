@@ -241,7 +241,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
     onSuccess: () => {
       toast.success(
         decision === 'approve' ? 'Book approved! It\'s now live.' :
-        decision === 'reject' ? 'Book rejected.' :
+        decision === 'reject' ? 'Book returned.' :
         decision === 'needs_revision' ? 'Sent back for revision.' :
         'Escalated for further review.'
       )
@@ -567,7 +567,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 rows={2}
-                placeholder={'Tell the author why their book was rejected...'}
+                placeholder={'Tell the author why their book was returned...'}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
@@ -717,7 +717,7 @@ function AuthorVerificationCard({ author, onVerify }: {
               className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 dark:bg-red-900/20 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/30 flex items-center gap-2"
             >
               <XCircle className="w-4 h-4" />
-              Reject
+              Return
             </button>
             <button
               onClick={() => onVerify('verified', notes)}
@@ -1006,7 +1006,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
       return verifyAuthor(authorId, data)
     },
     onSuccess: (_, { decision }) => {
-      toast.success(decision === 'verified' ? 'Author verified!' : 'Author rejected')
+      toast.success(decision === 'verified' ? 'Author verified!' : 'Author returned')
       queryClient.invalidateQueries({ queryKey: ['pending-author-verifications'] })
     },
     onError: (err: unknown) => {

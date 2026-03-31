@@ -649,7 +649,8 @@ export default function StaffContentFlagsPage(): React.ReactElement {
   ) => {
     try {
       await contentFlagService.moderateEventReview(reviewId, action, reason)
-      toast.success(`Review ${action}d successfully`)
+      const pastTense: Record<string, string> = { approve: 'approved', reject: 'rejected', remove: 'removed' }
+      toast.success(`Review ${pastTense[action] ?? action} successfully`)
       await fetchFlags()
       await fetchStats()
       if (selectedFlag) {

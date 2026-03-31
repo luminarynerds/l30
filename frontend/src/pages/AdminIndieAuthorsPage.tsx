@@ -84,9 +84,10 @@ export default function AdminIndieAuthorsPage() {
       suspended: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
       rejected: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
     }
+    const labels: Record<string, string> = { rejected: 'returned' }
     return (
       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${colors[status] || colors.pending}`}>
-        {status}
+        {labels[status] ?? status}
       </span>
     )
   }
@@ -124,7 +125,7 @@ export default function AdminIndieAuthorsPage() {
             <option value="pending">Pending</option>
             <option value="verified">Verified</option>
             <option value="suspended">Suspended</option>
-            <option value="rejected">Rejected</option>
+            <option value="rejected">Returned</option>
           </select>
         </div>
 

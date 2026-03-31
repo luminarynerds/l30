@@ -21,7 +21,7 @@ const ACTION_LABELS: Record<string, { label: string; color: string }> = {
   INDIE_AUTHOR_SUSPENDED: { label: 'Author Suspended', color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' },
   INDIE_AUTHOR_REINSTATED: { label: 'Author Reinstated', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light' },
   INDIE_CONTENT_APPROVED: { label: 'Content Approved', color: 'bg-sage-100 text-sage-700 dark:bg-sage-900/30 dark:text-sage-300' },
-  INDIE_CONTENT_REJECTED: { label: 'Content Rejected', color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' },
+  INDIE_CONTENT_REJECTED: { label: 'Content Returned', color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' },
   INDIE_CONTENT_REVISION_REQUESTED: { label: 'Revision Requested', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
   INDIE_SETTINGS_UPDATED: { label: 'Settings Updated', color: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300' },
   INDIE_PAYOUT_INITIATED: { label: 'Payout Initiated', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light' },

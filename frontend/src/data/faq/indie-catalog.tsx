@@ -125,7 +125,7 @@ export const indieCatalogCategory: FAQCategory = {
           <ol className="list-decimal list-inside space-y-2 ml-2">
             <li><strong>Automated quality check</strong> — File format validation, metadata completeness, and basic content screening</li>
             <li><strong>Staff review</strong> — A librarian reads the submission to check for spam, plagiarism, and suitability for public library audiences</li>
-            <li><strong>Decision</strong> — Approved, revision requested (with specific feedback), or rejected</li>
+            <li><strong>Decision</strong> — Approved, revision requested (with specific feedback), or returned</li>
           </ol>
           <p className="font-medium mt-4">What we look for:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
