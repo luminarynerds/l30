@@ -153,7 +153,7 @@ def run_phase(phase_name: str, scripts: list, scripts_dir: Path) -> tuple:
 
 DEMO_PERSONAS = [
     {
-        "email": "margaret.chen@library.test",
+        "email": "margaret.chen@littleschitt.com",
         "password": "DemoPatron1!",
         "first_name": "Margaret",
         "last_name": "Chen",
@@ -162,7 +162,7 @@ DEMO_PERSONAS = [
         "preferred_language": "en",
     },
     {
-        "email": "david.jackson@library.test",
+        "email": "david.jackson@littleschitt.com",
         "password": "DemoPatron2!",
         "first_name": "David",
         "last_name": "Jackson",
@@ -171,7 +171,7 @@ DEMO_PERSONAS = [
         "preferred_language": "en",
     },
     {
-        "email": "elena.garcia@library.test",
+        "email": "elena.garcia@littleschitt.com",
         "password": "DemoPatron3!",
         "first_name": "Elena",
         "last_name": "Garcia",
@@ -180,7 +180,7 @@ DEMO_PERSONAS = [
         "preferred_language": "es",
     },
     {
-        "email": "sarah.librarian@library.test",
+        "email": "sarah.librarian@littleschitt.com",
         "password": "DemoStaff1!",
         "first_name": "Sarah",
         "last_name": "Mitchell",
@@ -275,8 +275,8 @@ def print_demo_credentials():
         if p["role"] != "PATRON":
             print(f"  {p['first_name']:10s} {p['last_name']:12s}  {p['email']:40s}  {p['password']}")
 
-    print(f"  {'Staff':10s} {'(built-in)':12s}  {'staff@library.test':40s}  Staff123!")
-    print(f"  {'Admin':10s} {'(built-in)':12s}  {'admin@library.test':40s}  Admin123!")
+    print(f"  {'Staff':10s} {'(built-in)':12s}  {'staff@littleschitt.com':40s}  Staff123!")
+    print(f"  {'Admin':10s} {'(built-in)':12s}  {'admin@littleschitt.com':40s}  Admin123!")
 
     print("\n  URLs:")
     print("  ----------------------------------------------------------------")

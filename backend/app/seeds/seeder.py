@@ -136,6 +136,8 @@ class DatabaseSeeder:
         logger.info("=" * 70)
 
         success = True
+        succeeded = 0
+        failed = 0
 
         for task in sorted_tasks:
             try:
@@ -143,21 +145,27 @@ class DatabaseSeeder:
                 if task.description:
                     logger.info(f"  Description: {task.description}")
 
-                result = await task.func()
+                # Use savepoint so one task failure doesn't poison the session
+                async with self.session.begin_nested():
+                    result = await task.func()
+
                 self.results[task.name] = {"success": result, "error": None}
 
                 if result:
                     logger.info(f"  Status: SUCCESS")
+                    succeeded += 1
                 else:
                     logger.error(f"  Status: FAILED")
+                    failed += 1
                     if task.required:
                         success = False
                         logger.error(f"  {task.name} is required - stopping seed execution")
                         break
 
             except Exception as e:
-                logger.error(f"  Status: ERROR", exc_info=True)
+                logger.error(f"  Status: ERROR - {e}")
                 self.results[task.name] = {"success": False, "error": str(e)}
+                failed += 1
 
                 if task.required:
                     success = False
@@ -165,11 +173,11 @@ class DatabaseSeeder:
                     break
 
         # Commit or rollback
-        if success and not self.dry_run:
+        if not self.dry_run:
             try:
                 await self.session.commit()
                 logger.info("\n" + "=" * 70)
-                logger.info("All seed tasks completed successfully - Database committed")
+                logger.info(f"Seeding complete: {succeeded} succeeded, {failed} failed")
                 logger.info("=" * 70)
             except Exception as e:
                 logger.error(f"Error committing seed data: {e}", exc_info=True)
