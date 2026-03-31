@@ -148,8 +148,8 @@ async def admin_create_card(
     edition_raw = body.get("edition", "STANDARD")
     is_signed = bool(body.get("is_signed", False))
 
-    if not ebook_id or not owner_id:
-        raise HTTPException(status_code=422, detail="ebook_id and owner_id are required")
+    if not ebook_id:
+        raise HTTPException(status_code=422, detail="ebook_id is required")
 
     try:
         edition = CardEdition(edition_raw.lower())
