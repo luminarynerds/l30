@@ -10,6 +10,7 @@ import {
   Users, Pen, TrendingUp,
 } from 'lucide-react'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 // Price breakdown bar component
 function PriceBar({ items, total }: { items: { label: string; amount: number; color: string }[]; total: number }) {
@@ -166,6 +167,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
   }
 
   return (
+    <StaffLayout title="Vault Subscription">
     <div className="max-w-5xl mx-auto px-4 py-12 space-y-16">
 
       {/* Structured data */}
@@ -574,5 +576,6 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
         </div>
       </section>
     </div>
+  </StaffLayout>
   )
 }

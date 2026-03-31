@@ -14,6 +14,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import api from "../../api/api";
+import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface Committee {
   id: number;
@@ -580,6 +581,7 @@ function MeetingCard({
   formatTime: (date: string | null) => string | null;
 }) {
   return (
+    <StaffLayout title="Committee Detail">
     <div className={"p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-xl " + (meeting.is_cancelled ? "opacity-60" : "")}>
       <div className="flex justify-between items-start">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{meeting.title}</h3>
@@ -635,5 +637,6 @@ function MeetingCard({
         View Details
       </Link>
     </div>
+  </StaffLayout>
   );
 }

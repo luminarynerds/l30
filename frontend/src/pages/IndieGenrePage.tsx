@@ -25,6 +25,7 @@ import {
   type BookCard as BookCardType,
   type ContentRating,
 } from '@/api/indie-api'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; description: string; color: string }> = {
   g: { label: 'All Ages', description: 'Content rating: All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -179,6 +180,7 @@ export default function IndieGenrePage(): React.ReactElement {
 
 
   return (
+    <StaffLayout title="Genre">
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
         <nav aria-label="Indie section navigation" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -329,5 +331,6 @@ export default function IndieGenrePage(): React.ReactElement {
           </section>
         )}
       </div>
+  </StaffLayout>
   )
 }

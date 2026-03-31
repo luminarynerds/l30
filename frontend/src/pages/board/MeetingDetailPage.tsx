@@ -6,6 +6,7 @@ import api from "../../api/api";
 import MeetingRecordingPlayer from "../../components/board/MeetingRecordingPlayer";
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface BoardMeeting {
   id: number;
@@ -163,6 +164,7 @@ export default function MeetingDetailPage() {
   }
 
   return (
+    <StaffLayout title="Meeting Detail">
     <div className="container mx-auto py-8 px-4">
       <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
         <ChevronLeft className="h-4 w-4" /> Back to Meetings
@@ -376,5 +378,6 @@ export default function MeetingDetailPage() {
         </div>
       </div>
     </div>
+  </StaffLayout>
   );
 }

@@ -18,6 +18,7 @@ import {
   getMeetingCommentPeriods,
   type CommentPeriod,
 } from '../../api/board-public-comments-api'
+import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface BoardMeeting {
   id: number
@@ -256,6 +257,7 @@ export default function PublicCommentsPage() {
                   const isPast = now > closes
 
                   return (
+    <StaffLayout title="Public Comments">
                     <div
                       key={period.id}
                       className="p-3 rounded-lg bg-lsc-cream/50 dark:bg-earth-900/50"
@@ -285,7 +287,8 @@ export default function PublicCommentsPage() {
                         </p>
                       )}
                     </div>
-                  )
+                  </StaffLayout>
+  )
                 })}
               </div>
             </div>

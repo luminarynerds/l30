@@ -9,6 +9,7 @@ import { BookOpen, Loader2, Lock } from 'lucide-react'
 import {
   getSharedReadingList,
 } from '@/api/domains/content/indie-engagement-api'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function IndieSharedListPage(): React.ReactElement {
   const { shareToken } = useParams<{ shareToken: string }>()
@@ -52,6 +53,7 @@ export default function IndieSharedListPage(): React.ReactElement {
   }
 
   return (
+    <StaffLayout title="Shared List">
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Header */}
       <div className="text-center py-6">
@@ -127,5 +129,6 @@ export default function IndieSharedListPage(): React.ReactElement {
         </Link>
       </div>
     </div>
+  </StaffLayout>
   )
 }

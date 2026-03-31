@@ -23,6 +23,7 @@ import {
 } from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
+import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function IndieAuthorEditProfilePage(): React.ReactElement {
   const { t } = useTranslation()
@@ -175,6 +176,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
   }
 
   return (
+    <StaffLayout title="Edit Profile">
     <div className="max-w-2xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
@@ -399,5 +401,6 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
         </div>
       </form>
     </div>
+  </StaffLayout>
   )
 }
