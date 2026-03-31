@@ -19,6 +19,7 @@ from app.seeds.bootstrap_library_system import LibrarySystemBootstrap
 from app.seeds.seed_event_data import seed_events_and_related_data
 from app.seeds.seed_staff_knowledge_base import seed_staff_knowledge_base
 from app.seeds.seed_board_data import seed_board_data
+from app.seeds.seed_board_data_full import seed_board_data_full
 from app.seeds.seed_simple_domains import seed_simple_domains
 from app.seeds.seed_medium_domains import seed_medium_domains
 from app.seeds.seed_batch_patron import seed_batch_patron
@@ -28,6 +29,7 @@ from app.seeds.seed_batch_programs import seed_batch_programs
 from app.seeds.seed_batch_digital import seed_batch_digital
 from app.seeds.seed_batch_compliance import seed_batch_compliance
 from app.seeds.seed_batch_learning import seed_batch_learning
+from app.seeds.seed_learning_content import seed_learning_content
 from app.seeds.seed_batch_niche1 import seed_batch_niche1
 from app.seeds.seed_batch_makerspace import seed_batch_makerspace
 from app.seeds.seed_batch_patron_services import seed_batch_patron_services
@@ -266,6 +268,13 @@ async def initialize_database(
         required=False,
     )
     seeder.register_task(
+        name="seed_board_data_full",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_board_data_full(session),
+        description="Comprehensive board governance: 8 members, 5 committees, 12 meetings, 72 agenda items, minutes, documents, motions, resolutions",
+        required=False,
+    )
+    seeder.register_task(
         name="seed_simple_domains",
         priority=SeedPriority.NORMAL,
         func=lambda: seed_simple_domains(session),
@@ -326,6 +335,13 @@ async def initialize_database(
         priority=SeedPriority.NORMAL,
         func=lambda: seed_batch_learning(session),
         description="Learning platform, literacy programs, assessments, tutoring",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_learning_content",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_learning_content(session),
+        description="Comprehensive learning content: courses, modules, lessons, paths, enrollments, badges, skills, milestones, assessments, analytics",
         required=False,
     )
     seeder.register_task(
