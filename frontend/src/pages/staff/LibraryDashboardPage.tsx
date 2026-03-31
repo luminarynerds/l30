@@ -33,7 +33,7 @@ const LibraryDashboardPage: React.FC = () => {
   const { isConnected } = useDashboardWebSocket({
     onMessage: (message) => {
       // Message handlers will auto-invalidate queries
-      console.log('Dashboard update:', message);
+      void message;
     },
   });
 

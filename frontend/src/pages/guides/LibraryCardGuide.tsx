@@ -280,9 +280,7 @@ export default function LibraryCardGuide(): React.ReactElement {
       title={t('libraryCardGuide.getYourLibraryCard2')}
       description="Easy step-by-step guide to apply for your free library card"
       steps={steps}
-      onComplete={() => {
-        console.log('Library card guide completed!')
-      }}
+      onComplete={() => undefined}
     />
   )
 }

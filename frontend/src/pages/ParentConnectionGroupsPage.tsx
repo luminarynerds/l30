@@ -8,6 +8,7 @@ import {
   Users,
   AlertTriangle,
   UserPlus,
+  LogOut,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -71,8 +72,7 @@ export default function ParentConnectionGroupsPage() {
     },
   })
 
-  // TODO: wire to leave button UI
-  void useMutation({
+  const leaveMutation = useMutation({
     mutationFn: (groupId: number) => leaveConnectionGroup(groupId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['connection-groups'] })
@@ -247,6 +247,18 @@ export default function ParentConnectionGroupsPage() {
                       {t('Group is full')}
                     </p>
                   )}
+                  <button
+                    onClick={() => leaveMutation.mutate(group.id)}
+                    disabled={leaveMutation.isPending}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-200 dark:hover:bg-red-900/20 dark:hover:text-red-400 dark:hover:border-red-800 transition-colors disabled:opacity-50"
+                  >
+                    {leaveMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <LogOut className="w-4 h-4" />
+                    )}
+                    {t('Leave')}
+                  </button>
                 </div>
               </div>
             )
