@@ -102,6 +102,7 @@ const StaffIndiePlatformSettingsPage = lazy(() => import('../pages/StaffIndiePla
 const StaffAuthorUpdatesQueuePage = lazy(() => import('../pages/StaffAuthorUpdatesQueuePage'))
 const StaffHomepageManagerPage = lazy(() => import('../pages/StaffHomepageManagerPage'))
 const StaffAmasPage = lazy(() => import('../pages/StaffAmasPage'))
+const StaffFocusTimePage = lazy(() => import('../pages/StaffFocusTimePage'))
 
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
@@ -274,6 +275,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="audit-reversal" element={<Auth><StaffAuditReversalPage /></Auth>} />
       <Route path="releases" element={<Auth><ReleasesManagementPage /></Auth>} />
       <Route path="shift-swap" element={<Auth><ShiftSwapBoard /></Auth>} />
+      <Route path="focus-time" element={<Auth><StaffFocusTimePage /></Auth>} />
       <Route path="workflows" element={<Auth><StaffWorkflowsPage /></Auth>} />
       <Route path="end-of-day" element={<Auth><EndOfDayPage /></Auth>} />
       <Route path="cash-drawer" element={<Auth><CashDrawerPage /></Auth>} />
