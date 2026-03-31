@@ -46,7 +46,7 @@ describe('Authentication Flow Integration', () => {
       mockGetMe.mockResolvedValue(mockUser)
 
       render(
-        <MemoryRouter initialEntries={['/register']}>
+        <MemoryRouter initialEntries={['/register']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/account" element={<AccountPage />} />
@@ -89,7 +89,7 @@ describe('Authentication Flow Integration', () => {
       mockLogout.mockResolvedValue(undefined)
 
       const { rerender } = render(
-        <MemoryRouter initialEntries={['/login']}>
+        <MemoryRouter initialEntries={['/login']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/account" element={<AccountPage />} />
@@ -108,7 +108,7 @@ describe('Authentication Flow Integration', () => {
 
       // Navigate to account and logout
       rerender(
-        <MemoryRouter initialEntries={['/account']}>
+        <MemoryRouter initialEntries={['/account']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/account" element={<AccountPage />} />
@@ -133,7 +133,7 @@ describe('Authentication Flow Integration', () => {
       mockGetMe.mockResolvedValue(mockUser)
 
       render(
-        <MemoryRouter initialEntries={['/account']}>
+        <MemoryRouter initialEntries={['/account']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             <Route path="/account" element={<AccountPage />} />
           </Routes>
@@ -150,7 +150,7 @@ describe('Authentication Flow Integration', () => {
       mockRefreshToken.mockRejectedValue(new Error('Refresh token expired'))
 
       render(
-        <MemoryRouter initialEntries={['/account']}>
+        <MemoryRouter initialEntries={['/account']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/account" element={<AccountPage />} />
@@ -174,7 +174,7 @@ describe('Authentication Flow Integration', () => {
       mockLogin.mockRejectedValue(new Error('Invalid credentials'))
 
       render(
-        <MemoryRouter initialEntries={['/login']}>
+        <MemoryRouter initialEntries={['/login']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
           </Routes>
@@ -199,7 +199,7 @@ describe('Authentication Flow Integration', () => {
       mockGetMe.mockResolvedValue(mockUser)
 
       const { rerender } = render(
-        <MemoryRouter initialEntries={['/login']}>
+        <MemoryRouter initialEntries={['/login']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/account" element={<AccountPage />} />
@@ -220,7 +220,7 @@ describe('Authentication Flow Integration', () => {
 
       // Test card login
       rerender(
-        <MemoryRouter initialEntries={['/login']}>
+        <MemoryRouter initialEntries={['/login']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/account" element={<AccountPage />} />
@@ -247,7 +247,7 @@ describe('Authentication Flow Integration', () => {
       mockGetMe.mockResolvedValue(mockUser)
 
       render(
-        <MemoryRouter initialEntries={['/account']}>
+        <MemoryRouter initialEntries={['/account']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             <Route path="/account" element={<AccountPage />} />
           </Routes>

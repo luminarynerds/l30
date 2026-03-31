@@ -18,16 +18,10 @@ export default defineConfig({
     include: ["src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
     // Performance optimizations
     pool: "threads",
-    poolOptions: {
-      threads: {
-        // Balance between isolation and performance
-        singleThread: false,
-        isolate: false,
-      },
-    },
-    // Cache test results for unchanged files
-    cache: {
-      dir: "node_modules/.vitest",
+    threads: {
+      // Balance between isolation and performance
+      singleThread: false,
+      isolate: false,
     },
     // Reduce module resolution overhead
     deps: {
@@ -47,4 +41,5 @@ export default defineConfig({
       ],
     },
   },
+  cacheDir: "node_modules/.vitest",
 })

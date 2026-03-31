@@ -455,7 +455,7 @@ function customRender(ui: ReactElement, options?: CustomRenderOptions) {
 
   return render(ui, {
     wrapper: ({ children }) => (
-      <MemoryRouter {...routerProps}>
+      <MemoryRouter {...routerProps} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AllProviders>{children}</AllProviders>
       </MemoryRouter>
     ),
