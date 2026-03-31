@@ -20,6 +20,7 @@ import Footer from './Footer'
 import HeaderSearch from './HeaderSearch'
 import LibraryStatusBanner from './LibraryStatusBanner'
 import SystemStatusBanner from './SystemStatusBanner'
+import DemoBanner from "./DemoBanner"
 import NavigationProgress from './NavigationProgress'
 import { PanicAlertSystem } from './PanicAlertSystem'
 import { QuickAccessibilityWidget } from '../features/accessibility/components/QuickAccessibilityWidget'
@@ -665,6 +666,7 @@ export default function Layout(): React.ReactElement {
           </div>
         </header>
 
+        <DemoBanner />
         {/* System Status Banner - transparent health display */}
         <SystemStatusBanner />
 
