@@ -496,7 +496,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                           <li>- Your account will be scheduled for deletion in 30 days</li>
                           <li>- All personal data, favorites, and reading lists will be deleted</li>
                           <li>- Checkout history will be anonymized (kept for library statistics)</li>
-                          <li>- You cannot re-register with this email for 90 days</li>
+                          <li>- Re-registration with this email will be available after 90 days</li>
                           <li>- You can cancel within the 30-day grace period</li>
                         </ul>
                       </div>

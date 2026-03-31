@@ -164,7 +164,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
         setFunds(fundsData.items)
       }
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Unable to load data. Please try again.")
     } finally {
       setIsLoading(false)
     }
