@@ -58,7 +58,7 @@ const EVIDENCE_TYPE_LABELS: Record<EvidenceType, string> = {
 const STATUS_CONFIG: Record<EvidenceStatus, { label: string; color: string; icon: React.ReactNode }> = {
   pending: { label: 'Pending Review', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200', icon: <Clock className="w-3 h-3" /> },
   approved: { label: 'Approved', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200', icon: <CheckCircle className="w-3 h-3" /> },
-  rejected: { label: 'Rejected', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200', icon: <AlertCircle className="w-3 h-3" /> },
+  rejected: { label: 'Returned', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200', icon: <AlertCircle className="w-3 h-3" /> },
   additional_needed: { label: 'More Info Needed', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200', icon: <AlertCircle className="w-3 h-3" /> },
 }
 

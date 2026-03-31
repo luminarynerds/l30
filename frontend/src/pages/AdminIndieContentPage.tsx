@@ -88,7 +88,7 @@ export default function AdminIndieContentPage() {
     mutationFn: ({ id, decision, notes, content_rating_override }: { id: number; decision: string; notes?: string; content_rating_override?: string }) =>
       api.post(`${API_BASE}/indie/admin/content/${id}/review`, { decision, notes, ...(content_rating_override ? { content_rating_override } : {}) }),
     onSuccess: (_, { decision }) => {
-      toast.success(`Content ${decision === 'approve' ? 'approved' : decision === 'reject' ? 'rejected' : 'flagged for revision'}`)
+      toast.success(`Content ${decision === 'approve' ? 'approved' : decision === 'reject' ? 'returned' : 'flagged for revision'}`)
       setReviewingId(null)
       setReviewNotes('')
       setRatingOverride('')
@@ -145,9 +145,10 @@ export default function AdminIndieContentPage() {
       pending: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
       cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
     }
+    const labels: Record<string, string> = { rejected: 'returned' }
     return (
       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${colors[status] || colors.draft}`}>
-        {status.replace(/_/g, ' ')}
+        {(labels[status] ?? status).replace(/_/g, ' ')}
       </span>
     )
   }
@@ -156,7 +157,7 @@ export default function AdminIndieContentPage() {
     { label: 'Total', value: stats?.total_submissions ?? 0, color: 'text-earth-600 dark:text-earth-200' },
     { label: 'Pending', value: stats?.pending_review ?? 0, color: 'text-amber-600' },
     { label: 'Approved', value: stats?.approved ?? 0, color: 'text-sage-600' },
-    { label: 'Rejected', value: stats?.rejected ?? 0, color: 'text-red-600' },
+    { label: 'Returned', value: stats?.rejected ?? 0, color: 'text-red-600' },
     { label: 'Flagged', value: stats?.flagged ?? 0, color: 'text-orange-600' },
   ]
 
@@ -238,7 +239,7 @@ export default function AdminIndieContentPage() {
                 <option value="staff_review">Staff Review</option>
                 <option value="ai_review">AI Review</option>
                 <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
+                <option value="rejected">Returned</option>
                 <option value="revision_requested">Revision Requested</option>
               </select>
             </div>

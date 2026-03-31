@@ -52,7 +52,7 @@ const STATUS_LABELS: Record<EbookSubmissionStatus, { labelKey: string; color: st
   staff_review: { labelKey: 'indieAuthorDashboard.statusStaffReview', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200', icon: <Eye className="w-3 h-3" /> },
   revision_requested: { labelKey: 'indieAuthorDashboard.statusNeedsWork', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200', icon: <AlertCircle className="w-3 h-3" /> },
   approved: { labelKey: 'indieAuthorDashboard.statusPublished', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200', icon: <CheckCircle className="w-3 h-3" /> },
-  rejected: { labelKey: 'indieAuthorDashboard.statusRejected', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200', icon: <AlertCircle className="w-3 h-3" /> },
+  rejected: { labelKey: 'indieAuthorDashboard.statusReturned', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200', icon: <AlertCircle className="w-3 h-3" /> },
   unpublished: { labelKey: 'indieAuthorDashboard.statusUnpublished', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300', icon: <Eye className="w-3 h-3" /> },
 }
 
