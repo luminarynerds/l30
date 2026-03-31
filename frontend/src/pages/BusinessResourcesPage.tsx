@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -355,13 +355,16 @@ export default function BusinessResourcesPage(): React.ReactElement {
   }
 
   const [searchParams, setSearchParams] = useSearchParams()
+  // Read tab from window.location directly to avoid stale searchParams
+  // when React Router's v7_startTransition wraps navigation in a transition
+  const initialTab = useRef(new URLSearchParams(window.location.search).get('tab'))
   const [activeTab, setActiveTab] = useState<TabId>(() => {
-    const urlTab = searchParams.get('tab')
+    const urlTab = initialTab.current
     const validTabs: TabId[] = ['databases', 'career', 'smallbiz', 'financial', 'facilities']
     return urlTab && validTabs.includes(urlTab as TabId) ? (urlTab as TabId) : 'databases'
   })
 
-  // Sync tab with URL changes
+  // Sync tab with URL changes (back/forward navigation, external links)
   useEffect(() => {
     const urlTab = searchParams.get('tab')
     const validTabs: TabId[] = ['databases', 'career', 'smallbiz', 'financial', 'facilities']
