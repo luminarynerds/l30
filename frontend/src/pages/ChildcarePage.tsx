@@ -151,7 +151,7 @@ export default function ChildcarePage() {
       {/* Sessions Grid */}
       {sessions.length === 0 ? (
         <div className="text-center py-12">
-          <Baby className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/30 mx-auto mb-3" />
+          <Baby className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/60 mx-auto mb-3" />
           <p className="text-lsc-dark/50 dark:text-lsc-cream/60">{t('No upcoming childcare sessions available')}</p>
         </div>
       ) : (

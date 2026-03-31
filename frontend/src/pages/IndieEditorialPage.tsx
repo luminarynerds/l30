@@ -90,11 +90,11 @@ export default function IndieEditorialPage(): React.ReactElement {
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-4 pt-4">
-          <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className={clsx('flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors', page <= 1 ? 'text-lsc-dark/30 dark:text-lsc-cream/30 cursor-not-allowed' : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700')} aria-label="Previous page">
+          <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className={clsx('flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors', page <= 1 ? 'text-lsc-dark/30 dark:text-lsc-cream/60 cursor-not-allowed' : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700')} aria-label="Previous page">
             <ChevronLeft className="w-4 h-4" /> Previous
           </button>
           <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Page {page} of {totalPages}</span>
-          <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className={clsx('flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors', page >= totalPages ? 'text-lsc-dark/30 dark:text-lsc-cream/30 cursor-not-allowed' : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700')} aria-label="Next page">
+          <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className={clsx('flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors', page >= totalPages ? 'text-lsc-dark/30 dark:text-lsc-cream/60 cursor-not-allowed' : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700')} aria-label="Next page">
             Next <ChevronRight className="w-4 h-4" />
           </button>
         </div>

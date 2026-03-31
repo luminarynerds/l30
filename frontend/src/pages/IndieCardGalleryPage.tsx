@@ -111,7 +111,7 @@ function TiltCard({ card }: { card: GalleryCard }) {
         <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
           {card.cached_author_name}
         </p>
-        <p className="text-[10px] text-lsc-dark/30 dark:text-lsc-cream/30 font-mono pt-1">
+        <p className="text-[10px] text-lsc-dark/30 dark:text-lsc-cream/60 font-mono pt-1">
           {card.serial_number}
         </p>
       </div>
@@ -147,7 +147,7 @@ export default function IndieCardGalleryPage() {
       {!isLoading && cards.length === 0 && (
         <div className="text-center py-16">
           <CreditCard className="w-10 h-10 mx-auto text-lsc-dark/15 dark:text-lsc-cream/15 mb-3" />
-          <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/40">No card art to display yet.</p>
+          <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/60">No card art to display yet.</p>
         </div>
       )}
 

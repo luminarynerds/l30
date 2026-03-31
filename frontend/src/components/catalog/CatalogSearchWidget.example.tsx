@@ -172,7 +172,7 @@ function ItemDetailModal({ item, onClose }: ItemDetailModalProps) {
                 />
               ) : (
                 <div className="w-full aspect-[3/4] bg-lsc-cream dark:bg-earth-800 rounded-lg flex items-center justify-center">
-                  <span className="text-lsc-dark/30 dark:text-lsc-cream/30">No cover</span>
+                  <span className="text-lsc-dark/30 dark:text-lsc-cream/60">No cover</span>
                 </div>
               )}
             </div>

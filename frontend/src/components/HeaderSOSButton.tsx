@@ -190,7 +190,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
             </div>
           )}
 
-          <p className="text-[11px] text-lsc-dark/50 dark:text-lsc-cream/40 mt-2 text-center">
+          <p className="text-[11px] text-lsc-dark/50 dark:text-lsc-cream/60 mt-2 text-center">
             Managers will be notified immediately
           </p>
         </div>

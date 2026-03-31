@@ -261,7 +261,7 @@ function StatusView({
   if (!status) {
     return (
       <div className="text-center py-12">
-        <Clock className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" aria-hidden="true" />
+        <Clock className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" aria-hidden="true" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No status available</p>
       </div>
     )
@@ -551,7 +551,7 @@ function LeaderboardView({
   if (!leaderboard || leaderboard.length === 0) {
     return (
       <div className="text-center py-12">
-        <Trophy className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" aria-hidden="true" />
+        <Trophy className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" aria-hidden="true" />
         <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           No Readers Yet
         </h2>

@@ -128,7 +128,7 @@ function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
       </div>
 
       {/* Arrow */}
-      <div className="text-lsc-dark/30 dark:text-lsc-cream/30">
+      <div className="text-lsc-dark/30 dark:text-lsc-cream/60">
         <Edit className="w-5 h-5" />
       </div>
     </Link>

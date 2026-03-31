@@ -373,7 +373,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                       </div>
                     </div>
                   ) : !isLoading ? (
-                    <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+                    <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">
                       No performance data available.
                     </p>
                   ) : null}
@@ -455,7 +455,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
 
           {activePerformance && (!activePerformance.orders || activePerformance.orders.length === 0) && (
             <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
-              <ShoppingCart className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-2" />
+              <ShoppingCart className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-2" />
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
                 No order history available for {activePerformance.vendor_name}.
               </p>

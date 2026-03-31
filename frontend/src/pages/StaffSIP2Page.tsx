@@ -470,7 +470,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                   </div>
                 ) : terminals.length === 0 ? (
                   <div className="p-8 text-center">
-                    <Monitor className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                    <Monitor className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                     <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                       No Terminals Found
                     </h3>
@@ -644,7 +644,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                   </div>
                 ) : transactions.length === 0 ? (
                   <div className="p-8 text-center">
-                    <Activity className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                    <Activity className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                     <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                       No Transactions Found
                     </h3>

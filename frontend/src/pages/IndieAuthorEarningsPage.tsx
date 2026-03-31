@@ -399,7 +399,7 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
             </>
           ) : (
             <div className="p-12 text-center">
-              <AlertCircle className="w-10 h-10 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+              <AlertCircle className="w-10 h-10 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
               <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No transactions yet.</p>
             </div>
           )}

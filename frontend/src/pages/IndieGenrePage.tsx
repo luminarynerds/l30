@@ -99,7 +99,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
 
           <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             <span className="flex items-center gap-1">
-              <Star aria-hidden="true" className={clsx('w-3 h-3', book.average_rating ? 'text-yellow-500 fill-yellow-500' : 'text-lsc-dark/30 dark:text-lsc-cream/30')} />
+              <Star aria-hidden="true" className={clsx('w-3 h-3', book.average_rating ? 'text-yellow-500 fill-yellow-500' : 'text-lsc-dark/30 dark:text-lsc-cream/60')} />
               {book.average_rating
                 ? <>{book.average_rating.toFixed(1)} ({book.rating_count})</>
                 : <span className="text-lsc-dark/50 dark:text-lsc-cream/50">No ratings yet</span>
@@ -276,7 +276,7 @@ export default function IndieGenrePage(): React.ReactElement {
           </div>
         ) : (
           <div className="text-center py-12 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl">
-            <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
+            <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
               No books found in this genre yet.
             </p>

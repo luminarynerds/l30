@@ -320,7 +320,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                   <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
                     Bal: ${parseFloat(tx.balance_after).toFixed(2)}
                   </p>
-                  <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+                  <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">
                     {new Date(tx.created_at).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -359,7 +359,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
           </div>
         ) : (
           <div className="text-center py-8">
-            <DollarSign className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+            <DollarSign className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
             <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No transactions yet</p>
           </div>
         )}

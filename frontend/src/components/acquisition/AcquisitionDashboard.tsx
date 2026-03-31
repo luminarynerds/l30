@@ -452,7 +452,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                   <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                     {item.description}
                   </p>
-                  <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-0.5">
+                  <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-0.5">
                     {formatTimestamp(item.timestamp)}
                   </p>
                 </div>

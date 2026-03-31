@@ -224,7 +224,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                         {note.content}
                       </p>
                       {note.updated_at && (
-                        <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-2 italic">
+                        <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-2 italic">
                           Updated: {new Date(note.updated_at).toLocaleString()}
                         </p>
                       )}
@@ -233,14 +233,14 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                       <button
                         onClick={() => comm.handleEditNote(note)}
                         title="Edit note"
-                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-accent transition-colors rounded-md hover:bg-earth-100 dark:hover:bg-earth-700"
+                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-accent transition-colors rounded-md hover:bg-earth-100 dark:hover:bg-earth-700"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => setConfirmDeleteNoteId(note.id)}
                         title="Delete note"
-                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-red-500 transition-colors rounded-md hover:bg-earth-100 dark:hover:bg-earth-700"
+                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-red-500 transition-colors rounded-md hover:bg-earth-100 dark:hover:bg-earth-700"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -335,9 +335,9 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                       </div>
                     </div>
                     {isExpanded ? (
-                      <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 shrink-0" />
+                      <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 shrink-0" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 shrink-0" />
+                      <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 shrink-0" />
                     )}
                   </button>
 
@@ -465,7 +465,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
               rows={6}
               className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent resize-none"
             />
-            <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1">
+            <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-1">
               Use {"{patron_name}"} to insert the patron's name automatically.
             </p>
           </div>

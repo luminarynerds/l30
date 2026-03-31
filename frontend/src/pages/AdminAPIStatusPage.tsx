@@ -244,7 +244,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
               </div>
             ) : endpoints.length === 0 ? (
               <div className="p-8 text-center">
-                <Activity className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                <Activity className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No monitored endpoints found</p>
               </div>
             ) : (

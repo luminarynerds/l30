@@ -322,7 +322,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
         <div className="text-center py-12">
           <FileText
             aria-hidden="true"
-            className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4"
+            className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4"
           />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">
             No invoices found
@@ -689,7 +689,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                                   {item.match_status}
                                 </span>
                               ) : (
-                                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+                                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">
                                   -
                                 </span>
                               )}

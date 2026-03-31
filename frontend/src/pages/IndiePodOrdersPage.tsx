@@ -160,7 +160,7 @@ export default function IndiePodOrdersPage(): React.ReactElement {
 
       {ordersQuery.data && ordersQuery.data.length === 0 && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-          <Package className="w-10 h-10 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
+          <Package className="w-10 h-10 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {t('pod.noOrders', 'No print orders yet. Browse the catalog to order a printed copy of your favorite indie books.')}
           </p>

@@ -319,7 +319,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                       {result.condition && (
                         <span className="px-2 py-0.5 text-xs rounded bg-lsc-cream dark:bg-lsc-brown/50">{result.condition}</span>
                       )}
-                      <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">Copy #{result.copy_id}</span>
+                      <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">Copy #{result.copy_id}</span>
                     </div>
                     <ArrowRight className="w-4 h-4 text-lsc-orange shrink-0" />
                   </button>

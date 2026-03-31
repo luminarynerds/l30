@@ -53,7 +53,7 @@ const CUTOVER_OPTIONS = [
 function phaseStatusIcon(status: string) {
   switch (status) {
     case 'locked':
-      return <Lock className="w-5 h-5 text-gray-400 dark:text-gray-600" />
+      return <Lock className="w-5 h-5 text-gray-500 dark:text-gray-600" />
     case 'ready':
       return <div className="w-5 h-5 rounded-full border-2 border-blue-500" />
     case 'uploading':
@@ -395,7 +395,7 @@ export default function MigrationProjectPage() {
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${phaseStatusColor(p.status)}`}>
                           {p.status}
                         </span>
-                        <ChevronRight className="w-5 h-5 text-gray-400" />
+                        <ChevronRight className="w-5 h-5 text-gray-500" />
                       </div>
                     </button>
                   ))}
@@ -520,7 +520,7 @@ export default function MigrationProjectPage() {
                         </div>
                       ) : (
                         <div className="space-y-2">
-                          <Upload className="w-8 h-8 text-gray-400 mx-auto" />
+                          <Upload className="w-8 h-8 text-gray-500 mx-auto" />
                           <p className="font-medium text-gray-900 dark:text-white">
                             Drop your file here or click to browse
                           </p>

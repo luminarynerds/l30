@@ -330,7 +330,7 @@ export default function HomePage(): React.ReactElement {
         <p className="font-serif text-lg sm:text-xl md:text-2xl font-bold text-gradient-warm max-w-2xl mx-auto leading-snug motion-safe:transition-opacity duration-500" key={quoteIndex}>
           {LIBRARY_QUOTES[quoteIndex]?.text}
         </p>
-        <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1 italic">
+        <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-1 italic">
           — {LIBRARY_QUOTES[quoteIndex]?.author}
         </p>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-3 max-w-lg mx-auto">

@@ -53,7 +53,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
         aria-expanded={expanded}
         aria-label={`Fine: ${fine.explanation}`}
       >
-        <span className="mt-0.5 flex-shrink-0 text-lsc-dark/40 dark:text-lsc-cream/40">
+        <span className="mt-0.5 flex-shrink-0 text-lsc-dark/40 dark:text-lsc-cream/60">
           {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
         </span>
         <div className="flex-1 min-w-0">
@@ -64,7 +64,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
             <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
               {TYPE_LABELS[fine.fine_type] || fine.fine_type}
             </span>
-            <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+            <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">
               {formatDate(fine.created_at)}
             </span>
           </div>
@@ -86,7 +86,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
           {/* Item & checkout info */}
           {fine.item_title && (
             <div className="flex items-start gap-2">
-              <Package className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 mt-0.5 flex-shrink-0" aria-hidden="true" />
+              <Package className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 mt-0.5 flex-shrink-0" aria-hidden="true" />
               <div className="text-sm">
                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                   {fine.item_title}
@@ -103,7 +103,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
           {/* Checkout timeline */}
           {fine.checked_out_at && (
             <div className="flex items-start gap-2">
-              <Calendar className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 mt-0.5 flex-shrink-0" aria-hidden="true" />
+              <Calendar className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 mt-0.5 flex-shrink-0" aria-hidden="true" />
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Checked out {formatDate(fine.checked_out_at)}
                 {fine.due_date && <span> · Due {formatDate(fine.due_date)}</span>}
@@ -127,7 +127,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
           {fine.payments.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <Receipt className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" aria-hidden="true" />
+                <Receipt className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 flex-shrink-0" aria-hidden="true" />
                 <h4 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide">
                   Payment History
                 </h4>
@@ -150,7 +150,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
           )}
 
           {fine.payments.length === 0 && fine.status !== 'waived' && fine.status !== 'paid' && (
-            <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 italic">No payments recorded</p>
+            <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 italic">No payments recorded</p>
           )}
 
           {fine.notes && (

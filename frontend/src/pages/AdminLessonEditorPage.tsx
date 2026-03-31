@@ -473,7 +473,7 @@ export default function AdminLessonEditorPage() {
 
               {quizQuestions.length === 0 ? (
                 <div className="text-center py-8 bg-lsc-cream/30 dark:bg-earth-700/30 rounded-lg">
-                  <HelpCircle className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-2" />
+                  <HelpCircle className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-2" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No questions yet</p>
                   <button
                     type="button"
@@ -491,7 +491,7 @@ export default function AdminLessonEditorPage() {
                       className="p-4 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-cream/20 dark:bg-earth-700/20"
                     >
                       <div className="flex items-start gap-3 mb-4">
-                        <GripVertical className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 cursor-grab mt-2" />
+                        <GripVertical className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 cursor-grab mt-2" />
                         <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                           Q{qIndex + 1}
                         </span>

@@ -673,7 +673,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
 
                 {myInquiries.length === 0 && myEnrollments.length === 0 && (
                   <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-                    <MessageCircle className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+                    <MessageCircle className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                       No History Yet
                     </h3>

@@ -331,7 +331,7 @@ export default function IndieVerificationPage(): React.ReactElement {
               {/* Notes */}
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  {t('verification.notes', 'Notes')} <span className="text-lsc-dark/40 dark:text-lsc-cream/40">({t('common.optional', 'optional')})</span>
+                  {t('verification.notes', 'Notes')} <span className="text-lsc-dark/40 dark:text-lsc-cream/60">({t('common.optional', 'optional')})</span>
                 </label>
                 <textarea
                   value={notes}

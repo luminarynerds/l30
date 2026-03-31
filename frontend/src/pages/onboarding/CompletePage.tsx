@@ -152,7 +152,7 @@ export default function CompletePage(): React.ReactElement {
                 <span className="flex-1 text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                   {item.label}
                 </span>
-                <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" aria-hidden="true" />
               </Link>
             ))}
           </div>

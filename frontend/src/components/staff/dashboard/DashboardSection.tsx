@@ -41,7 +41,7 @@ export default function DashboardSection({
         </button>
         <button
           onClick={() => onHide(id)}
-          className="p-1.5 text-lsc-dark/40 hover:text-red-500 dark:text-lsc-cream/40 dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors ml-2"
+          className="p-1.5 text-lsc-dark/40 hover:text-red-500 dark:text-lsc-cream/60 dark:hover:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors ml-2"
           aria-label={`Hide ${title} section`}
           title="Hide this section"
         >

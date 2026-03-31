@@ -162,7 +162,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">Reading Challenge</h4>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('myReadingInsights.trackAchievementsAndEarnBadges')}</p>
               </div>
-              <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
+              <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
             </Link>
             <Link
               to="/account"
@@ -175,7 +175,7 @@ export default function MyReadingInsightsPage(): React.ReactElement {
                 <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">Checkout History</h4>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('myReadingInsights.viewYourFullBorrowingHistory')}</p>
               </div>
-              <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
+              <ArrowRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
             </Link>
           </div>
         </div>

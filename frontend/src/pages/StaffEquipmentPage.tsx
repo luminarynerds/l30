@@ -914,19 +914,19 @@ export default function StaffEquipmentPage(): React.ReactElement {
                     <div className="space-y-2">
                       <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">Utilization Report</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
                       </button>
                       <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">Popular Equipment</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
                       </button>
                       <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">Maintenance History</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
                       </button>
                       <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
                         <span className="text-sm text-lsc-dark dark:text-lsc-cream">Overdue Report</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
                       </button>
                     </div>
                   </div>

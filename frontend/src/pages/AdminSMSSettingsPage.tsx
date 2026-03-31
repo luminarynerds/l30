@@ -429,7 +429,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
               </div>
               {templates.length === 0 ? (
                 <div className="p-8 text-center">
-                  <MessageSquare className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <MessageSquare className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No templates configured</p>
                 </div>
               ) : (

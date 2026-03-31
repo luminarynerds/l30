@@ -33,7 +33,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronName }: Patr
               ? `Account settings for ${patronName} will be available in a future update.`
               : 'Patron account settings will be available in a future update.'}
           </p>
-          <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-3">
+          <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-3">
             Notification preferences, privacy controls, and reading history settings.
           </p>
         </div>

@@ -472,7 +472,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                   </div>
                   <form onSubmit={handleSearch} className="flex gap-2">
                     <div className="relative">
-                      <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/60" />
                       <input
                         type="text"
                         value={searchInput}
@@ -492,9 +492,9 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                   <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">Loading posts...</div>
                 ) : posts.length === 0 ? (
                   <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-                    <Coffee className="w-12 h-12 mx-auto mb-3 text-lsc-dark/30 dark:text-lsc-cream/30" />
+                    <Coffee className="w-12 h-12 mx-auto mb-3 text-lsc-dark/30 dark:text-lsc-cream/60" />
                     <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">No posts yet</p>
-                    <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/40">{t('staffMessageBoard.startTheConversationByCreating')}</p>
+                    <p className="text-sm text-lsc-dark/40 dark:text-lsc-cream/60">{t('staffMessageBoard.startTheConversationByCreating')}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">

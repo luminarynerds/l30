@@ -280,7 +280,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </div>
             ) : logs.length === 0 ? (
               <div className="p-8 text-center">
-                <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                 <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No Audit Logs Found
                 </h3>

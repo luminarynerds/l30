@@ -221,7 +221,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Insurance Policies</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
 
@@ -236,7 +236,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Safety Inspections</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
 
@@ -251,7 +251,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Staff Certifications</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
 
@@ -266,7 +266,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Incidents</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
 
@@ -281,7 +281,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Policy Reviews</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
 
@@ -296,7 +296,7 @@ export default function ComplianceDashboard(): React.ReactElement {
                 </div>
                 <span className="font-medium text-lsc-dark dark:text-lsc-cream">Audit Readiness</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
+              <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
             </div>
           </Link>
         </div>

@@ -449,7 +449,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               {tags.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Tags className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <Tags className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                     No Tags Found
                   </h3>
@@ -537,7 +537,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                 </div>
                 {groups.length === 0 ? (
                   <div className="p-8 text-center">
-                    <Users className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                    <Users className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
                       No groups found
                     </p>
@@ -697,7 +697,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   </>
                 ) : (
                   <div className="p-8 text-center">
-                    <Eye className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                    <Eye className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                       Select a group to view details
                     </p>

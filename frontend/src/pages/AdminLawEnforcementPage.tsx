@@ -761,7 +761,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
               </div>
             ) : requests.length === 0 ? (
               <div className="p-8 text-center">
-                <Shield className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                <Shield className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                 <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No Requests Found
                 </h3>

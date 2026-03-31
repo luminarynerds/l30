@@ -602,7 +602,7 @@ export default function BannedBooksPage() {
                 Track book bans and challenges happening across the country in real time.
               </p>
             </div>
-            <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
+            <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
           </Link>
           <Link
             to="/advocacy"
@@ -619,7 +619,7 @@ export default function BannedBooksPage() {
                 Find your representatives and use letter templates to advocate against book bans.
               </p>
             </div>
-            <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" />
+            <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
           </Link>
         </div>
       </section>

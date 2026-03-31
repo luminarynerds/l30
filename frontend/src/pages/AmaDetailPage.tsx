@@ -282,7 +282,7 @@ function QuestionCard({
               question.patron_has_upvoted
                 ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20'
                 : canInteract && user
-                  ? 'hover:bg-lsc-orange/10 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange'
+                  ? 'hover:bg-lsc-orange/10 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-orange'
                   : 'text-lsc-dark/20 dark:text-lsc-cream/20 cursor-default',
               isUpvoting && 'opacity-50',
             )}
@@ -315,7 +315,7 @@ function QuestionCard({
             <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
               {question.patron_display_name || 'Anonymous'}
             </span>
-            <span className="text-xs text-lsc-dark/30 dark:text-lsc-cream/30">
+            <span className="text-xs text-lsc-dark/30 dark:text-lsc-cream/60">
               {formatTime(question.created_at)}
             </span>
           </div>
@@ -431,7 +431,7 @@ function QuestionForm({
             'text-xs tabular-nums',
             charCount > maxLength * 0.9
               ? 'text-red-500'
-              : 'text-lsc-dark/40 dark:text-lsc-cream/40',
+              : 'text-lsc-dark/40 dark:text-lsc-cream/60',
           )}
         >
           {charCount} / {maxLength}
@@ -444,7 +444,7 @@ function QuestionForm({
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange/50',
             canSubmit
               ? 'bg-lsc-orange text-white hover:bg-lsc-orange-dark'
-              : 'bg-lsc-dark/10 dark:bg-lsc-cream/10 text-lsc-dark/30 dark:text-lsc-cream/30 cursor-not-allowed',
+              : 'bg-lsc-dark/10 dark:bg-lsc-cream/10 text-lsc-dark/30 dark:text-lsc-cream/60 cursor-not-allowed',
           )}
         >
           {mutation.isPending ? (
@@ -783,7 +783,7 @@ export default function AmaDetailPage(): React.ReactElement {
       {/* Archived notice */}
       {session.status === 'archived' && (
         <div className="flex items-center gap-3 rounded-xl bg-lsc-cream/50 dark:bg-earth-800/50 border border-lsc-border dark:border-earth-700/50 px-5 py-4">
-          <Archive className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 flex-shrink-0" />
+          <Archive className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60 flex-shrink-0" />
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
             This AMA has ended. Browse the questions and answers below.
           </p>

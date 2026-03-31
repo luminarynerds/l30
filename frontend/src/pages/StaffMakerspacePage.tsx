@@ -798,7 +798,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                         Equipment usage statistics
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />
                   </button>
                   <button className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors">
                     <div className="text-left">
@@ -807,7 +807,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                         Income breakdown
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />
                   </button>
                   <button className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors">
                     <div className="text-left">
@@ -816,7 +816,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                         Safety incident summary
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />
                   </button>
                 </div>
       </div>

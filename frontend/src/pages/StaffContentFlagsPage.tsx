@@ -852,7 +852,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
               </div>
             ) : flags.length === 0 ? (
               <div className="p-8 text-center">
-                <Flag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                <Flag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No flagged content found
                 </h3>

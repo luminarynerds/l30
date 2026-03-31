@@ -161,7 +161,7 @@ export default function HappeningNowSection({
                       {update.title || update.body.slice(0, 60)}
                     </p>
                     {update.published_at && (
-                      <span className="text-[10px] text-lsc-dark/40 dark:text-lsc-cream/40">
+                      <span className="text-[10px] text-lsc-dark/40 dark:text-lsc-cream/60">
                         {formatTimeAgo(update.published_at)}
                       </span>
                     )}

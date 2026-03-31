@@ -282,7 +282,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                 <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/80">
                   {categoryPrefs.length}
                 </span>
-                {isExpanded ? <ChevronDown className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" /> : <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />}
+                {isExpanded ? <ChevronDown className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" /> : <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" />}
               </button>
 
               {isExpanded && (

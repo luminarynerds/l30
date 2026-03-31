@@ -705,7 +705,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
 
           {commentPeriods.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-              <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+              <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('boardPublicCommentsAdmin.noCommentPeriodsConfigured')}</p>
             </div>
           ) : (
@@ -910,7 +910,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
 
           {speakerComments.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-              <Mic className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+              <Mic className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No speakers registered</p>
             </div>
           ) : (
@@ -984,7 +984,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
         <div className="space-y-4">
           {displayComments.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-              <MessageSquare className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+              <MessageSquare className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 {activeTab === 'pending' ? 'No comments awaiting moderation' :
                  activeTab === 'approved' ? 'No approved comments' :

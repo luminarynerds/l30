@@ -286,7 +286,7 @@ export default function PublicCommentsSection({
         <div className="space-y-4">
           {displayComments.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-              <MessageSquare className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+              <MessageSquare className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                 {activeTab === 'queue' ? 'No comments awaiting moderation' :
                  activeTab === 'approved' ? 'No approved comments' :
@@ -412,7 +412,7 @@ export default function PublicCommentsSection({
         <div className="space-y-4">
           {commentPeriods.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-              <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+              <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.board.publicCommentsSection.noCommentPeriodsConfigured')}</p>
             </div>
           ) : (

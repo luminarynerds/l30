@@ -201,7 +201,7 @@ export function PatronHistoryTab({
                     </span>
                     {activity.staff_name && (
                       <>
-                        <span className="text-lsc-dark/30 dark:text-lsc-cream/30">|</span>
+                        <span className="text-lsc-dark/30 dark:text-lsc-cream/60">|</span>
                         <User aria-hidden="true" className="w-3 h-3" />
                         <span>{activity.staff_name}</span>
                       </>

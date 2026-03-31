@@ -344,7 +344,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                       setGenreValue(ebook.genre || '')
                       setEditingGenre(true)
                     }}
-                    className="p-0.5 text-lsc-dark/30 hover:text-lsc-orange dark:text-lsc-cream/30 dark:hover:text-lsc-orange opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="p-0.5 text-lsc-dark/30 hover:text-lsc-orange dark:text-lsc-cream/60 dark:hover:text-lsc-orange opacity-0 group-hover:opacity-100 transition-opacity"
                     title="Edit genre"
                   >
                     <Pencil className="w-3.5 h-3.5" />
@@ -370,7 +370,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                       updateMetadataMutation.mutate({ ebookId: ebook.id, data: { subjects: updated } })
                     }}
                     disabled={updateMetadataMutation.isPending}
-                    className="text-lsc-dark/30 hover:text-red-500 dark:text-lsc-cream/30 dark:hover:text-red-400 opacity-0 group-hover/tag:opacity-100 transition-opacity"
+                    className="text-lsc-dark/30 hover:text-red-500 dark:text-lsc-cream/60 dark:hover:text-red-400 opacity-0 group-hover/tag:opacity-100 transition-opacity"
                     title={`Remove "${s}"`}
                   >
                     <X className="w-3 h-3" />
@@ -1324,14 +1324,14 @@ export default function StaffIndieReviewPage(): React.ReactElement {
                           {item.has_lcsh ? (
                             <CheckCircle className="w-4 h-4 text-green-500 mx-auto" />
                           ) : (
-                            <span className="text-lsc-dark/30 dark:text-lsc-cream/30">-</span>
+                            <span className="text-lsc-dark/30 dark:text-lsc-cream/60">-</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-center">
                           {item.has_call_number ? (
                             <CheckCircle className="w-4 h-4 text-green-500 mx-auto" />
                           ) : (
-                            <span className="text-lsc-dark/30 dark:text-lsc-cream/30">-</span>
+                            <span className="text-lsc-dark/30 dark:text-lsc-cream/60">-</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">

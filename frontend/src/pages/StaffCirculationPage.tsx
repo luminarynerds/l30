@@ -381,7 +381,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                           ) : isValidBarcodeFormat(itemBarcode) ? (
                             <Barcode className="w-4 h-4 text-lsc-orange/70" aria-hidden="true" />
                           ) : itemBarcode.length > 0 ? (
-                            <Barcode className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
+                            <Barcode className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
                           ) : null}
                         </div>
                       </div>
@@ -411,7 +411,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                       ) : isValidBarcodeFormat(checkinBarcode) ? (
                         <Barcode className="w-4 h-4 text-lsc-orange/70" aria-hidden="true" />
                       ) : checkinBarcode.length > 0 ? (
-                        <Barcode className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30" aria-hidden="true" />
+                        <Barcode className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
                       ) : null}
                     </div>
                   </div>

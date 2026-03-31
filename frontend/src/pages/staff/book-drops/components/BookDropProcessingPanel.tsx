@@ -151,7 +151,7 @@ const NoSession: React.FC<NoSessionProps> = ({
 }) => {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-8 text-center">
-      <Package className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+      <Package className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
       <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
         No Active Session
       </h3>

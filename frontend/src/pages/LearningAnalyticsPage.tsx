@@ -296,7 +296,7 @@ export default function LearningAnalyticsPage() {
               </h2>
               {enrolledCourses.length === 0 ? (
                 <div className="text-center py-8">
-                  <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
+                  <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-3" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('learningAnalytics.noCoursesEnrolledYet')}</p>
                   <Link to="/learn/catalog" className="text-lsc-orange hover:underline text-sm mt-2 inline-block">
                     Browse courses
@@ -337,7 +337,7 @@ export default function LearningAnalyticsPage() {
                           {enrolled.enrollment.completed_at && ' - Completed!'}
                         </p>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange" />
+                      <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange" />
                     </Link>
                   ))}
                 </div>

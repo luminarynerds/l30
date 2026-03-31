@@ -344,7 +344,7 @@ export default function AdminCourseBulkImportPage() {
               id="file-upload"
             />
             <label htmlFor="file-upload" className="cursor-pointer">
-              <Upload className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+              <Upload className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
               <p className="text-lsc-dark dark:text-lsc-cream font-medium">
                 Drop a JSON file here or click to upload
               </p>

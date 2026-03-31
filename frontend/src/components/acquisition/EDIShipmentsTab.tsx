@@ -86,7 +86,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-12">
-          <Truck aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+          <Truck aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">{t('components.acquisition.eDIShipmentsTab.noShipmentNoticesFound')}</p>
           <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
             Shipment notices will appear here when vendors send EDI DESADV messages.
@@ -157,7 +157,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                             </span>
                           )
                         ) : (
-                          <span className="text-lsc-dark/40 dark:text-lsc-cream/40">-</span>
+                          <span className="text-lsc-dark/40 dark:text-lsc-cream/60">-</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-sm text-right font-medium text-lsc-dark dark:text-lsc-cream">
@@ -276,7 +276,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                       )
                     })()
                   ) : (
-                    <p className="text-lsc-dark/40 dark:text-lsc-cream/40">-</p>
+                    <p className="text-lsc-dark/40 dark:text-lsc-cream/60">-</p>
                   )}
                 </div>
                 <div>

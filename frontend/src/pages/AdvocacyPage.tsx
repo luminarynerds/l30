@@ -651,7 +651,7 @@ export default function AdvocacyPage(): React.ReactElement {
                     <span className="w-8 text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 text-right flex-shrink-0">
                       {entry.count}
                     </span>
-                    <span className="hidden sm:inline text-xs text-lsc-dark/40 dark:text-lsc-cream/40 w-28 truncate">
+                    <span className="hidden sm:inline text-xs text-lsc-dark/40 dark:text-lsc-cream/60 w-28 truncate">
                       {US_STATE_NAMES[entry.state] ?? entry.state}
                     </span>
                   </div>
@@ -681,7 +681,7 @@ export default function AdvocacyPage(): React.ReactElement {
           <form onSubmit={handleLookup} className="flex gap-3 flex-col sm:flex-row">
             <div className="flex-1 relative">
               <MapPin
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60"
                 aria-hidden="true"
               />
               <input
@@ -958,7 +958,7 @@ export default function AdvocacyPage(): React.ReactElement {
                   className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
-                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors ml-auto">
+                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors ml-auto">
                   Visit →
                 </span>
               </div>

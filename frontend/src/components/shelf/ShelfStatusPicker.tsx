@@ -8,7 +8,7 @@ const STATUS_OPTIONS: { key: ShelfStatus; label: string; icon: typeof Clock; col
   { key: 'currently_reading', label: 'Currently Reading', icon: BookOpen, color: 'text-green-500 dark:text-green-400' },
   { key: 'on_hold', label: 'On Hold', icon: Pause, color: 'text-amber-500 dark:text-amber-400' },
   { key: 'finished', label: 'Finished', icon: CheckCircle, color: 'text-gray-500 dark:text-gray-400' },
-  { key: 'did_not_finish', label: 'Did Not Finish', icon: XCircle, color: 'text-gray-400 dark:text-gray-500' },
+  { key: 'did_not_finish', label: 'Did Not Finish', icon: XCircle, color: 'text-gray-500 dark:text-gray-500' },
 ]
 
 interface ShelfStatusPickerProps {

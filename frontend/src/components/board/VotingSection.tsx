@@ -202,7 +202,7 @@ export default function VotingSection({
       <div className="space-y-4">
         {filteredVotes.length === 0 ? (
           <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-            <Vote className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+            <Vote className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               {filterStatus !== 'ALL'
                 ? `No ${filterStatus.toLowerCase()} votes`

@@ -278,7 +278,7 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
         </div>
       ) : filteredCampaigns.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
-          <Mail className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
+          <Mail className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             {searchQuery ? 'No campaigns found matching your search' : 'No campaigns yet. Create your first campaign!'}
           </p>
@@ -836,7 +836,7 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
         </div>
       ) : subscribers.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
-          <Users className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
+          <Users className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No subscribers found</p>
         </div>
       ) : (
@@ -924,7 +924,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
   if (!analytics) {
     return (
       <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
-        <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
+        <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('marketingCampaigns.noAnalyticsDataAvailable')}</p>
       </div>
     )
@@ -1244,7 +1244,7 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
         </div>
       ) : interests.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
-          <Tag className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
+          <Tag className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('marketingCampaigns.noInterestCategoriesYet')}</p>
         </div>
       ) : (

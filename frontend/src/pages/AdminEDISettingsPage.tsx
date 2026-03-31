@@ -364,7 +364,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                 </div>
               ) : profiles.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Server className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <Server className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminEDISettings.noEdiProfilesConfigured')}</p>
                 </div>
               ) : (
@@ -476,7 +476,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               {transactions.length === 0 ? (
                 <div className="p-8 text-center">
-                  <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                  <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No transactions yet</p>
                 </div>
               ) : (

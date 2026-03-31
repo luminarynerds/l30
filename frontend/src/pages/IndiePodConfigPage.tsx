@@ -291,7 +291,7 @@ export default function IndiePodConfigPage(): React.ReactElement {
 
       {titlesQuery.data && titlesQuery.data.length === 0 && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-          <Settings className="w-10 h-10 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
+          <Settings className="w-10 h-10 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {t('pod.noTitles', 'No POD titles yet. Click "Add Title" to enable print editions for your books.')}
           </p>

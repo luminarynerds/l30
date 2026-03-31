@@ -208,7 +208,7 @@ export default function ParentOnboardingDashboardPage() {
                       <StatusBadge status={session.status} />
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
+                  <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
                 </Link>
               ))}
             </div>

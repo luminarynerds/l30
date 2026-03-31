@@ -266,7 +266,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
               </div>
             ) : filteredTags.length === 0 ? (
               <div className="p-8 text-center">
-                <Tag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
+                <Tag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
                 <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                   No Meta Tags Found
                 </h3>
