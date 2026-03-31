@@ -10,6 +10,7 @@ import {
   createEbook,
   updateMyEbook,
   uploadEbookFile,
+  uploadEbookCover,
   submitEbookForReview,
   updateEbookLending,
   type ContentRating,
@@ -52,6 +53,9 @@ export function useIndieBookForm() {
   // File upload state
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [fileInfo, setFileInfo] = useState<{ format: EbookFormat; size: number; wordCount?: number } | null>(null)
+
+  // Cover upload state
+  const [selectedCover, setSelectedCover] = useState<File | null>(null)
 
   // UI state
   const [showLendingSettings, setShowLendingSettings] = useState(false)
@@ -276,6 +280,20 @@ export function useIndieBookForm() {
     },
   })
 
+  // Cover upload mutation
+  const coverUploadMutation = useMutation({
+    mutationFn: (file: File) => uploadEbookCover(Number(id), file),
+    onSuccess: (result) => {
+      toast.success('Cover image uploaded')
+      setCoverUrl(result.cover_url)
+      setSelectedCover(null)
+      queryClient.invalidateQueries({ queryKey: ['my-ebook', id] })
+    },
+    onError: (err: unknown) => {
+      toast.error((err as Error).message || 'Failed to upload cover')
+    },
+  })
+
   // Submit for review mutation
   const submitMutation = useMutation({
     mutationFn: () => submitEbookForReview(Number(id)),
@@ -462,6 +480,13 @@ export function useIndieBookForm() {
     }
   }
 
+  // Handle cover upload
+  const handleCoverUpload = () => {
+    if (selectedCover) {
+      coverUploadMutation.mutate(selectedCover)
+    }
+  }
+
   // Handle submit for review
   const handleSubmitForReview = () => {
     if (!fileInfo) {
@@ -522,6 +547,12 @@ export function useIndieBookForm() {
     fileInfo,
     handleFileSelect,
 
+    // Cover upload
+    selectedCover,
+    setSelectedCover,
+    handleCoverUpload,
+    isCoverUploading: coverUploadMutation.isPending,
+
     // Derived state
     canEdit,
     canSubmit,
@@ -537,6 +568,7 @@ export function useIndieBookForm() {
     // Handlers
     handleSave,
     handleUpload,
+    handleCoverUpload,
     handleSubmitForReview,
     handleSaveLending,
     addSubject,

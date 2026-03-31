@@ -68,7 +68,7 @@ from app.models.inventory import ItemCopy
 # ============================================================================
 
 CARMEN = {
-    "email": "carmen.accessibility@library.test",
+    "email": "carmen.accessibility@littleschitt.com",
     "password": "Learning123!",
     "first_name": "Carmen",
     "last_name": "Rivera",
@@ -100,7 +100,7 @@ CARMEN = {
 # ============================================================================
 
 AMIR = {
-    "email": "amir.digital@library.test",
+    "email": "amir.digital@littleschitt.com",
     "password": "Learning123!",
     "first_name": "Amir",
     "last_name": "Hassan",
@@ -133,7 +133,7 @@ AMIR = {
 # ============================================================================
 
 SOFIA = {
-    "email": "sofia.maker@library.test",
+    "email": "sofia.maker@littleschitt.com",
     "password": "Learning123!",
     "first_name": "Sofia",
     "last_name": "Chen",

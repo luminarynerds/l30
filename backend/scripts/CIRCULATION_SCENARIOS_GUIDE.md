@@ -23,7 +23,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 2. CHECKOUT - DUE TODAY
-- **Patron Email:** `patron.due-today@library.test`
+- **Patron Email:** `patron.due-today@littleschitt.com`
 - **Patron Name:** Today Due
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -35,7 +35,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 3. CHECKOUT - DUE TOMORROW
-- **Patron Email:** `patron.due-tomorrow@library.test`
+- **Patron Email:** `patron.due-tomorrow@littleschitt.com`
 - **Patron Name:** Tomorrow Due
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -47,7 +47,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 4. CHECKOUT - OVERDUE BY 1 DAY
-- **Patron Email:** `patron.overdue-1day@library.test`
+- **Patron Email:** `patron.overdue-1day@littleschitt.com`
 - **Patron Name:** Overdue One
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -61,7 +61,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 5. CHECKOUT - OVERDUE BY 7 DAYS
-- **Patron Email:** `patron.overdue-7days@library.test`
+- **Patron Email:** `patron.overdue-7days@littleschitt.com`
 - **Patron Name:** Overdue Week
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -75,7 +75,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 6. CHECKOUT - OVERDUE BY 30+ DAYS (Long Overdue)
-- **Patron Email:** `patron.overdue-30days@library.test`
+- **Patron Email:** `patron.overdue-30days@littleschitt.com`
 - **Patron Name:** Overdue Month
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -90,7 +90,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 7. CHECKOUT - RENEWED ONCE (1/3 Renewals Used)
-- **Patron Email:** `patron.renewed-once@library.test`
+- **Patron Email:** `patron.renewed-once@littleschitt.com`
 - **Patron Name:** Renewed Once
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -105,7 +105,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 8. CHECKOUT - RENEWED TWICE (2/3 Renewals Used)
-- **Patron Email:** `patron.renewed-twice@library.test`
+- **Patron Email:** `patron.renewed-twice@littleschitt.com`
 - **Patron Name:** Renewed Twice
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -120,7 +120,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 9. CHECKOUT - AT MAX RENEWALS (3/3 Renewals Used)
-- **Patron Email:** `patron.at-max-renewals@library.test`
+- **Patron Email:** `patron.at-max-renewals@littleschitt.com`
 - **Patron Name:** Renewed Max
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -135,7 +135,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 10. HOLD - IN QUEUE POSITION 1
-- **Patron Email:** `patron.holds-queue-pos1@library.test`
+- **Patron Email:** `patron.holds-queue-pos1@littleschitt.com`
 - **Patron Name:** Queue First
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -148,7 +148,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 11. HOLD - IN QUEUE POSITION 2
-- **Patron Email:** `patron.holds-queue-pos2@library.test`
+- **Patron Email:** `patron.holds-queue-pos2@littleschitt.com`
 - **Patron Name:** Queue Second
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -161,7 +161,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 12. HOLD - IN QUEUE POSITION 3+
-- **Patron Email:** `patron.holds-queue-pos3@library.test`
+- **Patron Email:** `patron.holds-queue-pos3@littleschitt.com`
 - **Patron Name:** Queue Third
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -174,7 +174,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 13. HOLD - READY FOR PICKUP
-- **Patron Email:** `patron.hold-ready@library.test`
+- **Patron Email:** `patron.hold-ready@littleschitt.com`
 - **Patron Name:** Ready Pickup
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -188,7 +188,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 14. HOLD - EXPIRING TODAY
-- **Patron Email:** `patron.hold-expiring-today@library.test`
+- **Patron Email:** `patron.hold-expiring-today@littleschitt.com`
 - **Patron Name:** Hold Expiring
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -202,7 +202,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 15. HOLD - EXPIRED (Already Lapsed)
-- **Patron Email:** `patron.with-expired-holds@library.test`
+- **Patron Email:** `patron.with-expired-holds@littleschitt.com`
 - **Patron Name:** Xander Expired
 - **Status:** ✅ ALREADY SEEDED via `seed_diverse_patrons.py`
 - **Details:**
@@ -215,7 +215,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 16. FINE - PAID
-- **Patron Email:** `patron.fine-paid@library.test`
+- **Patron Email:** `patron.fine-paid@littleschitt.com`
 - **Patron Name:** Fine Paid
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -229,7 +229,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 17. FINE - WAIVED
-- **Patron Email:** `patron.fine-waived@library.test`
+- **Patron Email:** `patron.fine-waived@littleschitt.com`
 - **Patron Name:** Fine Waived
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -244,7 +244,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 18. FINE - PARTIALLY PAID
-- **Patron Email:** `patron.fine-partial@library.test`
+- **Patron Email:** `patron.fine-partial@littleschitt.com`
 - **Patron Name:** Fine Partial
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -260,7 +260,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 19. FINE - CLAIMS RETURNED (Dispute Status)
-- **Patron Email:** `patron.claims-returned@library.test`
+- **Patron Email:** `patron.claims-returned@littleschitt.com`
 - **Patron Name:** Claims Returned
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -274,7 +274,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 20. FINE - LOST ITEM CHARGE
-- **Patron Email:** `patron.lost-item@library.test`
+- **Patron Email:** `patron.lost-item@littleschitt.com`
 - **Patron Name:** Lost Item
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -288,7 +288,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 21. FINE - DAMAGED ITEM CHARGE
-- **Patron Email:** `patron.damaged-item@library.test`
+- **Patron Email:** `patron.damaged-item@littleschitt.com`
 - **Patron Name:** Damaged Item
 - **Status:** ✅ NEW - Via `seed_circulation_scenarios.py`
 - **Details:**
@@ -302,7 +302,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 22. UNPAID FINES (Cumulative)
-- **Patron Email:** `patron.with-fines@library.test`
+- **Patron Email:** `patron.with-fines@littleschitt.com`
 - **Patron Name:** Finley Fine
 - **Status:** ✅ ALREADY SEEDED via `seed_diverse_patrons.py`
 - **Details:**
@@ -315,7 +315,7 @@ This guide documents all circulation test scenarios available in the LSC library
 ---
 
 ### 23. SUSPENDED PATRON (Auto-suspended for Fines)
-- **Patron Email:** `patron.suspended@library.test`
+- **Patron Email:** `patron.suspended@littleschitt.com`
 - **Patron Name:** Susy Suspended
 - **Status:** ✅ ALREADY SEEDED via `seed_diverse_patrons.py`
 - **Details:**
@@ -346,7 +346,7 @@ python scripts/seed_circulation_scenarios.py
 ### In Your Application Tests
 
 Each patron has a consistent test email format:
-- Pattern: `patron.<scenario>@library.test`
+- Pattern: `patron.<scenario>@littleschitt.com`
 - Password: `Patron123!` (for most patrons in seed_diverse_patrons.py)
 - Password: `Patron123!` (for all patrons in seed_circulation_scenarios.py)
 
@@ -355,7 +355,7 @@ Each patron has a consistent test email format:
 ```python
 # Login with circulation test patron
 test_client.post("/api/v1/auth/login", data={
-    "username": "patron.overdue-7days@library.test",
+    "username": "patron.overdue-7days@littleschitt.com",
     "password": "Patron123!"
 })
 
@@ -371,7 +371,7 @@ test_client.post("/api/v1/auth/login", data={
 -- Find all test patrons
 SELECT email, first_name, last_name
 FROM users
-WHERE email LIKE 'patron.%@library.test'
+WHERE email LIKE 'patron.%@littleschitt.com'
 ORDER BY email;
 
 -- Find all overdue checkouts
@@ -411,7 +411,7 @@ SELECT
 FROM fines f
 JOIN users u ON f.user_id = u.id
 WHERE u.email LIKE 'patron.fine-%'
-   OR u.email LIKE 'patron.%item@library.test'
+   OR u.email LIKE 'patron.%item@littleschitt.com'
 ORDER BY f.created_at DESC;
 ```
 
@@ -465,8 +465,8 @@ python scripts/verify_seed_data.py
 
 1. **Test hold queue processing:** Use positions 1, 2, 3 with same item
 2. **Test fine calculation:** Use 1-day, 7-day, 30+-day overdue scenarios
-3. **Test patron suspension:** Check patron.suspended@library.test status
-4. **Test hold expiration:** Use patron.hold-expiring-today@library.test (runs after UTC midnight)
+3. **Test patron suspension:** Check patron.suspended@littleschitt.com status
+4. **Test hold expiration:** Use patron.hold-expiring-today@littleschitt.com (runs after UTC midnight)
 5. **Test fine payment workflows:** Use the paid/partial/waived scenarios
-6. **Test claims and disputes:** Use patron.claims-returned@library.test
+6. **Test claims and disputes:** Use patron.claims-returned@littleschitt.com
 

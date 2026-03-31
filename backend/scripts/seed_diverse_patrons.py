@@ -48,7 +48,7 @@ from app.models.inventory import ItemCopy
 # Patron definitions with their specific scenarios
 DIVERSE_PATRONS = [
     {
-        "email": "patron.good-standing@library.test",
+        "email": "patron.good-standing@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Grace",
         "last_name": "Standing",
@@ -62,7 +62,7 @@ DIVERSE_PATRONS = [
         "add_accessibility": False,
     },
     {
-        "email": "patron.with-overdue@library.test",
+        "email": "patron.with-overdue@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Otto",
         "last_name": "Verdue",
@@ -76,7 +76,7 @@ DIVERSE_PATRONS = [
         "add_accessibility": False,
     },
     {
-        "email": "patron.with-fines@library.test",
+        "email": "patron.with-fines@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Finley",
         "last_name": "Fine",
@@ -90,7 +90,7 @@ DIVERSE_PATRONS = [
         "add_accessibility": False,
     },
     {
-        "email": "patron.at-checkout-limit@library.test",
+        "email": "patron.at-checkout-limit@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Max",
         "last_name": "Checkout",
@@ -104,7 +104,7 @@ DIVERSE_PATRONS = [
         "add_accessibility": False,
     },
     {
-        "email": "patron.with-active-holds@library.test",
+        "email": "patron.with-active-holds@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Holly",
         "last_name": "Holder",
@@ -118,7 +118,7 @@ DIVERSE_PATRONS = [
         "add_accessibility": False,
     },
     {
-        "email": "patron.with-expired-holds@library.test",
+        "email": "patron.with-expired-holds@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Xander",
         "last_name": "Expired",
@@ -132,7 +132,7 @@ DIVERSE_PATRONS = [
         "add_accessibility": False,
     },
     {
-        "email": "patron.suspended@library.test",
+        "email": "patron.suspended@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Susy",
         "last_name": "Suspended",
@@ -148,7 +148,7 @@ DIVERSE_PATRONS = [
         "suspended_until": datetime.now(timezone.utc) + timedelta(days=30),
     },
     {
-        "email": "patron.blocked@library.test",
+        "email": "patron.blocked@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Blake",
         "last_name": "Blocked",
@@ -164,7 +164,7 @@ DIVERSE_PATRONS = [
         "blocked_at": datetime.now(timezone.utc) - timedelta(days=5),
     },
     {
-        "email": "patron.reading-history@library.test",
+        "email": "patron.reading-history@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Ryan",
         "last_name": "Reader",
@@ -178,7 +178,7 @@ DIVERSE_PATRONS = [
         "add_accessibility": False,
     },
     {
-        "email": "patron.reading-program@library.test",
+        "email": "patron.reading-program@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Priya",
         "last_name": "Program",
@@ -193,7 +193,7 @@ DIVERSE_PATRONS = [
         "add_program_enrollment": True,
     },
     {
-        "email": "patron.event-registrations@library.test",
+        "email": "patron.event-registrations@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Evan",
         "last_name": "Events",
@@ -208,7 +208,7 @@ DIVERSE_PATRONS = [
         "add_event_registration": True,
     },
     {
-        "email": "patron.course-enrollments@library.test",
+        "email": "patron.course-enrollments@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Cora",
         "last_name": "Course",
@@ -223,7 +223,7 @@ DIVERSE_PATRONS = [
         "add_course_enrollment": True,
     },
     {
-        "email": "guardian@library.test",
+        "email": "guardian@littleschitt.com",
         "password": "Guardian123!",
         "first_name": "Guardian",
         "last_name": "Adult",
@@ -238,7 +238,7 @@ DIVERSE_PATRONS = [
         "role": UserRole.PATRON,
     },
     {
-        "email": "patron.child@library.test",
+        "email": "patron.child@littleschitt.com",
         "password": "Child123!",
         "first_name": "Charlie",
         "last_name": "Child",
@@ -252,11 +252,11 @@ DIVERSE_PATRONS = [
         "add_accessibility": False,
         "role": UserRole.CHILD,
         "date_of_birth": date.today() - timedelta(days=365*10),  # 10 years old
-        "parent_guardian_email": "guardian@library.test",
+        "parent_guardian_email": "guardian@littleschitt.com",
         "parental_consent_given": True,
     },
     {
-        "email": "patron.accessibility@library.test",
+        "email": "patron.accessibility@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Alex",
         "last_name": "Access",

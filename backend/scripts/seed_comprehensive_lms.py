@@ -38,7 +38,7 @@ from app.models.learning_path import LearningPath, PathCourse, PathEnrollment, P
 
 TEST_USERS = [
     {
-        "email": "learner.just_enrolled@library.test",
+        "email": "learner.just_enrolled@littleschitt.com",
         "password": "Learning123!",
         "first_name": "Just",
         "last_name": "Enrolled",
@@ -46,7 +46,7 @@ TEST_USERS = [
         "status": "just_enrolled"
     },
     {
-        "email": "learner.in_progress@library.test",
+        "email": "learner.in_progress@littleschitt.com",
         "password": "Learning123!",
         "first_name": "In",
         "last_name": "Progress",
@@ -54,7 +54,7 @@ TEST_USERS = [
         "status": "in_progress"
     },
     {
-        "email": "learner.completed@library.test",
+        "email": "learner.completed@littleschitt.com",
         "password": "Learning123!",
         "first_name": "Course",
         "last_name": "Completer",
@@ -62,7 +62,7 @@ TEST_USERS = [
         "status": "completed"
     },
     {
-        "email": "learner.dropped@library.test",
+        "email": "learner.dropped@littleschitt.com",
         "password": "Learning123!",
         "first_name": "Dropped",
         "last_name": "Out",
@@ -427,16 +427,16 @@ async def create_enrollments_with_progress(db, courses):
 
     # Get test users
     user_just_enrolled = await get_or_create_user(
-        db, "learner.just_enrolled@library.test", "Just", "Enrolled"
+        db, "learner.just_enrolled@littleschitt.com", "Just", "Enrolled"
     )
     user_in_progress = await get_or_create_user(
-        db, "learner.in_progress@library.test", "In", "Progress"
+        db, "learner.in_progress@littleschitt.com", "In", "Progress"
     )
     user_completed = await get_or_create_user(
-        db, "learner.completed@library.test", "Course", "Completer"
+        db, "learner.completed@littleschitt.com", "Course", "Completer"
     )
     user_dropped = await get_or_create_user(
-        db, "learner.dropped@library.test", "Dropped", "Out"
+        db, "learner.dropped@littleschitt.com", "Dropped", "Out"
     )
 
     # ========== JUST ENROLLED (0% progress) ==========
@@ -621,7 +621,7 @@ async def create_learning_paths(db, courses):
 
     # Create path enrollment for user who completed the path
     user_result = await db.execute(
-        select(User).where(User.email == "learner.completed@library.test")
+        select(User).where(User.email == "learner.completed@littleschitt.com")
     )
     user_completed = user_result.scalar_one_or_none()
 
@@ -641,7 +641,7 @@ async def create_learning_paths(db, courses):
 
     # Create active path enrollment for user in progress
     user_result = await db.execute(
-        select(User).where(User.email == "learner.in_progress@library.test")
+        select(User).where(User.email == "learner.in_progress@littleschitt.com")
     )
     user_in_progress = user_result.scalar_one_or_none()
 

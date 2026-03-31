@@ -52,7 +52,7 @@
         }
       },
       {
-        "email": "admin@library.test",
+        "email": "admin@littleschitt.com",
         "password": "Admin123!",
         "password_env": null,
         "first_name": "Admin",
@@ -139,7 +139,7 @@
         }
       },
       {
-        "email": "staff@library.test",
+        "email": "staff@littleschitt.com",
         "password": "Staff123!",
         "password_env": null,
         "first_name": "Library",
@@ -224,7 +224,7 @@
         }
       },
       {
-        "email": "patron.reader@library.test",
+        "email": "patron.reader@littleschitt.com",
         "password": "Patron123!",
         "password_env": null,
         "first_name": "Reader",
@@ -244,7 +244,7 @@
         }
       },
       {
-        "email": "patron.active@library.test",
+        "email": "patron.active@littleschitt.com",
         "password": "Patron123!",
         "password_env": null,
         "first_name": "Active",

@@ -638,7 +638,7 @@ class IndieEbookResponse(IndieEbookBase):
     submission_status: EbookSubmissionStatus
     submitted_at: Optional[datetime] = None
     ai_quality_score: Optional[float] = None
-    ai_flagged_issues: list = Field(default_factory=list)
+    ai_flagged_issues: Optional[list] = Field(default_factory=list)
     staff_review_notes: Optional[str] = None
     rejection_reason: Optional[str] = None
 
@@ -673,7 +673,7 @@ class IndieEbookPublicResponse(BaseModel):
     language: str
     word_count: Optional[int] = None
     content_rating: ContentRating
-    content_warnings: list[str] = Field(default_factory=list)
+    content_warnings: Optional[list[str]] = Field(default_factory=list)
     purchase_url: Optional[str] = None
 
     author_id: int
@@ -757,7 +757,7 @@ class StaffReviewQueueItem(BaseModel):
     author_trust_level: int
     submitted_at: datetime
     ai_quality_score: Optional[float] = None
-    ai_flagged_issues: list = Field(default_factory=list)
+    ai_flagged_issues: Optional[list] = Field(default_factory=list)
     content_rating: ContentRating
     file_format: Optional[EbookFormat] = None
     word_count: Optional[int] = None

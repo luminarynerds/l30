@@ -3,7 +3,7 @@
 **Date:** 2026-03-13
 **Tested by:** Claude (live browser + API testing)
 **Environment:** librarians.cloud (production), port 8081
-**Account:** admin@library.test (ADMIN role)
+**Account:** admin@littleschitt.com (ADMIN role)
 
 ---
 
