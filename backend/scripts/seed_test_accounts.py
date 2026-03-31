@@ -30,7 +30,7 @@ from app.models.user import User, UserRole, PatronStatus, NoticePreference
 TEST_ACCOUNTS = [
     # SUPER_ADMIN - Full system access
     {
-        "email": "superadmin@library.test",
+        "email": "superadmin@littleschitt.com",
         "password": "SuperAdmin123!",
         "first_name": "Super",
         "last_name": "Admin",
@@ -39,7 +39,7 @@ TEST_ACCOUNTS = [
     },
     # ADMIN - System administration and user management
     {
-        "email": "admin@library.test",
+        "email": "admin@littleschitt.com",
         "password": "Admin123!",
         "first_name": "Admin",
         "last_name": "User",
@@ -48,7 +48,7 @@ TEST_ACCOUNTS = [
     },
     # DIRECTOR - Library Director with sensitive operations access
     {
-        "email": "director@library.test",
+        "email": "director@littleschitt.com",
         "password": "Director123!",
         "first_name": "Library",
         "last_name": "Director",
@@ -57,7 +57,7 @@ TEST_ACCOUNTS = [
     },
     # LEGAL - Legal counsel with law enforcement request access
     {
-        "email": "legal@library.test",
+        "email": "legal@littleschitt.com",
         "password": "Legal123!",
         "first_name": "Legal",
         "last_name": "Counsel",
@@ -66,7 +66,7 @@ TEST_ACCOUNTS = [
     },
     # STAFF - General library staff
     {
-        "email": "staff@library.test",
+        "email": "staff@littleschitt.com",
         "password": "Staff123!",
         "first_name": "Library",
         "last_name": "Staff",
@@ -75,7 +75,7 @@ TEST_ACCOUNTS = [
     },
     # STAFF - Multiple staff for different branches
     {
-        "email": "staff.main@library.test",
+        "email": "staff.main@littleschitt.com",
         "password": "Staff123!",
         "first_name": "Main",
         "last_name": "Branch Staff",
@@ -83,7 +83,7 @@ TEST_ACCOUNTS = [
         "description": "Staff Account - Main branch operations"
     },
     {
-        "email": "staff.downtown@library.test",
+        "email": "staff.downtown@littleschitt.com",
         "password": "Staff123!",
         "first_name": "Downtown",
         "last_name": "Branch Staff",
@@ -92,7 +92,7 @@ TEST_ACCOUNTS = [
     },
     # PATRON - Regular patron
     {
-        "email": "patron.reader@library.test",
+        "email": "patron.reader@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Reader",
         "last_name": "Patron",
@@ -101,16 +101,16 @@ TEST_ACCOUNTS = [
     },
     # PATRON - Active patron with testing scenarios
     {
-        "email": "patron.active@library.test",
+        "email": "patron.active@littleschitt.com",
         "password": "Patron123!",
         "first_name": "Active",
         "last_name": "Member",
         "role": UserRole.PATRON,
         "description": "Patron 2 - Active patron for testing"
     },
-    # CHILD - Child patron (COPPA compliance) - Will link to guardian@library.test
+    # CHILD - Child patron (COPPA compliance) - Will link to guardian@littleschitt.com
     {
-        "email": "child@library.test",
+        "email": "child@littleschitt.com",
         "password": "Child123!",
         "first_name": "Child",
         "last_name": "User",
@@ -119,7 +119,7 @@ TEST_ACCOUNTS = [
     },
     # PATRON - Guardian for child patron
     {
-        "email": "guardian@library.test",
+        "email": "guardian@littleschitt.com",
         "password": "Guardian123!",
         "first_name": "Guardian",
         "last_name": "Parent",
@@ -128,7 +128,7 @@ TEST_ACCOUNTS = [
     },
     # BOOKMOBILE - Bookmobile service staff
     {
-        "email": "bookmobile@library.test",
+        "email": "bookmobile@littleschitt.com",
         "password": "Bookmobile123!",
         "first_name": "Book",
         "last_name": "Mobile",
@@ -137,7 +137,7 @@ TEST_ACCOUNTS = [
     },
     # HOMEBOND - HomeDelivery delivery service patron
     {
-        "email": "home.delivery@library.test",
+        "email": "home.delivery@littleschitt.com",
         "password": "HomeDelivery123!",
         "first_name": "Home",
         "last_name": "Bound",

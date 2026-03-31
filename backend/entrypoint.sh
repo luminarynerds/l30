@@ -66,40 +66,22 @@ else
     exit 1
 fi
 
-# Step 3: Seed additional data in development/staging (not production by default)
+# Step 3: Seed all reference data via the orchestrator (idempotent, always runs)
+echo "📚 Loading seed data via orchestrator..."
+
+if python -m app.seeds.cli seed 2>&1 | tee /tmp/seed_all.log; then
+    echo "✅ All seed data loaded"
+else
+    echo "⚠️  Seed orchestrator had issues (continuing with startup...)"
+fi
+
+# Test accounts: only in non-production environments
 if [ "$ENVIRONMENT" != "production" ] || [ "$FORCE_SEED" = "true" ]; then
-    echo "📚 Loading additional seeded data..."
-
-    # Run seed scripts with error tracking
-    seed_failed=0
-
-    if python scripts/seed_comprehensive.py 2>&1 | tee /tmp/seed_comprehensive.log; then
-        echo "✅ Comprehensive seed data loaded"
-    else
-        echo "⚠️  Comprehensive seed failed (continuing with startup...)"
-        seed_failed=1
-    fi
-
     if python scripts/seed_test_accounts.py 2>&1 | tee /tmp/seed_accounts.log; then
         echo "✅ Test accounts created"
     else
         echo "⚠️  Test accounts seed failed (continuing with startup...)"
-        seed_failed=1
     fi
-
-    # Verify seed data loaded (non-fatal)
-    echo "🔍 Verifying seeded data..."
-    if python scripts/verify_seed_data.py 2>/dev/null; then
-        echo "✅ Seed data verified"
-    else
-        echo "⚠️  Seed data verification skipped"
-    fi
-
-    if [ $seed_failed -eq 1 ]; then
-        echo "⚠️  Some seed operations completed with warnings but continuing with application startup"
-    fi
-else
-    echo "⏭️  Skipping additional seeded data in production. Set FORCE_SEED=true to override."
 fi
 
 echo "🚀 Starting application..."
