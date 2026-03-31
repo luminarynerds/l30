@@ -1,3 +1,4 @@
+import FocusTrap from 'focus-trap-react'
 import { useEffect } from 'react'
 import { BookOpen, Clock, TrendingUp, Users, X } from 'lucide-react'
 import { ReadingProgram, ReadingRegistration } from '@/api/api'
@@ -37,9 +38,10 @@ export default function ProgramDetailModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="program-detail-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between">
-          <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 id="program-detail-title" className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {program.name}
           </h2>
           <button
@@ -176,6 +178,7 @@ export default function ProgramDetailModal({
           </div>
         </div>
       </div>
+      </FocusTrap>
     </div>
   )
 }

@@ -4,6 +4,7 @@
  * Manages homepage quick links and library hours (weekly schedule + overrides).
  */
 import { useState, useCallback, useMemo } from 'react'
+import FocusTrap from 'focus-trap-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Home, Plus, Pencil, Trash2, Eye, EyeOff, ArrowUp, ArrowDown, Loader2,
@@ -681,12 +682,13 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
       {/* ─── Quick Link Modal ─────────────────────────────────── */}
       {qlModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeQlModal}>
+          <FocusTrap active={qlModal} focusTrapOptions={{ escapeDeactivates: true }}>
           <div
-            className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+            role="dialog" aria-modal="true" aria-labelledby="ql-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-lsc-border dark:border-earth-700">
-              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h2 id="ql-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {qlEditId ? 'Edit Quick Link' : 'New Quick Link'}
               </h2>
               <button onClick={closeQlModal} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label="Close">
@@ -716,7 +718,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                 >
                   <IconPreview name={qlForm.icon} className="text-lsc-orange" />
                   <span className="flex-1">{qlForm.icon}</span>
-                  <ChevronRight className={clsx('w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 transition-transform', iconPickerOpen && 'rotate-90')} />
+                  <ChevronRight className={clsx('w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60 transition-transform', iconPickerOpen && 'rotate-90')} />
                 </button>
                 {iconPickerOpen && (
                   <div className="mt-2 p-3 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-cream/50 dark:bg-earth-700/50 grid grid-cols-6 gap-2">
@@ -775,18 +777,20 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
               </button>
             </div>
           </div>
+          </FocusTrap>
         </div>
       )}
 
       {/* ─── Override Modal ───────────────────────────────────── */}
       {overrideModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeOverrideModal}>
+          <FocusTrap active={overrideModal} focusTrapOptions={{ escapeDeactivates: true }}>
           <div
-            className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+            role="dialog" aria-modal="true" aria-labelledby="override-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-lsc-border dark:border-earth-700">
-              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h2 id="override-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {overrideEditId ? 'Edit Override' : 'New Override'}
               </h2>
               <button onClick={closeOverrideModal} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label="Close">
@@ -864,6 +868,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
               </button>
             </div>
           </div>
+          </FocusTrap>
         </div>
       )}
     </div>

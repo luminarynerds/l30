@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react"
+import FocusTrap from 'focus-trap-react'
 import {
   Loader2,
   RefreshCw,
@@ -330,7 +331,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
         <div className="text-center py-12">
           <RefreshCw
             aria-hidden="true"
-            className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4"
+            className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4"
           />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">
             No EDI transactions found
@@ -473,6 +474,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
 
       {/* Detail Modal */}
       {(detailTransaction || detailLoading) && (
+        <FocusTrap active={!!(detailTransaction || detailLoading)} focusTrapOptions={{ escapeDeactivates: true }}>
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
@@ -682,6 +684,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
             ) : null}
           </div>
         </div>
+        </FocusTrap>
       )}
     </div>
   )

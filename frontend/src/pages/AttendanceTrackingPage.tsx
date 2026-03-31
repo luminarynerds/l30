@@ -15,6 +15,7 @@
  */
 
 import { useState } from 'react'
+import FocusTrap from 'focus-trap-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
 import toast from 'react-hot-toast'
@@ -917,12 +918,13 @@ function CreateSessionModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
       <div
-        className="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-lg mx-4 p-6"
+        role="dialog" aria-modal="true" aria-labelledby="attendance-session-title" className="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-lg mx-4 p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">New Attendance Session</h2>
+          <h2 id="attendance-session-title" className="text-lg font-bold text-gray-900 dark:text-white">New Attendance Session</h2>
           <button onClick={onClose} className="text-earth-400 dark:text-earth-500 hover:text-earth-600 dark:hover:text-earth-300">
             <X size={20} />
           </button>
@@ -1033,6 +1035,7 @@ function CreateSessionModal({
           </div>
         </form>
       </div>
+      </FocusTrap>
     </div>
   )
 }
