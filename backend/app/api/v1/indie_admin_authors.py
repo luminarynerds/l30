@@ -101,6 +101,44 @@ async def list_authors(
     return AuthorListResponse(authors=items, total=total, page=page, page_size=page_size)
 
 
+class AuthorEbookItem(BaseModel):
+    id: int
+    title: str
+    submission_status: str
+    cover_url: Optional[str] = None
+    created_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+@router.get("/{author_id}/ebooks", response_model=List[AuthorEbookItem])
+async def list_author_ebooks(
+    author_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all ebooks for a specific author (staff use)."""
+    check_indie_admin(current_user)
+    author = await db.get(IndieAuthor, author_id)
+    if not author:
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
+    result = await db.execute(
+        select(IndieEbook).where(IndieEbook.author_id == author_id).order_by(IndieEbook.id.desc())
+    )
+    ebooks = result.scalars().all()
+    return [
+        AuthorEbookItem(
+            id=e.id,
+            title=e.title,
+            submission_status=e.submission_status.value if hasattr(e.submission_status, 'value') else str(e.submission_status),
+            cover_url=e.cover_url,
+            created_at=e.created_at if hasattr(e, 'created_at') else None,
+        )
+        for e in ebooks
+    ]
+
+
 @router.post("/{author_id}/verify", response_model=dict)
 async def verify_author(
     author_id: int,

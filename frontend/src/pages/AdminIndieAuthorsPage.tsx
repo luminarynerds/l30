@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Users, Search, CheckCircle, XCircle, Loader2 } from 'lucide-react'
+import { Users, Search, CheckCircle, XCircle, Loader2, ChevronDown, ChevronRight, Book, Copy } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/lib/api-client'
@@ -18,6 +18,14 @@ interface Author {
   created_at: string
 }
 
+interface AuthorEbook {
+  id: number
+  title: string
+  submission_status: string
+  cover_url: string | null
+  created_at: string | null
+}
+
 interface AuthorListResponse {
   authors: Author[]
   total: number
@@ -31,6 +39,7 @@ export default function AdminIndieAuthorsPage() {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  const [expandedAuthor, setExpandedAuthor] = useState<number | null>(null)
 
   const { data, isLoading, error } = useQuery<AuthorListResponse>({
     queryKey: ['indie-admin-authors', page, search, statusFilter],
@@ -47,13 +56,26 @@ export default function AdminIndieAuthorsPage() {
     mutationFn: ({ id, action }: { id: number; action: string }) =>
       api.post(`${API_BASE}/indie/admin/authors/${id}/${action}`),
     onSuccess: (_, { action }) => {
-      toast.success(`Author ${action}d successfully`)
+      const pastTense: Record<string, string> = { verify: 'verified', suspend: 'suspended', reinstate: 'reinstated' }
+      toast.success(`Author ${pastTense[action] ?? action} successfully`)
       queryClient.invalidateQueries({ queryKey: ['indie-admin-authors'] })
     },
     onError: (err: unknown) => {
       toast.error(err instanceof Error ? err.message : 'Action failed')
     },
   })
+
+  const ebooksQuery = useQuery<AuthorEbook[]>({
+    queryKey: ['indie-admin-author-ebooks', expandedAuthor],
+    queryFn: () => api.get(`${API_BASE}/indie/admin/authors/${expandedAuthor}/ebooks`),
+    enabled: expandedAuthor !== null,
+    staleTime: 60_000,
+  })
+
+  const copyId = (id: number) => {
+    navigator.clipboard.writeText(String(id))
+    toast.success(`Ebook ID ${id} copied`)
+  }
 
   const statusBadge = (status: string) => {
     const colors: Record<string, string> = {
@@ -132,8 +154,17 @@ export default function AdminIndieAuthorsPage() {
                 </thead>
                 <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                   {data.authors.map((a) => (
+                    <>
                     <tr key={a.id} className="hover:bg-earth-50 dark:hover:bg-earth-750">
-                      <td className="px-4 py-3 text-lsc-header dark:text-earth-100 font-medium">{a.pen_name}</td>
+                      <td className="px-4 py-3 text-lsc-header dark:text-earth-100 font-medium">
+                        <button
+                          onClick={() => setExpandedAuthor(expandedAuthor === a.id ? null : a.id)}
+                          className="flex items-center gap-1.5 hover:text-lsc-orange transition-colors"
+                        >
+                          {expandedAuthor === a.id ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
+                          {a.pen_name}
+                        </button>
+                      </td>
                       <td className="px-4 py-3">{statusBadge(a.verification_status)}</td>
                       <td className="px-4 py-3 text-right text-earth-600 dark:text-earth-400">{a.total_ebooks}</td>
                       <td className="px-4 py-3 text-right text-earth-600 dark:text-earth-400">${a.total_earnings.toFixed(2)}</td>
@@ -167,6 +198,44 @@ export default function AdminIndieAuthorsPage() {
                         </div>
                       </td>
                     </tr>
+                    {expandedAuthor === a.id && (
+                      <tr key={`${a.id}-ebooks`} className="bg-earth-50/50 dark:bg-earth-750/50">
+                        <td colSpan={6} className="px-4 py-3">
+                          {ebooksQuery.isLoading ? (
+                            <div className="flex items-center gap-2 text-earth-500 text-sm py-2">
+                              <Loader2 className="h-4 w-4 animate-spin" /> Loading ebooks...
+                            </div>
+                          ) : !ebooksQuery.data?.length ? (
+                            <div className="text-sm text-earth-500 py-2">No ebooks found</div>
+                          ) : (
+                            <div className="space-y-1.5">
+                              <div className="text-xs font-medium text-earth-500 uppercase tracking-wide mb-2">
+                                eBooks by {a.pen_name}
+                              </div>
+                              {ebooksQuery.data.map((ebook) => (
+                                <div key={ebook.id} className="flex items-center gap-3 py-1.5 px-3 rounded-md bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700">
+                                  <Book className="h-4 w-4 text-earth-400 shrink-0" />
+                                  <span className="text-sm font-medium text-lsc-header dark:text-earth-100 flex-1 truncate">{ebook.title}</span>
+                                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                                    ebook.submission_status === 'approved' ? 'bg-sage-100 text-sage-700 dark:bg-sage-900/30 dark:text-sage-300' :
+                                    ebook.submission_status === 'submitted' || ebook.submission_status === 'staff_review' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' :
+                                    'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400'
+                                  }`}>{ebook.submission_status}</span>
+                                  <button
+                                    onClick={() => copyId(ebook.id)}
+                                    className="flex items-center gap-1 px-2 py-1 text-xs font-mono bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+                                    title="Copy ebook ID"
+                                  >
+                                    ID: {ebook.id} <Copy className="h-3 w-3" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    )}
+                    </>
                   ))}
                 </tbody>
               </table>
