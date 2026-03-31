@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CreateOnboardingForm } from '../components/staff/CreateOnboardingForm'
 import { StaffListWithOnboardingStatus } from '../components/staff/StaffListWithOnboardingStatus'
@@ -14,6 +13,9 @@ export default function StaffOnboardingPage(): React.ReactElement {
   const isManager = user?.role ? MANAGER_ROLES.includes(user.role) : false
   const tab = searchParams.get('tab') || 'overview'
 
+  const activeClass = 'px-4 py-2 text-sm font-medium border-b-2 border-lsc-orange text-lsc-orange'
+  const inactiveClass = 'px-4 py-2 text-sm font-medium border-b-2 border-transparent text-earth-500 hover:text-earth-700'
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">
@@ -22,14 +24,14 @@ export default function StaffOnboardingPage(): React.ReactElement {
       <div className="flex gap-2 border-b border-earth-200 dark:border-earth-700">
         <button
           onClick={() => setSearchParams({ tab: 'overview' })}
-          className={}
+          className={tab === 'overview' ? activeClass : inactiveClass}
         >
           {t('staff.onboarding.overview', 'Overview')}
         </button>
         {isManager && (
           <button
             onClick={() => setSearchParams({ tab: 'new' })}
-            className={}
+            className={tab === 'new' ? activeClass : inactiveClass}
           >
             {t('staff.onboarding.new', 'New Onboarding')}
           </button>
