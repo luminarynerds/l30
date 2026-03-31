@@ -95,8 +95,6 @@ export default function BookDetailsForm({
   contentRating,
   setContentRating,
   contentWarnings,
-  coverUrl,
-  setCoverUrl,
   purchaseUrl,
   setPurchaseUrl,
   canEdit,

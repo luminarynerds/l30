@@ -568,7 +568,6 @@ export function useIndieBookForm() {
     // Handlers
     handleSave,
     handleUpload,
-    handleCoverUpload,
     handleSubmitForReview,
     handleSaveLending,
     addSubject,
