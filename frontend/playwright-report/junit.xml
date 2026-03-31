@@ -1,534 +1,212 @@
-<testsuites id="" name="" tests="130" failures="0" skipped="130" errors="0" time="0.4170049999999999">
-<testsuite name="journey-accessibility-regression.spec.ts" timestamp="2026-02-22T20:38:50.436Z" hostname="chromium" tests="23" failures="0" skipped="23" time="0" errors="0">
-<testcase name="Accessibility Regression Tests › ARIA Live Regions › should have properly configured live regions on account page (desktop)" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › ARIA Live Regions › should have properly configured live regions on account page (mobile)" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Focus Management › should properly manage focus in modals (desktop)" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Focus Management › should trap focus within dialog on desktop" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Focus Management › should properly manage focus in modals (mobile)" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Focus Management › should trap focus within dialog on mobile" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should announce form errors to screen readers on desktop" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should associate error messages with form fields on desktop" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should announce form errors to screen readers on mobile" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should associate error messages with form fields on mobile" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce checkout count changes (desktop)" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce hold status updates (desktop)" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce checkout count changes (mobile)" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce hold status updates (mobile)" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Tab navigation through all interactive elements on desktop" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Shift+Tab (reverse Tab) navigation on desktop" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Enter/Space on buttons on desktop" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Tab navigation through all interactive elements on mobile" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Shift+Tab (reverse Tab) navigation on mobile" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Enter/Space on buttons on mobile" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Screen Reader Landmarks › should have main content landmark" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Screen Reader Landmarks › should have navigation landmark" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Accessibility Regression Tests › Page Structure › should have proper heading hierarchy" classname="journey-accessibility-regression.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-</testsuite>
-<testsuite name="journey-account.spec.ts" timestamp="2026-02-22T20:38:50.436Z" hostname="chromium" tests="29" failures="0" skipped="29" time="0" errors="0">
-<testcase name="Patron Journey: Account › Account Navigation (desktop) › should load account page on desktop" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (desktop) › should display account navigation tabs on desktop" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (desktop) › should display account overview on desktop" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (desktop) › should navigate between checkouts and holds on desktop" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (desktop) › should display account settings on desktop" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (desktop) › should handle accessibility on account page (desktop)" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (desktop) › should verify tab keyboard navigation on desktop" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (desktop) › should display fines or billing info on desktop" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (desktop) › should verify ARIA live region updates on desktop" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (mobile) › should load account page on mobile" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (mobile) › should display account navigation tabs on mobile" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (mobile) › should display account overview on mobile" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (mobile) › should navigate between checkouts and holds on mobile" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (mobile) › should display account settings on mobile" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (mobile) › should handle accessibility on account page (mobile)" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (mobile) › should verify tab keyboard navigation on mobile" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (mobile) › should display fines or billing info on mobile" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (mobile) › should verify ARIA live region updates on mobile" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (tablet) › should load account page on tablet" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (tablet) › should display account navigation tabs on tablet" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (tablet) › should display account overview on tablet" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (tablet) › should navigate between checkouts and holds on tablet" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (tablet) › should display account settings on tablet" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (tablet) › should handle accessibility on account page (tablet)" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (tablet) › should verify tab keyboard navigation on tablet" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (tablet) › should display fines or billing info on tablet" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Account Navigation (tablet) › should verify ARIA live region updates on tablet" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Performance › account page should load within performance budget" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Account › Performance › account interactions should be responsive" classname="journey-account.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-</testsuite>
-<testsuite name="journey-checkin.spec.ts" timestamp="2026-02-22T20:38:50.436Z" hostname="chromium" tests="18" failures="0" skipped="18" time="0" errors="0">
-<testcase name="Patron Journey: Check-in › Check-in Flow (desktop) › should navigate to check-in interface on desktop" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (desktop) › should display check-in form or interface on desktop" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (desktop) › should handle barcode input on desktop" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (desktop) › should verify check-in modal accessibility on desktop" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (desktop) › should handle modal dialog if check-in shows holds interrupt on desktop" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (desktop) › should verify focus management in check-in flow on desktop" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (desktop) › should display confirmation message on successful check-in on desktop" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (desktop) › should verify live region for check-in updates on desktop" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (tablet) › should navigate to check-in interface on tablet" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (tablet) › should display check-in form or interface on tablet" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (tablet) › should handle barcode input on tablet" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (tablet) › should verify check-in modal accessibility on tablet" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (tablet) › should handle modal dialog if check-in shows holds interrupt on tablet" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (tablet) › should verify focus management in check-in flow on tablet" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (tablet) › should display confirmation message on successful check-in on tablet" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Check-in Flow (tablet) › should verify live region for check-in updates on tablet" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Performance › check-in interface should load within performance budget" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Check-in › Performance › check-in interactions should be fast" classname="journey-checkin.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-</testsuite>
-<testsuite name="journey-register.spec.ts" timestamp="2026-02-22T20:38:50.436Z" hostname="chromium" tests="19" failures="0" skipped="19" time="0" errors="0">
-<testcase name="Patron Journey: Register › Registration (desktop) › should load registration page on desktop" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (desktop) › should display all form fields on desktop" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (desktop) › should validate required fields on desktop" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (desktop) › should handle form submission flow on desktop" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (desktop) › should handle accessibility on registration form (desktop)" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (desktop) › should manage focus properly on form errors (desktop)" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (mobile) › should load registration page on mobile" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (mobile) › should display all form fields on mobile" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (mobile) › should validate required fields on mobile" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (mobile) › should handle form submission flow on mobile" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (mobile) › should handle accessibility on registration form (mobile)" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (mobile) › should manage focus properly on form errors (mobile)" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (tablet) › should load registration page on tablet" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (tablet) › should display all form fields on tablet" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (tablet) › should validate required fields on tablet" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (tablet) › should handle form submission flow on tablet" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (tablet) › should handle accessibility on registration form (tablet)" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Registration (tablet) › should manage focus properly on form errors (tablet)" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Register › Performance › registration page should load within performance budget" classname="journey-register.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-</testsuite>
-<testsuite name="journey-renewal.spec.ts" timestamp="2026-02-22T20:38:50.436Z" hostname="chromium" tests="22" failures="0" skipped="22" time="0" errors="0">
-<testcase name="Patron Journey: Renewal › Renewal Flow (desktop) › should navigate to account/checkouts on desktop" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (desktop) › should display checkouts section on desktop" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (desktop) › should display renewal button on desktop" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (desktop) › should handle renewal interaction on desktop" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (desktop) › should verify accessibility on renewal flow (desktop)" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (desktop) › should handle modal accessibility (desktop)" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (desktop) › should verify renewal confirmation text (desktop)" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (mobile) › should navigate to account/checkouts on mobile" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (mobile) › should display checkouts section on mobile" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (mobile) › should display renewal button on mobile" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (mobile) › should handle renewal interaction on mobile" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (mobile) › should verify accessibility on renewal flow (mobile)" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (mobile) › should handle modal accessibility (mobile)" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (mobile) › should verify renewal confirmation text (mobile)" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (tablet) › should navigate to account/checkouts on tablet" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (tablet) › should display checkouts section on tablet" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (tablet) › should display renewal button on tablet" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (tablet) › should handle renewal interaction on tablet" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (tablet) › should verify accessibility on renewal flow (tablet)" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (tablet) › should handle modal accessibility (tablet)" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Renewal Flow (tablet) › should verify renewal confirmation text (tablet)" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Renewal › Performance › account/renewal page should load within performance budget" classname="journey-renewal.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-</testsuite>
-<testsuite name="journey-search-hold.spec.ts" timestamp="2026-02-22T20:38:50.436Z" hostname="chromium" tests="19" failures="0" skipped="19" time="0" errors="0">
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (desktop) › should load catalog on desktop" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (desktop) › should search for &quot;fiction&quot; and display results on desktop" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (desktop) › should search for &quot;technology&quot; and display results on desktop" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (desktop) › should search for &quot;mystery&quot; and display results on desktop" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (desktop) › should handle accessibility on search results (desktop)" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (desktop) › should verify keyboard navigation on search (desktop)" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (mobile) › should load catalog on mobile" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (mobile) › should search for &quot;fiction&quot; and display results on mobile" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (mobile) › should search for &quot;technology&quot; and display results on mobile" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (mobile) › should search for &quot;mystery&quot; and display results on mobile" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (mobile) › should handle accessibility on search results (mobile)" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (mobile) › should verify keyboard navigation on search (mobile)" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (tablet) › should load catalog on tablet" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (tablet) › should search for &quot;fiction&quot; and display results on tablet" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (tablet) › should search for &quot;technology&quot; and display results on tablet" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (tablet) › should search for &quot;mystery&quot; and display results on tablet" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (tablet) › should handle accessibility on search results (tablet)" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Search &amp; Hold (tablet) › should verify keyboard navigation on search (tablet)" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
-</testcase>
-<testcase name="Patron Journey: Search → Hold › Performance › catalog should load within performance budget" classname="journey-search-hold.spec.ts" time="0">
-<skipped>
-</skipped>
+<testsuites id="" name="" tests="23" failures="6" skipped="0" errors="0" time="45.416876">
+<testsuite name="journey-accessibility-regression.spec.ts" timestamp="2026-03-31T17:34:14.890Z" hostname="chromium" tests="23" failures="6" skipped="0" time="66.883" errors="0">
+<testcase name="Accessibility Regression Tests › ARIA Live Regions › should have properly configured live regions on account page (desktop)" classname="journey-accessibility-regression.spec.ts" time="4.637">
+</testcase>
+<testcase name="Accessibility Regression Tests › ARIA Live Regions › should have properly configured live regions on account page (mobile)" classname="journey-accessibility-regression.spec.ts" time="4.549">
+</testcase>
+<testcase name="Accessibility Regression Tests › Focus Management › should properly manage focus in modals (desktop)" classname="journey-accessibility-regression.spec.ts" time="3.673">
+</testcase>
+<testcase name="Accessibility Regression Tests › Focus Management › should trap focus within dialog on desktop" classname="journey-accessibility-regression.spec.ts" time="3.648">
+</testcase>
+<testcase name="Accessibility Regression Tests › Focus Management › should properly manage focus in modals (mobile)" classname="journey-accessibility-regression.spec.ts" time="2.826">
+</testcase>
+<testcase name="Accessibility Regression Tests › Focus Management › should trap focus within dialog on mobile" classname="journey-accessibility-regression.spec.ts" time="3.149">
+</testcase>
+<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should announce form errors to screen readers on desktop" classname="journey-accessibility-regression.spec.ts" time="3.921">
+</testcase>
+<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should associate error messages with form fields on desktop" classname="journey-accessibility-regression.spec.ts" time="4.04">
+</testcase>
+<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should announce form errors to screen readers on mobile" classname="journey-accessibility-regression.spec.ts" time="3.402">
+</testcase>
+<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should associate error messages with form fields on mobile" classname="journey-accessibility-regression.spec.ts" time="3.827">
+</testcase>
+<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce checkout count changes (desktop)" classname="journey-accessibility-regression.spec.ts" time="4.204">
+</testcase>
+<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce hold status updates (desktop)" classname="journey-accessibility-regression.spec.ts" time="4.652">
+</testcase>
+<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce checkout count changes (mobile)" classname="journey-accessibility-regression.spec.ts" time="3.375">
+</testcase>
+<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce hold status updates (mobile)" classname="journey-accessibility-regression.spec.ts" time="3.347">
+</testcase>
+<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Tab navigation through all interactive elements on desktop" classname="journey-accessibility-regression.spec.ts" time="4.48">
+</testcase>
+<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Shift+Tab (reverse Tab) navigation on desktop" classname="journey-accessibility-regression.spec.ts" time="3.097">
+</testcase>
+<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Enter/Space on buttons on desktop" classname="journey-accessibility-regression.spec.ts" time="1.484">
+</testcase>
+<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Tab navigation through all interactive elements on mobile" classname="journey-accessibility-regression.spec.ts" time="2.35">
+<failure message="journey-accessibility-regression.spec.ts:242:7 should support Tab navigation through all interactive elements on mobile" type="FAILURE">
+<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:242:7 › Accessibility Regression Tests › Keyboard Navigation › should support Tab navigation through all interactive elements on mobile 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 1
+    Received:   1
+
+      263 |         // Should have tabbed to multiple different element types
+      264 |         const uniqueElements = new Set(tabbedElements)
+    > 265 |         expect(uniqueElements.size).toBeGreaterThan(1)
+          |                                     ^
+      266 |       })
+      267 |
+      268 |       test(`should support Shift+Tab (reverse Tab) navigation on ${viewport.name}`, async ({ page }) => {
+        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:265:37
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/journey-accessibility-regr-80182-eractive-elements-on-mobile-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/journey-accessibility-regr-80182-eractive-elements-on-mobile-chromium/test-failed-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Shift+Tab (reverse Tab) navigation on mobile" classname="journey-accessibility-regression.spec.ts" time="0.257">
+<failure message="journey-accessibility-regression.spec.ts:268:7 should support Shift+Tab (reverse Tab) navigation on mobile" type="FAILURE">
+<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:268:7 › Accessibility Regression Tests › Keyboard Navigation › should support Shift+Tab (reverse Tab) navigation on mobile 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account
+    Call log:
+      - navigating to "http://localhost:5173/account", waiting until "load"
+
+
+      272 |         })
+      273 |
+    > 274 |         await page.goto('/account')
+          |                    ^
+      275 |         await page.waitForLoadState('networkidle')
+      276 |
+      277 |         // Tab forward
+        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:274:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/journey-accessibility-regr-8b03e-se-Tab-navigation-on-mobile-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/journey-accessibility-regr-8b03e-se-Tab-navigation-on-mobile-chromium/test-failed-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Enter/Space on buttons on mobile" classname="journey-accessibility-regression.spec.ts" time="0.466">
+<failure message="journey-accessibility-regression.spec.ts:289:7 should support Enter/Space on buttons on mobile" type="FAILURE">
+<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:289:7 › Accessibility Regression Tests › Keyboard Navigation › should support Enter/Space on buttons on mobile 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account
+    Call log:
+      - navigating to "http://localhost:5173/account", waiting until "load"
+
+
+      293 |         })
+      294 |
+    > 295 |         await page.goto('/account')
+          |                    ^
+      296 |         await page.waitForLoadState('networkidle')
+      297 |
+      298 |         // Find first button
+        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:295:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/journey-accessibility-regr-80722--Space-on-buttons-on-mobile-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/journey-accessibility-regr-80722--Space-on-buttons-on-mobile-chromium/test-failed-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Accessibility Regression Tests › Screen Reader Landmarks › should have main content landmark" classname="journey-accessibility-regression.spec.ts" time="0.517">
+<failure message="journey-accessibility-regression.spec.ts:321:5 should have main content landmark" type="FAILURE">
+<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:321:5 › Accessibility Regression Tests › Screen Reader Landmarks › should have main content landmark 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account
+    Call log:
+      - navigating to "http://localhost:5173/account", waiting until "load"
+
+
+      320 |   test.describe('Screen Reader Landmarks', () => {
+      321 |     test('should have main content landmark', async ({ page }) => {
+    > 322 |       await page.goto('/account')
+          |                  ^
+      323 |       await page.waitForLoadState('networkidle')
+      324 |
+      325 |       const main = page.locator('main, [role="main"], [aria-label="main content"]')
+        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:322:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/journey-accessibility-regr-9cd62--have-main-content-landmark-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/journey-accessibility-regr-9cd62--have-main-content-landmark-chromium/test-failed-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Accessibility Regression Tests › Screen Reader Landmarks › should have navigation landmark" classname="journey-accessibility-regression.spec.ts" time="0.631">
+<failure message="journey-accessibility-regression.spec.ts:329:5 should have navigation landmark" type="FAILURE">
+<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:329:5 › Accessibility Regression Tests › Screen Reader Landmarks › should have navigation landmark 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account
+    Call log:
+      - navigating to "http://localhost:5173/account", waiting until "load"
+
+
+      328 |
+      329 |     test('should have navigation landmark', async ({ page }) => {
+    > 330 |       await page.goto('/account')
+          |                  ^
+      331 |       await page.waitForLoadState('networkidle')
+      332 |
+      333 |       const nav = page.locator('nav, [role="navigation"]')
+        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:330:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/journey-accessibility-regr-8a9a5-ld-have-navigation-landmark-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/journey-accessibility-regr-8a9a5-ld-have-navigation-landmark-chromium/test-failed-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Accessibility Regression Tests › Page Structure › should have proper heading hierarchy" classname="journey-accessibility-regression.spec.ts" time="0.351">
+<failure message="journey-accessibility-regression.spec.ts:341:5 should have proper heading hierarchy" type="FAILURE">
+<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:341:5 › Accessibility Regression Tests › Page Structure › should have proper heading hierarchy 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account
+    Call log:
+      - navigating to "http://localhost:5173/account", waiting until "load"
+
+
+      340 |   test.describe('Page Structure', () => {
+      341 |     test('should have proper heading hierarchy', async ({ page }) => {
+    > 342 |       await page.goto('/account')
+          |                  ^
+      343 |       await page.waitForLoadState('networkidle')
+      344 |
+      345 |       // Get all headings
+        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:342:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/journey-accessibility-regr-4bb5f-ve-proper-heading-hierarchy-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/journey-accessibility-regr-4bb5f-ve-proper-heading-hierarchy-chromium/test-failed-1.png]]
+]]>
+</system-out>
 </testcase>
 </testsuite>
 </testsuites>

@@ -13,7 +13,7 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.domain.shared.events.base import DomainEvent
+from app.core.domain_events import DomainEvent
 from app.models.workflows import Workflow, TriggerType
 from app.services.workflow_engine import WorkflowEngine
 
