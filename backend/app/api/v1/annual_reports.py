@@ -44,6 +44,11 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/annual-reports", tags=["annual-reports"])
 
 
+def _status_str(s) -> str:
+    """Safely extract status string whether it's an enum or plain str."""
+    return s.value if hasattr(s, 'value') else str(s) if s else "draft"
+
+
 # ==========================================
 # Schema Classes
 # ==========================================
@@ -154,7 +159,7 @@ async def generate_annual_report(
             "fiscal_year": report.fiscal_year,
             "state_code": report.state_code,
             "library_name": report.library_name,
-            "status": report.status.value,
+            "status": _status_str(report.status),
             "is_validated": report.is_validated,
             "total_checkouts": report.total_checkouts,
             "total_registered_patrons": report.total_registered_patrons,
@@ -213,7 +218,7 @@ async def get_annual_report(
             "state_code": report.state_code,
             "library_name": report.library_name,
             "library_id": report.library_id,
-            "status": report.status.value,
+            "status": _status_str(report.status),
             "is_validated": report.is_validated,
             "validation_errors": report.validation_errors,
             # Circulation
@@ -321,7 +326,7 @@ async def list_annual_reports(
                     "fiscal_year": r.fiscal_year,
                     "state_code": r.state_code,
                     "library_name": r.library_name,
-                    "status": r.status.value,
+                    "status": _status_str(r.status),
                     "is_validated": r.is_validated,
                     "generated_at": r.generated_at.isoformat(),
                     "submitted_to_state_at": r.submitted_to_state_at.isoformat() if r.submitted_to_state_at else None,
@@ -331,6 +336,8 @@ async def list_annual_reports(
             "count": len(reports),
         }
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error listing annual reports: {str(e)}", exc_info=True)
         raise HTTPException(
@@ -687,7 +694,7 @@ async def export_annual_report_xml(
         ET.SubElement(metadata, "LibraryID").text = report.library_id or ""
         ET.SubElement(metadata, "LibraryName").text = report.library_name
         ET.SubElement(metadata, "LibraryType").text = report.library_type or ""
-        ET.SubElement(metadata, "Status").text = report.status.value if report.status else "draft"
+        ET.SubElement(metadata, "Status").text = _status_str(report.status)
 
         # Circulation statistics
         circulation = ET.SubElement(root, "CirculationStatistics")

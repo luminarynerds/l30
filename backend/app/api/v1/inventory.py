@@ -110,6 +110,29 @@ def generate_barcode() -> str:
     return f"LSC-{uuid.uuid4().hex[:8].upper()}"
 
 
+# ============ Dashboard ============
+
+
+@router.get("/dashboard")
+async def inventory_dashboard(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Inventory dashboard with summary stats."""
+    total_copies = (await db.execute(select(func.count(ItemCopy.id)))).scalar() or 0
+    good_condition = (await db.execute(
+        select(func.count(ItemCopy.id)).where(ItemCopy.condition == ItemCondition.GOOD)
+    )).scalar() or 0
+    withdrawn = (await db.execute(
+        select(func.count(ItemCopy.id)).where(ItemCopy.condition == ItemCondition.WITHDRAWN)
+    )).scalar() or 0
+    return {
+        "total_copies": total_copies,
+        "good_condition": good_condition,
+        "withdrawn": withdrawn,
+    }
+
+
 # ============ Item Copies ============
 
 

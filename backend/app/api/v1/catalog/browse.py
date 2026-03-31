@@ -72,6 +72,32 @@ async def list_catalog_root(
     )
 
 
+@router.get("/browse", response_model=CatalogPaginatedResponse)
+@limiter.limit("60/minute")
+async def browse_catalog(
+    request: Request,
+    q: str | None = Query(None, description="Search query"),
+    subject: str | None = Query(None, description="Filter by subject"),
+    author: str | None = Query(None, description="Filter by author"),
+    item_type: ItemType | None = Query(None),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
+    db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
+):
+    """Browse catalog with simple filters. Alias for the main catalog search."""
+    return await _execute_catalog_search(
+        db=db, q=q, title=None, author=author, subject=subject,
+        publication_year=None, item_type=item_type, status=None,
+        year_min=None, year_max=None, location=None,
+        cataloging_status=None, sensitivity_level=None,
+        is_new=False, is_large_print=None,
+        sort_by=None, sort_direction=None,
+        page=page, per_page=per_page, current_user=current_user,
+        include_facets=False,
+    )
+
+
 @router.get("/items", response_model=CatalogPaginatedResponse)
 @limiter.limit("60/minute")
 async def list_catalog_items(

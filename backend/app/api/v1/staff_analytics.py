@@ -28,6 +28,23 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/analytics", tags=["staff-analytics"])
 
 
+@router.get("")
+async def analytics_overview(
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_staff),
+):
+    """Analytics overview - lists available analytics endpoints."""
+    return {
+        "available_reports": [
+            {"name": "Circulation Trends", "path": "/analytics/circulation/trends"},
+            {"name": "Popular Items", "path": "/analytics/popular-items"},
+            {"name": "Fines Summary", "path": "/analytics/fines/summary"},
+            {"name": "Patron Stats", "path": "/analytics/patrons/stats"},
+            {"name": "Collection Usage", "path": "/analytics/collection/usage"},
+        ]
+    }
+
+
 def _parse_date(date_str: str) -> date:
     """Parse YYYY-MM-DD string to date."""
     return datetime.strptime(date_str, "%Y-%m-%d").date()

@@ -12,7 +12,7 @@ from ....core.service_error_handler import handle_service_errors
 from ....models.catalog import CatalogItem
 from ....models.circulation import Checkout, CheckoutStatus
 from ....models.fine import Fine, FineStatus
-from ....models.user import User
+from ....models.user import User, UserRole
 from ....schemas.circulation import CheckoutCreate, CheckoutResponse
 from ....schemas.common import PaginatedResponse, PaginationInfo
 from ....schemas.fine import FineResponse, FineSummary
@@ -81,13 +81,17 @@ async def checkin_item(
     """Return a checked out item using checkout ID.
 
     This is an alternative endpoint to POST /return/{checkout_id} for checkins.
+    Staff roles (ADMIN, DIRECTOR, STAFF, SUPER_ADMIN) can checkin any checkout.
+    Patrons can only checkin their own checkouts.
     """
-    # Use FOR UPDATE to lock checkout
-    result = await db.execute(
-        select(Checkout)
-        .where(Checkout.id == checkout_id, Checkout.user_id == current_user.id)
-        .with_for_update()
-    )
+    # Build query - staff can checkin any item, patrons only their own
+    staff_roles = {UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STAFF, UserRole.SUPER_ADMIN}
+    query = select(Checkout).where(Checkout.id == checkout_id).with_for_update()
+
+    if current_user.role not in staff_roles:
+        query = query.where(Checkout.user_id == current_user.id)
+
+    result = await db.execute(query)
     checkout = result.scalar_one_or_none()
 
     if not checkout:
