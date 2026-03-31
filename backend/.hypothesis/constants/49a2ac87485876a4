@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/acquisition/po.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100.0, 100, '/acquisition', '/purchase-orders', '0.00', 'Content-Disposition', 'Fund not found', 'acquisition-po', 'application/pdf', 'danger', 'message', 'none', 'warning']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/reversal/fine_strategy.py
-# hypothesis_version: 6.151.8
-
-['0.00', 'Amount paid is zero', 'Payment error', 'amount', 'amount_paid', 'checkout_id', 'fine_id', 'fine_status', 'fine_type', 'new_amount_paid', 'new_status', 'old_amount_paid', 'old_status', 'old_waived_at', 'old_waived_by_id', 'patron_id', 'reason', 'refunded_amount', 'total_amount', 'waived_at', 'waived_by_id']

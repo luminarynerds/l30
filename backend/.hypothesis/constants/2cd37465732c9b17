@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/card_application.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 255, 'SET NULL', 'User', 'approved', 'card_applications', 'denied', 'email', 'pending', 'status', 'submitted_at', 'under_review', 'users.id']

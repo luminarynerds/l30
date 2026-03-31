@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/domain/circulation/events/__init__.py
-# hypothesis_version: 6.151.8
-
-['HoldCancelled', 'HoldExpired', 'HoldFulfilled', 'HoldPlaced', 'HoldReady', 'ItemCheckedOut', 'ItemRenewed', 'ItemReturned', 'LoanBecameOverdue', 'LoanClaimsReturned', 'LoanMarkedDamaged', 'LoanMarkedLost']

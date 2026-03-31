@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/core/security.py
-# hypothesis_version: 6.151.8
-
-[0.0, 10.0, 60.0, 300, 10000, '.', '1', '123123', '123456', '1234567', '12345678', '654321', '[A-Z]', '[a-z]', '\\d', 'abc123', 'access', 'admin', 'ashley', 'auto', 'baseball', 'bcrypt', 'cache_max_size', 'cache_ttl_seconds', 'cached_tokens', 'dragon', 'email', 'exp', 'foobar', 'football', 'iloveyou', 'letmein', 'master', 'michael', 'monkey', 'passw0rd', 'password', 'password1', 'password12', 'password123', 'password123!', 'princess', 'qazwsx', 'qwerty', 'redis.Redis', 'redis_available', 'shadow', 'sub', 'sunshine', 'superman', 'trustno1', 'type', 'verify_exp', 'welcome']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/gamification.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 'Achievement', 'CASCADE', 'LabCompletion', 'LearningLab', 'UserAchievement', 'achievement', 'achievement_id', 'achievements', 'achievements.id', 'advanced', 'agent', 'all, delete-orphan', 'beginner', 'completions', 'course', 'exploration', 'hallucination', 'intermediate', 'lab', 'lab_completions', 'lab_id', 'learning_labs', 'learning_labs.id', 'prompt', 'rag', 'secret', 'streak', 'uq_lab_completion', 'uq_user_achievement', 'user_achievements', 'user_id', 'user_stats', 'users.id']

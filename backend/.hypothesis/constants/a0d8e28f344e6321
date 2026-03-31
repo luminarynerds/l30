@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/app_logging/panic_alert_logger.py
-# hypothesis_version: 6.151.8
-
-[500, 'Unknown', 'activation_source', 'alert_acknowledged', 'alert_cancelled', 'alert_created', 'alert_id', 'alert_number', 'alert_resolved', 'api_error', 'branch_id', 'database_error', 'email_send_attempt', 'email_send_failure', 'email_send_success', 'endpoint', 'error_message', 'error_type', 'event_type', 'false_alert', 'field', 'from_status', 'has_notes', 'input_data', 'location', 'metadata', 'notification_sent', 'notification_type', 'operation', 'panic_alert', 'recipient_count', 'recipient_email', 'recipient_user_id', 'retry_count', 'sms_send_attempt', 'sms_send_failure', 'sms_send_success', 'status_code', 'status_transition', 'timestamp', 'to_status', 'traceback', 'unknown', 'user_id', 'validation_error']

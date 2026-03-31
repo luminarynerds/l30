@@ -1,1 +1,0 @@
-{"error":{"code":"RATE_LIMIT_EXCEEDED","message":"Rate limit exceeded for content endpoints. Limit: 60 requests per minute.","category":"content","limit":60,"window_seconds":60}}

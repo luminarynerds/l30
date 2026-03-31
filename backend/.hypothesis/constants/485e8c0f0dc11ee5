@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/transit_service.py
-# hypothesis_version: 6.151.8
-
-[100, 3600, 'by_reason', 'by_status', 'epoch', 'from', 'period', 'to', 'total_requests']

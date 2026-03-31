@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/indie_features.py
-# hypothesis_version: 6.151.8
-
-['CASCADE', 'IndieAuthor', 'IndieEbook', 'User', 'author_id', 'borrow_history', 'followers', 'indie_author_follows', 'indie_authors.id', 'indie_borrow_history', 'indie_ebooks.id', 'select', 'user_id', 'users.id']

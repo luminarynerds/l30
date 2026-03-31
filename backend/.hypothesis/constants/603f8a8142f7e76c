@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/clients/kanopy_client.py
-# hypothesis_version: 6.151.8
-
-[100, 404, '+00:00', ',', '/api/v2/collections', '/api/v2/films', '/api/v2/plays', '/api/v2/search', '/api/v2/subjects', 'Accept', 'Content-Type', 'GET', 'Kanopy', 'POST', 'Unknown Title', 'X-Api-Key', 'X-Library-Id', 'Z', 'active', 'application/json', 'available', 'collections', 'description', 'director', 'directors', 'documentary', 'duration', 'educational', 'episode', 'error', 'expiresAt', 'film', 'filmId', 'films', 'genres', 'id', 'mpaaRating', 'page', 'patronBarcode', 'patronId', 'per_page', 'playId', 'plays', 'playsLimit', 'playsUsed', 'posterUrl', 'query', 'rating', 'releaseDate', 'results', 'runtime', 'series', 'short', 'status', 'subject', 'subjects', 'synopsis', 'thumbnailUrl', 'title', 'total', 'type', 'updated_since', 'watchUrl', 'year']

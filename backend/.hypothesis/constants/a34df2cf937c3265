@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/favorite.py
-# hypothesis_version: 6.151.8
-
-['CASCADE', 'CatalogItem', 'User', 'catalog_item_id', 'catalog_items.id', 'favorites', 'user_id', 'users.id']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/homebound_service.py
-# hypothesis_version: 6.151.8
-
-[100, 250, 500, 3600, '%A', 'Delivery not found', 'Enrollment not found', 'Feedback not found', 'Friday', 'Monday', 'Route not found', 'Saturday', 'Sunday', 'Thursday', 'Tuesday', 'Unknown', 'Volunteer not found', 'Wednesday', 'active_volunteers', 'address', 'application_id', 'assigned_patrons', 'assigned_volunteer', 'average_rating', 'average_rating_given', 'bronze', 'contact_phone', 'delivery', 'delivery_address', 'delivery_frequency', 'delivery_id', 'enrolled_by_id', 'enrolled_since', 'gold', 'id', 'joined_date', 'last_delivery_date', 'lat', 'lon', 'overall_rating', 'patron_id', 'patron_name', 'pending_applications', 'platinum', 'preferred_day', 'preferred_time_end', 'preferred_time_start', 'recognition_level', 'silver', 'standard_print', 'status', 'total_deliveries', 'total_hours', 'total_items_received', 'volunteer_id', 'volunteer_name']

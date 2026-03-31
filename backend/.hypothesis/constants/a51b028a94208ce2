@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/events.py
-# hypothesis_version: 6.151.8
-
-[100, '/audiences', '/categories', '/events', '/moderation/queue', '/reviews/stats', '/reviews/{review_id}', '/tags', '/{event_id}', '/{event_id}/register', '/{event_id}/related', '/{event_id}/reviews', '10/minute', '120/minute', '60/minute', 'APPROVED', 'Edited by staff', 'Event not found', 'Filter by series ID', 'Filter by tag', 'PENDING', 'REJECTED', 'Review not found', 'approve', 'approved', 'by_status', 'cancelled_email', 'end_time', 'event_review', 'events', 'message', 'pending', 'promoted_email', 'registrations', 'reject', 'rejected', 'remove', 'removed_count', 'spots_remaining', 'start_time', 'total', 'waitlist_count', 'waitlist_position']

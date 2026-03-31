@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/acquisition/selection.py
-# hypothesis_version: 6.151.8
-
-[1.5, 100, 150, 500, ',', '/acquisition', '/selection-list', '0.00', 'Fund not found', 'Vendor not found', 'average_age', 'award', 'award_category', 'circulation_holds', 'copies', 'follower_demand', 'holds', 'medal', 'mentions', 'missing_count', 'owned_volumes', 'patron_request_proxy', 'peer_library', 'priority', 'prize', 'ratio', 'release_tracker', 'request_count', 'selection_item_id', 'subject_age_analysis', 'title_count', 'unknown']

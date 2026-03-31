@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/core/database.py
-# hypothesis_version: 6.151.8
-
-['ALEMBIC_MIGRATION', 'check_same_thread', 'command_timeout', 'connect_args', 'echo', 'error', 'error_type', 'false', 'max_overflow', 'pool_pre_ping', 'pool_recycle', 'pool_size', 'pool_timeout', 'postgresql', 'production', 'require', 'sqlite', 'ssl', 'timeout', 'true']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/edi/edi_reconciliation.py
-# hypothesis_version: 6.151.8
-
-[100, ', ', '-', '0%', '0.01', '0.10', '5.00', '; ', 'Invoice already paid', 'Invoice approved', 'Invoice not found', 'approved', 'details', 'discrepancies', 'disputed', 'error', 'errors', 'invoice_id', 'isbn', 'line_number', 'line_total', 'matched', 'matched_items', 'message', 'no_po', 'partial_match', 'po_item_id', 'price', 'price_variance', 'processed', 'purchase_order_id', 'quantity', 'quantity_variance', 'reason', 'results', 'skipped', 'status', 'title', 'total_items', 'total_processed', 'type', 'unit_price', 'unknown', 'unmatched', 'unmatched_item', 'variance', 'variance_amount', 'variance_pct', 'variance_percent']

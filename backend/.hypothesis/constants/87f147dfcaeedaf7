@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/cohorts.py
-# hypothesis_version: 6.151.8
-
-[100, 200, '/cohorts', '/{cohort_id}', '/{cohort_id}/members', 'Cohort not found', 'Course not found', 'Items per page', 'Page number', 'Unknown', 'User not found', 'active', 'admin', 'cohorts', 'inactive', 'lead', 'member', 'pending']

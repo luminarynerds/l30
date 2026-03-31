@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/circulation.py
-# hypothesis_version: 6.151.8
-
-['CatalogItem', 'ItemCopy', 'SET NULL', 'User', 'active', 'cancelled', 'catalog_items.id', 'checkouts', 'checkoutstatus', 'claims_returned', 'damaged', 'due_date', 'expired', 'fulfilled', 'holds', 'holdstatus', 'item_copies.id', 'item_id', 'ix_holds_user_status', 'lost', 'lost_by_patron', 'lost_in_transit', 'overdue', 'pending', 'position', 'ready', 'returned', 'returned_damaged', 'status', "status = 'active'", 'user_id', 'users.id']

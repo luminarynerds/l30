@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/reading_programs.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100.0, 100, 120, 200, 10000, '/join', '/log-entries', '/log-entries/my', '/log-reading', '/my-programs', '/programs', '/progress', '/reading-programs', '/registrations', '/registrations/my', '120/minute', '60/minute', 'Filter by program ID', 'Program not found', 'achievement_count', 'achievements', 'books', 'count', 'current_streak', 'datetime', 'display_name', 'minutes', 'ok', 'pages', 'reading-programs', 'registration_id', 'status', 'total_books', 'total_minutes', 'total_pages', 'user', 'user_id']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/audit_reversal.py
-# hypothesis_version: 6.151.8
-
-['/admin/audit', '/reversible-actions', 'LOCK_USER', 'PRIVACY_CHANGE', 'UNLOCK_USER', 'UPDATE_USER', 'User-Agent', 'action', 'action_type', 'admin_id', 'audit-reversal', 'audit_log_id', 'can_revert', 'changes', 'changes_to_revert', 'created_at', 'current', 'current_privacy', 'details', 'new', 'new_privacy', 'old', 'old_privacy', 'original_details', 'reason', 'resource_id', 'resource_type', 'reverted', 'reverted_at', 'reverted_by', 'target_user_id', 'warnings', 'will_restore']

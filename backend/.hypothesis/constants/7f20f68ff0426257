@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/outreach.py
-# hypothesis_version: 6.151.8
-
-[0.0, 200, 400, 404, '/bulk-checkouts', '/dashboard', '/deposits', '/institutional-cards', '/outreach', '/partners', '/reports/generate', '/statistics/monthly', '/visits', '/visits/{visit_id}', 'Card is not active', 'Deposit not found', 'Invalid PIN', 'Item not found', 'PIN is required', 'Partner not found', 'Resource not found', 'Visit not found', 'active', 'application_id', 'attendees', 'barcode', 'bulk_checkout_id', 'card_id', 'checked_out', 'checkout_id', 'deposit_id', 'eligible', 'end_date', 'items_added', 'items_returned', 'new_pin', 'outreach', 'partner_id', 'pin_hash', 'reason', 'rescheduled', 'returned', 'school_level', 'start_date', 'status', 'visit_id']

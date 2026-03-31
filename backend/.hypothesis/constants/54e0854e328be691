@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/homebound.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 500, 1000, 2000, 'DeliveryResponse', '^\\d{2}:\\d{2}$', 'csv', 'status']

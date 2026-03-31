@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/attendance.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100, 255, 500, '0-5', '13-17', '18-34', '35-54', '55-64', '6-12', '65+', 'AttendanceCheckIn', 'AttendanceSession', 'CASCADE', 'Event', 'Program', 'SET NULL', 'User', 'age_range_enum', 'all, delete-orphan', 'attendance_check_ins', 'attendance_sessions', 'attendance_trends', 'audience', 'check_in_method', 'check_in_method_enum', 'check_ins', 'closed', 'completed', 'event_id', 'events.id', 'failed', 'finalized', 'head_count', 'library_card', 'library_card_number', 'open', 'opted_out', 'patron_id', 'pending', 'period_start', 'period_type', 'pre_registered', 'program_id', 'program_type', 'programs.id', 'qr_code', 'select', 'sent', 'session', 'session_date', 'session_id', 'survey_status_enum', 'unknown', 'users.id', 'walk_in']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/manga_cataloging_service.py
-# hypothesis_version: 6.151.8
-
-[5.0, 200, ', ', '-', '741.5952', 'Manga Section', 'PN1997.2', 'author', 'authors', 'catalog_item_id', 'categories', 'cover_url', 'covers', 'created', 'description', 'dewey_decimal', 'error', 'errors', 'failed', 'found', 'genre', 'google_books', 'imageLinks', 'is_color', 'isbn', 'items', 'key', 'language', 'lc_classification', 'location', 'name', 'new_catalog_item_id', 'new_volume_record_id', 'number_of_pages', 'open_library', 'original_language', 'pageCount', 'page_count', 'publication_date', 'publish_date', 'publishedDate', 'publisher', 'publishers', 'q', 'results', 'series_title', 'source', 'source_volume_id', 'status', 'subjects', 'thumbnail', 'title', 'total_volumes', 'volume', 'volumeInfo', 'volume_number', 'volume_record_id']

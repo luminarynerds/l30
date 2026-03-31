@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/marketing.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 255, 500, 'CASCADE', 'InterestCategory', 'SET NULL', 'SubscriberInterest', 'User', 'account_settings', 'active', 'all, delete-orphan', 'biweekly', 'bounced', 'campaign_id', 'campaign_recipients', 'category', 'category_id', 'complained', 'draft', 'email', 'event_registration', 'failed', 'imported', 'interest_categories', 'interests', 'is_active', 'mailchimpsyncstatus', 'marketing_campaigns', 'monthly', 'never_signed_up', 'new_arrival_alerts', 'newsletter_form', 'newsletterfrequency', 'not_applicable', 'not_relevant', 'one_click', 'other', 'paused', 'pending', 'privacy_concerns', 'registration', 'staff_assisted', 'status', 'subscriber_interests', 'subscribers', 'subscription', 'subscription_id', 'subscriptionstatus', 'synced', 'too_frequent', 'unsubscribed', 'unsubscribereason', 'uq_newsletter_email', 'user_id', 'users.id', 'weekly']

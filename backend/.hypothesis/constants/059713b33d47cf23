@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/indie_analytics.py
-# hypothesis_version: 6.151.8
-
-[0.0, 1.0, 100, 200, 500, 'AnalyticsReport', 'AuthorDashboard', 'AuthorMetrics', 'CASCADE', 'ExportJob', 'IndieAuthor', 'IndieEbook', 'age_range', 'all, delete-orphan', 'all_time', 'analytics', 'analytics_reports', 'author_tier', 'book_analytics', 'completed', 'content', 'content_performance', 'csv', 'daily', 'dashboard', 'decreasing', 'demographics', 'export_jobs', 'failed', 'genre', 'genre_analysis', 'increasing', 'indie_author_metrics', 'indie_authors.id', 'indie_book_analytics', 'indie_ebooks.id', 'indie_export_jobs', 'indie_genre_analysis', 'json', 'location', 'metrics', 'monthly', 'patron_type', 'pdf', 'pending', 'performance', 'platform', 'pricing', 'processing', 'promotion', 'quarterly', 'reading_device', 'reading_time', 'recommendations', 'report', 'scheduling', 'stable', 'targeting', 'time_period', 'volatile', 'weekly', 'xlsx', 'yearly']

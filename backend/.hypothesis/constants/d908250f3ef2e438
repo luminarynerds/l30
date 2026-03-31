@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/legal/forms.py
-# hypothesis_version: 6.151.8
-
-[100, 150, 200, 300, 500, 'CASCADE', 'English', 'LegalForm', 'LegalForm.id', 'LegalFormPacket', 'LegalFormPacketItem', 'LegalTopic', 'SET NULL', 'User', 'all, delete-orphan', 'form', 'form_finder_rules', 'form_id', 'form_number', 'formcompletionstatus', 'formdifficulty', 'forms', 'formstatus', 'jurisdiction', 'legal_form_packets', 'legal_forms', 'legal_forms.id', 'legal_topics.id', 'order', 'packet', 'packet_forms', 'packet_id', 'status', 'topic_id', 'uq_packet_form', 'users.id', 'wizardsessionstatus']

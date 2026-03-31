@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/legal/compliance.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 400, 404, '/legal/compliance', '/requirements', 'Link already exists', 'checklist_completion', 'checklist_items', 'completed', 'completed_by', 'completed_by_id', 'completed_date', 'compliance_officer', 'compliance_status', 'created_at', 'deadline_date', 'description', 'document_count', 'document_id', 'effective_date', 'evidence_description', 'evidence_file_url', 'evidence_required', 'id', 'implementation_notes', 'implements', 'is_completed', 'item_order', 'item_text', 'jurisdiction', 'last_assessed_date', 'legal-compliance', 'legal_citation', 'limit', 'name', 'new_status', 'next_assessment_date', 'notes', 'offset', 'old_status', 'percentage', 'relationship_type', 'requirement_code', 'requirement_id', 'requirement_type', 'requirements', 'risk_level', 'title', 'total', 'updated_at']

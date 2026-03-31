@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/database_subscriptions.py
-# hypothesis_version: 6.151.8
-
-[501, '.', '/', '/dashboard', '/databases', '/generate-proxy-url', '/proxy-configs', '/public/list', '/subscriptions', '/vendors', '/vendors/{vendor_id}', '0', 'Database not found', 'Not implemented', 'Vendor not found', 'a-z_list', 'databases', 'is_default', 'patron_type', 'proxied', 'subscription_id', 'url', 'vendor_id', 'web']

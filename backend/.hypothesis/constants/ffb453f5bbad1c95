@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/legal.py
-# hypothesis_version: 6.151.8
-
-[100, 150, 200, 255, 300, 500, 1000, 'America/Los_Angeles', 'English', '^#[0-9A-Fa-f]{6}$', '^(email|phone|text)$', '^[a-z0-9-]+$', '^\\d{2}:\\d{2}$', 'college', 'email', 'phone']

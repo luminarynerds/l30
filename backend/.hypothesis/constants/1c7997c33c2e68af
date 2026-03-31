@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/circulation.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100, 400, 403, 404, 500, '/checkin', '/checkout', '/checkouts', '/checkouts/active', '/circulation', '/fines', '/fines/summary', '/history', '/holds', '/holds/active', '/holds/aging-report', '/holds/pull-list', '/renew/{checkout_id}', '0-7 days', '14-30 days', '30+ days', '7-14 days', '?', 'ADMIN', 'Branch not found', 'Checkout not found', 'Filter by item ID', 'Item not found', 'Items per page', 'Page number', 'STAFF', 'SUPER_ADMIN', 'Unassigned', 'available_slots', 'branch_id', 'branch_name', 'capacity_limit', 'capacity_percentage', 'checkouts_processed', 'circulation', 'completed', 'expired_count', 'fines_created', 'fines_updated', 'is_at_capacity', 'is_over_warning', 'message', 'ok', 'outstanding_count', 'paid_count', 'ready_holds_count', 'status', 'total_outstanding', 'total_paid', 'triggered_by']

@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/collection_alert.py
-# hypothesis_version: 6.151.8
-
-[100, 'CASCADE', 'CatalogItem', 'SET NULL', 'User', 'active', 'alert_severity_enum', 'alert_status_enum', 'alert_type_enum', 'catalog_items.id', 'collection_alerts', 'critical', 'dismissed', 'high_demand_hold', 'info', 'last_copy_checkout', 'long_hold_queue', 'low_inventory', 'non_circulating', 'resolved', 'users.id', 'warning']

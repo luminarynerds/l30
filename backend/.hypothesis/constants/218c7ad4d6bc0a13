@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/autocomplete_service_cached.py
-# hypothesis_version: 6.151.8
-
-[0.2, 300, 1000, 'autocomplete', 'cached', 'cached_total_time_ms', 'error', 'query', 'search_time_ms', 'strategy', 'suggestions', 'total_suggestions']

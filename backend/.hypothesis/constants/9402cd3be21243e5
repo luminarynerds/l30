@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/streaming.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100, '0.00', 'Current page number', 'Items per page']

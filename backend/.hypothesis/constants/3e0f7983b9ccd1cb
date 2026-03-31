@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/core/exceptions.py
-# hypothesis_version: 6.151.8
-
-[400, 401, 403, 404, 409, 422, 429, 500, 503, 'code', 'details', 'message', 'status_code']

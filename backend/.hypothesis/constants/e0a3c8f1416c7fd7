@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/reversal/patron_strategy.py
-# hypothesis_version: 6.151.8
-
-['block_reason', 'created_at', 'email', 'id', 'is_active', 'name', 'new_is_active', 'new_patron_status', 'old_block_reason', 'old_blocked_at', 'old_blocked_by_id', 'old_is_active', 'old_patron_status', 'old_suspended_at', 'old_suspended_by_id', 'old_suspended_until', 'patron_email', 'patron_id', 'patron_name', 'patron_status', 'reason', 'suspension_reason', 'updated_at']

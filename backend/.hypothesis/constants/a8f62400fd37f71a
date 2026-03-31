@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/legal/glossary.py
-# hypothesis_version: 6.151.8
-
-[100, 500, '/glossary', '/glossary/{slug}', 'Search terms', 'context_notes', 'created_at', 'definition_legal', 'definition_simple', 'definition_standard', 'id', 'is_active', 'legal-documents', 'pronunciation', 'related_term_slugs', 'see_also', 'slug', 'term', 'terms', 'topic_ids', 'translations', 'updated_at', 'usage_example', 'view_count']

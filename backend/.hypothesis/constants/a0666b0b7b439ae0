@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/home_delivery_volunteers.py
-# hypothesis_version: 6.151.8
-
-[200, 404, '%A', '/my-hours', '/my-profile', '/register', '/{volunteer_id}', 'Hour log not found', 'Resource not found', 'Volunteer not found', '_', 'user_id']

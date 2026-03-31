@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/database_subscription.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 300, 365, 2000, 2100, '/login', 'academic', 'active', 'annual', 'audiobooks', 'automotive', 'business', 'cancelled', 'children', 'direct', 'diy_crafts', 'ebooks', 'expired', 'expiring_soon', 'ezproxy', 'genealogy', 'general_reference', 'health', 'language_learning', 'legal', 'magazines', 'newspapers', 'openathens', 'other', 'pending', 'referrer', 'shibboleth', 'stable', 'streaming_music', 'streaming_video', 'subscription_end', 'subscription_start', 'teen', 'test_prep', 'trial', 'url']

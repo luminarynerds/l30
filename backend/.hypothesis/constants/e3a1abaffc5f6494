@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/board/minutes.py
-# hypothesis_version: 6.151.8
-
-[200, 1000, 'BoardMeeting', 'CASCADE', 'User', 'approved', 'board_meetings.id', 'board_minutes', 'draft', 'minutes', 'not_started', 'under_review', 'users.id']

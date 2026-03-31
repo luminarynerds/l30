@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/privacy_audit.py
-# hypothesis_version: 6.151.8
-
-[500, 'changed_at', 'favorites', 'new_privacy', 'old_privacy', 'private', 'public', 'reading_list', 'resource_id', 'resource_type', 'strain_list']

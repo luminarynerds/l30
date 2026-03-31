@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/notifications/batching.py
-# hypothesis_version: 6.151.8
-
-['Max retries exceeded', 'error_type', 'failed', 'notification_id', 'pending_retries', 'processed', 'sent', 'user_id']

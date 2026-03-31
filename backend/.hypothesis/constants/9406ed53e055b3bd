@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/autocomplete_service_optimized.py
-# hypothesis_version: 6.151.8
-
-[0.2, 1.0, 1000, "'author'", "'ebook'", "'gutenberg'", "'local'", "'prefix'", "'trigram'", ', ', '1.0', 'author', 'author % :query', 'book', 'consolidated_union', 'cover_url', 'ebook', 'format', 'gutenberg', 'id', 'item_type', 'local', 'match_score', 'match_type', 'name', 'prefix', 'query', 'search_time_ms', 'similarity_score', 'source', 'strategy', 'suggestions', 'title', 'title % :query', 'too_short', 'total_suggestions', 'trigram']

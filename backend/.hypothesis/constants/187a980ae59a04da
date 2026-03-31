@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/legal/policy_service.py
-# hypothesis_version: 6.151.8
-
-[100, 'contains', 'county', 'court_type', 'default', 'equals', 'form_ids', 'guide_ids', 'in', 'jurisdiction_county', 'jurisdiction_state', 'operator', 'packet_ids', 'question_slug', 'state', 'value']

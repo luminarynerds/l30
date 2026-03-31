@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/reversal/base.py
-# hypothesis_version: 6.151.8
-
-['action_type', 'audit_lock_user', 'audit_log_id', 'audit_patron_merge', 'audit_privacy_change', 'audit_unlock_user', 'audit_user_update', 'can_revert', 'details', 'message', 'patron_id', 'reason', 'recovered_data', 'restore_patron', 'reverse_fine_payment', 'reverse_return', 'revert_item_status', 'reverted_changes', 'soft_delete_recovery', 'success', 'unblock_patron', 'undo_checkout', 'undo_fine_payment', 'undo_fine_waiver', 'undo_hold', 'undo_renewal', 'unsuspend_patron', 'warnings']

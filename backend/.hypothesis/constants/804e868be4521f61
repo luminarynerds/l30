@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/book_drop_service.py
-# hypothesis_version: 6.151.8
-
-[100, 255, 10000, '0', '0.25', 'Book drop not found', 'Session not found', 'Unknown', 'avg_daily_checkins', 'backdated', 'book_drop_id', 'branch_location', 'category', 'checkout_id', 'condition', 'damaged', 'data', 'effective_time', 'exceptions', 'exceptions_total', 'fair', 'fine_amount', 'good', 'high', 'hold_trapped', 'holds', 'holds_trapped_total', 'item_copy_id', 'message', 'new', 'normal', 'note_id', 'patron_id', 'peak_day_of_week', 'peak_hour', 'period_end', 'period_start', 'poor', 'session_id', 'severity', 'shelve', 'staff_checkins_pct', 'total', 'total_checkins', 'total_fines', 'total_fines_waived', 'transit', 'transit_required', 'transits_total', 'type', 'was_overdue']

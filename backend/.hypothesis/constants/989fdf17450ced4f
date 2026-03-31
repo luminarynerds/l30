@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/schemas/genealogy.py
-# hypothesis_version: 6.151.8
-
-[100, 255, 2000, 5000, 'CC-BY-4.0', 'email', 'public']

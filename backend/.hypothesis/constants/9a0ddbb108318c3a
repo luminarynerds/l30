@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/lifecycle.py
-# hypothesis_version: 6.151.8
-
-['/events', '/item-copy/{copy_id}', '/item/{item_id}', '/lifecycle', 'Item copy not found', 'created_at', 'description', 'event_type', 'id', 'item_author', 'item_copy_barcode', 'item_copy_id', 'item_title', 'lifecycle', 'metadata', 'performed_by', 'performed_by_email', 'performed_by_id', 'performed_by_name', 'related_audit_id', 'related_checkout_id', 'related_po_id', 'related_weeding_id']

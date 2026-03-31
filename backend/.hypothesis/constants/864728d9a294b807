@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/legal/packets.py
-# hypothesis_version: 6.151.8
-
-[200, '/packets', '/packets/slug/{slug}', '/packets/{packet_id}', 'checklist', 'conditional_notes', 'cost_breakdown', 'court_addresses', 'created_at', 'created_by_id', 'description', 'download_count', 'estimated_total_time', 'filing_sequence', 'form_count', 'form_id', 'form_number', 'form_title', 'forms', 'id', 'instructions', 'is_active', 'is_required', 'jurisdiction', 'legal-forms', 'name', 'order', 'packet_id', 'packets', 'related_guide_ids', 'slug', 'timeline_description', 'topic_id', 'topic_name', 'total_filing_fee', 'updated_at', 'use_case', 'view_count', 'who_should_use']

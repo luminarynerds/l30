@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/overdrive_webhooks.py
-# hypothesis_version: 6.151.8
-
-['%B %d, %Y', '+00:00', '/health', '/notify', '/webhooks/overdrive', 'Z', 'author', 'checked_out_at', 'checkout.expired', 'checkout.expiring', 'checkout_id', 'days_until_due', 'due_date', 'event_type', 'expiresAt', 'expires_at', 'hold.expired', 'hold.ready', 'hold_id', 'location', 'message', 'obj', 'ok', 'overdrive', 'overdrive-webhooks', 'overdrive_enabled', 'processed', 'received', 'reserveId', 'reserve_id', 'source', 'status', 'title', 'webhook_configured']

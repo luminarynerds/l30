@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/indie/analytics.py
-# hypothesis_version: 6.151.8
-
-[100, 200, 365, 400, 404, '/books/compare', '/dashboard', '/dashboard/config', '/export/data', '/genre/analysis', '/indie/analytics', '/insights/retention', '/insights/trending', '/metrics', '/recommendations', '/reports', '/reports/{report_id}', 'Book IDs to compare', 'Indie Analytics', 'Report not found', 'author_id', 'dashboard_id', 'data_export', 'message', 'report_id']

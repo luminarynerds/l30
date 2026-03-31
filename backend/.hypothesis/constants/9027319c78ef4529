@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/utils/report_export.py
-# hypothesis_version: 6.151.8
-
-[0.3, 0.5, 0.85, 0.88, 0.95, 2.5, 7.0, 500, '%Y%m%d_%H%M%S', ', ', '; ', 'A', 'BACKGROUND', 'BOTTOMPADDING', 'Content-Disposition', 'D9E1F2', 'FONTNAME', 'FONTSIZE', 'GRID', 'Helvetica-Bold', 'No data available', 'No data available.', 'Normal', 'ROWBACKGROUNDS', 'Report', 'ReportTitle', 'TOPPADDING', 'Title', '_', 'alerts', 'application/pdf', 'csv', 'data', 'enforcement_records', 'excel', 'items', 'pdf', 'readers', 'regulatory_changes', 'report', 'report_types', 'rows', 'solid', 'text/csv', 'utf-8', 'value', 'xlsx']

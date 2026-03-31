@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/event_review.py
-# hypothesis_version: 6.151.8
-
-[255, 'APPROVED', 'EventReviewResponse', 'PENDING', 'REJECTED', 'all, delete-orphan', 'check_rating_range', 'event_reviews', 'is_removed IN (0, 1)', 'review']

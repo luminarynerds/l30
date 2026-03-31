@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/reports/builders/patron_activity.py
-# hypothesis_version: 6.151.8
-
-[0.0, 100, 'active_patrons', 'adult_19_64', 'by_age_group', 'checkouts', 'child_0_12', 'demographics', 'engagement_rate', 'fine_stats', 'fine_summary', 'new_patrons', 'outstanding_total', 'patron_activity', 'patron_id', 'patrons_with_fines', 'senior_65_plus', 'teen_13_18', 'top_borrowers', 'total_registered']

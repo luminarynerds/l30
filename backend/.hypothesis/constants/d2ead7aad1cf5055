@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/services/reversal/circulation_strategy.py
-# hypothesis_version: 6.151.8
-
-['Staff correction', 'checkout_id', 'checkout_status', 'item_barcode', 'item_id', 'item_status', 'new_checkout_status', 'new_item_status', 'new_status', 'old_checkout_status', 'old_item_status', 'old_returned_at', 'old_status', 'patron_id', 'reason', 'returned_at']

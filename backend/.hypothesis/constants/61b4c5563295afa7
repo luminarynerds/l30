@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/board/member.py
-# hypothesis_version: 6.151.8
-
-[200, 255, 500, 'SET NULL', 'User', 'board_members', 'member', 'president', 'secretary', 'treasurer', 'users.id', 'vice_president']

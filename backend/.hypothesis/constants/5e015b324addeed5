@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/api/v1/staff/training.py
-# hypothesis_version: 6.151.8
-
-['/config/lesson-types', '/modules', '/staff/training', '60/minute', 'Excellent', 'Fair', 'Good', 'In-Person', 'Online', 'Poor', 'Very Good', 'excellent', 'fair', 'good', 'in_person', 'online', 'poor', 'staff-training', 'very_good']

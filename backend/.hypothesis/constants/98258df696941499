@@ -1,4 +1,0 @@
-# file: /opt/lsc/backend/app/models/pto.py
-# hypothesis_version: 6.151.8
-
-[0.0, 5.0, 'PTORequest', 'User', 'approvals', 'approved', 'bereavement', 'cancelled', 'celebration', 'denied', 'draft', 'medical', 'personal', 'pto_approvals', 'pto_balance', 'pto_reminders', 'pto_requests', 'pto_requests.id', 'sick', 'submitted', 'users.id', 'vacation']
