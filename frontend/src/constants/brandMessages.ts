@@ -286,7 +286,7 @@ export const ERROR_MESSAGES = {
   },
   saveFailed: {
     title: 'Couldn\'t save your changes',
-    message: 'Something went wrong on our end.',
+    message: 'We had trouble saving on our end.',
     suggestion: 'Please try again. Your work hasn\'t been lost.',
   },
   networkError: {
@@ -348,13 +348,13 @@ export const BRAND_ERROR_MESSAGES = {
   // Permission and access errors
   access: {
     notFound: "We couldn't find what you're looking for. It might have been moved or removed. Try searching, or head back to the homepage.",
-    forbidden: "You don't have access to this page. If you think you should, please contact the library staff.",
+    forbidden: "This page requires additional permissions. Please contact library staff for access.",
     unauthorized: "Please sign in to access this page. We'll be waiting for you!",
   },
 
   // Fallback messages
   fallback: {
-    generic: "Something unexpected happened. Please try again, and if it keeps happening, let us know at (555) 867-5309.",
+    generic: "We ran into an unexpected issue. Please try again, and if it keeps happening, let us know at (555) 867-5309.",
     tryAgain: "That didn't work as expected. Mind giving it another try?",
     contactSupport: "If you're still having trouble, we're here to help! Call us at (555) 867-5309 or stop by the library.",
   },

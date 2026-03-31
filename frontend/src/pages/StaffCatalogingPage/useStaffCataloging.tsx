@@ -389,7 +389,7 @@ export function useStaffCataloging() {
       closeForm()
       handleSearch(currentPage)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Unable to save. Please try again.")
     } finally {
       setIsSaving(false)
     }
@@ -404,7 +404,7 @@ export function useStaffCataloging() {
       setDeleteConfirm(null)
       handleSearch(currentPage)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : "Unable to delete. Please try again.")
     } finally {
       setIsDeleting(false)
     }
