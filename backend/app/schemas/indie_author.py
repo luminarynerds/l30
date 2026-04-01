@@ -8,7 +8,7 @@ Pydantic schemas for the Indie Author Portal API.
 #   - frontend/src/components/indie/IndieBookRatingModal.tsx      (review_text maxLength)
 # ──────────────────────────────────────────────────────────────────────────────
 import re
-from pydantic import BaseModel, Field, HttpUrl, field_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 from datetime import datetime
 from typing import Optional
 from ..models.indie_author import (
@@ -346,6 +346,20 @@ class IndieAuthorCreate(IndieAuthorBase):
         if not v:
             raise ValueError('You must accept the author agreement to register')
         return v
+
+    @model_validator(mode="after")
+    def require_external_profile(self):
+        has_profile = any([
+            self.website_url,
+            self.goodreads_url,
+            self.amazon_author_url,
+        ])
+        if not has_profile:
+            raise ValueError(
+                "At least one external profile is required "
+                "(website, Goodreads, or Amazon author page)."
+            )
+        return self
 
 
 class IndieAuthorUpdate(BaseModel):
