@@ -57,6 +57,22 @@ class Base(DeclarativeBase):
     pass
 
 
+# Fix Python 3.11+ str(StrEnum) returning 'ClassName.NAME' instead of value.
+# Without this, String(50) columns store garbage when assigned an enum member.
+import enum
+from sqlalchemy import event as _sa_event
+
+@_sa_event.listens_for(Base, "before_insert", propagate=True)
+@_sa_event.listens_for(Base, "before_update", propagate=True)
+def _coerce_enum_values(mapper, connection, target):
+    for col in mapper.columns:
+        if isinstance(col.type, type) or not hasattr(col, 'key'):
+            continue
+        val = getattr(target, col.key, None)
+        if val is not None and isinstance(val, enum.Enum):
+            object.__setattr__(target, col.key, val.value)
+
+
 async def get_db() -> AsyncSession:
     async with AsyncSessionLocal() as session:
         try:

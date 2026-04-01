@@ -86,7 +86,7 @@ export function useBreadcrumbs(): Breadcrumb[] {
           label = 'Public Reading Lists'
           break
         case 'banned-books':
-          label = 'Banned Books'
+          label = 'Intellectual Freedom'
           break
         case 'ban-tracker':
           label = 'Ban Tracker'

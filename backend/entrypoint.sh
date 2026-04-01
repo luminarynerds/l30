@@ -84,6 +84,16 @@ if [ "$ENVIRONMENT" != "production" ] || [ "$FORCE_SEED" = "true" ]; then
     fi
 fi
 
+# Step 4: Fix enum case mismatches (Python 3.12 str(StrEnum) bug)
+# Seeds may write uppercase enum names to String(50) columns.
+# This normalizes them to lowercase on every start. Idempotent.
+echo "🔧 Normalizing enum case values..."
+if python scripts/fix_enum_case.py 2>&1; then
+    echo "✅ Enum case normalization complete"
+else
+    echo "⚠️  Enum case normalization failed (continuing with startup...)"
+fi
+
 echo "🚀 Starting application..."
 exec gunicorn -w "${WORKERS:-2}" -k uvicorn.workers.UvicornWorker --preload \
     -b 0.0.0.0:8000 \
