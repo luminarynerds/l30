@@ -279,7 +279,7 @@ EVENTS = [
 ]
 
 ANNOUNCEMENTS = [
-    {"title": "New Hours Starting February 1st", "content": "We're expanding! Main branch now open Sundays 12-5pm. Elmdale branch adding Thursday evening hours 6-8pm.",
+    {"title": "Extended Sunday Hours!", "content": "Great news! Main branch now open Sundays 12-5pm. Elmdale branch adding Thursday evening hours 6-8pm.",
      "priority": "urgent", "is_published": True, "start_date": datetime.now(timezone.utc),
      "end_date": datetime.now(timezone.utc) + timedelta(days=30)},
 
