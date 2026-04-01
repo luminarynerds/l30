@@ -10,7 +10,7 @@ import { getAccessToken } from '../../../utils/tokenStore'
 // ==================== Types ====================
 
 export type AuthorVerificationStatus = 'pending' | 'verified' | 'rejected' | 'suspended'
-export type EbookSubmissionStatus = 'draft' | 'submitted' | 'ai_review' | 'staff_review' | 'revision_requested' | 'approved' | 'rejected' | 'unpublished'
+export type EbookSubmissionStatus = 'draft' | 'submitted' | 'automated_review' | 'staff_review' | 'returned' | 'approved' | 'declined' | 'unpublished'
 export type ContentRating = 'g' | 'pg' | 'pg13' | 't' | 'm' | 'r' | 'nc17' | 'e' | 'e10' | 'general' | 'teen' | 'mature'
 export type EbookFormat = 'pdf' | 'epub' | 'mobi' | 'azw3' | 'other'
 export type BorrowStatus = 'active' | 'returned' | 'expired'
@@ -715,7 +715,7 @@ export async function getEbookForReview(ebookId: number): Promise<IndieEbook> {
 }
 
 export async function submitStaffReview(ebookId: number, data: {
-  decision: 'approve' | 'reject' | 'needs_revision' | 'escalate'
+  decision: 'approve' | 'decline' | 'return' | 'escalate'
   notes?: string
   rejection_reason?: string
   content_rating_override?: ContentRating

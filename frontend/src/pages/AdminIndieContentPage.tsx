@@ -88,7 +88,7 @@ export default function AdminIndieContentPage() {
     mutationFn: ({ id, decision, notes, content_rating_override }: { id: number; decision: string; notes?: string; content_rating_override?: string }) =>
       api.post(`${API_BASE}/indie/admin/content/${id}/review`, { decision, notes, ...(content_rating_override ? { content_rating_override } : {}) }),
     onSuccess: (_, { decision }) => {
-      toast.success(`Content ${decision === 'approve' ? 'approved' : decision === 'reject' ? 'returned' : 'flagged for revision'}`)
+      toast.success(`Content ${decision === 'approve' ? 'approved' : decision === 'decline' ? 'declined' : 'returned for revision'}`)
       setReviewingId(null)
       setReviewNotes('')
       setRatingOverride('')
@@ -137,15 +137,15 @@ export default function AdminIndieContentPage() {
       approved: 'bg-sage-100 text-sage-800 dark:bg-sage-900/30 dark:text-sage-300',
       submitted: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
       staff_review: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-      ai_review: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-      rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
-      revision_requested: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300',
+      automated_review: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
+      declined: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+      returned: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300',
       draft: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400',
       completed: 'bg-sage-100 text-sage-800 dark:bg-sage-900/30 dark:text-sage-300',
       pending: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
       cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
     }
-    const labels: Record<string, string> = { rejected: 'returned' }
+    const labels: Record<string, string> = { declined: 'declined', returned: 'returned' }
     return (
       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${colors[status] || colors.draft}`}>
         {(labels[status] ?? status).replace(/_/g, ' ')}
@@ -237,10 +237,10 @@ export default function AdminIndieContentPage() {
                 <option value="">All statuses</option>
                 <option value="submitted">Submitted</option>
                 <option value="staff_review">Staff Review</option>
-                <option value="ai_review">AI Review</option>
+                <option value="automated_review">Automated Review</option>
                 <option value="approved">Approved</option>
-                <option value="rejected">Returned</option>
-                <option value="revision_requested">Revision Requested</option>
+                <option value="declined">Declined</option>
+                <option value="returned">Returned</option>
               </select>
             </div>
 
@@ -298,10 +298,10 @@ export default function AdminIndieContentPage() {
                             <div className="flex gap-1">
                               <button onClick={() => reviewMutation.mutate(clean({ id: item.id, decision: 'approve', notes: reviewNotes, content_rating_override: ratingOverride || undefined }))}
                                 className="px-2 py-1 text-xs bg-sage-500 text-white rounded hover:bg-sage-600">Approve</button>
-                              <button onClick={() => reviewMutation.mutate(clean({ id: item.id, decision: 'reject', notes: reviewNotes, content_rating_override: ratingOverride || undefined }))}
-                                className="px-2 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600">Reject</button>
-                              <button onClick={() => reviewMutation.mutate(clean({ id: item.id, decision: 'needs_revision', notes: reviewNotes, content_rating_override: ratingOverride || undefined }))}
-                                className="px-2 py-1 text-xs bg-amber-500 text-white rounded hover:bg-amber-600">Revise</button>
+                              <button onClick={() => reviewMutation.mutate(clean({ id: item.id, decision: 'decline', notes: reviewNotes, content_rating_override: ratingOverride || undefined }))}
+                                className="px-2 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600">Decline</button>
+                              <button onClick={() => reviewMutation.mutate(clean({ id: item.id, decision: 'return', notes: reviewNotes, content_rating_override: ratingOverride || undefined }))}
+                                className="px-2 py-1 text-xs bg-amber-500 text-white rounded hover:bg-amber-600">Return</button>
                               <button onClick={() => { setReviewingId(null); setReviewNotes(''); setRatingOverride('') }}
                                 className="px-2 py-1 text-xs border border-earth-300 dark:border-earth-600 rounded">Cancel</button>
                             </div>

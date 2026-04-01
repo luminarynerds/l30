@@ -20,8 +20,8 @@ import {
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 
-const STATUS_CAN_EDIT: EbookSubmissionStatus[] = ['draft', 'revision_requested', 'rejected']
-const STATUS_CAN_SUBMIT: EbookSubmissionStatus[] = ['draft', 'revision_requested']
+const STATUS_CAN_EDIT: EbookSubmissionStatus[] = ['draft', 'returned', 'declined']
+const STATUS_CAN_SUBMIT: EbookSubmissionStatus[] = ['draft', 'returned']
 
 export function useIndieBookForm() {
   const { t } = useTranslation()
@@ -92,7 +92,7 @@ export function useIndieBookForm() {
   })
 
   // Determine if auto-save should be enabled
-  const canAutoSave = isNew || (ebook && ['draft', 'revision_requested'].includes(ebook.submission_status))
+  const canAutoSave = isNew || (ebook && ['draft', 'returned'].includes(ebook.submission_status))
 
   // Update ebook mutation (declared before autoSave since it's used in the callback)
   const updateMutation = useMutation({

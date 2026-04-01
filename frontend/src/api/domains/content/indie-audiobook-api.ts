@@ -11,7 +11,7 @@ import type { ContentRating } from './indie-api'
 // ==================== Types ====================
 
 export type AudiobookFormat = 'mp3' | 'm4b' | 'm4a' | 'aac' | 'opus' | 'flac' | 'ogg'
-export type AudiobookSubmissionStatus = 'draft' | 'submitted' | 'ai_review' | 'staff_review' | 'revision_requested' | 'approved' | 'rejected' | 'unpublished'
+export type AudiobookSubmissionStatus = 'draft' | 'submitted' | 'automated_review' | 'staff_review' | 'returned' | 'approved' | 'declined' | 'unpublished'
 export type AudiobookBorrowStatus = 'active' | 'returned' | 'expired'
 export { type ContentRating }
 
