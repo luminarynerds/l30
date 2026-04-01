@@ -51,3 +51,4 @@ bundle-stats.html
 reports/ui-api-coverage.json
 reports/ui-api-coverage.md
 e2e/.auth/
+e2e/smoke/.auth/
