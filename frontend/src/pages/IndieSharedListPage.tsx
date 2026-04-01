@@ -23,7 +23,7 @@ export default function IndieSharedListPage(): React.ReactElement {
     if (list) {
       document.title = `${list.name} | Shared Reading List`
     }
-    return () => { document.title = 'L30 Library' }
+    return () => { document.title = 'L30 Community Library' }
   }, [list])
 
   if (isLoading) {
