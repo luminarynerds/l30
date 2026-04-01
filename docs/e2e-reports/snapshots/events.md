@@ -116,83 +116,83 @@
       - text: Apr 10 10:00 AM
       - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: D&D One-Shot: The Cursed Library"':
+      - text: Featured Teen programs
+      - 'heading "D&D One-Shot: The Cursed Library" [level=3]'
+      - text: Apr 11 10:00 PM
+      - paragraph: Drop-in Dungeons & Dragons session. No experience needed, characters provided. Snacks included. Ages 12-18.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
-    - 'article "Featured event: Author Workshop: Writing Your First Novel"':
-      - text: Featured Author visits
-      - 'heading "Author Workshop: Writing Your First Novel" [level=3]'
-      - text: Apr 10 10:00 AM
-      - paragraph: Multi-day workshop with renowned author teaching the craft of novel writing.
+    - 'article "Featured event: Introduction to Finding Court Documents Online"':
+      - text: Featured Workshop
+      - heading "Introduction to Finding Court Documents Online" [level=3]
+      - text: Apr 14 6:00 PM
+      - paragraph: New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.
       - button "Register"
   - region "Upcoming Events":
     - heading "This Week" [level=2]
@@ -214,23 +214,36 @@
     - 'heading "AI Tools Class: AI for Job Seekers" [level=4]'
     - text: 8:00 PM Main Branch Computer Lab
     - button "Register"
+  - heading "Finding Court Documents Online Series" [level=3]
+  - text: 12 events in series
+  - button "Show all 12"
+  - article:
+    - text: Apr 14
+    - heading "Introduction to Finding Court Documents Online" [level=4]
+    - text: 6:00 PM Main Branch - Computer Lab
+    - button "Register"
+  - article:
+    - text: Apr 14
+    - heading "Introduction to Finding Court Documents Online" [level=4]
+    - text: 6:00 PM Main Branch - Computer Lab
+    - button "Register"
   - 'article "Event: WNBA Trivia Night"':
     - button "Save WNBA Trivia Night for later"
     - button "Share this item"
     - img "WNBA Trivia Night"
     - text: Apr 8
     - heading "WNBA Trivia Night" [level=3]
-    - text: 12:00 AM Main Branch All Ages
+    - text: 11:00 PM Main Branch All Ages
     - paragraph: Test your WNBA knowledge! Teams compete for prizes. Hosted by a librarian who's been watching since the league began. All skill levels welcome.
     - text: Sports
     - status "39 of 50 spots are available": 39 of 50 spots available
     - text: 11 going
     - 'button "Register for {WNBA Trivia Night}"': Register
-    - tooltip "WNBA Trivia Night WNBA Trivia Night Wednesday, April 8, 2026 12:00 AM - 2:00 AM Main Branch 39 of 50 spots left Test your WNBA knowledge! Teams compete for prizes. Hosted by a librarian who's been watching since the league began. All skill levels welcome. Select to view details":
+    - tooltip "WNBA Trivia Night WNBA Trivia Night Wednesday, April 8, 2026 11:00 PM - 1:00 AM Main Branch 39 of 50 spots left Test your WNBA knowledge! Teams compete for prizes. Hosted by a librarian who's been watching since the league began. All skill levels welcome. Select to view details":
       - img "WNBA Trivia Night"
       - heading "WNBA Trivia Night" [level=4]
       - paragraph: Wednesday, April 8, 2026
-      - paragraph: 12:00 AM - 2:00 AM
+      - paragraph: 11:00 PM - 1:00 AM
       - paragraph: Main Branch
       - paragraph: 39 of 50 spots left
       - paragraph: Test your WNBA knowledge! Teams compete for prizes. Hosted by a librarian who's been watching since the league began. All skill levels welcome.

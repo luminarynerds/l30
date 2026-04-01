@@ -107,9 +107,9 @@
     - paragraph: A rogue AI sends one final signal before shutdown. The only person who receives it is the engineer who built it, and she has 12 hours to decide if it deserves to live.
     - img
     - text: "0"
-  - link "Quiet Rot Margaux Vane R Horror And Suspense In a small Southern town, a librarian discovers that the rare books collection has been quietly replaced with perfect forgeries. As she traces the fakes back decades, she finds herself entangled in a ... 3":
+  - link "Cover of Quiet Rot Quiet Rot Margaux Vane R Horror And Suspense In a small Southern town, a librarian discovers that the rare books collection has been quietly replaced with perfect forgeries. As she traces the fakes back decades, she finds herself entangled in a ... 3":
     - /url: /indie/book/quiet-rot-27
-    - img
+    - img "Cover of Quiet Rot"
     - heading "Quiet Rot" [level=3]
     - img
     - paragraph: Margaux Vane
@@ -117,9 +117,9 @@
     - paragraph: In a small Southern town, a librarian discovers that the rare books collection has been quietly replaced with perfect forgeries. As she traces the fakes back decades, she finds herself entangled in a ...
     - img
     - text: "3"
-  - link "The Vanishing Stacks Margaux Vane 4.5 R Horror And Suspense A slow-burn psychological thriller set in a crumbling public library where the books themselves seem to be disappearing -- along with the patrons who read them. When a young archivist uncovers a patte... 5":
+  - link "Cover of The Vanishing Stacks The Vanishing Stacks Margaux Vane 4.5 R Horror And Suspense A slow-burn psychological thriller set in a crumbling public library where the books themselves seem to be disappearing -- along with the patrons who read them. When a young archivist uncovers a patte... 5":
     - /url: /indie/book/the-vanishing-stacks-26
-    - img
+    - img "Cover of The Vanishing Stacks"
     - heading "The Vanishing Stacks" [level=3]
     - img
     - paragraph: Margaux Vane
@@ -128,9 +128,9 @@
     - paragraph: A slow-burn psychological thriller set in a crumbling public library where the books themselves seem to be disappearing -- along with the patrons who read them. When a young archivist uncovers a patte...
     - img
     - text: "5"
-  - link "Foremontation Margaux Vane 4.3 R Horror And Suspense A spine-chilling descent into forgotten histories and the shadows that refuse to stay buried. Margaux Vane delivers her most unsettling work yet. 18":
+  - link "Cover of Foremontation Foremontation Margaux Vane 4.3 R Horror And Suspense A spine-chilling descent into forgotten histories and the shadows that refuse to stay buried. Margaux Vane delivers her most unsettling work yet. 18":
     - /url: /indie/book/foremontation-25
-    - img
+    - img "Cover of Foremontation"
     - heading "Foremontation" [level=3]
     - img
     - paragraph: Margaux Vane
@@ -139,9 +139,9 @@
     - paragraph: A spine-chilling descent into forgotten histories and the shadows that refuse to stay buried. Margaux Vane delivers her most unsettling work yet.
     - img
     - text: "18"
-  - link "Every Season a Garden Rowan Ashby 4.0 PG Cozy Fantasy A standalone cozy fantasy about a garden that grows memories instead of flowers, and the nonbinary herbalist who tends it through all four seasons of grief and renewal. 7":
+  - link "Cover of Every Season a Garden Every Season a Garden Rowan Ashby 4.0 PG Cozy Fantasy A standalone cozy fantasy about a garden that grows memories instead of flowers, and the nonbinary herbalist who tends it through all four seasons of grief and renewal. 7":
     - /url: /indie/book/every-season-a-garden-15
-    - img
+    - img "Cover of Every Season a Garden"
     - heading "Every Season a Garden" [level=3]
     - img
     - paragraph: Rowan Ashby
@@ -150,9 +150,9 @@
     - paragraph: A standalone cozy fantasy about a garden that grows memories instead of flowers, and the nonbinary herbalist who tends it through all four seasons of grief and renewal.
     - img
     - text: "7"
-  - link "A Spell for Sundays Rowan Ashby 4.0 PG Cozy Fantasy The sequel to The Hearthwick Apothecary. When a mysterious stranger arrives in Hearthwick with a curse that makes every day feel like Monday, only the village's combined magic — and a very good cup of... 7":
+  - link "Cover of A Spell for Sundays A Spell for Sundays Rowan Ashby 4.0 PG Cozy Fantasy The sequel to The Hearthwick Apothecary. When a mysterious stranger arrives in Hearthwick with a curse that makes every day feel like Monday, only the village's combined magic — and a very good cup of... 7":
     - /url: /indie/book/a-spell-for-sundays-14
-    - img
+    - img "Cover of A Spell for Sundays"
     - heading "A Spell for Sundays" [level=3]
     - img
     - paragraph: Rowan Ashby
@@ -161,9 +161,9 @@
     - paragraph: The sequel to The Hearthwick Apothecary. When a mysterious stranger arrives in Hearthwick with a curse that makes every day feel like Monday, only the village's combined magic — and a very good cup of...
     - img
     - text: "7"
-  - link "The Hearthwick Apothecary Rowan Ashby 4.7 PG Cozy Fantasy A tired witch opens an apothecary in a village where magic is ordinary and the biggest crisis is that the local bakery is out of scones. A cozy fantasy about rest, recovery, and finding your people. 9":
+  - link "Cover of The Hearthwick Apothecary The Hearthwick Apothecary Rowan Ashby 4.7 PG Cozy Fantasy A tired witch opens an apothecary in a village where magic is ordinary and the biggest crisis is that the local bakery is out of scones. A cozy fantasy about rest, recovery, and finding your people. 9":
     - /url: /indie/book/the-hearthwick-apothecary-13
-    - img
+    - img "Cover of The Hearthwick Apothecary"
     - heading "The Hearthwick Apothecary" [level=3]
     - img
     - paragraph: Rowan Ashby
@@ -172,9 +172,9 @@
     - paragraph: A tired witch opens an apothecary in a village where magic is ordinary and the biggest crisis is that the local bakery is out of scones. A cozy fantasy about rest, recovery, and finding your people.
     - img
     - text: "9"
-  - link "The Map Makers of Mariposa Street Elena Vasquez 4.0 Everyone Middle Grade Three kids from different backgrounds discover that the murals in their neighborhood are actually maps to something extraordinary buried beneath the city. 9":
+  - link "Cover of The Map Makers of Mariposa Street The Map Makers of Mariposa Street Elena Vasquez 4.0 Everyone Middle Grade Three kids from different backgrounds discover that the murals in their neighborhood are actually maps to something extraordinary buried beneath the city. 9":
     - /url: /indie/book/the-map-makers-of-mariposa-street-12
-    - img
+    - img "Cover of The Map Makers of Mariposa Street"
     - heading "The Map Makers of Mariposa Street" [level=3]
     - img
     - paragraph: Elena Vasquez
@@ -183,9 +183,9 @@
     - paragraph: Three kids from different backgrounds discover that the murals in their neighborhood are actually maps to something extraordinary buried beneath the city.
     - img
     - text: "9"
-  - link "Luna and the Library of Lost Things Elena Vasquez 4.3 Everyone Middle Grade When 12-year-old Luna discovers that her library has a hidden basement full of books that were banned, burned, or forgotten, she teams up with her abuela's ghost to return them to the shelves. 8":
+  - link "Cover of Luna and the Library of Lost Things Luna and the Library of Lost Things Elena Vasquez 4.3 Everyone Middle Grade When 12-year-old Luna discovers that her library has a hidden basement full of books that were banned, burned, or forgotten, she teams up with her abuela's ghost to return them to the shelves. 8":
     - /url: /indie/book/luna-and-the-library-of-lost-things-11
-    - img
+    - img "Cover of Luna and the Library of Lost Things"
     - heading "Luna and the Library of Lost Things" [level=3]
     - img
     - paragraph: Elena Vasquez
@@ -194,9 +194,9 @@
     - paragraph: When 12-year-old Luna discovers that her library has a hidden basement full of books that were banned, burned, or forgotten, she teams up with her abuela's ghost to return them to the shelves.
     - img
     - text: "8"
-  - link "Banchan for One Park Min-jun 4.0 PG Literary Fiction After his wife's death, an elderly Korean grocer begins leaving banchan — small side dishes — on the doorsteps of his neighbors. A novel about grief, community, and the language of food. 16":
+  - link "Cover of Banchan for One Banchan for One Park Min-jun 4.0 PG Literary Fiction After his wife's death, an elderly Korean grocer begins leaving banchan — small side dishes — on the doorsteps of his neighbors. A novel about grief, community, and the language of food. 16":
     - /url: /indie/book/banchan-for-one-10
-    - img
+    - img "Cover of Banchan for One"
     - heading "Banchan for One" [level=3]
     - img
     - paragraph: Park Min-jun
@@ -205,9 +205,9 @@
     - paragraph: After his wife's death, an elderly Korean grocer begins leaving banchan — small side dishes — on the doorsteps of his neighbors. A novel about grief, community, and the language of food.
     - img
     - text: "16"
-  - link "The Year of Returning Park Min-jun 5.0 PG-13 Literary Fiction A Korean-American professor returns to Seoul for the first time in twenty years to settle his mother's estate. What he finds forces him to reckon with the family he left behind and the identity he con... 6":
+  - link "Cover of The Year of Returning The Year of Returning Park Min-jun 5.0 PG-13 Literary Fiction A Korean-American professor returns to Seoul for the first time in twenty years to settle his mother's estate. What he finds forces him to reckon with the family he left behind and the identity he con... 6":
     - /url: /indie/book/the-year-of-returning-9
-    - img
+    - img "Cover of The Year of Returning"
     - heading "The Year of Returning" [level=3]
     - img
     - paragraph: Park Min-jun
@@ -216,9 +216,9 @@
     - paragraph: A Korean-American professor returns to Seoul for the first time in twenty years to settle his mother's estate. What he finds forces him to reckon with the family he left behind and the identity he con...
     - img
     - text: "6"
-  - link "Stimming in Starlight Sage Delacroix 4.3 PG-13 Romance A nonbinary astronomer who stims by counting stars meets a synesthetic musician who sees colors in sound. Together they compose a love story the universe has been waiting for. 8":
+  - link "Cover of Stimming in Starlight Stimming in Starlight Sage Delacroix 4.3 PG-13 Romance A nonbinary astronomer who stims by counting stars meets a synesthetic musician who sees colors in sound. Together they compose a love story the universe has been waiting for. 8":
     - /url: /indie/book/stimming-in-starlight-8
-    - img
+    - img "Cover of Stimming in Starlight"
     - heading "Stimming in Starlight" [level=3]
     - img
     - paragraph: Sage Delacroix
@@ -227,9 +227,9 @@
     - paragraph: A nonbinary astronomer who stims by counting stars meets a synesthetic musician who sees colors in sound. Together they compose a love story the universe has been waiting for.
     - img
     - text: "8"
-  - link "Quiet Hours Sage Delacroix 4.0 PG Romance A library volunteer with social anxiety falls for the deaf patron who communicates through handwritten notes left in the margins of returned books. 7":
+  - link "Cover of Quiet Hours Quiet Hours Sage Delacroix 4.0 PG Romance A library volunteer with social anxiety falls for the deaf patron who communicates through handwritten notes left in the margins of returned books. 7":
     - /url: /indie/book/quiet-hours-7
-    - img
+    - img "Cover of Quiet Hours"
     - heading "Quiet Hours" [level=3]
     - img
     - paragraph: Sage Delacroix
@@ -238,9 +238,9 @@
     - paragraph: A library volunteer with social anxiety falls for the deaf patron who communicates through handwritten notes left in the margins of returned books.
     - img
     - text: "7"
-  - link "Parallel Processing Sage Delacroix 4.2 PG-13 Romance An autistic software engineer and an ADHD project manager are forced to share an office. Their sensory needs clash, their communication styles collide, and their chemistry is undeniable. 8":
+  - link "Cover of Parallel Processing Parallel Processing Sage Delacroix 4.2 PG-13 Romance An autistic software engineer and an ADHD project manager are forced to share an office. Their sensory needs clash, their communication styles collide, and their chemistry is undeniable. 8":
     - /url: /indie/book/parallel-processing-6
-    - img
+    - img "Cover of Parallel Processing"
     - heading "Parallel Processing" [level=3]
     - img
     - paragraph: Sage Delacroix
@@ -249,9 +249,9 @@
     - paragraph: An autistic software engineer and an ADHD project manager are forced to share an office. Their sensory needs clash, their communication styles collide, and their chemistry is undeniable.
     - img
     - text: "8"
-  - link "Due Date J.T. Morales 4.0 R Thriller A library security guard with a photographic memory witnesses something he shouldn't have during closing time. Now he has 14 days — exactly one lending period — to prove what happened before the evide... 9":
+  - link "Cover of Due Date Due Date J.T. Morales 4.0 R Thriller A library security guard with a photographic memory witnesses something he shouldn't have during closing time. Now he has 14 days — exactly one lending period — to prove what happened before the evide... 9":
     - /url: /indie/book/due-date-5
-    - img
+    - img "Cover of Due Date"
     - heading "Due Date" [level=3]
     - img
     - paragraph: J.T. Morales

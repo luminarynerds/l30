@@ -52,14 +52,6 @@
   - button "Upcoming Events"
   - button "Makerspace Hours"
   - region "Library announcements":
-    - link "New Hours Starting February 1st Dismiss New Hours Starting February 1st":
-      - /url: /announcements
-      - text: New Hours Starting February 1st
-      - button "Dismiss New Hours Starting February 1st"
-    - link "Library Closed for Renovations Dismiss Library Closed for Renovations":
-      - /url: /announcements
-      - text: Library Closed for Renovations
-      - button "Dismiss Library Closed for Renovations"
     - link "Library Card is Now Free for Everyone! Dismiss Library Card is Now Free for Everyone!":
       - /url: /announcements
       - text: Library Card is Now Free for Everyone!
@@ -72,11 +64,19 @@
       - /url: /announcements
       - text: Seed Library Now Open at Elmdale
       - button "Dismiss Seed Library Now Open at Elmdale"
+    - link "Summer Reading Program Registration Open Dismiss Summer Reading Program Registration Open":
+      - /url: /announcements
+      - text: Summer Reading Program Registration Open
+      - button "Dismiss Summer Reading Program Registration Open"
+    - link "New Digital Collections Dismiss New Digital Collections":
+      - /url: /announcements
+      - text: New Digital Collections
+      - button "Dismiss New Digital Collections"
   - link "Just Had a Baby? New to Town? Connect with a parent who gets it. Free. Someone's going to check on you.":
     - /url: /parent-mentors
     - paragraph: Just Had a Baby? New to Town?
     - paragraph: Connect with a parent who gets it. Free. Someone's going to check on you.
-  - text: Opens at 9 AM 38 items checked out today
+  - text: Open until 8 PM 73 items checked out today
   - 'link "AI Tools Class: Building Custom GPTs in 1d"':
     - /url: /events/detail/8
   - link "Hours & Locations":
@@ -87,11 +87,11 @@
     - text: Apr 2
     - paragraph: "AI Tools Class: Building Custom GPTs"
     - text: 8:00 PM Main Branch Computer Lab Workshop
-  - link "Apr 8 WNBA Trivia Night 12:00 AM Main Branch WNBA":
+  - link "Apr 8 WNBA Trivia Night 11:00 PM Main Branch WNBA":
     - /url: /events/detail/14
     - text: Apr 8
     - paragraph: WNBA Trivia Night
-    - text: 12:00 AM Main Branch WNBA
+    - text: 11:00 PM Main Branch WNBA
   - 'link "Apr 9 AI Tools Class: AI for Job Seekers 8:00 PM Main Branch Computer Lab Workshop"':
     - /url: /events/detail/9
     - text: Apr 9
@@ -151,8 +151,8 @@
   - paragraph: Browse the full catalog
   - link "Browse the full catalog →":
     - /url: /catalog?is_new=true
-  - paragraph: I've been to this library before. I spent a lot of time here as a kid, hiding from bullies. You know what's a good book? Everything by Roald Dahl.
-  - paragraph: — Andy Dwyer
+  - paragraph: A room without books is like a body without a soul.
+  - paragraph: — The Doctor
   - paragraph: Open to all. Free for everyone. Your library, your future.
   - link "About us →":
     - /url: /about
