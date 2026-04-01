@@ -1,11 +1,15 @@
 """Security headers middleware for protecting against common web vulnerabilities."""
 
+import os
 import re
 from typing import Callable
 
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
+
+# In non-production environments, allow localhost connections for development
+_IS_DEV = os.environ.get("TESTING_ENABLED", "").lower() == "true" or os.environ.get("ENV", "") == "development"
 
 # Patterns for endpoints that contain sensitive data and must NEVER be cached
 # These patterns match API endpoints that return PII, session data, or financial info
@@ -124,7 +128,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
             "img-src 'self' data: https:; "
             "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; "
-            "connect-src 'self' https:; "
+            f"connect-src 'self' https:{' http://localhost:*' if _IS_DEV else ''}; "
             "frame-ancestors 'self'; "
             "base-uri 'self'; "
             "form-action 'self'"

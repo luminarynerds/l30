@@ -144,15 +144,15 @@ CATALOG_ITEMS = [
      "description": "Award-winning bird-themed engine-building game."},
 ]
 
-# Helper: create a UTC datetime for a specific date + local time (assumes US Central UTC-5)
-# This ensures events show realistic local times regardless of when the seed runs
+# Helper: create a UTC datetime from a desired US Central display time.
+# Input hour/minute is the intended Central Time. Stored as UTC (CT + 5h in CDT, +6h in CST).
+# Using +5 for CDT (summer) since most library events are spring/summer.
 _today = date.today()
 def _event_dt(days_offset: int, hour: int, minute: int = 0) -> datetime:
-    """Create event datetime at a desired US Central display time.
-    Stores as UTC (adds 6 hours for CT → UTC conversion)."""
+    """Create event datetime from Central Time input, stored as UTC."""
     target_date = _today + timedelta(days=days_offset)
-    local_dt = datetime.combine(target_date, time(hour, minute), tzinfo=timezone.utc)
-    return local_dt + timedelta(hours=6)  # CT is UTC-6
+    utc_hour = hour + 5  # CDT is UTC-5
+    return datetime.combine(target_date, time(0, minute), tzinfo=timezone.utc) + timedelta(hours=utc_hour)
 
 EVENTS = [
     {"title": "Neurodivergent Book Club: Unmasking Autism Discussion", "event_type": "book_club",
