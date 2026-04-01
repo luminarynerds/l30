@@ -8,6 +8,7 @@ significantly reducing startup time during testing (24s -> ~2-3s).
 """
 
 import importlib
+import os
 from fastapi import Depends, FastAPI
 
 from .feature_guards import (
@@ -1073,3 +1074,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(meeting_rooms.staff_router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
     app.include_router(patron_account.staff_router, prefix="/api/v1")
     app.include_router(ebook_access_cards.admin_router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
+
+    # =====================================================================
+    # Test cleanup (env-var gated, never in production)
+    # =====================================================================
+    if os.environ.get("TESTING_ENABLED", "").lower() == "true":
+        test_cleanup = _lazy_import('app.api.v1.test_cleanup')
+        app.include_router(test_cleanup.router, prefix="/api/v1")
