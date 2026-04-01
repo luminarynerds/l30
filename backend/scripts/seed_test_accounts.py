@@ -178,6 +178,26 @@ TEST_ACCOUNTS = [
         "staff_role": "youth_services",
         "description": "Smoke Test - Youth Services",
     },
+    # Acquisitions Librarian - cataloger staff role
+    {
+        "email": "test-acquisitions@littleschitt.com",
+        "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
+        "first_name": "Smoke",
+        "last_name": "Acquisitions",
+        "role": UserRole.STAFF,
+        "staff_role": "cataloger",
+        "description": "Smoke Test - Acquisitions Librarian",
+    },
+    # Reference Librarian - front_desk staff role
+    {
+        "email": "test-reference@littleschitt.com",
+        "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
+        "first_name": "Smoke",
+        "last_name": "Reference",
+        "role": UserRole.STAFF,
+        "staff_role": "front_desk",
+        "description": "Smoke Test - Reference Librarian",
+    },
     # Patron
     {
         "email": "test-patron@littleschitt.com",
