@@ -335,6 +335,19 @@ async def update_my_ebook(
     author = await get_author_profile(current_user, db)
     ebook = await get_author_ebook(ebook_id, author, db)
 
+    # Post-approval locks
+    if ebook.submission_status == EbookSubmissionStatus.APPROVED:
+        critical_fields = {"title", "description"}
+        requested_changes = {k for k, v in update_data.model_dump(exclude_unset=True).items() if v is not None}
+        locked_changes = requested_changes & critical_fields
+        if locked_changes:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot modify {', '.join(locked_changes)} after approval. "
+                       f"Updating these fields requires re-review. "
+                       f"Please create a new version instead."
+            )
+
     if ebook.submission_status not in [
         EbookSubmissionStatus.DRAFT,
         EbookSubmissionStatus.RETURNED
@@ -389,6 +402,15 @@ async def upload_ebook_file(
     """Upload the ebook file. Validates file type and size, scans for issues."""
     author = await get_author_profile(current_user, db)
     ebook = await get_author_ebook(ebook_id, author, db)
+
+    # Post-approval file lock — requires re-review
+    if ebook.submission_status == EbookSubmissionStatus.APPROVED:
+        ebook.submission_status = EbookSubmissionStatus.SUBMITTED
+        ebook.approved_at = None
+        ebook.staff_reviewed_at = None
+        ebook.automated_review_results = None
+        ebook.traffic_light = None
+        logger.info("Ebook %d file updated post-approval — reset to SUBMITTED for re-review", ebook.id)
 
     file_service = get_file_service()
 
@@ -511,6 +533,15 @@ async def upload_ebook_cover(
     author = await get_author_profile(current_user, db)
     ebook = await get_author_ebook(ebook_id, author, db)
 
+    # Post-approval cover lock — requires re-review
+    if ebook.submission_status == EbookSubmissionStatus.APPROVED:
+        ebook.submission_status = EbookSubmissionStatus.SUBMITTED
+        ebook.approved_at = None
+        ebook.staff_reviewed_at = None
+        ebook.automated_review_results = None
+        ebook.traffic_light = None
+        logger.info("Ebook %d cover updated post-approval — reset to SUBMITTED for re-review", ebook.id)
+
     content = await file.read()
     if len(content) > 10 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="Cover image must be under 10MB")
@@ -559,6 +590,36 @@ async def submit_ebook_for_review(
 
     if not ebook.file_path:
         raise HTTPException(status_code=400, detail=error_detail("EBOOK_FILE_REQUIRED"))
+
+    # Constraint: max 3 returns per ebook
+    if (ebook.revision_count or 0) >= 3:
+        ebook.submission_status = EbookSubmissionStatus.DECLINED
+        ebook.rejected_at = datetime.now(timezone.utc)
+        ebook.rejection_reason = "Submission declined after 3 return cycles."
+        await db.commit()
+        raise HTTPException(
+            status_code=400,
+            detail="This submission has been returned 3 times and is now declined."
+        )
+
+    # Constraint: max 3 active submissions per author
+    active_count_result = await db.execute(
+        select(func.count(IndieEbook.id))
+        .where(
+            IndieEbook.author_id == ebook.author_id,
+            IndieEbook.submission_status.in_([
+                EbookSubmissionStatus.SUBMITTED,
+                EbookSubmissionStatus.AUTOMATED_REVIEW,
+                EbookSubmissionStatus.STAFF_REVIEW,
+            ])
+        )
+    )
+    active_count = active_count_result.scalar() or 0
+    if active_count >= 3:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Maximum 3 active submissions allowed. You have {active_count}."
+        )
 
     ebook.submission_status = EbookSubmissionStatus.SUBMITTED
     ebook.submitted_at = datetime.now(timezone.utc)

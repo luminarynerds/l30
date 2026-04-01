@@ -10,7 +10,7 @@ import hashlib
 import logging
 import os
 import secrets
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import aiofiles
 from fastapi import (
@@ -271,6 +271,21 @@ async def resubmit_application(
             detail=error_detail("RESUBMIT_NOT_ALLOWED"),
         )
 
+    # Constraint: max 3 resubmissions
+    if (author.resubmission_count or 0) >= 3:
+        raise HTTPException(
+            status_code=400,
+            detail="Maximum resubmission attempts reached."
+        )
+
+    # Constraint: 7-day cooldown
+    if author.resubmission_cooldown_until and datetime.now(timezone.utc) < author.resubmission_cooldown_until:
+        remaining = (author.resubmission_cooldown_until - datetime.now(timezone.utc)).days
+        raise HTTPException(
+            status_code=400,
+            detail=f"Please wait {remaining + 1} more days before resubmitting."
+        )
+
     # Require at least one field to change
     has_new_manuscript = manuscript is not None and manuscript.filename
     if manuscript_title is None and author_statement is None and not has_new_manuscript:
@@ -304,6 +319,10 @@ async def resubmit_application(
     author.deferral_notes = None
     author.review_call_status = "not_scheduled"
     author.review_call_notes = None
+
+    # Track resubmission count and cooldown
+    author.resubmission_count = (author.resubmission_count or 0) + 1
+    author.resubmission_cooldown_until = datetime.now(timezone.utc) + timedelta(days=7)
 
     await db.commit()
     await db.refresh(author)
