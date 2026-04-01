@@ -26557,4 +26557,23 @@ CREATE TABLE IF NOT EXISTS mending_queue (
 CREATE INDEX IF NOT EXISTS ix_mending_queue_priority_position ON mending_queue (priority, queue_position);
 CREATE INDEX IF NOT EXISTS ix_mending_queue_in_progress ON mending_queue (is_in_progress);
 
+-- Vetting Pipeline: IndieAuthor new columns (2026-04-01)
+ALTER TABLE indie_authors ADD COLUMN IF NOT EXISTS resubmission_count INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE indie_authors ADD COLUMN IF NOT EXISTS resubmission_cooldown_until TIMESTAMPTZ;
+ALTER TABLE indie_authors ADD COLUMN IF NOT EXISTS marca_data JSONB;
+ALTER TABLE indie_authors ADD COLUMN IF NOT EXISTS marca_generated_at TIMESTAMPTZ;
+ALTER TABLE indie_authors ADD COLUMN IF NOT EXISTS last_decline_at TIMESTAMPTZ;
+
+-- Vetting Pipeline: IndieEbook new columns (2026-04-01)
+ALTER TABLE indie_ebooks ADD COLUMN IF NOT EXISTS cover_art_origin VARCHAR(20);
+ALTER TABLE indie_ebooks ADD COLUMN IF NOT EXISTS cover_proof_path VARCHAR(500);
+ALTER TABLE indie_ebooks ADD COLUMN IF NOT EXISTS revision_count INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE indie_ebooks ADD COLUMN IF NOT EXISTS license_type VARCHAR(50) NOT NULL DEFAULT 'CC-BY-NC-ND-4.0';
+ALTER TABLE indie_ebooks ADD COLUMN IF NOT EXISTS automated_review_results JSONB;
+ALTER TABLE indie_ebooks ADD COLUMN IF NOT EXISTS traffic_light VARCHAR(10);
+ALTER TABLE indie_ebooks ADD COLUMN IF NOT EXISTS content_text_hash VARCHAR(128);
+
+-- Index for content dedup
+CREATE INDEX IF NOT EXISTS ix_indie_ebooks_content_text_hash ON indie_ebooks (content_text_hash) WHERE content_text_hash IS NOT NULL;
+
 COMMIT;

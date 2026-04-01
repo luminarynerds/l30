@@ -202,6 +202,13 @@ class IndieAuthor(Base):
     # Trust Level (increases with successful publications)
     trust_level = Column(Integer, default=0, nullable=False)  # 0=new, 1=established, 2=trusted
 
+    # Vetting Pipeline Fields
+    resubmission_count = Column(Integer, default=0, nullable=False)
+    resubmission_cooldown_until = Column(DateTime(timezone=True), nullable=True)
+    marca_data = Column(JSON, nullable=True)  # Structured MARCA record
+    marca_generated_at = Column(DateTime(timezone=True), nullable=True)
+    last_decline_at = Column(DateTime(timezone=True), nullable=True)
+
     # Identity Verification Level (0=unverified, 1=identity, 2=payment-ready, 3=trusted)
     verification_level = Column(Integer, default=0, nullable=False)
 
@@ -345,6 +352,21 @@ class IndieEbook(Base):
     is_preorder = Column(Boolean, default=False, nullable=False, index=True)
     preorder_release_date = Column(DateTime(timezone=True), nullable=True)
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True)
+
+    # Vetting Pipeline Fields
+    cover_art_origin = Column(
+        SQLEnum(CoverArtOrigin, name="coverartorigin", create_type=False,
+                values_callable=lambda x: [e.value for e in x]),
+        nullable=True
+    )
+    cover_proof_path = Column(String(500), nullable=True)
+    revision_count = Column(Integer, default=0, nullable=False)
+    license_type = Column(String(50), default="CC-BY-NC-ND-4.0", nullable=False)
+
+    # Automated Review Results (aggregated from all parallel tracks)
+    automated_review_results = Column(JSON, nullable=True)
+    traffic_light = Column(String(10), nullable=True)  # "green", "yellow", "red"
+    content_text_hash = Column(String(128), nullable=True, index=True)  # SimHash for dedup
 
     # Staff curation
     is_featured = Column(Boolean, default=False, nullable=False, index=True)
