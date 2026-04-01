@@ -490,7 +490,7 @@ export default function RoomBookingPage() {
                         />
                         <div className="flex-1">
                           <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{room.name}</span>
-                          {room.name.toLowerCase() !== (ROOM_TYPE_LABELS[room.room_type] || room.room_type).toLowerCase() && (
+                          {!room.name.toLowerCase().includes((ROOM_TYPE_LABELS[room.room_type] || room.room_type).toLowerCase()) && (
                             <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
                               {ROOM_TYPE_LABELS[room.room_type] || room.room_type}
                             </span>
