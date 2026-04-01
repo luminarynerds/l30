@@ -1,0 +1,263 @@
+# Digital Resources (/digital)
+
+```yaml
+- status: Navigated to Digital Access for Everyone
+- link "Skip to navigation":
+  - /url: "#main-navigation"
+- link "Skip to main content":
+  - /url: "#main-content"
+- link "Skip to footer":
+  - /url: "#footer"
+- banner:
+  - link "L30":
+    - /url: /
+  - navigation "Main navigation":
+    - link "Catalog":
+      - /url: /catalog
+    - link "Events":
+      - /url: /events
+    - button "Services, 7 items": Services
+    - button "Explore, 6 items": Explore
+    - button "Visit, 3 items": Visit
+    - link "Ask a Librarian":
+      - /url: /ask-librarian
+  - button "Search catalog"
+  - button "Enable quiet mode"
+  - button "Change language": en
+  - link "Donate":
+    - /url: /donate
+  - button "Get a Library Card"
+  - button "Account, 0 items": Account
+- text: "This is a demo environment. Data shown is fictional. Open Now Today: 9 AM - 8 PM"
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem: Digital Resources
+  - heading "Digital Access for Everyone" [level=1]
+  - paragraph: Every resource on this page is free. Every one works with just a library card. No subscriptions. No trials. No tricks.
+  - heading "What do you need? We'll point you there." [level=2]
+  - term: New eBooks & audiobooks
+  - definition: Palace Project
+  - term: Classic literature
+  - definition: Project Gutenberg
+  - term: Independent authors
+  - definition: Indie Authors
+  - term: Indie films & documentaries
+  - definition: Kanopy
+  - term: Music to keep
+  - definition: Freegal
+  - term: Movies & TV
+  - definition: Kanopy
+  - term: Newspapers & magazines
+  - definition: PressReader
+  - term: Learn a language
+  - definition: Mango Languages
+  - term: Professional skills
+  - definition: LinkedIn Learning
+  - term: Product reviews
+  - definition: Consumer Reports
+  - paragraph: No single vendor. No single point of failure. No one between you and what you need.
+  - link "Browse & Stream Now Search our streaming catalogs, check out content, and manage your digital borrowing - all in one place.":
+    - /url: /streaming
+    - text: Browse & Stream Now
+    - paragraph: Search our streaming catalogs, check out content, and manage your digital borrowing - all in one place.
+  - region "The Essentials":
+    - heading "The Essentials" [level=2]
+    - paragraph: Open-source and indie alternatives that replace expensive vendor subscriptions. Click any card for the honest details.
+    - button "Palace Project eBooks and audiobooks from an open-source platform built by libraries, for libraries. Ready in 3 minutes" [expanded]:
+      - img
+      - heading "Palace Project" [level=3]
+      - paragraph: eBooks and audiobooks from an open-source platform built by libraries, for libraries.
+      - text: Ready in 3 minutes
+    - paragraph: The Palace Project is a free, open-source app created by libraries to give you direct access to eBooks and audiobooks without corporate middlemen. Built by the same team behind SimplyE at NYPL. No waitlists on most titles, no tracking, no upsells.
+    - link "Explore Palace Project":
+      - /url: /palace
+    - paragraph: Account Setup
+    - paragraph: Library card number only
+    - paragraph: Works On
+    - paragraph: Desktop + Mobile + App (iOS & Android)
+    - paragraph: Limits
+    - paragraph: Varies by title availability
+    - paragraph: Offline Access
+    - paragraph: Available after download
+    - paragraph: Key Features
+    - list:
+      - listitem: Open-source platform built by libraries
+      - listitem: eBooks & audiobooks
+      - listitem: No corporate middlemen or tracking
+      - listitem: OPDS-based open catalog
+      - listitem: Supports EPUB, PDF, and audiobook formats
+      - listitem: No waitlists on most titles
+    - button "How to get started with Palace Project":
+      - img
+      - text: How to get started with Palace Project
+    - button "Project Gutenberg 75,000+ free eBooks. No waitlists, no due dates. Yours to keep forever. Ready in 1 minute":
+      - img
+      - heading "Project Gutenberg" [level=3]
+      - paragraph: 75,000+ free eBooks. No waitlists, no due dates. Yours to keep forever.
+      - text: Ready in 1 minute
+    - button "Indie Authors Staff-vetted independent writers. Fresh voices, no corporate middlemen. Ready in 2 minutes":
+      - img
+      - heading "Indie Authors" [level=3]
+      - paragraph: Staff-vetted independent writers. Fresh voices, no corporate middlemen.
+      - text: Ready in 2 minutes
+    - button "Kanopy Independent films, documentaries, and educational content. The good stuff. Ready in 3 minutes":
+      - img
+      - heading "Kanopy" [level=3]
+      - paragraph: Independent films, documentaries, and educational content. The good stuff.
+      - text: Ready in 3 minutes
+  - region "Go Deeper":
+    - heading "Go Deeper" [level=2]
+    - paragraph: Music you keep forever. Languages you actually learn. Professional skills that get you hired. All free.
+    - button "Freegal Music Stream and download millions of songs. Keep the downloads forever. Ready in 3 minutes":
+      - img
+      - heading "Freegal Music" [level=3]
+      - paragraph: Stream and download millions of songs. Keep the downloads forever.
+      - text: Ready in 3 minutes
+    - button "PressReader 7,000+ newspapers and magazines from around the world. Ready in 3 minutes":
+      - img
+      - heading "PressReader" [level=3]
+      - paragraph: 7,000+ newspapers and magazines from around the world.
+      - text: Ready in 3 minutes
+    - button "Consumer Reports Unbiased product reviews and ratings to help you make smarter purchases. Ready in 2 minutes":
+      - img
+      - heading "Consumer Reports" [level=3]
+      - paragraph: Unbiased product reviews and ratings to help you make smarter purchases.
+      - text: Ready in 2 minutes
+    - button "LinkedIn Learning Professional development courses in business, tech, and creative skills. Ready in 5 minutes":
+      - img
+      - heading "LinkedIn Learning" [level=3]
+      - paragraph: Professional development courses in business, tech, and creative skills.
+      - text: Ready in 5 minutes
+    - button "Mango Languages Learn 70+ languages with conversation-based lessons. Ready in 10 minutes":
+      - img
+      - heading "Mango Languages" [level=3]
+      - paragraph: Learn 70+ languages with conversation-based lessons.
+      - text: Ready in 10 minutes
+    - button "Ancestry Library Edition In-library only Billions of genealogy records for family history research. Ready in 5 minutes":
+      - img
+      - heading "Ancestry Library Edition" [level=3]
+      - text: In-library only
+      - paragraph: Billions of genealogy records for family history research.
+      - text: Ready in 5 minutes
+  - paragraph: You don't need to use all of these. Start with one. Or start with a book — they're still the best technology we've ever invented.
+  - paragraph:
+    - strong: "About our numbers:"
+    - text: We have access to 45,000 eBooks through the state consortium plus 75,000+ through Project Gutenberg. eBook licenses are often much more expensive than print copies and can expire after a set number of checkouts or time period, so we can't always buy unlimited access. Some services use monthly checkout limits instead of waitlists. We list these limits so you know what to expect.
+  - heading "Why We Chose Open Content" [level=2]
+  - paragraph:
+    - strong: We prioritize open-source, indie, and library-controlled platforms.
+    - text: The Palace Project is built by libraries, for libraries - no corporate middlemen taking a cut. Project Gutenberg is the original free digital library. Our Indie Author program pays writers directly. These choices mean more of your tax dollars go to content, not vendor profits.
+  - paragraph:
+    - strong: "Our position on AI content:"
+    - text: We believe human creativity deserves human voices. Our Indie Author catalog is curated by real library staff, not algorithms.
+    - link "Read our full AI position →":
+      - /url: /about/ai-policy
+  - heading "Looking for OverDrive, Libby, or Hoopla?" [level=2]
+  - text: Transition completed March 2026
+  - paragraph: We moved to open-source and indie alternatives. The costs of commercial digital media platforms were unsustainable and the value kept shrinking. Rather than keep paying more for less, we reinvested those dollars in the Palace Project, our Indie Author program, and MakerSpace 3.0.
+  - paragraph:
+    - text: Completed March 2026
+    - link "Read the full transition plan →":
+      - /url: /about/digital-transition
+  - paragraph:
+    - text: Looking for AI-powered writing help, book recommendations, or other smart tools?
+    - link "Explore our AI Tools":
+      - /url: /ai
+  - region "The Questions Nobody Asks":
+    - heading "The Questions Nobody Asks" [level=2]
+    - paragraph: We answer them anyway
+    - heading "What is the Palace Project?" [level=3]
+    - paragraph: The Palace Project is a free, open-source app built by libraries (originally by NYPL as SimplyE). It connects directly to library collections without corporate middlemen. No tracking, no upsells, no vendor lock-in. Your library controls the catalog, and the code is open for anyone to inspect.
+    - heading "Why did the library switch away from OverDrive and Hoopla?" [level=3]
+    - paragraph: The costs were unsustainable and the value kept shrinking. OverDrive's private equity ownership meant rising prices and less control. Hoopla's pay-per-use model made budgeting unpredictable. Between Palace Project (eBooks, audiobooks), Kanopy (indie films, documentaries), Project Gutenberg (75,000+ free classics), and our Indie Authors catalog, you now have more variety from open, library-controlled sources. The savings are funding MakerSpace 3.0.
+    - heading "Most of these services don't have waitlists?" [level=3]
+    - paragraph: Correct. Palace Project, Kanopy, Gutenberg, and Freegal all use models where content is always available instantly. No holds, no waiting. Some titles on Palace Project may still have limited licenses, but most open content is always available.
+    - heading "Why can't I use Ancestry from home?" [level=3]
+    - paragraph: Ancestry Library Edition is licensed for in-library use only. This is a publisher restriction, not ours. The home version (Ancestry.com) requires a personal subscription.
+    - heading "Is the library using AI to pick my books?" [level=3]
+    - paragraph:
+      - text: No. Our collections are curated by real library staff, not algorithms.
+      - link "Read our full AI position →":
+        - /url: /about/ai-policy
+    - heading "Do these apps track me?" [level=3]
+    - paragraph: "Palace Project is open-source and designed with privacy in mind - no tracking beyond what's needed for borrowing. For third-party services like Kanopy and Freegal, we link to each privacy policy so you can decide. What we do control: our in-library AI tools run locally and don't send your data anywhere. If you want us to dig into a specific service, ask."
+  - region "Stop Renting. Start Building.":
+    - heading "Stop Renting. Start Building." [level=2]
+    - paragraph: Why pay monthly for tools you could own? Our hands-on workshops teach you to build custom AI assistants, automate your workflow, and solve real problems with code. No experience needed.
+    - link "Explore AI Tools Class":
+      - /url: /events/ai-tools-class
+    - link "See All Events":
+      - /url: /events
+- contentinfo "Footer navigation":
+  - text: L30 Community Library
+  - status: Open until 8 PM
+  - paragraph: (555) 867-5309
+  - link "Bluesky":
+    - /url: https://bsky.app/profile/library2030.org
+  - link "Mastodon":
+    - /url: https://mastodon.social/@library2030
+  - link "Email Us":
+    - /url: mailto:howdy@littleschitt.com
+  - navigation "Footer navigation":
+    - heading "Services" [level=2]
+    - list:
+      - listitem:
+        - link "Catalog":
+          - /url: /catalog
+      - listitem:
+        - link "Events":
+          - /url: /events
+      - listitem:
+        - link "Digital Resources":
+          - /url: /digital
+      - listitem:
+        - link "Rooms":
+          - /url: /rooms
+      - listitem:
+        - link "Ask a Librarian":
+          - /url: /ask-librarian
+    - heading "About" [level=2]
+    - list:
+      - listitem:
+        - link "About":
+          - /url: /about
+      - listitem:
+        - link "Hours & Locations":
+          - /url: /branches
+      - listitem:
+        - link "Help Center":
+          - /url: /help
+      - listitem:
+        - link "Careers":
+          - /url: /careers
+      - listitem:
+        - link "Board Meetings":
+          - /url: /board/meetings
+    - heading "Legal" [level=2]
+    - list:
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms
+      - listitem:
+        - link "Accessibility":
+          - /url: /accessibility
+      - listitem:
+        - link "Status":
+          - /url: /status
+      - listitem:
+        - link "DMCA Notice":
+          - /url: /indie/dmca
+  - paragraph: Your donation keeps the library free, open, and growing for everyone.
+  - link "Donate":
+    - /url: /donate
+  - paragraph: © 2026 L30 Community Library
+- button "Back to top"
+- button "Open accessibility quick settings"
+```

@@ -1,0 +1,162 @@
+# Privacy Policy (/privacy)
+
+```yaml
+- status: Navigated to Privacy Policy
+- link "Skip to navigation":
+  - /url: "#main-navigation"
+- link "Skip to main content":
+  - /url: "#main-content"
+- link "Skip to footer":
+  - /url: "#footer"
+- banner:
+  - link "L30":
+    - /url: /
+  - navigation "Main navigation":
+    - link "Catalog":
+      - /url: /catalog
+    - link "Events":
+      - /url: /events
+    - button "Services, 7 items": Services
+    - button "Explore, 6 items": Explore
+    - button "Visit, 3 items": Visit
+    - link "Ask a Librarian":
+      - /url: /ask-librarian
+  - button "Search catalog"
+  - button "Enable quiet mode"
+  - button "Change language": en
+  - link "Donate":
+    - /url: /donate
+  - button "Get a Library Card"
+  - button "Account, 0 items": Account
+- text: "This is a demo environment. Data shown is fictional. Open Now Today: 9 AM - 8 PM"
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem: Privacy Policy
+  - heading "Privacy Policy" [level=1]
+  - paragraph: "Last updated: March 10, 2026 (EST)"
+  - paragraph: L30 Community Library is committed to protecting your privacy and ensuring the confidentiality of your personal information.
+  - heading "Our Commitment to Privacy" [level=2]
+  - paragraph: We believe that privacy is a fundamental right. This policy explains how we collect, use, and protect your personal information when you use our library services, website, and digital resources.
+  - heading "Information We Collect" [level=3]
+  - list:
+    - listitem: • Name, address, and contact information for library card registration
+    - listitem: • Borrowing history (retained only while items are checked out)
+    - listitem: • Event registrations and program participation
+    - listitem: • Computer and Wi-Fi usage statistics (anonymized means we track how often and when people use these services, but we do not track who uses them or what websites are visited)
+  - heading "How We Use Your Information" [level=3]
+  - list:
+    - listitem: • To provide library services and manage your account
+    - listitem: • To send notifications about holds, due dates, and events
+    - listitem: • To improve our services and programs
+    - listitem: • To comply with legal requirements
+  - heading "Data Protection" [level=3]
+  - list:
+    - listitem: • Encrypted data transmission and storage (your information is scrambled when sent to our servers and locked in secure storage, so others cannot read it)
+    - listitem: • Regular security audits and updates
+    - listitem: • Staff training on privacy and confidentiality
+    - listitem: • Limited access to personal information (only a small number of authorized staff members can view your personal details, and only when needed to help you)
+  - heading "Your Rights" [level=3]
+  - list:
+    - listitem: • Access your personal information upon request
+    - listitem: • Request corrections to inaccurate data
+    - listitem: • Opt out of non-essential communications
+    - listitem: • Request deletion of your account
+  - heading "Third-Party Services" [level=3]
+  - paragraph: Some of our digital resources are provided by third-party vendors. When you use these services, their privacy policies may also apply. We carefully vet our vendors to ensure they meet our privacy standards.
+  - paragraph: Our website may contain links to external sites. We are not responsible for the privacy practices of these sites and encourage you to review their policies.
+  - heading "Cookies" [level=3]
+  - paragraph: We use only essential cookies required for the site to function. We do not use advertising, tracking, or third-party cookies.
+  - list:
+    - listitem:
+      - text: •
+      - strong: Authentication cookie
+      - text: — keeps you logged in between visits. This is a secure, encrypted cookie that cannot be read by other websites. It is deleted when you log out.
+    - listitem:
+      - text: •
+      - strong: Local preferences
+      - text: — your accessibility settings, theme choice, and reading preferences are stored in your browser (not on our servers) and never shared.
+  - paragraph: No consent banner is needed because we only use strictly necessary cookies.
+  - heading "Analytics" [level=3]
+  - paragraph: We use Umami, a privacy-respecting analytics tool, to understand how people use our website. This helps us improve our services.
+  - list:
+    - listitem: • No cookies are set by our analytics
+    - listitem: • No personal information is collected
+    - listitem: • We cannot identify individual visitors
+    - listitem: • All data is self-hosted on our own servers — never shared with third parties
+    - listitem: • We only see aggregate information like which pages are most visited and what devices people use
+  - heading "Questions or Concerns?" [level=3]
+  - paragraph: "If you have questions about this privacy policy or how we handle your information, please contact us:"
+  - text: privacy@littleschitt.com (555) 867-5309
+- contentinfo "Footer navigation":
+  - text: L30 Community Library
+  - status: Open until 8 PM
+  - paragraph: (555) 867-5309
+  - link "Bluesky":
+    - /url: https://bsky.app/profile/library2030.org
+  - link "Mastodon":
+    - /url: https://mastodon.social/@library2030
+  - link "Email Us":
+    - /url: mailto:howdy@littleschitt.com
+  - navigation "Footer navigation":
+    - heading "Services" [level=2]
+    - list:
+      - listitem:
+        - link "Catalog":
+          - /url: /catalog
+      - listitem:
+        - link "Events":
+          - /url: /events
+      - listitem:
+        - link "Digital Resources":
+          - /url: /digital
+      - listitem:
+        - link "Rooms":
+          - /url: /rooms
+      - listitem:
+        - link "Ask a Librarian":
+          - /url: /ask-librarian
+    - heading "About" [level=2]
+    - list:
+      - listitem:
+        - link "About":
+          - /url: /about
+      - listitem:
+        - link "Hours & Locations":
+          - /url: /branches
+      - listitem:
+        - link "Help Center":
+          - /url: /help
+      - listitem:
+        - link "Careers":
+          - /url: /careers
+      - listitem:
+        - link "Board Meetings":
+          - /url: /board/meetings
+    - heading "Legal" [level=2]
+    - list:
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms
+      - listitem:
+        - link "Accessibility":
+          - /url: /accessibility
+      - listitem:
+        - link "Status":
+          - /url: /status
+      - listitem:
+        - link "DMCA Notice":
+          - /url: /indie/dmca
+  - paragraph: Your donation keeps the library free, open, and growing for everyone.
+  - link "Donate":
+    - /url: /donate
+  - paragraph: © 2026 L30 Community Library
+- button "Back to top"
+- button "Open accessibility quick settings"
+```

@@ -1,0 +1,331 @@
+# Indie Feed (/indie/feed)
+
+```yaml
+- status: Navigated to Discovery Feed
+- link "Skip to navigation":
+  - /url: "#main-navigation"
+- link "Skip to main content":
+  - /url: "#main-content"
+- link "Skip to footer":
+  - /url: "#footer"
+- banner:
+  - link "L30":
+    - /url: /
+  - navigation "Main navigation":
+    - link "Catalog":
+      - /url: /catalog
+    - link "Events":
+      - /url: /events
+    - button "Services, 7 items": Services
+    - button "Explore, 6 items": Explore
+    - button "Visit, 3 items": Visit
+    - link "Ask a Librarian":
+      - /url: /ask-librarian
+  - button "Search catalog"
+  - button "Enable quiet mode"
+  - button "Change language": en
+  - link "Donate":
+    - /url: /donate
+  - button "Get a Library Card"
+  - button "Account, 0 items": Account
+- text: "This is a demo environment. Data shown is fictional. Open Now Today: 9 AM - 8 PM"
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem:
+        - link "Local Authors":
+          - /url: /indie
+      - listitem: Feed
+  - heading "Discovery Feed" [level=1]
+  - paragraph: Browse and discover indie books
+  - button "Filters":
+    - img
+    - text: Filters
+  - link "RSS Feed":
+    - /url: /indie/public/feed.rss
+    - img
+  - link "Cover of Salt & Starlight Salt & Starlight Salt & Starlight Press PG Literary Fiction A novella on floating away. A quiet, luminous meditation on loss and the pull of the stars. 0":
+    - /url: /indie/book/salt-starlight-38
+    - img "Cover of Salt & Starlight"
+    - heading "Salt & Starlight" [level=3]
+    - img
+    - paragraph: Salt & Starlight Press
+    - text: PG Literary Fiction
+    - paragraph: A novella on floating away. A quiet, luminous meditation on loss and the pull of the stars.
+    - img
+    - text: "0"
+  - 'link "Cover of Sam Chada: Masterpiece Series Sam Chada: Masterpiece Series Sam Chada NC-17 Romance Masterpiece Series 1/1. Spicy Romance Author. Limited collector edition card. 0"':
+    - /url: /indie/book/sam-chada-masterpiece-series-37
+    - 'img "Cover of Sam Chada: Masterpiece Series"'
+    - 'heading "Sam Chada: Masterpiece Series" [level=3]'
+    - img
+    - paragraph: Sam Chada
+    - text: NC-17 Romance
+    - paragraph: Masterpiece Series 1/1. Spicy Romance Author. Limited collector edition card.
+    - img
+    - text: "0"
+  - 'link "Cover of Eliza Reed: Collector Edition Eliza Reed: Collector Edition Eliza Reed PG Fantasy Literary Guild Collector Series #047. Fantasy and historical fiction spanning 12 novels. Storytelling 9/10, Creativity 10/10. 0"':
+    - /url: /indie/book/eliza-reed-collector-edition-35
+    - 'img "Cover of Eliza Reed: Collector Edition"'
+    - 'heading "Eliza Reed: Collector Edition" [level=3]'
+    - img
+    - paragraph: Eliza Reed
+    - text: PG Fantasy
+    - paragraph: "Literary Guild Collector Series #047. Fantasy and historical fiction spanning 12 novels. Storytelling 9/10, Creativity 10/10."
+    - img
+    - text: "0"
+  - 'link "Cover of Stormy Nights Stormy Nights Jason Ashwood R LitRPG Top genre: LitRPG Apocalypse. Kill count: 97. The end of the world is just the beginning of the grind. 0"':
+    - /url: /indie/book/stormy-nights-34
+    - img "Cover of Stormy Nights"
+    - heading "Stormy Nights" [level=3]
+    - img
+    - paragraph: Jason Ashwood
+    - text: R LitRPG
+    - paragraph: "Top genre: LitRPG Apocalypse. Kill count: 97. The end of the world is just the beginning of the grind."
+    - img
+    - text: "0"
+  - link "Cover of Shadowed Obsession Shadowed Obsession Stormie Nights Unrated Dark Romance She thought she could outrun him. She was wrong. A dark, obsessive romance that pulls no punches. 0":
+    - /url: /indie/book/shadowed-obsession-33
+    - img "Cover of Shadowed Obsession"
+    - heading "Shadowed Obsession" [level=3]
+    - img
+    - paragraph: Stormie Nights
+    - text: Unrated Dark Romance
+    - paragraph: She thought she could outrun him. She was wrong. A dark, obsessive romance that pulls no punches.
+    - img
+    - text: "0"
+  - link "Cover of The Last Protocol at Midnight The Last Protocol at Midnight Michael Soeikon PG-13 Science Fiction A rogue AI sends one final signal before shutdown. The only person who receives it is the engineer who built it, and she has 12 hours to decide if it deserves to live. 0":
+    - /url: /indie/book/the-last-protocol-at-midnight-32
+    - img "Cover of The Last Protocol at Midnight"
+    - heading "The Last Protocol at Midnight" [level=3]
+    - img
+    - paragraph: Michael Soeikon
+    - text: PG-13 Science Fiction
+    - paragraph: A rogue AI sends one final signal before shutdown. The only person who receives it is the engineer who built it, and she has 12 hours to decide if it deserves to live.
+    - img
+    - text: "0"
+  - link "Quiet Rot Margaux Vane R Horror And Suspense In a small Southern town, a librarian discovers that the rare books collection has been quietly replaced with perfect forgeries. As she traces the fakes back decades, she finds herself entangled in a ... 3":
+    - /url: /indie/book/quiet-rot-27
+    - img
+    - heading "Quiet Rot" [level=3]
+    - img
+    - paragraph: Margaux Vane
+    - text: R Horror And Suspense
+    - paragraph: In a small Southern town, a librarian discovers that the rare books collection has been quietly replaced with perfect forgeries. As she traces the fakes back decades, she finds herself entangled in a ...
+    - img
+    - text: "3"
+  - link "The Vanishing Stacks Margaux Vane 4.5 R Horror And Suspense A slow-burn psychological thriller set in a crumbling public library where the books themselves seem to be disappearing -- along with the patrons who read them. When a young archivist uncovers a patte... 5":
+    - /url: /indie/book/the-vanishing-stacks-26
+    - img
+    - heading "The Vanishing Stacks" [level=3]
+    - img
+    - paragraph: Margaux Vane
+    - img
+    - text: 4.5 R Horror And Suspense
+    - paragraph: A slow-burn psychological thriller set in a crumbling public library where the books themselves seem to be disappearing -- along with the patrons who read them. When a young archivist uncovers a patte...
+    - img
+    - text: "5"
+  - link "Foremontation Margaux Vane 4.3 R Horror And Suspense A spine-chilling descent into forgotten histories and the shadows that refuse to stay buried. Margaux Vane delivers her most unsettling work yet. 18":
+    - /url: /indie/book/foremontation-25
+    - img
+    - heading "Foremontation" [level=3]
+    - img
+    - paragraph: Margaux Vane
+    - img
+    - text: 4.3 R Horror And Suspense
+    - paragraph: A spine-chilling descent into forgotten histories and the shadows that refuse to stay buried. Margaux Vane delivers her most unsettling work yet.
+    - img
+    - text: "18"
+  - link "Every Season a Garden Rowan Ashby 4.0 PG Cozy Fantasy A standalone cozy fantasy about a garden that grows memories instead of flowers, and the nonbinary herbalist who tends it through all four seasons of grief and renewal. 7":
+    - /url: /indie/book/every-season-a-garden-15
+    - img
+    - heading "Every Season a Garden" [level=3]
+    - img
+    - paragraph: Rowan Ashby
+    - img
+    - text: 4.0 PG Cozy Fantasy
+    - paragraph: A standalone cozy fantasy about a garden that grows memories instead of flowers, and the nonbinary herbalist who tends it through all four seasons of grief and renewal.
+    - img
+    - text: "7"
+  - link "A Spell for Sundays Rowan Ashby 4.0 PG Cozy Fantasy The sequel to The Hearthwick Apothecary. When a mysterious stranger arrives in Hearthwick with a curse that makes every day feel like Monday, only the village's combined magic — and a very good cup of... 7":
+    - /url: /indie/book/a-spell-for-sundays-14
+    - img
+    - heading "A Spell for Sundays" [level=3]
+    - img
+    - paragraph: Rowan Ashby
+    - img
+    - text: 4.0 PG Cozy Fantasy
+    - paragraph: The sequel to The Hearthwick Apothecary. When a mysterious stranger arrives in Hearthwick with a curse that makes every day feel like Monday, only the village's combined magic — and a very good cup of...
+    - img
+    - text: "7"
+  - link "The Hearthwick Apothecary Rowan Ashby 4.7 PG Cozy Fantasy A tired witch opens an apothecary in a village where magic is ordinary and the biggest crisis is that the local bakery is out of scones. A cozy fantasy about rest, recovery, and finding your people. 9":
+    - /url: /indie/book/the-hearthwick-apothecary-13
+    - img
+    - heading "The Hearthwick Apothecary" [level=3]
+    - img
+    - paragraph: Rowan Ashby
+    - img
+    - text: 4.7 PG Cozy Fantasy
+    - paragraph: A tired witch opens an apothecary in a village where magic is ordinary and the biggest crisis is that the local bakery is out of scones. A cozy fantasy about rest, recovery, and finding your people.
+    - img
+    - text: "9"
+  - link "The Map Makers of Mariposa Street Elena Vasquez 4.0 Everyone Middle Grade Three kids from different backgrounds discover that the murals in their neighborhood are actually maps to something extraordinary buried beneath the city. 9":
+    - /url: /indie/book/the-map-makers-of-mariposa-street-12
+    - img
+    - heading "The Map Makers of Mariposa Street" [level=3]
+    - img
+    - paragraph: Elena Vasquez
+    - img
+    - text: 4.0 Everyone Middle Grade
+    - paragraph: Three kids from different backgrounds discover that the murals in their neighborhood are actually maps to something extraordinary buried beneath the city.
+    - img
+    - text: "9"
+  - link "Luna and the Library of Lost Things Elena Vasquez 4.3 Everyone Middle Grade When 12-year-old Luna discovers that her library has a hidden basement full of books that were banned, burned, or forgotten, she teams up with her abuela's ghost to return them to the shelves. 8":
+    - /url: /indie/book/luna-and-the-library-of-lost-things-11
+    - img
+    - heading "Luna and the Library of Lost Things" [level=3]
+    - img
+    - paragraph: Elena Vasquez
+    - img
+    - text: 4.3 Everyone Middle Grade
+    - paragraph: When 12-year-old Luna discovers that her library has a hidden basement full of books that were banned, burned, or forgotten, she teams up with her abuela's ghost to return them to the shelves.
+    - img
+    - text: "8"
+  - link "Banchan for One Park Min-jun 4.0 PG Literary Fiction After his wife's death, an elderly Korean grocer begins leaving banchan — small side dishes — on the doorsteps of his neighbors. A novel about grief, community, and the language of food. 16":
+    - /url: /indie/book/banchan-for-one-10
+    - img
+    - heading "Banchan for One" [level=3]
+    - img
+    - paragraph: Park Min-jun
+    - img
+    - text: 4.0 PG Literary Fiction
+    - paragraph: After his wife's death, an elderly Korean grocer begins leaving banchan — small side dishes — on the doorsteps of his neighbors. A novel about grief, community, and the language of food.
+    - img
+    - text: "16"
+  - link "The Year of Returning Park Min-jun 5.0 PG-13 Literary Fiction A Korean-American professor returns to Seoul for the first time in twenty years to settle his mother's estate. What he finds forces him to reckon with the family he left behind and the identity he con... 6":
+    - /url: /indie/book/the-year-of-returning-9
+    - img
+    - heading "The Year of Returning" [level=3]
+    - img
+    - paragraph: Park Min-jun
+    - img
+    - text: 5.0 PG-13 Literary Fiction
+    - paragraph: A Korean-American professor returns to Seoul for the first time in twenty years to settle his mother's estate. What he finds forces him to reckon with the family he left behind and the identity he con...
+    - img
+    - text: "6"
+  - link "Stimming in Starlight Sage Delacroix 4.3 PG-13 Romance A nonbinary astronomer who stims by counting stars meets a synesthetic musician who sees colors in sound. Together they compose a love story the universe has been waiting for. 8":
+    - /url: /indie/book/stimming-in-starlight-8
+    - img
+    - heading "Stimming in Starlight" [level=3]
+    - img
+    - paragraph: Sage Delacroix
+    - img
+    - text: 4.3 PG-13 Romance
+    - paragraph: A nonbinary astronomer who stims by counting stars meets a synesthetic musician who sees colors in sound. Together they compose a love story the universe has been waiting for.
+    - img
+    - text: "8"
+  - link "Quiet Hours Sage Delacroix 4.0 PG Romance A library volunteer with social anxiety falls for the deaf patron who communicates through handwritten notes left in the margins of returned books. 7":
+    - /url: /indie/book/quiet-hours-7
+    - img
+    - heading "Quiet Hours" [level=3]
+    - img
+    - paragraph: Sage Delacroix
+    - img
+    - text: 4.0 PG Romance
+    - paragraph: A library volunteer with social anxiety falls for the deaf patron who communicates through handwritten notes left in the margins of returned books.
+    - img
+    - text: "7"
+  - link "Parallel Processing Sage Delacroix 4.2 PG-13 Romance An autistic software engineer and an ADHD project manager are forced to share an office. Their sensory needs clash, their communication styles collide, and their chemistry is undeniable. 8":
+    - /url: /indie/book/parallel-processing-6
+    - img
+    - heading "Parallel Processing" [level=3]
+    - img
+    - paragraph: Sage Delacroix
+    - img
+    - text: 4.2 PG-13 Romance
+    - paragraph: An autistic software engineer and an ADHD project manager are forced to share an office. Their sensory needs clash, their communication styles collide, and their chemistry is undeniable.
+    - img
+    - text: "8"
+  - link "Due Date J.T. Morales 4.0 R Thriller A library security guard with a photographic memory witnesses something he shouldn't have during closing time. Now he has 14 days — exactly one lending period — to prove what happened before the evide... 9":
+    - /url: /indie/book/due-date-5
+    - img
+    - heading "Due Date" [level=3]
+    - img
+    - paragraph: J.T. Morales
+    - img
+    - text: 4.0 R Thriller
+    - paragraph: A library security guard with a photographic memory witnesses something he shouldn't have during closing time. Now he has 14 days — exactly one lending period — to prove what happened before the evide...
+    - img
+    - text: "9"
+- contentinfo "Footer navigation":
+  - text: L30 Community Library
+  - status: Open until 8 PM
+  - paragraph: (555) 867-5309
+  - link "Bluesky":
+    - /url: https://bsky.app/profile/library2030.org
+  - link "Mastodon":
+    - /url: https://mastodon.social/@library2030
+  - link "Email Us":
+    - /url: mailto:howdy@littleschitt.com
+  - navigation "Footer navigation":
+    - heading "Services" [level=2]
+    - list:
+      - listitem:
+        - link "Catalog":
+          - /url: /catalog
+      - listitem:
+        - link "Events":
+          - /url: /events
+      - listitem:
+        - link "Digital Resources":
+          - /url: /digital
+      - listitem:
+        - link "Rooms":
+          - /url: /rooms
+      - listitem:
+        - link "Ask a Librarian":
+          - /url: /ask-librarian
+    - heading "About" [level=2]
+    - list:
+      - listitem:
+        - link "About":
+          - /url: /about
+      - listitem:
+        - link "Hours & Locations":
+          - /url: /branches
+      - listitem:
+        - link "Help Center":
+          - /url: /help
+      - listitem:
+        - link "Careers":
+          - /url: /careers
+      - listitem:
+        - link "Board Meetings":
+          - /url: /board/meetings
+    - heading "Legal" [level=2]
+    - list:
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms
+      - listitem:
+        - link "Accessibility":
+          - /url: /accessibility
+      - listitem:
+        - link "Status":
+          - /url: /status
+      - listitem:
+        - link "DMCA Notice":
+          - /url: /indie/dmca
+  - paragraph: Your donation keeps the library free, open, and growing for everyone.
+  - link "Donate":
+    - /url: /donate
+  - paragraph: © 2026 L30 Community Library
+- button "Back to top"
+- button "Open accessibility quick settings"
+```
