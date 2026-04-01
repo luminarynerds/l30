@@ -26557,6 +26557,14 @@ CREATE TABLE IF NOT EXISTS mending_queue (
 CREATE INDEX IF NOT EXISTS ix_mending_queue_priority_position ON mending_queue (priority, queue_position);
 CREATE INDEX IF NOT EXISTS ix_mending_queue_in_progress ON mending_queue (is_in_progress);
 
+-- Vetting Pipeline: Enum value renames (2026-04-01)
+ALTER TYPE ebooksubmissionstatus ADD VALUE IF NOT EXISTS 'automated_review';
+ALTER TYPE ebooksubmissionstatus ADD VALUE IF NOT EXISTS 'returned';
+ALTER TYPE ebooksubmissionstatus ADD VALUE IF NOT EXISTS 'declined';
+UPDATE indie_ebooks SET submission_status = 'returned' WHERE submission_status = 'revision_requested';
+UPDATE indie_ebooks SET submission_status = 'automated_review' WHERE submission_status = 'ai_review';
+UPDATE indie_ebooks SET submission_status = 'declined' WHERE submission_status = 'rejected';
+
 -- Vetting Pipeline: IndieAuthor new columns (2026-04-01)
 ALTER TABLE indie_authors ADD COLUMN IF NOT EXISTS resubmission_count INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE indie_authors ADD COLUMN IF NOT EXISTS resubmission_cooldown_until TIMESTAMPTZ;
