@@ -153,16 +153,16 @@ test.describe("Exploratory Sweep", () => {
         }
       })
 
-      // Set auth if needed
+      // Set auth if needed — must navigate to origin first to access localStorage
       const token = tokenCache[route.persona]
       if (token) {
-        await context.addCookies([])
+        await page.goto("/login", { waitUntil: "domcontentloaded", timeout: 10000 })
         await page.evaluate((t) => {
           localStorage.setItem("access_token", t)
         }, token)
       }
 
-      // Navigate
+      // Navigate to the actual route
       const response = await page.goto(route.path, {
         waitUntil: "domcontentloaded",
         timeout: 15000,
@@ -179,12 +179,17 @@ test.describe("Exploratory Sweep", () => {
         fullPage: true,
       })
 
-      // Accessibility snapshot
+      // Accessibility snapshot (ARIA tree)
       const snapshotFile = `snapshots/${pageSlug}.md`
-      const snapshot = await page.accessibility.snapshot()
+      let snapshotText: string
+      try {
+        snapshotText = await page.locator("body").ariaSnapshot()
+      } catch {
+        snapshotText = "(snapshot unavailable)"
+      }
       fs.writeFileSync(
         path.join(REPORT_DIR, snapshotFile),
-        `# ${route.label} (${route.path})\n\n\`\`\`json\n${JSON.stringify(snapshot, null, 2)}\n\`\`\`\n`,
+        `# ${route.label} (${route.path})\n\n\`\`\`yaml\n${snapshotText}\n\`\`\`\n`,
       )
 
       // Broken images check

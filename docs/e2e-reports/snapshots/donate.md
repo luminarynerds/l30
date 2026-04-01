@@ -1,0 +1,200 @@
+# Donate (/donate)
+
+```yaml
+- status: Navigated to Support Your Library
+- link "Skip to navigation":
+  - /url: "#main-navigation"
+- link "Skip to main content":
+  - /url: "#main-content"
+- link "Skip to footer":
+  - /url: "#footer"
+- banner:
+  - link "L30":
+    - /url: /
+  - navigation "Main navigation":
+    - link "Catalog":
+      - /url: /catalog
+    - link "Events":
+      - /url: /events
+    - button "Services, 7 items": Services
+    - button "Explore, 6 items": Explore
+    - button "Visit, 3 items": Visit
+    - link "Ask a Librarian":
+      - /url: /ask-librarian
+  - button "Search catalog"
+  - button "Enable quiet mode"
+  - button "Change language": en
+  - link "Donate":
+    - /url: /donate
+  - button "Get a Library Card"
+  - button "Account, 0 items": Account
+- text: "This is a demo environment. Data shown is fictional. Open Now Today: 9 AM - 8 PM"
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem: Donate
+  - heading "Support Your Library" [level=1]
+  - paragraph: Your generosity helps us serve our community with free access to books, programs, technology, and so much more. Every donation makes a difference.
+  - heading "Why Your Support Matters" [level=2]
+  - paragraph: While the library receives public funding, donations allow us to go beyond the basics-expanding our collection, offering more programs, and serving more people. As a 501(c)(3) nonprofit, all donations are tax-deductible.
+  - text: Tax-deductible 100% stays local Immediate impact
+  - heading "Giving Levels" [level=2]
+  - img
+  - heading "Friend" [level=3]
+  - paragraph: $25
+  - paragraph: Perfect for showing your support
+  - list:
+    - listitem: Recognition on our donor wall
+    - listitem: Quarterly newsletter
+  - img
+  - heading "Supporter" [level=3]
+  - paragraph: $50
+  - paragraph: Help us expand our collection
+  - list:
+    - listitem: All Friend benefits
+    - listitem: Invitation to donor appreciation events
+    - listitem: Early access to program registration
+  - img
+  - heading "Patron" [level=3]
+  - paragraph: $100
+  - paragraph: Make a meaningful impact
+  - list:
+    - listitem: All Supporter benefits
+    - listitem: Name on a bookplate in a new book
+    - listitem: Private library tour
+  - img
+  - heading "Benefactor" [level=3]
+  - paragraph: $250+
+  - paragraph: Transform our community
+  - list:
+    - listitem: All Patron benefits
+    - listitem: Recognition at annual gala
+    - listitem: Meet with library director
+    - listitem: Input on collection development
+  - heading "How to Donate" [level=2]
+  - heading "Online" [level=3]
+  - paragraph: Make a secure online donation using credit card, debit card, or PayPal. One-time or monthly giving options available.
+  - button "Donate Now"
+  - heading "By Mail" [level=3]
+  - paragraph: "Send a check payable to \"L30 Library Foundation\" to:"
+  - text: 123 Main Street Our Town, SN 12345
+  - heading "In Person" [level=3]
+  - paragraph: Visit the circulation desk during library hours to make a donation by cash, check, or card.
+  - link "View hours & location":
+    - /url: /contact
+  - heading "Where Your Donation Goes" [level=2]
+  - paragraph: Choose to direct your gift to a specific area, or let us use it where it's needed most.
+  - img
+  - heading "Indie Vault Access Cards" [level=3]
+  - paragraph: Fund access cards that let patrons borrow eBooks from independent authors. Every card supports local writers and expands our indie collection.
+  - img
+  - heading "Children's Programs" [level=3]
+  - paragraph: Fund storytime sessions, summer reading programs, and early literacy initiatives that help kids develop a love for reading.
+  - img
+  - heading "Technology Access" [level=3]
+  - paragraph: Support public computer access, WiFi infrastructure, and digital literacy classes for community members.
+  - img
+  - heading "Collection Expansion" [level=3]
+  - paragraph: Help us add new books, audiobooks, DVDs, and digital resources to serve diverse community interests.
+  - img
+  - heading "Community Events" [level=3]
+  - paragraph: Enable author visits, workshops, book clubs, and cultural programs that bring our community together.
+  - heading "Other Ways to Give" [level=2]
+  - heading "Memorial & Honor Gifts" [level=3]
+  - paragraph: Celebrate a loved one with a gift in their name. We'll place a bookplate in a new book and notify the honoree or family. A meaningful way to support the library while honoring someone special.
+  - heading "Fund-a-Book" [level=3]
+  - paragraph: Sponsor a specific book for the collection — $25-50 adds a new title with a bookplate in your name. Great for birthdays, retirements, or just because you think everyone should read it.
+  - heading "Planned Giving" [level=3]
+  - paragraph: Include the library in your will or estate plan to leave a lasting legacy for future generations. Contact us to discuss options.
+  - heading "In-Kind Donations" [level=3]
+  - paragraph: Donate gently used books, technology equipment, or supplies. Please call ahead to confirm we can accept your items.
+  - heading "Corporate Sponsorship" [level=3]
+  - paragraph: Partner with us to sponsor programs, events, or facility improvements. We offer recognition opportunities at various levels.
+  - heading "Volunteer" [level=3]
+  - paragraph: Give the gift of time! Help with shelving, programs, events, or special projects. Your time makes a real difference.
+  - heading "Gift an Indie Vault Access Card" [level=3]
+  - paragraph: Know a reader who loves discovering new voices? Indie Vault cards give patrons access to our growing collection of eBooks from independent authors. Cards start at $25 and directly support both the library and local writers.
+  - link "Learn about Vault Access Cards":
+    - /url: /indie/vault/subscribe
+    - text: Learn about Vault Access Cards
+    - img
+  - heading "Questions About Giving?" [level=2]
+  - paragraph: We're happy to discuss giving options, memorial gifts, matching programs, or any other questions you have.
+  - link "(555) 867-5309":
+    - /url: tel:5558675309
+  - link "giving@littleschitt.com":
+    - /url: mailto:giving@littleschitt.com
+  - heading "Thank You for Your Support" [level=2]
+  - paragraph: Every gift, no matter the size, helps us continue serving our community. We are grateful for your generosity.
+- contentinfo "Footer navigation":
+  - text: L30 Community Library
+  - status: Open until 8 PM
+  - paragraph: (555) 867-5309
+  - link "Bluesky":
+    - /url: https://bsky.app/profile/library2030.org
+  - link "Mastodon":
+    - /url: https://mastodon.social/@library2030
+  - link "Email Us":
+    - /url: mailto:howdy@littleschitt.com
+  - navigation "Footer navigation":
+    - heading "Services" [level=2]
+    - list:
+      - listitem:
+        - link "Catalog":
+          - /url: /catalog
+      - listitem:
+        - link "Events":
+          - /url: /events
+      - listitem:
+        - link "Digital Resources":
+          - /url: /digital
+      - listitem:
+        - link "Rooms":
+          - /url: /rooms
+      - listitem:
+        - link "Ask a Librarian":
+          - /url: /ask-librarian
+    - heading "About" [level=2]
+    - list:
+      - listitem:
+        - link "About":
+          - /url: /about
+      - listitem:
+        - link "Hours & Locations":
+          - /url: /branches
+      - listitem:
+        - link "Help Center":
+          - /url: /help
+      - listitem:
+        - link "Careers":
+          - /url: /careers
+      - listitem:
+        - link "Board Meetings":
+          - /url: /board/meetings
+    - heading "Legal" [level=2]
+    - list:
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms
+      - listitem:
+        - link "Accessibility":
+          - /url: /accessibility
+      - listitem:
+        - link "Status":
+          - /url: /status
+      - listitem:
+        - link "DMCA Notice":
+          - /url: /indie/dmca
+  - paragraph: Your donation keeps the library free, open, and growing for everyone.
+  - link "Donate":
+    - /url: /donate
+  - paragraph: © 2026 L30 Community Library
+- button "Back to top"
+- button "Open accessibility quick settings"
+```

@@ -1,0 +1,154 @@
+# Accessibility (/accessibility)
+
+```yaml
+- status: Navigated to Accessibility
+- link "Skip to navigation":
+  - /url: "#main-navigation"
+- link "Skip to main content":
+  - /url: "#main-content"
+- link "Skip to footer":
+  - /url: "#footer"
+- banner:
+  - link "L30":
+    - /url: /
+  - navigation "Main navigation":
+    - link "Catalog":
+      - /url: /catalog
+    - link "Events":
+      - /url: /events
+    - button "Services, 7 items": Services
+    - button "Explore, 6 items": Explore
+    - button "Visit, 3 items": Visit
+    - link "Ask a Librarian":
+      - /url: /ask-librarian
+  - button "Search catalog"
+  - button "Enable quiet mode"
+  - button "Change language": en
+  - link "Donate":
+    - /url: /donate
+  - button "Get a Library Card"
+  - button "Account, 0 items": Account
+- text: "This is a demo environment. Data shown is fictional. Open Now Today: 9 AM - 8 PM"
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Home":
+          - /url: /
+      - listitem: Accessibility Settings
+  - heading "Accessibility" [level=1]
+  - paragraph: Our commitment to inclusive access
+  - paragraph: L30 Community Library is committed to ensuring that our services, facilities, and digital resources are accessible to all members of our community.
+  - heading "Accessibility Statement" [level=2]
+  - paragraph: We strive to comply with the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA and applicable accessibility standards. We are continuously working to improve the accessibility of our website and services.
+  - paragraph: Our goal is to provide an equitable experience for all patrons, regardless of ability.
+  - heading "Visual Accessibility" [level=3]
+  - list:
+    - listitem: • Large print books and materials
+    - listitem: • Screen magnification software on public computers
+    - listitem: • JAWS and NVDA screen readers available
+    - listitem: • High contrast website option
+    - listitem: • Braille materials and BARD access (BARD is a free audiobook library from the Library of Congress for people with reading disabilities)
+  - heading "Hearing Accessibility" [level=3]
+  - list:
+    - listitem: • Hearing loop system at service desks
+    - listitem: • Video relay service (VRS) available
+    - listitem: • Captioned videos and programs
+    - listitem: • ASL interpretation upon request for events
+    - listitem: • Visual alerts and notifications
+  - heading "Physical Accessibility" [level=3]
+  - list:
+    - listitem: • Wheelchair accessible entrance and aisles
+    - listitem: • Accessible parking spaces near entrance
+    - listitem: • Elevator access to all floors
+    - listitem: • Adjustable height computer workstations
+    - listitem: • Home delivery service for patrons who cannot visit
+  - heading "Digital Accessibility" [level=3]
+  - list:
+    - listitem: • WCAG 2.1 Level AA compliant website
+    - listitem: • Keyboard navigation support
+    - listitem: • Screen reader compatible catalog
+    - listitem: • Text resizing without loss of functionality
+    - listitem: • Alternative text for images
+  - heading "Assistive Technology Available" [level=2]
+  - paragraph: Screen Readers
+  - paragraph: JAWS, NVDA
+  - paragraph: Magnification
+  - paragraph: ZoomText, Built-in
+  - paragraph: Voice Control
+  - paragraph: Dragon, Voice Access
+  - paragraph: Alternative Input
+  - paragraph: Switch access, Eye tracking
+  - heading "Accessibility Feedback" [level=3]
+  - paragraph: "We want to hear from you about accessibility. Please tell us if you encounter barriers such as: website difficult to read, confusing instructions, missing video captions, buttons too small to click, or staff not understanding your accessibility needs. Contact us:"
+  - text: (555) 123-4567 howdy@littleschitt.com
+  - paragraph: We respond to accessibility feedback within 2 business days (Monday through Friday). If we cannot fix the issue immediately, we will explain what we are doing and when you can expect a solution.
+- contentinfo "Footer navigation":
+  - text: L30 Community Library
+  - status: Open until 8 PM
+  - paragraph: (555) 867-5309
+  - link "Bluesky":
+    - /url: https://bsky.app/profile/library2030.org
+  - link "Mastodon":
+    - /url: https://mastodon.social/@library2030
+  - link "Email Us":
+    - /url: mailto:howdy@littleschitt.com
+  - navigation "Footer navigation":
+    - heading "Services" [level=2]
+    - list:
+      - listitem:
+        - link "Catalog":
+          - /url: /catalog
+      - listitem:
+        - link "Events":
+          - /url: /events
+      - listitem:
+        - link "Digital Resources":
+          - /url: /digital
+      - listitem:
+        - link "Rooms":
+          - /url: /rooms
+      - listitem:
+        - link "Ask a Librarian":
+          - /url: /ask-librarian
+    - heading "About" [level=2]
+    - list:
+      - listitem:
+        - link "About":
+          - /url: /about
+      - listitem:
+        - link "Hours & Locations":
+          - /url: /branches
+      - listitem:
+        - link "Help Center":
+          - /url: /help
+      - listitem:
+        - link "Careers":
+          - /url: /careers
+      - listitem:
+        - link "Board Meetings":
+          - /url: /board/meetings
+    - heading "Legal" [level=2]
+    - list:
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms
+      - listitem:
+        - link "Accessibility":
+          - /url: /accessibility
+      - listitem:
+        - link "Status":
+          - /url: /status
+      - listitem:
+        - link "DMCA Notice":
+          - /url: /indie/dmca
+  - paragraph: Your donation keeps the library free, open, and growing for everyone.
+  - link "Donate":
+    - /url: /donate
+  - paragraph: © 2026 L30 Community Library
+- button "Back to top"
+- button "Open accessibility quick settings"
+```
