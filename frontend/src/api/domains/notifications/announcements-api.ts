@@ -95,7 +95,7 @@ export async function getAnnouncement(id: number): Promise<Announcement> {
 export async function createAnnouncement(data: AnnouncementCreateData): Promise<Announcement> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Announcement>('/admin/announcements', {
+    return await fetchApi<Announcement>('/announcements', {
       method: 'POST',
       ...(token ? { token } : {}),
       body: data,
@@ -108,7 +108,7 @@ export async function createAnnouncement(data: AnnouncementCreateData): Promise<
 export async function updateAnnouncement(id: number, data: AnnouncementUpdateData): Promise<Announcement> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Announcement>(`/admin/announcements/${id}`, {
+    return await fetchApi<Announcement>(`/announcements/${id}`, {
       method: 'PUT',
       ...(token ? { token } : {}),
       body: data,
@@ -121,7 +121,7 @@ export async function updateAnnouncement(id: number, data: AnnouncementUpdateDat
 export async function deleteAnnouncement(id: number): Promise<void> {
   const token = getAccessToken()
   try {
-    await fetchApi<void>(`/admin/announcements/${id}`, {
+    await fetchApi<void>(`/announcements/${id}`, {
       method: 'DELETE',
       ...(token ? { token } : {}),
       skipJsonParse: true,
@@ -134,7 +134,7 @@ export async function deleteAnnouncement(id: number): Promise<void> {
 export async function toggleAnnouncement(id: number): Promise<Announcement> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Announcement>(`/admin/announcements/${id}/toggle`, {
+    return await fetchApi<Announcement>(`/announcements/admin/announcements/${id}/toggle`, {
       method: 'PATCH',
       ...(token ? { token } : {}),
     })
@@ -146,7 +146,7 @@ export async function toggleAnnouncement(id: number): Promise<Announcement> {
 export async function getAnnouncementStats(): Promise<AnnouncementStats> {
   const token = getAccessToken()
   try {
-    return await fetchApi<AnnouncementStats>('/admin/announcements/stats/summary', { ...(token ? { token } : {}) })
+    return await fetchApi<AnnouncementStats>('/announcements/admin/announcements/stats/summary', { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     throw new Error(extractErrorMessage(error, 'Request failed'))
   }
