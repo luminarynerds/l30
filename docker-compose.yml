@@ -164,6 +164,7 @@ services:
       - LIBERLIBRARY_LIBRARY_ID=${LIBERLIBRARY_LIBRARY_ID:-lsc}
       - LIBERLIBRARY_TIMEOUT_SECONDS=${LIBERLIBRARY_TIMEOUT_SECONDS:-10}
       - LIBERLIBRARY_PATRON_HASH_SECRET=${LIBERLIBRARY_PATRON_HASH_SECRET}
+      - TESTING_ENABLED=${TESTING_ENABLED:-false}
     volumes:
       - l30_uploads:/app/uploads
       - ./backend/scripts:/app/scripts:ro
