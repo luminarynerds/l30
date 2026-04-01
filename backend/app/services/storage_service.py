@@ -150,7 +150,8 @@ class LocalStorageBackend(StorageBackend):
             await f.write(data)
 
         logger.info(f"Uploaded file to local storage: {key}")
-        return str(full_path)
+        # Return web-accessible path, not filesystem path
+        return f"/uploads/{key}"
 
     async def download(self, key: str) -> bytes:
         """Download file from local filesystem."""
@@ -175,13 +176,8 @@ class LocalStorageBackend(StorageBackend):
         return self._get_full_path(key).exists()
 
     async def get_url(self, key: str, expires_in: int = 3600) -> str:
-        """
-        Get path to local file.
-
-        Note: For local storage, this returns the filesystem path.
-        In production with a web server, this would need to be mapped to a URL.
-        """
-        return str(self._get_full_path(key))
+        """Get web-accessible URL for a local file."""
+        return f"/uploads/{key}"
 
     async def move(self, source_key: str, dest_key: str) -> bool:
         """Move file within local filesystem."""
