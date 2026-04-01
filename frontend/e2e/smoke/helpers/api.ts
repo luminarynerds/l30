@@ -1,3 +1,4 @@
+import fs from "fs"
 import { API_BASE, API_PREFIX, testPrefix } from "../smoke.config"
 
 const BASE = `${API_BASE}${API_PREFIX}`
@@ -79,31 +80,28 @@ export class SmokeApiClient {
   // --- Catalog ---
 
   async createCatalogItem(suffix: string): Promise<CatalogItem> {
-    const barcode = `TEST-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
     return apiCall<CatalogItem>("POST", "/staff/catalog", this.token, {
       title: `${testPrefix()} ${suffix}`,
       author: "Smoke Test Author",
       item_type: "book",
-      isbn: null,
-      barcode,
     })
   }
 
-  // --- Circulation (staff) ---
+  // --- Circulation ---
 
-  async quickCheckout(patronId: number, barcode: string): Promise<Checkout> {
-    return apiCall<Checkout>(
-      "POST",
-      `/staff/patrons/${patronId}/quick-checkout`,
-      this.token,
-      { barcode },
-    )
+  /** Self-checkout: current user checks out the item to themselves. */
+  async checkout(itemId: number): Promise<Checkout> {
+    return apiCall<Checkout>("POST", "/circulation/checkout", this.token, {
+      item_id: itemId,
+    })
   }
 
+  /** Staff: view a patron's checkouts. */
   async getPatronCheckouts(patronId: number): Promise<Checkout[]> {
     return apiCall<Checkout[]>("GET", `/staff/patrons/${patronId}/checkouts`, this.token)
   }
 
+  /** Return / check in an item. */
   async checkin(checkoutId: number): Promise<Checkout> {
     return apiCall<Checkout>(
       "POST",
@@ -220,4 +218,14 @@ export async function createClient(
   if (!res.ok) throw new Error(`Login failed for ${email}: ${res.status}`)
   const data = await res.json()
   return new SmokeApiClient(data.access_token)
+}
+
+/** Create a client from a saved storage state file (avoids extra login calls). */
+export function createClientFromStorageState(storagePath: string): SmokeApiClient {
+  const raw = JSON.parse(fs.readFileSync(storagePath, "utf-8"))
+  const tokenEntry = raw.origins?.[0]?.localStorage?.find(
+    (e: { name: string }) => e.name === "access_token",
+  )
+  if (!tokenEntry?.value) throw new Error(`No access_token in ${storagePath}`)
+  return new SmokeApiClient(tokenEntry.value)
 }

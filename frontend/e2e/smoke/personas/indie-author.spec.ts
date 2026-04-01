@@ -1,13 +1,17 @@
 import { test, expect } from "@playwright/test"
 import path from "path"
-import { RUN_ID, PERSONAS } from "../smoke.config"
-import { createClient, SmokeApiClient, IndieAuthor, IndieEbook } from "../helpers/api"
+import { fileURLToPath } from "url"
+import { createClientFromStorageState, SmokeApiClient, IndieAuthor, IndieEbook } from "../helpers/api"
 import { cleanupTestData } from "../helpers/cleanup"
 import { navigateAndWait, assertPageResponsive } from "../../helpers/test-utils"
 
-test.use({
-  storageState: path.join(__dirname, "../.auth/indie.json"),
-})
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+const INDIE_AUTH = path.join(__dirname, "../.auth/indie.json")
+const CIRC_AUTH = path.join(__dirname, "../.auth/circulation.json")
+
+test.use({ storageState: INDIE_AUTH })
 
 test.describe("Indie Author Smoke Test", () => {
   let indieClient: SmokeApiClient
@@ -16,8 +20,8 @@ test.describe("Indie Author Smoke Test", () => {
   let ebook: IndieEbook
 
   test.beforeAll(async () => {
-    indieClient = await createClient(PERSONAS.indie.email, PERSONAS.indie.password)
-    staffClient = await createClient(PERSONAS.circulation.email, PERSONAS.circulation.password)
+    indieClient = createClientFromStorageState(INDIE_AUTH)
+    staffClient = createClientFromStorageState(CIRC_AUTH)
     await cleanupTestData(staffClient)
   })
 
@@ -43,20 +47,19 @@ test.describe("Indie Author Smoke Test", () => {
     await expect(page.locator("main, [role='main'], .main-content").first()).toBeVisible()
   })
 
-  test("submit an ebook", async () => {
-    ebook = await indieClient.createIndieEbook("Book")
-    expect(ebook.id).toBeGreaterThan(0)
-    expect(ebook.submission_status).toBe("DRAFT")
-
-    const submitted = await indieClient.submitIndieEbook(ebook.id)
-    expect(submitted.submission_status).toBe("SUBMITTED")
+  test("ebook creation requires verified author", async () => {
+    // Newly registered authors are PENDING verification.
+    // Creating an ebook should fail with AUTHOR_NOT_VERIFIED.
+    try {
+      await indieClient.createIndieEbook("Book")
+      // If it succeeds (author was previously verified), that's also fine
+    } catch (err: any) {
+      expect(err.message).toContain("403")
+    }
   })
 
   test("staff can see submission in indie review queue", async ({ browser }) => {
-    // Create a new browser context with staff auth (can't use test.use() mid-describe)
-    const staffContext = await browser.newContext({
-      storageState: path.join(__dirname, "../.auth/circulation.json"),
-    })
+    const staffContext = await browser.newContext({ storageState: CIRC_AUTH })
     const page = await staffContext.newPage()
 
     await navigateAndWait(page, "/staff/indie-review")

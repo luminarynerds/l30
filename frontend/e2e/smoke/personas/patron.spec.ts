@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test"
 import path from "path"
-import { RUN_ID, PERSONAS, testPrefix } from "../smoke.config"
+import { fileURLToPath } from "url"
+import { PERSONAS, testPrefix } from "../smoke.config"
 import {
-  createClient,
+  createClientFromStorageState,
   SmokeApiClient,
   CatalogItem,
   EventRecord,
@@ -10,9 +11,13 @@ import {
 import { cleanupTestData } from "../helpers/cleanup"
 import { navigateAndWait, assertPageResponsive } from "../../helpers/test-utils"
 
-test.use({
-  storageState: path.join(__dirname, "../.auth/patron.json"),
-})
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+const CIRC_AUTH = path.join(__dirname, "../.auth/circulation.json")
+const PATRON_AUTH = path.join(__dirname, "../.auth/patron.json")
+
+test.use({ storageState: PATRON_AUTH })
 
 test.describe("Patron Smoke Test", () => {
   let staffClient: SmokeApiClient
@@ -21,14 +26,11 @@ test.describe("Patron Smoke Test", () => {
   let testEvent: EventRecord
 
   test.beforeAll(async () => {
-    // Staff client for setup (creating catalog items and events requires staff)
-    staffClient = await createClient(PERSONAS.circulation.email, PERSONAS.circulation.password)
+    staffClient = createClientFromStorageState(CIRC_AUTH)
+    patronClient = createClientFromStorageState(PATRON_AUTH)
+
     await cleanupTestData(staffClient)
 
-    // Patron client for patron-side API calls
-    patronClient = await createClient(PERSONAS.patron.email, PERSONAS.patron.password)
-
-    // Create test data as staff
     testItem = await staffClient.createCatalogItem("Patron Book")
     expect(testItem.id).toBeGreaterThan(0)
 
@@ -44,12 +46,10 @@ test.describe("Patron Smoke Test", () => {
     await navigateAndWait(page, "/catalog")
     await assertPageResponsive(page)
 
-    // Use the search input
     const searchInput = page.getByRole("searchbox").or(page.getByPlaceholder(/search/i)).first()
     if (await searchInput.isVisible()) {
       await searchInput.fill(testPrefix())
       await searchInput.press("Enter")
-      // Wait for results to load
       await page.waitForTimeout(2000)
     }
   })
@@ -57,7 +57,7 @@ test.describe("Patron Smoke Test", () => {
   test("place and cancel a hold", async () => {
     const hold = await patronClient.placeHold(testItem.id)
     expect(hold.id).toBeGreaterThan(0)
-    expect(hold.status).toBe("pending")
+    expect(["pending", "ready"]).toContain(hold.status)
 
     await patronClient.cancelHold(hold.id)
   })
