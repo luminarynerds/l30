@@ -160,6 +160,7 @@ export default function BannedBooksPage() {
             <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
               Challenge Statistics
             </h2>
+            <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 ml-1">All Time</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
@@ -396,6 +397,9 @@ export default function BannedBooksPage() {
             You will receive a written response within 30 days.
           </p>
 
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
+            You'll need the title of the material and a description of your concern. Takes about 5 minutes.
+          </p>
           <button
             type="button"
             onClick={() => setShowForm(!showForm)}
@@ -565,6 +569,9 @@ export default function BannedBooksPage() {
               Banned Books Week
             </h2>
           </div>
+          <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light mb-2">
+            Next: September 20-26, 2026
+          </p>
           <p className="text-lsc-dark/80 dark:text-lsc-cream/90 mb-4">
             Every year during the last week of September, libraries across the country celebrate
             Banned Books Week - an annual event celebrating the freedom to read. Join us for
