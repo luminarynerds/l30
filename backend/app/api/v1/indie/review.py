@@ -375,7 +375,6 @@ async def run_ai_review(ebook_id: int):
                 )
                 ebook.submission_status = EbookSubmissionStatus.RETURNED
                 ebook.rejection_reason = f"Automated review: {feedback}"
-                ebook.revision_count = (ebook.revision_count or 0) + 1
             else:
                 # Green or yellow → staff review
                 ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW

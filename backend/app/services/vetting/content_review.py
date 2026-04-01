@@ -88,13 +88,8 @@ class ContentReviewService:
 
             return self._build_result(validated)
 
-        except OllamaError as e:
-            logger.error("Content review Ollama error: %s", e)
-            return TrackResult(
-                track="content",
-                status=TrackStatus.ERROR,
-                error=str(e),
-            )
+        except OllamaError:
+            raise  # Let pipeline retry logic handle Ollama failures
         except Exception as e:
             logger.error("Content review unexpected error: %s", e)
             return TrackResult(
