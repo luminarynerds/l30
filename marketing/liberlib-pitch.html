@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>liberlib / the library is the publisher</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --cream: #F5F0E8;
+  --warm-white: #FAF7F2;
+  --ink: #2C2A26;
+  --ink-light: #5C5A54;
+  --ink-faint: #9C9A92;
+  --rust: #B85C38;
+  --rust-light: #D4845C;
+  --teal: #2A7C6F;
+  --teal-light: #E1F0ED;
+  --gold: #C49A3C;
+  --gold-light: #F5EDD8;
+  --border: #D4CFC4;
+  --border-dark: #A8A49A;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Lora', Georgia, serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding-bottom: 2.5rem;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 3rem;
+}
+
+.header h1 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.8rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+}
+
+.header h1 span {
+  color: var(--rust);
+}
+
+.header .subtitle {
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--ink-light);
+  margin-bottom: 1rem;
+}
+
+.header .tagline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--rust);
+  border: 1.5px solid var(--rust);
+  display: inline-block;
+  padding: 0.35rem 1.2rem;
+}
+
+/* Section titles */
+.section-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-num {
+  color: var(--rust);
+  margin-right: 0.5rem;
+}
+
+/* Three Rules */
+.rules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-bottom: 3rem;
+  border: 1.5px solid var(--ink);
+}
+
+.rule {
+  padding: 1.5rem;
+  border-right: 1px solid var(--border);
+  background: var(--warm-white);
+}
+
+.rule:last-child { border-right: none; }
+
+.rule-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2rem;
+  font-weight: 500;
+  color: var(--rust);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.rule h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.rule p {
+  font-size: 0.85rem;
+  color: var(--ink-light);
+  line-height: 1.5;
+}
+
+/* Product lanes */
+.lanes {
+  margin-bottom: 3rem;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: 140px 1fr 180px;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  background: var(--warm-white);
+}
+
+.lane:last-child { border-bottom: 1px solid var(--border); }
+
+.lane-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 1rem 1.2rem;
+  border-right: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+}
+
+.lane-label .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 0.6rem;
+  flex-shrink: 0;
+}
+
+.lane-desc {
+  padding: 1rem 1.2rem;
+  font-size: 0.88rem;
+  color: var(--ink-light);
+  border-right: 1px solid var(--border);
+}
+
+.lane-legal {
+  padding: 1rem 1.2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  display: flex;
+  align-items: center;
+}
+
+.lane:nth-child(1) .dot { background: var(--teal); }
+.lane:nth-child(2) .dot { background: var(--rust); }
+.lane:nth-child(3) .dot { background: var(--gold); }
+.lane:nth-child(4) .dot { background: var(--ink-faint); }
+
+/* Pipeline */
+.pipeline {
+  margin-bottom: 3rem;
+}
+
+.pipeline-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border: 1.5px solid var(--ink);
+  background: var(--warm-white);
+}
+
+.pipeline-step {
+  flex: 1;
+  padding: 1.2rem 1rem;
+  border-right: 1px solid var(--border);
+  position: relative;
+  text-align: center;
+}
+
+.pipeline-step:last-child { border-right: none; }
+
+.pipeline-step::after {
+  content: '\2192';
+  position: absolute;
+  right: -0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--rust);
+  font-size: 1rem;
+  z-index: 1;
+  background: var(--warm-white);
+  padding: 0 0.1rem;
+}
+
+.pipeline-step:last-child::after { content: ''; }
+
+.step-icon {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--rust);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+}
+
+.step-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+
+.step-detail {
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+}
+
+/* Flywheel */
+.flywheel {
+  margin-bottom: 3rem;
+}
+
+.flywheel-ring {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border: 1.5px solid var(--ink);
+}
+
+.flywheel-cell {
+  padding: 1.2rem;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--warm-white);
+  position: relative;
+}
+
+.flywheel-cell:nth-child(4),
+.flywheel-cell:nth-child(8) { border-right: none; }
+
+.flywheel-cell:nth-child(n+5) { border-bottom: none; }
+
+.flywheel-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--ink-faint);
+  margin-bottom: 0.3rem;
+}
+
+.flywheel-cell h4 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.flywheel-cell p {
+  font-size: 0.75rem;
+  color: var(--ink-light);
+}
+
+.flywheel-arrow {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--rust);
+  position: absolute;
+  right: 0.5rem;
+  top: 0.5rem;
+  font-size: 0.7rem;
+}
+
+/* Timeline */
+.timeline {
+  margin-bottom: 3rem;
+}
+
+.timeline-grid {
+  display: grid;
+  grid-template-columns: 80px 1fr 1fr;
+  border: 1.5px solid var(--ink);
+}
+
+.timeline-header {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--cream);
+  border-right: 1px solid var(--ink-light);
+}
+
+.timeline-header:last-child { border-right: none; }
+
+.timeline-row {
+  display: contents;
+}
+
+.timeline-decade {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  font-size: 0.85rem;
+  padding: 0.8rem 1rem;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--warm-white);
+  color: var(--rust);
+}
+
+.timeline-access,
+.timeline-maker {
+  padding: 0.8rem 1rem;
+  font-size: 0.8rem;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--warm-white);
+  color: var(--ink-light);
+}
+
+.timeline-maker { border-right: none; }
+
+.timeline-row:last-child .timeline-decade,
+.timeline-row:last-child .timeline-access,
+.timeline-row:last-child .timeline-maker { border-bottom: none; }
+
+.timeline-row:last-child .timeline-decade,
+.timeline-row:last-child .timeline-access,
+.timeline-row:last-child .timeline-maker {
+  background: var(--gold-light);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.timeline-row:last-child .timeline-decade {
+  color: var(--rust);
+}
+
+/* Stack */
+.stack {
+  margin-bottom: 3rem;
+}
+
+.stack-grid {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  border: 1.5px solid var(--ink);
+}
+
+.stack-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.8rem 1rem;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--warm-white);
+  color: var(--ink);
+}
+
+.stack-value {
+  padding: 0.8rem 1rem;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--warm-white);
+  color: var(--ink-light);
+}
+
+.stack-label:nth-last-child(2),
+.stack-value:last-child { border-bottom: none; }
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding-top: 2.5rem;
+  border-top: 2px solid var(--ink);
+  margin-top: 1rem;
+}
+
+.footer p {
+  font-size: 0.85rem;
+  color: var(--ink-light);
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+
+.footer .credit {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .rules { grid-template-columns: 1fr; }
+  .rule { border-right: none; border-bottom: 1px solid var(--border); }
+  .rule:last-child { border-bottom: none; }
+  .lane { grid-template-columns: 1fr; }
+  .lane-label, .lane-desc { border-right: none; }
+  .pipeline-flow { flex-direction: column; }
+  .pipeline-step { border-right: none; border-bottom: 1px solid var(--border); }
+  .pipeline-step:last-child { border-bottom: none; }
+  .pipeline-step::after { content: ''; }
+  .flywheel-ring { grid-template-columns: repeat(2, 1fr); }
+  .flywheel-cell:nth-child(2),
+  .flywheel-cell:nth-child(4),
+  .flywheel-cell:nth-child(6),
+  .flywheel-cell:nth-child(8) { border-right: none; }
+  .flywheel-cell { border-bottom: 1px solid var(--border); }
+  .flywheel-cell:nth-child(n+7) { border-bottom: none; }
+  .timeline-grid { grid-template-columns: 60px 1fr 1fr; }
+  .header h1 { font-size: 2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <h1><span>liber</span>lib</h1>
+    <div class="subtitle">the library is the publisher</div>
+    <div class="tagline">Makerspace &rarr; Marketplace</div>
+  </div>
+
+  <!-- Three Rules -->
+  <div class="section-title"><span class="section-num">01</span>Three rules</div>
+  <div class="rules">
+    <div class="rule">
+      <div class="rule-number">1</div>
+      <h3>The author owns it.</h3>
+      <p>Full copyright stays with the author. Always. CC BY-NC-ND 4.0 grants libraries the right to lend. Author can leave anytime.</p>
+    </div>
+    <div class="rule">
+      <div class="rule-number">2</div>
+      <h3>The author gets paid.</h3>
+      <p>Every checkout, every print, a royalty flows to the author. No buyouts, no "exposure," no complicated licensing tiers.</p>
+    </div>
+    <div class="rule">
+      <div class="rule-number">3</div>
+      <h3>The library is a shelf.</h3>
+      <p>Libraries host and lend. They don't own, edit, or take responsibility for content. Same legal posture as any platform.</p>
+    </div>
+  </div>
+
+  <!-- Royalty Succession -->
+  <div class="lanes" style="margin-bottom: 3rem;">
+    <div class="section-title"><span class="section-num">01b</span>Royalty succession</div>
+    <div class="lane">
+      <div class="lane-label"><span class="dot" style="background: var(--teal);"></span>Author active</div>
+      <div class="lane-desc">Royalties flow to the author. Standard path.</div>
+      <div class="lane-legal">Author gets paid</div>
+    </div>
+    <div class="lane">
+      <div class="lane-label"><span class="dot" style="background: var(--rust);"></span>Author leaves</div>
+      <div class="lane-desc">Royalties redirect to the vetting library. Library chooses: in-kind credit toward platform fees, ISBNs, and POD orders, or Stripe withdrawal. All balances zero at FY end. Unclaimed funds go to the reserve.</div>
+      <div class="lane-legal">In-kind or withdraw</div>
+    </div>
+    <div class="lane">
+      <div class="lane-label"><span class="dot" style="background: var(--gold);"></span>Library leaves</div>
+      <div class="lane-desc">Royalties flow into the shared reserve. Sustains the platform for all participating libraries.</div>
+      <div class="lane-legal">Funds the reserve</div>
+    </div>
+  </div>
+
+  <!-- Product Lanes -->
+  <div class="lanes">
+    <div class="section-title"><span class="section-num">02</span>Product lanes</div>
+    <div class="lane">
+      <div class="lane-label"><span class="dot"></span>Ebook</div>
+      <div class="lane-desc">CC BY-NC-ND 4.0 grants lending rights. Per-checkout royalty. Patron borrows through library catalog.</div>
+      <div class="lane-legal">CC BY-NC-ND &rarr; lend</div>
+    </div>
+    <div class="lane">
+      <div class="lane-label"><span class="dot"></span>Print (POD)</div>
+      <div class="lane-desc">Author picks POD provider. Library pays cover price. Author gets cut. First sale doctrine applies.</div>
+      <div class="lane-legal">First sale &rarr; lend freely</div>
+    </div>
+    <div class="lane">
+      <div class="lane-label"><span class="dot"></span>Audiobook</div>
+      <div class="lane-desc">Human-narrated only. Separate premium catalog entry. Narrator credited. Makerspace studios are the pipeline.</div>
+      <div class="lane-legal">CC BY-NC-ND &rarr; lend</div>
+    </div>
+    <div class="lane">
+      <div class="lane-label"><span class="dot"></span>TTS</div>
+      <div class="lane-desc">Built into the reading interface. Not a product. An accessibility feature. Like font size or dark mode.</div>
+      <div class="lane-legal">Reading method, not performance</div>
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <div class="pipeline">
+    <div class="section-title"><span class="section-num">03</span>Author-to-shelf pipeline</div>
+    <div class="pipeline-flow">
+      <div class="pipeline-step">
+        <div class="step-icon">Step 1</div>
+        <div class="step-title">Create</div>
+        <div class="step-detail">Upload manuscript and cover art</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-icon">Step 2</div>
+        <div class="step-title">Verify</div>
+        <div class="step-detail">Automated quality, originality, and rights checks</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-icon">Step 3</div>
+        <div class="step-title">Review</div>
+        <div class="step-detail">Library staff approves for catalog</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-icon">Step 4</div>
+        <div class="step-title">Catalog</div>
+        <div class="step-detail">MARCA record generated, title goes live</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-icon">Step 5</div>
+        <div class="step-title">Lend</div>
+        <div class="step-detail">Patron checks out ebook or library orders POD print</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flywheel -->
+  <div class="flywheel">
+    <div class="section-title"><span class="section-num">04</span>The flywheel</div>
+    <div class="flywheel-ring">
+      <div class="flywheel-cell">
+        <div class="flywheel-num">01</div>
+        <h4>Author creates</h4>
+        <p>Makerspace support + LLM metadata assist</p>
+        <div class="flywheel-arrow">&rarr;</div>
+      </div>
+      <div class="flywheel-cell">
+        <div class="flywheel-num">02</div>
+        <h4>Catalog grows</h4>
+        <p>More indie titles, auto-enriched metadata</p>
+        <div class="flywheel-arrow">&rarr;</div>
+      </div>
+      <div class="flywheel-cell">
+        <div class="flywheel-num">03</div>
+        <h4>Patrons discover</h4>
+        <p>Search, recs, curated lists, TTS access</p>
+        <div class="flywheel-arrow">&rarr;</div>
+      </div>
+      <div class="flywheel-cell">
+        <div class="flywheel-num">04</div>
+        <h4>Library lends</h4>
+        <p>Ebook checkout or POD print order</p>
+        <div class="flywheel-arrow">&darr;</div>
+      </div>
+      <div class="flywheel-cell">
+        <div class="flywheel-num">08</div>
+        <h4>More authors join</h4>
+        <p>Word spreads, pipeline grows</p>
+        <div class="flywheel-arrow">&uarr;</div>
+      </div>
+      <div class="flywheel-cell">
+        <div class="flywheel-num">07</div>
+        <h4>Library earns margin</h4>
+        <p>Revenue from services, POD, platform fees</p>
+        <div class="flywheel-arrow">&larr;</div>
+      </div>
+      <div class="flywheel-cell">
+        <div class="flywheel-num">06</div>
+        <h4>More libraries adopt</h4>
+        <p>Consortia buy-in, network effects</p>
+        <div class="flywheel-arrow">&larr;</div>
+      </div>
+      <div class="flywheel-cell">
+        <div class="flywheel-num">05</div>
+        <h4>Author gets paid</h4>
+        <p>Per-checkout royalty, monthly payout</p>
+        <div class="flywheel-arrow">&larr;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline">
+    <div class="section-title"><span class="section-num">05</span>The arc</div>
+    <div class="timeline-grid">
+      <div class="timeline-header">Decade</div>
+      <div class="timeline-header">Access</div>
+      <div class="timeline-header">Makerspaces</div>
+      <div class="timeline-row">
+        <div class="timeline-decade">2000s</div>
+        <div class="timeline-access">Getting access. OverDrive launches, Kindle arrives, libraries scramble for digital</div>
+        <div class="timeline-maker">Learning. Computer labs, basic tech classes, digital divide work</div>
+      </div>
+      <div class="timeline-row">
+        <div class="timeline-decade">2010s</div>
+        <div class="timeline-access">Educating on access. Teaching Libby, fighting publisher terms, digital literacy</div>
+        <div class="timeline-maker">Adding them. 3D printers, recording studios, the makerspace boom</div>
+      </div>
+      <div class="timeline-row">
+        <div class="timeline-decade">2020s</div>
+        <div class="timeline-access">Owning access. Open source ILS, vendor pushback, controlled digital lending battles</div>
+        <div class="timeline-maker">Creating content. Podcast studios, self-publishing support, author events</div>
+      </div>
+      <div class="timeline-row">
+        <div class="timeline-decade">2030s</div>
+        <div class="timeline-access">Being access. The library is the platform, indie authors go direct to catalog</div>
+        <div class="timeline-maker">Marketplace. Create, catalog, lend, earn. The loop closes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="stack">
+    <div class="section-title"><span class="section-num">06</span>The stack</div>
+    <div class="stack-grid">
+      <div class="stack-label">Authoring</div>
+      <div class="stack-value">Upload manuscript (EPUB, PDF, MOBI) or use makerspace resources</div>
+      <div class="stack-label">Licensing</div>
+      <div class="stack-value">CC BY-NC-ND 4.0. Platform terms, not a per-title choice. Libraries lend, authors retain all rights</div>
+      <div class="stack-label">Vetting</div>
+      <div class="stack-value">Automated originality, plagiarism, cover art, and accessibility checks + library staff review</div>
+      <div class="stack-label">Identifiers</div>
+      <div class="stack-value">liberlib catalog ID (free) + optional ISBN from bulk pool (~$2)</div>
+      <div class="stack-label">Cataloging</div>
+      <div class="stack-value">LLM-generated MARCA (MARC + Author Authority) records from author metadata</div>
+      <div class="stack-label">Print</div>
+      <div class="stack-value">Author-selected POD provider. Print on demand per library order</div>
+      <div class="stack-label">Audio</div>
+      <div class="stack-value">TTS in reader (accessibility) + human-narrated uploads (premium)</div>
+      <div class="stack-label">Hosting</div>
+      <div class="stack-value">Cloudflare R2. Near-zero egress, ~$15-20/mo at scale</div>
+      <div class="stack-label">Payments</div>
+      <div class="stack-value">Stripe Connect. Authors + libraries as connected accounts. Monthly batch invoicing. Auto 1099s.</div>
+      <div class="stack-label">Interop</div>
+      <div class="stack-value">SIP2, Z39.50, NCIP. Plugs into existing ILS systems</div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>LLMs aren't replacing librarians. They're creating a generation of content creators.<br>The library is where those creators go.</p>
+    <div class="credit">liberlib / open source &middot; author-owned &middot; library-powered</div>
+  </div>
+
+</div>
+
+</body>
+</html>
