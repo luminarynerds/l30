@@ -128,6 +128,16 @@ export default defineConfig({
         baseURL: process.env.BASE_URL || "http://localhost:8081",
       },
     },
+    // Exploratory sweep (screenshots + snapshots for AI review)
+    {
+      name: "explore",
+      testMatch: /smoke\/exploratory\.spec\.ts/,
+      fullyParallel: false,
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: process.env.BASE_URL || "http://localhost:8081",
+      },
+    },
   ],
 
   /* Run your local dev server before starting the tests.

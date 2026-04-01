@@ -28,6 +28,7 @@
     "test:links:build": "linkinator ./dist --config linkinator.config.json",
     "test:lighthouse": "lhci autorun --config=lighthouserc.js",
     "test:smoke": "SMOKE_ONLY=true playwright test --project=smoke",
+    "test:explore": "SMOKE_ONLY=true playwright test --project=explore",
     "test:all": "npm run test -- --run && npm run test:e2e",
     "validate:translations": "node ../scripts/validate-translations.js",
     "validate:translations:verbose": "node ../scripts/validate-translations.js --verbose",
