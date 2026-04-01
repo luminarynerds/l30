@@ -1,212 +1,50 @@
-<testsuites id="" name="" tests="23" failures="6" skipped="0" errors="0" time="45.416876">
-<testsuite name="journey-accessibility-regression.spec.ts" timestamp="2026-03-31T17:34:14.890Z" hostname="chromium" tests="23" failures="6" skipped="0" time="66.883" errors="0">
-<testcase name="Accessibility Regression Tests › ARIA Live Regions › should have properly configured live regions on account page (desktop)" classname="journey-accessibility-regression.spec.ts" time="4.637">
-</testcase>
-<testcase name="Accessibility Regression Tests › ARIA Live Regions › should have properly configured live regions on account page (mobile)" classname="journey-accessibility-regression.spec.ts" time="4.549">
-</testcase>
-<testcase name="Accessibility Regression Tests › Focus Management › should properly manage focus in modals (desktop)" classname="journey-accessibility-regression.spec.ts" time="3.673">
-</testcase>
-<testcase name="Accessibility Regression Tests › Focus Management › should trap focus within dialog on desktop" classname="journey-accessibility-regression.spec.ts" time="3.648">
-</testcase>
-<testcase name="Accessibility Regression Tests › Focus Management › should properly manage focus in modals (mobile)" classname="journey-accessibility-regression.spec.ts" time="2.826">
-</testcase>
-<testcase name="Accessibility Regression Tests › Focus Management › should trap focus within dialog on mobile" classname="journey-accessibility-regression.spec.ts" time="3.149">
-</testcase>
-<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should announce form errors to screen readers on desktop" classname="journey-accessibility-regression.spec.ts" time="3.921">
-</testcase>
-<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should associate error messages with form fields on desktop" classname="journey-accessibility-regression.spec.ts" time="4.04">
-</testcase>
-<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should announce form errors to screen readers on mobile" classname="journey-accessibility-regression.spec.ts" time="3.402">
-</testcase>
-<testcase name="Accessibility Regression Tests › Form Validation &amp; Error Messages › should associate error messages with form fields on mobile" classname="journey-accessibility-regression.spec.ts" time="3.827">
-</testcase>
-<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce checkout count changes (desktop)" classname="journey-accessibility-regression.spec.ts" time="4.204">
-</testcase>
-<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce hold status updates (desktop)" classname="journey-accessibility-regression.spec.ts" time="4.652">
-</testcase>
-<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce checkout count changes (mobile)" classname="journey-accessibility-regression.spec.ts" time="3.375">
-</testcase>
-<testcase name="Accessibility Regression Tests › Dynamic Content Updates › should announce hold status updates (mobile)" classname="journey-accessibility-regression.spec.ts" time="3.347">
-</testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Tab navigation through all interactive elements on desktop" classname="journey-accessibility-regression.spec.ts" time="4.48">
-</testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Shift+Tab (reverse Tab) navigation on desktop" classname="journey-accessibility-regression.spec.ts" time="3.097">
-</testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Enter/Space on buttons on desktop" classname="journey-accessibility-regression.spec.ts" time="1.484">
-</testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Tab navigation through all interactive elements on mobile" classname="journey-accessibility-regression.spec.ts" time="2.35">
-<failure message="journey-accessibility-regression.spec.ts:242:7 should support Tab navigation through all interactive elements on mobile" type="FAILURE">
-<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:242:7 › Accessibility Regression Tests › Keyboard Navigation › should support Tab navigation through all interactive elements on mobile 
-
-    Error: expect(received).toBeGreaterThan(expected)
-
-    Expected: > 1
-    Received:   1
-
-      263 |         // Should have tabbed to multiple different element types
-      264 |         const uniqueElements = new Set(tabbedElements)
-    > 265 |         expect(uniqueElements.size).toBeGreaterThan(1)
-          |                                     ^
-      266 |       })
-      267 |
-      268 |       test(`should support Shift+Tab (reverse Tab) navigation on ${viewport.name}`, async ({ page }) => {
-        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:265:37
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    ../test-results/journey-accessibility-regr-80182-eractive-elements-on-mobile-chromium/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-]]>
-</failure>
+<testsuites id="" name="" tests="17" failures="0" skipped="0" errors="0" time="9.112143">
+<testsuite name="smoke/smoke-setup.ts" timestamp="2026-04-01T11:43:31.152Z" hostname="smoke-setup" tests="1" failures="0" skipped="0" time="0.92" errors="0">
+<testcase name="authenticate smoke personas" classname="smoke/smoke-setup.ts" time="0.92">
 <system-out>
-<![CDATA[
-[[ATTACHMENT|../test-results/journey-accessibility-regr-80182-eractive-elements-on-mobile-chromium/test-failed-1.png]]
+<![CDATA[Smoke auth for circulation: OK
+Smoke auth for patron: OK
+Smoke auth for indie: OK
 ]]>
 </system-out>
 </testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Shift+Tab (reverse Tab) navigation on mobile" classname="journey-accessibility-regression.spec.ts" time="0.257">
-<failure message="journey-accessibility-regression.spec.ts:268:7 should support Shift+Tab (reverse Tab) navigation on mobile" type="FAILURE">
-<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:268:7 › Accessibility Regression Tests › Keyboard Navigation › should support Shift+Tab (reverse Tab) navigation on mobile 
-
-    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account
-    Call log:
-      - navigating to "http://localhost:5173/account", waiting until "load"
-
-
-      272 |         })
-      273 |
-    > 274 |         await page.goto('/account')
-          |                    ^
-      275 |         await page.waitForLoadState('networkidle')
-      276 |
-      277 |         // Tab forward
-        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:274:20
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    ../test-results/journey-accessibility-regr-8b03e-se-Tab-navigation-on-mobile-chromium/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-]]>
-</failure>
-<system-out>
-<![CDATA[
-[[ATTACHMENT|../test-results/journey-accessibility-regr-8b03e-se-Tab-navigation-on-mobile-chromium/test-failed-1.png]]
-]]>
-</system-out>
+</testsuite>
+<testsuite name="smoke/personas/circulation.spec.ts" timestamp="2026-04-01T11:43:31.152Z" hostname="smoke" tests="4" failures="0" skipped="0" time="1.986" errors="0">
+<testcase name="Circulation Clerk Smoke Test › staff circulation page loads" classname="smoke/personas/circulation.spec.ts" time="1.08">
 </testcase>
-<testcase name="Accessibility Regression Tests › Keyboard Navigation › should support Enter/Space on buttons on mobile" classname="journey-accessibility-regression.spec.ts" time="0.466">
-<failure message="journey-accessibility-regression.spec.ts:289:7 should support Enter/Space on buttons on mobile" type="FAILURE">
-<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:289:7 › Accessibility Regression Tests › Keyboard Navigation › should support Enter/Space on buttons on mobile 
-
-    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account
-    Call log:
-      - navigating to "http://localhost:5173/account", waiting until "load"
-
-
-      293 |         })
-      294 |
-    > 295 |         await page.goto('/account')
-          |                    ^
-      296 |         await page.waitForLoadState('networkidle')
-      297 |
-      298 |         // Find first button
-        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:295:20
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    ../test-results/journey-accessibility-regr-80722--Space-on-buttons-on-mobile-chromium/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-]]>
-</failure>
-<system-out>
-<![CDATA[
-[[ATTACHMENT|../test-results/journey-accessibility-regr-80722--Space-on-buttons-on-mobile-chromium/test-failed-1.png]]
-]]>
-</system-out>
+<testcase name="Circulation Clerk Smoke Test › checkout item to patron and verify" classname="smoke/personas/circulation.spec.ts" time="0.096">
 </testcase>
-<testcase name="Accessibility Regression Tests › Screen Reader Landmarks › should have main content landmark" classname="journey-accessibility-regression.spec.ts" time="0.517">
-<failure message="journey-accessibility-regression.spec.ts:321:5 should have main content landmark" type="FAILURE">
-<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:321:5 › Accessibility Regression Tests › Screen Reader Landmarks › should have main content landmark 
-
-    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account
-    Call log:
-      - navigating to "http://localhost:5173/account", waiting until "load"
-
-
-      320 |   test.describe('Screen Reader Landmarks', () => {
-      321 |     test('should have main content landmark', async ({ page }) => {
-    > 322 |       await page.goto('/account')
-          |                  ^
-      323 |       await page.waitForLoadState('networkidle')
-      324 |
-      325 |       const main = page.locator('main, [role="main"], [aria-label="main content"]')
-        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:322:18
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    ../test-results/journey-accessibility-regr-9cd62--have-main-content-landmark-chromium/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-]]>
-</failure>
-<system-out>
-<![CDATA[
-[[ATTACHMENT|../test-results/journey-accessibility-regr-9cd62--have-main-content-landmark-chromium/test-failed-1.png]]
-]]>
-</system-out>
+<testcase name="Circulation Clerk Smoke Test › checkin item and verify returned" classname="smoke/personas/circulation.spec.ts" time="0.135">
 </testcase>
-<testcase name="Accessibility Regression Tests › Screen Reader Landmarks › should have navigation landmark" classname="journey-accessibility-regression.spec.ts" time="0.631">
-<failure message="journey-accessibility-regression.spec.ts:329:5 should have navigation landmark" type="FAILURE">
-<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:329:5 › Accessibility Regression Tests › Screen Reader Landmarks › should have navigation landmark 
-
-    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account
-    Call log:
-      - navigating to "http://localhost:5173/account", waiting until "load"
-
-
-      328 |
-      329 |     test('should have navigation landmark', async ({ page }) => {
-    > 330 |       await page.goto('/account')
-          |                  ^
-      331 |       await page.waitForLoadState('networkidle')
-      332 |
-      333 |       const nav = page.locator('nav, [role="navigation"]')
-        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:330:18
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    ../test-results/journey-accessibility-regr-8a9a5-ld-have-navigation-landmark-chromium/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-]]>
-</failure>
-<system-out>
-<![CDATA[
-[[ATTACHMENT|../test-results/journey-accessibility-regr-8a9a5-ld-have-navigation-landmark-chromium/test-failed-1.png]]
-]]>
-</system-out>
+<testcase name="Circulation Clerk Smoke Test › book drop page loads" classname="smoke/personas/circulation.spec.ts" time="0.675">
 </testcase>
-<testcase name="Accessibility Regression Tests › Page Structure › should have proper heading hierarchy" classname="journey-accessibility-regression.spec.ts" time="0.351">
-<failure message="journey-accessibility-regression.spec.ts:341:5 should have proper heading hierarchy" type="FAILURE">
-<![CDATA[  [chromium] › journey-accessibility-regression.spec.ts:341:5 › Accessibility Regression Tests › Page Structure › should have proper heading hierarchy 
-
-    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account
-    Call log:
-      - navigating to "http://localhost:5173/account", waiting until "load"
-
-
-      340 |   test.describe('Page Structure', () => {
-      341 |     test('should have proper heading hierarchy', async ({ page }) => {
-    > 342 |       await page.goto('/account')
-          |                  ^
-      343 |       await page.waitForLoadState('networkidle')
-      344 |
-      345 |       // Get all headings
-        at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:342:18
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    ../test-results/journey-accessibility-regr-4bb5f-ve-proper-heading-hierarchy-chromium/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-]]>
-</failure>
-<system-out>
-<![CDATA[
-[[ATTACHMENT|../test-results/journey-accessibility-regr-4bb5f-ve-proper-heading-hierarchy-chromium/test-failed-1.png]]
-]]>
-</system-out>
+</testsuite>
+<testsuite name="smoke/personas/indie-author.spec.ts" timestamp="2026-04-01T11:43:31.152Z" hostname="smoke" tests="5" failures="0" skipped="0" time="2.474" errors="0">
+<testcase name="Indie Author Smoke Test › indie author registration page loads" classname="smoke/personas/indie-author.spec.ts" time="1.065">
+</testcase>
+<testcase name="Indie Author Smoke Test › register as indie author via API" classname="smoke/personas/indie-author.spec.ts" time="0.042">
+</testcase>
+<testcase name="Indie Author Smoke Test › indie dashboard loads" classname="smoke/personas/indie-author.spec.ts" time="0.644">
+</testcase>
+<testcase name="Indie Author Smoke Test › ebook creation requires verified author" classname="smoke/personas/indie-author.spec.ts" time="0.045">
+</testcase>
+<testcase name="Indie Author Smoke Test › staff can see submission in indie review queue" classname="smoke/personas/indie-author.spec.ts" time="0.678">
+</testcase>
+</testsuite>
+<testsuite name="smoke/personas/patron.spec.ts" timestamp="2026-04-01T11:43:31.152Z" hostname="smoke" tests="7" failures="0" skipped="0" time="2.637" errors="0">
+<testcase name="Patron Smoke Test › search catalog and find test item" classname="smoke/personas/patron.spec.ts" time="0.654">
+</testcase>
+<testcase name="Patron Smoke Test › place and cancel a hold" classname="smoke/personas/patron.spec.ts" time="0.145">
+</testcase>
+<testcase name="Patron Smoke Test › account page loads with holds tab" classname="smoke/personas/patron.spec.ts" time="0.647">
+</testcase>
+<testcase name="Patron Smoke Test › write a review" classname="smoke/personas/patron.spec.ts" time="0.031">
+</testcase>
+<testcase name="Patron Smoke Test › events page loads and shows test event" classname="smoke/personas/patron.spec.ts" time="0.598">
+</testcase>
+<testcase name="Patron Smoke Test › register for event" classname="smoke/personas/patron.spec.ts" time="0.034">
+</testcase>
+<testcase name="Patron Smoke Test › rooms page loads" classname="smoke/personas/patron.spec.ts" time="0.528">
 </testcase>
 </testsuite>
 </testsuites>

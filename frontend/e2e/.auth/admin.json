@@ -1,1 +1,37 @@
-{"cookies":[],"origins":[]}
+{
+  "cookies": [
+    {
+      "name": "refresh_token",
+      "value": "2uffKNF9vi3Gc0d5XtOBXFKNayGjUM8NhPINKmKe1D4",
+      "domain": "localhost",
+      "path": "/",
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "refresh_token",
+      "value": "2uffKNF9vi3Gc0d5XtOBXFKNayGjUM8NhPINKmKe1D4",
+      "domain": "localhost",
+      "path": "/",
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:5173",
+      "localStorage": [
+        {
+          "name": "access_token",
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwiZXhwIjoxNzc1MDQzNjk1LCJlbWFpbCI6ImFkbWluQGxpdHRsZXNjaGl0dC5jb20iLCJ0eXBlIjoiYWNjZXNzIiwicm9sZSI6IkFETUlOIn0.fE-CWjzQ4mtImsA3IJqJ2pJJ7VSgOmfA5gGM0swK7Gk"
+        },
+        {
+          "name": "user",
+          "value": "{}"
+        }
+      ]
+    }
+  ]
+}

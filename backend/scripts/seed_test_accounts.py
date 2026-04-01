@@ -292,7 +292,7 @@ async def seed_test_accounts():
 
                 print(f"✓ CREATED: {email}")
                 print(f"  Name: {user.full_name}")
-                print(f"  Role: {user.role.value}")
+                print(f"  Role: {account_data['role'].value}")
                 print(f"  Description: {account_data['description']}")
                 if parent_id:
                     print(f"  Guardian ID: {parent_id}")

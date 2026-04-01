@@ -122,17 +122,24 @@ export default defineConfig({
       name: "smoke",
       testDir: "./e2e/smoke/personas",
       dependencies: ["smoke-setup"],
-      use: { ...devices["Desktop Chrome"] },
+      fullyParallel: false,
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: process.env.BASE_URL || "http://localhost:8081",
+      },
     },
   ],
 
-  /* Run your local dev server before starting the tests */
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:5173",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120 * 1000,
-  },
+  /* Run your local dev server before starting the tests.
+     Skip when running smoke tests against the docker stack. */
+  webServer: process.env.SMOKE_ONLY
+    ? undefined
+    : {
+        command: "npm run dev",
+        url: "http://localhost:5173",
+        reuseExistingServer: !process.env.CI,
+        timeout: 120 * 1000,
+      },
 
   /* Global timeout for each test */
   timeout: 60 * 1000,

@@ -158,6 +158,38 @@
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
         ],
         "timeout": 60000
+      },
+      {
+        "outputDir": "/opt/l30/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "smoke-setup",
+        "name": "smoke-setup",
+        "testDir": "/opt/l30/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/smoke\\/smoke-setup\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/opt/l30/frontend/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "smoke",
+        "name": "smoke",
+        "testDir": "/opt/l30/frontend/e2e/smoke/personas",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
       }
     ],
     "quiet": false,
@@ -196,1045 +228,651 @@
     "updateSourceMethod": "patch",
     "version": "1.58.2",
     "workers": 2,
-    "webServer": {
-      "command": "npm run dev",
-      "url": "http://localhost:5173",
-      "reuseExistingServer": true,
-      "timeout": 120000
-    }
+    "webServer": null
   },
   "suites": [
     {
-      "title": "journey-accessibility-regression.spec.ts",
-      "file": "journey-accessibility-regression.spec.ts",
+      "title": "smoke/smoke-setup.ts",
+      "file": "smoke/smoke-setup.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "authenticate smoke personas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "smoke-setup",
+              "projectName": "smoke-setup",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 920,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "Smoke auth for circulation: OK\n"
+                    },
+                    {
+                      "text": "Smoke auth for patron: OK\n"
+                    },
+                    {
+                      "text": "Smoke auth for indie: OK\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-04-01T11:43:32.252Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cfc104a408bb78b4aa84-ae579240f25cefb841d3",
+          "file": "smoke/smoke-setup.ts",
+          "line": 11,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "smoke/personas/circulation.spec.ts",
+      "file": "smoke/personas/circulation.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [],
       "suites": [
         {
-          "title": "Accessibility Regression Tests",
-          "file": "journey-accessibility-regression.spec.ts",
-          "line": 23,
+          "title": "Circulation Clerk Smoke Test",
+          "file": "smoke/personas/circulation.spec.ts",
+          "line": 16,
           "column": 6,
-          "specs": [],
-          "suites": [
+          "specs": [
             {
-              "title": "ARIA Live Regions",
-              "file": "journey-accessibility-regression.spec.ts",
-              "line": 24,
-              "column": 8,
-              "specs": [
+              "title": "staff circulation page loads",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "title": "should have properly configured live regions on account page (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
                     {
-                      "timeout": 60000,
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1080,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:34.523Z",
                       "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 0,
-                          "parallelIndex": 0,
-                          "status": "passed",
-                          "duration": 4637,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:18.462Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
+                      "attachments": []
                     }
                   ],
-                  "id": "3d99fc672c1ef9f8bd39-6a087cd8792de422630a",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 26,
-                  "column": 7
-                },
-                {
-                  "title": "should have properly configured live regions on account page (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 1,
-                          "parallelIndex": 1,
-                          "status": "passed",
-                          "duration": 4549,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:18.268Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-2f50c22b64f9607f6d3e",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 26,
-                  "column": 7
+                  "status": "expected"
                 }
-              ]
+              ],
+              "id": "4259597c578125421355-99d87197bc5fa50f6402",
+              "file": "smoke/personas/circulation.spec.ts",
+              "line": 39,
+              "column": 3
             },
             {
-              "title": "Focus Management",
-              "file": "journey-accessibility-regression.spec.ts",
-              "line": 53,
-              "column": 8,
-              "specs": [
+              "title": "checkout item to patron and verify",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "title": "should properly manage focus in modals (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
                     {
-                      "timeout": 60000,
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 96,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:35.973Z",
                       "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 1,
-                          "parallelIndex": 1,
-                          "status": "passed",
-                          "duration": 3673,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:23.135Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
+                      "attachments": []
                     }
                   ],
-                  "id": "3d99fc672c1ef9f8bd39-18233fccb6aeafcb945a",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 55,
-                  "column": 7
-                },
-                {
-                  "title": "should trap focus within dialog on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 0,
-                          "parallelIndex": 0,
-                          "status": "passed",
-                          "duration": 3648,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:23.441Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-08febf133382074e3230",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 94,
-                  "column": 7
-                },
-                {
-                  "title": "should properly manage focus in modals (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 1,
-                          "parallelIndex": 1,
-                          "status": "passed",
-                          "duration": 2826,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:26.841Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-1940c6b8ee51a00c3f31",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 55,
-                  "column": 7
-                },
-                {
-                  "title": "should trap focus within dialog on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 0,
-                          "parallelIndex": 0,
-                          "status": "passed",
-                          "duration": 3149,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:27.152Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-2c558e2b0b66f250f4be",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 94,
-                  "column": 7
+                  "status": "expected"
                 }
-              ]
+              ],
+              "id": "4259597c578125421355-8a63cb280f7328572157",
+              "file": "smoke/personas/circulation.spec.ts",
+              "line": 45,
+              "column": 3
             },
             {
-              "title": "Form Validation & Error Messages",
-              "file": "journey-accessibility-regression.spec.ts",
-              "line": 119,
-              "column": 8,
-              "specs": [
+              "title": "checkin item and verify returned",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "title": "should announce form errors to screen readers on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
                     {
-                      "timeout": 60000,
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 135,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:36.095Z",
                       "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 1,
-                          "parallelIndex": 1,
-                          "status": "passed",
-                          "duration": 3921,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:29.709Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
+                      "attachments": []
                     }
                   ],
-                  "id": "3d99fc672c1ef9f8bd39-a98abff7ed5f9054196a",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 121,
-                  "column": 7
-                },
-                {
-                  "title": "should associate error messages with form fields on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 0,
-                          "parallelIndex": 0,
-                          "status": "passed",
-                          "duration": 4040,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:30.363Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-585d7af9e808bed4ff6e",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 158,
-                  "column": 7
-                },
-                {
-                  "title": "should announce form errors to screen readers on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 1,
-                          "parallelIndex": 1,
-                          "status": "passed",
-                          "duration": 3402,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:33.674Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-90e6ef2c4193f69013a0",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 121,
-                  "column": 7
-                },
-                {
-                  "title": "should associate error messages with form fields on mobile",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 0,
-                          "parallelIndex": 0,
-                          "status": "passed",
-                          "duration": 3827,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:34.471Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-74206316e0dd97f7f869",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 158,
-                  "column": 7
+                  "status": "expected"
                 }
-              ]
+              ],
+              "id": "4259597c578125421355-a2ea8552b9a8c491988b",
+              "file": "smoke/personas/circulation.spec.ts",
+              "line": 54,
+              "column": 3
             },
             {
-              "title": "Dynamic Content Updates",
-              "file": "journey-accessibility-regression.spec.ts",
-              "line": 187,
-              "column": 8,
-              "specs": [
+              "title": "book drop page loads",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "title": "should announce checkout count changes (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
                     {
-                      "timeout": 60000,
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 675,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:36.238Z",
                       "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 1,
-                          "parallelIndex": 1,
-                          "status": "passed",
-                          "duration": 4204,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:37.113Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
+                      "attachments": []
                     }
                   ],
-                  "id": "3d99fc672c1ef9f8bd39-314ecb78f82943c35795",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 189,
-                  "column": 7
-                },
-                {
-                  "title": "should announce hold status updates (desktop)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 0,
-                          "parallelIndex": 0,
-                          "status": "passed",
-                          "duration": 4652,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:38.379Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-1b02ac036cb825aa1b87",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 212,
-                  "column": 7
-                },
-                {
-                  "title": "should announce checkout count changes (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 1,
-                          "parallelIndex": 1,
-                          "status": "passed",
-                          "duration": 3375,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:41.499Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-df8c34398853e31f6f1f",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 189,
-                  "column": 7
-                },
-                {
-                  "title": "should announce hold status updates (mobile)",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 0,
-                          "parallelIndex": 0,
-                          "status": "passed",
-                          "duration": 3347,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:43.089Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-62543dc88b2672e743b6",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 212,
-                  "column": 7
+                  "status": "expected"
                 }
-              ]
+              ],
+              "id": "4259597c578125421355-bc7d26db9b6177443a1c",
+              "file": "smoke/personas/circulation.spec.ts",
+              "line": 63,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "smoke/personas/indie-author.spec.ts",
+      "file": "smoke/personas/indie-author.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Indie Author Smoke Test",
+          "file": "smoke/personas/indie-author.spec.ts",
+          "line": 16,
+          "column": 6,
+          "specs": [
+            {
+              "title": "indie author registration page loads",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 1065,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:34.534Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4ba8a96dccc1ca85db60-585ed1a9713eb332919f",
+              "file": "smoke/personas/indie-author.spec.ts",
+              "line": 32,
+              "column": 3
             },
             {
-              "title": "Keyboard Navigation",
-              "file": "journey-accessibility-regression.spec.ts",
-              "line": 240,
-              "column": 8,
-              "specs": [
+              "title": "register as indie author via API",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "title": "should support Tab navigation through all interactive elements on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
                     {
-                      "timeout": 60000,
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 42,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:35.906Z",
                       "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 1,
-                          "parallelIndex": 1,
-                          "status": "passed",
-                          "duration": 4480,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:44.960Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
+                      "attachments": []
                     }
                   ],
-                  "id": "3d99fc672c1ef9f8bd39-d1ba92448cf1e5df9a92",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 242,
-                  "column": 7
-                },
-                {
-                  "title": "should support Shift+Tab (reverse Tab) navigation on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 0,
-                          "parallelIndex": 0,
-                          "status": "passed",
-                          "duration": 3097,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:46.505Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-90ecfc4ae2cbeb976786",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 268,
-                  "column": 7
-                },
-                {
-                  "title": "should support Enter/Space on buttons on desktop",
-                  "ok": true,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 1,
-                          "parallelIndex": 1,
-                          "status": "passed",
-                          "duration": 1484,
-                          "errors": [],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:49.481Z",
-                          "annotations": [],
-                          "attachments": []
-                        }
-                      ],
-                      "status": "expected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-4ab1e6e28de94ed25bce",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 289,
-                  "column": 7
-                },
-                {
-                  "title": "should support Tab navigation through all interactive elements on mobile",
-                  "ok": false,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 0,
-                          "parallelIndex": 0,
-                          "status": "failed",
-                          "duration": 2350,
-                          "error": {
-                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m1\u001b[39m\nReceived:   \u001b[31m1\u001b[39m",
-                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m1\u001b[39m\nReceived:   \u001b[31m1\u001b[39m\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:265:37",
-                            "location": {
-                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                              "column": 37,
-                              "line": 265
-                            },
-                            "snippet": "  263 |         // Should have tabbed to multiple different element types\n  264 |         const uniqueElements = new Set(tabbedElements)\n> 265 |         expect(uniqueElements.size).toBeGreaterThan(1)\n      |                                     ^\n  266 |       })\n  267 |\n  268 |       test(`should support Shift+Tab (reverse Tab) navigation on ${viewport.name}`, async ({ page }) => {"
-                          },
-                          "errors": [
-                            {
-                              "location": {
-                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                                "column": 37,
-                                "line": 265
-                              },
-                              "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m1\u001b[39m\nReceived:   \u001b[31m1\u001b[39m\n\n  263 |         // Should have tabbed to multiple different element types\n  264 |         const uniqueElements = new Set(tabbedElements)\n> 265 |         expect(uniqueElements.size).toBeGreaterThan(1)\n      |                                     ^\n  266 |       })\n  267 |\n  268 |       test(`should support Shift+Tab (reverse Tab) navigation on ${viewport.name}`, async ({ page }) => {\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:265:37"
-                            }
-                          ],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:49.644Z",
-                          "annotations": [],
-                          "attachments": [
-                            {
-                              "name": "screenshot",
-                              "contentType": "image/png",
-                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-80182-eractive-elements-on-mobile-chromium/test-failed-1.png"
-                            }
-                          ],
-                          "errorLocation": {
-                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                            "column": 37,
-                            "line": 265
-                          }
-                        }
-                      ],
-                      "status": "unexpected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-ce8643233678cc581a01",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 242,
-                  "column": 7
-                },
-                {
-                  "title": "should support Shift+Tab (reverse Tab) navigation on mobile",
-                  "ok": false,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 1,
-                          "parallelIndex": 1,
-                          "status": "failed",
-                          "duration": 257,
-                          "error": {
-                            "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n",
-                            "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:274:20",
-                            "location": {
-                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                              "column": 20,
-                              "line": 274
-                            },
-                            "snippet": "  272 |         })\n  273 |\n> 274 |         await page.goto('/account')\n      |                    ^\n  275 |         await page.waitForLoadState('networkidle')\n  276 |\n  277 |         // Tab forward"
-                          },
-                          "errors": [
-                            {
-                              "location": {
-                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                                "column": 20,
-                                "line": 274
-                              },
-                              "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n\n  272 |         })\n  273 |\n> 274 |         await page.goto('/account')\n      |                    ^\n  275 |         await page.waitForLoadState('networkidle')\n  276 |\n  277 |         // Tab forward\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:274:20"
-                            }
-                          ],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:51.017Z",
-                          "annotations": [],
-                          "attachments": [
-                            {
-                              "name": "screenshot",
-                              "contentType": "image/png",
-                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-8b03e-se-Tab-navigation-on-mobile-chromium/test-failed-1.png"
-                            }
-                          ],
-                          "errorLocation": {
-                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                            "column": 20,
-                            "line": 274
-                          }
-                        }
-                      ],
-                      "status": "unexpected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-f514fb011a4fcdd98d7e",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 268,
-                  "column": 7
-                },
-                {
-                  "title": "should support Enter/Space on buttons on mobile",
-                  "ok": false,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 2,
-                          "parallelIndex": 1,
-                          "status": "failed",
-                          "duration": 466,
-                          "error": {
-                            "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n",
-                            "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:295:20",
-                            "location": {
-                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                              "column": 20,
-                              "line": 295
-                            },
-                            "snippet": "  293 |         })\n  294 |\n> 295 |         await page.goto('/account')\n      |                    ^\n  296 |         await page.waitForLoadState('networkidle')\n  297 |\n  298 |         // Find first button"
-                          },
-                          "errors": [
-                            {
-                              "location": {
-                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                                "column": 20,
-                                "line": 295
-                              },
-                              "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n\n  293 |         })\n  294 |\n> 295 |         await page.goto('/account')\n      |                    ^\n  296 |         await page.waitForLoadState('networkidle')\n  297 |\n  298 |         // Find first button\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:295:20"
-                            }
-                          ],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:53.222Z",
-                          "annotations": [],
-                          "attachments": [
-                            {
-                              "name": "screenshot",
-                              "contentType": "image/png",
-                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-80722--Space-on-buttons-on-mobile-chromium/test-failed-1.png"
-                            }
-                          ],
-                          "errorLocation": {
-                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                            "column": 20,
-                            "line": 295
-                          }
-                        }
-                      ],
-                      "status": "unexpected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-b8632866f027a7eb0e54",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 289,
-                  "column": 7
+                  "status": "expected"
                 }
-              ]
+              ],
+              "id": "4ba8a96dccc1ca85db60-8b69a8dc29e21c9cb7cb",
+              "file": "smoke/personas/indie-author.spec.ts",
+              "line": 38,
+              "column": 3
             },
             {
-              "title": "Screen Reader Landmarks",
-              "file": "journey-accessibility-regression.spec.ts",
-              "line": 320,
-              "column": 8,
-              "specs": [
+              "title": "indie dashboard loads",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "title": "should have main content landmark",
-                  "ok": false,
-                  "tags": [],
-                  "tests": [
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
                     {
-                      "timeout": 60000,
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 644,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:35.994Z",
                       "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 3,
-                          "parallelIndex": 0,
-                          "status": "failed",
-                          "duration": 517,
-                          "error": {
-                            "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n",
-                            "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:322:18",
-                            "location": {
-                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                              "column": 18,
-                              "line": 322
-                            },
-                            "snippet": "  320 |   test.describe('Screen Reader Landmarks', () => {\n  321 |     test('should have main content landmark', async ({ page }) => {\n> 322 |       await page.goto('/account')\n      |                  ^\n  323 |       await page.waitForLoadState('networkidle')\n  324 |\n  325 |       const main = page.locator('main, [role=\"main\"], [aria-label=\"main content\"]')"
-                          },
-                          "errors": [
-                            {
-                              "location": {
-                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                                "column": 18,
-                                "line": 322
-                              },
-                              "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n\n  320 |   test.describe('Screen Reader Landmarks', () => {\n  321 |     test('should have main content landmark', async ({ page }) => {\n> 322 |       await page.goto('/account')\n      |                  ^\n  323 |       await page.waitForLoadState('networkidle')\n  324 |\n  325 |       const main = page.locator('main, [role=\"main\"], [aria-label=\"main content\"]')\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:322:18"
-                            }
-                          ],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:54.656Z",
-                          "annotations": [],
-                          "attachments": [
-                            {
-                              "name": "screenshot",
-                              "contentType": "image/png",
-                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-9cd62--have-main-content-landmark-chromium/test-failed-1.png"
-                            }
-                          ],
-                          "errorLocation": {
-                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                            "column": 18,
-                            "line": 322
-                          }
-                        }
-                      ],
-                      "status": "unexpected"
+                      "attachments": []
                     }
                   ],
-                  "id": "3d99fc672c1ef9f8bd39-f7fe3b06f3eaccd5ef7c",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 321,
-                  "column": 5
-                },
-                {
-                  "title": "should have navigation landmark",
-                  "ok": false,
-                  "tags": [],
-                  "tests": [
-                    {
-                      "timeout": 60000,
-                      "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 4,
-                          "parallelIndex": 1,
-                          "status": "failed",
-                          "duration": 631,
-                          "error": {
-                            "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n",
-                            "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:330:18",
-                            "location": {
-                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                              "column": 18,
-                              "line": 330
-                            },
-                            "snippet": "  328 |\n  329 |     test('should have navigation landmark', async ({ page }) => {\n> 330 |       await page.goto('/account')\n      |                  ^\n  331 |       await page.waitForLoadState('networkidle')\n  332 |\n  333 |       const nav = page.locator('nav, [role=\"navigation\"]')"
-                          },
-                          "errors": [
-                            {
-                              "location": {
-                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                                "column": 18,
-                                "line": 330
-                              },
-                              "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n\n  328 |\n  329 |     test('should have navigation landmark', async ({ page }) => {\n> 330 |       await page.goto('/account')\n      |                  ^\n  331 |       await page.waitForLoadState('networkidle')\n  332 |\n  333 |       const nav = page.locator('nav, [role=\"navigation\"]')\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:330:18"
-                            }
-                          ],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:57.345Z",
-                          "annotations": [],
-                          "attachments": [
-                            {
-                              "name": "screenshot",
-                              "contentType": "image/png",
-                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-8a9a5-ld-have-navigation-landmark-chromium/test-failed-1.png"
-                            }
-                          ],
-                          "errorLocation": {
-                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                            "column": 18,
-                            "line": 330
-                          }
-                        }
-                      ],
-                      "status": "unexpected"
-                    }
-                  ],
-                  "id": "3d99fc672c1ef9f8bd39-da77dd63bdba158d8815",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 329,
-                  "column": 5
+                  "status": "expected"
                 }
-              ]
+              ],
+              "id": "4ba8a96dccc1ca85db60-036fe16ac17176d37bcb",
+              "file": "smoke/personas/indie-author.spec.ts",
+              "line": 44,
+              "column": 3
             },
             {
-              "title": "Page Structure",
-              "file": "journey-accessibility-regression.spec.ts",
-              "line": 340,
-              "column": 8,
-              "specs": [
+              "title": "ebook creation requires verified author",
+              "ok": true,
+              "tags": [],
+              "tests": [
                 {
-                  "title": "should have proper heading hierarchy",
-                  "ok": false,
-                  "tags": [],
-                  "tests": [
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
                     {
-                      "timeout": 60000,
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 45,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:36.650Z",
                       "annotations": [],
-                      "expectedStatus": "passed",
-                      "projectId": "chromium",
-                      "projectName": "chromium",
-                      "results": [
-                        {
-                          "workerIndex": 5,
-                          "parallelIndex": 0,
-                          "status": "failed",
-                          "duration": 351,
-                          "error": {
-                            "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n",
-                            "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:342:18",
-                            "location": {
-                              "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                              "column": 18,
-                              "line": 342
-                            },
-                            "snippet": "  340 |   test.describe('Page Structure', () => {\n  341 |     test('should have proper heading hierarchy', async ({ page }) => {\n> 342 |       await page.goto('/account')\n      |                  ^\n  343 |       await page.waitForLoadState('networkidle')\n  344 |\n  345 |       // Get all headings"
-                          },
-                          "errors": [
-                            {
-                              "location": {
-                                "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                                "column": 18,
-                                "line": 342
-                              },
-                              "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5173/account\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/account\", waiting until \"load\"\u001b[22m\n\n\n  340 |   test.describe('Page Structure', () => {\n  341 |     test('should have proper heading hierarchy', async ({ page }) => {\n> 342 |       await page.goto('/account')\n      |                  ^\n  343 |       await page.waitForLoadState('networkidle')\n  344 |\n  345 |       // Get all headings\n    at /opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts:342:18"
-                            }
-                          ],
-                          "stdout": [],
-                          "stderr": [],
-                          "retry": 0,
-                          "startTime": "2026-03-31T17:34:59.277Z",
-                          "annotations": [],
-                          "attachments": [
-                            {
-                              "name": "screenshot",
-                              "contentType": "image/png",
-                              "path": "/opt/l30/frontend/test-results/journey-accessibility-regr-4bb5f-ve-proper-heading-hierarchy-chromium/test-failed-1.png"
-                            }
-                          ],
-                          "errorLocation": {
-                            "file": "/opt/l30/frontend/e2e/journey-accessibility-regression.spec.ts",
-                            "column": 18,
-                            "line": 342
-                          }
-                        }
-                      ],
-                      "status": "unexpected"
+                      "attachments": []
                     }
                   ],
-                  "id": "3d99fc672c1ef9f8bd39-6c2fc1fb79f726a6377d",
-                  "file": "journey-accessibility-regression.spec.ts",
-                  "line": 341,
-                  "column": 5
+                  "status": "expected"
                 }
-              ]
+              ],
+              "id": "4ba8a96dccc1ca85db60-e93624f731e53fce6285",
+              "file": "smoke/personas/indie-author.spec.ts",
+              "line": 50,
+              "column": 3
+            },
+            {
+              "title": "staff can see submission in indie review queue",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 678,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:36.730Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4ba8a96dccc1ca85db60-a3c530550ae29c24fa23",
+              "file": "smoke/personas/indie-author.spec.ts",
+              "line": 61,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "smoke/personas/patron.spec.ts",
+      "file": "smoke/personas/patron.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Patron Smoke Test",
+          "file": "smoke/personas/patron.spec.ts",
+          "line": 22,
+          "column": 6,
+          "specs": [
+            {
+              "title": "search catalog and find test item",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 654,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:37.037Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b9e05581ca62816a6cdf-61b89a8821d42be1718b",
+              "file": "smoke/personas/patron.spec.ts",
+              "line": 45,
+              "column": 3
+            },
+            {
+              "title": "place and cancel a hold",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 145,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:37.790Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b9e05581ca62816a6cdf-e989064dd449503522d5",
+              "file": "smoke/personas/patron.spec.ts",
+              "line": 57,
+              "column": 3
+            },
+            {
+              "title": "account page loads with holds tab",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 647,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:37.953Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b9e05581ca62816a6cdf-3252739e81175ac7c587",
+              "file": "smoke/personas/patron.spec.ts",
+              "line": 65,
+              "column": 3
+            },
+            {
+              "title": "write a review",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 31,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:38.616Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b9e05581ca62816a6cdf-a828e2f17f145f73fd37",
+              "file": "smoke/personas/patron.spec.ts",
+              "line": 71,
+              "column": 3
+            },
+            {
+              "title": "events page loads and shows test event",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 598,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:38.659Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b9e05581ca62816a6cdf-0c7a864b6bed1217f4eb",
+              "file": "smoke/personas/patron.spec.ts",
+              "line": 80,
+              "column": 3
+            },
+            {
+              "title": "register for event",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 34,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:39.285Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b9e05581ca62816a6cdf-58674e47933e071532ce",
+              "file": "smoke/personas/patron.spec.ts",
+              "line": 86,
+              "column": 3
+            },
+            {
+              "title": "rooms page loads",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "smoke",
+                  "projectName": "smoke",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 528,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-01T11:43:39.333Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "b9e05581ca62816a6cdf-71c4b424758e66ca7637",
+              "file": "smoke/personas/patron.spec.ts",
+              "line": 95,
+              "column": 3
             }
           ]
         }
@@ -1243,11 +881,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-03-31T17:34:14.627Z",
-    "duration": 45416.876000000004,
+    "startTime": "2026-04-01T11:43:30.920Z",
+    "duration": 9112.143,
     "expected": 17,
     "skipped": 0,
-    "unexpected": 6,
+    "unexpected": 0,
     "flaky": 0
   }
 }

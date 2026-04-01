@@ -1,10 +1,8 @@
 import { type FullConfig } from '@playwright/test'
 import fs from 'fs'
 import path from 'path'
+
 const API_BASE = process.env.VITE_API_BASE
-if (!API_BASE) {
-  throw new Error('VITE_API_BASE is required for e2e tests')
-}
 
 const TEST_USERS = {
   admin: { email: 'admin@littleschitt.com', password: 'Admin123!' },
@@ -13,6 +11,12 @@ const TEST_USERS = {
 }
 
 async function globalSetup(config: FullConfig) {
+  // Skip global auth setup when VITE_API_BASE is not set (e.g., smoke-only runs)
+  if (!API_BASE) {
+    console.warn('VITE_API_BASE not set — skipping global auth setup')
+    return
+  }
+
   const baseURL = config.projects[0]?.use?.baseURL || 'http://localhost:5173'
   const apiBase = process.env.API_URL || 'http://localhost:8000'
   const authDir = path.join(process.cwd(), 'e2e', '.auth')
