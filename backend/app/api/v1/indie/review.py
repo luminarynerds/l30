@@ -65,8 +65,12 @@ async def get_staff_review_queue(
     query = (
         select(IndieEbook)
         .options(selectinload(IndieEbook.author))
+        .join(IndieAuthor, IndieEbook.author_id == IndieAuthor.id)
         .where(IndieEbook.submission_status == EbookSubmissionStatus.STAFF_REVIEW)
-        .order_by(IndieEbook.submitted_at.asc())
+        .order_by(
+            IndieAuthor.trust_level.desc(),
+            IndieEbook.submitted_at.asc(),
+        )
         .offset((page - 1) * per_page)
         .limit(per_page)
     )
@@ -85,7 +89,8 @@ async def get_staff_review_queue(
             ai_flagged_issues=e.ai_flagged_issues or [],
             content_rating=e.content_rating,
             file_format=e.file_format,
-            word_count=e.word_count
+            word_count=e.word_count,
+            traffic_light=e.traffic_light,
         )
         for e in ebooks
     ]
