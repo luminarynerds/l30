@@ -11,6 +11,7 @@ This script creates four test accounts with different roles:
 Each account includes properly hashed passwords and can be used for API testing.
 """
 import asyncio
+import os
 import sys
 from pathlib import Path
 from datetime import datetime, timezone
@@ -144,6 +145,37 @@ TEST_ACCOUNTS = [
         "role": UserRole.HOMEBOND,
         "description": "HomeDelivery Patron - Home delivery services"
     },
+    # ==========================================================================
+    # Smoke Test Personas
+    # ==========================================================================
+    # Circulation Clerk - front_desk staff role
+    {
+        "email": "test-circ@littleschitt.com",
+        "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
+        "first_name": "Smoke",
+        "last_name": "Circ",
+        "role": UserRole.STAFF,
+        "staff_role": "front_desk",
+        "description": "Smoke Test - Circulation Clerk (front_desk)",
+    },
+    # Patron
+    {
+        "email": "test-patron@littleschitt.com",
+        "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
+        "first_name": "Smoke",
+        "last_name": "Patron",
+        "role": UserRole.PATRON,
+        "description": "Smoke Test - Patron",
+    },
+    # Indie Author
+    {
+        "email": "test-indie@littleschitt.com",
+        "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
+        "first_name": "Smoke",
+        "last_name": "Indie",
+        "role": UserRole.PATRON,
+        "description": "Smoke Test - Indie Author",
+    },
 ]
 
 
@@ -190,6 +222,7 @@ async def seed_test_accounts():
                             first_name=account_data["first_name"],
                             last_name=account_data["last_name"],
                             role=account_data["role"],
+                            staff_role=account_data.get("staff_role"),
                             is_active=True,
                             patron_status=PatronStatus.ACTIVE,
                             notice_preference=NoticePreference.EMAIL,
@@ -245,6 +278,7 @@ async def seed_test_accounts():
                     first_name=account_data["first_name"],
                     last_name=account_data["last_name"],
                     role=account_data["role"],
+                    staff_role=account_data.get("staff_role"),
                     is_active=True,
                     patron_status=PatronStatus.ACTIVE,
                     notice_preference=NoticePreference.EMAIL,
