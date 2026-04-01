@@ -377,6 +377,11 @@ class IndieAuthorResponse(IndieAuthorBase):
     review_call_scheduled_at: Optional[datetime] = None
     readiness_checklist: Optional[dict] = None
     deferral_notes: Optional[str] = None
+    resubmission_count: int = 0
+    resubmission_cooldown_until: Optional[datetime] = None
+    marca_data: Optional[dict] = None
+    marca_generated_at: Optional[datetime] = None
+    last_decline_at: Optional[datetime] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
@@ -654,6 +659,14 @@ class IndieEbookResponse(IndieEbookBase):
     is_preorder: bool = False
     preorder_release_date: Optional[datetime] = None
     catalog_item_id: Optional[int] = None
+
+    cover_art_origin: Optional[str] = None
+    cover_proof_path: Optional[str] = None
+    revision_count: int = 0
+    license_type: str = "CC-BY-NC-ND-4.0"
+    automated_review_results: Optional[dict] = None
+    traffic_light: Optional[str] = None
+    content_text_hash: Optional[str] = None
 
     created_at: datetime | None = None
     updated_at: Optional[datetime] = None
