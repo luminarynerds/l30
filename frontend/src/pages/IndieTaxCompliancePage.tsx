@@ -27,7 +27,6 @@ import {
   type TaxIdType,
 } from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 const TAX_ID_LABELS: Record<TaxIdType, string> = {
   ssn: 'Social Security Number (SSN)',
@@ -109,7 +108,7 @@ export default function IndieTaxCompliancePage(): React.ReactElement {
   const isLoading = complianceQuery.isLoading
 
   return (
-    <StaffLayout title="Tax Compliance">
+    
     <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Back Link */}
@@ -527,6 +526,6 @@ export default function IndieTaxCompliancePage(): React.ReactElement {
         )}
       </div>
     </div>
-  </StaffLayout>
+  
   )
 }

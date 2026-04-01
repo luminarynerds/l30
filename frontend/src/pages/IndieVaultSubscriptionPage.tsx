@@ -10,7 +10,6 @@ import {
   Users, Pen, TrendingUp,
 } from 'lucide-react'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 // Price breakdown bar component
 function PriceBar({ items, total }: { items: { label: string; amount: number; color: string }[]; total: number }) {
@@ -73,7 +72,7 @@ const tiers = [
     icon: CreditCard,
     price: 25,
     tagline: 'Instant access + limited-edition collectible.',
-    description: 'Numbered physical card with unique art per library. Prints when 15 patrons preorder through the catalog.',
+    description: 'Numbered physical card with unique art per library. Prints when 24 patrons preorder through the catalog.',
     image: '/images/indie/vault/card-glacial-protocol.webp',
     imageAlt: 'The Glacial Protocol - System Edge Series collectible card',
     breakdown: [
@@ -167,7 +166,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Vault Subscription">
+    
     <div className="max-w-5xl mx-auto px-4 py-12 space-y-16">
 
       {/* Structured data */}
@@ -241,7 +240,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
               <p className="text-earth-600 dark:text-earth-300 leading-relaxed">
                 This does not replace your OverDrive budget or your standing orders. It adds a new layer:
                 locally sourced indie titles that generate their own revenue through collectible card sales.
-                The library keeps $9 from every $25 Access It Now Card sold. That money buys more titles.
+                Card revenue from patron purchases funds new title acquisitions. That money buys more titles.
                 Those titles generate more cards. The collection grows without touching your materials budget.
               </p>
               <div className="grid md:grid-cols-3 gap-6">
@@ -298,9 +297,9 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
                     from authors in your community.
                   </p>
                   <p className="text-earth-600 dark:text-earth-300 leading-relaxed">
-                    An Access It Now Card costs $25 and gets you the eBook immediately
-                    plus a physical collectible card shipped to the library for pickup.
-                    Cards print once 15 people preorder through the catalog,
+                    An Access It Now Card is a $5 hold that gets you the eBook immediately
+                    plus a physical collectible card. Pick up at your library for free or ship direct to you for $2.
+                    Cards print once 24 people preorder through the catalog,
                     so you know there is real interest before anything goes to press.
                   </p>
                   <p className="text-sm text-earth-500 dark:text-earth-400">
@@ -576,6 +575,6 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
         </div>
       </section>
     </div>
-  </StaffLayout>
+  
   )
 }

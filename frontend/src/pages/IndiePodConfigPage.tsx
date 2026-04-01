@@ -24,7 +24,6 @@ import {
   type PodConfigCreate,
   type PodConfigResponse,
 } from '@/api/pod-api'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 const BINDING_TYPES = ['paperback', 'hardcover', 'coil']
 const INTERIOR_TYPES = ['bw', 'color', 'premium_color']
@@ -251,7 +250,7 @@ export default function IndiePodConfigPage(): React.ReactElement {
   })
 
   return (
-    <StaffLayout title="Print-on-Demand Config">
+    
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -308,6 +307,6 @@ export default function IndiePodConfigPage(): React.ReactElement {
         </div>
       )}
     </div>
-  </StaffLayout>
+  
   )
 }

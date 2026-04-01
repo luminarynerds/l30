@@ -41,7 +41,6 @@ import {
   getAuthorUpdates,
 } from '@/api/domains/content/indie-engagement-api'
 import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 function isSafeUrl(url: string): boolean {
   try {
@@ -222,7 +221,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Author Profile">
+    
     <div className="max-w-4xl mx-auto space-y-8">
         {/* Breadcrumb */}
         <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -417,6 +416,6 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
           </section>
         )}
       </div>
-  </StaffLayout>
+  
   )
 }

@@ -9,7 +9,6 @@ import { useTranslation } from '@/i18n'
 import { fetchApi } from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import CollectibleCardTemplate from '@/components/indie/CollectibleCardTemplate'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface CollectibleCardData {
   id: number
@@ -111,7 +110,7 @@ export default function IndieMyCardsPage() {
   const hasNothing = cards.length === 0 && vaultCards.length === 0
 
   return (
-    <StaffLayout title="My Cards">
+    
     <div className="max-w-4xl mx-auto space-y-10">
       {hasNothing && (
         <div className="text-center py-6">
@@ -283,6 +282,6 @@ export default function IndieMyCardsPage() {
         </section>
       )}
     </div>
-  </StaffLayout>
+  
   )
 }

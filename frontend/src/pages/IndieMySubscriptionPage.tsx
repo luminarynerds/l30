@@ -8,7 +8,6 @@ import { CreditCard, Loader2, AlertCircle, RefreshCw, XCircle, CheckCircle, Book
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contexts/AuthContext'
 import { fetchApi } from '@/lib/api-client'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface EbookAccessCard {
   id: number
@@ -151,7 +150,7 @@ export default function IndieMySubscriptionPage() {
   )
 
   return (
-    <StaffLayout title="My Subscription">
+    
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
       {/* Header */}
       <div>
@@ -305,6 +304,6 @@ export default function IndieMySubscriptionPage() {
         </div>
       </div>
     </div>
-  </StaffLayout>
+  
   )
 }

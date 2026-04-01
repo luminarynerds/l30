@@ -21,7 +21,6 @@ import { Modal } from '@/components/ui/Modal'
 import { EmptyStateCard } from '@/components/ui/EmptyState'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface BorrowCardProps {
   borrow: AudiobookBorrow
@@ -405,7 +404,7 @@ export function IndieAudiobookBorrowsPage() {
               const isExpanded = expandedBorrows[borrow.id] ?? false
 
               return (
-    <StaffLayout title="Audiobook Borrows">
+    
                 <BorrowCard
                   key={borrow.id}
                   borrow={borrow}
@@ -414,7 +413,7 @@ export function IndieAudiobookBorrowsPage() {
                   onReturn={(borrowId) => setShowReturnModal(borrowId)}
                   timeUntilDue={timeUntilDue}
                 />
-              </StaffLayout>
+              
   )
             })}
           </div>
