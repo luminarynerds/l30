@@ -181,7 +181,7 @@ export default function AdminAudiobooksPage() {
               <option value="draft">Draft</option>
               <option value="submitted">Submitted</option>
               <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
+              <option value="declined">Declined</option>
             </select>
             <select
               value={sortBy}
@@ -221,7 +221,7 @@ export default function AdminAudiobooksPage() {
                     <td className="py-4 px-4">
                       <span className={`px-2 py-1 rounded text-xs font-semibold ${
                         audiobook.status === 'approved' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' :
-                        audiobook.status === 'rejected' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-200' :
+                        audiobook.status === 'declined' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-200' :
                         audiobook.status === 'submitted' ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light/80' :
                         'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-200'
                       }`}>

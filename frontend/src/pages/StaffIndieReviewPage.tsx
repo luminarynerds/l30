@@ -192,7 +192,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
   onClose: () => void
 }): React.ReactElement {
   const queryClient = useQueryClient()
-  const [decision, setDecision] = useState<'approve' | 'reject' | 'needs_revision' | 'escalate' | ''>('')
+  const [decision, setDecision] = useState<'approve' | 'decline' | 'return' | 'escalate' | ''>('')
   const [notes, setNotes] = useState('')
   const [rejectionReason, setRejectionReason] = useState('')
   const [ratingOverride, setRatingOverride] = useState<ContentRating | ''>('')
@@ -228,10 +228,10 @@ function ReviewDetailPanel({ ebookId, onClose }: {
   const reviewMutation = useMutation({
     mutationFn: () => {
       const data: Parameters<typeof submitStaffReview>[1] = {
-        decision: decision as 'approve' | 'reject' | 'needs_revision' | 'escalate',
+        decision: decision as 'approve' | 'decline' | 'return' | 'escalate',
       }
       if (notes) data.notes = notes
-      if (decision === 'reject' && rejectionReason) data.rejection_reason = rejectionReason
+      if (decision === 'decline' && rejectionReason) data.rejection_reason = rejectionReason
       // Include content rating override if staff changed it from the author's original
       if (ratingOverride && ratingOverride !== ebook?.content_rating) {
         data.content_rating_override = ratingOverride as ContentRating
@@ -241,8 +241,8 @@ function ReviewDetailPanel({ ebookId, onClose }: {
     onSuccess: () => {
       toast.success(
         decision === 'approve' ? 'Book approved! It\'s now live.' :
-        decision === 'reject' ? 'Book returned.' :
-        decision === 'needs_revision' ? 'Sent back for revision.' :
+        decision === 'decline' ? 'Book declined.' :
+        decision === 'return' ? 'Sent back for revision.' :
         'Escalated for further review.'
       )
       queryClient.invalidateQueries({ queryKey: ['staff-review-queue'] })
@@ -480,28 +480,28 @@ function ReviewDetailPanel({ ebookId, onClose }: {
               Approve
             </button>
             <button
-              onClick={() => setDecision('reject')}
+              onClick={() => setDecision('decline')}
               className={clsx(
                 'p-3 rounded-lg border flex items-center justify-center gap-2 transition-colors',
-                decision === 'reject'
+                decision === 'decline'
                   ? 'bg-red-100 border-red-500 text-red-700 dark:bg-red-900/30 dark:border-red-500 dark:text-red-300'
                   : 'border-lsc-border dark:border-earth-500 hover:border-red-300 text-lsc-dark dark:text-lsc-cream'
               )}
             >
               <XCircle className="w-4 h-4" />
-              Reject
+              Decline
             </button>
             <button
-              onClick={() => setDecision('needs_revision')}
+              onClick={() => setDecision('return')}
               className={clsx(
                 'p-3 rounded-lg border flex items-center justify-center gap-2 transition-colors',
-                decision === 'needs_revision'
+                decision === 'return'
                   ? 'bg-amber-100 border-amber-500 text-amber-700 dark:bg-amber-900/30 dark:border-amber-500 dark:text-amber-300'
                   : 'border-lsc-border dark:border-earth-500 hover:border-amber-300 text-lsc-dark dark:text-lsc-cream'
               )}
             >
               <RotateCcw className="w-4 h-4" />
-              Needs Revision
+              Return
             </button>
             <button
               onClick={() => setDecision('escalate')}
@@ -542,14 +542,14 @@ function ReviewDetailPanel({ ebookId, onClose }: {
           {/* Notes */}
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Notes {decision === 'needs_revision' && <span className="text-red-500">*</span>}
+              Notes {decision === 'return' && <span className="text-red-500">*</span>}
             </label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
               placeholder={
-                decision === 'needs_revision'
+                decision === 'return'
                   ? 'Tell the author what needs to be fixed...'
                   : 'Internal notes (optional)...'
               }
@@ -557,11 +557,11 @@ function ReviewDetailPanel({ ebookId, onClose }: {
             />
           </div>
 
-          {/* Rejection Reason */}
-          {decision === 'reject' && (
+          {/* Decline Reason */}
+          {decision === 'decline' && (
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Rejection Reason <span className="text-red-500">*</span>
+                Decline Reason <span className="text-red-500">*</span>
               </label>
               <textarea
                 value={rejectionReason}
@@ -586,8 +586,8 @@ function ReviewDetailPanel({ ebookId, onClose }: {
               disabled={
                 !decision ||
                 reviewMutation.isPending ||
-                (decision === 'reject' && !rejectionReason) ||
-                (decision === 'needs_revision' && !notes)
+                (decision === 'decline' && !rejectionReason) ||
+                (decision === 'return' && !notes)
               }
               className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
             >

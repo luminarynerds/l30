@@ -151,7 +151,7 @@ export default function IndieBookFormPage(): React.ReactElement {
       )}
 
       {/* Revision requested message */}
-      {form.ebook?.submission_status === 'revision_requested' && form.ebook.staff_review_notes && (
+      {form.ebook?.submission_status === 'returned' && form.ebook.staff_review_notes && (
         <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
           <h3 className="font-semibold text-amber-800 dark:text-amber-200 mb-2 flex items-center gap-2">
             <AlertCircle className="w-4 h-4" />
