@@ -128,7 +128,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
             "img-src 'self' data: https:; "
             "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; "
-            f"connect-src 'self' https:{' http://localhost:*' if _IS_DEV else ''}; "
+            f"connect-src 'self' https:{' http://localhost http://localhost:*' if _IS_DEV else ''}; "
             "frame-ancestors 'self'; "
             "base-uri 'self'; "
             "form-action 'self'"
