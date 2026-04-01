@@ -56,8 +56,8 @@
   - text: Main Library
   - paragraph: 123 Main Street, Littleschitt, SN, 12345
   - paragraph:
-    - link "(555) 867-5309":
-      - /url: tel:(555) 867-5309
+    - link "(555) 123-4567":
+      - /url: tel:(555) 123-4567
   - text: Accessible Meeting Rooms Makerspace Self-Checkout
   - link "Directions":
     - /url: https://www.google.com/maps/dir/?api=1&destination=43.589,-79.6441

@@ -33,12 +33,12 @@
     - /url: /contact
 - heading "Indie Author Collection" [level=2]
 - paragraph: Borrow local stories for free. Every checkout supports the author.
-- img
-- img
-- img
-- img
-- img
-- img
+- img "Foremontation"
+- img "Banchan for One"
+- img "The Quiet Ones"
+- img "The Hearthwick Apothecary"
+- img "The Map Makers of Mariposa Street"
+- img "Due Date"
 - link "Browse the collection →":
   - /url: /indie
 ```

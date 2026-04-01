@@ -44,6 +44,7 @@
       - /url: /login
     - text: to borrow - it's free, always has been
   - 'region "Featured book: Daughters of the Harmattan by Amara Osei"':
+    - img "Cover of Daughters of the Harmattan"
     - text: Featured Speculative Fiction PG-13
     - heading "Daughters of the Harmattan" [level=2]:
       - link "Daughters of the Harmattan":
@@ -65,36 +66,42 @@
       - listitem:
         - link "Daughters of the Harmattan by Amara Osei":
           - /url: /indie/book/daughters-of-the-harmattan-1
+          - img "Cover of Daughters of the Harmattan"
           - heading "Daughters of the Harmattan" [level=3]
           - paragraph: by Amara Osei
           - text: Speculative Fiction
       - listitem:
         - link "The Hearthwick Apothecary by Rowan Ashby":
           - /url: /indie/book/the-hearthwick-apothecary-13
+          - img "Cover of The Hearthwick Apothecary"
           - heading "The Hearthwick Apothecary" [level=3]
           - paragraph: by Rowan Ashby
           - text: Cozy Fantasy
       - listitem:
         - link "Luna and the Library of Lost Things by Elena Vasquez":
           - /url: /indie/book/luna-and-the-library-of-lost-things-11
+          - img "Cover of Luna and the Library of Lost Things"
           - heading "Luna and the Library of Lost Things" [level=3]
           - paragraph: by Elena Vasquez
           - text: Middle Grade
       - listitem:
         - link "Stimming in Starlight by Sage Delacroix":
           - /url: /indie/book/stimming-in-starlight-8
+          - img "Cover of Stimming in Starlight"
           - heading "Stimming in Starlight" [level=3]
           - paragraph: by Sage Delacroix
           - text: Romance
       - listitem:
         - link "Parallel Processing by Sage Delacroix":
           - /url: /indie/book/parallel-processing-6
+          - img "Cover of Parallel Processing"
           - heading "Parallel Processing" [level=3]
           - paragraph: by Sage Delacroix
           - text: Romance
       - listitem:
         - link "Salt and Citrus by Amara Osei":
           - /url: /indie/book/salt-and-citrus-3
+          - img "Cover of Salt and Citrus"
           - heading "Salt and Citrus" [level=3]
           - paragraph: by Amara Osei
           - text: Literary Fiction
@@ -117,12 +124,12 @@
           - 'heading "Sam Chada: Masterpiece Series" [level=3]'
           - paragraph: Sam Chada
       - listitem:
-        - link "Shadowed Obsession by Stormie Nights — new this week":
-          - /url: /indie/book/shadowed-obsession-33
-          - img "Cover of Shadowed Obsession"
+        - link "Salt & Starlight by Salt & Starlight Press — new this week":
+          - /url: /indie/book/salt-starlight-38
+          - img "Cover of Salt & Starlight"
           - text: New
-          - heading "Shadowed Obsession" [level=3]
-          - paragraph: Stormie Nights
+          - heading "Salt & Starlight" [level=3]
+          - paragraph: Salt & Starlight Press
       - listitem:
         - link "The Last Protocol at Midnight by Michael Soeikon — new this week":
           - /url: /indie/book/the-last-protocol-at-midnight-32
@@ -138,23 +145,25 @@
           - heading "Stormy Nights" [level=3]
           - paragraph: Jason Ashwood
       - listitem:
-        - link "Salt & Starlight by Salt & Starlight Press — new this week":
-          - /url: /indie/book/salt-starlight-38
-          - img "Cover of Salt & Starlight"
+        - link "Shadowed Obsession by Stormie Nights — new this week":
+          - /url: /indie/book/shadowed-obsession-33
+          - img "Cover of Shadowed Obsession"
           - text: New
-          - heading "Salt & Starlight" [level=3]
-          - paragraph: Salt & Starlight Press
-      - listitem:
-        - link "The Vanishing Stacks by Margaux Vane — new this week":
-          - /url: /indie/book/the-vanishing-stacks-26
-          - text: New
-          - heading "The Vanishing Stacks" [level=3]
-          - paragraph: Margaux Vane
+          - heading "Shadowed Obsession" [level=3]
+          - paragraph: Stormie Nights
       - listitem:
         - link "Quiet Rot by Margaux Vane — new this week":
           - /url: /indie/book/quiet-rot-27
+          - img "Cover of Quiet Rot"
           - text: New
           - heading "Quiet Rot" [level=3]
+          - paragraph: Margaux Vane
+      - listitem:
+        - link "The Vanishing Stacks by Margaux Vane — new this week":
+          - /url: /indie/book/the-vanishing-stacks-26
+          - img "Cover of The Vanishing Stacks"
+          - text: New
+          - heading "The Vanishing Stacks" [level=3]
           - paragraph: Margaux Vane
   - img "L30 Collector Series - Sample trading card featuring indie author Margaux Vane"
   - paragraph: L30 Collector Series
@@ -180,6 +189,7 @@
       - img
   - heading "Browse eBooks" [level=2]
   - paragraph: Showing 20 of 24 eBooks
+  - img "Cover of Foremontation"
   - heading "Foremontation" [level=3]
   - link "by Margaux Vane":
     - /url: /indie/author/margaux-vane-12
@@ -195,6 +205,7 @@
     - /url: /indie/book/foremontation-25
     - text: View Details
   - button "Share this item"
+  - img "Cover of Banchan for One"
   - heading "Banchan for One" [level=3]
   - link "by Park Min-jun":
     - /url: /indie/author/park-min-jun-4
@@ -210,6 +221,7 @@
     - /url: /indie/book/banchan-for-one-10
     - text: View Details
   - button "Share this item"
+  - img "Cover of The Quiet Ones"
   - heading "The Quiet Ones" [level=3]
   - link "by J.T. Morales":
     - /url: /indie/author/j-t-morales-2
@@ -225,21 +237,7 @@
     - /url: /indie/book/the-quiet-ones-4
     - text: View Details
   - button "Share this item"
-  - heading "The Hearthwick Apothecary" [level=3]
-  - link "by Rowan Ashby":
-    - /url: /indie/author/rowan-ashby-6
-  - text: Cozy Fantasy PG
-  - img
-  - text: Available 4.7 (3)
-  - img
-  - text: 9 readers
-  - img
-  - text: 14 days
-  - paragraph: A tired witch opens an apothecary in a village where magic is ordinary and the biggest crisis is that the local bakery is out of scones. A cozy fantasy about rest, recovery, and finding your people.
-  - link "View details for The Hearthwick Apothecary":
-    - /url: /indie/book/the-hearthwick-apothecary-13
-    - text: View Details
-  - button "Share this item"
+  - img "Cover of The Map Makers of Mariposa Street"
   - heading "The Map Makers of Mariposa Street" [level=3]
   - link "by Elena Vasquez":
     - /url: /indie/author/elena-vasquez-5
@@ -255,6 +253,23 @@
     - /url: /indie/book/the-map-makers-of-mariposa-street-12
     - text: View Details
   - button "Share this item"
+  - img "Cover of The Hearthwick Apothecary"
+  - heading "The Hearthwick Apothecary" [level=3]
+  - link "by Rowan Ashby":
+    - /url: /indie/author/rowan-ashby-6
+  - text: Cozy Fantasy PG
+  - img
+  - text: Available 4.7 (3)
+  - img
+  - text: 9 readers
+  - img
+  - text: 14 days
+  - paragraph: A tired witch opens an apothecary in a village where magic is ordinary and the biggest crisis is that the local bakery is out of scones. A cozy fantasy about rest, recovery, and finding your people.
+  - link "View details for The Hearthwick Apothecary":
+    - /url: /indie/book/the-hearthwick-apothecary-13
+    - text: View Details
+  - button "Share this item"
+  - img "Cover of Daughters of the Harmattan"
   - heading "Daughters of the Harmattan" [level=3]
   - link "by Amara Osei":
     - /url: /indie/author/amara-osei-1
@@ -270,6 +285,7 @@
     - /url: /indie/book/daughters-of-the-harmattan-1
     - text: View Details
   - button "Share this item"
+  - img "Cover of Due Date"
   - heading "Due Date" [level=3]
   - link "by J.T. Morales":
     - /url: /indie/author/j-t-morales-2
@@ -285,6 +301,7 @@
     - /url: /indie/book/due-date-5
     - text: View Details
   - button "Share this item"
+  - img "Cover of Luna and the Library of Lost Things"
   - heading "Luna and the Library of Lost Things" [level=3]
   - link "by Elena Vasquez":
     - /url: /indie/author/elena-vasquez-5
@@ -300,36 +317,7 @@
     - /url: /indie/book/luna-and-the-library-of-lost-things-11
     - text: View Details
   - button "Share this item"
-  - heading "Salt and Citrus" [level=3]
-  - link "by Amara Osei":
-    - /url: /indie/author/amara-osei-1
-  - text: Literary Fiction PG
-  - img
-  - text: Available 4.0 (4)
-  - img
-  - text: 8 readers
-  - img
-  - text: 14 days
-  - paragraph: A collection of interconnected short stories spanning three generations of a Ghanaian-Canadian family, linked by recipes, secrets, and the taste of home.
-  - link "View details for Salt and Citrus":
-    - /url: /indie/book/salt-and-citrus-3
-    - text: View Details
-  - button "Share this item"
-  - heading "Parallel Processing" [level=3]
-  - link "by Sage Delacroix":
-    - /url: /indie/author/sage-delacroix-3
-  - text: Romance PG-13
-  - img
-  - text: Available 4.2 (5)
-  - img
-  - text: 8 readers
-  - img
-  - text: 14 days
-  - paragraph: An autistic software engineer and an ADHD project manager are forced to share an office. Their sensory needs clash, their communication styles collide, and their chemistry is undeniable.
-  - link "View details for Parallel Processing":
-    - /url: /indie/book/parallel-processing-6
-    - text: View Details
-  - button "Share this item"
+  - img "Cover of The Griot's Algorithm"
   - heading "The Griot's Algorithm" [level=3]
   - link "by Amara Osei":
     - /url: /indie/author/amara-osei-1
@@ -345,6 +333,39 @@
     - /url: /indie/book/the-griot-s-algorithm-2
     - text: View Details
   - button "Share this item"
+  - img "Cover of Salt and Citrus"
+  - heading "Salt and Citrus" [level=3]
+  - link "by Amara Osei":
+    - /url: /indie/author/amara-osei-1
+  - text: Literary Fiction PG
+  - img
+  - text: Available 4.0 (4)
+  - img
+  - text: 8 readers
+  - img
+  - text: 14 days
+  - paragraph: A collection of interconnected short stories spanning three generations of a Ghanaian-Canadian family, linked by recipes, secrets, and the taste of home.
+  - link "View details for Salt and Citrus":
+    - /url: /indie/book/salt-and-citrus-3
+    - text: View Details
+  - button "Share this item"
+  - img "Cover of Parallel Processing"
+  - heading "Parallel Processing" [level=3]
+  - link "by Sage Delacroix":
+    - /url: /indie/author/sage-delacroix-3
+  - text: Romance PG-13
+  - img
+  - text: Available 4.2 (5)
+  - img
+  - text: 8 readers
+  - img
+  - text: 14 days
+  - paragraph: An autistic software engineer and an ADHD project manager are forced to share an office. Their sensory needs clash, their communication styles collide, and their chemistry is undeniable.
+  - link "View details for Parallel Processing":
+    - /url: /indie/book/parallel-processing-6
+    - text: View Details
+  - button "Share this item"
+  - img "Cover of Stimming in Starlight"
   - heading "Stimming in Starlight" [level=3]
   - link "by Sage Delacroix":
     - /url: /indie/author/sage-delacroix-3
@@ -360,21 +381,7 @@
     - /url: /indie/book/stimming-in-starlight-8
     - text: View Details
   - button "Share this item"
-  - heading "A Spell for Sundays" [level=3]
-  - link "by Rowan Ashby":
-    - /url: /indie/author/rowan-ashby-6
-  - text: Cozy Fantasy PG
-  - img
-  - text: Available 4.0 (1)
-  - img
-  - text: 7 readers
-  - img
-  - text: 14 days
-  - paragraph: The sequel to The Hearthwick Apothecary. When a mysterious stranger arrives in Hearthwick with a curse that makes every day feel like Monday, only the village's combined magic — and a very good cup of tea — can break it.
-  - link "View details for A Spell for Sundays":
-    - /url: /indie/book/a-spell-for-sundays-14
-    - text: View Details
-  - button "Share this item"
+  - img "Cover of Every Season a Garden"
   - heading "Every Season a Garden" [level=3]
   - link "by Rowan Ashby":
     - /url: /indie/author/rowan-ashby-6
@@ -390,6 +397,23 @@
     - /url: /indie/book/every-season-a-garden-15
     - text: View Details
   - button "Share this item"
+  - img "Cover of A Spell for Sundays"
+  - heading "A Spell for Sundays" [level=3]
+  - link "by Rowan Ashby":
+    - /url: /indie/author/rowan-ashby-6
+  - text: Cozy Fantasy PG
+  - img
+  - text: Available 4.0 (1)
+  - img
+  - text: 7 readers
+  - img
+  - text: 14 days
+  - paragraph: The sequel to The Hearthwick Apothecary. When a mysterious stranger arrives in Hearthwick with a curse that makes every day feel like Monday, only the village's combined magic — and a very good cup of tea — can break it.
+  - link "View details for A Spell for Sundays":
+    - /url: /indie/book/a-spell-for-sundays-14
+    - text: View Details
+  - button "Share this item"
+  - img "Cover of Quiet Hours"
   - heading "Quiet Hours" [level=3]
   - link "by Sage Delacroix":
     - /url: /indie/author/sage-delacroix-3
@@ -405,6 +429,7 @@
     - /url: /indie/book/quiet-hours-7
     - text: View Details
   - button "Share this item"
+  - img "Cover of The Year of Returning"
   - heading "The Year of Returning" [level=3]
   - link "by Park Min-jun":
     - /url: /indie/author/park-min-jun-4
@@ -420,6 +445,7 @@
     - /url: /indie/book/the-year-of-returning-9
     - text: View Details
   - button "Share this item"
+  - img "Cover of The Vanishing Stacks"
   - heading "The Vanishing Stacks" [level=3]
   - link "by Margaux Vane":
     - /url: /indie/author/margaux-vane-12
@@ -435,6 +461,7 @@
     - /url: /indie/book/the-vanishing-stacks-26
     - text: View Details
   - button "Share this item"
+  - img "Cover of Quiet Rot"
   - heading "Quiet Rot" [level=3]
   - link "by Margaux Vane":
     - /url: /indie/author/margaux-vane-12
@@ -450,32 +477,32 @@
     - /url: /indie/book/quiet-rot-27
     - text: View Details
   - button "Share this item"
-  - 'img "Cover of Eliza Reed: Collector Edition"'
-  - 'heading "Eliza Reed: Collector Edition" [level=3]'
-  - link "by Eliza Reed":
-    - /url: /indie/author/eliza-reed-16
-  - text: Fantasy PG
+  - img "Cover of The Last Protocol at Midnight"
+  - heading "The Last Protocol at Midnight" [level=3]
+  - link "by Michael Soeikon":
+    - /url: /indie/author/michael-soeikon-13
+  - text: Science Fiction PG-13
   - img
   - text: Available No ratings yet
   - img
   - text: 14 days
-  - paragraph: "Literary Guild Collector Series #047. Fantasy and historical fiction spanning 12 novels. Storytelling 9/10, Creativity 10/10."
-  - 'link "View details for Eliza Reed: Collector Edition"':
-    - /url: /indie/book/eliza-reed-collector-edition-35
+  - paragraph: A rogue AI sends one final signal before shutdown. The only person who receives it is the engineer who built it, and she has 12 hours to decide if it deserves to live.
+  - link "View details for The Last Protocol at Midnight":
+    - /url: /indie/book/the-last-protocol-at-midnight-32
     - text: View Details
   - button "Share this item"
-  - 'img "Cover of Sam Chada: Masterpiece Series"'
-  - 'heading "Sam Chada: Masterpiece Series" [level=3]'
-  - link "by Sam Chada":
-    - /url: /indie/author/sam-chada-18
-  - text: Romance NC-17
+  - img "Cover of Shadowed Obsession"
+  - heading "Shadowed Obsession" [level=3]
+  - link "by Stormie Nights":
+    - /url: /indie/author/stormie-nights-14
+  - text: Dark Romance Unrated
   - img
   - text: Available No ratings yet
   - img
   - text: 14 days
-  - paragraph: Masterpiece Series 1/1. Spicy Romance Author. Limited collector edition card.
-  - 'link "View details for Sam Chada: Masterpiece Series"':
-    - /url: /indie/book/sam-chada-masterpiece-series-37
+  - paragraph: She thought she could outrun him. She was wrong. A dark, obsessive romance that pulls no punches.
+  - link "View details for Shadowed Obsession":
+    - /url: /indie/book/shadowed-obsession-33
     - text: View Details
   - button "Share this item"
   - button "Previous" [disabled]

@@ -53,44 +53,44 @@
   - heading "Featured" [level=2]:
     - img
     - text: Featured
-  - link "Daughters of the Harmattan Amara Osei 4.8 PG-13":
+  - link "Cover of Daughters of the Harmattan Daughters of the Harmattan Amara Osei 4.8 PG-13":
     - /url: /indie/book/daughters-of-the-harmattan-1
-    - img
+    - img "Cover of Daughters of the Harmattan"
     - heading "Daughters of the Harmattan" [level=3]
     - paragraph: Amara Osei
     - img
     - text: 4.8 PG-13
-  - link "The Hearthwick Apothecary Rowan Ashby 4.7 PG":
+  - link "Cover of The Hearthwick Apothecary The Hearthwick Apothecary Rowan Ashby 4.7 PG":
     - /url: /indie/book/the-hearthwick-apothecary-13
-    - img
+    - img "Cover of The Hearthwick Apothecary"
     - heading "The Hearthwick Apothecary" [level=3]
     - paragraph: Rowan Ashby
     - img
     - text: 4.7 PG
-  - link "The Quiet Ones J.T. Morales 4.4 R":
+  - link "Cover of The Quiet Ones The Quiet Ones J.T. Morales 4.4 R":
     - /url: /indie/book/the-quiet-ones-4
-    - img
+    - img "Cover of The Quiet Ones"
     - heading "The Quiet Ones" [level=3]
     - paragraph: J.T. Morales
     - img
     - text: 4.4 R
-  - link "Luna and the Library of Lost Things Elena Vasquez 4.3 Everyone":
+  - link "Cover of Luna and the Library of Lost Things Luna and the Library of Lost Things Elena Vasquez 4.3 Everyone":
     - /url: /indie/book/luna-and-the-library-of-lost-things-11
-    - img
+    - img "Cover of Luna and the Library of Lost Things"
     - heading "Luna and the Library of Lost Things" [level=3]
     - paragraph: Elena Vasquez
     - img
     - text: 4.3 Everyone
-  - link "Foremontation Margaux Vane 4.3 R":
+  - link "Cover of Foremontation Foremontation Margaux Vane 4.3 R":
     - /url: /indie/book/foremontation-25
-    - img
+    - img "Cover of Foremontation"
     - heading "Foremontation" [level=3]
     - paragraph: Margaux Vane
     - img
     - text: 4.3 R
-  - link "Stimming in Starlight Sage Delacroix 4.3 PG-13":
+  - link "Cover of Stimming in Starlight Stimming in Starlight Sage Delacroix 4.3 PG-13":
     - /url: /indie/book/stimming-in-starlight-8
-    - img
+    - img "Cover of Stimming in Starlight"
     - heading "Stimming in Starlight" [level=3]
     - paragraph: Sage Delacroix
     - img
@@ -138,41 +138,41 @@
     - /url: /indie?sort=popular
     - text: View all
     - img
-  - link "Foremontation Margaux Vane 4.3 18 borrows":
+  - link "Cover of Foremontation Foremontation Margaux Vane 4.3 18 borrows":
     - /url: /indie/book/foremontation-25
-    - img
+    - img "Cover of Foremontation"
     - heading "Foremontation" [level=3]
     - paragraph: Margaux Vane
     - img
     - text: 4.3 18 borrows
-  - link "Banchan for One Park Min-jun 4.0 16 borrows":
+  - link "Cover of Banchan for One Banchan for One Park Min-jun 4.0 16 borrows":
     - /url: /indie/book/banchan-for-one-10
-    - img
+    - img "Cover of Banchan for One"
     - heading "Banchan for One" [level=3]
     - paragraph: Park Min-jun
     - img
     - text: 4.0 16 borrows
-  - link "The Quiet Ones J.T. Morales 4.4 13 borrows":
+  - link "Cover of The Quiet Ones The Quiet Ones J.T. Morales 4.4 13 borrows":
     - /url: /indie/book/the-quiet-ones-4
-    - img
+    - img "Cover of The Quiet Ones"
     - heading "The Quiet Ones" [level=3]
     - paragraph: J.T. Morales
     - img
     - text: 4.4 13 borrows
-  - link "The Hearthwick Apothecary Rowan Ashby 4.7 9 borrows":
-    - /url: /indie/book/the-hearthwick-apothecary-13
-    - img
-    - heading "The Hearthwick Apothecary" [level=3]
-    - paragraph: Rowan Ashby
-    - img
-    - text: 4.7 9 borrows
-  - link "Daughters of the Harmattan Amara Osei 4.8 9 borrows":
+  - link "Cover of Daughters of the Harmattan Daughters of the Harmattan Amara Osei 4.8 9 borrows":
     - /url: /indie/book/daughters-of-the-harmattan-1
-    - img
+    - img "Cover of Daughters of the Harmattan"
     - heading "Daughters of the Harmattan" [level=3]
     - paragraph: Amara Osei
     - img
     - text: 4.8 9 borrows
+  - link "Cover of Due Date Due Date J.T. Morales 4.0 9 borrows":
+    - /url: /indie/book/due-date-5
+    - img "Cover of Due Date"
+    - heading "Due Date" [level=3]
+    - paragraph: J.T. Morales
+    - img
+    - text: 4.0 9 borrows
   - heading "New Arrivals" [level=2]:
     - img
     - text: New Arrivals
@@ -192,11 +192,11 @@
     - 'heading "Sam Chada: Masterpiece Series" [level=3]'
     - paragraph: Sam Chada
     - text: 0 borrows
-  - link "Cover of Shadowed Obsession Shadowed Obsession Stormie Nights 0 borrows":
-    - /url: /indie/book/shadowed-obsession-33
-    - img "Cover of Shadowed Obsession"
-    - heading "Shadowed Obsession" [level=3]
-    - paragraph: Stormie Nights
+  - link "Cover of Salt & Starlight Salt & Starlight Salt & Starlight Press 0 borrows":
+    - /url: /indie/book/salt-starlight-38
+    - img "Cover of Salt & Starlight"
+    - heading "Salt & Starlight" [level=3]
+    - paragraph: Salt & Starlight Press
     - text: 0 borrows
   - link "Cover of The Last Protocol at Midnight The Last Protocol at Midnight Michael Soeikon 0 borrows":
     - /url: /indie/book/the-last-protocol-at-midnight-32
@@ -213,44 +213,44 @@
   - heading "Staff Picks" [level=2]:
     - img
     - text: Staff Picks
-  - link "Daughters of the Harmattan Amara Osei 4.8 PG-13":
+  - link "Cover of Daughters of the Harmattan Daughters of the Harmattan Amara Osei 4.8 PG-13":
     - /url: /indie/book/daughters-of-the-harmattan-1
-    - img
+    - img "Cover of Daughters of the Harmattan"
     - heading "Daughters of the Harmattan" [level=3]
     - paragraph: Amara Osei
     - img
     - text: 4.8 PG-13
-  - link "The Hearthwick Apothecary Rowan Ashby 4.7 PG":
+  - link "Cover of The Hearthwick Apothecary The Hearthwick Apothecary Rowan Ashby 4.7 PG":
     - /url: /indie/book/the-hearthwick-apothecary-13
-    - img
+    - img "Cover of The Hearthwick Apothecary"
     - heading "The Hearthwick Apothecary" [level=3]
     - paragraph: Rowan Ashby
     - img
     - text: 4.7 PG
-  - link "Luna and the Library of Lost Things Elena Vasquez 4.3 Everyone":
+  - link "Cover of Luna and the Library of Lost Things Luna and the Library of Lost Things Elena Vasquez 4.3 Everyone":
     - /url: /indie/book/luna-and-the-library-of-lost-things-11
-    - img
+    - img "Cover of Luna and the Library of Lost Things"
     - heading "Luna and the Library of Lost Things" [level=3]
     - paragraph: Elena Vasquez
     - img
     - text: 4.3 Everyone
-  - link "Stimming in Starlight Sage Delacroix 4.3 PG-13":
+  - link "Cover of Stimming in Starlight Stimming in Starlight Sage Delacroix 4.3 PG-13":
     - /url: /indie/book/stimming-in-starlight-8
-    - img
+    - img "Cover of Stimming in Starlight"
     - heading "Stimming in Starlight" [level=3]
     - paragraph: Sage Delacroix
     - img
     - text: 4.3 PG-13
-  - link "Parallel Processing Sage Delacroix 4.2 PG-13":
+  - link "Cover of Parallel Processing Parallel Processing Sage Delacroix 4.2 PG-13":
     - /url: /indie/book/parallel-processing-6
-    - img
+    - img "Cover of Parallel Processing"
     - heading "Parallel Processing" [level=3]
     - paragraph: Sage Delacroix
     - img
     - text: 4.2 PG-13
-  - link "Salt and Citrus Amara Osei 4.0 PG":
+  - link "Cover of Salt and Citrus Salt and Citrus Amara Osei 4.0 PG":
     - /url: /indie/book/salt-and-citrus-3
-    - img
+    - img "Cover of Salt and Citrus"
     - heading "Salt and Citrus" [level=3]
     - paragraph: Amara Osei
     - img

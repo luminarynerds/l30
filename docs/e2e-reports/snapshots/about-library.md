@@ -199,7 +199,7 @@
   - paragraph: Donna Fay is famous for her Friday homemade cookies and her warm welcome to Elmdale patrons.
   - text: MC
   - heading "Margaret Chen" [level=3]
-  - paragraph: Library Director
+  - paragraph: Assistant Director
   - paragraph: Margaret has led our library system for over 15 years, bringing a passion for community engagement and innovative programming. She holds an MLS from Simmons University and a certificate in nonprofit management.
   - text: DO
   - heading "David Okonkwo" [level=3]
@@ -241,7 +241,7 @@
   - heading "Our Locations" [level=2]
   - heading "Main Branch Library" [level=3]
   - paragraph: 123 Main Street, Littleschitt, SN 12345
-  - paragraph: (555) 867-5309
+  - paragraph: (555) 123-4567
   - img
   - heading "Northern Suburbs Branch" [level=3]
   - paragraph: 156 Oak Avenue, Schitt North, ON L2M 2M2
