@@ -195,9 +195,25 @@ async def update_my_author_profile(
     """Update current user's author profile."""
     author = await get_author_profile(current_user, db)
 
+    # Capture pen name before update for MARCA name change tracking
+    old_pen_name = author.pen_name
+
     update_dict = update_data.model_dump(exclude_unset=True)
     for field, value in update_dict.items():
         setattr(author, field, value)
+
+    # Update MARCA if pen name changed — spec section 2.3
+    if author.pen_name != old_pen_name and author.marca_data:
+        from ....services.marca_service import update_marca_name
+        author.marca_data = update_marca_name(
+            author.marca_data,
+            old_name=old_pen_name,
+            new_name=author.pen_name,
+        )
+        logger.info(
+            "MARCA updated for name change: author=%d, %s → %s",
+            author.id, old_pen_name, author.pen_name,
+        )
 
     await db.commit()
     await db.refresh(author)

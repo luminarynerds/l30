@@ -158,6 +158,11 @@ class Settings(BaseSettings):
     vetting_content_score_red: int = Field(default=40, alias="VETTING_CONTENT_SCORE_RED")
     vetting_accessibility_green: int = Field(default=60, alias="VETTING_ACCESSIBILITY_GREEN")
     vetting_dedup_threshold: float = Field(default=0.90, alias="VETTING_DEDUP_THRESHOLD")
+
+    # OCLC Submission Queue
+    oclc_enabled: bool = Field(default=False, alias="OCLC_ENABLED")
+    oclc_symbol: str = Field(default="", alias="OCLC_SYMBOL")
+
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
     embedding_api_url: str = Field(default="https://api.openai.com/v1/embeddings", alias="EMBEDDING_API_URL")
     embedding_model: str = Field(default="text-embedding-3-small", alias="EMBEDDING_MODEL")
