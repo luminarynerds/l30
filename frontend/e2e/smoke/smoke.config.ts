@@ -19,6 +19,8 @@ export const SMOKE_PASSWORD = process.env.SMOKE_TEST_PASSWORD || "SmokeTest123!"
 
 export const PERSONAS = {
   circulation: { email: "test-circ@littleschitt.com", password: SMOKE_PASSWORD },
+  cataloger: { email: "test-cataloger@littleschitt.com", password: SMOKE_PASSWORD },
+  youth: { email: "test-youth@littleschitt.com", password: SMOKE_PASSWORD },
   patron: { email: "test-patron@littleschitt.com", password: SMOKE_PASSWORD },
   indie: { email: "test-indie@littleschitt.com", password: SMOKE_PASSWORD },
 } as const
