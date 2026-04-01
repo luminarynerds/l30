@@ -228,6 +228,57 @@ export interface StaffReviewQueueItem {
   word_count: number | null
   is_preorder?: boolean
   hold_count?: number
+  traffic_light?: 'green' | 'yellow' | 'red' | null
+}
+
+// Vetting Pipeline Types
+export type TrackStatus = 'pass' | 'flag' | 'fail' | 'error' | 'skipped'
+
+export interface TrackResult {
+  status: TrackStatus
+  score: number | null
+  details: Record<string, unknown>
+  error?: string
+}
+
+export interface VettingResults {
+  traffic_light: 'green' | 'yellow' | 'red'
+  ai_unavailable?: boolean
+  dedup?: {
+    flagged: boolean
+    similar_ebook_id: number | null
+  }
+  plagiarism?: TrackResult & {
+    details: {
+      matched_sources: Array<{ url: string; matched_words: number }>
+      provider: string
+    }
+  }
+  cover_art?: TrackResult & {
+    details: {
+      tineye_matches?: Array<{ url: string; score: number; domain: string }>
+      tineye_skipped?: boolean
+      ai_assessment?: { ai_generated_likelihood: number; stock_photo_likelihood: number; notes: string }
+      proof_required: boolean
+      proof_uploaded: boolean
+    }
+  }
+  content?: TrackResult & {
+    details: {
+      quality_score: number
+      coherence_score: number
+      ai_generated_likelihood: number
+      content_issues: string[]
+      recommendation: string
+      summary: string
+    }
+  }
+  accessibility?: TrackResult & {
+    details: {
+      issues: Array<{ type: string; severity: string; message: string }>
+      issue_count: number
+    }
+  }
 }
 
 export interface FileUploadResponse {
@@ -697,6 +748,41 @@ export async function getStaffReviewQueue(page: number = 1, perPage: number = 20
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch review queue')
+    }
+    throw error
+  }
+}
+
+export async function getAutoReturnedQueue(
+  page = 1,
+  perPage = 20,
+): Promise<{ items: StaffReviewQueueItem[]; total: number; page: number; per_page: number }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{
+      items: StaffReviewQueueItem[]
+      total: number
+      page: number
+      per_page: number
+    }>(`/indie/staff/auto-returned?page=${page}&per_page=${perPage}`, { ...(token ? { token } : {}) })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch auto-returned queue')
+    }
+    throw error
+  }
+}
+
+export async function overrideAutoReturn(ebookId: number): Promise<{ status: string; ebook_id: number }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ status: string; ebook_id: number }>(`/indie/staff/ebooks/${ebookId}/override-return`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to override auto-return')
     }
     throw error
   }
