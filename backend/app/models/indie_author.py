@@ -46,11 +46,11 @@ class EbookSubmissionStatus(str, Enum):
     """Status of ebook submission in review pipeline"""
     DRAFT = "draft"
     SUBMITTED = "submitted"
-    AI_REVIEW = "ai_review"
+    AUTOMATED_REVIEW = "automated_review"
     STAFF_REVIEW = "staff_review"
-    REVISION_REQUESTED = "revision_requested"
+    RETURNED = "returned"
     APPROVED = "approved"
-    REJECTED = "rejected"
+    DECLINED = "declined"
     UNPUBLISHED = "unpublished"
 
 
@@ -84,8 +84,8 @@ class ContentRating(str, Enum):
 class ReviewDecision(str, Enum):
     """Review decision types"""
     APPROVE = "approve"
-    REJECT = "reject"
-    NEEDS_REVISION = "needs_revision"
+    DECLINE = "decline"
+    RETURN = "return"
     ESCALATE = "escalate"
 
 
@@ -108,6 +108,13 @@ class FieldOrigin(str, Enum):
     LOCAL = "local"              # Created locally by staff
     IMPORTED = "imported"        # From Z39.50 or copy cataloging
     AUTO_GENERATED = "auto_generated"  # Generated automatically (leader, 008, control number)
+
+
+class CoverArtOrigin(str, Enum):
+    """Origin of cover art for rights verification"""
+    ORIGINAL = "original"
+    COMMISSIONED = "commissioned"
+    LICENSED = "licensed"
 
 
 # ============================================================================
