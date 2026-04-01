@@ -78,17 +78,17 @@ async def get_content_stats(
     total = (await db.execute(select(func.count(IndieEbook.id)))).scalar() or 0
     pending = (await db.execute(
         select(func.count(IndieEbook.id)).where(IndieEbook.submission_status.in_([
-            EbookSubmissionStatus.SUBMITTED, EbookSubmissionStatus.AI_REVIEW, EbookSubmissionStatus.STAFF_REVIEW
+            EbookSubmissionStatus.SUBMITTED, EbookSubmissionStatus.AUTOMATED_REVIEW, EbookSubmissionStatus.STAFF_REVIEW
         ]))
     )).scalar() or 0
     approved = (await db.execute(
         select(func.count(IndieEbook.id)).where(IndieEbook.submission_status == EbookSubmissionStatus.APPROVED)
     )).scalar() or 0
     rejected = (await db.execute(
-        select(func.count(IndieEbook.id)).where(IndieEbook.submission_status == EbookSubmissionStatus.REJECTED)
+        select(func.count(IndieEbook.id)).where(IndieEbook.submission_status == EbookSubmissionStatus.DECLINED)
     )).scalar() or 0
     flagged = (await db.execute(
-        select(func.count(IndieEbook.id)).where(IndieEbook.submission_status == EbookSubmissionStatus.REVISION_REQUESTED)
+        select(func.count(IndieEbook.id)).where(IndieEbook.submission_status == EbookSubmissionStatus.RETURNED)
     )).scalar() or 0
 
     return ContentStatsResponse(
@@ -154,8 +154,8 @@ async def review_content(
 
     status_map = {
         "approve": EbookSubmissionStatus.APPROVED,
-        "reject": EbookSubmissionStatus.REJECTED,
-        "needs_revision": EbookSubmissionStatus.REVISION_REQUESTED,
+        "reject": EbookSubmissionStatus.DECLINED,
+        "needs_revision": EbookSubmissionStatus.RETURNED,
     }
     new_status = status_map.get(action.decision)
     if not new_status:
@@ -174,7 +174,7 @@ async def review_content(
 
     ebook.submission_status = new_status
     await db.commit()
-    action_map = {"approve": "INDIE_CONTENT_APPROVED", "reject": "INDIE_CONTENT_REJECTED", "needs_revision": "INDIE_CONTENT_REVISION_REQUESTED"}
+    action_map = {"approve": "INDIE_CONTENT_APPROVED", "reject": "INDIE_CONTENT_DECLINED", "needs_revision": "INDIE_CONTENT_RETURNED"}
     details = {"decision": action.decision, "title": ebook.title}
     if action.content_rating_override:
         details["content_rating_override"] = action.content_rating_override

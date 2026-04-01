@@ -224,7 +224,7 @@ async def get_author_dashboard(
             func.count(IndieEbook.id).filter(
                 IndieEbook.submission_status.in_([
                     EbookSubmissionStatus.SUBMITTED,
-                    EbookSubmissionStatus.AI_REVIEW,
+                    EbookSubmissionStatus.AUTOMATED_REVIEW,
                     EbookSubmissionStatus.STAFF_REVIEW
                 ])
             ).label("pending"),
@@ -337,7 +337,7 @@ async def update_my_ebook(
 
     if ebook.submission_status not in [
         EbookSubmissionStatus.DRAFT,
-        EbookSubmissionStatus.REVISION_REQUESTED
+        EbookSubmissionStatus.RETURNED
     ]:
         raise HTTPException(status_code=400, detail=error_detail("EBOOK_NOT_EDITABLE"))
 
@@ -553,7 +553,7 @@ async def submit_ebook_for_review(
 
     if ebook.submission_status not in [
         EbookSubmissionStatus.DRAFT,
-        EbookSubmissionStatus.REVISION_REQUESTED
+        EbookSubmissionStatus.RETURNED
     ]:
         raise HTTPException(status_code=400, detail=error_detail("EBOOK_NOT_SUBMITTABLE"))
 
@@ -696,7 +696,7 @@ async def revert_ebook_to_version(
 
     if ebook.submission_status not in [
         EbookSubmissionStatus.DRAFT,
-        EbookSubmissionStatus.REVISION_REQUESTED
+        EbookSubmissionStatus.RETURNED
     ]:
         raise HTTPException(status_code=400, detail=error_detail("EBOOK_NOT_REVERTABLE"))
 
@@ -780,9 +780,9 @@ async def delete_my_ebook(
 
     allowed_statuses = [
         EbookSubmissionStatus.DRAFT,
-        EbookSubmissionStatus.REJECTED,
+        EbookSubmissionStatus.DECLINED,
         EbookSubmissionStatus.UNPUBLISHED,
-        EbookSubmissionStatus.REVISION_REQUESTED
+        EbookSubmissionStatus.RETURNED
     ]
 
     if ebook.submission_status not in allowed_statuses:
@@ -815,7 +815,7 @@ async def delete_my_ebook(
     log_ebook_action("ebook_deleted", ebook_id, author.id, current_user.id,
                     {"title": ebook_title, "soft_delete": delete_request.soft_delete})
 
-    if ebook.submission_status == EbookSubmissionStatus.REJECTED:
+    if ebook.submission_status == EbookSubmissionStatus.DECLINED:
         author.rejected_books = max(0, author.rejected_books - 1)
     author.total_submissions = max(0, author.total_submissions - 1)
 

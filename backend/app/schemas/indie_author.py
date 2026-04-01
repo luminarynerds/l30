@@ -731,7 +731,7 @@ class StaffReviewRequest(BaseModel):
     @field_validator('rejection_reason')
     @classmethod
     def rejection_needs_reason(cls, v: Optional[str], info) -> Optional[str]:
-        if info.data.get('decision') == ReviewDecision.REJECT and not v:
+        if info.data.get('decision') == ReviewDecision.DECLINE and not v:
             raise ValueError('Rejection reason is required when rejecting')
         return v
 
