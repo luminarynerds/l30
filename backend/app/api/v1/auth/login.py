@@ -312,7 +312,7 @@ async def login(
         ))
 
         # Send security alert email if enabled
-        if user.security_alert_new_login and user.notice_preference.value != "NONE":
+        if user.security_alert_new_login and str(getattr(user.notice_preference, "value", user.notice_preference)) != "NONE":
             try:
                 from ....core.email import send_security_alert_new_login
                 await send_security_alert_new_login(
