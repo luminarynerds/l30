@@ -103,6 +103,106 @@ async def get_staff_review_queue(
     )
 
 
+@router.get("/staff/auto-returned", response_model=StaffReviewQueueResponse)
+async def get_auto_returned_queue(
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    staff_user: User = Depends(require_indie_admin),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get ebooks that were auto-returned by the vetting pipeline (red traffic light).
+    Spec Section 5.3: Staff can review, override, or confirm auto-returns.
+    """
+    count_query = select(func.count(IndieEbook.id)).where(
+        IndieEbook.submission_status == EbookSubmissionStatus.RETURNED,
+        IndieEbook.traffic_light == "red",
+    )
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = (
+        select(IndieEbook)
+        .options(selectinload(IndieEbook.author))
+        .where(
+            IndieEbook.submission_status == EbookSubmissionStatus.RETURNED,
+            IndieEbook.traffic_light == "red",
+        )
+        .order_by(IndieEbook.ai_reviewed_at.desc())
+        .offset((page - 1) * per_page)
+        .limit(per_page)
+    )
+
+    result = await db.execute(query)
+    ebooks = result.scalars().all()
+
+    items = [
+        StaffReviewQueueItem(
+            ebook_id=e.id,
+            title=e.title,
+            author_pen_name=e.author.pen_name,
+            author_trust_level=e.author.trust_level,
+            submitted_at=e.submitted_at,
+            ai_quality_score=e.ai_quality_score,
+            ai_flagged_issues=e.ai_flagged_issues or [],
+            content_rating=e.content_rating,
+            file_format=e.file_format,
+            word_count=e.word_count,
+            traffic_light=e.traffic_light,
+        )
+        for e in ebooks
+    ]
+
+    return StaffReviewQueueResponse(
+        items=items, total=total, page=page, per_page=per_page
+    )
+
+
+@router.post("/staff/ebooks/{ebook_id}/override-return")
+async def override_auto_return(
+    ebook_id: int,
+    staff_user: User = Depends(require_indie_admin),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Override an auto-return decision, moving the ebook back to staff review.
+    Spec Section 5.3: Staff can override false positives.
+    """
+    result = await db.execute(
+        select(IndieEbook).where(IndieEbook.id == ebook_id)
+    )
+    ebook = result.scalar_one_or_none()
+
+    if not ebook:
+        raise HTTPException(status_code=404, detail="Ebook not found")
+
+    if ebook.submission_status != EbookSubmissionStatus.RETURNED:
+        raise HTTPException(status_code=400, detail="Ebook is not in returned status")
+
+    if ebook.traffic_light != "red":
+        raise HTTPException(status_code=400, detail="Only auto-returned ebooks can be overridden")
+
+    ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
+    ebook.rejection_reason = None
+
+    review_record = EbookSubmissionReview(
+        ebook_id=ebook.id,
+        review_type=ReviewType.STAFF_MANUAL,
+        reviewer_id=staff_user.id,
+        decision=ReviewDecision.ESCALATE,
+        notes="Auto-return overridden by staff (moved to manual review)",
+    )
+    db.add(review_record)
+    await db.commit()
+
+    logger.info(
+        "Auto-return overridden: ebook=%s, staff=%s",
+        ebook_id, staff_user.email,
+    )
+
+    return {"status": "ok", "ebook_id": ebook_id, "new_status": "staff_review"}
+
+
 @router.get("/staff/ebooks/{ebook_id}", response_model=IndieEbookResponse)
 async def get_ebook_for_review(
     ebook_id: int,
