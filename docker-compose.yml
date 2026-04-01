@@ -24,9 +24,9 @@ services:
       - "-c"
       - "max_connections=100"
       - "-c"
-      - "shared_buffers=512MB"
+      - "shared_buffers=256MB"
       - "-c"
-      - "effective_cache_size=1536MB"
+      - "effective_cache_size=512MB"
       - "-c"
       - "work_mem=4MB"
       - "-c"
@@ -74,10 +74,10 @@ services:
       resources:
         limits:
           cpus: '2'
-          memory: 6G
+          memory: 1G
         reservations:
           cpus: '1'
-          memory: 4G
+          memory: 256M
     security_opt:
       - no-new-privileges:true
     logging:
@@ -90,7 +90,7 @@ services:
     image: redis:7-alpine
     container_name: l30-redis
     env_file: .env.prod
-    command: ["sh", "-c", "redis-server --appendonly yes --maxmemory 4gb --maxmemory-policy allkeys-lru --requirepass $$REDIS_PASSWORD"]
+    command: ["sh", "-c", "redis-server --appendonly yes --maxmemory 200mb --maxmemory-policy allkeys-lru --requirepass $$REDIS_PASSWORD"]
     volumes:
       - l30_redis_data:/data
     ports:
@@ -108,10 +108,10 @@ services:
       resources:
         limits:
           cpus: '1'
-          memory: 4G
+          memory: 256M
         reservations:
           cpus: '0.5'
-          memory: 2G
+          memory: 64M
     security_opt:
       - no-new-privileges:true
     logging:
@@ -143,7 +143,7 @@ services:
       - EMBEDDING_API_URL=${EMBEDDING_API_URL:-http://ollama-zcuy-ollama-1:11434/v1/embeddings}
       - EMBEDDING_MODEL=${EMBEDDING_MODEL:-nomic-embed-text}
       - EMBEDDING_DIMENSION=${EMBEDDING_DIMENSION:-768}
-      - WORKERS=2
+      - WORKERS=1
       - RATE_LIMIT_ENABLED=true
       - TRUSTED_HOSTS=littleschitt.com,librarians.cloud,localhost,l30-nginx
       - API_DOCS_ENABLED=false
@@ -189,10 +189,10 @@ services:
       resources:
         limits:
           cpus: '4'
-          memory: 8G
+          memory: 2.5G
         reservations:
           cpus: '2'
-          memory: 5G
+          memory: 512M
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -227,10 +227,10 @@ services:
       resources:
         limits:
           cpus: '1'
-          memory: 1G
+          memory: 128M
         reservations:
           cpus: '0.5'
-          memory: 512M
+          memory: 64M
     security_opt:
       - no-new-privileges:true
     logging:
@@ -271,10 +271,10 @@ services:
       resources:
         limits:
           cpus: '1'
-          memory: 1G
+          memory: 128M
         reservations:
           cpus: '0.5'
-          memory: 512M
+          memory: 64M
     logging:
       driver: json-file
       options:
