@@ -11,7 +11,11 @@ const AUTH_DIR = path.join(__dirname, ".auth")
 setup("authenticate smoke personas", async () => {
   fs.mkdirSync(AUTH_DIR, { recursive: true })
 
-  for (const [name, creds] of Object.entries(PERSONAS)) {
+  const entries = Object.entries(PERSONAS)
+  for (let i = 0; i < entries.length; i++) {
+    const [name, creds] = entries[i]
+    // Stagger logins to avoid rate limiting (10/min on login endpoint)
+    if (i > 0) await new Promise((r) => setTimeout(r, 1500))
     try {
       const res = await fetch(`${API_BASE}${API_PREFIX}/auth/login`, {
         method: "POST",
