@@ -198,6 +198,15 @@ TEST_ACCOUNTS = [
         "staff_role": "front_desk",
         "description": "Smoke Test - Reference Librarian",
     },
+    # Director - library director role
+    {
+        "email": "test-director@littleschitt.com",
+        "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
+        "first_name": "Smoke",
+        "last_name": "Director",
+        "role": UserRole.DIRECTOR,
+        "description": "Smoke Test - Library Director",
+    },
     # Patron
     {
         "email": "test-patron@littleschitt.com",
@@ -206,6 +215,15 @@ TEST_ACCOUNTS = [
         "last_name": "Patron",
         "role": UserRole.PATRON,
         "description": "Smoke Test - Patron",
+    },
+    # Child Patron - COPPA compliance testing
+    {
+        "email": "test-child@littleschitt.com",
+        "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
+        "first_name": "Smoke",
+        "last_name": "Child",
+        "role": UserRole.CHILD,
+        "description": "Smoke Test - Child Patron",
     },
     # Indie Author
     {

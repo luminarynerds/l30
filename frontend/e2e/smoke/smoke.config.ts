@@ -23,6 +23,8 @@ export const PERSONAS = {
   youth: { email: "test-youth@littleschitt.com", password: SMOKE_PASSWORD },
   acquisitions: { email: "test-acquisitions@littleschitt.com", password: SMOKE_PASSWORD },
   reference: { email: "test-reference@littleschitt.com", password: SMOKE_PASSWORD },
+  director: { email: "test-director@littleschitt.com", password: SMOKE_PASSWORD },
   patron: { email: "test-patron@littleschitt.com", password: SMOKE_PASSWORD },
+  child: { email: "test-child@littleschitt.com", password: SMOKE_PASSWORD },
   indie: { email: "test-indie@littleschitt.com", password: SMOKE_PASSWORD },
 } as const
