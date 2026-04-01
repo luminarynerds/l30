@@ -9,7 +9,6 @@ import { useQuery } from '@tanstack/react-query'
 import { ChevronLeft, Loader2, AlertCircle, BookOpen, User, Calendar } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { getEditorialFeature, type EditorialFeatureResponse } from '@/api/domains/content/indie-engagement-api'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 const TYPE_COLORS: Record<string, string> = {
   author_spotlight: 'bg-purple-600',
@@ -59,7 +58,7 @@ export default function IndieEditorialDetailPage(): React.ReactElement {
   const badgeColor = TYPE_COLORS[typeSlug] || 'bg-lsc-orange'
 
   return (
-    <StaffLayout title="Editorial Detail">
+    
     <article className="max-w-3xl mx-auto space-y-8">
       {/* Back link */}
       <Link to="/indie/editorial" className="text-sm text-lsc-orange hover:underline flex items-center gap-1">
@@ -146,6 +145,6 @@ export default function IndieEditorialDetailPage(): React.ReactElement {
         </Link>
       </div>
     </article>
-  </StaffLayout>
+  
   )
 }

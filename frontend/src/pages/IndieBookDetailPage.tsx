@@ -55,7 +55,6 @@ import EbookActionPanel from '@/components/indie/EbookActionPanel'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 import { getRatingInfo } from '@/utils/content-ratings'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 function formatGenre(genre: string): string {
   try {
@@ -286,7 +285,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
 
   const ratingInfo = getRatingInfo(book.content_rating)
   return (
-    <StaffLayout title="Book Detail">
+    
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
         <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -663,6 +662,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
           </div>
         )}
       </div>
-  </StaffLayout>
+  
   )
 }

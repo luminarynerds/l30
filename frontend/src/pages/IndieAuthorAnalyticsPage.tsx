@@ -45,7 +45,6 @@ import {
   type EarningsTimeseries,
   type EventPerformance,
 } from '@/api/domains/content/indie-engagement-api'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 type Period = 'day' | 'week' | 'month'
 type TopBookSort = 'borrows' | 'favorites' | 'earnings'
@@ -166,7 +165,7 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
   const events: EventPerformance[] = eventsQuery.data || []
 
   return (
-    <StaffLayout title="Author Analytics">
+    
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -467,6 +466,6 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
         </ChartSection>
       )}
     </div>
-  </StaffLayout>
+  
   )
 }

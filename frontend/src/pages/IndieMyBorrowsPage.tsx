@@ -6,7 +6,6 @@ import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { generateSlug } from '@/api/domains/content/indie-api'
 import { useTranslation } from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface ActiveBorrow {
   id: number
@@ -222,7 +221,7 @@ export function IndieBorrowsTab() {
           const days = daysLeft(b.due_at)
           const overdue = days < 0
           return (
-    <StaffLayout title="My Borrows">
+    
             <div key={b.id} className="flex items-center gap-3 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-3">
               {b.ebook_cover_url ? (
                 <img src={b.ebook_cover_url} alt={`Cover of ${b.ebook_title}`} className="w-10 h-14 object-cover rounded shrink-0" />
@@ -252,7 +251,7 @@ export function IndieBorrowsTab() {
                 )} Return
               </button>
             </div>
-          </StaffLayout>
+          
   )
         })}
       </div>

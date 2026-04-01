@@ -46,7 +46,6 @@ import ShareButton from '@/components/ShareButton'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 import { getRatingInfo } from '@/utils/content-ratings'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 function formatGenre(genre: string): string {
   try {
@@ -378,7 +377,7 @@ export default function IndieCatalogPage(): React.ReactElement {
   const hasFilters = selectedGenre || selectedRating
 
   return (
-    <StaffLayout title="Indie Catalog">
+    
     <div className="space-y-8">
       {/* Header */}
       <div className="text-center">
@@ -725,6 +724,6 @@ export default function IndieCatalogPage(): React.ReactElement {
         </div>
       )}
     </div>
-  </StaffLayout>
+  
   )
 }

@@ -29,7 +29,6 @@ import {
   type RoyaltyTransaction,
 } from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200',
@@ -203,7 +202,7 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
   const totalPages = Math.ceil(totalTransactions / pageSize)
 
   return (
-    <StaffLayout title="Author Earnings">
+    
     <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
@@ -408,6 +407,6 @@ export default function IndieAuthorEarningsPage(): React.ReactElement {
         </div>
       </div>
     </div>
-  </StaffLayout>
+  
   )
 }

@@ -11,7 +11,6 @@ import api from '@/api/api'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useTranslation } from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 type FormStep = 'metadata' | 'file' | 'success'
 type ContentRating = 'general' | 'teen' | 'mature'
@@ -147,7 +146,7 @@ export function IndieAudiobookFormPage() {
   }
 
   return (
-    <StaffLayout title="Audiobook Upload">
+    
     <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
@@ -517,7 +516,7 @@ export function IndieAudiobookFormPage() {
         )}
       </div>
     </div>
-  </StaffLayout>
+  
   )
 }
 

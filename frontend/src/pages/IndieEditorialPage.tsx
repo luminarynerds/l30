@@ -9,7 +9,6 @@ import { Newspaper, ChevronLeft, ChevronRight, Loader2, AlertCircle, Filter } fr
 import { clsx } from '@/utils/helpers'
 import EditorialFeatureCard from '@/components/indie/EditorialFeatureCard'
 import { getEditorialFeatures, getEditorialTypes, type EditorialFeatureResponse, type EditorialFeatureTypeResponse } from '@/api/domains/content/indie-engagement-api'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function IndieEditorialPage(): React.ReactElement {
   const [page, setPage] = useState(1)
@@ -55,7 +54,7 @@ export default function IndieEditorialPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Editorial">
+    
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -102,6 +101,6 @@ export default function IndieEditorialPage(): React.ReactElement {
         </div>
       )}
     </div>
-  </StaffLayout>
+  
   )
 }

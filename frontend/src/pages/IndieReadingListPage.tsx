@@ -29,7 +29,6 @@ import {
   type ReadingListItemResponse,
 } from '@/api/domains/content/indie-engagement-api'
 import toast from 'react-hot-toast'
-import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function IndieReadingListPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>()
@@ -145,7 +144,7 @@ export default function IndieReadingListPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Reading List">
+    
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Breadcrumb */}
       <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -341,6 +340,6 @@ export default function IndieReadingListPage(): React.ReactElement {
         </div>
       )}
     </div>
-  </StaffLayout>
+  
   )
 }
