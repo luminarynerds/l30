@@ -8,7 +8,7 @@ Provides endpoints for:
 - AI review background processing
 """
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, BackgroundTasks
 from sqlalchemy import select, func
@@ -155,11 +155,17 @@ async def submit_staff_review(
         ebook.approved_at = datetime.now(timezone.utc)
         ebook.author.approved_books += 1
 
-        # Increase trust level for consistent approvals
-        if ebook.author.approved_books >= 10:
-            ebook.author.trust_level = 2
-        elif ebook.author.approved_books >= 3:
-            ebook.author.trust_level = 1
+        # Trust level increase — only if no declines in last 90 days
+        ninety_days_ago = datetime.now(timezone.utc) - timedelta(days=90)
+        recent_decline = (
+            ebook.author.last_decline_at
+            and ebook.author.last_decline_at > ninety_days_ago
+        )
+        if not recent_decline:
+            if ebook.author.approved_books >= 10 and ebook.author.trust_level < 2:
+                ebook.author.trust_level = 2
+            elif ebook.author.approved_books >= 3 and ebook.author.trust_level < 1:
+                ebook.author.trust_level = 1
 
         # Create catalog item for the approved ebook
         from ....services.indie_catalog_service import create_catalog_item_for_ebook
@@ -173,10 +179,14 @@ async def submit_staff_review(
         ebook.rejected_at = datetime.now(timezone.utc)
         ebook.rejection_reason = review.rejection_reason
         ebook.author.rejected_books += 1
+        ebook.author.last_decline_at = datetime.now(timezone.utc)
+        # Trust level decay
+        ebook.author.trust_level = max(0, ebook.author.trust_level - 1)
 
     elif review.decision == ReviewDecision.RETURN:
         ebook.submission_status = EbookSubmissionStatus.RETURNED
         ebook.rejection_reason = review.rejection_reason
+        ebook.revision_count = (ebook.revision_count or 0) + 1
 
     try:
         await db.commit()
@@ -351,21 +361,8 @@ async def run_ai_review(ebook_id: int):
                     ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
 
             elif review_result.recommendation == ReviewDecision.APPROVE:
-                # Auto-approve if high quality and trusted author
-                if ebook.author.trust_level >= 2 and review_result.quality_score >= 80:
-                    ebook.submission_status = EbookSubmissionStatus.APPROVED
-                    ebook.approved_at = datetime.now(timezone.utc)
-                    ebook.author.approved_books += 1
-
-                    # Create catalog item for AI-auto-approved ebook
-                    from ....services.indie_catalog_service import create_catalog_item_for_ebook
-                    try:
-                        await create_catalog_item_for_ebook(db, ebook, ebook.author)
-                    except Exception as e:
-                        logger.error("Failed to create catalog item for ebook %d: %s", ebook.id, e)
-                else:
-                    # Send to staff for final approval
-                    ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
+                # Trust level affects queue priority only — never auto-approve
+                ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
 
             else:
                 # Needs revision or escalate - send to staff
