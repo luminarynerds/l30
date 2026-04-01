@@ -479,8 +479,14 @@ async def _seed_events(session: AsyncSession) -> None:
         },
     ]
 
-    # Insert events
+    # Insert events (skip if title already exists to prevent duplicates on re-seed)
     for event_data in events_data:
+        exists = await session.execute(
+            text("SELECT 1 FROM events WHERE title = :title LIMIT 1"),
+            {"title": event_data["title"]},
+        )
+        if exists.scalar_one_or_none():
+            continue
         await session.execute(text("""
             INSERT INTO events
             (title, description, start_time, end_time, location, is_virtual, virtual_link,
