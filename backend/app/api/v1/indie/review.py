@@ -168,14 +168,14 @@ async def submit_staff_review(
         except Exception as e:
             logger.error("Failed to create catalog item for ebook %d: %s", ebook.id, e)
 
-    elif review.decision == ReviewDecision.REJECT:
-        ebook.submission_status = EbookSubmissionStatus.REJECTED
+    elif review.decision == ReviewDecision.DECLINE:
+        ebook.submission_status = EbookSubmissionStatus.DECLINED
         ebook.rejected_at = datetime.now(timezone.utc)
         ebook.rejection_reason = review.rejection_reason
         ebook.author.rejected_books += 1
 
-    elif review.decision == ReviewDecision.NEEDS_REVISION:
-        ebook.submission_status = EbookSubmissionStatus.REVISION_REQUESTED
+    elif review.decision == ReviewDecision.RETURN:
+        ebook.submission_status = EbookSubmissionStatus.RETURNED
         ebook.rejection_reason = review.rejection_reason
 
     try:
@@ -299,7 +299,7 @@ async def run_ai_review(ebook_id: int):
                 return
 
             # Update status
-            ebook.submission_status = EbookSubmissionStatus.AI_REVIEW
+            ebook.submission_status = EbookSubmissionStatus.AUTOMATED_REVIEW
             await db.commit()
 
             # Extract text sample
@@ -337,10 +337,10 @@ async def run_ai_review(ebook_id: int):
             db.add(review_record)
 
             # Determine next step based on AI recommendation and author trust
-            if review_result.recommendation == ReviewDecision.REJECT:
+            if review_result.recommendation == ReviewDecision.DECLINE:
                 # Auto-reject for clear violations (public domain, etc.)
                 if review_result.public_domain_match or review_result.plagiarism_score > 80:
-                    ebook.submission_status = EbookSubmissionStatus.REJECTED
+                    ebook.submission_status = EbookSubmissionStatus.DECLINED
                     ebook.rejected_at = datetime.now(timezone.utc)
                     ebook.rejection_reason = review_result.detailed_analysis.get(
                         "rejection_reason",
@@ -375,7 +375,7 @@ async def run_ai_review(ebook_id: int):
 
             if ebook.submission_status in [
                 EbookSubmissionStatus.APPROVED,
-                EbookSubmissionStatus.REJECTED,
+                EbookSubmissionStatus.DECLINED,
             ]:
                 author_user = ebook.author.user if ebook.author else None
                 if author_user and author_user.email:

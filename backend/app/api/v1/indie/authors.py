@@ -171,7 +171,7 @@ async def get_author_dashboard(
             func.count(IndieEbook.id).filter(
                 IndieEbook.submission_status.in_([
                     EbookSubmissionStatus.SUBMITTED,
-                    EbookSubmissionStatus.AI_REVIEW,
+                    EbookSubmissionStatus.AUTOMATED_REVIEW,
                     EbookSubmissionStatus.STAFF_REVIEW
                 ])
             ).label("pending"),

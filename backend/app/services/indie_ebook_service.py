@@ -809,7 +809,7 @@ class AIContentReviewService:
                 content_appropriate=True,
                 content_issues=[],
                 ai_generated_likelihood=0,
-                recommendation=ReviewDecision.REJECT,
+                recommendation=ReviewDecision.DECLINE,
                 detailed_analysis={
                     "rejection_reason": f"Content matches known public domain work: {pd_title}"
                 }
@@ -953,7 +953,7 @@ Provide your analysis as JSON."""
             "content_issues": [],
             "ai_generated_likelihood": 0,
             "coherence_score": 50,
-            "recommendation": "needs_revision",
+            "recommendation": "return",
             "summary": "Unable to parse AI response - manual review required"
         }
 
@@ -963,9 +963,9 @@ Provide your analysis as JSON."""
         if "approve" in rec_lower:
             return ReviewDecision.APPROVE
         elif "reject" in rec_lower:
-            return ReviewDecision.REJECT
+            return ReviewDecision.DECLINE
         else:
-            return ReviewDecision.NEEDS_REVISION
+            return ReviewDecision.RETURN
 
 
 class IndieLendingService:
