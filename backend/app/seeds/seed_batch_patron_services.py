@@ -965,7 +965,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
         print("  Seeding household_links...")
 
         link_count = 0
-        available_children = list(child_ids[:8])
+        available_children = list(child_ids)
         available_parents = random.sample(patron_ids, min(len(patron_ids), 4))
         statuses = ["APPROVED", "APPROVED", "APPROVED", "PENDING", "DECLINED"]
 
@@ -1678,7 +1678,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
         print("  Seeding collectible_cards...")
 
         card_count = 0
-        for ebook_id, title in indie_data[:8]:
+        for ebook_id, title in indie_data:
             owner = random.choice(patron_ids)
             order = random.choice(dao_ids)
             edition = random.choice(["STANDARD", "STANDARD", "LIMITED", "SIGNED"])

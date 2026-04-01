@@ -1,9 +1,13 @@
 import { fetchApi } from '@/lib/api-client'
+import type { components } from '@/api/generated/schema'
 
 // ==================== Branch Types ====================
 
 export type BranchType = 'main' | 'branch' | 'bookmobile' | 'kiosk' | 'digital_only' | 'outreach'
-export type BranchStatus = 'open' | 'closed' | 'renovating' | 'temporary_closed' | 'planned'
+// Source of truth: backend/app/models/multi_branch.py :: BranchStatus
+// Re-exported from auto-generated OpenAPI schema — do NOT edit manually.
+// To update: run `npm run api:generate` and this picks up changes automatically.
+export type BranchStatus = components['schemas']['BranchStatus']
 
 export interface Branch {
   id: number
