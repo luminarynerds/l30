@@ -52,7 +52,7 @@ export default function IndieReadingListPage(): React.ReactElement {
       setEditDesc(list.description || '')
       document.title = `${list.name} | My Reading Lists`
     }
-    return () => { document.title = 'L30 Library' }
+    return () => { document.title = 'L30 Community Library' }
   }, [list])
 
   const updateMutation = useMutation({

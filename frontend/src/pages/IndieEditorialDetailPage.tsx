@@ -32,7 +32,7 @@ export default function IndieEditorialDetailPage(): React.ReactElement {
     if (feature) {
       document.title = `${feature.title} | From the Library`
     }
-    return () => { document.title = 'L30 Library' }
+    return () => { document.title = 'L30 Community Library' }
   }, [feature])
 
   if (isLoading) {

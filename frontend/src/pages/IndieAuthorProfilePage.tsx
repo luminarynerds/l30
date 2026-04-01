@@ -185,7 +185,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
     if (author) {
       document.title = `${author.pen_name} | Indie Author`
     }
-    return () => { document.title = 'L30 Library' }
+    return () => { document.title = 'L30 Community Library' }
   }, [author])
 
   const handleCopyEmbed = () => {
