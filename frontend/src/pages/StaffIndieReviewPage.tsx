@@ -45,10 +45,15 @@ import {
   getExportMARCUrl,
   exportBatchMARC,
   updateEbookMetadata,
+  getAutoReturnedQueue,
+  overrideAutoReturn,
   type StaffReviewQueueItem,
   type IndieAuthor,
   type ContentRating,
 } from '@/api/indie-api'
+import { TrafficLightBadge } from '@/components/indie/TrafficLightBadge'
+import { VettingResultsPanel } from '@/components/indie/VettingResultsPanel'
+import type { VettingResults } from '@/api/indie-api'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, string> = {
   g: 'General',
@@ -163,7 +168,9 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
 
         {/* Right side */}
         <div className="flex flex-col items-end gap-2">
-          {item.ai_quality_score !== null && (
+          {item.traffic_light ? (
+            <TrafficLightBadge light={item.traffic_light} />
+          ) : item.ai_quality_score !== null ? (
             <div className={clsx(
               'text-sm font-medium px-2 py-0.5 rounded',
               item.ai_quality_score >= 70 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' :
@@ -172,7 +179,7 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
             )}>
               AI: {item.ai_quality_score}%
             </div>
-          )}
+          ) : null}
           <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             {formatDate(item.submitted_at)}
           </span>
@@ -427,12 +434,14 @@ function ReviewDetailPanel({ ebookId, onClose }: {
             </div>
           )}
 
-          {/* AI Analysis */}
-          {ebook.ai_quality_score !== null && (
+          {/* Vetting Pipeline Results (or legacy AI Analysis) */}
+          {(ebook as Record<string, unknown>).automated_review_results ? (
+            <VettingResultsPanel results={(ebook as Record<string, unknown>).automated_review_results as VettingResults} />
+          ) : ebook.ai_quality_score !== null ? (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
               <h5 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                 <Star className="w-4 h-4 text-lsc-orange" />
-                AI Analysis
+                AI Analysis (Legacy)
               </h5>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
@@ -450,7 +459,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                   <div>
                     <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Flagged Issues:</span>
                     <ul className="list-disc list-inside mt-1">
-                      {ebook.ai_flagged_issues.map((issue, i) => (
+                      {ebook.ai_flagged_issues.map((issue: string, i: number) => (
                         <li key={i} className="text-sm text-amber-600">{issue.replace('_', ' ')}</li>
                       ))}
                     </ul>
@@ -458,7 +467,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 )}
               </div>
             </div>
-          )}
+          ) : null}
         </div>
 
         {/* Right: Review Actions */}
@@ -968,11 +977,12 @@ export default function StaffIndieReviewPage(): React.ReactElement {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [expandedEbook, setExpandedEbook] = useState<number | null>(null)
-  const [activeTab, setActiveTab] = useState<'ebooks' | 'authors' | 'marc'>('ebooks')
+  const [activeTab, setActiveTab] = useState<'ebooks' | 'auto-returned' | 'authors' | 'marc'>('ebooks')
   const [page, setPage] = useState(1)
   const [marcPage, setMarcPage] = useState(1)
   const [selectedMarcEbook, setSelectedMarcEbook] = useState<number | null>(null)
   const [selectedForExport, setSelectedForExport] = useState<number[]>([])
+  const [autoReturnedPage, setAutoReturnedPage] = useState(1)
 
   // Check staff role
   const isStaff = user?.role === 'STAFF' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
@@ -982,6 +992,22 @@ export default function StaffIndieReviewPage(): React.ReactElement {
     queryKey: ['staff-review-queue', page],
     queryFn: () => getStaffReviewQueue(page, 10),
     enabled: isStaff,
+  })
+
+  const { data: autoReturnedData } = useQuery({
+    queryKey: ['auto-returned-queue', autoReturnedPage],
+    queryFn: () => getAutoReturnedQueue(autoReturnedPage),
+    enabled: isStaff,
+  })
+
+  const overrideMutation = useMutation({
+    mutationFn: overrideAutoReturn,
+    onSuccess: () => {
+      toast.success('Moved to staff review queue')
+      queryClient.invalidateQueries({ queryKey: ['auto-returned-queue'] })
+      queryClient.invalidateQueries({ queryKey: ['staff-review-queue'] })
+    },
+    onError: () => toast.error('Failed to override'),
   })
 
   // Fetch pending author verifications
@@ -1071,6 +1097,28 @@ export default function StaffIndieReviewPage(): React.ReactElement {
           </div>
           {activeTab === 'ebooks' && (
             <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-orange" />
+          )}
+        </button>
+        <button
+          onClick={() => setActiveTab('auto-returned')}
+          className={clsx(
+            'px-4 py-2 font-medium transition-colors relative',
+            activeTab === 'auto-returned'
+              ? 'text-red-600 dark:text-red-400'
+              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+          )}
+        >
+          <div className="flex items-center gap-2">
+            <RotateCcw className="w-4 h-4" />
+            Auto-Returned
+            {autoReturnedData?.total ? (
+              <span className="px-2 py-0.5 bg-red-200 dark:bg-red-800 text-red-800 dark:text-red-200 text-xs rounded-full">
+                {autoReturnedData.total}
+              </span>
+            ) : null}
+          </div>
+          {activeTab === 'auto-returned' && (
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-500" />
           )}
         </button>
         <button
@@ -1179,6 +1227,47 @@ export default function StaffIndieReviewPage(): React.ReactElement {
             </div>
           )}
         </>
+      )}
+
+      {/* Auto-Returned Tab */}
+      {activeTab === 'auto-returned' && (
+        <div className="space-y-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            Ebooks automatically returned by the vetting pipeline. Review the decision or override to do a manual review.
+          </p>
+          {!autoReturnedData?.items?.length ? (
+            <p className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+              No auto-returned ebooks
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {autoReturnedData.items.map((item) => (
+                <div key={item.ebook_id}>
+                  <ReviewQueueCard
+                    item={item}
+                    onExpand={() => setExpandedEbook(expandedEbook === item.ebook_id ? null : item.ebook_id)}
+                    isExpanded={expandedEbook === item.ebook_id}
+                  />
+                  {expandedEbook === item.ebook_id && (
+                    <div className="border border-t-0 border-lsc-border dark:border-earth-700 p-4 bg-lsc-cream/30 dark:bg-earth-900/30 rounded-b-xl">
+                      <ReviewDetailPanel ebookId={item.ebook_id} onClose={() => setExpandedEbook(null)} />
+                      <div className="mt-4 flex gap-3 border-t border-lsc-border dark:border-earth-700 pt-4">
+                        <button
+                          onClick={() => overrideMutation.mutate(item.ebook_id)}
+                          disabled={overrideMutation.isPending}
+                          className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+                        >
+                          <RotateCcw className="w-4 h-4" />
+                          Override — Move to Staff Review
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
       {/* Authors Tab */}
