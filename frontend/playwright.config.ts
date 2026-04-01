@@ -111,6 +111,19 @@ export default defineConfig({
       name: "chromium-patron",
       use: { ...devices["Desktop Chrome"], storageState: "e2e/.auth/patron.json" },
     },
+
+    // Smoke test setup (authenticates all smoke personas)
+    {
+      name: "smoke-setup",
+      testMatch: /smoke\/smoke-setup\.ts/,
+    },
+    // Smoke test personas (depends on smoke-setup for auth)
+    {
+      name: "smoke",
+      testDir: "./e2e/smoke/personas",
+      dependencies: ["smoke-setup"],
+      use: { ...devices["Desktop Chrome"] },
+    },
   ],
 
   /* Run your local dev server before starting the tests */
