@@ -35,9 +35,18 @@ ENUM_VARCHAR_COLUMNS = [
 ]
 
 
+# Old→new enum value renames for indie ebook pipeline.
+# Format: (table, column, old_value, new_value)
+ENUM_RENAMES = [
+    ("indie_ebooks", "submission_status", "ai_review", "automated_review"),
+    ("indie_ebooks", "submission_status", "revision_requested", "returned"),
+    ("indie_ebooks", "submission_status", "rejected", "declined"),
+]
+
+
 async def normalize_enum_case() -> int:
     """Lowercase all uppercase enum values in known varchar columns.
-    
+
     Returns the total number of rows fixed.
     """
     total_fixed = 0
@@ -59,6 +68,27 @@ async def normalize_enum_case() -> int:
                 await session.rollback()
                 logger.debug("Skipping %s.%s: %s", table, column, e)
                 continue
+
+        # Rename old enum values to new ones
+        for table, column, old_val, new_val in ENUM_RENAMES:
+            try:
+                result = await session.execute(
+                    text(f'UPDATE "{table}" SET "{column}" = :new_val '
+                         f'WHERE "{column}" = :old_val'),
+                    {"old_val": old_val, "new_val": new_val},
+                )
+                if result.rowcount > 0:
+                    logger.warning(
+                        "Enum rename: %s.%s '%s' → '%s' - migrated %d rows",
+                        table, column, old_val, new_val, result.rowcount,
+                    )
+                    total_fixed += result.rowcount
+            except Exception as e:
+                await session.rollback()
+                logger.debug("Skipping rename %s.%s %s→%s: %s",
+                             table, column, old_val, new_val, e)
+                continue
+
         await session.commit()
     return total_fixed
 
