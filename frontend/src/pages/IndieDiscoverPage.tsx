@@ -42,6 +42,13 @@ import {
 import HappeningNowSection from '@/components/indie/HappeningNowSection'
 import EditorialFeatureCard from '@/components/indie/EditorialFeatureCard'
 
+function formatGenreName(name: string): string {
+  return name
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ")
+}
+
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
   pg: { label: 'PG', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
@@ -202,7 +209,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
   // Set page title
   useEffect(() => {
     document.title = 'Discover Indie Books | Local Authors, Local Stories'
-    return () => { document.title = 'L30 Library' }
+    return () => { document.title = 'L30 Community Library' }
   }, [])
 
   if (isLoading) {
@@ -320,7 +327,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                   className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/20 transition-colors text-center"
                 >
                   <div className="font-medium text-lsc-dark dark:text-lsc-cream">
-                    {genre.name}
+                    {formatGenreName(genre.name)}
                   </div>
                   <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {genre.count} {genre.count === 1 ? 'book' : 'books'}
@@ -349,7 +356,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                     {collection.description}
                   </p>
                   <span className="text-xs text-lsc-orange">
-                    {collection.book_count} books
+                    {collection.book_count} {collection.book_count === 1 ? 'book' : 'books'}
                   </span>
                 </Link>
               ))}
