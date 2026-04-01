@@ -386,9 +386,9 @@ async def seed_announcements(session):
 
     announcements_data = [
         {
-            "title": "Library Closed for Renovations",
-            "content": "We are excited to announce major renovations to the main library. We will be closed from March 15-31. The Elmdale branch remains open during this time.",
-            "category": "closure",
+            "title": "New Makerspace Now Open!",
+            "content": "Our new makerspace is open! Featuring 3D printers, laser cutters, sewing machines, and more. Free orientation sessions every Tuesday at 2pm.",
+            "category": "general",
             "priority": AnnouncementPriority.IMPORTANT,
             "status": AnnouncementStatus.PUBLISHED,
             "show_on_homepage": True,
