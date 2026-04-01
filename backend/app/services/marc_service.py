@@ -241,6 +241,16 @@ class MARCRecordService:
                 subfields=[Subfield(code="a", value=ebook.isbn)]
             ))
 
+        # 024 — OAID (Open Author ID) from MARCA
+        if author.marca_data and author.marca_data.get("024"):
+            oaid = author.marca_data["024"].get("a", "")
+            if oaid:
+                record.add_field(Field(
+                    tag="024",
+                    indicators=["7", " "],
+                    subfields=[Subfield(code="a", value=oaid), Subfield(code="2", value="oaid")],
+                ))
+
         # 040 - Cataloging Source
         record.add_field(Field(
             tag="040",
@@ -428,6 +438,22 @@ class MARCRecordService:
             subfields=[Subfield(code="a", value="Mode of access: Library digital lending platform.")]
         ))
 
+        # 540 — Terms governing use (CC license)
+        license_type = getattr(ebook, "license_type", None)
+        if license_type:
+            license_text = (
+                "Licensed under Creative Commons Attribution-NonCommercial-NoDerivatives "
+                "4.0 International (CC BY-NC-ND 4.0)"
+            )
+            record.add_field(Field(
+                tag="540",
+                indicators=[" ", " "],
+                subfields=[
+                    Subfield(code="a", value=license_text),
+                    Subfield(code="u", value="https://creativecommons.org/licenses/by-nc-nd/4.0/"),
+                ],
+            ))
+
         # Content warnings as 500 notes
         if ebook.content_warnings:
             warnings = "; ".join(ebook.content_warnings)
@@ -514,6 +540,38 @@ class MARCRecordService:
                     ))
 
         return record
+
+    def validate_record(self, record: Record) -> tuple[bool, list[str]]:
+        """
+        Validate a MARC record against basic MARC21 requirements.
+        Spec Section 6.3: Records validated before leaving the system.
+        Returns (is_valid, list_of_errors).
+        """
+        errors = []
+
+        if not record.get_fields("245"):
+            errors.append("Missing required field 245 (Title)")
+        if not record.get_fields("100") and not record.get_fields("110"):
+            errors.append("Missing required field 100 (Author) or 110 (Corporate)")
+
+        from pymarc import Leader
+        if isinstance(record.leader, (str, Leader)):
+            leader_str = str(record.leader)
+            if len(leader_str) != 24:
+                errors.append(f"Leader must be 24 characters, got {len(leader_str)}")
+
+        fields_008 = record.get_fields("008")
+        if fields_008 and isinstance(fields_008[0].data, str) and len(fields_008[0].data) != 40:
+            errors.append("008 field must be 40 characters")
+
+        for f020 in record.get_fields("020"):
+            isbn = f020.get_subfields("a")
+            if isbn:
+                isbn_val = isbn[0].replace("-", "").replace(" ", "")
+                if len(isbn_val) not in (10, 13):
+                    errors.append(f"Invalid ISBN length: {isbn_val}")
+
+        return len(errors) == 0, errors
 
     def export_marc21(self, record: Record) -> bytes:
         """Export a single MARC record to MARC21 binary format."""

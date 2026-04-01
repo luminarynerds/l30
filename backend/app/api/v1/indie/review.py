@@ -279,6 +279,44 @@ async def submit_staff_review(
         except Exception as e:
             logger.error("Failed to create catalog item for ebook %d: %s", ebook.id, e)
 
+        # Update MARCA with new title — spec section 6.1 point 1
+        if ebook.author.marca_data:
+            marca = dict(ebook.author.marca_data)
+            body_of_work = marca.get("titles", [])
+            body_of_work.append({
+                "title": ebook.title,
+                "ebook_id": ebook.id,
+                "approved_at": datetime.now(timezone.utc).isoformat(),
+            })
+            marca["titles"] = body_of_work
+            ebook.author.marca_data = marca
+
+        # Auto-generate MARC bib record — spec section 6.1
+        try:
+            from ....services.marc_service import MARCRecordService
+            from ....services.oclc_queue_service import enqueue_for_oclc
+
+            marc_svc = MARCRecordService()
+            record = marc_svc.create_marc_record(ebook, ebook.author)
+            is_valid, validation_errors = marc_svc.validate_record(record)
+
+            if is_valid:
+                ebook.marc_leader = record.leader
+                fields_008 = record.get_fields("008")
+                ebook.marc_008 = str(fields_008[0].data) if fields_008 else None
+
+                marc_binary = marc_svc.export_marc21(record)
+                await enqueue_for_oclc(db, ebook.id, marc_binary)
+
+                logger.info("MARC bib generated and validated for ebook %d", ebook.id)
+            else:
+                logger.warning(
+                    "MARC validation failed for ebook %d: %s",
+                    ebook.id, "; ".join(validation_errors),
+                )
+        except Exception as e:
+            logger.error("MARC auto-generation failed for ebook %d: %s", ebook.id, e)
+
     elif review.decision == ReviewDecision.DECLINE:
         ebook.submission_status = EbookSubmissionStatus.DECLINED
         ebook.rejected_at = datetime.now(timezone.utc)

@@ -646,6 +646,37 @@ async def decide_application(
         author.verified_at = now
         author.verified_by_id = staff_user.id
 
+        # Generate MARCA (MARC Author Record) — spec section 2.2
+        from ....services.marca_service import generate_marca
+        try:
+            # Collect author's genres from their existing books (if any)
+            from sqlalchemy import select as sa_select
+            from ....models.indie_author import IndieEbook
+            genre_result = await db.execute(
+                sa_select(IndieEbook.genre)
+                .where(
+                    IndieEbook.author_id == author.id,
+                    IndieEbook.genre.isnot(None),
+                )
+                .distinct()
+            )
+            genres = [r[0] for r in genre_result.all() if r[0]]
+
+            oaid = f"oaid:ll-{author.id:06d}"
+
+            author.marca_data = generate_marca(
+                pen_name=author.pen_name,
+                oaid=oaid,
+                genres=genres,
+                website_url=author.website_url,
+                goodreads_url=author.goodreads_url,
+                amazon_author_url=author.amazon_author_url,
+            )
+            author.marca_generated_at = now
+            logger.info("MARCA generated for author %d", author.id)
+        except Exception as e:
+            logger.error("Failed to generate MARCA for author %d: %s", author.id, e)
+
         # Delete the watermarked review manuscript (no longer needed)
         _safe_delete(author.application_manuscript_path)
         author.application_manuscript_path = None
