@@ -88,7 +88,7 @@ class PlagiarismService:
         headers = {"Authorization": f"Bearer {self._token}"}
 
         async with httpx.AsyncClient(timeout=60.0) as client:
-            await client.put(
+            resp = await client.put(
                 f"https://api.copyleaks.com/v3/scans/submit/file/{scan_id}",
                 headers=headers,
                 json={
@@ -100,6 +100,7 @@ class PlagiarismService:
                     },
                 },
             )
+            resp.raise_for_status()
 
             elapsed = 0
             while elapsed < POLL_TIMEOUT:

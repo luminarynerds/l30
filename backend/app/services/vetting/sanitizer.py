@@ -9,7 +9,8 @@ import re
 
 # Patterns that look like structured data injection
 _JSON_PATTERN = re.compile(r'\{[^}]{5,}\}')
-_BRACKET_PATTERN = re.compile(r'\[/?[A-Z_]+\]')
+# Only strip known LLM instruction brackets, not arbitrary uppercase words
+_BRACKET_PATTERN = re.compile(r'\[/?(?:INST|SYS|SYSTEM|INPUT|OUTPUT|RESPONSE|HUMAN|ASSISTANT|USER)\]', re.IGNORECASE)
 
 # Instruction injection phrases (case-insensitive, whole-phrase match)
 _INJECTION_PHRASES = [

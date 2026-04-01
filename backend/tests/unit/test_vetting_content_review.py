@@ -91,18 +91,17 @@ async def test_sanitizes_metadata_inputs(service):
 
 
 @pytest.mark.asyncio
-async def test_handles_ollama_error(service):
+async def test_raises_ollama_error_for_pipeline_retry(service):
     from app.services.ollama_service import OllamaError
     with patch("app.services.vetting.content_review.get_ollama_service") as mock_ollama:
         mock_ollama.return_value.generate = AsyncMock(side_effect=OllamaError("timeout"))
-        result = await service.review(
-            positional_sample="[START]\nText...",
-            title="Book",
-            description="Desc",
-            author_name="Author",
-        )
-    assert result.status == TrackStatus.ERROR
-    assert "timeout" in result.error
+        with pytest.raises(OllamaError):
+            await service.review(
+                positional_sample="[START]\nText...",
+                title="Book",
+                description="Desc",
+                author_name="Author",
+            )
 
 
 @pytest.mark.asyncio

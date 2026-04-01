@@ -7,9 +7,7 @@ Spec Section 4.2 Track 2:
 """
 from __future__ import annotations
 
-import json
 import logging
-import re
 from pathlib import Path
 
 import httpx
@@ -128,35 +126,19 @@ class CoverArtService:
         return matches
 
     async def _ollama_assess(self, image_path: str) -> dict:
-        ollama = get_ollama_service()
-        system_prompt = """You are an art assessment assistant for a library's indie ebook program.
-Assess whether a book cover appears to be:
-1. AI-generated (common patterns: uncanny valley faces, text artifacts, impossible anatomy)
-2. Stock photography (generic, commonly seen patterns)
+        """
+        Assess cover art using Ollama.
 
-Respond with JSON only:
-{"ai_generated_likelihood": 0-100, "stock_photo_likelihood": 0-100, "notes": "brief explanation"}"""
-
-        prompt = "Assess this book cover image for AI-generation and stock photo indicators. Provide your assessment as JSON."
-
-        try:
-            result = await ollama.generate(
-                prompt=prompt,
-                system_prompt=system_prompt,
-                temperature=0.2,
-                max_tokens=300,
-            )
-            response_text = result.get("response", "{}")
-            json_match = re.search(r'\{[\s\S]*\}', response_text)
-            if json_match:
-                parsed = json.loads(json_match.group())
-                return {
-                    "ai_generated_likelihood": max(0, min(100, parsed.get("ai_generated_likelihood", 0))),
-                    "stock_photo_likelihood": max(0, min(100, parsed.get("stock_photo_likelihood", 0))),
-                    "notes": str(parsed.get("notes", ""))[:500],
-                }
-        except (OllamaError, Exception) as e:
-            logger.warning("Ollama cover assessment failed: %s", e)
-            raise
-
-        return {"ai_generated_likelihood": 0, "stock_photo_likelihood": 0, "notes": "Assessment unavailable"}
+        NOTE: Current Ollama model (llama3.2) is text-only and cannot analyze images.
+        This returns a neutral assessment. When a multimodal model is available,
+        this should pass the image via the Ollama API's 'images' field.
+        For now, cover art verification relies primarily on TinEye + proof documents.
+        """
+        # TODO: Enable when multimodal model is available
+        # ollama = get_ollama_service()
+        # result = await ollama.generate(prompt=..., images=[base64_image])
+        return {
+            "ai_generated_likelihood": 0,
+            "stock_photo_likelihood": 0,
+            "notes": "Image analysis requires multimodal model — not yet available",
+        }
