@@ -65,8 +65,12 @@ async def get_staff_review_queue(
     query = (
         select(IndieEbook)
         .options(selectinload(IndieEbook.author))
+        .join(IndieAuthor, IndieEbook.author_id == IndieAuthor.id)
         .where(IndieEbook.submission_status == EbookSubmissionStatus.STAFF_REVIEW)
-        .order_by(IndieEbook.submitted_at.asc())
+        .order_by(
+            IndieAuthor.trust_level.desc(),
+            IndieEbook.submitted_at.asc(),
+        )
         .offset((page - 1) * per_page)
         .limit(per_page)
     )
@@ -85,7 +89,8 @@ async def get_staff_review_queue(
             ai_flagged_issues=e.ai_flagged_issues or [],
             content_rating=e.content_rating,
             file_format=e.file_format,
-            word_count=e.word_count
+            word_count=e.word_count,
+            traffic_light=e.traffic_light,
         )
         for e in ebooks
     ]
@@ -96,6 +101,106 @@ async def get_staff_review_queue(
         page=page,
         per_page=per_page
     )
+
+
+@router.get("/staff/auto-returned", response_model=StaffReviewQueueResponse)
+async def get_auto_returned_queue(
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    staff_user: User = Depends(require_indie_admin),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get ebooks that were auto-returned by the vetting pipeline (red traffic light).
+    Spec Section 5.3: Staff can review, override, or confirm auto-returns.
+    """
+    count_query = select(func.count(IndieEbook.id)).where(
+        IndieEbook.submission_status == EbookSubmissionStatus.RETURNED,
+        IndieEbook.traffic_light == "red",
+    )
+    total_result = await db.execute(count_query)
+    total = total_result.scalar() or 0
+
+    query = (
+        select(IndieEbook)
+        .options(selectinload(IndieEbook.author))
+        .where(
+            IndieEbook.submission_status == EbookSubmissionStatus.RETURNED,
+            IndieEbook.traffic_light == "red",
+        )
+        .order_by(IndieEbook.ai_reviewed_at.desc())
+        .offset((page - 1) * per_page)
+        .limit(per_page)
+    )
+
+    result = await db.execute(query)
+    ebooks = result.scalars().all()
+
+    items = [
+        StaffReviewQueueItem(
+            ebook_id=e.id,
+            title=e.title,
+            author_pen_name=e.author.pen_name,
+            author_trust_level=e.author.trust_level,
+            submitted_at=e.submitted_at,
+            ai_quality_score=e.ai_quality_score,
+            ai_flagged_issues=e.ai_flagged_issues or [],
+            content_rating=e.content_rating,
+            file_format=e.file_format,
+            word_count=e.word_count,
+            traffic_light=e.traffic_light,
+        )
+        for e in ebooks
+    ]
+
+    return StaffReviewQueueResponse(
+        items=items, total=total, page=page, per_page=per_page
+    )
+
+
+@router.post("/staff/ebooks/{ebook_id}/override-return")
+async def override_auto_return(
+    ebook_id: int,
+    staff_user: User = Depends(require_indie_admin),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Override an auto-return decision, moving the ebook back to staff review.
+    Spec Section 5.3: Staff can override false positives.
+    """
+    result = await db.execute(
+        select(IndieEbook).where(IndieEbook.id == ebook_id)
+    )
+    ebook = result.scalar_one_or_none()
+
+    if not ebook:
+        raise HTTPException(status_code=404, detail="Ebook not found")
+
+    if ebook.submission_status != EbookSubmissionStatus.RETURNED:
+        raise HTTPException(status_code=400, detail="Ebook is not in returned status")
+
+    if ebook.traffic_light != "red":
+        raise HTTPException(status_code=400, detail="Only auto-returned ebooks can be overridden")
+
+    ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
+    ebook.rejection_reason = None
+
+    review_record = EbookSubmissionReview(
+        ebook_id=ebook.id,
+        review_type=ReviewType.STAFF_MANUAL,
+        reviewer_id=staff_user.id,
+        decision=ReviewDecision.ESCALATE,
+        notes="Auto-return overridden by staff (moved to manual review)",
+    )
+    db.add(review_record)
+    await db.commit()
+
+    logger.info(
+        "Auto-return overridden: ebook=%s, staff=%s",
+        ebook_id, staff_user.email,
+    )
+
+    return {"status": "ok", "ebook_id": ebook_id, "new_status": "staff_review"}
 
 
 @router.get("/staff/ebooks/{ebook_id}", response_model=IndieEbookResponse)
@@ -291,10 +396,14 @@ async def verify_author(
 
 async def run_ai_review(ebook_id: int):
     """
-    Background task to run AI review on submitted ebook.
+    Background task to run the vetting pipeline on a submitted ebook.
+    Replaces the old single-pass AI review with a multi-track pipeline.
     """
     from ....core.database import AsyncSessionLocal
+    from ....services.vetting import VettingPipeline
+    from ....core.cache import get_redis
 
+    redis = await get_redis()
     async with AsyncSessionLocal() as db:
         try:
             result = await db.execute(
@@ -305,75 +414,80 @@ async def run_ai_review(ebook_id: int):
             ebook = result.scalar_one_or_none()
 
             if not ebook:
-                logger.error("AI review: ebook %s not found", ebook_id)
+                logger.error("Vetting pipeline: ebook %s not found", ebook_id)
                 return
 
-            # Update status
+            # Update status to AUTOMATED_REVIEW
             ebook.submission_status = EbookSubmissionStatus.AUTOMATED_REVIEW
             await db.commit()
 
-            # Extract text sample
-            file_service = get_file_service()
-            text_sample = await file_service.extract_text_sample(
-                ebook.file_path,
-                ebook.file_format
-            )
-
-            # Run AI review
-            ai_service = get_ai_review_service()
-            review_result = await ai_service.review_ebook(
-                text_sample=text_sample,
+            # Run the vetting pipeline
+            pipeline = VettingPipeline()
+            pipeline_result = await pipeline.run(
+                ebook_id=ebook.id,
+                file_path=ebook.file_path,
+                file_format=ebook.file_format.value if ebook.file_format else "",
+                cover_path=ebook.cover_url,
+                cover_art_origin=ebook.cover_art_origin.value if ebook.cover_art_origin else None,
+                cover_proof_path=ebook.cover_proof_path,
                 title=ebook.title,
-                description=ebook.description,
-                claimed_author=ebook.author.pen_name,
-                db=db
+                description=ebook.description or "",
+                author_name=ebook.author.pen_name if ebook.author else "",
+                db=db,
+                redis=redis,
             )
 
-            # Store results
-            ebook.ai_quality_score = review_result.quality_score
-            ebook.ai_review_notes = review_result.detailed_analysis
+            # Store pipeline results
+            storage = pipeline_result.to_storage_dict()
+            ebook.automated_review_results = storage
+            ebook.traffic_light = pipeline_result.traffic_light
             ebook.ai_reviewed_at = datetime.now(timezone.utc)
-            ebook.ai_flagged_issues = review_result.content_issues
+
+            # Store SimHash computed during pipeline run (no re-extraction)
+            if pipeline_result.content_text_hash:
+                ebook.content_text_hash = pipeline_result.content_text_hash
+
+            # Extract content track results for backward compat with existing fields
+            content_data = storage.get("content", {})
+            ebook.ai_quality_score = content_data.get("score")
+            ebook.ai_review_notes = content_data.get("details", {})
+            ebook.ai_flagged_issues = content_data.get("details", {}).get("content_issues", [])
 
             # Create review record
+            content_score = content_data.get("score", 0) or 0
+            ai_gen = content_data.get("details", {}).get("ai_generated_likelihood", 0)
             review_record = EbookSubmissionReview(
                 ebook_id=ebook.id,
                 review_type=ReviewType.AI_AUTO,
-                decision=review_result.recommendation,
-                notes=f"Quality: {review_result.quality_score}, "
-                      f"AI-generated likelihood: {review_result.ai_generated_likelihood}%",
-                ai_analysis=review_result.model_dump()
+                decision=ReviewDecision.ESCALATE,  # Pipeline always routes to staff
+                notes=f"Traffic light: {pipeline_result.traffic_light}. "
+                      f"Quality: {content_score}, "
+                      f"AI-generated: {ai_gen}%",
+                ai_analysis=storage,
             )
             db.add(review_record)
 
-            # Determine next step based on AI recommendation and author trust
-            if review_result.recommendation == ReviewDecision.DECLINE:
-                # Auto-reject for clear violations (public domain, etc.)
-                if review_result.public_domain_match or review_result.plagiarism_score > 80:
-                    ebook.submission_status = EbookSubmissionStatus.DECLINED
-                    ebook.rejected_at = datetime.now(timezone.utc)
-                    ebook.rejection_reason = review_result.detailed_analysis.get(
-                        "rejection_reason",
-                        "Content did not pass automated review"
-                    )
-                else:
-                    # Send to staff for manual review
-                    ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
-
-            elif review_result.recommendation == ReviewDecision.APPROVE:
-                # Trust level affects queue priority only — never auto-approve
-                ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
-
+            # Route based on traffic light (spec 4.6)
+            if pipeline_result.traffic_light == "red":
+                # Auto-return with specific feedback per failed track
+                from ....services.vetting.models import TrackStatus as _TS
+                failed_tracks = [
+                    t for t in pipeline_result.tracks if t.status == _TS.FAIL
+                ]
+                feedback = "; ".join(
+                    f"{t.track}: {t.details.get('summary', t.error or 'failed')}"
+                    for t in failed_tracks
+                )
+                ebook.submission_status = EbookSubmissionStatus.RETURNED
+                ebook.rejection_reason = f"Automated review: {feedback}"
             else:
-                # Needs revision or escalate - send to staff
+                # Green or yellow → staff review
                 ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
 
             await db.commit()
 
-            if ebook.submission_status in [
-                EbookSubmissionStatus.APPROVED,
-                EbookSubmissionStatus.DECLINED,
-            ]:
+            # Send notification for auto-returned submissions
+            if ebook.submission_status == EbookSubmissionStatus.RETURNED:
                 author_user = ebook.author.user if ebook.author else None
                 if author_user and author_user.email:
                     try:
@@ -387,21 +501,24 @@ async def run_ai_review(ebook_id: int):
                         )
                     except Exception as e:
                         logger.warning(
-                            "Failed to send indie review notification",
+                            "Failed to send review notification",
                             extra={"ebook_id": ebook_id, "error": str(e)},
                         )
 
             logger.info(
-                "AI review completed: ebook=%s, score=%s, recommendation=%s, status=%s",
-                ebook_id, review_result.quality_score, review_result.recommendation, ebook.submission_status
+                "Vetting pipeline completed: ebook=%s, traffic_light=%s, status=%s",
+                ebook_id, pipeline_result.traffic_light, ebook.submission_status,
             )
 
         except Exception as e:
-            logger.error("AI review failed for ebook %s: %s", ebook_id, e)
-            # Mark as needing staff review on error
+            logger.error("Vetting pipeline failed for ebook %s: %s", ebook_id, e)
             try:
                 ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
-                ebook.ai_flagged_issues = [f"AI review error: {str(e)}"]
+                ebook.ai_flagged_issues = [f"Vetting pipeline error: {str(e)}"]
+                ebook.traffic_light = "yellow"
                 await db.commit()
             except Exception as fallback_err:
-                logger.warning("Failed to mark ebook %s for staff review after AI error: %s", ebook_id, fallback_err)
+                logger.warning(
+                    "Failed to mark ebook %s for staff review after pipeline error: %s",
+                    ebook_id, fallback_err,
+                )

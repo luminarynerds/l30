@@ -790,6 +790,7 @@ class StaffReviewQueueItem(BaseModel):
     word_count: Optional[int] = None
     is_preorder: bool = False
     hold_count: int = 0
+    traffic_light: Optional[str] = None
 
 
 class StaffReviewQueueResponse(BaseModel):
