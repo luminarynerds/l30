@@ -8,7 +8,7 @@ import { getIsOpen } from '@/api/domains/content/homepage-content-api'
 import {
   BookOpen, Heart, Search as SearchIcon, HelpCircle,
   AlertCircle, Info, X,
-  ArrowRight, Phone,
+  ArrowRight, Phone, Calendar, Clock, MapPin,
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import CommunityHeartbeat from '@/components/CommunityHeartbeat'
@@ -66,9 +66,9 @@ export default function HomePage(): React.ReactElement {
   }, [])
 
   // Fetch upcoming events for homepage
-  const { data: eventsData } = useQuery({
-    queryKey: ['events', { upcoming: true, per_page: 1 }],
-    queryFn: () => getEvents({ upcoming: true, per_page: 1 }),
+  const { data: eventsData, isLoading: eventsLoading } = useQuery({
+    queryKey: ['events', { upcoming: true, per_page: 6 }],
+    queryFn: () => getEvents({ upcoming: true, per_page: 6 }),
     enabled: !isEssentialsMode,
   })
 
@@ -207,6 +207,69 @@ export default function HomePage(): React.ReactElement {
           start_time: upcomingEvent.start_time,
         } } : {})}
       />
+
+      {/* What's Happening This Week — upcoming events grid */}
+      {!eventsLoading && eventsData?.data && eventsData.data.length > 0 && (
+        <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
+          <div className="flex items-center gap-2 mb-4">
+            <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <h2 className="font-serif text-lg md:text-xl text-lsc-dark dark:text-lsc-cream">
+              What's Happening This Week
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {eventsData.data.slice(0, 6).map((event) => {
+              const eventDate = new Date(event.start_time)
+              return (
+                <Link
+                  key={event.id}
+                  to={`/events/detail/${event.id}`}
+                  className="group flex gap-3 p-3 rounded-lg bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border/50 dark:border-earth-700/50 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors no-underline"
+                >
+                  {/* Date badge */}
+                  <div className="flex-shrink-0 w-12 h-12 bg-lsc-white dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
+                    <span className="text-[10px] leading-tight font-medium text-lsc-orange dark:text-lsc-orange-light uppercase">
+                      {eventDate.toLocaleDateString('en-US', { month: 'short' })}
+                    </span>
+                    <span className="text-base font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+                      {eventDate.getDate()}
+                    </span>
+                  </div>
+                  {/* Event info */}
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 group-hover:text-lsc-orange transition-colors">
+                      {event.title}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                      <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <Clock className="w-3 h-3" aria-hidden="true" />
+                        {eventDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                      </span>
+                      {event.location && (
+                        <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <MapPin className="w-3 h-3" aria-hidden="true" />
+                          <span className="truncate max-w-[120px]">{event.location}</span>
+                        </span>
+                      )}
+                    </div>
+                    {event.category && (
+                      <span className="inline-block mt-1.5 text-[11px] px-2 py-0.5 rounded bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300">
+                        {event.category}
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+          <Link
+            to="/events"
+            className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 font-medium transition-colors"
+          >
+            View all events <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
+        </section>
+      )}
 
       {/* What Can You Do Here? — compact action grid */}
       <Suspense fallback={null}>
