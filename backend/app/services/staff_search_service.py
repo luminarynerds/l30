@@ -71,8 +71,44 @@ class StaffSearchResponse:
         }
 
 
+def _escape_ilike(value: str) -> str:
+    """Escape SQL ILIKE special characters to prevent wildcard injection."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def _normalized_contact_search(column, search_text: str):
+    """Normalize punctuation in phone/card-like text before matching."""
+    safe_text = _escape_ilike(search_text)
+    return func.replace(
+        func.replace(
+            func.replace(
+                func.replace(
+                    func.replace(func.lower(func.coalesce(column, "")), "-", ""),
+                    "(",
+                    "",
+                ),
+                ")",
+                "",
+            ),
+            " ",
+            "",
+        ),
+        ".",
+        "",
+    ).ilike(f"%{safe_text}%")
+
+
+_STAFF_ROLES = [
+    UserRole.STAFF,
+    UserRole.ADMIN,
+    UserRole.SUPER_ADMIN,
+    UserRole.DIRECTOR,
+    UserRole.LEGAL,
+]
+
+
 class StaffSearchService:
-    """Unified search across patrons, items, checkouts, and events."""
+    """Unified search across patrons, staff, items, checkouts, and events."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -93,7 +129,7 @@ class StaffSearchService:
             user_id: ID of user performing search (for tracking recent searches)
             page: Page number for pagination
             per_page: Results per page
-            entity_types: Filter by specific types ('patron', 'item', 'checkout', 'event')
+            entity_types: Filter by specific types ('patron', 'staff', 'item', 'checkout', 'event')
 
         Returns:
             StaffSearchResponse with results and suggestions
@@ -117,6 +153,7 @@ class StaffSearchService:
         # Determine which entity types to search
         search_all = not entity_types or len(entity_types) == 0
         search_patrons = search_all or "patron" in entity_types
+        search_staff = search_all or "staff" in entity_types
         search_items = search_all or "item" in entity_types
         search_checkouts = search_all or "checkout" in entity_types
         search_events = search_all or "event" in entity_types
@@ -125,6 +162,11 @@ class StaffSearchService:
         patron_results = (
             await self._search_patrons(query, limit=per_page * 2)
             if search_patrons
+            else []
+        )
+        staff_results = (
+            await self._search_staff(query, limit=per_page * 2)
+            if search_staff
             else []
         )
         item_results = (
@@ -146,6 +188,7 @@ class StaffSearchService:
         # Merge and sort by score
         merged = [
             *patron_results,
+            *staff_results,
             *item_results,
             *checkout_results,
             *event_results,
@@ -170,8 +213,32 @@ class StaffSearchService:
         )
 
     async def _search_patrons(self, query: str, *, limit: int) -> list[StaffSearchResult]:
-        """Search patrons by name, email, phone, patron ID (library card)."""
-        search_term = f"%{query}%"
+        """Search patrons by name, email, phone, patron ID, and address fields."""
+        search_normalized = query.strip().lower()
+        safe_search = _escape_ilike(search_normalized)
+        search_term = f"%{safe_search}%"
+        compact_search = "".join(ch for ch in search_normalized if ch.isalnum())
+
+        text_filters = [
+            User.first_name.ilike(search_term),
+            User.last_name.ilike(search_term),
+            User.email.ilike(search_term),
+            User.phone.ilike(search_term),
+            User.library_card.ilike(search_term),
+            func.concat(User.first_name, " ", User.last_name).ilike(search_term),
+            User.address.ilike(search_term),
+            User.address_line1.ilike(search_term),
+            User.address_line2.ilike(search_term),
+            User.city.ilike(search_term),
+            User.state.ilike(search_term),
+            User.zip_code.ilike(search_term),
+        ]
+
+        if compact_search:
+            text_filters.extend([
+                _normalized_contact_search(User.phone, compact_search),
+                _normalized_contact_search(User.library_card, compact_search),
+            ])
 
         stmt = (
             select(
@@ -186,14 +253,7 @@ class StaffSearchService:
             .where(
                 and_(
                     User.role == UserRole.PATRON,
-                    or_(
-                        User.first_name.ilike(search_term),
-                        User.last_name.ilike(search_term),
-                        User.email.ilike(search_term),
-                        User.phone.ilike(search_term),
-                        User.library_card.ilike(search_term),
-                        func.concat(User.first_name, " ", User.last_name).ilike(search_term),
-                    ),
+                    or_(*text_filters),
                 )
             )
             .limit(limit)
@@ -226,9 +286,64 @@ class StaffSearchService:
 
         return results
 
+    async def _search_staff(self, query: str, *, limit: int) -> list[StaffSearchResult]:
+        """Search staff members by name or email."""
+        safe_search = _escape_ilike(query.strip().lower())
+        search_term = f"%{safe_search}%"
+
+        stmt = (
+            select(
+                User.id,
+                User.first_name,
+                User.last_name,
+                User.email,
+                User.role,
+                User.is_active,
+            )
+            .where(
+                and_(
+                    User.role.in_(_STAFF_ROLES),
+                    or_(
+                        User.first_name.ilike(search_term),
+                        User.last_name.ilike(search_term),
+                        User.email.ilike(search_term),
+                        func.concat(User.first_name, " ", User.last_name).ilike(search_term),
+                    ),
+                )
+            )
+            .limit(limit)
+        )
+        rows = (await self.db.execute(stmt)).all()
+
+        results: list[StaffSearchResult] = []
+        for row in rows:
+            full_name = f"{row.first_name} {row.last_name}".strip()
+            score = self._score_match(query, full_name, row.email)
+
+            results.append(
+                StaffSearchResult(
+                    id=f"staff:{row.id}",
+                    entity_type="staff",
+                    title=full_name,
+                    subtitle=row.role,
+                    snippet=row.email,
+                    url=f"/staff/directory",
+                    score=score * 0.90,
+                    source="staff",
+                    metadata={
+                        "role": row.role,
+                        "email": row.email,
+                        "is_active": row.is_active,
+                    },
+                )
+            )
+
+        return results
+
     async def _search_items(self, query: str, *, limit: int) -> list[StaffSearchResult]:
-        """Search items by title, author, ISBN, or barcode."""
-        search_term = f"%{query}%"
+        """Search items by title, author, ISBN, barcode, subjects, or description."""
+        safe_search = _escape_ilike(query.strip().lower())
+        search_term = f"%{safe_search}%"
 
         stmt = (
             select(
@@ -236,6 +351,7 @@ class StaffSearchService:
                 CatalogItem.title,
                 CatalogItem.author,
                 CatalogItem.isbn,
+                CatalogItem.barcode,
                 CatalogItem.item_type,
                 CatalogItem.status,
                 CatalogItem.publisher,
@@ -245,6 +361,9 @@ class StaffSearchService:
                     CatalogItem.title.ilike(search_term),
                     CatalogItem.author.ilike(search_term),
                     CatalogItem.isbn.ilike(search_term),
+                    CatalogItem.barcode.ilike(search_term),
+                    CatalogItem.subjects.ilike(search_term),
+                    CatalogItem.description.ilike(search_term),
                 )
             )
             .limit(limit)
@@ -254,8 +373,10 @@ class StaffSearchService:
         results: list[StaffSearchResult] = []
         for row in rows:
             score = self._score_match(
-                query, row.title, row.author or "", row.isbn or ""
+                query, row.title, row.author or "", row.isbn or "", row.barcode or ""
             )
+
+            snippet = f"ISBN: {row.isbn}" if row.isbn else (f"Barcode: {row.barcode}" if row.barcode else None)
 
             results.append(
                 StaffSearchResult(
@@ -263,12 +384,13 @@ class StaffSearchService:
                     entity_type="item",
                     title=row.title,
                     subtitle=row.author,
-                    snippet=f"ISBN: {row.isbn}" if row.isbn else None,
+                    snippet=snippet,
                     url=f"/staff/catalog/{row.id}",
                     score=score * 0.95,  # Slightly lower priority than patrons
                     source="items",
                     metadata={
                         "isbn": row.isbn,
+                        "barcode": row.barcode,
                         "item_type": row.item_type,
                         "status": row.status,
                         "publisher": row.publisher,
