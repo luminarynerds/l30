@@ -17,6 +17,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.cache_strategies import CacheStrategy, CacheKeyBuilder, CacheTTL
+from ...core.cache import get_cached_with_lock
 from ...core.database import get_db
 from ...core.authorization import require_role
 from ...models.user import User, UserRole
@@ -323,7 +325,13 @@ async def get_branch(
     service: BranchService = Depends(get_branch_service),
 ):
     """Get a branch by ID with hours and settings."""
-    branch = await service.get_branch(branch_id)
+
+    async def _fetch():
+        return await service.get_branch(branch_id)
+
+    branch = await get_cached_with_lock(
+        CacheKeyBuilder.branch(branch_id), _fetch, ttl_seconds=CacheTTL.LONG
+    )
     if not branch:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

@@ -226,7 +226,7 @@ async def get_active_checkouts(
     rows = result.all()
 
     for checkout, _ in rows:
-        await check_and_create_overdue_fine(checkout, db)
+        await check_and_create_overdue_fine(checkout, db, user=current_user)
 
     await db.commit()
 
@@ -291,7 +291,7 @@ async def get_user_checkouts(
     rows = result.all()
 
     for checkout, _ in rows:
-        await check_and_create_overdue_fine(checkout, db)
+        await check_and_create_overdue_fine(checkout, db, user=current_user)
 
     await db.commit()
 
@@ -410,7 +410,7 @@ async def get_user_fines(
         )
     )
     for checkout in active_checkouts.scalars().all():
-        await check_and_create_overdue_fine(checkout, db)
+        await check_and_create_overdue_fine(checkout, db, user=current_user)
 
     await db.commit()
 

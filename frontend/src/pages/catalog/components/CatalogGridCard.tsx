@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, memo } from 'react'
 import { Link } from 'react-router-dom'
 import { CircleCheck, Clock, Users, Truck, PackageSearch } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
@@ -51,7 +51,7 @@ interface CatalogGridCardProps {
   shelfStatus?: string | undefined
 }
 
-export default function CatalogGridCard({ item, source, shelfStatus }: CatalogGridCardProps) {
+export default memo(function CatalogGridCard({ item, source, shelfStatus }: CatalogGridCardProps) {
   const [imageError, setImageError] = useState(false)
   const moods = getMoodTags(item.id, item.subjects ?? null)
   // Prefer primary uploaded image, then first uploaded image, then cover_url
@@ -142,4 +142,4 @@ export default function CatalogGridCard({ item, source, shelfStatus }: CatalogGr
       )}
     </Link>
   )
-}
+})

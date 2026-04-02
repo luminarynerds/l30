@@ -14,6 +14,8 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ...core.cache import get_cached_with_lock, make_cache_key
+from ...core.cache_strategies import CacheTTL
 from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.catalog import CatalogItem
@@ -293,48 +295,51 @@ async def get_popular_items(
 ):
     """Get most popular items by checkout count"""
 
+    async def _fetch_popular():
+        since = datetime.now(timezone.utc) - timedelta(days=days)
 
-    since = datetime.now(timezone.utc) - timedelta(days=days)
+        query = (
+            select(Checkout.item_id, func.count(Checkout.id).label("checkout_count"))
+            .where(Checkout.checked_out_at >= since)
+            .group_by(Checkout.item_id)
+            .order_by(func.count(Checkout.id).desc())
+            .limit(limit)
+        )
 
-    query = (
-        select(Checkout.item_id, func.count(Checkout.id).label("checkout_count"))
-        .where(Checkout.checked_out_at >= since)
-        .group_by(Checkout.item_id)
-        .order_by(func.count(Checkout.id).desc())
-        .limit(limit)
-    )
+        result = await db.execute(query)
+        popular = result.all()
 
-    result = await db.execute(query)
-    popular = result.all()
+        # Collect item IDs and counts
+        item_ids = [item_id for item_id, _ in popular if item_id]
+        counts = {item_id: count for item_id, count in popular if item_id}
 
-    # Collect item IDs and counts
-    item_ids = [item_id for item_id, _ in popular if item_id]
-    counts = {item_id: count for item_id, count in popular if item_id}
+        if not item_ids:
+            return {"period_days": days, "items": []}
 
-    if not item_ids:
-        return {"period_days": days, "items": []}
+        # Fetch all catalog items in a single query (fixes N+1)
+        cat_result = await db.execute(
+            select(CatalogItem).where(CatalogItem.id.in_(item_ids))
+        )
+        catalog_items = {item.id: item for item in cat_result.scalars().all()}
 
-    # Fetch all catalog items in a single query (fixes N+1)
-    cat_result = await db.execute(
-        select(CatalogItem).where(CatalogItem.id.in_(item_ids))
-    )
-    catalog_items = {item.id: item for item in cat_result.scalars().all()}
+        # Build response preserving order from checkout counts
+        items = []
+        for item_id in item_ids:
+            if item_id in catalog_items:
+                cat_item = catalog_items[item_id]
+                items.append(
+                    {
+                        "catalog_item_id": item_id,
+                        "title": cat_item.title,
+                        "author": cat_item.author,
+                        "checkout_count": counts[item_id],
+                    }
+                )
 
-    # Build response preserving order from checkout counts
-    items = []
-    for item_id in item_ids:
-        if item_id in catalog_items:
-            cat_item = catalog_items[item_id]
-            items.append(
-                {
-                    "catalog_item_id": item_id,
-                    "title": cat_item.title,
-                    "author": cat_item.author,
-                    "checkout_count": counts[item_id],
-                }
-            )
+        return {"period_days": days, "items": items}
 
-    data = {"period_days": days, "items": items}
+    cache_key = make_cache_key("l30:report:popular", days=days, limit=limit)
+    data = await get_cached_with_lock(cache_key, _fetch_popular, ttl_seconds=CacheTTL.WARM)
 
     if format:
         export = make_export_response(data, format, title="Popular Items Report", filename_prefix="popular_items")

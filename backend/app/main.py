@@ -11,9 +11,11 @@ from .core.rate_limit import limiter
 from .core.logging import setup_logging, get_logger
 from .core.monitoring import setup_sentry
 from .services.schedulers.main import init_scheduler
+from starlette.middleware.gzip import GZipMiddleware
 from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.performance_middleware import PerformanceMiddleware
 from .middleware.query_counter import QueryCounterMiddleware, install_query_counter_hook
+from .middleware.caching_headers import CachingHeadersMiddleware
 from .api.v1.registry import register_all_routers
 
 # Initialize logging and monitoring
@@ -55,7 +57,9 @@ app.add_exception_handler(RequestValidationError, validation_exception_handler)
 # Request/response logging middleware (add before CORS for proper execution order)
 app.add_middleware(RequestLoggingMiddleware)
 app.add_middleware(PerformanceMiddleware)
-app.add_middleware(QueryCounterMiddleware, threshold=15, debug=settings.debug)
+app.add_middleware(QueryCounterMiddleware, threshold=8, debug=settings.debug)
+app.add_middleware(CachingHeadersMiddleware)
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 # CORS
 app.add_middleware(
