@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react'
 import { useAuth } from './AuthContext'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
@@ -28,7 +28,7 @@ export function EssentialsModeProvider({ children }: { children: ReactNode }) {
     setIsLoading(false)
   }, [user, isAuthenticated])
 
-  const toggleMode = async () => {
+  const toggleMode = useCallback(async () => {
     const newMode = isEssentialsMode ? 'full' : 'essentials'
 
     // Guests can still switch modes for the current session
@@ -47,10 +47,14 @@ export function EssentialsModeProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [isEssentialsMode, isAuthenticated, token])
+
+  const contextValue = useMemo(() => ({
+    isEssentialsMode, toggleMode, isLoading,
+  }), [isEssentialsMode, toggleMode, isLoading])
 
   return (
-    <EssentialsModeContext.Provider value={{ isEssentialsMode, toggleMode, isLoading }}>
+    <EssentialsModeContext.Provider value={contextValue}>
       {children}
     </EssentialsModeContext.Provider>
   )

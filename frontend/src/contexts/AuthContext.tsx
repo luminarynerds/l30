@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react'
 import toast from 'react-hot-toast'
 import {
   User,
@@ -542,26 +542,26 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     setShowTimeoutWarning(false)
   }, [user?.id])
 
+  const contextValue = useMemo(() => ({
+    user,
+    token,
+    isLoading,
+    isAuthenticated: !!user,
+    sessionExpired,
+    sessionStartTime,
+    login,
+    loginWithMagicLink,
+    completeLogin,
+    register,
+    logout,
+    updateProfile,
+    refreshUser,
+    clearSessionExpired,
+    getSessionDuration,
+  }), [user, token, isLoading, sessionExpired, sessionStartTime, login, loginWithMagicLink, completeLogin, register, logout, updateProfile, refreshUser, clearSessionExpired, getSessionDuration])
+
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        token,
-        isLoading,
-        isAuthenticated: !!user,
-        sessionExpired,
-        sessionStartTime,
-        login,
-        loginWithMagicLink,
-        completeLogin,
-        register,
-        logout,
-        updateProfile,
-        refreshUser,
-        clearSessionExpired,
-        getSessionDuration,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
       <SessionTimeoutWarning
         show={showTimeoutWarning}

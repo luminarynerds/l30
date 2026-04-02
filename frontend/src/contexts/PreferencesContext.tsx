@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
 import { useAccessibility } from '../features/accessibility/hooks/useAccessibility';
 import api from '../api/api';
@@ -216,8 +216,12 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     }
   }, [isAuthenticated]);
 
+  const contextValue = useMemo(() => ({
+    preferences, loading, updatePreferences, refreshPreferences,
+  }), [preferences, loading, updatePreferences, refreshPreferences]);
+
   return (
-    <PreferencesContext.Provider value={{ preferences, loading, updatePreferences, refreshPreferences }}>
+    <PreferencesContext.Provider value={contextValue}>
       {children}
     </PreferencesContext.Provider>
   );
