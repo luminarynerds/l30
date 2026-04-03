@@ -90,6 +90,8 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
           DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
+          SECRET_KEY: test-secret-key-ci-only
+          PII_ENCRYPTION_ENABLED: "false"
         run: |
           python -c "
           import asyncio
@@ -102,6 +104,8 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
           DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
+          SECRET_KEY: test-secret-key-ci-only
+          PII_ENCRYPTION_ENABLED: "false"
           REDIS_URL: redis://localhost:6379/0
         run: |
           python -m pytest app/tests/test_endpoint_methods.py \
@@ -195,6 +199,8 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
           DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
+          SECRET_KEY: test-secret-key-ci-only
+          PII_ENCRYPTION_ENABLED: "false"
         run: |
           python -m pytest app/tests/test_endpoint_methods.py::TestEndpointIntegrationWithRoutes \
             -c pytest_405.ini \

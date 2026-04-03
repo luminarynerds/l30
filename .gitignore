@@ -131,3 +131,8 @@ docs/e2e-reports/
 
 # Frontend contract diff reports
 frontend/reports/
+
+# Generated test artifacts (never commit)
+docs/e2e-reports/
+frontend/playwright-report/
+frontend/test-results/
