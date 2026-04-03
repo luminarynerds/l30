@@ -435,8 +435,8 @@ function ReviewDetailPanel({ ebookId, onClose }: {
           )}
 
           {/* Vetting Pipeline Results (or legacy AI Analysis) */}
-          {(ebook as Record<string, unknown>).automated_review_results ? (
-            <VettingResultsPanel results={(ebook as Record<string, unknown>).automated_review_results as VettingResults} />
+          {(ebook as unknown as Record<string, unknown>).automated_review_results ? (
+            <VettingResultsPanel results={(ebook as unknown as Record<string, unknown>).automated_review_results as VettingResults} />
           ) : ebook.ai_quality_score !== null ? (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
               <h5 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
@@ -982,7 +982,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
   const [marcPage, setMarcPage] = useState(1)
   const [selectedMarcEbook, setSelectedMarcEbook] = useState<number | null>(null)
   const [selectedForExport, setSelectedForExport] = useState<number[]>([])
-  const [autoReturnedPage, setAutoReturnedPage] = useState(1)
+  const [autoReturnedPage, _setAutoReturnedPage] = useState(1)
 
   // Check staff role
   const isStaff = user?.role === 'STAFF' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'

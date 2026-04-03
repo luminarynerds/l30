@@ -10,8 +10,9 @@ Comprehensive test suite for the Staff management system covering:
 - Account operations
 """
 
-import pytest
 from datetime import datetime, timedelta
+
+import pytest
 from httpx import AsyncClient
 
 

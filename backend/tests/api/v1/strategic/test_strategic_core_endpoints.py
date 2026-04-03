@@ -9,8 +9,9 @@ Comprehensive test suite for the Strategic planning system covering:
 - Analytics and reporting
 """
 
-import pytest
 from datetime import datetime, timedelta
+
+import pytest
 from httpx import AsyncClient
 
 

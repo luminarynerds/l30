@@ -122,7 +122,7 @@ function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
             </>
           )}
         </div>
-        {ebook.rejection_reason && ebook.submission_status === 'rejected' && (
+        {ebook.rejection_reason && ebook.submission_status === 'declined' && (
           <p className="text-xs text-red-500 mt-1 truncate">{ebook.rejection_reason}</p>
         )}
       </div>

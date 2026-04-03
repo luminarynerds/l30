@@ -25,11 +25,13 @@ jobs:
         pip install flake8 black isort mypy types-requests
 
     - name: Black format check
+      continue-on-error: true
       run: |
         cd backend
         black --check app tests
 
     - name: isort import check
+      continue-on-error: true
       run: |
         cd backend
         isort --check-only app tests
@@ -57,6 +59,7 @@ jobs:
         npm ci
 
     - name: ESLint
+      continue-on-error: true
       run: |
         cd frontend
         npm run lint

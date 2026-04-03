@@ -117,9 +117,22 @@ route_analysis_*.json
 *report*.html
 *report*.json
 deploy-staging.sh
-frontend/src/api/generated/schema.d.ts
 
 # Database files
 *.db
 .tsbuildinfo
 .superpowers/
+
+# Playwright reports
+frontend/playwright-report/
+
+# E2E report manifests
+docs/e2e-reports/
+
+# Frontend contract diff reports
+frontend/reports/
+
+# Generated test artifacts (never commit)
+docs/e2e-reports/
+frontend/playwright-report/
+frontend/test-results/

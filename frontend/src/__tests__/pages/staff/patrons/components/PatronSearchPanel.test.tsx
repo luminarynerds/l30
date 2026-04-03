@@ -1,12 +1,13 @@
 import { render, waitFor } from "@testing-library/react"
 import { describe, it, expect, vi } from "vitest"
 import { PatronSearchPanel } from "@/pages/staff/patrons/components/PatronSearchPanel"
+import { I18nProvider } from "@/i18n/I18nContext"
 
 function renderPanel(searchQuery = "") {
   const onDebouncedSearch = vi.fn()
 
   const utils = render(
-    <PatronSearchPanel
+    <I18nProvider><PatronSearchPanel
       searchQuery={searchQuery}
       onSearchQueryChange={vi.fn()}
       statusFilter="all"
@@ -15,6 +16,7 @@ function renderPanel(searchQuery = "") {
       isSearching={false}
       onDebouncedSearch={onDebouncedSearch}
     />
+    </I18nProvider>
   )
 
   return { ...utils, onDebouncedSearch }
@@ -33,15 +35,17 @@ describe("PatronSearchPanel", () => {
     const { onDebouncedSearch, rerender } = renderPanel("")
 
     rerender(
-      <PatronSearchPanel
-        searchQuery="alex"
-        onSearchQueryChange={vi.fn()}
-        statusFilter="all"
-        onStatusFilterChange={vi.fn()}
-        onSearch={vi.fn()}
-        isSearching={false}
-        onDebouncedSearch={onDebouncedSearch}
-      />
+      <I18nProvider>
+        <PatronSearchPanel
+          searchQuery="alex"
+          onSearchQueryChange={vi.fn()}
+          statusFilter="all"
+          onStatusFilterChange={vi.fn()}
+          onSearch={vi.fn()}
+          isSearching={false}
+          onDebouncedSearch={onDebouncedSearch}
+        />
+      </I18nProvider>
     )
 
     await waitFor(() => {
@@ -54,27 +58,31 @@ describe("PatronSearchPanel", () => {
     const nextCallback = vi.fn()
 
     const { rerender } = render(
-      <PatronSearchPanel
-        searchQuery="alex"
-        onSearchQueryChange={vi.fn()}
-        statusFilter="all"
-        onStatusFilterChange={vi.fn()}
-        onSearch={vi.fn()}
-        isSearching={false}
-        onDebouncedSearch={initialCallback}
-      />
+      <I18nProvider>
+        <PatronSearchPanel
+          searchQuery="alex"
+          onSearchQueryChange={vi.fn()}
+          statusFilter="all"
+          onStatusFilterChange={vi.fn()}
+          onSearch={vi.fn()}
+          isSearching={false}
+          onDebouncedSearch={initialCallback}
+        />
+      </I18nProvider>
     )
 
     rerender(
-      <PatronSearchPanel
-        searchQuery="alex"
-        onSearchQueryChange={vi.fn()}
-        statusFilter="all"
-        onStatusFilterChange={vi.fn()}
-        onSearch={vi.fn()}
-        isSearching={false}
-        onDebouncedSearch={nextCallback}
-      />
+      <I18nProvider>
+        <PatronSearchPanel
+          searchQuery="alex"
+          onSearchQueryChange={vi.fn()}
+          statusFilter="all"
+          onStatusFilterChange={vi.fn()}
+          onSearch={vi.fn()}
+          isSearching={false}
+          onDebouncedSearch={nextCallback}
+        />
+      </I18nProvider>
     )
 
     await new Promise((resolve) => setTimeout(resolve, 450))
