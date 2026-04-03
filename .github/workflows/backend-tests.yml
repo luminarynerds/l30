@@ -51,7 +51,8 @@ jobs:
     - name: Install dependencies
       run: |
         cd backend
-        pip install -e ".[dev]"
+        pip install -e .
+        pip install pytest pytest-asyncio pytest-cov aiosqlite jsonschema faker
 
     - name: Initialize database schema
       env:
