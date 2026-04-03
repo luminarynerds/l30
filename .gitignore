@@ -122,3 +122,12 @@ deploy-staging.sh
 *.db
 .tsbuildinfo
 .superpowers/
+
+# Playwright reports
+frontend/playwright-report/
+
+# E2E report manifests
+docs/e2e-reports/
+
+# Frontend contract diff reports
+frontend/reports/

@@ -56,6 +56,7 @@ jobs:
     - name: Initialize database schema
       env:
         DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
+        SECRET_KEY: test-secret-key-ci-only
       run: |
         cd backend
         python scripts/init_db.py
@@ -63,6 +64,7 @@ jobs:
     - name: Load seed data
       env:
         DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
+        SECRET_KEY: test-secret-key-ci-only
       run: |
         cd backend
         python scripts/seed_comprehensive.py
@@ -72,6 +74,7 @@ jobs:
     - name: Verify seeded data
       env:
         DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
+        SECRET_KEY: test-secret-key-ci-only
       run: |
         cd backend
         python scripts/verify_seed_data.py
@@ -97,6 +100,7 @@ jobs:
     - name: Verify seeded data endpoints (integration test)
       env:
         DATABASE_URL: postgresql+asyncpg://lsc:test_password@localhost:5432/lsc_test
+        SECRET_KEY: test-secret-key-ci-only
       run: |
         cd backend
         python scripts/verify_seeded_data_endpoints.py --test-db

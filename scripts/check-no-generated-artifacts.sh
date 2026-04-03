@@ -8,7 +8,9 @@ tracked_artifacts="$(git ls-files \
   '*coverage*.html' \
   '*report*.html' \
   '*report*.json' \
-  'backups/**' || true)"
+  'backups/**' \
+  'docs/e2e-reports/**' \
+  'frontend/playwright-report/**' || true)"
 
 if [[ -n "${tracked_artifacts}" ]]; then
   echo "❌ Generated artifacts are tracked in git. Remove them before committing:"
