@@ -81,10 +81,11 @@ async def check_alembic_chain(rules: List[Rule]) -> list:
         # Check for forked heads
         heads = find_heads(revisions)
         if len(heads) > 1:
-            findings.append({
-                "level": "error",
-                "msg": f"Migration chain has {len(heads)} heads (forked): {heads}",
-            })
+            if not is_suppressed(rules, "alembic_chain", "ignore_fork", f"{len(heads)}_heads"):
+                findings.append({
+                    "level": "error",
+                    "msg": f"Migration chain has {len(heads)} heads (forked): {heads}",
+                })
 
         # Check DB stamp
         async with engine.connect() as conn:
