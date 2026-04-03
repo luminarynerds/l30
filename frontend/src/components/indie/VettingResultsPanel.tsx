@@ -67,7 +67,7 @@ export function VettingResultsPanel({ results }: VettingResultsPanelProps) {
             title="Plagiarism Check"
             status={results.plagiarism.status}
             score={results.plagiarism.score}
-            scoreLabel={results.plagiarism.score != null ? `${results.plagiarism.score}% match` : undefined}
+            {...(results.plagiarism.score != null && { scoreLabel: `${results.plagiarism.score}% match` })}
           >
             <PlagiarismDetails data={results.plagiarism} />
           </TrackPanel>
