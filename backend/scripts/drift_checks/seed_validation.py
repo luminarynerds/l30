@@ -30,17 +30,29 @@ _SEQ_TABLE_PATTERN = re.compile(r'seq_tables\s*=\s*\[([^\]]*)\]', re.DOTALL)
 _QUOTED_STR = re.compile(r'["\']([a-z_][a-z0-9_]*)["\']')
 
 
+def _extract_sql_blocks(code: str) -> str:
+    """Extract just the SQL text from text('...') and text(\"\"\"...\"\"\") calls."""
+    # Match text("...") and text("""...""") — only SQL content, not Python string data
+    sql_blocks = []
+    for m in re.finditer(r'text\(\s*(?:"""(.*?)"""|"([^"]*)"|\'{3}(.*?)\'{3}|\'([^\']*)\')', code, re.DOTALL):
+        sql_blocks.append(m.group(1) or m.group(2) or m.group(3) or m.group(4) or "")
+    return "\n".join(sql_blocks)
+
+
 def extract_table_refs(code: str) -> Set[str]:
     """Extract table names from SQL patterns in seed file code."""
     tables = set()
 
+    # Only search inside text() SQL blocks, not arbitrary Python strings
+    sql_content = _extract_sql_blocks(code)
+
     for pattern in (_FROM_PATTERN, _INSERT_PATTERN, _UPDATE_PATTERN):
-        for match in pattern.finditer(code):
+        for match in pattern.finditer(sql_content):
             name = match.group(1).lower()
             if name not in _SQL_KEYWORDS:
                 tables.add(name)
 
-    # Extract from seq_tables list
+    # Also extract from seq_tables list (Python-side, not SQL)
     for seq_match in _SEQ_TABLE_PATTERN.finditer(code):
         inner = seq_match.group(1)
         for quoted in _QUOTED_STR.finditer(inner):
