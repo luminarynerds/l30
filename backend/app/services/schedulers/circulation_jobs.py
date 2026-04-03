@@ -314,14 +314,20 @@ async def expire_old_holds() -> None:
                                 )
                     else:
                         # No more holds in queue - release item back to available
+                        # Only update if item is still on_hold to prevent overwriting
+                        # a concurrent checkout or other status change
                         if hold.item:
                             item_stmt = (
                                 update(CatalogItem)
-                                .where(CatalogItem.id == hold.item_id)
+                                .where(
+                                    CatalogItem.id == hold.item_id,
+                                    CatalogItem.status == "on_hold",
+                                )
                                 .values(status="available")
                             )
-                            await db.execute(item_stmt)
-                            items_released += 1
+                            result = await db.execute(item_stmt)
+                            if result.rowcount > 0:
+                                items_released += 1
 
                     ctx.record_success()
 

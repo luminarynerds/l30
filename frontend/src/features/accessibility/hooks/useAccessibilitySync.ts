@@ -37,6 +37,7 @@ export function useAccessibilitySync({
   const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isSyncingRef = useRef(false);
   const hasSyncedOnMountRef = useRef(false);
+  const isFetchingRef = useRef(false);
 
   /**
    * Fetch settings from API
@@ -112,7 +113,9 @@ export function useAccessibilitySync({
     if (!isAuthenticated || hasSyncedOnMountRef.current) return;
 
     const loadAndMerge = async () => {
+      isFetchingRef.current = true;
       const apiSettings = await fetchFromAPI();
+      isFetchingRef.current = false;
 
       if (apiSettings) {
         // API settings exist - merge with defaults
@@ -141,7 +144,7 @@ export function useAccessibilitySync({
    * On settings change: Debounced save to API
    */
   useEffect(() => {
-    if (!isAuthenticated || !hasSyncedOnMountRef.current) return;
+    if (!isAuthenticated || !hasSyncedOnMountRef.current || isFetchingRef.current) return;
 
     // Clear existing timeout
     if (syncTimeoutRef.current) {

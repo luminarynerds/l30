@@ -115,7 +115,8 @@ export function useIndieBookForm() {
     serverUpdatedAt: ebook?.updated_at || null,
     onAutoSaveToServer: useCallback(() => {
       // Only auto-save to server for existing drafts
-      if (!isNew && ebook?.submission_status === 'draft' && title.trim() && description.trim()) {
+      // Skip if a mutation is already in flight to prevent overwriting
+      if (!isNew && ebook?.submission_status === 'draft' && title.trim() && description.trim() && !updateMutation.isPending) {
         updateMutation.mutate(clean({
           title: title.trim(),
           description: description.trim(),

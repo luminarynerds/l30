@@ -265,11 +265,16 @@ export function useAutoSave(
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const initialCheckDoneRef = useRef(false)
+  const serverUpdatedAtRef = useRef(serverUpdatedAt)
 
-  // Update ref when data changes
+  // Update refs when data changes
   useEffect(() => {
     currentDataRef.current = currentData
   }, [currentData])
+
+  useEffect(() => {
+    serverUpdatedAtRef.current = serverUpdatedAt
+  }, [serverUpdatedAt])
 
   // Core save function
   const performSave = useCallback(() => {
@@ -289,7 +294,8 @@ export function useAutoSave(
 
     setState((prev: AutoSaveState) => ({ ...prev, isSaving: true, error: null }))
 
-    const result = saveDraft(ebookId, data, serverUpdatedAt)
+    // Read serverUpdatedAt from ref to get the latest value at save time
+    const result = saveDraft(ebookId, data, serverUpdatedAtRef.current)
 
     if (result.success) {
       lastSavedDataRef.current = { ...data }
@@ -307,7 +313,7 @@ export function useAutoSave(
         error: result.error || 'Save failed',
       }))
     }
-  }, [enabled, ebookId, serverUpdatedAt])
+  }, [enabled, ebookId])
 
   // Debounced save (triggered on significant changes)
   const debouncedSave = useCallback(() => {
@@ -444,7 +450,7 @@ export function useAutoSave(
         pendingDraft: draft,
       }))
     }
-  }, [enabled, ebookId, serverUpdatedAt]) // Intentionally not including currentData
+  }, [enabled, ebookId]) // Intentionally not including currentData or serverUpdatedAt (read from ref)
 
   // Set up periodic save interval
   useEffect(() => {

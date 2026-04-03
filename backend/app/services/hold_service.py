@@ -3,7 +3,7 @@
 import logging
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import and_, or_, select, update
+from sqlalchemy import and_, func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # From circulation_config - uses time_config
@@ -279,6 +279,11 @@ async def promote_next_hold(
 async def get_next_hold_position(item_id: int, db: AsyncSession) -> int:
     """Get the next position for a new hold on an item.
 
+    Uses a PostgreSQL advisory lock on the item_id to serialize position
+    assignment, preventing two concurrent requests from getting the same
+    position when the hold queue is empty (FOR UPDATE on an empty result
+    set doesn't lock anything).
+
     Args:
         item_id: ID of the item
         db: Database session
@@ -286,17 +291,17 @@ async def get_next_hold_position(item_id: int, db: AsyncSession) -> int:
     Returns:
         Next position number (1-based)
     """
-    # Lock all existing holds for this item
+    # Advisory lock serializes concurrent hold placement for the same item
+    await db.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": item_id})
+
     existing_holds_result = await db.execute(
-        select(Hold)
+        select(func.coalesce(func.max(Hold.position), 0))
         .where(
             Hold.item_id == item_id,
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
-        .with_for_update()
     )
-    existing_holds = existing_holds_result.scalars().all()
-    max_position = max((h.position for h in existing_holds), default=0)
+    max_position = existing_holds_result.scalar() or 0
     return max_position + 1
 
 

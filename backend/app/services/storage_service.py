@@ -156,20 +156,21 @@ class LocalStorageBackend(StorageBackend):
     async def download(self, key: str) -> bytes:
         """Download file from local filesystem."""
         full_path = self._get_full_path(key)
-        if not full_path.exists():
+        try:
+            async with aiofiles.open(full_path, "rb") as f:
+                return await f.read()
+        except FileNotFoundError:
             raise FileNotFoundError(f"File not found: {key}")
-
-        async with aiofiles.open(full_path, "rb") as f:
-            return await f.read()
 
     async def delete(self, key: str) -> bool:
         """Delete file from local filesystem."""
         full_path = self._get_full_path(key)
-        if full_path.exists():
+        try:
             full_path.unlink()
             logger.info(f"Deleted file from local storage: {key}")
             return True
-        return False
+        except FileNotFoundError:
+            return False
 
     async def exists(self, key: str) -> bool:
         """Check if file exists on local filesystem."""
@@ -184,13 +185,13 @@ class LocalStorageBackend(StorageBackend):
         source_path = self._get_full_path(source_key)
         dest_path = self._get_full_path(dest_key)
 
-        if not source_path.exists():
+        try:
+            dest_path.parent.mkdir(parents=True, exist_ok=True)
+            source_path.rename(dest_path)
+            logger.info(f"Moved file from {source_key} to {dest_key}")
+            return True
+        except FileNotFoundError:
             return False
-
-        dest_path.parent.mkdir(parents=True, exist_ok=True)
-        source_path.rename(dest_path)
-        logger.info(f"Moved file from {source_key} to {dest_key}")
-        return True
 
 
 class S3StorageBackend(StorageBackend):
