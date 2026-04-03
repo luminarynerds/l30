@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { getOrganizationFeatures } from '../api/organization-features-api';
 import type { AgeGroupLimits } from '../api/organization-features-api';
 
@@ -116,7 +116,7 @@ export function OrganizationFeaturesProvider({ children }: { children: ReactNode
   const [features, setFeatures] = useState<OrganizationFeatures | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchFeatures = async () => {
+  const fetchFeatures = useCallback(async () => {
     try {
       setLoading(true);
       const response = await getOrganizationFeatures();
@@ -129,27 +129,27 @@ export function OrganizationFeaturesProvider({ children }: { children: ReactNode
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchFeatures();
-  }, []);
+  }, [fetchFeatures]);
 
-  const isFeatureEnabled = (featureName: keyof OrganizationFeatures): boolean => {
+  const isFeatureEnabled = useCallback((featureName: keyof OrganizationFeatures): boolean => {
     if (!features) return false;
     const value = features[featureName];
     return typeof value === 'boolean' ? value : false;
-  };
+  }, [features]);
+
+  const contextValue = useMemo(() => ({
+    features,
+    loading,
+    refetch: fetchFeatures,
+    isFeatureEnabled,
+  }), [features, loading, fetchFeatures, isFeatureEnabled]);
 
   return (
-    <OrganizationFeaturesContext.Provider
-      value={{
-        features,
-        loading,
-        refetch: fetchFeatures,
-        isFeatureEnabled,
-      }}
-    >
+    <OrganizationFeaturesContext.Provider value={contextValue}>
       {children}
     </OrganizationFeaturesContext.Provider>
   );

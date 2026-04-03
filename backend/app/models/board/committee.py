@@ -1,7 +1,7 @@
 from enum import Enum
 
-from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
-                        Text)
+from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Index, Integer,
+                        String, Text)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -123,6 +123,11 @@ class CommitteeMember(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    # Composite index for active member queries per committee
+    __table_args__ = (
+        Index("ix_committee_members_committee_active", "committee_id", "is_active"),
+    )
 
     # Relationships
     committee = relationship("Committee", back_populates="members")

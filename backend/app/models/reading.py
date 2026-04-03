@@ -58,6 +58,8 @@ class ReadingLog(Base, TimestampMixin):
             "minutes > 0",
             name="ck_reading_log_minutes_positive",
         ),
+        # Composite index for user reading log queries filtered by status
+        Index("ix_reading_logs_user_status", "user_id", "status"),
     )
 
     # Relationships

@@ -16,6 +16,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ...core.cache import get_cached_with_lock, make_cache_key
+from ...core.cache_strategies import CacheTTL
 from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
@@ -134,11 +136,14 @@ READING_BADGES = [
 
 async def ensure_badges_exist(db: AsyncSession):
     """Ensure all reading badges exist in database."""
+    slug_list = [badge["slug"] for badge in READING_BADGES]
+    result = await db.execute(
+        select(Achievement.slug).where(Achievement.slug.in_(slug_list))
+    )
+    existing_slugs = set(row[0] for row in result.all())
+
     for badge in READING_BADGES:
-        result = await db.execute(
-            select(Achievement).where(Achievement.slug == badge["slug"])
-        )
-        if not result.scalar_one_or_none():
+        if badge["slug"] not in existing_slugs:
             achievement = Achievement(**badge)
             db.add(achievement)
     await db.commit()
@@ -493,25 +498,30 @@ async def get_reading_leaderboard(
     current_user: User = Depends(get_current_user),
 ):
     """Get reading leaderboard. Alias for /reading-minutes/leaderboard."""
-    # Get top readers by approved minutes
-    result = await db.execute(
-        select(User)
-        .where(User.reading_minutes_logged > 0)
-        .order_by(User.reading_minutes_logged.desc())
-        .limit(limit)
-    )
-    users = result.scalars().all()
+    cache_key = make_cache_key("l30:reading:leaderboard", period=period, limit=limit)
 
-    return [
-        {
-            "rank": i + 1,
-            "display_name": f"{u.first_name[:1]}***" if u.first_name else f"Reader #{u.id % 10000:04d}",
-            "minutes_read": u.reading_minutes_logged,
-            "books_completed": 0,
-            "achievements_count": 0,
-        }
-        for i, u in enumerate(users)
-    ]
+    async def _fetch():
+        # Get top readers by approved minutes
+        result = await db.execute(
+            select(User)
+            .where(User.reading_minutes_logged > 0)
+            .order_by(User.reading_minutes_logged.desc())
+            .limit(limit)
+        )
+        users = result.scalars().all()
+
+        return [
+            {
+                "rank": i + 1,
+                "display_name": f"{u.first_name[:1]}***" if u.first_name else f"Reader #{u.id % 10000:04d}",
+                "minutes_read": u.reading_minutes_logged,
+                "books_completed": 0,
+                "achievements_count": 0,
+            }
+            for i, u in enumerate(users)
+        ]
+
+    return await get_cached_with_lock(cache_key, _fetch, ttl_seconds=CacheTTL.WARM)
 
 
 # ============ Export Endpoints ============
