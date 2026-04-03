@@ -94,6 +94,14 @@ else
     echo "⚠️  Enum case normalization failed (continuing with startup...)"
 fi
 
+# Step 5: Run startup drift detection (warn only, never blocks)
+echo "🔍 Running drift detection..."
+if python scripts/check_drift.py --mode startup 2>&1 | head -20; then
+    echo "✅ No schema drift detected"
+else
+    echo "⚠️  Schema drift detected (see /health/drift for details)"
+fi
+
 echo "🚀 Starting application..."
 exec gunicorn -w "${WORKERS:-2}" -k uvicorn.workers.UvicornWorker --preload \
     -b 0.0.0.0:8000 \
