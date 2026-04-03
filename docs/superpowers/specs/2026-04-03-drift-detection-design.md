@@ -216,42 +216,6 @@ The script writes its JSON report to a well-known path (`/tmp/drift_report.json`
 - HTTP 200 if no drift, HTTP 200 with findings if drift detected (warn, don't fail health checks)
 - Separate from the main `/health` endpoint (doesn't affect load balancer routing)
 
-## Suppressions
-
-Not all findings are bugs. Some drift is intentional (deferred features, raw-SQL-only tables, migration in progress). A suppressions file prevents false positives from blocking CI.
-
-**File:** `backend/scripts/drift_checks/.driftignore`
-
-**Format:** One rule per line. Pattern: `check_name:rule_type:value`
-
-```
-# Tables created by raw SQL init, not in SQLAlchemy models
-schema_diff:ignore_table:apscheduler_jobs
-schema_diff:ignore_table:alembic_version
-
-# Enum types created by raw SQL, not model-backed
-enum_sync:ignore_type:backdate_mode_enum
-
-# Seed references a table that's seeded conditionally
-seed_validation:ignore_table:strain_reviews
-```
-
-**Rules:**
-- Lines starting with `#` are comments
-- Empty lines are ignored
-- Unknown check names or rule types are warnings (not errors) — forward-compatible
-- The file is committed to git and reviewed like any other code change
-
-**How it works:** Each check loads the suppressions file, filters its findings against matching rules, and reports only unsuppressed findings. Suppressed findings still appear in the JSON report under a `suppressed` key (for visibility) but don't affect the exit code.
-
-**Baseline workflow:** After implementation, run `check_drift.py --mode full` once. Any legitimate existing drift gets added to `.driftignore` with a comment explaining why. From that point forward, CI blocks only on *new* drift.
-
-## Known Limitations (v2)
-
-**String(50) enum columns.** Many L30 "enums" are `String(50)` columns with values enforced only by Python code, not Postgres ENUM types. The enum sync check (Check 1) only validates actual `pg_enum` types. The 35 string-column enums hardcoded in `scripts/fix_enum_case.py` are invisible to drift detection.
-
-**Future option:** A v2 check could cross-reference `fix_enum_case.py`'s hardcoded `(table, column)` tuples against the model's Python enum classes to verify value consistency. Not in scope for v1 — the actual ENUM types cover the highest-risk cases.
-
 ## File Structure
 
 ```
@@ -259,7 +223,6 @@ backend/scripts/
   check_drift.py          # Entry point, CLI args, orchestration
   drift_checks/
     __init__.py
-    .driftignore          # Suppressions file
     enum_sync.py          # Check 1
     import_health.py      # Check 2
     schema_diff.py        # Check 3
@@ -276,9 +239,8 @@ backend/app/api/v1/
 ## Success Criteria
 
 After implementation:
-1. `python scripts/check_drift.py --mode full` returns exit code 0 on current main (with baseline `.driftignore` committed)
+1. `python scripts/check_drift.py --mode full` returns exit code 0 on current main branch
 2. Intentionally adding a Python enum value without migration causes CI to fail
 3. Adding a seed reference to a non-existent table causes CI to fail
 4. Startup logs show drift check results
 5. `GET /health/drift` returns the startup report
-6. `.driftignore` documents all known acceptable drift with comments explaining each entry
