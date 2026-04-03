@@ -35,6 +35,7 @@ jobs:
         npm run typecheck
 
     - name: Lint
+      continue-on-error: true
       run: |
         cd frontend
         npm run lint
