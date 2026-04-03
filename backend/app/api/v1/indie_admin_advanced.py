@@ -2,10 +2,12 @@
 Indie Admin Advanced API Endpoints
 
 Admin-only endpoints for:
-- Scheduled payout processing and management
 - Tax reporting and 1099 form generation
 - Advanced analytics and performance reports
 - Bulk exports for authors and accounting
+
+Note: Payout processing endpoints were removed 2026-04-03 —
+payouts are now handled by LiberLibrary.
 """
 
 import logging
@@ -36,80 +38,10 @@ async def indie_admin_overview(
     """Indie admin dashboard overview."""
     return {
         "sections": [
-            {"name": "Payouts", "path": "/indie/admin/payouts/schedule/next-dates"},
             {"name": "Tax Reporting", "path": "/indie/admin/tax-reporting/annual-summary/{year}"},
             {"name": "Analytics", "path": "/indie/admin/analytics/benchmarks"},
             {"name": "Financials", "path": "/indie/admin/financials"},
         ]
-    }
-
-
-# ============================================================================
-# Scheduled Payout Management
-# ============================================================================
-
-@router.post("/payouts/schedule/weekly", response_model=dict)
-async def process_weekly_payouts(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """
-    Process weekly scheduled payouts for all authors with weekly frequency.
-    Admin only. Should be automated to run every Sunday.
-    """
-    check_indie_admin(current_user)
-
-    result = await PayoutSchedulerService.process_weekly_payouts(db)
-    return result
-
-
-@router.post("/payouts/schedule/biweekly", response_model=dict)
-async def process_biweekly_payouts(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Process biweekly scheduled payouts. Should run every other Sunday."""
-    check_indie_admin(current_user)
-
-    result = await PayoutSchedulerService.process_biweekly_payouts(db)
-    return result
-
-
-@router.post("/payouts/schedule/monthly", response_model=dict)
-async def process_monthly_payouts(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Process monthly scheduled payouts. Should run on last day of month."""
-    check_indie_admin(current_user)
-
-    result = await PayoutSchedulerService.process_monthly_payouts(db)
-    return result
-
-
-@router.post("/payouts/schedule/quarterly", response_model=dict)
-async def process_quarterly_payouts(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Process quarterly scheduled payouts. Should run on last day of Q1/Q2/Q3/Q4."""
-    check_indie_admin(current_user)
-
-    result = await PayoutSchedulerService.process_quarterly_payouts(db)
-    return result
-
-
-@router.get("/payouts/schedule/next-dates", response_model=dict)
-async def get_next_payout_dates(
-    current_user: User = Depends(get_current_user)
-):
-    """Get the next scheduled payout dates for each frequency."""
-    check_indie_admin(current_user)
-
-    dates = await PayoutSchedulerService.get_next_payout_dates()
-    return {
-        "message": "Next scheduled payout dates",
-        "next_dates": dates
     }
 
 
