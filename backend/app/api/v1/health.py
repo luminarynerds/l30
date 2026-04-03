@@ -6,9 +6,11 @@ PostgreSQL, Redis, APScheduler, and WebSocket managers. Also exposes a staff-onl
 dashboard endpoint with detailed metrics for the admin UI.
 """
 
+import json
 import shutil
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict
 
 import redis.asyncio as aioredis
@@ -594,3 +596,22 @@ async def check_health_cache_warm(
 ):
     """Check status for /health/cache/warm."""
     return {"status": "ok"}
+
+
+# ---------------------------------------------------------------------------
+# Schema drift detection (cached startup report)
+# ---------------------------------------------------------------------------
+
+@router.get("/health/drift", tags=["health"], summary="Schema drift report")
+async def drift_report() -> Dict[str, Any]:
+    """
+    Returns the drift detection report from the last startup check.
+    This is a cached result — not a live check.
+    """
+    report_path = Path("/tmp/drift_report.json")
+    if not report_path.exists():
+        return {
+            "status": "unknown",
+            "message": "No drift report available — check may not have run at startup",
+        }
+    return json.loads(report_path.read_text())
