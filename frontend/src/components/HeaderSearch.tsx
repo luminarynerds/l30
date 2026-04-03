@@ -12,7 +12,7 @@ import { clsx } from '@/utils/helpers'
 import { useTranslation } from '../i18n/I18nContext'
 import { useAuth } from '../contexts/AuthContext'
 import { getAccessToken } from '../utils/tokenStore'
-import { searchPatrons } from '@/api/staff-api'
+import { searchPatrons, listStaff } from '@/api/staff-api'
 import { searchCatalog } from '../api/catalog-api'
 import { getPurchaseOrders } from '../api/acquisition-po-api'
 import { getEvents } from '@/api/events-api'
@@ -79,6 +79,7 @@ const checkSpeechSupport = (): boolean => {
 
 const typeLabels: Record<StaffSearchEntityType, string> = {
   patron: 'Patron',
+  staff: 'Staff Member',
   item: 'Item',
   order: 'Order',
   event: 'Event',
@@ -87,6 +88,7 @@ const typeLabels: Record<StaffSearchEntityType, string> = {
 const typeFilters: Array<{ value: 'all' | StaffSearchEntityType; label: string }> = [
   { value: 'all', label: 'All' },
   { value: 'patron', label: 'Patrons' },
+  { value: 'staff', label: 'Staff' },
   { value: 'item', label: 'Items' },
   { value: 'order', label: 'Orders' },
   { value: 'event', label: 'Events' },
@@ -186,14 +188,16 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     setIsStaffSearching(true)
 
     try {
-      const [patronsResult, itemsResult, ordersResult, eventsResult] = await Promise.allSettled([
+      const [patronsResult, staffResult, itemsResult, ordersResult, eventsResult] = await Promise.allSettled([
         searchPatrons(token, searchQuery, 1),
+        listStaff(token, 1, 25, { search: searchQuery }),
         searchCatalog({ query: searchQuery, page: 1, per_page: 25 }),
         getPurchaseOrders({ page: 1, per_page: 100 }),
         getEvents({ search: searchQuery, page: 1, per_page: 50, upcoming: false }),
       ])
 
       const patrons = patronsResult.status === 'fulfilled' ? patronsResult.value : { patrons: [], total: 0, page: 1, per_page: 20 }
+      const staffMembers = staffResult.status === 'fulfilled' ? staffResult.value : { staff: [], total: 0, page: 1, per_page: 25 }
       const items = itemsResult.status === 'fulfilled' ? itemsResult.value : { items: [], total: 0, page: 1, per_page: 25, pages: 0 }
       const orders = ordersResult.status === 'fulfilled' ? ordersResult.value : { items: [], total: 0, page: 1, per_page: 100 }
       const events = eventsResult.status === 'fulfilled' ? eventsResult.value : { data: [], pagination: { page: 1, per_page: 50, total: 0, total_pages: 0, has_next: false, has_previous: false } }
@@ -205,6 +209,15 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
         subtitle: `${patron.library_card ?? 'No card'} • ${patron.email}`,
         route: '/staff/patrons',
         searchableText: `${patron.email} ${patron.phone ?? ''} ${patron.library_card ?? ''}`,
+      }))
+
+      const staffResults: StaffSearchResult[] = staffMembers.staff.map((member) => ({
+        id: `staff-${member.id}`,
+        type: 'staff',
+        title: `${member.first_name} ${member.last_name}`,
+        subtitle: `${member.role} • ${member.email}`,
+        route: '/staff/directory',
+        searchableText: `${member.email} ${member.department ?? ''} ${member.role}`,
       }))
 
       const itemResults: StaffSearchResult[] = items.items.map((item) => ({
@@ -241,6 +254,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
 
       const ranked = rankStaffSearchResults(searchQuery, [
         ...patronResults,
+        ...staffResults,
         ...itemResults,
         ...orderResults,
         ...eventResults,

@@ -9,9 +9,13 @@ from typing import Optional, List
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
+from sqlalchemy import and_, func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from .dependencies import require_staff
-from ...models.user import User
+from ...core.database import get_db
+from ...models.catalog import CatalogItem
+from ...models.user import User, UserRole
 
 router = APIRouter(prefix="/staff", tags=["Staff"])
 
@@ -35,10 +39,67 @@ async def command_search(
     q: str = Query(..., min_length=1),
     types: Optional[str] = Query(None, description="Comma-separated: patron,catalog,page"),
     staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
 ):
     """Unified search for the command palette. Searches patrons, catalog items, and pages."""
     search_types = types.split(",") if types else ["patron", "catalog", "page"]
     results: List[CommandSearchResult] = []
+
+    search_term = f"%{q}%"
+
+    # Patron search
+    if "patron" in search_types:
+        stmt = (
+            select(User)
+            .where(
+                and_(
+                    User.role == UserRole.PATRON,
+                    or_(
+                        User.first_name.ilike(search_term),
+                        User.last_name.ilike(search_term),
+                        User.email.ilike(search_term),
+                        User.library_card.ilike(search_term),
+                        func.concat(User.first_name, " ", User.last_name).ilike(search_term),
+                    ),
+                )
+            )
+            .limit(5)
+        )
+        rows = (await db.execute(stmt)).scalars().all()
+        for patron in rows:
+            results.append(CommandSearchResult(
+                id=f"patron-{patron.id}",
+                label=f"{patron.first_name} {patron.last_name}",
+                description=patron.email or patron.library_card,
+                category="patron",
+                url=f"/staff/patrons/{patron.id}",
+                icon="User",
+            ))
+
+    # Catalog search
+    if "catalog" in search_types:
+        stmt = (
+            select(CatalogItem)
+            .where(
+                or_(
+                    CatalogItem.title.ilike(search_term),
+                    CatalogItem.author.ilike(search_term),
+                    CatalogItem.isbn.ilike(search_term),
+                    CatalogItem.barcode.ilike(search_term),
+                )
+            )
+            .limit(5)
+        )
+        rows = (await db.execute(stmt)).scalars().all()
+        for item in rows:
+            results.append(CommandSearchResult(
+                id=f"catalog-{item.id}",
+                label=item.title,
+                description=f"{item.author or 'Unknown'} \u2022 {item.isbn or item.barcode or ''}",
+                category="catalog",
+                url=f"/catalog/{item.id}",
+                icon="BookOpen",
+            ))
 
     # Static page results (always available, filtered client-side for speed)
     if "page" in search_types:
