@@ -1,4 +1,4 @@
-export type StaffSearchEntityType = 'patron' | 'item' | 'order' | 'event'
+export type StaffSearchEntityType = 'patron' | 'item' | 'order' | 'event' | 'staff'
 
 export interface StaffSearchResult {
   id: string
