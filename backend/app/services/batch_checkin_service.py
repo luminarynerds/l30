@@ -20,6 +20,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ..core.cache import get_redis, _acquire_lock, _release_lock
 from ..models.book_drop import (
     BookDrop, CheckInSession, CheckInSessionStatus,
     CheckInResult, CheckInResultStatus, CheckInException,
@@ -31,6 +32,8 @@ from ..schemas.book_drop import (
 )
 from .book_drop_service import BookDropService
 from .sip2_service import SIP2Service
+
+_CHECKIN_LOCK_TIMEOUT = 10  # seconds
 
 logger = logging.getLogger(__name__)
 
@@ -95,10 +98,23 @@ class BatchCheckInService:
 
         result = BatchProcessingResult(session_id=session.id)
 
+        # Acquire Redis for distributed locking
+        redis_client = await get_redis()
+
         # Process items one at a time using savepoints so a single
         # item failure does not corrupt the entire batch.
         for item in items:
+            lock_token = None
+            lock_key = f"checkin:barcode:{item.barcode}"
             try:
+                # Acquire distributed lock on barcode to prevent
+                # concurrent batch sessions from double-processing
+                if redis_client is not None:
+                    lock_token = await _acquire_lock(redis_client, lock_key, _CHECKIN_LOCK_TIMEOUT)
+                    if lock_token is None:
+                        result.errors.append(f"{item.barcode}: already being processed")
+                        continue
+
                 # Create a savepoint before each item so we can roll back
                 # only this item's changes if it fails.
                 async with self.db.begin_nested():
@@ -137,6 +153,13 @@ class BatchCheckInService:
                 # so only this item's changes are reverted.
                 logger.error(f"Error processing item {item.barcode}: {e}")
                 result.errors.append(f"{item.barcode}: {str(e)}")
+            finally:
+                # Release barcode lock
+                if redis_client is not None and lock_token is not None:
+                    try:
+                        await _release_lock(redis_client, lock_key, lock_token)
+                    except Exception:
+                        logger.warning("Failed to release checkin lock for barcode=%s", item.barcode)
 
         # Commit all successful items
         await self.db.commit()

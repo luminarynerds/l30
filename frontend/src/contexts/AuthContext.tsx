@@ -199,6 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   const timeoutWarningTimerRef = useRef<number | null>(null)
   const absoluteTimeoutTimerRef = useRef<number | null>(null)
   const lastActivityRef = useRef<number>(Date.now())
+  const lastThrottledResetRef = useRef<number>(Date.now())
   const activityThrottleRef = useRef<number | null>(null)
 
   // Get session duration in milliseconds
@@ -361,8 +362,11 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
 
     const handleActivity = () => {
       const now = Date.now()
-      // Throttle activity detection to avoid excessive timer resets
-      if (now - lastActivityRef.current >= ACTIVITY_THROTTLE_MS) {
+      // Always record latest activity time so timeout checks are accurate
+      lastActivityRef.current = now
+      // Throttle the expensive timer reset to avoid excessive overhead
+      if (now - (lastThrottledResetRef.current ?? 0) >= ACTIVITY_THROTTLE_MS) {
+        lastThrottledResetRef.current = now
         resetWarningTimer()
       }
     }

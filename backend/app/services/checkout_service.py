@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import timedelta, datetime
 from typing import Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # From circulation_config - uses time_config
@@ -307,7 +307,13 @@ async def create_checkout(
         )
         db.add(checkout)
         item.status = ItemStatus.checked_out
-        item.total_checkouts = (item.total_checkouts or 0) + 1
+
+        # Use atomic SQL increment to avoid lost updates on the counter
+        await db.execute(
+            update(CatalogItem)
+            .where(CatalogItem.id == item_id)
+            .values(total_checkouts=func.coalesce(CatalogItem.total_checkouts, 0) + 1)
+        )
 
         await db.flush()
 

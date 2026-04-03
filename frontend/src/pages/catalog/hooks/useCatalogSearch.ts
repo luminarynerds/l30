@@ -570,16 +570,24 @@ export function useCatalogSearch() {
       return
     }
 
+    const abortController = new AbortController()
     const timer = window.setTimeout(async () => {
       try {
         const response = await getSearchSuggestions(searchQuery.trim(), 6)
-        setSuggestions(response.suggestions || [])
+        if (!abortController.signal.aborted) {
+          setSuggestions(response.suggestions || [])
+        }
       } catch {
-        setSuggestions([])
+        if (!abortController.signal.aborted) {
+          setSuggestions([])
+        }
       }
     }, 200)
 
-    return () => window.clearTimeout(timer)
+    return () => {
+      window.clearTimeout(timer)
+      abortController.abort()
+    }
   }, [searchQuery])
 
   // Click outside to close suggestions
@@ -596,8 +604,10 @@ export function useCatalogSearch() {
   // Fetch "did you mean" when results are empty
   useEffect(() => {
     if (data && data.total === 0 && activeQuery && activeQuery.trim().length >= 2) {
+      let cancelled = false
       getSearchSuggestions(activeQuery.trim(), 1)
         .then(response => {
+          if (cancelled) return
           if (response.suggestions && response.suggestions.length > 0) {
             const suggestion = response.suggestions[0]!
             const sugTitle = suggestion.title
@@ -610,7 +620,8 @@ export function useCatalogSearch() {
             setDidYouMean(null)
           }
         })
-        .catch(() => setDidYouMean(null))
+        .catch(() => { if (!cancelled) setDidYouMean(null) })
+      return () => { cancelled = true }
     } else {
       setDidYouMean(null)
     }

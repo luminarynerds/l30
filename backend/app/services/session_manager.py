@@ -81,7 +81,16 @@ async def extend_session(
     extra_minutes: int = 30,
 ) -> ComputerReservation:
     """Extend current computer session."""
-    reservation = await get_current_session(db, patron_id)
+    # Lock the reservation row to prevent concurrent extension limit bypass
+    result = await db.execute(
+        select(ComputerReservation).where(
+            and_(
+                ComputerReservation.patron_id == patron_id,
+                ComputerReservation.status == ReservationStatus.in_session,
+            )
+        ).with_for_update()
+    )
+    reservation = result.scalar_one_or_none()
     if not reservation:
         raise HTTPException(status_code=404, detail="No active session found")
 
@@ -119,7 +128,16 @@ async def end_session(
     patron_id: int,
 ) -> ComputerReservation:
     """End current computer session."""
-    reservation = await get_current_session(db, patron_id)
+    # Lock the reservation to prevent concurrent end_session calls
+    result = await db.execute(
+        select(ComputerReservation).where(
+            and_(
+                ComputerReservation.patron_id == patron_id,
+                ComputerReservation.status == ReservationStatus.in_session,
+            )
+        ).with_for_update()
+    )
+    reservation = result.scalar_one_or_none()
     if not reservation:
         raise HTTPException(status_code=404, detail="No active session found")
 
@@ -127,7 +145,11 @@ async def end_session(
     reservation.status = ReservationStatus.completed
     reservation.actual_end_time = now
 
-    computer = await db.get(Computer, reservation.computer_id)
+    # Lock computer row before status change
+    comp_result = await db.execute(
+        select(Computer).where(Computer.id == reservation.computer_id).with_for_update()
+    )
+    computer = comp_result.scalar_one_or_none()
     if computer:
         computer.status = ComputerStatus.available
 
@@ -147,7 +169,7 @@ async def expire_sessions(db: AsyncSession) -> int:
                 ComputerReservation.status == ReservationStatus.in_session,
                 ComputerReservation.reserved_end_time <= now,
             )
-        )
+        ).with_for_update(skip_locked=True)
     )
     expired = list(result.scalars().all())
 
@@ -155,7 +177,10 @@ async def expire_sessions(db: AsyncSession) -> int:
     for reservation in expired:
         reservation.status = ReservationStatus.completed
         reservation.actual_end_time = now
-        computer = await db.get(Computer, reservation.computer_id)
+        comp_result = await db.execute(
+            select(Computer).where(Computer.id == reservation.computer_id).with_for_update()
+        )
+        computer = comp_result.scalar_one_or_none()
         if computer:
             computer.status = ComputerStatus.available
         count += 1
@@ -177,14 +202,17 @@ async def process_no_shows(db: AsyncSession, grace_minutes: int = 15) -> int:
                 ComputerReservation.reserved_start_time <= cutoff,
                 ComputerReservation.checked_in_at.is_(None),
             )
-        )
+        ).with_for_update(skip_locked=True)
     )
     no_shows = list(result.scalars().all())
 
     count = 0
     for reservation in no_shows:
         reservation.status = ReservationStatus.no_show
-        computer = await db.get(Computer, reservation.computer_id)
+        comp_result = await db.execute(
+            select(Computer).where(Computer.id == reservation.computer_id).with_for_update()
+        )
+        computer = comp_result.scalar_one_or_none()
         if computer and computer.status == ComputerStatus.reserved:
             computer.status = ComputerStatus.available
         count += 1

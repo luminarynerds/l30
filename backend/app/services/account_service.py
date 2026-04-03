@@ -48,16 +48,26 @@ def _generate_receipt() -> str:
     return f"RCP-{uuid.uuid4().hex[:12].upper()}"
 
 
-async def get_or_create_account(db: AsyncSession, patron_id: int) -> PatronAccount:
-    result = await db.execute(
-        select(PatronAccount).where(PatronAccount.patron_id == patron_id)
-    )
+async def get_or_create_account(
+    db: AsyncSession, patron_id: int, *, for_update: bool = False
+) -> PatronAccount:
+    query = select(PatronAccount).where(PatronAccount.patron_id == patron_id)
+    if for_update:
+        query = query.with_for_update()
+    result = await db.execute(query)
     account = result.scalar_one_or_none()
     if not account:
         account = PatronAccount(patron_id=patron_id)
         db.add(account)
-        await db.commit()
-        await db.refresh(account)
+        await db.flush()
+        if for_update:
+            # Re-fetch with lock after insert
+            result = await db.execute(
+                select(PatronAccount)
+                .where(PatronAccount.patron_id == patron_id)
+                .with_for_update()
+            )
+            account = result.scalar_one()
     return account
 
 
@@ -73,7 +83,7 @@ async def add_funds(
     processed_by_id: Optional[int] = None,
     notes: Optional[str] = None,
 ) -> PatronTransaction:
-    account = await get_or_create_account(db, patron_id)
+    account = await get_or_create_account(db, patron_id, for_update=True)
 
     if not account.is_active:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Account is inactive")
@@ -168,7 +178,7 @@ async def refund(
     processed_by_id: int,
     notes: Optional[str] = None,
 ) -> PatronTransaction:
-    account = await get_or_create_account(db, patron_id)
+    account = await get_or_create_account(db, patron_id, for_update=True)
 
     balance_before = account.balance
     account.balance += amount
