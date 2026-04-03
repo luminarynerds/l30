@@ -35,17 +35,19 @@ class DatabaseLimits:
     These limits control how many connections are maintained to the database
     and how long they persist. Proper configuration prevents connection exhaustion
     and improves application performance.
+
+    NOTE: The authoritative pool configuration lives in config.py (Settings class).
+    These defaults should match config.py to avoid confusion.
     """
 
     # Size of the connection pool to maintain (steady-state connections)
     # Higher values: better concurrency handling, more memory usage
     # Lower values: less memory, potential bottleneck under load
-    pool_size: int = field(default=20)
+    pool_size: int = field(default=10)
 
     # Maximum overflow connections beyond pool_size
     # These are temporary connections created when pool is exhausted
-    # Must be >= pool_size for proper overflow behavior
-    max_overflow: int = field(default=30)
+    max_overflow: int = field(default=15)
 
     # Timeout in seconds waiting for a connection from the pool
     # If exceeded, connection attempt fails with timeout error
@@ -54,17 +56,16 @@ class DatabaseLimits:
     # Recycle connections after this many seconds
     # Prevents "stale connection" errors and clears long-lived connections
     # PostgreSQL default idle timeout is often 5-10 minutes (300-600 sec)
-    # 3600 = 1 hour, safe for most databases
-    pool_recycle: int = field(default=3600)
+    pool_recycle: int = field(default=1800)
 
     @classmethod
     def from_env(cls) -> "DatabaseLimits":
         """Load database limits from environment variables."""
         return cls(
-            pool_size=int(os.getenv("DB_POOL_SIZE", "20")),
-            max_overflow=int(os.getenv("DB_MAX_OVERFLOW", "30")),
+            pool_size=int(os.getenv("DB_POOL_SIZE", "10")),
+            max_overflow=int(os.getenv("DB_MAX_OVERFLOW", "15")),
             pool_timeout=int(os.getenv("DB_POOL_TIMEOUT", "30")),
-            pool_recycle=int(os.getenv("DB_POOL_RECYCLE", "3600")),
+            pool_recycle=int(os.getenv("DB_POOL_RECYCLE", "1800")),
         )
 
 

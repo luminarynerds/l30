@@ -5,7 +5,7 @@
  * Allows opening the search modal from anywhere in the app with Ctrl+K.
  */
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
 import { AdvancedStaffSearchModal } from '../components/AdvancedStaffSearchModal';
 
 interface AdvancedSearchContextType {
@@ -26,8 +26,12 @@ export function AdvancedSearchProvider({ children }: { children: ReactNode }) {
 
   // Ctrl+K is handled by HeaderSearch — no duplicate listener here.
 
+  const contextValue = useMemo(() => ({
+    isOpen, openSearch, closeSearch, toggleSearch,
+  }), [isOpen, openSearch, closeSearch, toggleSearch]);
+
   return (
-    <AdvancedSearchContext.Provider value={{ isOpen, openSearch, closeSearch, toggleSearch }}>
+    <AdvancedSearchContext.Provider value={contextValue}>
       {children}
       <AdvancedStaffSearchModal isOpen={isOpen} onClose={closeSearch} />
     </AdvancedSearchContext.Provider>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, memo } from 'react'
 import { Link } from 'react-router-dom'
 import {
   BookOpen,
@@ -93,7 +93,7 @@ interface CatalogListCardProps {
   shelfStatus?: string | undefined
 }
 
-export default function CatalogListCard({
+export default memo(function CatalogListCard({
   item,
   source,
   simplifiedView,
@@ -240,4 +240,4 @@ export default function CatalogListCard({
       </div>
     </Link>
   )
-}
+})

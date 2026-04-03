@@ -21,6 +21,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, or_, select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ....core.config import get_settings
 from ....core.database import get_db
@@ -285,6 +286,37 @@ async def find_duplicate_patrons(
     result = await db.execute(query)
     potential_duplicates = result.scalars().all()
 
+    # Batch fetch statistics for all potential duplicates (avoids N+1 queries)
+    dup_ids = [d.id for d in potential_duplicates]
+    if dup_ids:
+        checkout_result = await db.execute(
+            select(Checkout.user_id, func.count(Checkout.id))
+            .where(Checkout.user_id.in_(dup_ids))
+            .group_by(Checkout.user_id)
+        )
+        checkout_counts = dict(checkout_result.all())
+
+        hold_result = await db.execute(
+            select(Hold.user_id, func.count(Hold.id))
+            .where(Hold.user_id.in_(dup_ids))
+            .group_by(Hold.user_id)
+        )
+        hold_counts = dict(hold_result.all())
+
+        fines_result = await db.execute(
+            select(Fine.user_id, func.sum(Fine.amount - Fine.amount_paid))
+            .where(
+                Fine.user_id.in_(dup_ids),
+                Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+            )
+            .group_by(Fine.user_id)
+        )
+        fines_by_user = dict(fines_result.all())
+    else:
+        checkout_counts = {}
+        hold_counts = {}
+        fines_by_user = {}
+
     for dup in potential_duplicates:
         # Determine match type and score
         match_type = "name"
@@ -305,24 +337,6 @@ async def find_duplicate_patrons(
         else:
             match_score = 0.7
 
-        # Get checkout and hold counts
-        checkout_count = await db.execute(
-            select(func.count(Checkout.id)).where(Checkout.user_id == dup.id)
-        )
-        hold_count = await db.execute(
-            select(func.count(Hold.id)).where(Hold.user_id == dup.id)
-        )
-
-        # Get fines balance
-        fines_result = await db.execute(
-            select(func.sum(Fine.amount - Fine.amount_paid))
-            .where(
-                Fine.user_id == dup.id,
-                Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
-            )
-        )
-        fines_balance = fines_result.scalar() or Decimal("0.00")
-
         duplicates.append(DuplicatePatron(
             id=dup.id,
             email=dup.email,
@@ -334,9 +348,9 @@ async def find_duplicate_patrons(
             is_active=dup.is_active,
             match_type=match_type,
             match_score=match_score,
-            total_checkouts=checkout_count.scalar() or 0,
-            total_holds=hold_count.scalar() or 0,
-            fines_balance=fines_balance,
+            total_checkouts=checkout_counts.get(dup.id, 0),
+            total_holds=hold_counts.get(dup.id, 0),
+            fines_balance=fines_by_user.get(dup.id, Decimal("0.00")),
         ))
 
     # Sort by match score descending
@@ -578,16 +592,12 @@ async def merge_patron_records(
     # =========================================================================
     reading_lists_transferred = 0
     result = await db.execute(
-        select(ReadingList).where(ReadingList.user_id == secondary.id)
+        select(ReadingList)
+        .where(ReadingList.user_id == secondary.id)
+        .options(selectinload(ReadingList.items))
     )
     reading_lists = result.scalars().all()
     for reading_list in reading_lists:
-        # Get items in the reading list for archiving
-        items_result = await db.execute(
-            select(ListItem).where(ListItem.list_id == reading_list.id)
-        )
-        list_items = items_result.scalars().all()
-
         list_data = {
             "id": reading_list.id,
             "name": reading_list.name,
@@ -599,7 +609,7 @@ async def merge_patron_records(
                     "catalog_item_id": item.catalog_item_id,
                     "added_at": item.added_at.isoformat() if item.added_at else None,
                 }
-                for item in list_items
+                for item in reading_list.items
             ],
         }
         data_archived["reading_lists"].append(list_data)
@@ -776,17 +786,23 @@ async def get_patron_merge_history(
             detail="Patron not found and no merge history exists"
         )
 
+    # Batch fetch all staff users referenced in merge audits (avoids N+1 queries)
+    all_merges = list(merges_as_primary) + list(merges_as_secondary)
+    staff_ids = {m.merged_by_id for m in all_merges if m.merged_by_id}
+    staff_by_id = {}
+    if staff_ids:
+        staff_result = await db.execute(
+            select(User).where(User.id.in_(staff_ids))
+        )
+        staff_by_id = {u.id: u for u in staff_result.scalars().all()}
+
     # Convert to response format
-    async def audit_to_response(audit: PatronMergeAudit) -> PatronMergeAuditLogResponse:
-        # Get merged_by user name if available
+    def audit_to_response(audit: PatronMergeAudit) -> PatronMergeAuditLogResponse:
+        # Get merged_by user name from pre-fetched data
         merged_by_name = None
-        if audit.merged_by_id:
-            staff_result = await db.execute(
-                select(User).where(User.id == audit.merged_by_id)
-            )
-            merged_by = staff_result.scalar_one_or_none()
-            if merged_by:
-                merged_by_name = f"{merged_by.first_name} {merged_by.last_name}"
+        if audit.merged_by_id and audit.merged_by_id in staff_by_id:
+            staff = staff_by_id[audit.merged_by_id]
+            merged_by_name = f"{staff.first_name} {staff.last_name}"
 
         # Extract deleted patron info from archived data
         deleted_patron_email = None
@@ -816,8 +832,8 @@ async def get_patron_merge_history(
             has_archived_data=audit.data_archived is not None,
         )
 
-    as_primary_responses = [await audit_to_response(m) for m in merges_as_primary]
-    as_secondary_responses = [await audit_to_response(m) for m in merges_as_secondary]
+    as_primary_responses = [audit_to_response(m) for m in merges_as_primary]
+    as_secondary_responses = [audit_to_response(m) for m in merges_as_secondary]
 
     return MergeHistoryResponse(
         patron_id=patron_id,
