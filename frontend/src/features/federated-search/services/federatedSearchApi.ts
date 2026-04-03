@@ -54,6 +54,7 @@ export async function executeFederatedSearch(
     }
 
     searchAbortController = new AbortController()
+    const { signal } = searchAbortController
     const timeout = query.timeout || REQUEST_TIMEOUT
 
     // Build query parameters
@@ -80,7 +81,7 @@ export async function executeFederatedSearch(
     }
 
     const response = await Promise.race([
-      fetchApi<FederatedSearchResponse>(`${API_BASE_PATH}/search?${params}`, token ? { token } : {}),
+      fetchApi<FederatedSearchResponse>(`${API_BASE_PATH}/search?${params}`, { ...(token ? { token } : {}), signal }),
       new Promise<never>((_, reject) =>
         setTimeout(
           () => reject(createFederatedSearchError('timeout', 'Search request timed out')),

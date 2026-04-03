@@ -33,6 +33,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
   const [lastAction, setLastAction] = useState<UndoableAction | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const toastIdRef = useRef<string | null>(null)
+  const lastActionConfigRef = useRef<UndoConfig | null>(null)
   const { undoEnabled } = useNeurodivergentUX()
   const { undoWindowSeconds } = useUnifiedAccessibility()
 
@@ -81,6 +82,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
         }
 
         setLastAction(newAction)
+        lastActionConfigRef.current = config
 
         // Dismiss any previous undo toast
         if (toastIdRef.current) {
@@ -157,7 +159,8 @@ export function useUndoableAction(): UseUndoableActionReturn {
       return
     }
 
-    await executeUndo({})
+    // Use the config captured at execution time, not from stale closure
+    await executeUndo(lastActionConfigRef.current || {})
   }, [lastAction, executeUndo])
 
   return {

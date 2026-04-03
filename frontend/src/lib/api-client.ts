@@ -13,11 +13,17 @@ export function setTokenRefresher(fn: TokenRefresher | null): void {
   _tokenRefresher = fn
 }
 
+const REFRESH_TIMEOUT_MS = 10_000
+
 /** Coalesce concurrent refresh attempts into a single request */
 function doRefresh(): Promise<string | null> {
   if (!_tokenRefresher) return Promise.resolve(null)
   if (_refreshPromise) return _refreshPromise
-  _refreshPromise = _tokenRefresher().finally(() => {
+
+  const timeout = new Promise<null>((resolve) =>
+    setTimeout(() => resolve(null), REFRESH_TIMEOUT_MS)
+  )
+  _refreshPromise = Promise.race([_tokenRefresher(), timeout]).finally(() => {
     _refreshPromise = null
   })
   return _refreshPromise
