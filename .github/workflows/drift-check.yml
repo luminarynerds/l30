@@ -1,0 +1,52 @@
+name: Schema Drift Check
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+
+jobs:
+  drift-check:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: l30
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: l30_library
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+asyncpg://l30:test@localhost:5432/l30_library
+      REDIS_URL: redis://localhost:6379/0
+      SECRET_KEY: test-secret-key-for-ci
+      JWT_SECRET: test-jwt-secret-for-ci
+      ENVIRONMENT: testing
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          pip install uv
+          uv sync
+
+      - name: Initialize schema from models
+        working-directory: backend
+        run: python scripts/init_db.py
+
+      - name: Run drift check (full mode)
+        working-directory: backend
+        run: python scripts/check_drift.py --mode full
