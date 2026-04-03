@@ -1721,11 +1721,12 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
     ]
     for table in seq_tables:
         try:
-            await session.execute(text(
-                f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
-            ))
+            async with session.begin_nested():
+                await session.execute(text(
+                    f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
+                ))
         except Exception:
-            await session.rollback()
+            pass
 
     await session.commit()
     print("  Patron services seeding complete!")

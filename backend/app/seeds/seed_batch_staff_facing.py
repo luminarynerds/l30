@@ -975,7 +975,8 @@ async def seed_batch_staff_facing(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} quiz attempts")
-        await session.commit()
+        if count > 0:
+            await session.commit()
 
     # ════════════════════════════════════════════════════════════════
     # 10. COHORTS + COHORT MEMBERS + COHORT TRAININGS
@@ -1060,9 +1061,10 @@ async def seed_batch_staff_facing(session: AsyncSession) -> bool:
     ]
     for table in seq_tables:
         try:
-            await session.execute(text(
-                f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
-            ))
+            async with session.begin_nested():
+                await session.execute(text(
+                    f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
+                ))
         except Exception:
             pass  # Some tables might not have standard sequence naming
 

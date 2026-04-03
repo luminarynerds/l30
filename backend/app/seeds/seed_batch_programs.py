@@ -1444,32 +1444,38 @@ async def seed_batch_programs(session: AsyncSession) -> bool:
         print("  Fixing sequences...")
         for table in tables_touched:
             try:
-                await _fix_sequence(session, table)
+                async with session.begin_nested():
+                    await _fix_sequence(session, table)
             except Exception:
                 pass  # Some tables may not have serial sequences
         await session.commit()
 
         # ====================================================================
-        # SUMMARY
+        # SUMMARY (best-effort — session may be in a broken state after
+        # sequence fixes, so wrap in try/except to avoid crashing the batch)
         # ====================================================================
-        print("\n  === SEED SUMMARY ===")
-        summary_tables = [
-            "programs", "program_registrations", "program_statistics",
-            "program_templates", "program_plans",
-            "cultural_programs", "cultural_program_registrations",
-            "volunteer_hour_logs", "volunteer_milestones", "volunteer_communications", "volunteer_schedules",
-            "community_archive_submissions", "community_resource_hubs", "community_liaison_contacts",
-            "conversation_circles", "conversation_circle_sessions", "conversation_circle_participants",
-            "esl_classes", "esl_enrollments",
-            "external_resources", "external_resource_enrollments",
-            "teen_advisory_board_members", "teen_achievements", "teen_volunteer_hour_logs",
-            "family_reading_challenges", "family_challenge_registrations",
-            "co_sponsored_programs", "program_sessions",
-        ]
-        for t in summary_tables:
-            cnt = await _count(session, t)
-            if cnt > 0:
-                print(f"    {t}: {cnt}")
+        try:
+            print("\n  === SEED SUMMARY ===")
+            summary_tables = [
+                "programs", "program_registrations", "program_statistics",
+                "program_templates", "program_plans",
+                "cultural_programs", "cultural_program_registrations",
+                "volunteer_hour_logs", "volunteer_milestones", "volunteer_communications", "volunteer_schedules",
+                "community_archive_submissions", "community_resource_hubs", "community_liaison_contacts",
+                "conversation_circles", "conversation_circle_sessions", "conversation_circle_participants",
+                "esl_classes", "esl_enrollments",
+                "external_resources", "external_resource_enrollments",
+                "teen_advisory_board_members", "teen_achievements", "teen_volunteer_hour_logs",
+                "family_reading_challenges", "family_challenge_registrations",
+                "co_sponsored_programs", "program_sessions",
+            ]
+            for t in summary_tables:
+                cnt = await _count(session, t)
+                if cnt > 0:
+                    print(f"    {t}: {cnt}")
+        except Exception:
+            print("  (summary skipped — session state unrecoverable)")
+            await session.rollback()
 
         print("\n  Batch programs seed complete!")
         return True

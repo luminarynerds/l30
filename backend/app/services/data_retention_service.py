@@ -17,7 +17,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from sqlalchemy import and_, delete, or_, select, update
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
@@ -472,15 +472,15 @@ async def flag_inactive_accounts(db: AsyncSession) -> int:
         .group_by(User.id)
         .having(
             and_(
-                # No recent tokens
+                # No recent tokens (max created_at is still old, or no tokens)
                 or_(
-                    RefreshToken.id.is_(None),
-                    RefreshToken.created_at < cutoff,
+                    func.count(RefreshToken.id) == 0,
+                    func.max(RefreshToken.created_at) < cutoff,
                 ),
-                # No recent checkouts
+                # No recent checkouts (max checked_out_at is still old, or no checkouts)
                 or_(
-                    Checkout.id.is_(None),
-                    Checkout.checked_out_at < cutoff,
+                    func.count(Checkout.id) == 0,
+                    func.max(Checkout.checked_out_at) < cutoff,
                 ),
             )
         )

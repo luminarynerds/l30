@@ -957,11 +957,11 @@ async def seed_staff_knowledge_base(db: AsyncSession) -> None:
 
     # Check if already seeded
     existing = await db.execute(
-        select(StaffKnowledgeArticle).limit(1)
+        select(StaffKnowledgeArticle.id).limit(1)
     )
     if existing.scalar_one_or_none():
         logger.info("Staff knowledge base already seeded, skipping")
-        return
+        return True
 
     logger.info("Seeding staff knowledge base...")
 
