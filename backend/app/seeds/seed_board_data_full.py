@@ -310,8 +310,8 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                 await session.execute(text("""
                     INSERT INTO agenda_items
                     (meeting_id, item_number, title, description, presenter, estimated_duration_minutes,
-                     requires_action, action_type, created_at, updated_at)
-                    VALUES (:mtg_id, :item_num, :title, :desc, :presenter, :duration, :req_action, :action_type, :now, :now)
+                     requires_action, action_type, sort_order, created_at, updated_at)
+                    VALUES (:mtg_id, :item_num, :title, :desc, :presenter, :duration, :req_action, :action_type, :item_num, :now, :now)
                 """), {
                     "mtg_id": mtg_id,
                     "item_num": item_num,

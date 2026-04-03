@@ -34,7 +34,7 @@ async def init_database(drop_first: bool = False):
 
     result = subprocess.run(
         [sys.executable, "scripts/init_schema_async_raw_sql.py"],
-        cwd="/app"
+        cwd=str(Path(__file__).parent.parent)
     )
 
     if result.returncode == 0:

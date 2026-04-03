@@ -2051,25 +2051,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
         print(f"    Created {len(alerts)} moderation_alerts")
         await session.commit()
 
-    # content_flags needs review_id FK — check which review types exist
-    review_r = await session.execute(text("SELECT id FROM reviews LIMIT 10"))
-    review_ids = [r[0] for r in review_r.fetchall()]
-    if review_ids:
-        r = await session.execute(text("SELECT COUNT(*) FROM content_flags"))
-        if r.scalar() == 0:
-            print("  Seeding content_flags...")
-            flags_data = [
-                ("SPAM", 85, "Repetitive promotional content detected"),
-                ("EXCESSIVE_CAPS", 60, "Review contains excessive capitalization"),
-                ("OFF_TOPIC", 45, "Review content unrelated to the book"),
-                ("SUSPICIOUS_PATTERN", 75, "Multiple similar reviews in short timespan"),
-            ]
-            for ftype, confidence, desc in flags_data:
-                # content_flags.review_id FK references strain_reviews, not reviews
-                # Since strain_reviews is empty, skip this
-                pass
-            print(f"    Skipped content_flags (no strain_reviews)")
-            # Don't commit empty
+    # content_flags — skipped (no review data to reference)
 
     # ════════════════════════════════════════════════════════════════
     # 26. PASSWORD HISTORY + PHONE VERIFICATIONS
@@ -2284,30 +2266,8 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             await session.commit()
 
     # ════════════════════════════════════════════════════════════════
-    # 30. REVIEW HELPFUL VOTES (FK: strain_reviews — skip if empty)
+    # 30. (Removed — strain_reviews / review_helpful_votes tables no longer exist)
     # ════════════════════════════════════════════════════════════════
-    strain_r = await session.execute(text("SELECT id FROM strain_reviews LIMIT 5"))
-    strain_review_ids = [r[0] for r in strain_r.fetchall()]
-    if strain_review_ids:
-        r = await session.execute(text("SELECT COUNT(*) FROM review_helpful_votes"))
-        if r.scalar() == 0:
-            print("  Seeding review_helpful_votes...")
-            count = 0
-            used = set()
-            for rid in strain_review_ids:
-                for _ in range(random.randint(1, 5)):
-                    uid = random.choice(all_ids)
-                    if (rid, uid) not in used:
-                        used.add((rid, uid))
-                        await session.execute(text("""
-                            INSERT INTO review_helpful_votes (review_id, user_id, created_at)
-                            VALUES (:rid, :uid, :created)
-                        """), {"rid": rid, "uid": uid, "created": _past(random.randint(1, 60))})
-                        count += 1
-            print(f"    Created {count} review_helpful_votes")
-            await session.commit()
-    else:
-        print("  Skipping review_helpful_votes (no strain_reviews)")
 
     # ════════════════════════════════════════════════════════════════
     # 31. READING PREFERENCE PROFILES + READING EXPORTS
@@ -2465,7 +2425,6 @@ async def seed_batch_system(session: AsyncSession) -> bool:
         "internet_policy_acceptances",
         "interest_categories",
         "positivity_entries", "bright_spots", "appreciation_records", "thank_you_messages",
-        "review_helpful_votes",
         "reading_preference_profiles", "reading_exports",
         "hidden_gem_scores", "cross_format_discovery",
     ]

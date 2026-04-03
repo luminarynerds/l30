@@ -9,24 +9,19 @@ Comprehensive test suite for the POST /staff/fines/{fine_id}/pay endpoint coveri
 6. Concurrent payment handling
 """
 
-import pytest
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
+import pytest
+from app.models.circulation import Checkout, CheckoutStatus
+from app.models.fine import (Fine, FinePaymentHistory, FineStatus, FineType,
+                             PaymentMethod)
+from app.models.user import User
+from app.services.fine_service import (check_and_create_overdue_fine,
+                                       get_user_fines_summary)
 from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.models.fine import (
-    Fine,
-    FineStatus,
-    FineType,
-    FinePaymentHistory,
-    PaymentMethod,
-)
-from app.models.user import User
-from app.models.circulation import Checkout, CheckoutStatus
-from app.services.fine_service import check_and_create_overdue_fine, get_user_fines_summary
 
 
 @pytest.mark.asyncio

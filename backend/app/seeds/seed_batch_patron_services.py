@@ -738,29 +738,11 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
         await session.commit()
 
     # ════════════════════════════════════════════════════════════════
-    # 8. AGE VERIFICATIONS + PARENT/GUARDIAN CONSENTS + COPPA
+    # 8. PARENT/GUARDIAN CONSENTS + COPPA
     # ════════════════════════════════════════════════════════════════
-    r = await session.execute(text("SELECT COUNT(*) FROM patron_age_verifications"))
+    r = await session.execute(text("SELECT COUNT(*) FROM coppa_compliance"))
     if r.scalar() == 0:
-        print("  Seeding age verifications, consents, COPPA compliance...")
-
-        # Age verifications (adults verifying 21+ for age-gated content)
-        verified_patrons = random.sample(patron_ids, min(len(patron_ids), 10))
-        for pid in verified_patrons:
-            await session.execute(text("""
-                INSERT INTO patron_age_verifications
-                    (user_id, verified_at, ip_address,
-                     terms_acknowledged, terms_version,
-                     privacy_policy_acknowledged, is_active)
-                VALUES
-                    (:uid, :verified, :ip,
-                     true, '1.0',
-                     true, true)
-            """), {
-                "uid": pid,
-                "verified": _past(random.randint(1, 180)),
-                "ip": f"192.168.1.{random.randint(10, 250)}",
-            })
+        print("  Seeding consents, COPPA compliance...")
 
         # Parent/guardian consents for teen volunteers
         if teen_volunteer_ids:
@@ -817,7 +799,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
             "next_train": _future_date(305),
         })
 
-        print(f"    Created {len(verified_patrons)} age verifications, {len(teen_volunteer_ids)} consents, 1 COPPA record")
+        print(f"    Created {len(teen_volunteer_ids)} consents, 1 COPPA record")
         await session.commit()
 
     # ════════════════════════════════════════════════════════════════
@@ -1722,7 +1704,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
         "patron_messages", "patron_statistics",
         "patron_groups", "patron_group_members",
         "patron_boundaries", "boundary_policies", "boundary_templates",
-        "patron_age_verifications", "parent_guardian_consents", "coppa_compliance",
+        "parent_guardian_consents", "coppa_compliance",
         "patron_chatbot_context", "patron_medical_info", "patron_onboarding_progress",
         "household_links",
         "group_holds",
