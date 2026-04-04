@@ -74,8 +74,8 @@ export default function BookRequestPage() {
       setNewLibName('');
       setNewLibCity('');
       setNewLibState('');
-    } catch (e: any) {
-      setAddError(e.message || 'Could not add library');
+    } catch (e: unknown) {
+      setAddError(e instanceof Error ? e.message : 'Could not add library');
     } finally {
       setAddingLib(false);
     }

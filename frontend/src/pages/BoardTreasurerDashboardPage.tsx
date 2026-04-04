@@ -641,7 +641,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
           headers={['Fund Name', 'Balance', 'Allocated', 'Spent', 'Utilization']}
           rows={
             funds?.funds
-              ? funds.funds.map((fund: any) => ({
+              ? funds.funds.map((fund: { name: string; balance: number; allocated: number; spent: number; utilization_percentage: number }) => ({
                   'Fund Name': fund.name,
                   Balance: hideSensitiveData ? '••••••' : fund.balance,
                   Allocated: hideSensitiveData ? '••••••' : fund.allocated,
@@ -659,7 +659,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
           headers={['Category', 'Spent', 'Budget', 'Utilization']}
           rows={
             acquisitionSpending?.by_category
-              ? acquisitionSpending.by_category.map((cat: any) => ({
+              ? acquisitionSpending.by_category.map((cat: { category: string; spent: number; budget: number }) => ({
                   Category: cat.category,
                   Spent: hideSensitiveData ? '••••••' : cat.spent,
                   Budget: hideSensitiveData ? '••••••' : cat.budget,
@@ -676,7 +676,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
           headers={['Vendor', 'Spending', 'Orders']}
           rows={
             acquisitionSpending?.top_vendors
-              ? acquisitionSpending.top_vendors.map((vendor: any) => ({
+              ? acquisitionSpending.top_vendors.map((vendor: { name: string; spending: number; orders: number }) => ({
                   Vendor: vendor.name,
                   Spending: hideSensitiveData ? '••••••' : vendor.spending,
                   Orders: vendor.orders,

@@ -59,7 +59,7 @@ export function IndieAudiobookCatalogPage() {
     onSuccess: () => {
       toast.success('Audiobook borrowed successfully!')
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to borrow audiobook')
     },
   })
@@ -70,7 +70,7 @@ export function IndieAudiobookCatalogPage() {
     onSuccess: () => {
       toast.success('Added to waitlist!')
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to join waitlist')
     },
   })

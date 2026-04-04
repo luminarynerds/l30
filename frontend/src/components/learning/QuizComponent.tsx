@@ -60,8 +60,8 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
       setResult(response);
       setState('results');
       onSuccess?.(response.score, response.percentage, response.passed);
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to submit quiz');
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Failed to submit quiz');
     } finally {
       setSubmitting(false);
     }

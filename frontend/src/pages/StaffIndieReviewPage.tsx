@@ -68,6 +68,11 @@ const CONTENT_RATING_LABELS: Record<ContentRating, string> = {
   general: 'General',
   teen: 'Teen (13+)',
   mature: 'Mature (18+)',
+  ao: 'Adults Only',
+  explicit: 'Explicit',
+  clean: 'Clean',
+  unrated: 'Unrated',
+  not_rated: 'Not Rated',
 }
 
 const AI_ISSUE_COLORS: Record<string, string> = {

@@ -51,7 +51,7 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
 
       // Map household members to linked accounts
       const accounts = data.household_members.map(
-        (member: any) => ({
+        (member: { id: number; first_name: string; last_name: string; email: string; relationship: string }) => ({
           id: member.id,
           name: `${member.first_name} ${member.last_name}`,
           email: member.email,

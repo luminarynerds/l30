@@ -57,8 +57,8 @@ export function ProfileEditSection() {
       setShowEmailChange(false)
       setNewEmail('')
       setCurrentPassword('')
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to change email')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to change email')
     } finally {
       setIsChangingEmail(false)
     }

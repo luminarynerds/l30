@@ -44,12 +44,12 @@ export function PostSessionImpactForm({
   const [skillsLearned, setSkillsLearned] = useState<string>('')
 
   const submitMutation = useMutation({
-    mutationFn: (data: any) => techBookingAPI.recordImpact(booking.id, data),
+    mutationFn: (data: Record<string, unknown>) => techBookingAPI.recordImpact(booking.id, data as Partial<techBookingAPI.TechSkillImpact>),
     onSuccess: () => {
       toast.success('Impact recorded successfully!')
       onSubmit()
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error?.message || 'Failed to record impact')
     },
   })

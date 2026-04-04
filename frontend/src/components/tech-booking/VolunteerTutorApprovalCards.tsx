@@ -49,7 +49,7 @@ export function VolunteerTutorApprovalCards({
       toast.success('Tutor approved!')
       onApprovalChange()
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error?.message || 'Failed to approve tutor')
     },
   })

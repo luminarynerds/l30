@@ -123,8 +123,8 @@ export default function MigrationProjectPage() {
         const firstReady = active.phases.find(p => p.status !== 'completed' && p.status !== 'locked')
         setActivePhase(firstReady?.phase || active.phases[0]?.phase || null)
       }
-    } catch (err: any) {
-      setError(err.message || 'Failed to load projects')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load projects')
     } finally {
       setLoading(false)
     }
@@ -173,8 +173,8 @@ export default function MigrationProjectPage() {
       setActivePhase('assessment')
       setShowCreate(false)
       setError(null)
-    } catch (err: any) {
-      setError(err.message || 'Failed to create project')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to create project')
     } finally {
       setLoading(false)
     }
@@ -191,8 +191,8 @@ export default function MigrationProjectPage() {
       const updated = await migrationProjectApi.getProject(project.id)
       setProject(updated)
       setFile(null)
-    } catch (err: any) {
-      setError(err.message || 'Upload failed')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Upload failed')
     } finally {
       setUploading(false)
     }
@@ -205,8 +205,8 @@ export default function MigrationProjectPage() {
       setError(null)
       await migrationProjectApi.executePhase(project.id, activePhase)
       startPolling(project.id)
-    } catch (err: any) {
-      setError(err.message || 'Execution failed')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Execution failed')
       setExecuting(false)
     }
   }
@@ -219,8 +219,8 @@ export default function MigrationProjectPage() {
       // Refresh project to see updated state
       const updated = await migrationProjectApi.getProject(project.id)
       setProject(updated)
-    } catch (err: any) {
-      setError(err.message || 'Dry run failed')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Dry run failed')
     }
   }
 
@@ -232,8 +232,8 @@ export default function MigrationProjectPage() {
       await migrationProjectApi.rollbackPhase(project.id, activePhase)
       const updated = await migrationProjectApi.getProject(project.id)
       setProject(updated)
-    } catch (err: any) {
-      setError(err.message || 'Rollback failed')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Rollback failed')
     }
   }
 

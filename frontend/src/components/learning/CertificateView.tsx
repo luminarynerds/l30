@@ -69,8 +69,8 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
     try {
       await learningAPI.downloadCertificatePDF(courseId);
       toast.success(t('components.learning.certificateView.yourCertificatePdfIsDownloading'));
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to download certificate');
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Failed to download certificate');
     } finally {
       setDownloading(false);
     }

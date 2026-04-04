@@ -91,11 +91,9 @@ export function usePrintQueue(options: UsePrintQueueOptions = {}): UsePrintQueue
       setJobs(response.jobs || [])
       setError(null)
       retryCountRef.current = 0
-    } catch (err: any) {
+    } catch (err: unknown) {
       const errorMessage =
-        err.response?.data?.detail ||
-        err.message ||
-        'Failed to fetch print queue'
+        err instanceof Error ? err.message : 'Failed to fetch print queue'
 
       setError(new Error(errorMessage))
 

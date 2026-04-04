@@ -31,8 +31,8 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
       alert(`Payment processed! Your release code is: ${releaseCode}\\Please go to the print release station to collect your prints.`);
       localStorage.removeItem('pendingPrintJob');
       onClose();
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Payment failed');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Payment failed');
     } finally {
       setLoading(false);
     }

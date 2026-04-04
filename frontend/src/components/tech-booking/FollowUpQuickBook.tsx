@@ -71,7 +71,7 @@ export function FollowUpQuickBook({
       onFollowUpBooked(booking)
       setShowBooking(false)
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error?.message || 'Failed to book follow-up')
     },
   })

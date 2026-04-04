@@ -41,7 +41,16 @@ interface ResolutionAction {
 }
 
 interface ProblemContext {
-  [key: string]: any
+  hold_patron?: string
+  total_unpaid?: number
+  fine_count?: number
+  current_count?: number
+  max_checkouts?: number
+  days_expired?: number
+  overdue_count?: number
+  days_overdue_max?: number
+  items_checked_out?: Array<{ checkout_id: number; item_title: string; days_until_due: number }>
+  [key: string]: string | number | boolean | null | undefined | Array<{ checkout_id: number; item_title: string; days_until_due: number }>
 }
 
 export interface CheckoutProblem {
@@ -58,7 +67,7 @@ interface ProblemResolutionAlertProps {
   problem: CheckoutProblem
   patronId?: number
   itemId?: number
-  onResolutionComplete?: (result: any) => void
+  onResolutionComplete?: (result: { success: boolean; message: string }) => void
   onOverride?: (actionType: string) => void
   loading?: boolean
 }
@@ -155,7 +164,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
     }
   }
 
-  const handleResolutionAction = async (action: ResolutionAction): Promise<any> => {
+  const handleResolutionAction = async (action: ResolutionAction): Promise<{ success: boolean; message: string }> => {
     if (!patronId && !itemId) {
       throw new Error('Missing patron or item ID')
     }
@@ -183,7 +192,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
     }
 
     // Prepare request body based on action type
-    let body: any = {}
+    let body: Record<string, unknown> = {}
 
       if (action.action_type === 'waive') {
         body = { waive_reason: inputValue }

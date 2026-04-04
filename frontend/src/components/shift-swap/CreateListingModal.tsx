@@ -10,7 +10,7 @@ import { useTranslation } from '@/i18n'
 
 interface Props {
   onClose: () => void
-  onSubmit: (data: any) => Promise<void>
+  onSubmit: (data: { branch_id: number; listing_type: string; shift_date: string; shift_start_time: string; shift_end_time: string; shift_type: string; is_partial: boolean; partial_description: string; description: string; expires_at: string }) => Promise<void>
 }
 
 export const CreateListingModal: React.FC<Props> = ({ onClose, onSubmit }) => {

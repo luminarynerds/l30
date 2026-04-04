@@ -17,24 +17,24 @@ export interface UserPreferences {
   hide_gamification: boolean;
   preferred_content_variant: string;
   // Dashboard layout customization
-  dashboard_layout: Record<string, any>;
+  dashboard_layout: Record<string, unknown>;
   sidebar_collapsed: boolean;
   compact_mode: boolean;
   // Favorite actions and shortcuts
-  favorite_actions: any[];
+  favorite_actions: (string | { id: string; label: string; icon: string; action: string; metadata?: Record<string, unknown> })[];
   action_shortcuts: Record<string, string>;
   // Notification preferences
-  notification_preferences: Record<string, any>;
+  notification_preferences: Record<string, unknown>;
   email_digests_enabled: boolean;
   digest_frequency: 'daily' | 'weekly' | 'monthly';
   quiet_hours_start?: string;
   quiet_hours_end?: string;
   // Workflow and productivity settings
-  workflow_templates: any[];
+  workflow_templates: unknown[];
   default_list_view: 'grid' | 'list' | 'card';
   auto_expand_details: boolean;
   keyboard_shortcuts_enabled: boolean;
-  search_filters_saved: Record<string, any>;
+  search_filters_saved: Record<string, unknown>;
   // Productivity settings
   focus_timer_duration: number;
   break_duration: number;

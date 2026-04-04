@@ -38,7 +38,7 @@ export default function BookmarkedArticles() {
       queryClient.invalidateQueries({ queryKey: ['bookmarks'] });
       toast.success('Bookmark removed successfully');
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error?.message || 'Failed to remove bookmark');
     },
   });

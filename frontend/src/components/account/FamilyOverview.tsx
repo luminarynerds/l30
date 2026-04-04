@@ -27,10 +27,10 @@ interface HouseholdData {
   relationship: string;
   household_id?: number;
   household_members: LinkedAccountInfo[];
-  pending_requests: any[];
-  holds: any[];
-  checkouts: any[];
-  fines: any[];
+  pending_requests: unknown[];
+  holds: unknown[];
+  checkouts: unknown[];
+  fines: unknown[];
   total_holds: number;
   total_checkouts: number;
   total_fines_amount: number;

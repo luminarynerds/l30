@@ -16,7 +16,7 @@ function authOpts(extra?: Partial<RequestOptions>): RequestOptions {
 // ==================== Platform Settings ====================
 
 export interface PlatformSettings {
-  [key: string]: any
+  [key: string]: unknown
 }
 
 // ==================== Follows ====================
@@ -239,7 +239,7 @@ export interface HappeningNowResponse {
 
 export interface ForYouFeedItem {
   type: 'book' | 'update'
-  item: { id: number; slug?: string; title: string; cover_url?: string; author_pen_name?: string; [key: string]: any }
+  item: { id: number; slug?: string; title: string; cover_url?: string; author_pen_name?: string; [key: string]: unknown }
   feed_reason: string
   feed_reason_detail?: string
 }
@@ -263,7 +263,7 @@ export async function getAllSettings(): Promise<PlatformSettings> {
 }
 
 export async function updateSettings(
-  settings: Array<{ key: string; value: any }>
+  settings: Array<{ key: string; value: unknown }>
 ): Promise<void> {
   await fetchApi('/indie/settings', {
     method: 'PUT',

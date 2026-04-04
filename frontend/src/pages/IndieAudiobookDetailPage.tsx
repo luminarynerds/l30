@@ -43,7 +43,7 @@ export function IndieAudiobookDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['audiobooks-borrows'] })
       setTimeout(() => navigate('/indie/audiobooks/my-borrows'), 1500)
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to borrow audiobook')
     },
   })
@@ -55,7 +55,7 @@ export function IndieAudiobookDetailPage() {
       toast.success('Added to waitlist!')
       queryClient.invalidateQueries({ queryKey: ['audiobook-detail', audiobook_id] })
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to join waitlist')
     },
   })

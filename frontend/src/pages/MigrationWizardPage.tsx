@@ -80,8 +80,8 @@ export default function MigrationWizardPage() {
       setFieldMapping(previewRes.analysis_report.suggested_mapping || {})
 
       setStep('map')
-    } catch (err: any) {
-      setError(err.message || 'Upload failed')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Upload failed')
       setStep('upload')
     }
   }, [file, sourceSystem])
@@ -102,8 +102,8 @@ export default function MigrationWizardPage() {
       const updated = await migrationApi.configure(job.id, fieldMapping, {})
       setJob(updated)
       setStep('preview')
-    } catch (err: any) {
-      setError(err.message || 'Configuration failed')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Configuration failed')
     }
   }
 
@@ -116,8 +116,8 @@ export default function MigrationWizardPage() {
       setStep('dry_run')
       const result = await migrationApi.dryRun(job.id)
       setDryRunResult(result.dry_run_report)
-    } catch (err: any) {
-      setError(err.message || 'Dry run failed')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Dry run failed')
     }
   }
 
@@ -145,8 +145,8 @@ export default function MigrationWizardPage() {
         }
       }, 1000)
       pollRef.current = poll
-    } catch (err: any) {
-      setError(err.message || 'Execution failed')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Execution failed')
     }
   }
 

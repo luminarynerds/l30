@@ -23,8 +23,8 @@ export default function AdminMigrationWizardPage() {
       const data = await migrationApi.getHistory(50, 0)
       setHistory(data)
       setError(null)
-    } catch (err: any) {
-      setError(err.message || 'Failed to load migration history')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load migration history')
     } finally {
       setLoading(false)
     }

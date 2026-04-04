@@ -94,7 +94,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
       setShowWarning(false)
       onSuccess?.()
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to create override')
     },
   })
@@ -375,7 +375,7 @@ export const FocusTimeOverrideResolution: React.FC<FocusTimeOverrideResolutionPr
       setResolutionNotes('')
       onSuccess?.()
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to resolve override')
     },
   })

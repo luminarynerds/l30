@@ -12,7 +12,7 @@ import { useTranslation } from '@/i18n'
 interface Props {
   listing: Listing
   onClose: () => void
-  onClaim: (listingId: number, claimData: any) => Promise<void>
+  onClaim: (listingId: number, claimData: { swap_shift_date: string; swap_shift_start_time: string; swap_shift_end_time: string; message: string }) => Promise<void>
   onRefresh: () => Promise<void>
 }
 

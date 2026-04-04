@@ -168,13 +168,13 @@ export default function AdminCourseFormPage() {
       // Map modules and lessons
       if (data.modules && Array.isArray(data.modules)) {
         setModules(
-          data.modules.map((m: any) => ({
+          data.modules.map((m: { id?: number; title: string; description?: string; sort_order: number; lessons?: Array<{ id?: number; title: string; lesson_type: string; content?: Record<string, unknown>; estimated_minutes?: number; sensory_notes?: string; sort_order: number }> }) => ({
             id: m.id,
             title: m.title,
             description: m.description || '',
             sort_order: m.sort_order,
             isExpanded: false,
-            lessons: (m.lessons || []).map((l: any) => ({
+            lessons: (m.lessons || []).map((l: { id?: number; title: string; lesson_type: string; content?: Record<string, unknown>; estimated_minutes?: number; sensory_notes?: string; sort_order: number }) => ({
               id: l.id,
               title: l.title,
               lesson_type: l.lesson_type,
@@ -186,9 +186,9 @@ export default function AdminCourseFormPage() {
           }))
         );
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
-      toast.error(err.message || 'Failed to load course');
+      toast.error(err instanceof Error ? err.message : 'Failed to load course');
       navigate('/staff/admin/courses');
     } finally {
       setLoading(false);
@@ -208,8 +208,8 @@ export default function AdminCourseFormPage() {
       const data = await api.get(`${API_BASE}/learning/courses`);
       // Filter out current course when editing
       const courses = (data.items || data || [])
-        .filter((c: any) => !id || c.id !== parseInt(id))
-        .map((c: any) => ({
+        .filter((c: { id: number; title: string; difficulty?: string }) => !id || c.id !== parseInt(id))
+        .map((c: { id: number; title: string; difficulty?: string }) => ({
           id: c.id,
           title: c.title,
           difficulty: c.difficulty || 'beginner',
@@ -319,8 +319,8 @@ export default function AdminCourseFormPage() {
       }
 
       navigate('/staff/admin/courses');
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to save course');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save course');
     } finally {
       setSaving(false);
     }

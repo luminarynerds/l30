@@ -58,8 +58,8 @@ export function PrintUpload() {
       const res = await submitJob({ file, job_name: file.name })
       setResult({ pages: res.pages, cost: res.cost, release_code: res.release_code })
       setFile(null)
-    } catch (err: any) {
-      setError(err.message || 'Failed to submit print job')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to submit print job')
     } finally {
       setSubmitting(false)
     }

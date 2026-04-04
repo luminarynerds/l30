@@ -319,7 +319,7 @@ export function IndieAudiobookBorrowsPage() {
       setReturnReview('')
       queryClient.invalidateQueries({ queryKey: ['audiobooks-borrows'] })
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to return audiobook')
     },
   })

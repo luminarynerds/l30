@@ -68,7 +68,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
       setPendingAction(null)
       refetchApprovals()
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to approve focus time')
     },
   })
@@ -85,7 +85,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
       setPendingAction(null)
       refetchApprovals()
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to reject focus time')
     },
   })

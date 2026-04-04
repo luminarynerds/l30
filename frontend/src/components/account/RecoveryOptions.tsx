@@ -58,8 +58,8 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
       setSuccess(res.message)
       setEmail('')
       onStatusChange()
-    } catch (err: any) {
-      setError(err?.message || 'Failed to set recovery email.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to set recovery email.')
     } finally {
       setLoading(false)
     }
@@ -71,8 +71,8 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
     try {
       await removeRecoveryEmail()
       onStatusChange()
-    } catch (err: any) {
-      setError(err?.message || 'Failed to remove recovery email.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to remove recovery email.')
     } finally {
       setLoading(false)
     }
@@ -88,8 +88,8 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
       setRegenPassword('')
       setRegenCode('')
       onStatusChange()
-    } catch (err: any) {
-      setError(err?.message || 'Failed to regenerate codes.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to regenerate codes.')
     } finally {
       setLoading(false)
     }

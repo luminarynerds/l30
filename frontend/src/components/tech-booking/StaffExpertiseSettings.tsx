@@ -67,7 +67,7 @@ export function StaffExpertiseSettings() {
       toast.success('Expertise updated successfully')
       setIsEditing(false)
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error?.message || 'Failed to update expertise')
     },
   })

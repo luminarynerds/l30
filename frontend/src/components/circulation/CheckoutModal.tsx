@@ -246,7 +246,7 @@ export default function CheckoutModal({
 
         onCheckoutComplete?.()
         barcodeInputRef.current?.focus()
-      } catch (error: any) {
+      } catch (error: unknown) {
         const errorMessage = error instanceof Error ? error.message : 'Checkout failed'
         const result: CheckoutResult = {
           success: false,
@@ -257,8 +257,8 @@ export default function CheckoutModal({
         setRecentCheckouts(prev => [result, ...prev].slice(0, 5))
 
         // Check if error response includes problem details
-        if (error.response?.details?.[0]?.problem) {
-          const problem = error.response.details[0].problem as CheckoutProblem
+        if ((error as Record<string, any>).response?.details?.[0]?.problem) {
+          const problem = (error as Record<string, any>).response.details[0].problem as CheckoutProblem
           setCurrentProblem(problem)
           setLastCheckedOutItem(barcode.trim())
           toast.error(`${problem.title} - See details below`)

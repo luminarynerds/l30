@@ -44,7 +44,7 @@ export function DashboardLayoutSettings() {
   };
 
   const handleRemoveWidget = (widgetId: string) => {
-    setDraft((prev: any[]) => prev.filter((w) => w.id !== widgetId));
+    setDraft((prev: { id: string; type: string; position: { x: number; y: number }; size: { width: number; height: number }; settings: Record<string, unknown> }[]) => prev.filter((w) => w.id !== widgetId));
   };
 
   const handleReorderWidget = (fromIndex: number, toIndex: number) => {
@@ -98,7 +98,7 @@ export function DashboardLayoutSettings() {
           </p>
         ) : (
           <div className="space-y-3">
-            {draft.map((widget: any, index: number) => (
+            {draft.map((widget: { id: string; type?: string; name?: string; position: { x: number; y: number }; size: { width: number; height: number }; settings: Record<string, unknown> }, index: number) => (
               <div
                 key={widget.id}
                 className="flex items-center justify-between bg-earth-50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-lg p-4 hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors group"

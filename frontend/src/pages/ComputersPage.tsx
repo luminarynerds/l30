@@ -39,8 +39,8 @@ export default function ComputersPage() {
       toast.success('Reservation created!')
       await fetchReservations()
       setTab('session')
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to create reservation')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create reservation')
     }
   }
 
@@ -48,8 +48,8 @@ export default function ComputersPage() {
     try {
       await cancelReservation(id)
       toast.success('Reservation cancelled')
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to cancel reservation')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to cancel reservation')
     }
   }
 

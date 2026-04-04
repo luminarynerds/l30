@@ -306,7 +306,7 @@ export default function ProblemResolutionModal({
                           className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md text-sm"
                         >
                           <option value="">Choose an item...</option>
-                          {problem.context.items_checked_out.map((item: any) => (
+                          {problem.context.items_checked_out.map((item: { checkout_id: number; item_title: string; days_until_due: number }) => (
                             <option key={item.checkout_id} value={item.checkout_id}>
                               {item.item_title} (Due: {item.days_until_due} days)
                             </option>
@@ -362,7 +362,7 @@ function humanizeKey(key: string): string {
     .join(" ")
 }
 
-function formatValue(value: any): string {
+function formatValue(value: unknown): string {
   if (value === null || value === undefined) return "—"
   if (typeof value === "boolean") return value ? "Yes" : "No"
   if (typeof value === "number") {
