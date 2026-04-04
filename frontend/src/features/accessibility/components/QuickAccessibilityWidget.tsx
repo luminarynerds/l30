@@ -48,7 +48,7 @@ function QuickToggle({
             : 'hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-earth-700 dark:text-earth-300'
         }
       `}
-      aria-pressed={isActive}
+      aria-checked={isActive}
       role="switch"
     >
       <div

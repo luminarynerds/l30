@@ -34,13 +34,24 @@ const mockSettings = {
   readingMaskHeight: 80,
 };
 
-const mockUpdateSetting = jest.fn();
-const mockResetSettings = jest.fn();
+const mockUpdateSetting = vi.fn();
+const mockResetSettings = vi.fn();
 
-jest.mock(
+vi.mock(
   '../../features/accessibility/hooks/useAccessibility',
   () => ({
     useAccessibility: () => ({
+      settings: mockSettings,
+      updateSetting: mockUpdateSetting,
+      resetSettings: mockResetSettings,
+    }),
+  })
+);
+
+vi.mock(
+  '../../features/accessibility/hooks/useUnifiedAccessibility',
+  () => ({
+    useUnifiedAccessibility: () => ({
       settings: mockSettings,
       updateSetting: mockUpdateSetting,
       resetSettings: mockResetSettings,
@@ -57,7 +68,7 @@ import { BionicText } from '../../features/accessibility/components/BionicText';
 
 describe('Accessibility Components', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('QuickAccessibilityWidget', () => {
@@ -115,7 +126,7 @@ describe('Accessibility Components', () => {
       const toggles = screen.getAllByRole('switch');
       expect(toggles.length).toBeGreaterThan(0);
       toggles.forEach((toggle: HTMLElement) => {
-        expect(toggle).toHaveAttribute('aria-pressed');
+        expect(toggle).toHaveAttribute('aria-checked');
       });
     });
   });
@@ -156,10 +167,10 @@ describe('Accessibility Components', () => {
       expect(results).toHaveNoViolations();
     });
 
-    it('should have proper listbox role', () => {
+    it('should have proper group role', () => {
       render(<AccessibilityPresetSelector />);
-      const listbox = screen.getByRole('listbox');
-      expect(listbox).toHaveAttribute('aria-label', 'Accessibility presets');
+      const group = screen.getByRole('group');
+      expect(group).toHaveAttribute('aria-label', 'Accessibility presets');
     });
 
     it('should have searchable presets', () => {
@@ -347,13 +358,14 @@ describe('Keyboard Shortcuts', () => {
   });
 
   it('should close on Escape', async () => {
-    render(<KeyboardShortcutsOverlay isOpen={true} />);
+    const onClose = vi.fn();
+    render(<KeyboardShortcutsOverlay isOpen={true} onClose={onClose} />);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: 'Escape' });
 
     await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(onClose).toHaveBeenCalled();
     });
   });
 });
