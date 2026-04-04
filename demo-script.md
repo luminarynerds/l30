@@ -1,4 +1,4 @@
-# L30 + LiberLibrary Demo Script
+# L30 + MetisLib Demo Script
 
 **Runtime target:** 25-35 minutes
 **Format:** Live walkthrough with narration
@@ -156,7 +156,7 @@
 
 > "Book details, author profile, reader reviews. But look at the editions -- Standard, Limited, Signed, Founders. This isn't a traditional library checkout. This is patron-supported indie publishing, powered by your library."
 
-> "When a patron purchases an edition, two things happen behind the scenes. First, L30 talks to LiberLibrary -- that's our ebook distribution engine. LiberLibrary handles the DRM, the licensing, the encrypted file delivery. Your library doesn't manage any of that. Second, the patron gets permanent access. Not a 14-day loan that expires. Not a waitlist. They own it."
+> "When a patron purchases an edition, two things happen behind the scenes. First, L30 talks to MetisLib -- that's our ebook distribution engine. MetisLib handles the DRM, the licensing, the encrypted file delivery. Your library doesn't manage any of that. Second, the patron gets permanent access. Not a 14-day loan that expires. Not a waitlist. They own it."
 
 [CLICK: Navigate to /indie/my-cards (My Cards page)]
 
@@ -184,7 +184,7 @@
 
 [PAUSE -- let the visual speak]
 
-> "Your library just became a platform that supports independent creators, gives patrons real ownership, and creates a collecting experience that keeps them coming back. And the DRM, the licensing, the file delivery -- that's all LiberLibrary, running underneath, invisible to everyone."
+> "Your library just became a platform that supports independent creators, gives patrons real ownership, and creates a collecting experience that keeps them coming back. And the DRM, the licensing, the file delivery -- that's all MetisLib, running underneath, invisible to everyone."
 
 **Transition:** "We just saw the patron's experience. Now let's see what the author sees."
 

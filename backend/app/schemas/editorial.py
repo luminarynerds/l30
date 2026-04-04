@@ -65,7 +65,7 @@ class EditorialFeatureCreate(BaseModel):
     cover_image_url: Optional[str] = Field(None, max_length=500)
     linked_author_id: Optional[int] = None
     linked_ebook_ids: list[int] = []
-    liberlibrary_content_ids: list[str] = []
+    metislib_content_ids: list[str] = []
     is_published: bool = False
     expires_at: Optional[datetime] = None
 
@@ -78,7 +78,7 @@ class EditorialFeatureUpdate(BaseModel):
     cover_image_url: Optional[str] = Field(None, max_length=500)
     linked_author_id: Optional[int] = None
     linked_ebook_ids: Optional[list[int]] = None
-    liberlibrary_content_ids: Optional[list[str]] = None
+    metislib_content_ids: Optional[list[str]] = None
     is_published: Optional[bool] = None
     expires_at: Optional[datetime] = None
 
@@ -92,7 +92,7 @@ class EditorialFeatureResponse(BaseModel):
     cover_image_url: Optional[str] = None
     linked_author: Optional[LinkedAuthorBrief] = None
     linked_ebook_ids: list[Any] = []
-    liberlibrary_content_ids: list[Any] = []
+    metislib_content_ids: list[Any] = []
     is_published: bool = False
     published_at: Optional[datetime] = None
     display_priority: int = 0

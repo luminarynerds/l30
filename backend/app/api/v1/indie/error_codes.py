@@ -115,8 +115,8 @@ ERROR_CODES: dict[str, str] = {
     "DUPLICATE_HOLD": "You already have a hold on this item",
 
     # Procurement
-    "LIBERLIBRARY_UNAVAILABLE": "LiberLibrary unavailable",
-    "PROCUREMENT_ERROR": "Error fetching data from LiberLibrary",
+    "METISLIB_UNAVAILABLE": "MetisLib unavailable",
+    "PROCUREMENT_ERROR": "Error fetching data from MetisLib",
     "INVALID_COPY_COUNT": "Copies must be between 1 and 10",
 
     # Tax

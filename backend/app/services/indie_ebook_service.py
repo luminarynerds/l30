@@ -1101,23 +1101,23 @@ class IndieLendingService:
 
         await self._invalidate_indie_caches(ebook.id)
 
-        # --- LiberLibrary sync (fire-and-forget) ---
-        if ebook.liberlibrary_ebook_id:
+        # --- MetisLib sync (fire-and-forget) ---
+        if ebook.metislib_ebook_id:
             try:
                 from app.utils.patron_hash import generate_patron_hash
-                from .liberlibrary_client import get_liberlibrary_client
-                client = get_liberlibrary_client()
+                from .metislib_client import get_metislib_client
+                client = get_metislib_client()
                 result = await client.borrow_indie(
-                    ebook.liberlibrary_ebook_id,
+                    ebook.metislib_ebook_id,
                     generate_patron_hash(user_id),
                 )
                 if result and result.get("borrow_id"):
-                    borrow.liberlibrary_borrow_id = result["borrow_id"]
+                    borrow.metislib_borrow_id = result["borrow_id"]
                     await db.commit()
             except Exception:
                 logger.warning(
-                    "LiberLibrary borrow sync failed",
-                    extra={"ebook_id": ebook.id, "liberlibrary_ebook_id": ebook.liberlibrary_ebook_id},
+                    "MetisLib borrow sync failed",
+                    extra={"ebook_id": ebook.id, "metislib_ebook_id": ebook.metislib_ebook_id},
                 )
 
         # Record royalty for the author
@@ -1164,20 +1164,20 @@ class IndieLendingService:
         await db.commit()
         await db.refresh(borrow)
 
-        # --- LiberLibrary return sync (fire-and-forget) ---
-        if borrow.liberlibrary_borrow_id:
+        # --- MetisLib return sync (fire-and-forget) ---
+        if borrow.metislib_borrow_id:
             try:
                 from app.utils.patron_hash import generate_patron_hash
-                from .liberlibrary_client import get_liberlibrary_client
-                client = get_liberlibrary_client()
+                from .metislib_client import get_metislib_client
+                client = get_metislib_client()
                 await client.return_indie(
-                    borrow.liberlibrary_borrow_id,
+                    borrow.metislib_borrow_id,
                     generate_patron_hash(borrow.user_id),
                 )
             except Exception:
                 logger.warning(
-                    "LiberLibrary return sync failed",
-                    extra={"borrow_id": borrow.id, "liberlibrary_borrow_id": borrow.liberlibrary_borrow_id},
+                    "MetisLib return sync failed",
+                    extra={"borrow_id": borrow.id, "metislib_borrow_id": borrow.metislib_borrow_id},
                 )
 
         # Check waitlist

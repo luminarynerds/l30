@@ -355,13 +355,13 @@ async def submit_staff_review(
             rejection_reason=ebook.rejection_reason,
         )
 
-    # Publish to LiberLibrary on approval (best-effort -- failure doesn't affect L30 approval)
+    # Publish to MetisLib on approval (best-effort -- failure doesn't affect L30 approval)
     if review.decision == ReviewDecision.APPROVE:
         try:
-            from ....services.liberlibrary_publish_service import publish_to_liberlibrary
-            await publish_to_liberlibrary(ebook_id, db)
+            from ....services.metislib_publish_service import publish_to_metislib
+            await publish_to_metislib(ebook_id, db)
         except Exception:
-            logger.exception("LiberLibrary publish failed for ebook %d (approval still valid)", ebook_id)
+            logger.exception("MetisLib publish failed for ebook %d (approval still valid)", ebook_id)
 
     return ebook
 

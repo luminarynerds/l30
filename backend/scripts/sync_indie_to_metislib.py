@@ -1,11 +1,11 @@
 """
-One-time sync: push all approved indie ebooks from L30 to LiberLibrary.
+One-time sync: push all approved indie ebooks from L30 to MetisLib.
 
 Usage:
-    docker-compose exec backend python3 scripts/sync_indie_to_liberlibrary.py
+    docker-compose exec backend python3 scripts/sync_indie_to_metislib.py
 
 This script publishes metadata for all approved indie ebooks that haven't
-been synced to LiberLibrary yet. Files are skipped if not on disk (seed data).
+been synced to MetisLib yet. Files are skipped if not on disk (seed data).
 """
 import asyncio
 import logging
@@ -22,22 +22,22 @@ logger = logging.getLogger(__name__)
 async def main():
     from app.core.database import async_session_maker
     from app.core.config import get_settings
-    from app.services.liberlibrary_client import get_liberlibrary_client
+    from app.services.metislib_client import get_metislib_client
     from sqlalchemy import select, text
     from sqlalchemy.orm import selectinload
     from app.models.indie_author import IndieEbook, IndieAuthor, EbookSubmissionStatus
 
     settings = get_settings()
 
-    if not settings.liberlibrary_enabled:
-        logger.error("LiberLibrary is not enabled. Set LIBERLIBRARY_ENABLED=true in .env")
+    if not settings.metislib_enabled:
+        logger.error("MetisLib is not enabled. Set METISLIB_ENABLED=true in .env")
         return
 
-    if settings.liberlibrary_mock:
-        logger.error("LiberLibrary is in mock mode. Set LIBERLIBRARY_MOCK=false in .env")
+    if settings.metislib_mock:
+        logger.error("MetisLib is in mock mode. Set METISLIB_MOCK=false in .env")
         return
 
-    client = get_liberlibrary_client()
+    client = get_metislib_client()
 
     async with async_session_maker() as db:
         # Get all approved, lending-enabled indie ebooks with authors
@@ -47,7 +47,7 @@ async def main():
             .where(
                 IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
                 IndieEbook.lending_enabled == True,
-                IndieEbook.liberlibrary_ebook_id.is_(None),
+                IndieEbook.metislib_ebook_id.is_(None),
             )
             .order_by(IndieEbook.id)
         )
@@ -73,10 +73,10 @@ async def main():
             try:
                 # Step 1: Get or register author
                 if author.id not in author_tokens:
-                    liberlibrary_email = f"indie-{author.id}@{settings.liberlibrary_library_id}.l30.local"
+                    metislib_email = f"indie-{author.id}@{settings.metislib_library_id}.l30.local"
                     author_data = await client.register_or_get_author(
                         pen_name=author.pen_name,
-                        email=liberlibrary_email,
+                        email=metislib_email,
                         bio=author.bio,
                     )
                     token = author_data.get("token") or author_data.get("access_token")
@@ -85,12 +85,12 @@ async def main():
                         failed += 1
                         continue
                     author_tokens[author.id] = token
-                    logger.info("Registered/found author %d (%s) in LiberLibrary", author.id, author.pen_name)
+                    logger.info("Registered/found author %d (%s) in MetisLib", author.id, author.pen_name)
 
                 token = author_tokens[author.id]
 
                 # Step 2: Submit metadata
-                liberlibrary_ebook = await client.publish_ebook(
+                metislib_ebook = await client.publish_ebook(
                     author_token=token,
                     title=ebook.title,
                     description=ebook.description or "",
@@ -102,7 +102,7 @@ async def main():
                     content_warnings=ebook.content_warnings or [],
                     purchase_url=ebook.purchase_url,
                 )
-                liberlibrary_id = liberlibrary_ebook.get("id")
+                metislib_id = metislib_ebook.get("id")
 
                 # Step 3: Upload file if it exists
                 if ebook.file_path and os.path.exists(ebook.file_path):
@@ -111,7 +111,7 @@ async def main():
                     filename = ebook.original_filename or f"{ebook.id}.{ebook.file_format or 'epub'}"
                     await client.upload_ebook_file(
                         author_token=token,
-                        liberlibrary_ebook_id=liberlibrary_id,
+                        metislib_ebook_id=metislib_id,
                         file_content=file_content,
                         filename=filename,
                     )
@@ -122,16 +122,16 @@ async def main():
                 # Step 4: Submit for review
                 await client.submit_for_review(
                     author_token=token,
-                    liberlibrary_ebook_id=liberlibrary_id,
+                    metislib_ebook_id=metislib_id,
                 )
 
-                # Store LiberLibrary ID back on L30's record
-                if liberlibrary_id:
-                    ebook.liberlibrary_ebook_id = liberlibrary_id
+                # Store MetisLib ID back on L30's record
+                if metislib_id:
+                    ebook.metislib_ebook_id = metislib_id
                     await db.commit()
 
                 success += 1
-                logger.info("  Published ebook #%d '%s' → LiberLibrary #%s", ebook.id, ebook.title, liberlibrary_id)
+                logger.info("  Published ebook #%d '%s' → MetisLib #%s", ebook.id, ebook.title, metislib_id)
 
             except Exception:
                 logger.exception("  Failed to publish ebook #%d '%s'", ebook.id, ebook.title)

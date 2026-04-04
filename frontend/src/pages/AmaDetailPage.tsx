@@ -32,7 +32,7 @@ import { fetchApi, type RequestOptions } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
 
 // ---------------------------------------------------------------------------
-// Types — mirrors LiberLibrary Pydantic schemas
+// Types — mirrors MetisLib Pydantic schemas
 // ---------------------------------------------------------------------------
 
 interface AuthorSummary {

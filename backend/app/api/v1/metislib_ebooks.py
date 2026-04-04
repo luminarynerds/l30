@@ -1,10 +1,10 @@
-"""LiberLibrary Ebooks API - Proxy routes for shared ebook catalog.
+"""MetisLib Ebooks API - Proxy routes for shared ebook catalog.
 
-Exposes LiberLibrary's shared ebook collection (public domain + indie)
+Exposes MetisLib's shared ebook collection (public domain + indie)
 to L30 patrons via /api/v1/ebooks/* endpoints.
 
 Featured ebooks and collections are curated locally (L30 database)
-with metadata hydrated from LiberLibrary at display time.
+with metadata hydrated from MetisLib at display time.
 """
 import asyncio
 import logging
@@ -22,10 +22,10 @@ from ...models.ebook_curation import (
     EbookFeatured, EbookCollection, EbookCollectionItem, CollectionStatus
 )
 from ...models.user import User
-from ...services.liberlibrary_client import get_liberlibrary_client
-from ...services.liberlibrary_errors import (
-    LiberLibraryError, LiberLibraryUnavailable, LiberLibraryNotFound,
-    LiberLibraryAuthError, LiberLibraryValidationError
+from ...services.metislib_client import get_metislib_client
+from ...services.metislib_errors import (
+    MetisLibError, MetisLibUnavailable, MetisLibNotFound,
+    MetisLibAuthError, MetisLibValidationError
 )
 from ...utils.patron_hash import generate_patron_hash
 from ...utils.ebook_checkout_log import log_ebook_event
@@ -36,11 +36,11 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ebooks", tags=["ebooks"])
 
 
-def _require_liberlibrary():
+def _require_metislib():
     settings = get_settings()
-    if not settings.liberlibrary_enabled:
+    if not settings.metislib_enabled:
         raise HTTPException(status_code=503, detail="Ebooks service not available")
-    return get_liberlibrary_client()
+    return get_metislib_client()
 
 
 # ============================================================================
@@ -55,24 +55,24 @@ async def browse_ebooks(
     per_page: int = Query(20, ge=1, le=100),
     limit: Optional[int] = Query(None, ge=1, le=100),
 ):
-    """Browse the shared ebook catalog from LiberLibrary."""
+    """Browse the shared ebook catalog from MetisLib."""
     effective_limit = limit if limit is not None and per_page == 20 else per_page
-    client = _require_liberlibrary()
+    client = _require_metislib()
     filters = {}
     if source_type:
         filters["source_type"] = source_type
     try:
         return await client.search_catalog(query=q, filters=filters, page=page, per_page=effective_limit)
-    except LiberLibraryUnavailable:
+    except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
-    except LiberLibraryError as e:
-        logger.error(f"LiberLibrary catalog error: {e}")
+    except MetisLibError as e:
+        logger.error(f"MetisLib catalog error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching ebooks")
 
 
 @router.get("/featured")
 async def get_featured_ebooks(db: AsyncSession = Depends(get_db)):
-    """Get locally curated featured ebooks, hydrated from LiberLibrary."""
+    """Get locally curated featured ebooks, hydrated from MetisLib."""
     now = datetime.now(timezone.utc)
     stmt = (
         select(EbookFeatured)
@@ -91,16 +91,16 @@ async def get_featured_ebooks(db: AsyncSession = Depends(get_db)):
     if not featured_rows:
         return {"items": [], "total": 0, "page": 1, "pages": 1}
 
-    client = _require_liberlibrary()
+    client = _require_metislib()
 
     async def _fetch_one(row: EbookFeatured) -> Optional[dict]:
         try:
-            ebook = await client.get_ebook(row.liberlibrary_ebook_id)
+            ebook = await client.get_ebook(row.metislib_ebook_id)
             if row.theme_title:
                 ebook["theme_title"] = row.theme_title
             return ebook
-        except (LiberLibraryNotFound, LiberLibraryUnavailable, LiberLibraryError) as e:
-            logger.warning(f"Skipping featured ebook {row.liberlibrary_ebook_id}: {e}")
+        except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as e:
+            logger.warning(f"Skipping featured ebook {row.metislib_ebook_id}: {e}")
             return None
 
     fetched = await asyncio.gather(*[_fetch_one(r) for r in featured_rows])
@@ -114,19 +114,19 @@ async def get_popular_ebooks(
     limit: int = Query(20, ge=1, le=100),
 ):
     """Get popular ebooks by access count."""
-    client = _require_liberlibrary()
+    client = _require_metislib()
     try:
         return await client.get_popular_ebooks(limit=limit)
-    except LiberLibraryUnavailable:
+    except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
-    except LiberLibraryError as e:
-        logger.error(f"LiberLibrary popular error: {e}")
+    except MetisLibError as e:
+        logger.error(f"MetisLib popular error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching popular ebooks")
 
 
 @router.get("/collections")
 async def get_ebook_collections(db: AsyncSession = Depends(get_db)):
-    """Get locally curated ebook collections, hydrated from LiberLibrary."""
+    """Get locally curated ebook collections, hydrated from MetisLib."""
     stmt = (
         select(EbookCollection)
         .where(EbookCollection.status == CollectionStatus.PUBLISHED)
@@ -140,18 +140,18 @@ async def get_ebook_collections(db: AsyncSession = Depends(get_db)):
     if not collections:
         return {"items": [], "total": 0}
 
-    client = _require_liberlibrary()
+    client = _require_metislib()
 
     async def _fetch_ebook(ebook_id: int) -> Optional[dict]:
         try:
             return await client.get_ebook(ebook_id)
-        except (LiberLibraryNotFound, LiberLibraryUnavailable, LiberLibraryError) as e:
+        except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as e:
             logger.warning(f"Skipping collection ebook {ebook_id}: {e}")
             return None
 
     output = []
     for coll in collections:
-        item_ids = [item.liberlibrary_ebook_id for item in coll.items]
+        item_ids = [item.metislib_ebook_id for item in coll.items]
         if item_ids:
             fetched = await asyncio.gather(*[_fetch_ebook(eid) for eid in item_ids])
             ebooks = [e for e in fetched if e is not None]
@@ -176,14 +176,14 @@ async def get_my_checkouts(
     current_user: User = Depends(get_current_user),
 ):
     """Get current user's active ebook checkouts."""
-    client = _require_liberlibrary()
+    client = _require_metislib()
     patron_hash = generate_patron_hash(current_user.id)
     try:
         return await client.get_patron_checkouts(patron_hash)
-    except LiberLibraryUnavailable:
+    except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
-    except LiberLibraryError as e:
-        logger.error(f"LiberLibrary checkouts error: {e}")
+    except MetisLibError as e:
+        logger.error(f"MetisLib checkouts error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching checkouts")
 
 
@@ -194,15 +194,15 @@ async def get_my_checkouts(
 @router.get("/{ebook_id}")
 async def get_ebook_detail(ebook_id: int):
     """Get full detail for a single ebook."""
-    client = _require_liberlibrary()
+    client = _require_metislib()
     try:
         return await client.get_ebook(ebook_id)
-    except LiberLibraryNotFound:
+    except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found")
-    except LiberLibraryUnavailable:
+    except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
-    except LiberLibraryError as e:
-        logger.error(f"LiberLibrary detail error: {e}")
+    except MetisLibError as e:
+        logger.error(f"MetisLib detail error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching ebook")
 
 
@@ -213,20 +213,20 @@ async def borrow_ebook(
     db: AsyncSession = Depends(get_db),
 ):
     """Borrow an ebook from the shared catalog."""
-    client = _require_liberlibrary()
+    client = _require_metislib()
     patron_hash = generate_patron_hash(current_user.id)
     try:
         result = await client.checkout(ebook_id, patron_hash)
         title = result.get("title", "") if isinstance(result, dict) else ""
-        await log_ebook_event(db, current_user.id, "liberlibrary", "borrow", title)
+        await log_ebook_event(db, current_user.id, "metislib", "borrow", title)
         await db.commit()
         return result
-    except LiberLibraryNotFound:
+    except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found")
-    except LiberLibraryUnavailable:
+    except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
-    except LiberLibraryError as e:
-        logger.error(f"LiberLibrary borrow error: {e}")
+    except MetisLibError as e:
+        logger.error(f"MetisLib borrow error: {e}")
         raise HTTPException(status_code=502, detail="Error borrowing ebook")
 
 
@@ -236,16 +236,16 @@ async def place_hold_on_ebook(
     current_user: User = Depends(get_current_user),
 ):
     """Place a hold on an ebook."""
-    client = _require_liberlibrary()
+    client = _require_metislib()
     patron_hash = generate_patron_hash(current_user.id)
     try:
         return await client.place_hold(ebook_id, patron_hash)
-    except LiberLibraryNotFound:
+    except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found")
-    except LiberLibraryUnavailable:
+    except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
-    except LiberLibraryError as e:
-        logger.error(f"LiberLibrary hold error: {e}")
+    except MetisLibError as e:
+        logger.error(f"MetisLib hold error: {e}")
         raise HTTPException(status_code=502, detail="Error placing hold")
 
 
@@ -262,13 +262,13 @@ async def overflow_purchase(
     if not settings.overflow_purchase_enabled:
         raise HTTPException(status_code=403, detail="Overflow purchases are not enabled")
 
-    client = _require_liberlibrary()
+    client = _require_metislib()
     try:
         ebook = await client.get_ebook(ebook_id)
-    except LiberLibraryNotFound:
+    except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found")
-    except LiberLibraryError as e:
-        logger.error("LiberLibrary error fetching ebook %s: %s", ebook_id, e)
+    except MetisLibError as e:
+        logger.error("MetisLib error fetching ebook %s: %s", ebook_id, e)
         raise HTTPException(status_code=502, detail="Error fetching ebook details")
 
     title = ebook.get("title", f"Ebook #{ebook_id}")
@@ -280,13 +280,13 @@ async def overflow_purchase(
     try:
         result = await service.create_checkout_session(
             user_id=current_user.id,
-            liberlibrary_ebook_id=ebook_id,
+            metislib_ebook_id=ebook_id,
             ebook_title=title,
             ebook_author=author,
             success_url=f"{base_url}/ebooks/{ebook_id}?purchase=success",
             cancel_url=f"{base_url}/ebooks/{ebook_id}?purchase=cancelled",
         )
-        await log_ebook_event(db, current_user.id, "liberlibrary", "overflow_checkout_started", title)
+        await log_ebook_event(db, current_user.id, "metislib", "overflow_checkout_started", title)
         return result
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -320,20 +320,20 @@ async def get_download_url(
     db: AsyncSession = Depends(get_db),
 ):
     """Get download URL for an active checkout."""
-    client = _require_liberlibrary()
+    client = _require_metislib()
     patron_hash = generate_patron_hash(current_user.id)
     try:
         result = await client.get_download_url(ebook_id, patron_hash, patron_email=current_user.email)
         title = result.get("title", "") if isinstance(result, dict) else ""
-        await log_ebook_event(db, current_user.id, "liberlibrary", "download", title)
+        await log_ebook_event(db, current_user.id, "metislib", "download", title)
         await db.commit()
         return result
-    except LiberLibraryNotFound:
+    except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Checkout not found")
-    except LiberLibraryUnavailable:
+    except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
-    except LiberLibraryError as e:
-        logger.error(f"LiberLibrary download error: {e}")
+    except MetisLibError as e:
+        logger.error(f"MetisLib download error: {e}")
         raise HTTPException(status_code=502, detail="Error getting download URL")
 
 
@@ -345,18 +345,18 @@ async def return_ebook(
     db: AsyncSession = Depends(get_db),
 ):
     """Return an ebook and optionally leave a rating."""
-    client = _require_liberlibrary()
+    client = _require_metislib()
     patron_hash = generate_patron_hash(current_user.id)
     try:
         result = await client.return_ebook(access_id, patron_hash, rating=rating)
         title = result.get("title", "") if isinstance(result, dict) else ""
-        await log_ebook_event(db, current_user.id, "liberlibrary", "return", title)
+        await log_ebook_event(db, current_user.id, "metislib", "return", title)
         await db.commit()
         return result
-    except LiberLibraryNotFound:
+    except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Checkout not found")
-    except LiberLibraryUnavailable:
+    except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
-    except LiberLibraryError as e:
-        logger.error(f"LiberLibrary return error: {e}")
+    except MetisLibError as e:
+        logger.error(f"MetisLib return error: {e}")
         raise HTTPException(status_code=502, detail="Error returning ebook")

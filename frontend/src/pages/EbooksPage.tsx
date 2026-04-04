@@ -1,5 +1,5 @@
 /**
- * LiberLibrary eBooks Page — L30 Design
+ * MetisLib eBooks Page — L30 Design
  * Dark glass aesthetic with horizontal scroll sections
  */
 import { useState } from 'react'
@@ -21,15 +21,15 @@ import {
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import {
-  browseLiberLibraryEbooks,
-  getLiberLibraryPopular,
-  getLiberLibraryFeatured,
-  type LiberLibraryEbook,
-} from '@/api/domains/catalog/liberlibrary-api'
+  browseMetisLibEbooks,
+  getMetisLibPopular,
+  getMetisLibFeatured,
+  type MetisLibEbook,
+} from '@/api/domains/catalog/metislib-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 
-function EbookCard({ ebook, size = 'normal' }: { ebook: LiberLibraryEbook; size?: 'normal' | 'large' }): React.ReactElement {
+function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'normal' | 'large' }): React.ReactElement {
   const [coverFailed, setCoverFailed] = useState(false)
   const isLarge = size === 'large'
 
@@ -138,18 +138,18 @@ export default function EbooksPage(): React.ReactElement {
   }
 
   const { data: popular } = useQuery({
-    queryKey: ['liberlibrary-popular'],
-    queryFn: () => getLiberLibraryPopular(12),
+    queryKey: ['metislib-popular'],
+    queryFn: () => getMetisLibPopular(12),
   })
 
   const { data: featured } = useQuery({
-    queryKey: ['liberlibrary-featured'],
-    queryFn: () => getLiberLibraryFeatured(),
+    queryKey: ['metislib-featured'],
+    queryFn: () => getMetisLibFeatured(),
   })
 
   const { data: catalog, isLoading } = useQuery({
-    queryKey: ['liberlibrary-ebooks', debouncedQuery, page, sourceType],
-    queryFn: () => browseLiberLibraryEbooks(clean({
+    queryKey: ['metislib-ebooks', debouncedQuery, page, sourceType],
+    queryFn: () => browseMetisLibEbooks(clean({
       q: debouncedQuery || undefined,
       source_type: sourceType,
       page,

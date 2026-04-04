@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-A revamped end-to-end pipeline for indie ebook authors to submit content to LiberLibrary. All titles are licensed under CC-BY-NC-ND 4.0 as platform terms. Submissions pass through parallel automated checks (plagiarism, cover art, content quality, accessibility) before reaching staff review. On approval, the system generates MARC records and queues them for OCLC/LC submission.
+A revamped end-to-end pipeline for indie ebook authors to submit content to MetisLib. All titles are licensed under CC-BY-NC-ND 4.0 as platform terms. Submissions pass through parallel automated checks (plagiarism, cover art, content quality, accessibility) before reaching staff review. On approval, the system generates MARC records and queues them for OCLC/LC submission.
 
 ### Key Decisions
 
@@ -18,7 +18,7 @@ A revamped end-to-end pipeline for indie ebook authors to submit content to Libe
 | Author identity | External profile linking + staff review call | No government ID. Requires at least one established external profile. |
 | Plagiarism detection | Copyleaks API | Dedicated service, checks against web + published works. Replaces hacky hardcoded opening-line detection. |
 | Cover art verification | TinEye API + Ollama + proof upload | Reverse image search + AI flagging + documented rights. |
-| Content review | LiberLibrary-hosted Ollama (centralized) | Single instance maintained by LiberLibrary, shared across all library instances. |
+| Content review | MetisLib-hosted Ollama (centralized) | Single instance maintained by MetisLib, shared across all library instances. |
 | MARC authority | MARCA (MARC Author Record) | Generated on author approval. Author's canonical identity in the library cataloging world. |
 | Inclusive language | Return / Decline (not "reject") | Return = needs changes, resubmittable. Decline = content violation or fraud only. |
 | Trust level | Queue priority, never auto-approval | Trust level determines review order, never bypasses human review. |
@@ -32,7 +32,7 @@ A revamped end-to-end pipeline for indie ebook authors to submit content to Libe
 
 1. Author registers an L30 account and applies to the indie author program.
 2. **External profiles (required):** Must link at least one established external profile — website, Goodreads, Amazon author page, or social media with real engagement. Staff verifies these during the review call. Profiles must show meaningful history (not created the same week as the application).
-3. **Author statement:** 300+ characters explaining their work and why they want to publish through LiberLibrary. Staff eyes only.
+3. **Author statement:** 300+ characters explaining their work and why they want to publish through MetisLib. Staff eyes only.
 4. **Manuscript upload:** Watermarked review copy (PDF or EPUB). Separate from post-approval submissions.
 5. **Agreement:** Author accepts CC-BY-NC-ND 4.0 platform terms. Agreement version tracked.
 6. **Review call:** Staff schedules a video/phone call. During the call, staff:
@@ -54,7 +54,7 @@ On author approval, the system generates a MARCA (MARC Author Record):
 - **024** — OAID (Open Author ID)
 - **370** — Associated place (if provided)
 - **372** — Field of activity (genres/subjects)
-- **670** — Source citation ("LiberLibrary author profile, 2026")
+- **670** — Source citation ("MetisLib author profile, 2026")
 - **856** — Linked external profiles
 
 The MARCA is stored as structured data on the `IndieAuthor` model (or a related table) and embedded into every MARC bibliographic record for the author's titles via the 100/700 fields.
@@ -124,7 +124,7 @@ On passing the dedup gate, four tracks run concurrently:
 |---|---|---|---|
 | **Plagiarism** | Copyleaks API | Full text against web content + published works | Match percentage + matched sources with URLs |
 | **Cover art** | TinEye API + Ollama | Reverse image search for stolen/stock art; AI flags AI-generated or stock photo patterns | Match results + confidence flags |
-| **Content review** | LiberLibrary-hosted Ollama | Quality, appropriateness, AI-generated likelihood | Scores (0-100) + recommendation + detailed notes |
+| **Content review** | MetisLib-hosted Ollama | Quality, appropriateness, AI-generated likelihood | Scores (0-100) + recommendation + detailed notes |
 | **Accessibility** | EPUB structural checker | Heading structure, alt text, reading order, language declaration | Score (0-100) + specific issues list |
 
 **No track blocks another.** If one fails or times out, the others complete normally. Staff is told which check didn't run.
@@ -222,7 +222,7 @@ Three things happen automatically:
    - 540 — "Licensed under Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)"
    - 650 — LCSH subjects (if staff assigned)
    - 050/082 — LC call number / Dewey (if assigned)
-   - 856 — Link to LiberLibrary catalog page
+   - 856 — Link to MetisLib catalog page
 3. **MARC validation** — record validated against MARC21 spec via pymarc. If validation fails, routes to a staff remediation queue instead of OCLC.
 4. **OCLC submission queue** — validated record queued for batch submission. Toggle-able (off until OCLC membership is established).
 
@@ -243,7 +243,7 @@ All MARC records are validated before leaving the system:
 
 ### 6.4 LC Path (Future Toggle)
 
-Once LiberLibrary has a publisher ISBN prefix:
+Once MetisLib has a publisher ISBN prefix:
 - Assign ISBNs to approved titles from the prefix block.
 - Request LCCNs pre-publication via LC's PCN program.
 - Same queue infrastructure as OCLC submission.
@@ -330,15 +330,15 @@ Even for trusted authors, 1 in 5 submissions is randomly selected for enhanced r
 
 ---
 
-## 9. Centralized Services (LiberLibrary-Hosted)
+## 9. Centralized Services (MetisLib-Hosted)
 
-LiberLibrary maintains these services centrally for all library instances:
+MetisLib maintains these services centrally for all library instances:
 
 | Service | Purpose | Libraries' Responsibility |
 |---|---|---|
 | **Ollama LLM** | Content review + cover art flagging | Call the API during automated review |
-| **Copyleaks** | Plagiarism detection | Call via LiberLibrary proxy (API key managed centrally) |
-| **TinEye** | Cover art reverse image search | Call via LiberLibrary proxy |
+| **Copyleaks** | Plagiarism detection | Call via MetisLib proxy (API key managed centrally) |
+| **TinEye** | Cover art reverse image search | Call via MetisLib proxy |
 | **MARCA registry** | Author identity records | Consume via API |
 | **OCLC submission queue** | Batch MARC record submission | Opt-in per library |
 

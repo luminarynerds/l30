@@ -35,7 +35,7 @@ def generate_marca(
     marca: dict = {
         "100": {"a": pen_name},
         "024": {"a": oaid},
-        "670": {"a": f"LiberLibrary author profile, {CURRENT_YEAR}"},
+        "670": {"a": f"MetisLib author profile, {CURRENT_YEAR}"},
         "856": [],
     }
 

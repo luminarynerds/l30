@@ -66,7 +66,7 @@ def test_update_marca_name_preserves_existing_400s():
         "100": {"a": "Current, Name"},
         "024": {"a": "oaid:test"},
         "400": [{"a": "First, Name"}],
-        "670": {"a": "LiberLibrary author profile, 2026"},
+        "670": {"a": "MetisLib author profile, 2026"},
         "856": [],
     }
     updated = update_marca_name(original, old_name="Current, Name", new_name="Latest, Name")

@@ -1,12 +1,12 @@
-"""Mock LiberLibrary backend for demo/development without external API."""
+"""Mock MetisLib backend for demo/development without external API."""
 import logging
 from datetime import datetime, timedelta, timezone
 
 logger = logging.getLogger(__name__)
 
 
-class LiberLibraryMockClient:
-    """Mock LiberLibrary client returning realistic ebook catalog data."""
+class MetisLibMockClient:
+    """Mock MetisLib client returning realistic ebook catalog data."""
 
     _active_borrows: dict[str, list[dict]] = {}
     _next_access_id: int = 2000
@@ -186,8 +186,8 @@ class LiberLibraryMockClient:
     async def checkout(self, ebook_id: int, patron_hash: str) -> dict:
         """Borrow an ebook and track it in-memory."""
         ebook = await self.get_ebook(ebook_id)
-        LiberLibraryMockClient._next_access_id += 1
-        access_id = LiberLibraryMockClient._next_access_id
+        MetisLibMockClient._next_access_id += 1
+        access_id = MetisLibMockClient._next_access_id
         expires = (datetime.now(timezone.utc) + timedelta(days=21)).isoformat()
         record = {
             "access_id": access_id,
@@ -198,14 +198,14 @@ class LiberLibraryMockClient:
             "format": ebook.get("format", "epub"),
             "status": "active",
             "expires_at": expires,
-            "download_url": f"https://liberlibrary.local/download/{ebook_id}",
+            "download_url": f"https://metislib.local/download/{ebook_id}",
         }
-        LiberLibraryMockClient._active_borrows.setdefault(patron_hash, []).append(record)
+        MetisLibMockClient._active_borrows.setdefault(patron_hash, []).append(record)
         return record
 
     async def get_patron_checkouts(self, patron_hash: str) -> list[dict]:
         """Get user's current checkouts from session tracking."""
-        borrows = LiberLibraryMockClient._active_borrows.get(patron_hash, [])
+        borrows = MetisLibMockClient._active_borrows.get(patron_hash, [])
         active = [b for b in borrows if b["status"] == "active"]
         if active:
             return active
@@ -220,13 +220,13 @@ class LiberLibraryMockClient:
                 "format": "pdf",
                 "status": "active",
                 "expires_at": "2026-04-09T00:00:00Z",
-                "download_url": "https://liberlibrary.local/download/1",
+                "download_url": "https://metislib.local/download/1",
             }
         ]
 
     async def return_ebook(self, access_id: int, patron_hash: str, rating: int | None = None) -> dict:
         """Return an ebook and remove from session tracking."""
-        borrows = LiberLibraryMockClient._active_borrows.get(patron_hash, [])
+        borrows = MetisLibMockClient._active_borrows.get(patron_hash, [])
         for b in borrows:
             if b["access_id"] == access_id:
                 b["status"] = "returned"
@@ -249,8 +249,8 @@ class LiberLibraryMockClient:
 
     async def create_order(self, ebook_id: int, copies: int, po_number: str | None = None) -> dict:
         ebook = await self.get_ebook(ebook_id)
-        LiberLibraryMockClient._next_order_id += 1
-        order_number = f"ORD-{LiberLibraryMockClient._next_order_id}"
+        MetisLibMockClient._next_order_id += 1
+        order_number = f"ORD-{MetisLibMockClient._next_order_id}"
         price_per_copy = 9.99
         order = {
             "order_number": order_number,
@@ -263,11 +263,11 @@ class LiberLibraryMockClient:
             "status": "pending",
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        LiberLibraryMockClient._order_history.append(order)
+        MetisLibMockClient._order_history.append(order)
         return order
 
     async def confirm_order(self, order_number: str) -> dict:
-        for order in LiberLibraryMockClient._order_history:
+        for order in MetisLibMockClient._order_history:
             if order["order_number"] == order_number:
                 order["status"] = "confirmed"
                 return {
@@ -278,7 +278,7 @@ class LiberLibraryMockClient:
         return {"order_number": order_number, "status": "confirmed", "copies_owned": 1}
 
     async def get_order_history(self, page: int = 1, page_size: int = 20) -> dict:
-        orders = list(reversed(LiberLibraryMockClient._order_history))
+        orders = list(reversed(MetisLibMockClient._order_history))
         total = len(orders)
         offset = (page - 1) * page_size
         paginated = orders[offset: offset + page_size]
@@ -289,8 +289,8 @@ class LiberLibraryMockClient:
             "pages": max(1, (total + page_size - 1) // page_size),
         }
 
-    async def borrow_indie(self, liberlibrary_ebook_id: int, patron_hash: str) -> dict:
-        """Mock indie ebook borrow via LiberLibrary."""
+    async def borrow_indie(self, metislib_ebook_id: int, patron_hash: str) -> dict:
+        """Mock indie ebook borrow via MetisLib."""
         return {
             "borrow_id": 5001,
             "status": "granted",
@@ -299,8 +299,8 @@ class LiberLibraryMockClient:
             "duration_days": 21,
         }
 
-    async def return_indie(self, liberlibrary_borrow_id: int, patron_hash: str) -> dict:
-        """Mock indie ebook return via LiberLibrary."""
+    async def return_indie(self, metislib_borrow_id: int, patron_hash: str) -> dict:
+        """Mock indie ebook return via MetisLib."""
         return {"status": "returned"}
 
     async def get_library_usage(self, days: int = 30) -> dict:

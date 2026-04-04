@@ -279,7 +279,7 @@ async def add_item_to_list(
         .values(
             list_id=list_id,
             ebook_id=body.ebook_id,
-            liberlibrary_content_id=body.liberlibrary_content_id,
+            metislib_content_id=body.metislib_content_id,
             source_type=body.source_type,
             sort_order=next_order,
         )

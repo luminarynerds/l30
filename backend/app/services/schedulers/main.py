@@ -86,7 +86,7 @@ from .ban_tracker_jobs import (
     pen_america_sync_job,
     ban_tracker_digest_job,
 )
-# Payout jobs removed - LiberLibrary handles payouts
+# Payout jobs removed - MetisLib handles payouts
 from .release_ingestion_jobs import process_release_ingestion
 
 settings = get_settings()

@@ -7,7 +7,7 @@ Admin-only endpoints for:
 - Bulk exports for authors and accounting
 
 Note: Payout processing endpoints were removed 2026-04-03 —
-payouts are now handled by LiberLibrary.
+payouts are now handled by MetisLib.
 """
 
 import logging

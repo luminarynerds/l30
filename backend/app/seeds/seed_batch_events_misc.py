@@ -519,7 +519,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         print("  Skipping subscriber_interests — no interest_categories exist")
 
     # ════════════════════════════════════════════════════════════════
-    # 9. AMA SESSIONS (now managed by LiberLibrary — no local seeding)
+    # 9. AMA SESSIONS (now managed by MetisLib — no local seeding)
     # ════════════════════════════════════════════════════════════════
 
     # ════════════════════════════════════════════════════════════════
