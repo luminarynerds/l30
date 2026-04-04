@@ -1,6 +1,6 @@
 /**
  * My eBooks Page
- * View active ebook checkouts from LiberLibrary
+ * View active ebook checkouts from MetisLib
  */
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -17,14 +17,14 @@ import {
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
-import { getMyLiberLibraryCheckouts, returnLiberLibraryEbook, getLiberLibraryDownloadUrl, type LiberLibraryCheckout } from '@/api/domains/catalog/liberlibrary-api'
+import { getMyMetisLibCheckouts, returnMetisLibEbook, getMetisLibDownloadUrl, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
 
 function DownloadButton({ accessId, title }: { accessId: number; title: string }): React.ReactElement {
   const [loading, setLoading] = useState(false)
   const handleClick = async () => {
     setLoading(true)
     try {
-      const data = await getLiberLibraryDownloadUrl(accessId)
+      const data = await getMetisLibDownloadUrl(accessId)
       if ('provider' in data) {
         const blob = new Blob([JSON.stringify(data)], { type: 'application/vnd.readium.lcp.license.v1.0+json' })
         const url = URL.createObjectURL(blob)
@@ -35,7 +35,7 @@ function DownloadButton({ accessId, title }: { accessId: number; title: string }
         URL.revokeObjectURL(url)
         toast.success('Open with Thorium Reader or any LCP-compatible app', { duration: 5000 })
       } else if (data.download_url) {
-        window.open(data.download_url, '_blank')
+        window.open(data.download_url, '_blank', 'noopener,noreferrer')
       }
     } catch {
       toast.error('Download failed')
@@ -55,7 +55,7 @@ function DownloadButton({ accessId, title }: { accessId: number; title: string }
   )
 }
 
-function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: LiberLibraryCheckout; onReturn: (accessId: number) => void; isReturning: boolean }): React.ReactElement {
+function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibCheckout; onReturn: (accessId: number) => void; isReturning: boolean }): React.ReactElement {
   const [coverFailed, setCoverFailed] = useState(false)
   const daysLeft = checkout.expires_at
     ? Math.max(0, Math.ceil((new Date(checkout.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
@@ -124,16 +124,16 @@ export default function MyEbooksPage(): React.ReactElement {
   const queryClient = useQueryClient()
 
   const { data: checkouts, isLoading, error } = useQuery({
-    queryKey: ['liberlibrary-checkouts'],
-    queryFn: getMyLiberLibraryCheckouts,
+    queryKey: ['metislib-checkouts'],
+    queryFn: getMyMetisLibCheckouts,
     enabled: !!user,
   })
 
   const returnMutation = useMutation({
-    mutationFn: (accessId: number) => returnLiberLibraryEbook(accessId),
+    mutationFn: (accessId: number) => returnMetisLibEbook(accessId),
     onSuccess: () => {
       toast.success('Ebook returned')
-      queryClient.invalidateQueries({ queryKey: ['liberlibrary-checkouts'] })
+      queryClient.invalidateQueries({ queryKey: ['metislib-checkouts'] })
     },
     onError: (err: unknown) => {
       toast.error(err instanceof Error ? err.message : 'Failed to return ebook')

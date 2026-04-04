@@ -268,6 +268,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     bibframe_catalog = _lazy_import('app.api.v1.bibframe_catalog')
     z3950_cataloging = _lazy_import('app.api.v1.z3950_cataloging')
     federated_search = _lazy_import('app.api.v1.federated_search')
+    admin_z3950 = _lazy_import('app.api.v1.admin_z3950')
 
     app.include_router(admin.router, prefix="/api/v1")
     # Also mount admin router under /audit-logs for direct access
@@ -299,6 +300,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(bibframe_catalog.router, prefix="/api/v1")
     app.include_router(z3950_cataloging.router, prefix="/api/v1")
     app.include_router(federated_search.router, prefix="/api/v1")
+    app.include_router(admin_z3950.router, prefix="/api/v1")
 
     # --- Financial reports ---
     annual_reports = _lazy_import('app.api.v1.annual_reports')

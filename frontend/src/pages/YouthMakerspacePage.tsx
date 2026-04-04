@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import toast from 'react-hot-toast'
 import {
   Hammer,
   Zap,
@@ -187,16 +188,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
 
   const handleReservationSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const formData = new FormData(e.currentTarget)
-    const newReservation: Reservation = {
-      id: String(reservations.length + 1),
-      equipmentId: selectedEquipment || '',
-      equipmentName: equipment.find((e) => e.id === selectedEquipment)?.name || '',
-      date: formData.get('date') as string,
-      timeSlot: formData.get('timeSlot') as string,
-      status: 'pending',
-    }
-    setReservations([...reservations, newReservation])
+    toast.success('Visit the main Makerspace page to book equipment')
     setShowReservationForm(false)
   }
 
@@ -370,20 +362,22 @@ export default function YouthMakerspacePage(): React.ReactElement {
                 </div>
 
                 <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                  {cert.status === 'not_started' && (
-                    <button className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
-                      <Plus aria-hidden="true" className="w-4 h-4" />
-                      Enroll
-                    </button>
-                  )}
-                  {cert.status === 'in_progress' && (
-                    <button className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
-                      <ArrowRight aria-hidden="true" className="w-4 h-4" />
-                      Continue
-                    </button>
-                  )}
-                  <button className="flex-1 px-4 py-2 bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 rounded-lg font-medium hover:bg-lsc-cream transition-colors">
-                    Learn More
+                  <button disabled className="flex-1 px-4 py-2 bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 rounded-lg font-medium cursor-not-allowed opacity-60" title="Coming soon">
+                    {cert.status === 'not_started' && (
+                      <>
+                        <Plus aria-hidden="true" className="w-4 h-4 inline mr-2" />
+                        Coming Soon
+                      </>
+                    )}
+                    {cert.status === 'in_progress' && (
+                      <>
+                        <ArrowRight aria-hidden="true" className="w-4 h-4 inline mr-2" />
+                        Coming Soon
+                      </>
+                    )}
+                  </button>
+                  <button disabled className="flex-1 px-4 py-2 bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 rounded-lg font-medium cursor-not-allowed opacity-60" title="Coming soon">
+                    Coming Soon
                   </button>
                 </div>
               </div>
@@ -398,40 +392,18 @@ export default function YouthMakerspacePage(): React.ReactElement {
               <>
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                   <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
-                    Your Reservations ({reservations.length})
+                    Make a Reservation
                   </h2>
-
-                  {reservations.length > 0 ? (
-                    <div className="space-y-4">
-                      {reservations.map((reservation) => (
-                        <div
-                          key={reservation.id}
-                          className="p-4 bg-lsc-cream dark:bg-earth-800/50 rounded-lg border border-lsc-border dark:border-earth-700 flex items-start justify-between"
-                        >
-                          <div className="flex-1">
-                            <h3 className="font-semibold text-lsc-dark dark:text-earth-50">{reservation.equipmentName}</h3>
-                            <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
-                              <div className="flex items-center gap-2">
-                                <Calendar aria-hidden="true" className="w-4 h-4" />
-                                <span>{reservation.date}</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Clock aria-hidden="true" className="w-4 h-4" />
-                                <span>{reservation.timeSlot}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(reservation.status)}`}>
-                            {reservation.status.charAt(0).toUpperCase() + reservation.status.slice(1)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
-                      You haven't made any reservations yet
-                    </p>
-                  )}
+                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+                    To book Makerspace equipment, please visit our main Makerspace page.
+                  </p>
+                  <a
+                    href="/makerspace"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
+                  >
+                    Go to Makerspace
+                    <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                  </a>
                 </div>
               </>
             ) : (

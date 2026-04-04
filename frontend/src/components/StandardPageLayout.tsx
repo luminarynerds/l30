@@ -78,7 +78,7 @@ export default function StandardPageLayout({
   const containerClass = maxWidthMap[maxWidth] ?? maxWidthMap['6xl']
 
   return (
-    <div className={`${containerClass} mx-auto`}>
+    <div className={`${containerClass} mx-auto px-4 sm:px-6 lg:px-8`}>
       <header className="mb-10">
         <div className="flex items-center gap-3">
           {Icon && (

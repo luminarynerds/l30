@@ -320,7 +320,7 @@ export default function StaffOutreachPage(): React.ReactElement {
         break
     }
     if (url) {
-      window.open(url, "_blank")
+      window.open(url, "_blank", "noopener,noreferrer")
       toast.success(`Exporting ${type}...`)
     }
     setShowExportModal(false)

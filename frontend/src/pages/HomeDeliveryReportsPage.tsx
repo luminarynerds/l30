@@ -182,7 +182,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
     }),
     onSuccess: (data) => {
       if (data.download_url) {
-        window.open(data.download_url, '_blank');
+        window.open(data.download_url, '_blank', 'noopener,noreferrer');
         toast.success(t('homeDeliveryReports.exportStartedDownloadLinkOpened'));
       } else {
         toast.success(`Export requested (ID: ${data.export_id}) — check back shortly`);

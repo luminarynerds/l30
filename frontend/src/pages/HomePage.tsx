@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import CommunityHeartbeat from '@/components/CommunityHeartbeat'
+import Skeleton from '@/components/Skeleton'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
@@ -110,7 +111,11 @@ export default function HomePage(): React.ReactElement {
 
   // Return essentials mode homepage if enabled
   if (isEssentialsMode) {
-    return <Suspense fallback={null}><EssentialsHomePage /></Suspense>
+    return (
+      <Suspense fallback={<Skeleton variant="card" className="h-screen w-full" />}>
+        <EssentialsHomePage />
+      </Suspense>
+    )
   }
 
   const upcomingEvent = eventsData?.data?.[0]
@@ -272,7 +277,7 @@ export default function HomePage(): React.ReactElement {
       )}
 
       {/* What Can You Do Here? — compact action grid */}
-      <Suspense fallback={null}>
+      <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
         <ActionGrid />
       </Suspense>
 

@@ -246,10 +246,10 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="emergency-operations/community-hubs" element={withAuth(<EmergencyOperationsCommunityHubPage />)} />
       <Route path="youth" element={withFeature('community_features_enabled', <YouthPage />)} />
       <Route path="youth/homework-help" element={withFeature('community_features_enabled', <YouthHomeworkHelpPage />)} />
-      <Route path="youth/coding-tracks" element={withFeature('community_features_enabled', <YouthCodingTracksPage />)} />
-      <Route path="youth/teen-mentors" element={withFeature('community_features_enabled', <YouthTeenMentorsPage />)} />
-      <Route path="youth/makerspace" element={withFeature('community_features_enabled', <YouthMakerspacePage />)} />
-      <Route path="youth/archives" element={withFeature('community_features_enabled', <YouthCommunityArchivesPage />)} />
+      <Route path="youth/coding-tracks" element={withAuth(withFeature('community_features_enabled', <YouthCodingTracksPage />))} />
+      <Route path="youth/teen-mentors" element={withAuth(withFeature('community_features_enabled', <YouthTeenMentorsPage />))} />
+      <Route path="youth/makerspace" element={withAuth(withFeature('community_features_enabled', <YouthMakerspacePage />))} />
+      <Route path="youth/archives" element={withAuth(withFeature('community_features_enabled', <YouthCommunityArchivesPage />))} />
       <Route path="teacher" element={<Navigate to="/teacher/reading-dashboard" replace />} />
       <Route path="teacher/reading-dashboard" element={withFeature('learning_platform_enabled', withAuth(<TeacherReadingDashboardPage />))} />
       <Route path="teacher/reading-lists" element={withFeature('learning_platform_enabled', withAuth(<TeacherReadingListsPage />))} />

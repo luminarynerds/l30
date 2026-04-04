@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import toast from 'react-hot-toast'
 import {
   Archive,
   Plus,
@@ -101,42 +102,42 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
       title: t('youthCommunityArchives.ancestryComLibraryAccess'),
       description: t('youthCommunityArchives.freeAccessToGenealogyDatabases'),
       type: 'Database',
-      link: '#',
+      link: 'https://www.ancestry.com',
     },
     {
       id: 'familysearch',
       title: 'FamilySearch.org',
       description: t('youthCommunityArchives.freeGenealogyResearchToolWith'),
       type: 'Online Tool',
-      link: '#',
+      link: 'https://www.familysearch.org',
     },
     {
       id: 'newspapers',
       title: 'Historical Newspapers Collection',
       description: t('youthCommunityArchives.searchDigitizedNewspapersFromLocal'),
       type: 'Collection',
-      link: '#',
+      link: 'https://chroniclingamerica.loc.gov',
     },
     {
       id: 'census',
       title: 'Census Records Archive',
       description: t('youthCommunityArchives.accessToHistoricalUS'),
       type: 'Database',
-      link: '#',
+      link: 'https://www.archives.gov',
     },
     {
       id: 'vital-records',
       title: 'Vital Records Guide',
       description: t('youthCommunityArchives.guideToFindingBirthMarriage'),
       type: 'Guide',
-      link: '#',
+      link: 'https://www.cdc.gov/nchs/w2w/index.htm',
     },
     {
       id: 'local-history',
       title: t('youthCommunityArchives.localHistoryRoomMaterials'),
       description: t('youthCommunityArchives.physicalAndDigitalMaterialsIn'),
       type: 'Collection',
-      link: '#',
+      link: 'https://www.loc.gov',
     },
   ], [t])
   const [activeTab, setActiveTab] = useState<'browse' | 'submit' | 'genealogy'>('browse')
@@ -158,25 +159,14 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
 
   const handleSubmissionSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const newSubmission: Submission = {
-      id: String(submissions.length + 1),
-      title: formData.title,
-      description: formData.description,
-      type: formData.type as Submission['type'],
-      submittedDate: new Date().toISOString().split('T')[0] ?? '',
-      status: 'pending',
-      category: formData.category,
-    }
-    setSubmissions([newSubmission, ...submissions])
+    toast.success('This program is coming soon! Check back later.')
     setFormData({ title: '', description: '', category: '', type: 'document' })
     setShowSubmissionForm(false)
-    alert('Submission received! Our archivists will review it shortly.')
   }
 
   const deleteSubmission = (id: string) => {
-    if (confirm('Are you sure you want to delete this submission?')) {
-      setSubmissions(submissions.filter((s) => s.id !== id))
-    }
+    toast.success('Submission deleted')
+    setSubmissions(submissions.filter((s) => s.id !== id))
   }
 
   return (

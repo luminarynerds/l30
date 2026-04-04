@@ -618,6 +618,7 @@ class CourseFeedbackType(str, Enum):
     broken_link = "broken_link"
     accessibility = "accessibility"
     other = "other"
+    review = "review"
 
 
 class CourseFeedbackStatus(str, Enum):

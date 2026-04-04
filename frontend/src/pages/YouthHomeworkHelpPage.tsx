@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useAuth } from '@/contexts/AuthContext'
 import { API_BASE } from '@/api/types'
 import { capitalizeFirst } from '@/utils/helpers';
 import {
@@ -66,6 +67,7 @@ function getResourceTypeIcon(type: string): React.ReactNode {
 
 export default function YouthHomeworkHelpPage(): React.ReactElement {
   const { t } = useTranslation()
+  const { token } = useAuth()
   const subjects: Subject[] = useMemo(() => [
     {
       id: 'math',
@@ -113,7 +115,6 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<'beginner' | 'intermediate' | 'advanced' | ''>('')
-  const [savedResources, setSavedResources] = useState<number[]>([])
 
   // Build topic filter from selected subject
   const topicFilter = selectedSubject
@@ -133,7 +134,12 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
       }
       params.append('limit', '50')
 
-      const response = await fetch(`${API_BASE}/learning/external-resources?${params.toString()}`)
+      const headers: HeadersInit = {}
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`
+      }
+
+      const response = await fetch(`${API_BASE}/learning/external-resources?${params.toString()}`, { headers })
       if (!response.ok) {
         throw new Error('Failed to fetch resources')
       }
@@ -156,15 +162,10 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
     return resources.filter((r: ExternalResource) => r.topics.includes(keyword)).length
   }
 
-  const toggleSaveResource = (id: number) => {
-    setSavedResources((prev) =>
-      prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id]
-    )
-  }
-
   const handleResourceClick = (resource: ExternalResource) => {
-    toggleSaveResource(resource.id)
-    window.open(resource.source_url, '_blank')
+    if (resource.source_url?.startsWith('http://') || resource.source_url?.startsWith('https://')) {
+      window.open(resource.source_url, '_blank', 'noopener,noreferrer')
+    }
   }
 
   return (
@@ -364,11 +365,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
 
                   <button
                     onClick={() => handleResourceClick(resource)}
-                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors whitespace-nowrap ${
-                      savedResources.includes(resource.id)
-                        ? 'bg-lsc-orange text-white'
-                        : 'bg-lsc-orange hover:bg-lsc-600 text-white'
-                    }`}
+                    className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors whitespace-nowrap bg-lsc-orange hover:bg-lsc-orange/90 text-white"
                   >
                     <ExternalLink aria-hidden="true" className="w-4 h-4" />
                     <span className="text-sm">Open</span>

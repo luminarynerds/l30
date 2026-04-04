@@ -118,7 +118,6 @@ export default function YouthCodingTracksPage(): React.ReactElement {
     },
   ], [t])
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null)
-  const [enrolledTracks, setEnrolledTracks] = useState<string[]>([])
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | 'beginner' | 'intermediate' | 'advanced'>('all')
 
   const filteredTracks = tracks.filter(
@@ -126,10 +125,6 @@ export default function YouthCodingTracksPage(): React.ReactElement {
   )
 
   const trackLessons = selectedTrack ? mockLessons.filter((l) => l.trackId === selectedTrack) : []
-
-  const handleEnroll = (trackId: string) => {
-    setEnrolledTracks((prev) => (prev.includes(trackId) ? prev.filter((t) => t !== trackId) : [...prev, trackId]))
-  }
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
@@ -234,31 +229,14 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                   </div>
                 </div>
 
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleEnroll(track.id)
-                  }}
-                  className={`w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
-                    enrolledTracks.includes(track.id)
-                      ? 'bg-white dark:bg-earth-800 text-lsc-orange hover:bg-lsc-cream'
-                      : selectedTrack === track.id
-                        ? 'bg-white dark:bg-earth-800 text-lsc-orange hover:bg-lsc-cream'
-                        : 'bg-lsc-orange text-white hover:bg-lsc-orange dark:hover:bg-lsc-orange'
-                  }`}
+                <a
+                  href="/learn"
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 bg-lsc-orange text-white hover:bg-lsc-orange/90"
                 >
-                  {enrolledTracks.includes(track.id) ? (
-                    <>
-                      <CheckCircle aria-hidden="true" className="w-4 h-4" />
-                      <span>Enrolled</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play aria-hidden="true" className="w-4 h-4" />
-                      <span>Enroll Now</span>
-                    </>
-                  )}
-                </button>
+                  <Play aria-hidden="true" className="w-4 h-4" />
+                  <span>Browse Courses</span>
+                </a>
               </div>
             </div>
           ))}

@@ -94,6 +94,7 @@ export default function RoomBookingPage() {
 
   const [availability, setAvailability] = useState<RoomAvailability | null>(null)
   const [loadingAvailability, setLoadingAvailability] = useState(false)
+  const [availabilityError, setAvailabilityError] = useState<string | null>(null)
 
   const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [checkingInId, setCheckingInId] = useState<number | null>(null)
@@ -117,6 +118,7 @@ export default function RoomBookingPage() {
     if (!selectedRoom || !selectedDate) {
       setAvailability(null)
       setSelectedSlot(null)
+      setAvailabilityError(null)
       return
     }
 
@@ -125,14 +127,20 @@ export default function RoomBookingPage() {
     const loadAvailability = async () => {
       setLoadingAvailability(true)
       setSelectedSlot(null)
+      setAvailabilityError(null)
       try {
         const data: RoomAvailability = await api.get(
           `${API_BASE}/rooms/${selectedRoom}/availability?date=${selectedDate}`
         )
-        if (!cancelled) setAvailability(data)
+        if (!cancelled) {
+          setAvailability(data)
+          setAvailabilityError(null)
+        }
       } catch (err: any) {
         if (!cancelled) {
-          toast.error(err.message || 'Failed to load availability')
+          const errorMessage = err.message || 'Failed to load availability'
+          setAvailabilityError(errorMessage)
+          toast.error(errorMessage)
           setAvailability(null)
         }
       } finally {
@@ -237,6 +245,7 @@ export default function RoomBookingPage() {
     setSubmitted(false)
     setSubmittedStatus('')
     setAvailability(null)
+    setAvailabilityError(null)
   }
 
   // ── Success screen ──────────────────────────────────────────────
@@ -578,7 +587,20 @@ export default function RoomBookingPage() {
                     </div>
                   )}
 
-                  {!loadingAvailability && availability && availability.available_slots.length > 0 && (
+                  {!loadingAvailability && availabilityError && (
+                    <div className="bg-red-50 dark:bg-red-950/20 rounded-lg p-4 border border-red-200 dark:border-red-900/30">
+                      <div className="flex gap-3">
+                        <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-sm text-red-700 dark:text-red-300 font-medium">Unable to load time slots</p>
+                          <p className="text-sm text-red-600 dark:text-red-400 mt-1">{availabilityError}</p>
+                          <p className="text-xs text-red-600 dark:text-red-400 mt-2">Try selecting a different date or contact staff for assistance.</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {!loadingAvailability && !availabilityError && availability && availability.available_slots.length > 0 && (
                     <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
                       {availability.available_slots.map((slot, idx) => (
                         <button
@@ -598,18 +620,12 @@ export default function RoomBookingPage() {
                     </div>
                   )}
 
-                  {!loadingAvailability && availability && availability.available_slots.length === 0 && (
+                  {!loadingAvailability && !availabilityError && availability && availability.available_slots.length === 0 && (
                     <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <AlertCircle className="w-8 h-8 mx-auto mb-2 opacity-50" />
                       <p>{t('roomBooking.noAvailableTimeSlotsFor')}</p>
                       <p className="text-sm mt-1">{t('roomBooking.trySelectingADifferentDate')}</p>
                     </div>
-                  )}
-
-                  {!loadingAvailability && !availability && (
-                    <p className="text-sm text-earth-500 dark:text-earth-400 py-4 text-center">
-                      Select a date to see available time slots.
-                    </p>
                   )}
                 </div>
               )}
