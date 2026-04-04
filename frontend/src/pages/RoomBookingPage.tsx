@@ -136,9 +136,9 @@ export default function RoomBookingPage() {
           setAvailability(data)
           setAvailabilityError(null)
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (!cancelled) {
-          const errorMessage = err.message || 'Failed to load availability'
+          const errorMessage = err instanceof Error ? err.message : 'Failed to load availability'
           setAvailabilityError(errorMessage)
           toast.error(errorMessage)
           setAvailability(null)
@@ -188,8 +188,9 @@ export default function RoomBookingPage() {
       } else {
         toast.success(t('roomBooking.roomReservationSubmittedForApproval'))
       }
-    } catch (err: any) {
-      if (err.status === 409) {
+    } catch (err: unknown) {
+      const httpErr = err as { status?: number; message?: string }
+      if (httpErr.status === 409) {
         toast.error(t('roomBooking.thisTimeSlotIsNo'))
         // Refresh availability
         try {
@@ -199,10 +200,10 @@ export default function RoomBookingPage() {
           setAvailability(data)
           setSelectedSlot(null)
         } catch { /* ignore */ }
-      } else if (err.status === 401) {
+      } else if (httpErr.status === 401) {
         toast.error(t('roomBooking.pleaseLogInToMake'))
       } else {
-        toast.error(err.message || 'Failed to submit reservation')
+        toast.error(httpErr.message || 'Failed to submit reservation')
       }
     } finally {
       setSubmitting(false)
@@ -214,8 +215,8 @@ export default function RoomBookingPage() {
     try {
       await cancelBooking(bookingId)
       toast.success('Reservation cancelled')
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to cancel reservation')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to cancel reservation')
     } finally {
       setCancellingId(null)
     }
@@ -226,8 +227,8 @@ export default function RoomBookingPage() {
     try {
       await checkInBooking(bookingId)
       toast.success('Checked in successfully!')
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to check in')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to check in')
     } finally {
       setCheckingInId(null)
     }

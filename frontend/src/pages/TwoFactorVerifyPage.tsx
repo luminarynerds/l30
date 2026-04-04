@@ -52,8 +52,8 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
       const response = await verify2FALogin(pendingToken, code, trustDevice)
       await completeLogin(response.access_token)
       navigate(from, { replace: true })
-    } catch (err: any) {
-      setError(err?.message || 'Invalid code. Please try again.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Invalid code. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -68,8 +68,8 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
       const response = await verify2FARecovery(pendingToken, recoveryCode)
       await completeLogin(response.access_token)
       navigate(from, { replace: true })
-    } catch (err: any) {
-      setError(err?.message || 'Invalid recovery code.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Invalid recovery code.')
     } finally {
       setLoading(false)
     }

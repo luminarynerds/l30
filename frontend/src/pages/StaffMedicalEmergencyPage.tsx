@@ -97,9 +97,20 @@ interface FirstAidKit {
   staff_trained?: boolean;
 }
 
+interface EmergencyTriggerData {
+  emergency_type: string;
+  location: string;
+  patron_id: number | null;
+  medical_context: {
+    symptoms: string[];
+    consciousness_level: string;
+    notes?: string;
+  };
+}
+
 // API client functions
 const api = {
-  triggerEmergency: async (data: any) => {
+  triggerEmergency: async (data: EmergencyTriggerData) => {
     return await fetchApi<MedicalEmergencyAlert>('/staff/medical-emergency', {
       method: 'POST',
       body: data,
@@ -652,7 +663,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
 // Active Emergency Card
 // ============================================================================
 
-function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () => void }) {
+function ActiveEmergencyCard({ alert, onRefresh }: { alert: MedicalEmergencyAlert; onRefresh: () => void }) {
   const { t } = useTranslation();
   const [showPackage, setShowPackage] = useState(false);
   const [showResolve, setShowResolve] = useState(false);
@@ -787,7 +798,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
           {responsePackage.nearest_aeds.length > 0 && (
             <div className="border-b pb-2">
               <h5 className="font-semibold mb-1">⚡ Nearest AEDs:</h5>
-              {responsePackage.nearest_aeds.slice(0, 2).map((aed: any) => (
+              {responsePackage.nearest_aeds.slice(0, 2).map((aed) => (
                 <p key={aed.id}><strong>{aed.location_description}</strong> {aed.access_instructions}</p>
               ))}
             </div>
@@ -796,7 +807,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
           {responsePackage.trained_staff.length > 0 && (
             <div className="border-b pb-2">
               <h5 className="font-semibold mb-1">👥 Trained Staff Available:</h5>
-              {responsePackage.trained_staff.slice(0, 3).map((staff: any) => (
+              {responsePackage.trained_staff.slice(0, 3).map((staff) => (
                 <p key={staff.id}>{staff.name} - {staff.qualifications.join(', ')}</p>
               ))}
             </div>
@@ -900,7 +911,7 @@ export default function StaffMedicalEmergencyPage() {
                 </div>
               ) : activeEmergencies && activeEmergencies.total_active > 0 ? (
                 <div className="grid gap-4">
-                  {activeEmergencies.emergencies.map((alert: any) => (
+                  {activeEmergencies.emergencies.map((alert: MedicalEmergencyAlert) => (
                     <ActiveEmergencyCard key={alert.id} alert={alert} onRefresh={() => refetchEmergencies()} />
                   ))}
                 </div>
@@ -929,7 +940,7 @@ export default function StaffMedicalEmergencyPage() {
                   </div>
                 ) : trainedStaff && trainedStaff.length > 0 ? (
                   <div className="space-y-2">
-                    {trainedStaff.map((staff: any) => (
+                    {trainedStaff.map((staff: TrainedStaff) => (
                       <div key={staff.id} className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded border border-earth-200 dark:border-earth-700">
                         <div className="flex justify-between items-start">
                           <div>
@@ -965,7 +976,7 @@ export default function StaffMedicalEmergencyPage() {
                   </div>
                 ) : aeds && aeds.length > 0 ? (
                   <div className="space-y-2">
-                    {aeds.map((aed: any) => (
+                    {aeds.map((aed: AEDLocation) => (
                       <div key={aed.id} className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded border border-yellow-200 dark:border-yellow-800">
                         <div>
                           <p className="font-semibold text-earth-900 dark:text-earth-50">{aed.location_description}</p>
@@ -1005,7 +1016,7 @@ export default function StaffMedicalEmergencyPage() {
                   </div>
                 ) : firstAidKits && firstAidKits.length > 0 ? (
                   <div className="space-y-2">
-                    {firstAidKits.map((kit: any) => (
+                    {firstAidKits.map((kit: FirstAidKit) => (
                       <div key={kit.id} className="p-3 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
                         <div>
                           <p className="font-semibold text-earth-900 dark:text-earth-50">{kit.location_description}</p>

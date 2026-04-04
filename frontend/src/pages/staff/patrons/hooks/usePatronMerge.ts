@@ -40,7 +40,7 @@ interface UsPatronMergeReturn {
   setShowDuplicatesModal: (show: boolean) => void
   setSelectedDuplicate: (duplicate: DuplicatePatron | null) => void
   setShowMergePreviewModal: (show: boolean) => void
-  setMergeOptions: (options: any) => void
+  setMergeOptions: (options: { merge_checkouts: boolean; merge_holds: boolean; merge_fines: boolean; merge_history: boolean }) => void
   setShowMergeHistoryModal: (show: boolean) => void
   handleFindDuplicates: (token: string, patronId: number) => Promise<void>
   handleSelectDuplicateForMerge: (token: string, duplicate: DuplicatePatron) => Promise<void>

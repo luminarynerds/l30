@@ -44,7 +44,7 @@ export default function CatalogFormatChips({ activeFormat, onSelect }: CatalogFo
             <span>{label}</span>
             <span className={clsx(
               'text-xs font-normal',
-              isActive ? 'text-white/70' : 'text-lsc-dark/50 dark:text-lsc-cream/50'
+              isActive ? 'text-white/90' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
             )}>
               {subtitle}
             </span>

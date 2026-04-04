@@ -9,7 +9,12 @@ import { useTranslation } from '@/i18n'
 
 export default function RecordLinksTab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
-  const [links, setLinks] = useState<any[]>([])
+  const [links, setLinks] = useState<Array<{
+    id: number; similarity_score: number;
+    source_person_id?: number; source_document_id?: number;
+    target_person_id?: number; target_document_id?: number;
+    match_reasons?: string; status: string;
+  }>>([])
   const [loading, setLoading] = useState(true)
   const [analyzing, setAnalyzing] = useState(false)
 
@@ -84,7 +89,7 @@ export default function RecordLinksTab({ projectId }: { projectId: number }) {
         </div>
       ) : (
         <div className="space-y-3">
-          {links.map((link: any) => (
+          {links.map((link) => (
             <div key={link.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">

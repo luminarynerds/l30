@@ -286,8 +286,8 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   aria-label={isFull ? t('events.waitlistFor', { title: event.title }) : t('events.registerFor', { title: event.title })}
                   className={`flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] rounded-xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
                     isFull
-                      ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-forest-600 dark:text-forest-500 border-2 border-forest-500'
-                      : 'bg-forest-500 hover:bg-forest-600 text-white'
+                      ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-forest-800 dark:text-forest-500 border-2 border-forest-800'
+                      : 'bg-forest-800 hover:bg-forest-900 text-white'
                   }`}
                 >
                   <UserPlus aria-hidden="true" className="w-4 h-4" />

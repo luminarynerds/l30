@@ -67,7 +67,7 @@ export const PTOManagementPage: React.FC = () => {
           personal: 0,
           bereavement: 0,
         };
-        balanceData.forEach((b: any) => {
+        balanceData.forEach((b: { pto_type: string; accrued_days: number; used_days: number }) => {
           balanceMap[b.pto_type] = b.accrued_days - b.used_days;
         });
         setPTOBalance(balanceMap);

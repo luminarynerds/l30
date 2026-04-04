@@ -376,7 +376,7 @@ export default function Layout(): React.ReactElement {
                 {!isAuthenticated && (
                   <button
                     onClick={handleOpenRegister}
-                    className="hidden xl:flex items-center gap-2 px-3 py-2 bg-lsc-orange/20 hover:bg-lsc-orange/30 text-lsc-orange-light rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+                    className="hidden xl:flex items-center gap-2 px-3 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
                   >
                     <CreditCard aria-hidden="true" className="w-4 h-4" />
                     {t('home.quickLinks.libraryCard.title')}

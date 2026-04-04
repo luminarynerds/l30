@@ -88,8 +88,8 @@ export default function StaffProcessingQueuePage() {
         next.delete(copyId)
         return next
       })
-    } catch (err: any) {
-      toast.error(err.message || "Failed to advance item")
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to advance item")
     } finally {
       setAdvancingIds((prev) => {
         const next = new Set(prev)
@@ -110,8 +110,8 @@ export default function StaffProcessingQueuePage() {
       if (failed > 0) toast.error(`${failed} item${failed > 1 ? "s" : ""} failed`)
       setSelectedIds(new Set())
       await fetchQueue()
-    } catch (err: any) {
-      toast.error(err.message || "Bulk advance failed")
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Bulk advance failed")
     }
   }
 

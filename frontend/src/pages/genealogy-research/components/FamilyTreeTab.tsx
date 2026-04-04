@@ -5,8 +5,29 @@ import {
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 
+interface GenealogyPerson {
+  id: number;
+  given_names: string;
+  surname?: string;
+  gender?: string;
+  is_living?: boolean;
+  birth_date?: string;
+  death_date?: string;
+  birth_place?: string;
+  death_place?: string;
+  occupation?: string;
+}
+
+interface TreeNode {
+  person: GenealogyPerson;
+  parents: unknown[];
+  children: unknown[];
+  spouses: unknown[];
+}
+
+
 function PersonCard({ person, parentCount, childCount, spouseCount }: {
-  person: any
+  person: GenealogyPerson
   parentCount: number
   childCount: number
   spouseCount: number
@@ -63,7 +84,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
       await personsApi.create(projectId, {
         ...formData,
         ...(formData.gender ? { gender: formData.gender } : {}),
-      } as any)
+      } as Record<string, unknown>)
       toast.success('Person added')
       onCreated()
     } catch {
@@ -150,8 +171,8 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
 
 export default function FamilyTreeTab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
-  const [persons, setPersons] = useState<any[]>([])
-  const [_relationships, setRelationships] = useState<any[]>([])
+  const [persons, setPersons] = useState<TreeNode[]>([])
+  const [_relationships, setRelationships] = useState<unknown[]>([])
   const [loading, setLoading] = useState(true)
   const [showAddPerson, setShowAddPerson] = useState(false)
 
@@ -208,7 +229,7 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
           {/* Tree Visualization */}
           <div className="p-6 min-h-[500px]">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {persons.map((node: any) => (
+              {persons.map((node) => (
                 <PersonCard
                   key={node.person.id}
                   person={node.person}

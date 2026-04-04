@@ -8,6 +8,7 @@ import {
 import { clsx } from '@/utils/helpers'
 import ShareButton from '@/components/ShareButton'
 import type { CatalogItem, ReadingList } from '@/api/api'
+import type { User } from '@/api/domains/auth/auth-api'
 import { Button } from '@/components/ui/Button'
 
 interface ItemActionsProps {
@@ -28,7 +29,7 @@ interface ItemActionsProps {
   newListName: string
   setNewListName: (name: string) => void
   creatingList: boolean
-  user: any
+  user: User | null
   token: string | null
   reduceMotion: boolean
   onListMenuKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => void

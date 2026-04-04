@@ -4,7 +4,7 @@ import { AlertCircle, Volume2, RotateCcw, LogOut, Printer, Search, Loader2 } fro
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
-import { searchPatrons, getPatronCheckouts } from '../api/staff-api/patrons';
+import { searchPatrons, getPatronCheckouts, type Patron } from '../api/staff-api/patrons';
 import { staffCheckoutItem, staffCheckinItem } from '../api/staff-api/circulation';
 import { getPatronFineHistory } from '../api/staff-api/fines';
 import { useTranslation } from '@/i18n'
@@ -36,10 +36,10 @@ export const StreamlinedCheckoutPage: React.FC = () => {
   const [mode, setMode] = useState<'patron' | 'items' | 'done'>('patron');
   const [patronLookupMode, setPatronLookupMode] = useState<'scan' | 'search'>('scan');
   const [nameQuery, setNameQuery] = useState('');
-  const [nameResults, setNameResults] = useState<any[]>([]);
+  const [nameResults, setNameResults] = useState<Patron[]>([]);
   const [isSearchingByName, setIsSearchingByName] = useState(false);
   const [patronCard, setPatronCard] = useState('');
-  const [patronInfo, setPatronInfo] = useState<any>(null);
+  const [patronInfo, setPatronInfo] = useState<{ id: number; name: string; email: string; checkoutCount: number; fineBalance: number; cardExpiry: string | null } | null>(null);
   const [checkedOutItems, setCheckedOutItems] = useState<CheckoutItem[]>([]);
   const [errors, setErrors] = useState<CheckoutError[]>([]);
   const [currentBarcode, setCurrentBarcode] = useState('');
@@ -190,7 +190,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
   };
 
   // Handle selecting a patron from name search results
-  const handleSelectPatron = async (patron: any) => {
+  const handleSelectPatron = async (patron: Patron) => {
     setIsProcessing(true);
     try {
       if (!token) throw new Error('Authentication required');
@@ -271,7 +271,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
       const response = await staffCheckoutItem(
         token,
-        patronInfo.id,
+        patronInfo!.id,
         barcode
       );
 
@@ -300,11 +300,11 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       }]);
       setCurrentBarcode('');
       setErrors([]); // Clear errors on successful scan
-    } catch (error: any) {
+    } catch (error: unknown) {
       playSound('error');
       setErrors([...errors, {
         barcode,
-        message: error.message || 'Error processing item. Try again.',
+        message: (error instanceof Error ? error.message : null) || 'Error processing item. Try again.',
         type: 'invalid',
         timestamp: Date.now()
       }]);
@@ -372,7 +372,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
           </div>
 
           <div class="patron-info">
-            <strong>${patronInfo.name}</strong><br>
+            <strong>${patronInfo!.name}</strong><br>
             Items Checked Out: <strong>${checkedOutItems.length}</strong>
           </div>
 
@@ -481,11 +481,11 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       // Remove from list
       setCheckedOutItems(checkedOutItems.slice(0, -1));
       playSound('success');
-    } catch (error: any) {
+    } catch (error: unknown) {
       playSound('error');
       setErrors([...errors, {
         barcode: lastItem.barcode,
-        message: t('streamlinedCheckout.failedToUndoScan') + (error.message || 'an unexpected issue'),
+        message: t('streamlinedCheckout.failedToUndoScan') + (error instanceof Error ? error.message : 'an unexpected issue'),
         type: 'invalid',
         timestamp: Date.now()
       }]);
@@ -601,7 +601,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                     <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">
                       {nameResults.length} patron{nameResults.length !== 1 ? 's' : ''} found — select one:
                     </p>
-                    {nameResults.map((patron: any) => (
+                    {nameResults.map((patron) => (
                       <button
                         key={patron.id}
                         onClick={() => handleSelectPatron(patron)}
@@ -682,7 +682,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
           <div className="flex justify-between items-center mb-6">
             <div>
               <h1 className="text-4xl font-bold text-earth-800 dark:text-earth-100">Fast Checkout</h1>
-              <p className="text-lg text-earth-600 dark:text-earth-300">{patronInfo.name}</p>
+              <p className="text-lg text-earth-600 dark:text-earth-300">{patronInfo!.name}</p>
             </div>
             <div className="flex gap-3">
               <button

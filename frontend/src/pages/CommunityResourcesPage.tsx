@@ -280,7 +280,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
 
             {/* Crisis Help */}
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-red-800 dark:text-red-200 mb-2">Need Immediate Help?</h3>
+              <h2 className="font-semibold text-red-800 dark:text-red-200 text-base mb-2">Need Immediate Help?</h2>
               <p className="text-red-700 dark:text-red-300 text-sm mb-4">
                 You don't need to explain. You don't need an appointment. Just call.
               </p>
@@ -305,9 +305,9 @@ export default function CommunityResourcesPage(): React.ReactElement {
             {/* Empty State */}
             <div className="text-center py-16">
               <Users aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-              <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+              <h2 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
                 We're building this resource directory
-              </h3>
+              </h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 Community resources are being added. In the meantime, call us at (555) 867-5309 or stop by — we can connect you with what you need right now.
               </p>
@@ -324,7 +324,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
               >
                 <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                   <div className="flex-1">
-                    <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{service.name}</h3>
+                    <h2 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{service.name}</h2>
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{service.description}</p>
                     <div className="grid sm:grid-cols-2 gap-3 text-sm">
                       <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -360,7 +360,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
         {activeTab === 'financial' && (
           <div>
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">{t('communityResources.freeOneOnOneFinancial')}</h3>
+              <h2 className="font-semibold text-green-800 dark:text-green-200 text-base mb-2">{t('communityResources.freeOneOnOneFinancial')}</h2>
               <p className="text-green-700 dark:text-green-300 text-sm">
                 Budgets, debt, credit repair, taxes, benefits enrollment — a trained volunteer walks you through it. No sales pitch. No products. Just help. Call (555) 867-5309 to schedule.
               </p>
@@ -400,7 +400,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
         {activeTab === 'volunteer' && (
           <div>
             <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('communityResources.yourTimeChangesThings')}</h3>
+              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream text-base mb-2">{t('communityResources.yourTimeChangesThings')}</h2>
               <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
                 Every volunteer hour here goes directly to someone who needs it. No galas. No overhead. Just people helping people.
               </p>

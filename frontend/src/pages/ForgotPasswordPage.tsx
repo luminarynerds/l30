@@ -71,6 +71,8 @@ export default function ForgotPasswordPage(): React.ReactElement {
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <fieldset className="space-y-4">
+          <legend className="sr-only">{t('auth.forgotPassword')}</legend>
           {error && (
             <div
               id="forgot-password-error"
@@ -99,6 +101,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
               aria-describedby={error ? 'forgot-password-error' : undefined}
             />
           </div>
+          </fieldset>
 
           <button
             type="submit"

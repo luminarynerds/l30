@@ -184,7 +184,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
               {session.total_questions} {session.total_questions === 1 ? 'question' : 'questions'}
             </span>
             {session.total_answered > 0 && (
-              <span className="text-forest-600 dark:text-forest-400 font-medium">
+              <span className="text-forest-800 dark:text-forest-400 font-medium">
                 {session.total_answered} answered
               </span>
             )}
