@@ -578,8 +578,8 @@ class TestPrivacyIntegration:
         # 2. Record a data sharing event
         sharing = DataSharingLog(
             user_id=patron.id,
-            recipient_name="OverDrive",
-            purpose=DataSharingPurpose.OVERDRIVE_SYNC,
+            recipient_name="State ILL Network",
+            purpose=DataSharingPurpose.INTERLIBRARY_LOAN,
             data_categories=["name", "library_card"],
             legal_basis="patron_consent",
             patron_notified=True,

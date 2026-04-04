@@ -1026,7 +1026,6 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding data_sharing_logs...")
         sharing_logs = [
-            ("OverDrive/Libby", "vendor", "OVERDRIVE_SYNC", "Patron library card sync for ebook access.", "Service agreement", True),
             ("State Interlibrary Loan Network", "library_consortium", "INTERLIBRARY_LOAN", "Patron name and card number for ILL fulfillment.", "ILL protocol agreement", True),
             ("Payment Processing (Stripe)", "payment_processor", "PAYMENT_PROCESSING", "Card payment for fine/fee collection.", "PCI compliance agreement", True),
             ("Email Service (SendGrid)", "email_provider", "EMAIL_DELIVERY", "Patron email for hold notifications.", "Data processing agreement", False),

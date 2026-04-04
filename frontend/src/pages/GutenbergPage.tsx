@@ -59,8 +59,8 @@ const faqs: FAQ[] = [
     answer: 'No library card needed. Project Gutenberg is completely separate from our library system - it\'s a free public resource available to everyone worldwide. We\'re just helping you discover it.',
   },
   {
-    question: 'What happened to Libby / OverDrive?',
-    answer: 'We canceled our OverDrive contract. The costs were unsustainable - we were spending more every year and getting less value, a classic enshittification pattern driven by private equity ownership. As a library system, we decided to reinvest those dollars in our community through MakerSpace 3.0 and free resources like Project Gutenberg. For newer digital titles, check out Palace Project.',
+    question: 'What happened to our old digital vendors?',
+    answer: 'We canceled our commercial digital platform contracts. The costs were unsustainable and the value kept shrinking, driven by private equity ownership. We reinvested those dollars in Palace Project (free, open-source ebooks), our Indie Authors program, MakerSpace 3.0, and free resources like Project Gutenberg.',
   },
   {
     question: 'Can I use these for school projects?',
@@ -247,7 +247,7 @@ export default function GutenbergPage(): React.ReactElement {
         </div>
       </div>
 
-      {/* Why We're Leaving OverDrive */}
+      {/* Why We're Winding Down Commercial Digital Platforms */}
       <div className="bg-amber-50 dark:bg-amber-950/30 border-b border-amber-200 dark:border-amber-800/50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="flex items-start gap-3 mb-6">
@@ -256,7 +256,7 @@ export default function GutenbergPage(): React.ReactElement {
             </div>
             <div>
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                Why We're Canceling OverDrive
+                Why We're Canceling Commercial Digital Platforms
               </h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
                 And why Project Gutenberg matters more than ever
@@ -271,9 +271,9 @@ export default function GutenbergPage(): React.ReactElement {
               </div>
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Unsustainable Costs</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                It's impossible to keep up. Each year we spend more and receive less value - the
-                costs are climbing at a pace we simply cannot sustain. It's stressful on staff,
-                stressful on patrons, and the math doesn't work.
+                Each year we spent more and received less value. The costs climbed at a pace
+                we could not sustain. Stressful on staff, stressful on patrons, and the math
+                stopped working.
               </p>
             </div>
 
@@ -281,11 +281,11 @@ export default function GutenbergPage(): React.ReactElement {
               <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center mb-3">
                 <DollarSign className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               </div>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Classic Enshittification</h3>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Private Equity Extraction</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                OverDrive is owned by a private equity firm. The pattern is textbook: prices go up,
-                licensing terms get worse, and the platform extracts more value from libraries and
-                patrons while delivering less. We refuse to keep feeding that cycle.
+                Our vendors were acquired by private equity. The pattern is textbook: prices go up,
+                licensing terms get worse, and the platform extracts more value from libraries
+                while delivering less. We refused to keep feeding that cycle.
               </p>
             </div>
 
@@ -295,8 +295,8 @@ export default function GutenbergPage(): React.ReactElement {
               </div>
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('gutenberg.stewardsOfYourTaxDollars')}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                We want to be good stewards of your tax funds, and OverDrive isn't it. Every dollar
-                we send to a private equity firm is a dollar that doesn't go back into
+                We want to be good stewards of your tax funds. Every dollar
+                we sent to a private equity firm was a dollar that did not go back into
                 our community.
               </p>
             </div>
@@ -308,7 +308,7 @@ export default function GutenbergPage(): React.ReactElement {
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Reinvesting in Ourselves</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                 As a system, a board, and a community, we decided to reinvest those dollars in
-                ourselves - <strong>MakerSpace 3.0</strong>, our <strong>Indie Author</strong> program,
+                ourselves: <strong>MakerSpace 3.0</strong>, our <strong>Indie Author</strong> program,
                 and free resources like Project Gutenberg.
               </p>
             </div>
@@ -335,6 +335,7 @@ export default function GutenbergPage(): React.ReactElement {
           </div>
         </div>
       </div>
+
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
         {/* Search Section */}
@@ -605,14 +606,14 @@ export default function GutenbergPage(): React.ReactElement {
           </div>
         </section>
 
-        {/* What Replaces OverDrive */}
+        {/* Digital Reading Options */}
         <section>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
             <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-              Life After OverDrive: Where to Find What You Need
+              Life After Commercial Vendors: Where to Find What You Need
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-              With OverDrive ending, here's how to keep reading digitally - without the enshittification.
+              We walked away from the vendor treadmill. Here is how to keep reading digitally.
             </p>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">

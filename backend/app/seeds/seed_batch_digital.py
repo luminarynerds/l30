@@ -145,8 +145,6 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
              "gale.sales@cengage.com", "1-800-877-4253", "Mark Chen", "mark.chen@cengage.com"),
             ("ProQuest / Clarivate", "ProQuest", "https://www.proquest.com",
              "support@proquest.com", "1-800-521-0600", "Sarah Williams", "sarah.w@proquest.com"),
-            ("OverDrive / Libby", "OverDrive", "https://www.overdrive.com",
-             "support@overdrive.com", "1-216-573-6886", "Tom Baker", "tom.baker@overdrive.com"),
             ("Ancestry / ProQuest", "Ancestry", "https://www.ancestrylibrary.com",
              "libraryedition@ancestry.com", "1-800-262-3787", "Lisa Park", "lisa.park@ancestry.com"),
             ("Consumer Reports", "ConsReports", "https://www.consumerreports.org",
@@ -178,10 +176,9 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             ("Academic Search Complete", "general_reference", 0, "https://search.ebscohost.com", 4500.00),
             ("Gale OneFile", "general_reference", 1, "https://go.gale.com", 3200.00),
             ("ProQuest Central", "academic", 2, "https://search.proquest.com", 5800.00),
-            ("OverDrive Digital Collection", "ebooks", 3, "https://library.overdrive.com", 12000.00),
-            ("Ancestry Library Edition", "genealogy", 4, "https://www.ancestrylibrary.com", 2800.00),
-            ("Consumer Reports Online", "general_reference", 6, "https://www.consumerreports.org/library", 1200.00),
-            ("Mango Languages", "language_learning", 7, "https://connect.mangolanguages.com", 3500.00),
+            ("Ancestry Library Edition", "genealogy", 3, "https://www.ancestrylibrary.com", 2800.00),
+            ("Consumer Reports Online", "general_reference", 4, "https://www.consumerreports.org/library", 1200.00),
+            ("Mango Languages", "language_learning", 5, "https://connect.mangolanguages.com", 3500.00),
         ]
         sub_ids = []
         for name, category, vid_idx, url, cost in sub_data:
