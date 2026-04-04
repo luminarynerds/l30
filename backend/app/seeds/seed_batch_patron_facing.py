@@ -296,9 +296,9 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
             (10, "YA Must-Reads"),
         ]
         for order, theme in featured:
-            # Use a fake liberlibrary_ebook_id since we don't have real ones
+            # Use a fake metislib_ebook_id since we don't have real ones
             await session.execute(text("""
-                INSERT INTO ebook_featured (liberlibrary_ebook_id, display_order, theme_title,
+                INSERT INTO ebook_featured (metislib_ebook_id, display_order, theme_title,
                     featured_from, featured_until, added_by_id, created_at, updated_at)
                 VALUES (:ebook_id, :order, :theme, :from_ts, :until_ts, :added_by, :now, :now)
             """), {

@@ -2,12 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Library, BookOpen, Loader2, ArrowLeft } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import { getLiberLibraryCollections } from '@/api/domains/catalog/liberlibrary-api'
+import { getMetisLibCollections } from '@/api/domains/catalog/metislib-api'
 
 export default function EbookCollectionsPage(): React.ReactElement {
   const { data, isLoading } = useQuery({
-    queryKey: ['liberlibrary-collections'],
-    queryFn: getLiberLibraryCollections,
+    queryKey: ['metislib-collections'],
+    queryFn: getMetisLibCollections,
   })
 
   return (

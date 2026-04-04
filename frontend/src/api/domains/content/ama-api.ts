@@ -1,6 +1,6 @@
 /**
  * AMA (Ask Me Anything) API Client
- * Proxied through L30 backend → LiberLibrary AMA service.
+ * Proxied through L30 backend → MetisLib AMA service.
  * Endpoints: /api/v1/amas/*
  */
 

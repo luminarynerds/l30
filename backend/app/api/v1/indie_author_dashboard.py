@@ -65,7 +65,7 @@ async def get_author_dashboard(
         author.id, db
     )
 
-    # Stripe removed - LiberLibrary handles payouts
+    # Stripe removed - MetisLib handles payouts
     stripe_status = None
 
     # Get recent payouts

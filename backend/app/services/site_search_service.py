@@ -101,7 +101,7 @@ class SiteSearchResponse:
 
 
 class SiteSearchService:
-    """Aggregate search across L30 catalog, LiberLibrary ebooks, events, and announcements."""
+    """Aggregate search across L30 catalog, MetisLib ebooks, events, and announcements."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -144,7 +144,7 @@ class SiteSearchService:
             *page_results,
         ]
 
-        # Dedup ebooks by title — same title can appear from both L30 local and LiberLibrary network
+        # Dedup ebooks by title — same title can appear from both L30 local and MetisLib network
         seen_ebook_titles: dict[str, SiteSearchResult] = {}
         deduped: list[SiteSearchResult] = []
         for item in merged:
@@ -240,15 +240,15 @@ class SiteSearchService:
 
     async def _search_ebooks(self, query: str, *, limit: int) -> list[SiteSearchResult]:
         settings = get_settings()
-        if not settings.liberlibrary_enabled:
+        if not settings.metislib_enabled:
             return []
         try:
-            from .liberlibrary_client import get_liberlibrary_client
-            client = get_liberlibrary_client()
+            from .metislib_client import get_metislib_client
+            client = get_metislib_client()
             data = await client.search_catalog(query=query, per_page=limit)
             items = data.get("items", [])
         except Exception:
-            logger.debug("LiberLibrary search unavailable, skipping ebooks", exc_info=True)
+            logger.debug("MetisLib search unavailable, skipping ebooks", exc_info=True)
             return []
 
         results: list[SiteSearchResult] = []

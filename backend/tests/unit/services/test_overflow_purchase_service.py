@@ -39,7 +39,7 @@ class TestCreateCheckoutSession:
         from app.services.overflow_purchase_service import OverflowPurchaseService
         service = OverflowPurchaseService(mock_db)
         result = await service.create_checkout_session(
-            user_id=1, liberlibrary_ebook_id=42,
+            user_id=1, metislib_ebook_id=42,
             ebook_title="Test Book", ebook_author="Author",
             success_url="https://example.com/ok",
             cancel_url="https://example.com/no",
@@ -61,7 +61,7 @@ class TestCreateCheckoutSession:
 
         with pytest.raises(ValueError, match="currently disabled"):
             await service.create_checkout_session(
-                user_id=1, liberlibrary_ebook_id=42,
+                user_id=1, metislib_ebook_id=42,
                 ebook_title="Test", ebook_author="Author",
                 success_url="https://x.com/ok", cancel_url="https://x.com/no",
             )

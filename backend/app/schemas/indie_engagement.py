@@ -89,7 +89,7 @@ class ReadingListDetailResponse(ReadingListResponse):
 
 class AddToListRequest(BaseModel):
     ebook_id: int
-    liberlibrary_content_id: Optional[str] = None
+    metislib_content_id: Optional[str] = None
     source_type: str = "indie"
 
 
