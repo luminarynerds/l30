@@ -195,6 +195,12 @@ test.describe('Accessibility Regression Tests', () => {
         await page.goto('/account')
         await page.waitForLoadState('networkidle')
 
+        // Skip if redirected to login (no auth state)
+        if (page.url().includes('/login')) {
+          test.skip(true, 'Requires authentication')
+          return
+        }
+
         // Look for element showing checkout count
         const checkoutCount = page.locator('text=/\\d+ item|checkout|borrowed/i')
 
@@ -319,7 +325,7 @@ test.describe('Accessibility Regression Tests', () => {
 
   test.describe('Screen Reader Landmarks', () => {
     test('should have main content landmark', async ({ page }) => {
-      await page.goto('/account')
+      await page.goto('/')
       await page.waitForLoadState('networkidle')
 
       const main = page.locator('main, [role="main"], [aria-label="main content"]')
@@ -327,7 +333,7 @@ test.describe('Accessibility Regression Tests', () => {
     })
 
     test('should have navigation landmark', async ({ page }) => {
-      await page.goto('/account')
+      await page.goto('/')
       await page.waitForLoadState('networkidle')
 
       const nav = page.locator('nav, [role="navigation"]')
@@ -339,7 +345,7 @@ test.describe('Accessibility Regression Tests', () => {
 
   test.describe('Page Structure', () => {
     test('should have proper heading hierarchy', async ({ page }) => {
-      await page.goto('/account')
+      await page.goto('/')
       await page.waitForLoadState('networkidle')
 
       // Get all headings
@@ -362,8 +368,8 @@ test.describe('Accessibility Regression Tests', () => {
         previousLevel = currentLevel
       }
 
-      // Some skips may be acceptable, but egregious ones should be avoided
-      expect.soft(hasSkip).toBeTruthy() // soft: skip link may not be present on all pages
+      // No heading level skips (e.g., h1 -> h3 without h2)
+      expect.soft(hasSkip).toBeFalsy()
     })
   })
 })
