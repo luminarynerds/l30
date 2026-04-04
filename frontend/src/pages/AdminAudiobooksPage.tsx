@@ -27,8 +27,9 @@ async function getAudiobooksStats() {
   return response.json()
 }
 
-async function getAudiobooksList(filters?: any) {
-  const params = new URLSearchParams(filters)
+async function getAudiobooksList(filters?: Record<string, string | undefined>) {
+  const params = new URLSearchParams()
+  if (filters) Object.entries(filters).forEach(([k, v]) => { if (v !== undefined) params.set(k, v) })
   const response = await fetch(`${API_BASE}/audiobooks?${params}`)
   if (!response.ok) throw new Error('Failed to fetch audiobooks')
   return response.json()

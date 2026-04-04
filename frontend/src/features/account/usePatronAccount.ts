@@ -55,8 +55,8 @@ export function usePatronAccount() {
     try {
       const data = await api.get(`${API_BASE}/patron/account`)
       setAccount(data)
-    } catch (err: any) {
-      setError(err.message || 'Failed to load account')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load account')
     } finally {
       setLoading(false)
     }
@@ -69,8 +69,8 @@ export function usePatronAccount() {
       )
       setTransactions(data.items)
       setTotalTransactions(data.total)
-    } catch (err: any) {
-      setError(err.message || 'Failed to load transactions')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load transactions')
     }
   }, [])
 

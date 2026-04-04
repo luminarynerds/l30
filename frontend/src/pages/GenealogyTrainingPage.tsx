@@ -49,7 +49,7 @@ function CourseCard({
   }
 
   // Parse modules if it's a JSON string
-  let parsedModules: any[] = []
+  let parsedModules: Array<{ title: string; duration: string; description: string; key_topics?: string[] }> = []
   if (course.modules) {
     try {
       parsedModules = JSON.parse(course.modules)
@@ -109,7 +109,7 @@ function CourseCard({
             </h4>
             {parsedModules.length > 0 ? (
               <div className="space-y-3">
-                {parsedModules.map((module: any, idx: number) => (
+                {parsedModules.map((module: { title: string; duration: string; description: string; key_topics?: string[] }, idx: number) => (
                   <div key={idx} className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
                     <div className="flex items-start gap-3">
                       <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />

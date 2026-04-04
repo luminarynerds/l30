@@ -36,33 +36,7 @@ interface Certification {
   completedDate?: string
 }
 
-interface Reservation {
-  id: string
-  equipmentId: string
-  equipmentName: string
-  date: string
-  timeSlot: string
-  status: 'confirmed' | 'pending' | 'cancelled'
-}
 
-const mockReservations: Reservation[] = [
-  {
-    id: '1',
-    equipmentId: '3d-printer-1',
-    equipmentName: '3D Printer (Prusa)',
-    date: '2024-02-18',
-    timeSlot: '2:00 PM - 4:00 PM',
-    status: 'confirmed',
-  },
-  {
-    id: '2',
-    equipmentId: 'vinyl-cutter',
-    equipmentName: 'Vinyl Cutter',
-    date: '2024-02-20',
-    timeSlot: '3:00 PM - 5:00 PM',
-    status: 'pending',
-  },
-]
 
 function getStatusColor(status: string): string {
   switch (status) {
@@ -179,7 +153,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<'equipment' | 'certifications' | 'reservations'>('equipment')
   const [selectedEquipment, setSelectedEquipment] = useState<string | null>(null)
   const [showReservationForm, setShowReservationForm] = useState(false)
-  const [reservations, setReservations] = useState(mockReservations)
+  // reservations state removed - tab just links to main Makerspace page
 
   const handleReserveEquipment = (equipmentId: string) => {
     setSelectedEquipment(equipmentId)

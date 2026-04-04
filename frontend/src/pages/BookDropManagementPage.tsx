@@ -20,6 +20,7 @@
  */
 
 import { useEffect, useState, useCallback, useMemo } from "react"
+import type { CheckInSession } from '../api/domains/circulation/book-drop-api'
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
@@ -150,7 +151,7 @@ export default function BookDropManagementPage(): React.ReactElement {
   )
 
   const handleSelectSession = useCallback(
-    async (session: any) => {
+    async (session: CheckInSession) => {
       if (!token) return
       await processingHook.handleSelectSession(token, session)
     },

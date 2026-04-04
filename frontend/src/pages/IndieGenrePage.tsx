@@ -39,6 +39,11 @@ const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; description:
   general: { label: 'All Ages', description: 'Content rating: All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
   teen: { label: '13+', description: 'Content rating: Teen (13+)', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
   mature: { label: '18+', description: 'Content rating: Mature (18+)', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+  ao: { label: 'Adults Only', description: 'Content rating: Adults Only', color: 'bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200' },
+  explicit: { label: 'Explicit', description: 'Content rating: Explicit', color: 'bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200' },
+  clean: { label: 'Clean', description: 'Content rating: Clean', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  unrated: { label: 'Unrated', description: 'Content rating: Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' },
+  not_rated: { label: 'Not Rated', description: 'Content rating: Not Rated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' },
 }
 
 /** Convert slug-style genre names to display-friendly format (e.g. "literary_fiction" → "Literary Fiction") */

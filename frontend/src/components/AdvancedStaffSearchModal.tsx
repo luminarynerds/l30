@@ -199,14 +199,14 @@ export function AdvancedStaffSearchModal({
       setIsListening(true);
     };
 
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
       const transcript = Array.from(event.results)
-        .map((result: any) => result[0].transcript)
+        .map((result: SpeechRecognitionResult) => result[0]?.transcript)
         .join('');
       setQuery(transcript);
     };
 
-    recognition.onerror = (event: any) => {
+    recognition.onerror = (event: Event & { error?: string }) => {
       Sentry.captureMessage('Speech recognition error: ' + String(event.error), 'warning');
       setIsListening(false);
     };

@@ -72,7 +72,7 @@ export function isLanguageLoaded(lang: Language): boolean {
  * Get a nested value from an object using dot notation
  */
 function getNestedValue(obj: unknown, path: string): unknown {
-  return path.split('.').reduce((current: any, key) => current?.[key], obj)
+  return path.split('.').reduce<unknown>((current, key) => (current as Record<string, unknown> | undefined)?.[key], obj)
 }
 
 /**

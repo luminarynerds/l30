@@ -74,8 +74,8 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       const data = await setup2FA()
       setSetupData(data)
       setStep('qr')
-    } catch (err: any) {
-      setError(err?.message || 'Failed to start 2FA setup.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to start 2FA setup.')
     } finally {
       setLoading(false)
     }
@@ -91,8 +91,8 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       setRecoveryCodes(data.recovery_codes)
       setStep('recovery-codes')
       onStatusChange()
-    } catch (err: any) {
-      setError(err?.message || 'Invalid code. Try again.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Invalid code. Try again.')
     } finally {
       setLoading(false)
     }
@@ -108,8 +108,8 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       setDisablePassword('')
       setDisableCode('')
       onStatusChange()
-    } catch (err: any) {
-      setError(err?.message || 'Failed to disable 2FA.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to disable 2FA.')
     } finally {
       setLoading(false)
     }

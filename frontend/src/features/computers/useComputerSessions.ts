@@ -47,8 +47,8 @@ export function useComputerSessions() {
     try {
       const data = await api.get(`${API_BASE}/computers/stations`)
       setStations(data.items || [])
-    } catch (err: any) {
-      setError(err.message || 'Failed to load stations')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load stations')
     } finally {
       setLoading(false)
     }
@@ -58,8 +58,8 @@ export function useComputerSessions() {
     try {
       const data = await api.get(`${API_BASE}/computers/reservations/mine`)
       setReservations(data.items || [])
-    } catch (err: any) {
-      setError(err.message || 'Failed to load reservations')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load reservations')
     }
   }, [])
 

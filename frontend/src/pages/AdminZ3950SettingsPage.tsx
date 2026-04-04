@@ -111,8 +111,8 @@ export default function AdminZ3950SettingsPage() {
       }
       setModalOpen(false);
       fetchSources();
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to save source');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save source');
     } finally {
       setSaving(false);
     }
@@ -124,8 +124,8 @@ export default function AdminZ3950SettingsPage() {
       toast.success('Source deleted');
       setDeleteConfirmId(null);
       fetchSources();
-    } catch (err: any) {
-      toast.error(err?.detail || err?.message || 'Failed to delete source');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete source');
     }
   };
 
@@ -152,8 +152,8 @@ export default function AdminZ3950SettingsPage() {
       await z3950AdminApi.seed();
       toast.success(t('admin.adminZ3950Settings.defaultSourcesLocOclcAdded'));
       fetchSources();
-    } catch (err: any) {
-      toast.error(err?.detail || 'Failed to seed defaults');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to seed defaults');
     } finally {
       setSeeding(false);
     }
@@ -163,12 +163,12 @@ export default function AdminZ3950SettingsPage() {
     try {
       await z3950AdminApi.update(source.id, { is_enabled: !source.is_enabled });
       fetchSources();
-    } catch (err: any) {
-      toast.error(err?.detail || 'Failed to toggle source');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to toggle source');
     }
   };
 
-  const updateField = (field: string, value: any) => {
+  const updateField = (field: string, value: string | number | boolean | null) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 

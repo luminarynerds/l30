@@ -6,14 +6,14 @@ interface DashboardWidget {
   type: string;
   position: { x: number; y: number };
   size: { width: number; height: number };
-  settings: Record<string, any>;
+  settings: Record<string, unknown>;
 }
 
 export function useDashboardLayout() {
   const { preferences, updatePreferences } = usePreferences();
 
   const getLayout = useCallback((): DashboardWidget[] => {
-    return preferences.dashboard_layout.widgets || [];
+    return (preferences.dashboard_layout.widgets as DashboardWidget[] | undefined) || [];
   }, [preferences.dashboard_layout]);
 
   const updateLayout = useCallback(async (widgets: DashboardWidget[]) => {

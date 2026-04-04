@@ -34,8 +34,8 @@ export const EnrollmentDialog: React.FC<EnrollmentDialogProps> = ({
       toast.success(`You are now enrolled in ${courseTitle}`);
       onOpenChange(false);
       onSuccess?.();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to enroll in course');
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Failed to enroll in course');
     } finally {
       setLoading(false);
     }

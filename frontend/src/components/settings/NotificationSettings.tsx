@@ -87,7 +87,7 @@ export function NotificationSettings() {
       >
         <div className="space-y-3">
           {NOTIFICATION_TYPES.map((type) => {
-            const isEnabled = draft.notification_preferences[type.id]?.enabled ?? true;
+            const isEnabled = (draft.notification_preferences[type.id] as { enabled?: boolean } | undefined)?.enabled ?? true;
             return (
               <div
                 key={type.id}
@@ -103,7 +103,7 @@ export function NotificationSettings() {
                       notification_preferences: {
                         ...draft.notification_preferences,
                         [type.id]: {
-                          ...draft.notification_preferences[type.id],
+                          ...(draft.notification_preferences[type.id] as Record<string, unknown> || {}),
                           enabled: checked,
                         },
                       },

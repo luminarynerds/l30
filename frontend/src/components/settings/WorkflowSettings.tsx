@@ -30,10 +30,10 @@ export function WorkflowSettings() {
       ? draft.workflow_templates
       : [];
 
-    if (currentTemplates.includes(templateId)) {
+    if ((currentTemplates as string[]).includes(templateId)) {
       setDraft({
         ...draft,
-        workflow_templates: currentTemplates.filter((id: string) => id !== templateId),
+        workflow_templates: (currentTemplates as string[]).filter((id: string) => id !== templateId),
       });
       return;
     }

@@ -39,18 +39,18 @@ export function FavoriteActionsSettings() {
 
   const handleToggleFavorite = (action: (typeof PREDEFINED_ACTIONS)[0]) => {
     const isFavorited = draft.some(
-      (f: any) =>
+      (f: string | { id: string; label: string; icon: string }) =>
         (typeof f === 'string' ? f : f.id) === action.id
     );
 
     if (isFavorited) {
-      setDraft((prev: any[]) =>
+      setDraft((prev: typeof draft) =>
         prev.filter((f) => (typeof f === 'string' ? f : f.id) !== action.id)
       );
       return;
     }
 
-    setDraft((prev: any[]) => [...prev, action]);
+    setDraft((prev: typeof draft) => [...prev, action as typeof draft[number]]);
   };
 
   const moveFavorite = (index: number, direction: -1 | 1) => {
@@ -65,7 +65,7 @@ export function FavoriteActionsSettings() {
 
   const isFavorited = (actionId: string) => {
     return draft.some(
-      (f: any) =>
+      (f: string | { id: string; label: string; icon: string }) =>
         (typeof f === 'string' ? f : f.id) === actionId
     );
   };
@@ -128,7 +128,7 @@ export function FavoriteActionsSettings() {
       {draft.length > 0 && (
         <SettingsSection title="Current Favorites">
           <div className="space-y-2 bg-earth-50 dark:bg-earth-700/30 rounded-lg p-4">
-            {draft.map((fav: any, idx: number) => {
+            {draft.map((fav: string | { id: string; label: string; icon: string }, idx: number) => {
               const label = typeof fav === 'string' ? fav : fav.label;
               return (
                 <div

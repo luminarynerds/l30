@@ -62,7 +62,7 @@ export function validateName(value: string, fieldName = 'Name'): string | null {
 /**
  * Required field validation
  */
-export function validateRequired(value: any, fieldName = 'Field'): string | null {
+export function validateRequired(value: unknown, fieldName = 'Field'): string | null {
   if (value === null || value === undefined || value === '' || (typeof value === 'string' && !value.trim())) {
     return `${fieldName} is required`
   }
@@ -106,8 +106,8 @@ export type ValidationRules<T> = {
  */
 export function validateField(
   field: string,
-  value: any,
-  rules: Record<string, (val: any) => string | null>
+  value: unknown,
+  rules: Record<string, (val: unknown) => string | null>
 ): string | null {
   const rule = rules[field]
   if (!rule) return null

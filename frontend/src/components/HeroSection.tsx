@@ -118,7 +118,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             <input
               type="search"
               id="search"
-              className="block w-full pl-14 pr-32 py-5 rounded-2xl border border-earth-200 dark:border-earth-700/50 bg-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-orange focus:border-sage-400 dark:focus:border-lsc-orange/50 focus:outline-none transition-all duration-300"
+              className="block w-full pl-14 pr-32 py-5 rounded-2xl border border-earth-200 dark:border-earth-700/50 bg-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-500 dark:placeholder:text-earth-400 focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-orange focus:border-sage-400 dark:focus:border-lsc-orange/50 focus:outline-none transition-all duration-300"
               placeholder={t('home.hero.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -126,7 +126,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             />
             <button
               onClick={handleSearch}
-              className="absolute right-3 top-3 bottom-3 px-6 bg-sage-800 dark:bg-lsc-orange hover:bg-sage-900 dark:hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-all duration-300 active:scale-95"
+              className="absolute right-3 top-3 bottom-3 px-6 bg-lsc-dark dark:bg-lsc-cream hover:bg-lsc-dark/90 dark:hover:bg-lsc-cream/90 text-white dark:text-lsc-dark rounded-xl font-medium transition-all duration-300 active:scale-95"
             >
               {t('home.hero.searchButton')}
             </button>
@@ -135,14 +135,14 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
         {showSearchChips && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs tracking-wider text-earth-700 uppercase">
+            <span className="font-mono text-xs tracking-wider text-lsc-dark dark:text-earth-300 uppercase">
               {t('home.hero.tryLabel')}
             </span>
             {quickChips.map((chip) => (
               <button
                 key={chip.key}
                 onClick={() => navigate(chip.link)}
-                className="text-xs font-medium px-3 py-1.5 rounded-lg bg-sage-50 dark:bg-lsc-orange/10 hover:bg-sage-100 dark:hover:bg-lsc-orange/20 text-sage-900 dark:text-lsc-orange border border-sage-200 dark:border-lsc-orange/10 hover:border-sage-300 dark:hover:border-lsc-orange/25 transition-all duration-300"
+                className="text-xs font-medium px-3 py-1.5 rounded-lg bg-white dark:bg-earth-800 hover:bg-sage-100 dark:hover:bg-earth-700 text-lsc-dark dark:text-earth-200 border border-sage-200 dark:border-earth-600 hover:border-sage-300 dark:hover:border-earth-500 transition-all duration-300"
               >
                 {chip.label}
               </button>

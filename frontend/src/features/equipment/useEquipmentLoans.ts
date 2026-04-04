@@ -43,8 +43,8 @@ export function useEquipmentLoans() {
       if (type) url += `&equipment_type=${type}`
       const data = await api.get(url)
       setEquipment(data.items || [])
-    } catch (err: any) {
-      setError(err.message || 'Failed to load equipment')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load equipment')
     } finally {
       setLoading(false)
     }
@@ -54,8 +54,8 @@ export function useEquipmentLoans() {
     try {
       const data = await api.get(`${API_BASE}/equipment/checkouts/mine`)
       setLoans(data.items || data || [])
-    } catch (err: any) {
-      setError(err.message || 'Failed to load loans')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load loans')
     }
   }, [])
 

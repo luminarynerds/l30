@@ -58,8 +58,8 @@ export function usePrintJobs() {
       )
       setJobs(data.items)
       setTotalJobs(data.total)
-    } catch (err: any) {
-      setError(err.message || 'Failed to load print jobs')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load print jobs')
     } finally {
       setLoading(false)
     }

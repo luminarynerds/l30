@@ -552,7 +552,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
-              {analytics.sources.map((source: any, idx: number) => (
+              {analytics.sources.map((source: { source: string; total_clicks: number; total_conversions: number; conversion_rate: number }, idx: number) => (
                 <tr key={idx} className="hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors">
                   <td className="px-3 py-2 text-earth-600 dark:text-earth-400">{source.source}</td>
                   <td className="px-3 py-2 text-right text-earth-600 dark:text-earth-400">{source.total_clicks}</td>
@@ -573,7 +573,7 @@ interface FeedbackSummaryProps {
 }
 
 const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
-  const [summary, setSummary] = useState<any>(null);
+  const [summary, setSummary] = useState<{ total_responses: number; average_rating: number | null; would_attend_again_pct: number; would_recommend_pct: number; top_sources?: Array<{ source: string; count: number }>; recent_comments?: Array<{ rating: number; what_liked?: string; what_improve?: string }> } | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -643,13 +643,13 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
       </div>
 
       {/* Top Sources */}
-      {summary.top_sources?.length > 0 && (
+      {(summary.top_sources?.length ?? 0) > 0 && (
         <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
           <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             How They Heard About Event
           </h3>
           <div className="flex flex-wrap gap-2">
-            {summary.top_sources.map((source: any, idx: number) => (
+            {summary.top_sources!.map((source: { source: string; count: number }, idx: number) => (
               <span
                 key={idx}
                 className="inline-flex items-center rounded-full border border-lsc-border dark:border-earth-600 px-3 py-1 text-xs font-medium text-earth-600 dark:text-earth-400"
@@ -662,13 +662,13 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
       )}
 
       {/* Recent Comments */}
-      {summary.recent_comments?.length > 0 && (
+      {(summary.recent_comments?.length ?? 0) > 0 && (
         <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
           <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             Recent Feedback
           </h3>
           <div className="flex flex-col divide-y divide-lsc-border dark:divide-earth-700">
-            {summary.recent_comments.map((comment: any, idx: number) => (
+            {summary.recent_comments!.map((comment: { rating: number; what_liked?: string; what_improve?: string }, idx: number) => (
               <div key={idx} className="py-3 first:pt-0 last:pb-0">
                 <div className="flex items-center gap-1 mb-1">
                   <span className="text-xs text-amber-500">

@@ -89,7 +89,7 @@ export function ResourceDistributionPanel({
       setNewResource({ title: '', description: '', resource_url: '', resource_type: '' })
       setIsAddingNew(false)
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error?.message || 'Failed to add resource')
     },
   })
@@ -101,7 +101,7 @@ export function ResourceDistributionPanel({
       setSelectedResources([])
       onResourcesSent()
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error?.message || 'Failed to send resources')
     },
   })

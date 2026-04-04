@@ -294,8 +294,8 @@ export default function StaffDashboardPage(): React.ReactElement {
   const isDeskMode = !!preferences.dashboard_layout?.desk_mode
   const toggleDeskMode = () => updatePreferences({ dashboard_layout: { ...preferences.dashboard_layout, desk_mode: !isDeskMode } })
 
-  const collapsedSections: string[] = preferences.dashboard_layout?.collapsed_sections || []
-  const hiddenSections: string[] = preferences.dashboard_layout?.hidden_sections || []
+  const collapsedSections: string[] = (preferences.dashboard_layout?.collapsed_sections as string[] | undefined) || []
+  const hiddenSections: string[] = (preferences.dashboard_layout?.hidden_sections as string[] | undefined) || []
   const isSectionCollapsed = (id: string) => collapsedSections.includes(id)
   const isSectionHidden = (id: string) => hiddenSections.includes(id)
   const toggleCollapse = (id: string) => {

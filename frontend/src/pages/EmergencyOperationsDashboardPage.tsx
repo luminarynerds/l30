@@ -105,7 +105,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
     color,
     onClick,
   }: {
-    icon: any
+    icon: typeof AlertTriangle
     title: string
     value: number | string
     color: string

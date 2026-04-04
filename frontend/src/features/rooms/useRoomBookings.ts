@@ -53,8 +53,8 @@ export function useRoomBookings() {
       if (filters?.min_capacity) url += `min_capacity=${filters.min_capacity}&`
       const data = await api.get(url)
       setRooms(data.items || [])
-    } catch (err: any) {
-      setError(err.message || 'Failed to load rooms')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load rooms')
     } finally {
       setLoading(false)
     }
@@ -64,8 +64,8 @@ export function useRoomBookings() {
     try {
       const data = await api.get(`${API_BASE}/rooms/my/reservations?upcoming_only=false&page=${page}`)
       setBookings(data.items || [])
-    } catch (err: any) {
-      setError(err.message || 'Failed to load bookings')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load bookings')
     }
   }, [])
 

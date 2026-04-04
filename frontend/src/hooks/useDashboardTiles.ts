@@ -55,7 +55,7 @@ export function useDashboardTiles() {
 
   // User's hidden tile overrides
   const hiddenTiles: string[] = useMemo(() => {
-    return preferences.dashboard_layout?.hidden_tiles || []
+    return (preferences.dashboard_layout?.hidden_tiles as string[] | undefined) || []
   }, [preferences.dashboard_layout])
 
   // Final visible set: role defaults minus hidden, plus always-visible
@@ -83,7 +83,7 @@ export function useDashboardTiles() {
   const hideTile = useCallback(
     async (id: TileId) => {
       if (ALWAYS_VISIBLE.includes(id)) return
-      const current: string[] = preferences.dashboard_layout?.hidden_tiles || []
+      const current: string[] = (preferences.dashboard_layout?.hidden_tiles as string[] | undefined) || []
       if (current.includes(id)) return
       await updatePreferences({
         dashboard_layout: {
@@ -97,7 +97,7 @@ export function useDashboardTiles() {
 
   const showTile = useCallback(
     async (id: TileId) => {
-      const current: string[] = preferences.dashboard_layout?.hidden_tiles || []
+      const current: string[] = (preferences.dashboard_layout?.hidden_tiles as string[] | undefined) || []
       await updatePreferences({
         dashboard_layout: {
           ...preferences.dashboard_layout,

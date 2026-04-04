@@ -93,7 +93,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
     hourlyRate: '',
   })
   const [newHourLog, setNewHourLog] = useState({ hours: '', description: '' })
-  const [hourLogs, setHourLogs] = useState(mockHourLogs)
+  const [hourLogs, _setHourLogs] = useState(mockHourLogs)
 
   const handleApplicationSubmit = (e: React.FormEvent) => {
     e.preventDefault()

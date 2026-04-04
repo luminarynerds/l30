@@ -55,9 +55,9 @@ export default function PrintJobDetailPanel({
       setTimeout(() => {
         onReleaseSuccess?.()
       }, 1500)
-    } catch (err: any) {
+    } catch (err: unknown) {
       const errorMessage =
-        err.response?.data?.detail || 'Failed to release print job'
+        err instanceof Error ? err.message : 'Failed to release print job'
       setError(errorMessage)
     } finally {
       setIsReleasing(false)

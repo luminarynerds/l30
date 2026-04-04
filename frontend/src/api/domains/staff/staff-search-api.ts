@@ -11,7 +11,7 @@ import { getAccessToken } from '@/utils/tokenStore'
 import type { ApiResponse } from './types'
 
 export interface StaffSearchMetadata {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface StaffSearchResult {

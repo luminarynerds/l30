@@ -47,8 +47,8 @@ export class ApiError extends Error {
 
 export interface RequestOptions {
   method?: string
-  params?: Record<string, any>
-  body?: any
+  params?: Record<string, unknown>
+  body?: unknown
   headers?: Record<string, string>
   token?: string
   skipJsonParse?: boolean
@@ -168,13 +168,13 @@ async function parseAndThrow(res: Response): Promise<never> {
 export const fetchApi = apiClient
 
 // Convenience methods
-export function get<T = any>(path: string, params?: Record<string, any>): Promise<T> {
+export function get<T = any>(path: string, params?: Record<string, unknown>): Promise<T> {
   const opts: RequestOptions = { method: 'GET' }
   if (params) opts.params = params
   return apiClient<T>(path, opts)
 }
 
-export function post<T = any>(path: string, data?: any): Promise<T> {
+export function post<T = any>(path: string, data?: unknown): Promise<T> {
   return apiClient<T>(path, { method: 'POST', body: data ? JSON.stringify(data) : undefined })
 }
 
@@ -202,18 +202,18 @@ function stripBase(url: string): string {
 }
 
 export const api = {
-  async get<T = any>(url: string, options?: { params?: Record<string, any> }): Promise<T> {
+  async get<T = any>(url: string, options?: { params?: Record<string, unknown> }): Promise<T> {
     const opts: RequestOptions = { method: 'GET' }
     if (options?.params) opts.params = options.params
     return apiClient<T>(stripBase(url), opts)
   },
-  async post<T = any>(url: string, data?: any): Promise<T> {
+  async post<T = any>(url: string, data?: unknown): Promise<T> {
     return apiClient<T>(stripBase(url), { method: 'POST', body: data ? JSON.stringify(data) : undefined })
   },
-  async put<T = any>(url: string, data?: any): Promise<T> {
+  async put<T = any>(url: string, data?: unknown): Promise<T> {
     return apiClient<T>(stripBase(url), { method: 'PUT', body: data ? JSON.stringify(data) : undefined })
   },
-  async patch<T = any>(url: string, data?: any): Promise<T> {
+  async patch<T = any>(url: string, data?: unknown): Promise<T> {
     return apiClient<T>(stripBase(url), { method: 'PATCH', body: data ? JSON.stringify(data) : undefined })
   },
   async delete<T = any>(url: string): Promise<T> {

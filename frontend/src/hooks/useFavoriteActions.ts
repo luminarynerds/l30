@@ -6,14 +6,14 @@ interface FavoriteAction {
   label: string;
   icon: string;
   action: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export function useFavoriteActions() {
   const { preferences, updatePreferences } = usePreferences();
 
   const isFavorite = useCallback((actionId: string): boolean => {
-    return preferences.favorite_actions.some((fav: any) => 
+    return preferences.favorite_actions.some((fav: FavoriteAction | string) => 
       typeof fav === 'string' ? fav === actionId : fav.id === actionId
     );
   }, [preferences.favorite_actions]);
@@ -27,7 +27,7 @@ export function useFavoriteActions() {
   }, [isFavorite, preferences.favorite_actions, updatePreferences]);
 
   const removeFavorite = useCallback(async (actionId: string) => {
-    const updated = preferences.favorite_actions.filter((fav: any) =>
+    const updated = preferences.favorite_actions.filter((fav: FavoriteAction | string) =>
       typeof fav === 'string' ? fav !== actionId : fav.id !== actionId
     );
     await updatePreferences({ favorite_actions: updated });

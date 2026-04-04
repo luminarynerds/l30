@@ -67,7 +67,7 @@ export function IndieAudiobookFormPage() {
       setAudiobookId(response.id)
       setStep('file')
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to create audiobook')
     },
   })
@@ -86,12 +86,12 @@ export function IndieAudiobookFormPage() {
       toast.success('Audiobook uploaded successfully!')
       setStep('success')
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to upload audio file')
     },
   })
 
-  const handleMetadataChange = (field: keyof AudiobookFormData, value: any) => {
+  const handleMetadataChange = (field: keyof AudiobookFormData, value: AudiobookFormData[keyof AudiobookFormData]) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
