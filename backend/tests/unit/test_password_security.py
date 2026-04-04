@@ -170,10 +170,10 @@ class TestPasswordHashing:
     def test_hash_password_very_long_password(self):
         """Test hashing very long passwords."""
         # Bcrypt has a maximum input length of 72 bytes (after encoding)
-        # But passlib handles this correctly
+        # But bcrypt handles this correctly
         long_password = "a" * 1000 + "1"
         hashed = hash_password(long_password)
-        # Should successfully hash without truncation issues (passlib handles this)
+        # Should successfully hash without truncation issues (bcrypt handles this)
         assert isinstance(hashed, str)
 
 
@@ -368,7 +368,7 @@ class TestPasswordEdgeCases:
 
     def test_password_with_null_bytes(self):
         """Test handling of null bytes in password."""
-        # Bcrypt via passlib should handle null bytes
+        # Bcrypt should handle null bytes
         password_with_null = "ValidPassword123\x00Hidden"
 
         # Should hash without errors
