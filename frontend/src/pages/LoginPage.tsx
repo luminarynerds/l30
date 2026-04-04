@@ -212,7 +212,7 @@ export default function LoginPage(): React.ReactElement {
 
             {/* Email Login */}
             {loginMethod === 'email' && (
-              <fieldset className="space-y-5" role="tabpanel" aria-labelledby="email-tab">
+              <fieldset className="space-y-5">
                 <legend className="sr-only">{t('auth.email')} login credentials</legend>
                 <div>
                   <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
@@ -268,7 +268,7 @@ export default function LoginPage(): React.ReactElement {
 
             {/* Magic Link */}
             {loginMethod === 'magic' && (
-              <fieldset className="space-y-3" role="tabpanel" aria-labelledby="magic-tab">
+              <fieldset className="space-y-3">
                 <legend className="sr-only">{t('auth.magicLink')} login</legend>
                 <label htmlFor="magic-email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream">
                   {t('auth.emailAddress')} <span className="text-red-600 dark:text-red-400" aria-label="required">*</span>
@@ -301,7 +301,7 @@ export default function LoginPage(): React.ReactElement {
 
             {/* Library Card Login */}
             {loginMethod === 'card' && (
-              <fieldset className="space-y-5" role="tabpanel" aria-labelledby="card-tab">
+              <fieldset className="space-y-5">
                 <legend className="sr-only">{t('auth.libraryCard')} login credentials</legend>
                 <div>
                   <label htmlFor="card" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
