@@ -227,11 +227,11 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                     </div>
 
                     <div className="flex gap-3">
-                      <button disabled className="flex items-center gap-2 px-4 py-2 bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 rounded-xl font-medium cursor-not-allowed opacity-60" title="Coming soon">
+                      <button disabled className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-400 rounded-xl font-medium cursor-not-allowed" title="Coming soon">
                         <Heart aria-hidden="true" className="w-4 h-4" />
                         Coming Soon
                       </button>
-                      <button disabled className="flex items-center gap-2 px-4 py-2 bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 rounded-xl font-medium cursor-not-allowed opacity-60" title="Coming soon">
+                      <button disabled className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-400 rounded-xl font-medium cursor-not-allowed" title="Coming soon">
                         <MessageSquare aria-hidden="true" className="w-4 h-4" />
                         Coming Soon
                       </button>
