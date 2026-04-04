@@ -32,7 +32,7 @@ interface UseEstateManagementReturn {
   setShowDeceasedModal: (show: boolean) => void
   setDeceasedForm: (form: MarkDeceasedRequest) => void
   setShowEstatePanel: (show: boolean) => void
-  setEstateContactForm: (form: any) => void
+  setEstateContactForm: (form: { estate_contact_name: string; estate_contact_email: string; estate_contact_phone: string; notes: string }) => void
   setEstateResolutionNotes: (notes: string) => void
   handleMarkDeceased: (token: string, patronId: number) => Promise<void>
   handleLoadEstateData: (token: string, patronId: number) => Promise<void>

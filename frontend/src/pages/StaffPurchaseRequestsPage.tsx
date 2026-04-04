@@ -215,8 +215,8 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       await addPurchaseRequestToSelection(requestId, token)
       toast.success('Added to selection list')
       loadQueue()
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to add to selection list')
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Failed to add to selection list')
     }
   }
 

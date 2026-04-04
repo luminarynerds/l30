@@ -100,7 +100,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
-              <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Post-Disaster Assessment</h1>
+              <h2 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Post-Disaster Assessment</h2>
               <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsAssessment.comprehensiveDamageDocumentationAndRecovery')}</p>
             </div>
           </div>

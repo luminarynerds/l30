@@ -105,6 +105,8 @@ export default function ResetPasswordPage(): React.ReactElement {
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <fieldset className="space-y-4">
+          <legend className="sr-only">{t('auth.resetPassword')}</legend>
           {error && (
             <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-500 rounded-lg text-red-800 dark:text-red-200 text-sm">
               {error}
@@ -145,6 +147,7 @@ export default function ResetPasswordPage(): React.ReactElement {
               required
             />
           </div>
+          </fieldset>
 
           <button
             type="submit"

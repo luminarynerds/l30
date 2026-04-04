@@ -217,7 +217,7 @@ export default function CatalogResultsList({
           </p>
           <button
             onClick={() => onRetry ? onRetry() : window.location.reload()}
-            className="mt-4 px-4 py-2 bg-forest-500 text-white rounded-lg hover:bg-forest-600"
+            className="mt-4 px-4 py-2 bg-forest-800 text-white rounded-lg hover:bg-forest-900"
           >
             {t('catalog.refreshPage')}
           </button>
@@ -239,7 +239,7 @@ export default function CatalogResultsList({
             {!preferPagination && filteredItems.length < data.total && (
               <a
                 href={`/catalog?q=${encodeURIComponent(activeQuery || '')}&page=2`}
-                className="inline-block px-7 py-[11px] min-h-[44px] border-2 border-forest-500 rounded-lg text-forest-600 dark:text-forest-500 text-sm font-bold bg-lsc-white dark:bg-earth-800 hover:bg-forest-500/10"
+                className="inline-block px-7 py-[11px] min-h-[44px] border-2 border-forest-700 rounded-lg text-forest-800 dark:text-forest-500 text-sm font-bold bg-lsc-white dark:bg-earth-800 hover:bg-forest-700/10"
               >
                 {t('catalog.results.viewAllResults', { total: data.total })}
               </a>
@@ -301,7 +301,7 @@ export default function CatalogResultsList({
               {t('catalog.results.didYouMean')}{' '}
               <button
                 onClick={() => onDidYouMeanClick(didYouMean)}
-                className="text-forest-600 dark:text-forest-500 font-semibold hover:underline"
+                className="text-forest-800 dark:text-forest-500 font-semibold hover:underline"
               >
                 &ldquo;{didYouMean}&rdquo;
               </button>

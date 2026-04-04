@@ -167,9 +167,9 @@ export default function ChildcarePage() {
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 flex flex-col"
               >
                 <div className="flex items-start justify-between mb-3">
-                  <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h2 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                     {session.name}
-                  </h3>
+                  </h2>
                   <SessionStatusBadge status={session.status} />
                 </div>
 

@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Loader2, Pencil, Save, X, BookOpen, Plus, Clock } from "lucide-react"
 import toast from "react-hot-toast"
 import type { PatronDetail } from "../types"
+import type { PatronFamilyResponse } from "../../../../api/staff-api/patrons"
 import { useAuth } from "../../../../contexts/AuthContext"
 import { fetchApi } from "../../../../api/fetchApi"
 import { useTranslation } from '@/i18n'
@@ -9,7 +10,7 @@ import { useTranslation } from '@/i18n'
 interface PatronProfileTabProps {
   patron: PatronDetail
   isLoadingFamily: boolean
-  familyData: any
+  familyData: (PatronFamilyResponse & { linked_accounts?: Array<{ id: number; first_name: string; last_name: string; relationship?: string }> }) | null
   onPatronUpdated?: (patron: PatronDetail) => void
 }
 
@@ -91,8 +92,8 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           address: address || null,
         })
       }
-    } catch (err: any) {
-      toast.error(err?.message || t('patronProfileTab.failedToUpdateProfile'))
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : t('patronProfileTab.failedToUpdateProfile'))
     } finally {
       setIsSaving(false)
     }
@@ -138,8 +139,8 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
       setShowAddMinutes(false)
       setAddMinutesValue('')
       setAddMinutesReason('')
-    } catch (err: any) {
-      toast.error(err?.message || t('patronProfileTab.failedToAddMinutes'))
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : t('patronProfileTab.failedToAddMinutes'))
     } finally {
       setIsSubmittingMinutes(false)
     }
@@ -170,8 +171,8 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
       setShowLogMinutes(false)
       setLogMinutesValue('')
       setLogMinutesNote('')
-    } catch (err: any) {
-      toast.error(err?.message || t('patronProfileTab.failedToLogMinutes'))
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : t('patronProfileTab.failedToLogMinutes'))
     } finally {
       setIsSubmittingMinutes(false)
     }
@@ -419,11 +420,11 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
         <div className="flex items-center justify-center py-8">
           <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
         </div>
-      ) : familyData && familyData.linked_accounts?.length > 0 ? (
+      ) : familyData && familyData.linked_accounts && familyData.linked_accounts.length > 0 ? (
         <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
           <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">{t('patronProfileTab.linkedAccounts')}</h4>
           <div className="space-y-2">
-            {familyData.linked_accounts.map((account: any) => (
+            {familyData.linked_accounts!.map((account) => (
               <div key={account.id} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 {account.first_name} {account.last_name} ({account.relationship})
               </div>

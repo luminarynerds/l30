@@ -80,7 +80,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             </p>
           )}
           {subtitleClosing && (
-            <p className="text-base md:text-lg text-earth-500 dark:text-earth-400 leading-relaxed">
+            <p className="text-base md:text-lg text-earth-600 dark:text-earth-400 leading-relaxed">
               {subtitleClosing}
             </p>
           )}
@@ -126,7 +126,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             />
             <button
               onClick={handleSearch}
-              className="absolute right-3 top-3 bottom-3 px-6 bg-sage-500 dark:bg-lsc-orange/90 hover:bg-sage-600 dark:hover:bg-lsc-orange text-white dark:text-lsc-dark rounded-xl font-medium transition-all duration-300 active:scale-95"
+              className="absolute right-3 top-3 bottom-3 px-6 bg-sage-800 dark:bg-lsc-orange hover:bg-sage-900 dark:hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-all duration-300 active:scale-95"
             >
               {t('home.hero.searchButton')}
             </button>
@@ -135,14 +135,14 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
         {showSearchChips && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs tracking-wider text-earth-500 uppercase">
+            <span className="font-mono text-xs tracking-wider text-earth-700 uppercase">
               {t('home.hero.tryLabel')}
             </span>
             {quickChips.map((chip) => (
               <button
                 key={chip.key}
                 onClick={() => navigate(chip.link)}
-                className="text-xs font-medium px-3 py-1.5 rounded-lg bg-sage-50 dark:bg-lsc-orange/10 hover:bg-sage-100 dark:hover:bg-lsc-orange/20 text-sage-600 dark:text-lsc-orange border border-sage-200 dark:border-lsc-orange/10 hover:border-sage-300 dark:hover:border-lsc-orange/25 transition-all duration-300"
+                className="text-xs font-medium px-3 py-1.5 rounded-lg bg-sage-50 dark:bg-lsc-orange/10 hover:bg-sage-100 dark:hover:bg-lsc-orange/20 text-sage-900 dark:text-lsc-orange border border-sage-200 dark:border-lsc-orange/10 hover:border-sage-300 dark:hover:border-lsc-orange/25 transition-all duration-300"
               >
                 {chip.label}
               </button>

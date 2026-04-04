@@ -9,7 +9,12 @@ import { useTranslation } from '@/i18n'
 
 export default function GuidanceTab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
-  const [suggestions, setSuggestions] = useState<any[]>([])
+  const [suggestions, setSuggestions] = useState<Array<{
+    id: number; title: string; description: string;
+    rationale?: string; priority: number;
+    suggested_database?: string; suggested_record_type?: string;
+    suggested_location?: string;
+  }>>([])
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(false)
 
@@ -96,7 +101,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
         </div>
       ) : (
         <div className="space-y-3">
-          {suggestions.map((s: any) => (
+          {suggestions.map((s) => (
             <div key={s.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3">

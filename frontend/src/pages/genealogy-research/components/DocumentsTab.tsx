@@ -7,7 +7,10 @@ import { useTranslation } from '@/i18n'
 
 export default function DocumentsTab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
-  const [documents, setDocuments] = useState<any[]>([])
+  const [documents, setDocuments] = useState<Array<{
+    id: number; title: string; document_type: string;
+    document_date?: string; status: string;
+  }>>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState('')
@@ -72,7 +75,7 @@ export default function DocumentsTab({ projectId }: { projectId: number }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {documents.map((doc: any) => (
+          {documents.map((doc) => (
             <div key={doc.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
               <div className="flex items-start gap-3">
                 <FileText className="w-8 h-8 text-amber-500 flex-shrink-0" />

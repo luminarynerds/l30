@@ -180,6 +180,49 @@ body {
   color: #000000 !important;
 }
 
+/* Earth palette overrides for high contrast */
+.high-contrast .text-earth-400,
+.high-contrast .text-earth-500,
+.high-contrast .text-earth-600,
+.high-contrast [class*="text-lsc-dark/"] {
+  color: #222222 !important;
+}
+
+.high-contrast .text-earth-700,
+.high-contrast .text-earth-800,
+.high-contrast .text-earth-900,
+.high-contrast .text-earth-950 {
+  color: #000000 !important;
+}
+
+.high-contrast .bg-earth-50,
+.high-contrast .bg-earth-100 {
+  background-color: #FFFFFF !important;
+}
+
+.high-contrast .bg-earth-200 {
+  background-color: #E0E0E0 !important;
+}
+
+.high-contrast .border-earth-100,
+.high-contrast .border-earth-200,
+.high-contrast .border-earth-300 {
+  border-color: #000000 !important;
+}
+
+/* Forest/sage palette overrides for high contrast */
+.high-contrast .text-forest-400,
+.high-contrast .text-forest-500,
+.high-contrast .text-forest-600 {
+  color: #1A4A40 !important;
+}
+
+.high-contrast .bg-forest-500,
+.high-contrast .bg-forest-600,
+.high-contrast .bg-forest-700 {
+  background-color: #1A4A40 !important;
+}
+
 /* Backgrounds: no subtle grays, pure white */
 .high-contrast .bg-white,
 .high-contrast .bg-gray-50,
@@ -461,10 +504,26 @@ body {
    ancestor backgrounds, we use explicit light-mode text classes in components.
    The previous rule checked element classes but not parent containers,
    causing white text to become dark inside dark parent containers.
-   
+
    If you need white text on a dark background in light mode, the element
    or a parent must have the dark bg class. Use: dark:text-white for dark mode,
    and text-white or text-lsc-cream for light mode on dark containers. */
+
+/* ============================================================================
+   WCAG 1.4.3 Contrast Fix — boost low-opacity text colors
+   Light mode: text-lsc-dark/50 (3.28:1) and /60 (4.48:1) fail on white/cream.
+   Dark mode: text-lsc-cream/50 (4.17:1 on card surfaces) fails.
+   Remap to safe opacity values that pass 4.5:1 on all backgrounds.
+   ============================================================================ */
+:root:not(.dark) [class*="text-lsc-dark/50"] {
+  color: rgb(30 26 36 / 0.75) !important;
+}
+:root:not(.dark) [class*="text-lsc-dark/60"] {
+  color: rgb(30 26 36 / 0.75) !important;
+}
+.dark [class*="text-lsc-cream/50"] {
+  color: rgb(240 236 240 / 0.65) !important;
+}
 
 :root:not(.dark) .border-gray-700,
 :root:not(.dark) .border-gray-600,

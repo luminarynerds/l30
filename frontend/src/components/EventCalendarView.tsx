@@ -143,7 +143,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
           'w-7 h-7 text-xs rounded-full flex items-center justify-center relative transition-colors',
           'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1',
           isSelected
-            ? 'bg-forest-500 text-white font-semibold'
+            ? 'bg-forest-800 text-white font-semibold'
             : isToday
               ? 'bg-blue-50 dark:bg-blue-900/30 ring-1 ring-blue-500 text-blue-600 dark:text-blue-400 font-semibold'
               : 'hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark dark:text-lsc-cream'
@@ -470,7 +470,7 @@ const MonthView = React.memo(function MonthView({
             />
           ))}
           {dayEvents.length > 3 && (
-            <div className="text-xs text-forest-600 dark:text-forest-500 font-medium">
+            <div className="text-xs text-forest-800 dark:text-forest-500 font-medium">
               +{dayEvents.length - 3} more
             </div>
           )}
@@ -513,7 +513,7 @@ const MonthView = React.memo(function MonthView({
                     className={clsx(
                       'w-full text-left px-3 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 transition-colors',
                       isSelected
-                        ? 'bg-forest-500/10 dark:bg-forest-500/20 text-forest-600 dark:text-forest-500'
+                        ? 'bg-forest-700/10 dark:bg-forest-500/20 text-forest-800 dark:text-forest-500'
                         : isToday
                           ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400'
                           : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/10'
@@ -522,7 +522,7 @@ const MonthView = React.memo(function MonthView({
                     <span className={clsx(
                       'inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold',
                       isSelected
-                        ? 'bg-forest-500 text-white'
+                        ? 'bg-forest-800 text-white'
                         : isToday
                           ? 'ring-2 ring-blue-500'
                           : ''
@@ -652,7 +652,7 @@ const WeekView = React.memo(function WeekView({
                 className={clsx(
                   'flex items-center gap-2 px-3 py-2 rounded-lg font-semibold text-sm',
                   isSelected
-                    ? 'bg-forest-500/10 dark:bg-forest-500/20 text-forest-600 dark:text-forest-500'
+                    ? 'bg-forest-700/10 dark:bg-forest-500/20 text-forest-800 dark:text-forest-500'
                     : isToday
                       ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400'
                       : 'text-lsc-dark dark:text-lsc-cream'
@@ -661,7 +661,7 @@ const WeekView = React.memo(function WeekView({
                 <span className={clsx(
                   'inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold',
                   isSelected
-                    ? 'bg-forest-500 text-white'
+                    ? 'bg-forest-800 text-white'
                     : isToday
                       ? 'ring-2 ring-blue-500'
                       : ''
@@ -705,7 +705,7 @@ const WeekView = React.memo(function WeekView({
                 className={clsx(
                   'text-center p-2 rounded-lg transition-colors',
                   isSelected
-                    ? 'bg-forest-500 text-white'
+                    ? 'bg-forest-800 text-white'
                     : isToday
                       ? 'bg-blue-50 dark:bg-blue-900/20 ring-1 ring-blue-500'
                       : ''

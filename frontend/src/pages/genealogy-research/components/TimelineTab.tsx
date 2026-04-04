@@ -5,9 +5,19 @@ import {
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 
+interface TimelineEvent {
+  id: number;
+  event_type: string;
+  event_date?: string;
+  title: string;
+  location?: string;
+  person_name?: string;
+}
+
+
 export default function TimelineTab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
-  const [events, setEvents] = useState<any[]>([])
+  const [events, setEvents] = useState<TimelineEvent[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -20,12 +30,12 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
       const { personsApi } = await import('@/api/genealogy-research-api')
       const persons = await personsApi.list(projectId)
       // Load timelines for all persons
-      const allEvents: any[] = []
+      const allEvents: TimelineEvent[] = []
       for (const person of persons.slice(0, 20)) {
         try {
           const timeline = await personsApi.getTimeline(projectId, person.id)
           if (timeline.events) {
-            allEvents.push(...timeline.events.map((e: any) => ({
+            allEvents.push(...(timeline.events as TimelineEvent[]).map((e) => ({
               ...e,
               person_name: `${person.given_names} ${person.surname || ''}`.trim(),
             })))
@@ -70,7 +80,7 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
         <div className="relative">
           <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-earth-200 dark:bg-earth-700" />
           <div className="space-y-6">
-            {events.map((event: any, i: number) => (
+            {events.map((event, i) => (
               <div key={`${event.id}-${i}`} className="relative flex gap-4 pl-4">
                 <div className={`w-5 h-5 rounded-full ${eventTypeColors[event.event_type] || 'bg-earth-400'} flex-shrink-0 z-10 ring-4 ring-white dark:ring-earth-900`} />
                 <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 flex-1">

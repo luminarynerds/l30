@@ -13,7 +13,10 @@ export default function StaffOnboardingPage(): React.ReactElement {
   const { t } = useTranslation()
   const isManager = user?.role ? MANAGER_ROLES.includes(user.role) : false
   const tab = searchParams.get('tab') || 'overview'
-  const [onboardings, setOnboardings] = useState<any[]>([])
+  const [onboardings, setOnboardings] = useState<Array<{
+    id: number; user_id: number; user_name?: string;
+    department: string; position: string; status?: string;
+  }>>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -61,7 +64,7 @@ export default function StaffOnboardingPage(): React.ReactElement {
           <div className="text-earth-500">{t('staff.onboarding.noRecords', 'No onboarding records found.')}</div>
         ) : (
           <div className="space-y-3">
-            {onboardings.map((ob: any) => (
+            {onboardings.map((ob) => (
               <div key={ob.id} className="p-4 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900">
                 <div className="flex justify-between items-center">
                   <div>

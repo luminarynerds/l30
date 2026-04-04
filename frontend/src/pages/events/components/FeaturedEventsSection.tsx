@@ -44,7 +44,7 @@ export default function FeaturedEventsSection({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-2">
                     {!settings.quietMode && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-800 text-white">
                         <Star className="w-3 h-3" aria-hidden="true" />
                         {t('events.featured')}
                       </span>
@@ -81,7 +81,7 @@ export default function FeaturedEventsSection({
                     e.stopPropagation()
                     onRegister(event)
                   }}
-                  className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold bg-forest-500 hover:bg-forest-600 text-white transition-colors"
+                  className="mt-3 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold bg-forest-800 hover:bg-forest-900 text-white transition-colors"
                 >
                   <UserPlus aria-hidden="true" className="w-4 h-4" />
                   {event.spots_remaining === 0 ? t('events.waitlist') : t('events.register')}

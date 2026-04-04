@@ -282,8 +282,9 @@ export default function CardApplicationPage(): React.ReactElement {
               </h2>
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Personal Information */}
-                <div>
-                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                <fieldset>
+                  <legend className="sr-only">Personal Information</legend>
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4" aria-hidden="true">
                     <User className="w-5 h-5" />
                     Personal Information
                   </h3>
@@ -319,11 +320,12 @@ export default function CardApplicationPage(): React.ReactElement {
                       />
                     </div>
                   </div>
-                </div>
+                </fieldset>
 
                 {/* Contact Information */}
-                <div>
-                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                <fieldset>
+                  <legend className="sr-only">Contact Information</legend>
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4" aria-hidden="true">
                     <Mail className="w-5 h-5" />
                     Contact Information
                   </h3>
@@ -371,11 +373,12 @@ export default function CardApplicationPage(): React.ReactElement {
                       />
                     </div>
                   </div>
-                </div>
+                </fieldset>
 
                 {/* Address */}
-                <div>
-                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                <fieldset>
+                  <legend className="sr-only">Address</legend>
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4" aria-hidden="true">
                     <MapPin className="w-5 h-5" />
                     Address
                   </h3>
@@ -460,11 +463,12 @@ export default function CardApplicationPage(): React.ReactElement {
                       </div>
                     </div>
                   </div>
-                </div>
+                </fieldset>
 
                 {/* ID Verification (Optional) */}
-                <div>
-                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                <fieldset>
+                  <legend className="sr-only">ID Verification (Optional)</legend>
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4" aria-hidden="true">
                     <IdCard className="w-5 h-5" />
                     ID Verification (Optional)
                   </h3>
@@ -505,7 +509,7 @@ export default function CardApplicationPage(): React.ReactElement {
                       />
                     </div>
                   </div>
-                </div>
+                </fieldset>
 
                 {/* Error Message */}
                 {submitStatus === 'error' && (
@@ -546,6 +550,8 @@ export default function CardApplicationPage(): React.ReactElement {
             Check Your Application Status
           </h2>
           <form onSubmit={handleCheckStatus} className="space-y-6">
+            <fieldset className="space-y-4">
+            <legend className="sr-only">Check Your Application Status</legend>
             <div>
               <label htmlFor="check_email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                 Email Address
@@ -567,6 +573,7 @@ export default function CardApplicationPage(): React.ReactElement {
                 <p className="text-red-700 dark:text-red-400">{errorMessage}</p>
               </div>
             )}
+            </fieldset>
 
             <button
               type="submit"

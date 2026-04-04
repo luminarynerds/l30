@@ -150,7 +150,7 @@ export default function CatalogSearchBar({
           type="submit"
           disabled={isLoading}
           className={clsx(
-            'px-8 py-3 min-h-[48px] rounded-xl bg-forest-500 hover:bg-forest-600 dark:bg-forest-500 dark:hover:bg-forest-600 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation',
+            'px-8 py-3 min-h-[48px] rounded-xl bg-forest-800 hover:bg-forest-900 dark:bg-forest-700 dark:hover:bg-forest-800 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation',
             reduceMotion && 'transition-none',
           )}
         >

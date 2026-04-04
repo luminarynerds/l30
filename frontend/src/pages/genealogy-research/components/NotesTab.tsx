@@ -8,6 +8,19 @@ import {
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 
+interface ResearchNote {
+  id: number;
+  title: string;
+  content: string;
+  note_type: string;
+  priority: number;
+  is_pinned: boolean;
+  is_resolved: boolean;
+  sources?: string;
+  created_at: string;
+}
+
+
 function AddNoteModal({ projectId, onClose, onCreated }: {
   projectId: number
   onClose: () => void
@@ -33,7 +46,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
         ...formData,
         project_id: projectId,
         is_resolved: false,
-      } as any)
+      } as Record<string, unknown>)
       toast.success('Research note created')
       onCreated()
     } catch {
@@ -107,7 +120,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
 
 export default function ResearchNotesTab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
-  const [notes, setNotes] = useState<any[]>([])
+  const [notes, setNotes] = useState<ResearchNote[]>([])
   const [loading, setLoading] = useState(true)
   const [showAddNote, setShowAddNote] = useState(false)
   const [typeFilter, setTypeFilter] = useState('')
@@ -134,7 +147,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
     }
   }
 
-  async function handleToggleResolved(note: any) {
+  async function handleToggleResolved(note: ResearchNote) {
     try {
       const { researchNotesApi } = await import('@/api/genealogy-research-api')
       await researchNotesApi.update(projectId, note.id, { is_resolved: !note.is_resolved })
@@ -145,7 +158,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
     }
   }
 
-  async function handleTogglePinned(note: any) {
+  async function handleTogglePinned(note: ResearchNote) {
     try {
       const { researchNotesApi } = await import('@/api/genealogy-research-api')
       await researchNotesApi.update(projectId, note.id, { is_pinned: !note.is_pinned })
@@ -248,7 +261,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
         </div>
       ) : (
         <div className="space-y-3">
-          {filteredNotes.map((note: any) => (
+          {filteredNotes.map((note) => (
             <div key={note.id} className={`bg-white dark:bg-earth-800 rounded-lg border-l-4 border border-earth-200 dark:border-earth-700 p-4 ${
               note.is_pinned ? 'border-l-amber-400 !border-amber-200 dark:border-amber-800 dark:!border-amber-800' : (noteTypeColors[note.note_type] || 'border-l-earth-400')
             } ${note.is_resolved ? 'opacity-60' : ''}`}>

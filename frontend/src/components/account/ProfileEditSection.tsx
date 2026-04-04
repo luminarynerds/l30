@@ -74,7 +74,8 @@ export function ProfileEditSection() {
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
           Update your account details and contact information.
         </p>
-        <div className="space-y-3">
+        <fieldset className="space-y-3">
+          <legend className="sr-only">Profile Information</legend>
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Name
@@ -112,7 +113,8 @@ export function ProfileEditSection() {
           </div>
 
           {showEmailChange && (
-            <div className="p-3 bg-lsc-orange/5 border border-lsc-orange/20 rounded-xl space-y-2">
+            <fieldset className="p-3 bg-lsc-orange/5 border border-lsc-orange/20 rounded-xl space-y-2">
+              <legend className="sr-only">Change email address</legend>
               <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
                 Enter your new email and current password to request a change.
                 A verification link will be sent to your new email.
@@ -141,7 +143,7 @@ export function ProfileEditSection() {
                 ) : null}
                 Send Verification
               </button>
-            </div>
+            </fieldset>
           )}
 
           <div>
@@ -184,7 +186,7 @@ export function ProfileEditSection() {
             )}
             Save Changes
           </button>
-        </div>
+        </fieldset>
       </div>
     </div>
   )

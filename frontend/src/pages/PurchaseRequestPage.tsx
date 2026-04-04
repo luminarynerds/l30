@@ -134,8 +134,8 @@ export default function PurchaseRequestPage(): React.ReactElement {
       setDupCheck(null)
       setActiveTab('history')
       setPage(1)
-    } catch (err: any) {
-      const msg = err?.detail || err?.message || 'Failed to submit request'
+    } catch (err: unknown) {
+      const msg = (err instanceof Error ? err.message : null) || 'Failed to submit request'
       toast.error(msg)
     } finally {
       setIsSubmitting(false)

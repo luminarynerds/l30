@@ -198,8 +198,8 @@ export default function StaffDonationsPage(): React.ReactElement {
       toast.success('Donation logged successfully')
       setIntakeForm({ ...EMPTY_FORM })
       loadStats()
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to log donation')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to log donation')
     } finally {
       setIsSubmitting(false)
     }
@@ -254,8 +254,8 @@ export default function StaffDonationsPage(): React.ReactElement {
       setProcessForm({ catalog_item_id: '', create_new: true, location: '' })
       loadQueue()
       loadStats()
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to process donation')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to process donation')
     }
   }
 

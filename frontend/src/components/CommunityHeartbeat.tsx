@@ -59,7 +59,7 @@ export default function CommunityHeartbeat({ openStatus, upcomingEvent }: Commun
         {open ? (
           <>
             <span className="w-2 h-2 rounded-full bg-forest-500 motion-safe:animate-pulse" aria-hidden="true" />
-            <span className="text-forest-600 dark:text-forest-400 font-medium">
+            <span className="text-forest-800 dark:text-forest-400 font-medium">
               {openStatus?.closes_at
                 ? t('home.heartbeat.openUntil', { time: formatTo12Hour(openStatus.closes_at) })
                 : t('home.heartbeat.open')}

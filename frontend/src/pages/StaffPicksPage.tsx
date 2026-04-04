@@ -371,9 +371,9 @@ export default function StaffPicksPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Staff Picks
-              </h1>
+              </h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 Create and manage curated reading lists for patrons
               </p>

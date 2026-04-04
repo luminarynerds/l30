@@ -170,9 +170,9 @@ export default function BookClubDetailPage(): React.ReactElement {
           <div className="space-y-6">
             {/* Members */}
             <div>
-              <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
+              <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
                 Members ({club.members.length})
-              </h3>
+              </h2>
               {club.members.length > 0 ? (
                 <div className="grid sm:grid-cols-2 gap-3">
                   {club.members.map((member) => {
@@ -255,9 +255,9 @@ export default function BookClubDetailPage(): React.ReactElement {
                       </span>
                     </div>
                     <div>
-                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                      <h2 className="font-medium text-base text-lsc-dark dark:text-lsc-cream">
                         {mtg.title || 'Book Club Meeting'}
-                      </h4>
+                      </h2>
                       <div className="flex flex-wrap items-center gap-3 mt-1">
                         <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                           <Clock className="w-3.5 h-3.5" />

@@ -7,7 +7,10 @@ import { useTranslation } from '@/i18n'
 
 export default function DNATab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
-  const [profiles, setProfiles] = useState<any[]>([])
+  const [profiles, setProfiles] = useState<Array<{
+    id: number; test_type: string; testing_company?: string;
+    haplogroup?: string; kit_number?: string;
+  }>>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export default function DNATab({ projectId }: { projectId: number }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {profiles.map((profile: any) => (
+          {profiles.map((profile) => (
             <div key={profile.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
               <div className="flex items-center gap-3 mb-2">
                 <Dna className="w-5 h-5 text-purple-500" />

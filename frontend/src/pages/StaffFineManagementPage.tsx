@@ -99,8 +99,8 @@ function ActiveFinesTab({ token }: { token: string }) {
         fine_type: typeFilter || undefined,
       }))
       setFines(result.fines || [])
-    } catch (e: any) {
-      toast.error(e.message || "Failed to load fines")
+    } catch (e: unknown) {
+      toast.error((e instanceof Error ? e.message : null) || "Failed to load fines")
     } finally {
       setLoading(false)
     }
@@ -318,8 +318,8 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
       }
       toast.success(isPartial ? "Partial payment recorded" : "Payment recorded")
       onSuccess()
-    } catch (e: any) {
-      toast.error(e.message || "Payment failed")
+    } catch (e: unknown) {
+      toast.error((e instanceof Error ? e.message : null) || "Payment failed")
     } finally {
       setSubmitting(false)
     }
@@ -401,8 +401,8 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
       await finesApi.waiveFine(token, fine.id, reason.trim())
       toast.success("Fine waived")
       onSuccess()
-    } catch (e: any) {
-      toast.error(e.message || "Waive failed")
+    } catch (e: unknown) {
+      toast.error((e instanceof Error ? e.message : null) || "Waive failed")
     } finally {
       setSubmitting(false)
     }
@@ -584,8 +584,8 @@ function PendingChecksTab({ token }: { token: string }) {
     try {
       const result = await finesApi.getPendingChecks(token)
       setChecks(result.checks || [])
-    } catch (e: any) {
-      toast.error(e.message || "Failed to load pending checks")
+    } catch (e: unknown) {
+      toast.error((e instanceof Error ? e.message : null) || "Failed to load pending checks")
     } finally {
       setLoading(false)
     }
@@ -598,8 +598,8 @@ function PendingChecksTab({ token }: { token: string }) {
       await finesApi.markCheckCleared(token, paymentId)
       toast.success(t('staffFineManagement.checkMarkedAsCleared'))
       loadChecks()
-    } catch (e: any) {
-      toast.error(e.message || "Failed to clear check")
+    } catch (e: unknown) {
+      toast.error((e instanceof Error ? e.message : null) || "Failed to clear check")
     }
   }
 
@@ -608,8 +608,8 @@ function PendingChecksTab({ token }: { token: string }) {
       await finesApi.markCheckBounced(token, paymentId)
       toast.success(t('staffFineManagement.checkMarkedAsBounced'))
       loadChecks()
-    } catch (e: any) {
-      toast.error(e.message || "Failed to mark bounced")
+    } catch (e: unknown) {
+      toast.error((e instanceof Error ? e.message : null) || "Failed to mark bounced")
     }
   }
 

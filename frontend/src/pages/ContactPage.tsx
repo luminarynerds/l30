@@ -163,6 +163,8 @@ export default function ContactPage(): React.ReactElement {
           Send Us a Message
         </h2>
         <form onSubmit={handleSubmit} className="space-y-6">
+          <fieldset className="space-y-6">
+          <legend className="sr-only">Send Us a Message</legend>
           <div className="grid md:grid-cols-2 gap-6">
             {/* Name */}
             <div>
@@ -237,6 +239,7 @@ export default function ContactPage(): React.ReactElement {
               placeholder={t('contact.howCanWeHelpYou')}
             />
           </div>
+          </fieldset>
 
           {/* Submit Status */}
           {submitStatus === 'success' && (

@@ -282,7 +282,7 @@ export default function StaffAudiobookReviewPage() {
       toast.success('Audiobook approved!')
       refetch()
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to approve')
     },
   })
@@ -294,7 +294,7 @@ export default function StaffAudiobookReviewPage() {
       toast.success('Audiobook rejected')
       refetch()
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to reject')
     },
   })
@@ -306,7 +306,7 @@ export default function StaffAudiobookReviewPage() {
       toast.success('Revision requested')
       refetch()
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to request revision')
     },
   })

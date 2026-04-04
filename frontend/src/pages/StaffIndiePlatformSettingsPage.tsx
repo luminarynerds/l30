@@ -39,7 +39,7 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
   const saveMutation = useMutation({
     mutationFn: async () => {
       const changedKeys = Object.keys(localSettings).filter((k) => {
-        return JSON.stringify(localSettings[k]) !== JSON.stringify((settings as any)?.[k])
+        return JSON.stringify(localSettings[k]) !== JSON.stringify((settings as Record<string, any>)?.[k])
       })
       if (changedKeys.length === 0) return
       const payload = changedKeys.map((key) => ({ key, value: localSettings[key] }))
@@ -67,7 +67,7 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['indie-update-types'] }),
   })
 
-  const setSetting = useCallback((key: string, value: any) => {
+  const setSetting = useCallback((key: string, value: unknown) => {
     setLocalSettings((prev) => ({ ...prev, [key]: value }))
     setDirty(true)
   }, [])
@@ -90,7 +90,7 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
 
   const removeReaction = useCallback((slug: string) => {
     const current = localSettings.reaction_types || []
-    setSetting('reaction_types', current.filter((r: any) => r.slug !== slug))
+    setSetting('reaction_types', current.filter((r: { slug: string; label: string }) => r.slug !== slug))
   }, [localSettings.reaction_types, setSetting])
 
   if (isLoading) {
@@ -249,7 +249,7 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
           Reaction Types
         </h2>
         <div className="space-y-2 mb-4">
-          {(localSettings.reaction_types || []).map((r: any) => (
+          {(localSettings.reaction_types || []).map((r: { slug: string; label: string }) => (
             <div key={r.slug} className="flex items-center justify-between py-2 border-b border-lsc-border dark:border-earth-700 last:border-0">
               <div>
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{r.label}</span>
