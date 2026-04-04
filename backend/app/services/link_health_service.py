@@ -355,9 +355,7 @@ class LinkHealthService:
         self, summary: LinkHealthSummary, check: LinkHealthCheck
     ) -> LinkHealthAlert:
         """Create alert for broken link."""
-        severity = "critical" if summary.source in (
-            LinkSource.palace, LinkSource.kanopy
-        ) else "warning"
+        severity = "critical" if summary.source == LinkSource.palace else "warning"
 
         alert = LinkHealthAlert(
             url_hash=summary.url_hash,
@@ -514,18 +512,13 @@ class LinkHealthService:
 
     async def check_digital_platform_endpoints(self) -> dict[str, Any]:
         """
-        Check critical digital platform endpoints (Palace Project, Kanopy, etc.).
+        Check critical digital platform endpoints (Palace Project).
         """
         endpoints = [
             {
                 "url": "https://circulation.thepalaceproject.org/",
                 "source": LinkSource.palace,
                 "name": "Palace Project API",
-            },
-            {
-                "url": "https://www.kanopy.com/",
-                "source": LinkSource.kanopy,
-                "name": "Kanopy Website",
             },
         ]
 

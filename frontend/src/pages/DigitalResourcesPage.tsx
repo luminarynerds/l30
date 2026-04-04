@@ -4,7 +4,7 @@ import {
   Monitor, Newspaper, GraduationCap, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
   Sparkles, Clock, Zap, ExternalLink, Shield,
-  Film, BookOpen, PenLine, Play, ClipboardCheck,
+  BookOpen, PenLine, Play, ClipboardCheck,
   ArrowRight,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
@@ -53,9 +53,7 @@ const useCaseGuide = [
   { need: 'New eBooks & audiobooks', service: 'Palace Project', note: 'Open-source, no middlemen' },
   { need: 'Classic literature', service: 'Project Gutenberg', note: 'Free forever, 75,000+ titles' },
   { need: 'Independent authors', service: 'Indie Authors', note: 'Staff-vetted catalog' },
-  { need: 'Indie films & documentaries', service: 'Kanopy', note: '10 plays/month' },
   { need: 'Music to keep', service: 'Freegal', note: '5 downloads/week, yours forever' },
-  { need: 'Movies & TV', service: 'Kanopy', note: 'Indie + documentaries' },
   { need: 'Newspapers & magazines', service: 'PressReader', note: '7,000+ publications' },
   { need: 'Learn a language', service: 'Mango Languages', note: '70+ languages' },
   { need: 'Professional skills', service: 'LinkedIn Learning', note: 'Certificates included' },
@@ -68,12 +66,12 @@ const faqs = [
     answer: 'The Palace Project is a free, open-source app built by libraries (originally by NYPL as SimplyE). It connects directly to library collections without corporate middlemen. No tracking, no upsells, no vendor lock-in. Your library controls the catalog, and the code is open for anyone to inspect.',
   },
   {
-    question: 'Why did the library switch away from OverDrive and Hoopla?',
-    answer: 'The costs were unsustainable and the value kept shrinking. OverDrive\'s private equity ownership meant rising prices and less control. Hoopla\'s pay-per-use model made budgeting unpredictable. Between Palace Project (eBooks, audiobooks), Kanopy (indie films, documentaries), Project Gutenberg (75,000+ free classics), and our Indie Authors catalog, you now have more variety from open, library-controlled sources. The savings are funding MakerSpace 3.0.',
+    question: 'Why did the library switch away from commercial digital platforms?',
+    answer: 'The costs were unsustainable and the value kept shrinking. Vendor consolidation meant rising prices and less control. Pay-per-use models made budgeting unpredictable. Between Palace Project (eBooks, audiobooks), Project Gutenberg (75,000+ free classics), and our Indie Authors catalog, you now have more variety from open, library-controlled sources. The savings are funding MakerSpace 3.0.',
   },
   {
     question: 'Most of these services don\'t have waitlists?',
-    answer: 'Correct. Palace Project, Kanopy, Gutenberg, and Freegal all use models where content is always available instantly. No holds, no waiting. Some titles on Palace Project may still have limited licenses, but most open content is always available.',
+    answer: 'Correct. Palace Project, Gutenberg, and Freegal all use models where content is always available instantly. No holds, no waiting. Some titles on Palace Project may still have limited licenses, but most open content is always available.',
   },
   {
     question: "Why can't I use Ancestry from home?",
@@ -87,7 +85,7 @@ const faqs = [
   },
   {
     question: 'Do these apps track me?',
-    answer: 'Palace Project is open-source and designed with privacy in mind - no tracking beyond what\'s needed for borrowing. For third-party services like Kanopy and Freegal, we link to each privacy policy so you can decide. What we do control: our in-library AI tools run locally and don\'t send your data anywhere. If you want us to dig into a specific service, ask.',
+    answer: 'Palace Project is open-source and designed with privacy in mind - no tracking beyond what\'s needed for borrowing. For third-party services like Freegal, we link to each privacy policy so you can decide. What we do control: our in-library AI tools run locally and don\'t send your data anywhere. If you want us to dig into a specific service, ask.',
   },
 ]
 
@@ -336,25 +334,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
         service: 'Indie Authors',
         getStarted: ['Browse the indie catalog from the library website', 'Sign in with your library card to borrow', 'Read on any device with a browser'],
         dataRemoval: 'No separate account. Borrowing history is tied to your library card. Contact the library to request data removal.',
-      },
-    },
-    {
-      name: 'Kanopy',
-      description: t('digitalResources.independentFilmsDocumentariesAndEducational'),
-      icon: Film,
-      details: 'Stream award-winning indie films, thought-provoking documentaries, and educational content. 10 plays per month with your library card.',
-      timeEstimate: '3 minutes',
-      difficulty: 'easy',
-      accountRequirements: 'Library card number only',
-      deviceSupport: 'Desktop + Mobile + App + Smart TV',
-      features: ['Independent & art-house films', 'Documentaries & educational content', '10 plays per month', 'No waitlists', 'Stream on any device'],
-      offlineAccess: false,
-      downloadLimits: '10 plays per month',
-      privacyPolicyUrl: 'https://www.kanopy.com/privacy',
-      usageGuide: {
-        service: 'Kanopy',
-        getStarted: ['Visit kanopy.com and select our library', 'Sign in with your library card number', 'Start streaming films and documentaries (10 plays per month)'],
-        dataRemoval: 'Contact Kanopy support to request account deletion. Viewing history is cleared when your account is removed.',
       },
     },
   ], [t])
@@ -632,7 +611,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
           <div className="space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                Looking for OverDrive, Libby, or Hoopla?
+                Looking for our old digital platforms?
               </h2>
               <span className="text-xs font-medium text-green-700 dark:text-green-400 bg-green-100 dark:bg-green-900/40 px-2 py-0.5 rounded-full">
                 Transition completed March 2026

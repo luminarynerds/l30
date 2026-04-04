@@ -14,7 +14,7 @@
     "communityShaped": "Community-Shaped",
     "communityShapedText": "Listening sessions informed every decision, from how our AI talks to what biases we test for.",
     "contactUs": "Contact Us",
-    "digitalIntro": "For years we used OverDrive (Libby) and Hoopla because our patrons needed digital access. But the economics were never fair to libraries, and the model has only gotten worse. We decided it was time to do something about it.",
+    "digitalIntro": "For years we relied on commercial digital platforms because our patrons needed digital access. But the economics were never fair to libraries, and the model has only gotten worse. We decided it was time to do something about it.",
     "digitalResourceUsage": "Digital resource usage",
     "doInstead1Bold": "Palace Project",
     "doInstead1Prefix": "Joining",
@@ -49,8 +49,8 @@
     "palace2": "No per-circulation fees, no platform lock-in",
     "palace3": "Patron data stays with the library, not a vendor",
     "palace4": "Open source, so we can audit and contribute to the code",
-    "physicalVsEbook": "When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook through OverDrive, we're renting access under terms set by publishers who charge libraries 3-5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months. Hoopla's pay-per-use model looks simpler, but costs add up fast and we have zero control over the catalog.",
-    "platformControl": "Worse, these platforms control the relationship between our library and our patrons. The reading data, the recommendations, the interface: all of it belongs to a corporation, not to us and not to you. When OverDrive was acquired by KKR (a private equity firm), that made the stakes even clearer. Our patrons' reading habits shouldn't be a line item on a leveraged buyout spreadsheet.",
+    "physicalVsEbook": "When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook through commercial platforms, we're renting access under terms set by publishers who charge libraries 3-5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months. Pay-per-use models look simpler, but costs add up fast and we have zero control over the catalog.",
+    "platformControl": "Worse, these platforms control the relationship between our library and our patrons. The reading data, the recommendations, the interface: all of it belongs to a corporation, not to us and not to you. When major platforms changed hands through private equity acquisitions, that made the stakes even clearer. Our patrons' reading habits shouldn't be a line item on a leveraged buyout spreadsheet.",
     "poweredByOpenSource": "Powered by open source",
     "poweredByOpenSourceText": "Our library system is MIT-licensed and free forever. Your library's data and your library's future belong to you, permanently. We believe every library deserves software as committed to its community as its librarians are, and we built this to be given away.",
     "presetADHD": "ADHD Focus",
@@ -112,7 +112,7 @@
         "title": "The Platform"
       }
     },
-    "transitionNote": "This transition won't happen overnight. We'll maintain some OverDrive access during the switch so nobody loses their digital holds. But we're committed to building a digital collection that we actually own, on a platform that answers to libraries instead of shareholders.",
+    "transitionNote": "This transition is complete. We're now running entirely on open platforms we control. Our digital collection lives on infrastructure that answers to libraries instead of shareholders.",
     "transparencyReport": "Transparency report",
     "transparent": "Transparent",
     "transparentText": "Every feature includes plain-language explanations. We publish our AI Evaluation Scorecard so you can hold us accountable.",
@@ -2778,7 +2778,7 @@
     "whatDoYouNeed": "What do you need?",
     "noSingleVendor": "No single vendor has everything, so we've assembled the best from multiple sources.",
     "browseStream": "Browse streaming movies & TV",
-    "browseStreamDesc": "Kanopy and Hoopla have thousands of films and shows ready to stream.",
+    "browseStreamDesc": "Stream films, documentaries, and shows through Palace Project.",
     "essentials": "Start Here",
     "essentialsDesc": "These four services cover most digital needs. No waitlists, instant access, and staff-vetted.",
     "goDeeper": "Go Deeper",
@@ -5883,7 +5883,8 @@
     "weCouldNotRunYour": "We could not run your search. Please try again.",
     "searchMoviesAudiobooksMusic": "Search movies, audiobooks, music...",
     "noResultsFoundTryA": "No results found. Try a different search.",
-    "youHaveNoActiveCheckouts": "You have no active checkouts right now."
+    "youHaveNoActiveCheckouts": "You have no active checkouts right now.",
+    "browseStreamDesc": "Stream films, documentaries, and shows through Palace Project."
   },
   "streamingReports": {
     "youDonTHavePermission": "You don't have permission to view this page.",

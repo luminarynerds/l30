@@ -42,7 +42,6 @@ class LinkStatus(str, Enum):
 class LinkSource(str, Enum):
     """Source/category of the link being monitored."""
     palace = "palace"
-    kanopy = "kanopy"
     external_resource = "external_resource"
     catalog_link = "catalog_link"
     lesson_resource = "lesson_resource"

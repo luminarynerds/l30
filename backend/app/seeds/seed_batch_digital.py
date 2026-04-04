@@ -149,8 +149,6 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
              "support@overdrive.com", "1-216-573-6886", "Tom Baker", "tom.baker@overdrive.com"),
             ("Ancestry / ProQuest", "Ancestry", "https://www.ancestrylibrary.com",
              "libraryedition@ancestry.com", "1-800-262-3787", "Lisa Park", "lisa.park@ancestry.com"),
-            ("Kanopy", "Kanopy", "https://www.kanopy.com",
-             "support@kanopy.com", "1-888-526-6797", "David Nguyen", "david.n@kanopy.com"),
             ("Consumer Reports", "ConsReports", "https://www.consumerreports.org",
              "library@consumerreports.org", "1-800-333-0663", "Amy Foster", "amy.f@cr.org"),
             ("Mango Languages", "Mango", "https://mangolanguages.com",
@@ -182,7 +180,6 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             ("ProQuest Central", "academic", 2, "https://search.proquest.com", 5800.00),
             ("OverDrive Digital Collection", "ebooks", 3, "https://library.overdrive.com", 12000.00),
             ("Ancestry Library Edition", "genealogy", 4, "https://www.ancestrylibrary.com", 2800.00),
-            ("Kanopy Streaming", "streaming_video", 5, "https://library.kanopy.com", 6000.00),
             ("Consumer Reports Online", "general_reference", 6, "https://www.consumerreports.org/library", 1200.00),
             ("Mango Languages", "language_learning", 7, "https://connect.mangolanguages.com", 3500.00),
         ]

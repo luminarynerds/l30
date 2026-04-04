@@ -92,7 +92,7 @@ async def unified_search(
     q: str = Query(..., min_length=1, max_length=500, description="Search query"),
     sources: str | None = Query(
         None,
-        description="Comma-separated list of sources to search (local,palace,kanopy,indie)",
+        description="Comma-separated list of sources to search (local,palace,indie)",
     ),
     formats: str | None = Query(
         None,
@@ -116,7 +116,6 @@ async def unified_search(
     This endpoint provides unified search across:
     - **Local catalog**: Physical books, DVDs, CDs, etc.
     - **Palace Project**: Digital ebooks and audiobooks (open-source)
-    - **Kanopy**: Streaming films and documentaries
     - **Indie**: Staff-vetted indie author ebooks
 
     Results are automatically deduplicated by ISBN, so a title available
@@ -186,12 +185,6 @@ async def get_available_sources():
                 "id": "palace",
                 "name": "Palace Project",
                 "description": "Open-source ebooks and audiobooks",
-                "enabled": True,
-            },
-            {
-                "id": "kanopy",
-                "name": "Kanopy",
-                "description": "Streaming films and documentaries",
                 "enabled": True,
             },
             {

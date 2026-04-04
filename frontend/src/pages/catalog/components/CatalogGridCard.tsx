@@ -40,7 +40,6 @@ function StatusIndicator({ status, className }: { status: string; className?: st
 const SOURCE_BADGE_COLORS: Record<string, string> = {
   local: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
   indie: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
-  kanopy: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
 }
 
 interface CatalogGridCardProps {

@@ -4,7 +4,6 @@ Unified Search Service.
 Provides server-side unified search across physical catalog and digital collections:
 - Local catalog items (physical books, DVDs, etc.)
 - Palace Project digital content (ebooks, audiobooks)
-- Streaming services (Kanopy)
 - Indie ebooks
 
 Features:
@@ -38,7 +37,6 @@ class ContentSource(str, Enum):
     """Source of search result."""
     LOCAL = "local"
     PALACE = "palace"
-    KANOPY = "kanopy"
     INDIE = "indie"
 
 
