@@ -214,7 +214,7 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6 max-w-3xl">
-            For years we used OverDrive (Libby) and Hoopla because our patrons needed digital access. But the economics were never fair to libraries, and the model has only gotten worse. We decided it was time to do something about it.
+            For years we relied on commercial digital platforms because our patrons needed digital access. But the economics were never fair to libraries, and the model has only gotten worse. We decided it was time to do something about it.
           </p>
 
           <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-6 border border-lsc-border dark:border-earth-500 mb-6">
@@ -238,7 +238,7 @@ export default function AboutPage(): React.ReactElement {
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook through OverDrive, we're renting access under terms set by publishers who charge libraries 3-5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months. Hoopla's pay-per-use model looks simpler, but costs add up fast and we have zero control over the catalog.
+                When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook through commercial platforms, we're renting access under terms set by publishers who charge libraries 3-5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months. Pay-per-use models look simpler, but costs add up fast and we have zero control over the catalog.
               </p>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
                 These platforms also control the relationship between our library and our patrons. The reading data, the recommendations, the interface — all managed by a vendor, not by us. As ownership of these platforms has changed hands, the stakes have only gotten clearer. We believe your reading habits should stay between you and your library.
@@ -302,7 +302,7 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed mt-6 max-w-3xl">
-            This transition won't happen overnight. We'll maintain some OverDrive access during the switch so nobody loses their digital holds. But we're committed to building a digital collection that we actually own, on a platform that answers to libraries instead of shareholders.
+            This transition is complete. We're now running entirely on open platforms we control. Our digital collection lives on infrastructure that answers to libraries instead of shareholders.
           </p>
         </div>
       </section>

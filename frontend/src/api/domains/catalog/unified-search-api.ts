@@ -5,7 +5,7 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 /**
  * Content sources available for unified search
  */
-export type ContentSource = 'local' | 'palace' | 'kanopy' | 'indie'
+export type ContentSource = 'local' | 'palace' | 'indie'
 
 /**
  * Content formats available for filtering
@@ -165,7 +165,6 @@ export interface QuickSearchParams {
  * This endpoint provides unified search across:
  * - Local catalog: Physical books, DVDs, CDs, etc.
  * - Palace Project: Digital ebooks and audiobooks (open-source)
- * - Kanopy: Streaming films and documentaries
  * - Indie: Staff-vetted indie author ebooks
  *
  * Results are automatically deduplicated by ISBN, so a title available
@@ -373,7 +372,6 @@ export function getSourceLabel(source: ContentSource | string): string {
   const labels: Record<string, string> = {
     local: 'Physical Catalog',
     palace: 'Palace Project',
-    kanopy: 'Kanopy',
     indie: 'Indie eBooks',
   }
   return labels[source] || source

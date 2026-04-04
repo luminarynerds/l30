@@ -727,9 +727,9 @@ def _rule_based_response(
     # Digital resources
     if any(word in message_lower for word in ["ebook", "e-book", "audiobook", "audio book", "digital", "online", "app"]):
         if agent.name == "Stevie":
-            response = "YES! We've got you covered digitally. Download the Palace Project app (my favorite!), sign in with your library card, and boom - thousands of ebooks and audiobooks from an open-source platform built by libraries. We also have Kanopy for indie films and documentaries. Need help setting it up? I can walk you through it!"
+            response = "YES! We've got you covered digitally. Download the Palace Project app (my favorite!), sign in with your library card, and boom - thousands of ebooks and audiobooks from an open-source platform built by libraries. Need help setting it up? I can walk you through it!"
         else:
-            response = "We offer digital collections through Palace Project, Kanopy, and our Indie Authors catalog! Use your library card number to access thousands of e-books, audiobooks, and films. All open-source, no corporate tracking. Stevie or Jordan can help you get set up if you need it."
+            response = "We offer digital collections through Palace Project and our Indie Authors catalog! Use your library card number to access thousands of e-books and audiobooks. All open-source, no corporate tracking. Stevie or Jordan can help you get set up if you need it."
         return get_personality_response(agent, response)
 
     # Makerspace

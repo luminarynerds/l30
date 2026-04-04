@@ -477,7 +477,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
             ("HOLD_READY", "SMS", "Hold Ready", "Your hold is ready! Pick up 'Lessons in Chemistry' at the Children's Branch within 7 days."),
             ("CUSTOM", "EMAIL", "Library Card Renewal Reminder", "Your library card expires next month. Visit any branch with a valid ID to renew for free."),
             ("ACCOUNT_BLOCKED", "EMAIL", "Account Notice — Action Required", "Your account has been temporarily restricted due to outstanding fines exceeding $25. Please contact circulation to resolve."),
-            ("CUSTOM", "EMAIL", "New Digital Resources Available", "We've added three new databases: Consumer Reports, Ancestry Library, and Kanopy streaming. Access them from our website."),
+            ("CUSTOM", "EMAIL", "New Digital Resources Available", "We've added new databases: Consumer Reports and Ancestry Library. Access them from our website."),
             ("FINE_REMINDER", "EMAIL", "Payment Plan Reminder", "Your next payment plan installment of $10.00 is due this Friday. Pay online or at the circulation desk."),
             ("HOLD_READY", "EMAIL", "Multiple Holds Ready", "You have 3 holds ready for pickup at the Main Branch. They will be held for 7 days."),
             ("CUSTOM", "EMAIL", "Book Club Meeting This Thursday", "Reminder: The Thursday Night Book Club meets this week to discuss 'Demon Copperhead'. Snacks provided!"),

@@ -1205,7 +1205,6 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 ("expense", "Dell computer purchase x4", 3200.00, "Technology", "DELL-PO-4421", "Dell Technologies"),
                 ("revenue", "State library grant — technology", 8000.00, "Revenue", "GRANT-IL-2026", "IL State Library"),
                 ("expense", "Printing — monthly flyers and bookmarks", 185.00, "Marketing", "INV-PRINT-MAR", "Quick Print Co."),
-                ("expense", "Kanopy streaming annual license", 2200.00, "Digital Resources", "KAN-2026-LIC", "Kanopy"),
             ]
             for ttype, desc, amount, category, inv, vendor in txns:
                 await session.execute(text("""

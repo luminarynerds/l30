@@ -22,9 +22,7 @@ export const digitalCategory: FAQCategory = {
             <li>Visit <strong>Project Gutenberg</strong> - 75,000+ free classic eBooks, no account needed, keep forever</li>
             <li>Browse our <strong>Indie Author</strong> catalog - staff-vetted independent writers</li>
           </ol>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>Want films and documentaries?</strong> Try <strong>Kanopy</strong> - indie films, docs, and educational content. 10 plays/month.
-          </p>
+
         </div>
       ),
     },
@@ -37,9 +35,7 @@ export const digitalCategory: FAQCategory = {
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Palace Project</strong> - eBooks and audiobooks (open-source, library-built)
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <strong>Kanopy</strong> - Independent films, documentaries, educational content
-            </div>
+
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Project Gutenberg</strong> - 75,000+ free classic eBooks
             </div>
@@ -74,7 +70,7 @@ export const digitalCategory: FAQCategory = {
       quickAnswer: 'Most yes! Some (like Ancestry) are in-library only.',
       answer: (
         <div className="space-y-3">
-          <p><strong>Most resources:</strong> Yes, use them anywhere with your library card. Palace Project, Kanopy, Project Gutenberg, Freegal, PressReader, LinkedIn Learning, and Mango Languages all work from home.</p>
+          <p><strong>Most resources:</strong> Yes, use them anywhere with your library card. Palace Project, Project Gutenberg, Freegal, PressReader, LinkedIn Learning, and Mango Languages all work from home.</p>
           <p className="font-medium mt-3">In-library only:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Ancestry Library Edition</li>
@@ -96,7 +92,7 @@ export const digitalCategory: FAQCategory = {
             <li><strong>It's a newer title</strong> - check Palace Project first, or request a purchase</li>
             <li><strong>We don't own it yet</strong> - you can request a purchase</li>
           </ul>
-          <p className="mt-4 text-sm">Most of our services (Palace Project, Kanopy, Project Gutenberg, Freegal) don't have waitlists - content is either available instantly or not in the catalog. If you can't find something, ask us and we'll help track it down.</p>
+          <p className="mt-4 text-sm">Most of our services (Palace Project, Project Gutenberg, Freegal) don't have waitlists - content is either available instantly or not in the catalog. If you can't find something, ask us and we'll help track it down.</p>
         </div>
       ),
     },

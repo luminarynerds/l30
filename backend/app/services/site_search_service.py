@@ -25,7 +25,7 @@ _STATIC_PAGES: list[tuple[str, str, str, list[str]]] = [
     ("Catalog", "/catalog", "Search and browse books, DVDs, and other library materials", ["books", "search", "browse", "borrow", "checkout", "holds", "dvd", "music"]),
     ("Digital Resources", "/digital", "Online databases, ebooks, and digital library resources", ["online", "databases", "digital", "resources", "remote access"]),
     ("eBooks", "/digital", "Borrow digital books and ebooks", ["ebooks", "kindle", "overdrive", "digital books", "download"]),
-    ("Streaming", "/streaming", "Stream movies, music, and video content", ["movies", "video", "music", "stream", "kanopy", "hoopla"]),
+    ("Streaming", "/streaming", "Stream movies, music, and video content", ["movies", "video", "music", "stream", "palace project"]),
     ("AI Tools", "/ai", "Artificial intelligence tools and resources for library patrons", ["ai", "artificial intelligence", "chatgpt", "chatbot"]),
     ("FAQ", "/faq", "Frequently asked questions about library services", ["faq", "questions", "help", "how to", "information"]),
     ("About", "/about/library", "About Little Schitt Creek Library", ["about", "library", "history", "mission", "hours", "location"]),

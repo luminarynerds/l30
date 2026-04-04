@@ -200,8 +200,6 @@ class Settings(BaseSettings):
 
     # Feature Flags - External Services
     # These flags allow disabling expensive or unnecessary services while preserving all data
-    kanopy_enabled: bool = Field(default=True, alias="KANOPY_ENABLED")
-
     # Palace Project (open-source library ebook/audiobook platform)
     palace_enabled: bool = Field(default=True, alias="PALACE_ENABLED")
     palace_base_url: str = Field(

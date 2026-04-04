@@ -13,7 +13,7 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ..clients import PalaceClient, KanopyClient
+from ..clients import PalaceClient
 from ..clients.streaming_base import BaseStreamingClient, StreamingClientError, StreamingContent
 from ..models.streaming import (
     DefaultPatronStreamingLimit,
@@ -84,13 +84,6 @@ class StreamingServiceManager:
 
         if service == StreamingService.PALACE:
             client = PalaceClient(
-                base_url=config.api_base_url,
-                api_key=config.api_key,
-                api_secret=config.api_secret,
-                library_id=config.library_id,
-            )
-        elif service == StreamingService.KANOPY:
-            client = KanopyClient(
                 base_url=config.api_base_url,
                 api_key=config.api_key,
                 api_secret=config.api_secret,

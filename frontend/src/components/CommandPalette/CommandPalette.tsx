@@ -150,7 +150,7 @@ const STAFF_COMMANDS: CommandItem[] = [
   // Equipment & Tech
   { id: 'nav-rfid', label: 'RFID Management', description: 'RFID operations', category: 'navigation', url: '/staff/rfid', icon: 'Radio' },
   { id: 'nav-sip2', label: 'SIP2 Terminal', description: 'SIP2 management', category: 'navigation', url: '/staff/sip2', icon: 'Radio' },
-  { id: 'nav-streaming', label: 'Streaming', description: 'Manage streaming media services', category: 'navigation', url: '/staff/streaming', icon: 'Video', keywords: ['streaming', 'video', 'media', 'hoopla', 'kanopy'] },
+  { id: 'nav-streaming', label: 'Streaming', description: 'Manage streaming media services', category: 'navigation', url: '/staff/streaming', icon: 'Video', keywords: ['streaming', 'video', 'media', 'palace'] },
   { id: 'nav-makerspace', label: 'Makerspace', description: 'Makerspace management', category: 'navigation', url: '/staff/makerspace', icon: 'Wrench' },
   { id: 'nav-equipment', label: 'Equipment', description: 'Manage library equipment checkout', category: 'navigation', url: '/staff/equipment', icon: 'Cpu', keywords: ['equipment', 'device', 'checkout', 'laptop', 'hotspot'] },
   { id: 'nav-print', label: 'Print Management', description: 'Manage print jobs and printers', category: 'navigation', url: '/staff/print', icon: 'Printer', keywords: ['print', 'printer', 'queue'] },

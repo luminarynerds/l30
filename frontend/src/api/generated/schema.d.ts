@@ -20456,8 +20456,6 @@ export interface paths {
          *     This endpoint provides unified search across:
          *     - **Local catalog**: Physical books, DVDs, CDs, etc.
          *     - **OverDrive**: Digital ebooks and audiobooks
-         *     - **Hoopla**: Streaming movies, music, audiobooks
-         *     - **Kanopy**: Streaming films and documentaries
          *     - **Indie**: Self-published ebooks
          *
          *     Results are automatically deduplicated by ISBN, so a title available
@@ -74483,7 +74481,7 @@ export interface components {
          * @description Supported streaming services.
          * @enum {string}
          */
-        StreamingService: "hoopla" | "kanopy";
+        StreamingService: "palace";
         /**
          * StreamingServiceConfigCreate
          * @description Schema for creating a streaming service configuration.
@@ -120414,7 +120412,7 @@ export interface operations {
             query: {
                 /** @description Search query */
                 q: string;
-                /** @description Comma-separated list of sources to search (local,overdrive,hoopla,kanopy,indie) */
+                /** @description Comma-separated list of sources to search (local,palace,indie) */
                 sources?: string | null;
                 /** @description Comma-separated list of formats to filter (book,ebook,audiobook,dvd,cd,magazine) */
                 formats?: string | null;

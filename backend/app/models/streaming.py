@@ -1,4 +1,4 @@
-"""Streaming service models for Palace Project and Kanopy integration."""
+"""Streaming service models for Palace Project integration."""
 
 from decimal import Decimal
 from enum import Enum as PyEnum
@@ -25,7 +25,6 @@ from ..core.database import Base
 class StreamingService(str, PyEnum):
     """Supported streaming services."""
     PALACE = "palace"
-    KANOPY = "kanopy"
 
 
 class StreamingContentType(str, PyEnum):

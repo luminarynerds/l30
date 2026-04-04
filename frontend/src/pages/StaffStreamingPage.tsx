@@ -93,7 +93,7 @@ export default function StaffStreamingPage() {
             <div>
               <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Streaming Services</h1>
               <p className="text-earth-600 dark:text-earth-300 mt-1">
-                Manage Palace Project and Kanopy streaming integration
+                Manage Palace Project streaming integration
               </p>
             </div>
             <button
@@ -225,7 +225,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                   </div>
                   <div>
                     <p className="font-medium text-earth-900 dark:text-earth-50">
-                      {formatServiceName(service.service as 'palace' | 'kanopy')}
+                      {formatServiceName(service.service as 'palace')}
                     </p>
                     <p className="text-sm text-earth-600 dark:text-earth-300">
                       {service.unique_patrons} patrons
@@ -382,7 +382,7 @@ function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
                       <div>
                         <h4 className="font-medium text-earth-900 dark:text-earth-50">
                           {budget.service_name
-                            ? formatServiceName(budget.service_name as 'palace' | 'kanopy')
+                            ? formatServiceName(budget.service_name as 'palace')
                             : 'Unknown Service'}
                         </h4>
                         <p className="text-sm text-earth-600 dark:text-earth-300">
