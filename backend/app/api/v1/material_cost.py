@@ -37,7 +37,7 @@ def get_cost_comparison_data() -> MaterialCostComparisonResponse:
             "American Library Association - Library Materials Price Index",
             "Library Journal - Periodicals Price Survey",
             "Publishers Weekly - Book Publishing Statistics",
-            "OverDrive Market Reports",
+            "Palace Project Usage Reports",
             "Public Library Association - Technology Survey",
         ],
         methodology_note=(
@@ -182,7 +182,7 @@ def get_cost_comparison_data() -> MaterialCostComparisonResponse:
                         ),
                         storage_cost=CostFactor(
                             name="Platform Fees",
-                            description="Hosting platform subscription (e.g., OverDrive, Libby)",
+                            description="Hosting platform subscription (e.g., Palace Project)",
                             low_estimate=Decimal("0.10"),
                             high_estimate=Decimal("0.50"),
                             unit="per title per year",
@@ -283,7 +283,7 @@ def get_cost_comparison_data() -> MaterialCostComparisonResponse:
                         description="Streaming/downloadable audiobook via app",
                         acquisition_cost=CostFactor(
                             name="License Fee",
-                            description="Per-title license from platforms like OverDrive",
+                            description="Per-title license from platforms like Palace Project",
                             low_estimate=Decimal("15.00"),
                             high_estimate=Decimal("95.00"),
                             unit="per license",
@@ -672,7 +672,7 @@ def get_cost_comparison_data() -> MaterialCostComparisonResponse:
                     MaterialFormatCosts(
                         format_type="magazine_digital",
                         format_name="Digital Magazines",
-                        description="Digital magazine access (Libby Magazines, PressReader)",
+                        description="Digital magazine access (Palace Project, PressReader)",
                         acquisition_cost=CostFactor(
                             name="Platform Subscription",
                             description="Annual platform access fee",

@@ -549,7 +549,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
              "You can renew your library card at any service desk with a valid photo ID. Cards are free and renew for 3 years. You can also update your information online through your account.",
              88, True, False, "mobile", "remote"),
             ("How do I download ebooks?", "digital",
-             "We offer ebooks through our digital collection. Visit our Ebooks page, browse or search for a title, and click 'Borrow.' You'll need your library card number and PIN. The Libby app is the easiest way to read on your phone or tablet.",
+             "We offer ebooks through our digital collection. Visit our Ebooks page, browse or search for a title, and click 'Borrow.' You'll need your library card number and PIN. The Palace Project app is the easiest way to read on your phone or tablet.",
              85, True, False, "mobile", "remote"),
             ("Do you have a 3D printer I can use?", "makerspace",
              "Yes! Our Makerspace has two 3D printers available for patron use. You'll need to complete a free safety certification first. Visit the Makerspace desk to sign up for the next training session.",

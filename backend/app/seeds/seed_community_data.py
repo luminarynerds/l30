@@ -98,7 +98,7 @@ async def seed_phases_2_4():
             ("Holiday Hours — Upcoming Closure", "The library will have modified hours for the upcoming holiday weekend. Check the Hours page for details.", AnnouncementPriority.IMPORTANT, True, True, future(30), future(40)),
             ("Free Tax Help Available", "VITA volunteers are offering free tax preparation every Saturday from 10 AM - 2 PM in Meeting Room B. Bring your documents!", AnnouncementPriority.NORMAL, True, False, past(5), future(16)),
             ("Summer Reading Program Volunteers Needed", "Planning ahead! We need teen and adult volunteers for our Summer Reading Program. Apply online or at the front desk.", AnnouncementPriority.NORMAL, False, False, future(15), future(60)),
-            ("New Digital Magazine Collection", "Access 3,000+ magazines through Libby! No waitlists, instant access. Ask staff for help getting started.", AnnouncementPriority.NORMAL, True, False, past(20), future(60)),
+            ("New Digital Magazine Collection", "Access 3,000+ magazines through Palace Project! No waitlists, instant access. Ask staff for help getting started.", AnnouncementPriority.NORMAL, True, False, past(20), future(60)),
             ("Board Meeting — Public Welcome", "The Library Board meets the third Tuesday of each month at 6 PM. Public comment period at 6:15 PM.", AnnouncementPriority.NORMAL, False, False, past(30), future(365)),
             ("WiFi Upgrade Complete", "Our WiFi network has been upgraded to support faster speeds. Connect to LSCRL-Public for free internet access.", AnnouncementPriority.NORMAL, True, False, past(45), future(90)),
         ]

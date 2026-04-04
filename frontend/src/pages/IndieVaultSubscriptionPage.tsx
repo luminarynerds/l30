@@ -238,7 +238,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
                 A self-funded indie tier alongside your existing collection
               </h2>
               <p className="text-earth-600 dark:text-earth-300 leading-relaxed">
-                This does not replace your OverDrive budget or your standing orders. It adds a new layer:
+                This does not replace your standing orders or materials budget. It adds a new layer:
                 locally sourced indie titles that generate their own revenue through collectible card sales.
                 Card revenue from patron purchases funds new title acquisitions. That money buys more titles.
                 Those titles generate more cards. The collection grows without touching your materials budget.

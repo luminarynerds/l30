@@ -1197,7 +1197,6 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             print("  Seeding budget_transactions...")
             txns = [
                 ("expense", "Baker & Taylor book order — January", 3250.00, "Materials", "INV-2026-0142", "Baker & Taylor"),
-                ("expense", "OverDrive monthly subscription", 1500.00, "Digital Resources", "INV-OD-2026-01", "OverDrive"),
                 ("expense", "Summer Reading prizes — Amazon", 450.00, "Programs", "AMZ-98765", "Amazon"),
                 ("expense", "HVAC repair — main branch", 2800.00, "Facilities", "INV-HVAC-001", "Cool Air Services"),
                 ("expense", "ALA Annual Conference registration x2", 890.00, "Staff Development", "ALA-2026-REG", "ALA"),

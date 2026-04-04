@@ -41,7 +41,7 @@ describe('AboutPage', () => {
 
     expect(screen.getByText(/About the Library/i)).toBeInTheDocument()
     expect(screen.getByText(/Our Story/i)).toBeInTheDocument()
-    expect(screen.getByText(/Why We're Leaving OverDrive/i)).toBeInTheDocument()
+    expect(screen.getByText(/Why We Own Our Digital Collection/i)).toBeInTheDocument()
     expect(screen.getByText(/Why We Built Our Own AI/i)).toBeInTheDocument()
     expect(screen.getByText(/Built for Everyone/i)).toBeInTheDocument()
     expect(screen.getByText(/When Someone Wants a Book Removed/i)).toBeInTheDocument()

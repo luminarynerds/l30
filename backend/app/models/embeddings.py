@@ -43,7 +43,6 @@ class EntityType(str, Enum):
     CATALOG_ITEM_COMBINED = "catalog_item_combined"
     CATALOG_ITEM_SUBJECT = "catalog_item_subject"
     GUTENBERG_COMBINED = "gutenberg_combined"
-    OVERDRIVE_COMBINED = "overdrive_combined"
     LIBRARY_DOCUMENT = "library_document"
     AUTHOR_PROFILE = "author_profile"
     REVIEW_TEXT = "review_text"
@@ -162,7 +161,7 @@ class AuthorEmbedding(Base):
 
     # Metadata for the aggregation
     book_count = Column(Integer, nullable=False, default=0)
-    source_collections = Column(JSON, nullable=True)  # ["local", "gutenberg", "overdrive"]
+    source_collections = Column(JSON, nullable=True)  # ["local", "gutenberg", "palace_project"]
     genres = Column(JSON, nullable=True)  # ["fiction", "mystery", "science fiction"]
     subjects = Column(JSON, nullable=True)  # ["space exploration", "robots"]
 

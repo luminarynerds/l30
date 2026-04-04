@@ -1040,7 +1040,7 @@ describe('Catalog Search', () => {
       expect(screen.getByText('Do I need a library card?')).toBeInTheDocument()
     })
 
-    it('renders OverDrive cancellation messaging with alternatives', () => {
+    it('renders vendor wind-down messaging', () => {
       const queryClient = createQueryClient()
 
       render(
@@ -1051,9 +1051,7 @@ describe('Catalog Search', () => {
         </QueryClientProvider>,
       )
 
-      expect(screen.getByText("Why We're Canceling OverDrive")).toBeInTheDocument()
-      expect(screen.getByText('Unsustainable Costs')).toBeInTheDocument()
-      expect(screen.getByText('Classic Enshittification')).toBeInTheDocument()
+      expect(screen.getByText(/Why We.*Canceling Commercial Digital Platforms/)).toBeInTheDocument()
     })
   })
 

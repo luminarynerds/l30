@@ -1094,7 +1094,7 @@ async def seed_batch_learning(session: AsyncSession) -> bool:
              "pre_literacy", "beginning", None, "Literacy Center", None, 2023, 50),
             ("GED Test Prep - Language Arts", "Comprehensive GED reading prep guide", "guide", "print",
              "intermediate", "proficient", None, "Kaplan", None, 2024, 400),
-            ("Libby - Easy Reads Collection", "Curated ebook collection for new readers", "book", "digital",
+            ("Palace Project - Easy Reads Collection", "Curated ebook collection for new readers", "book", "digital",
              "emergent", "intermediate", "fiction_general", None, None, None, None),
             ("YouTube Literacy Channel", "Video series on reading fundamentals", "learning_video", "video",
              "pre_literacy", "beginning", None, None, None, None, None),
