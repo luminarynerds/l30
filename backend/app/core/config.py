@@ -51,6 +51,14 @@ class Settings(BaseSettings):
     from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
     email_daily_send_cap: int = Field(default=500, alias="EMAIL_DAILY_SEND_CAP")
 
+    # OAuth2 providers
+    google_client_id: str = Field(default="", alias="GOOGLE_CLIENT_ID")
+    google_client_secret: str = Field(default="", alias="GOOGLE_CLIENT_SECRET")
+    oauth_redirect_base_url: str = Field(default="", alias="OAUTH_REDIRECT_BASE_URL")
+
+    # Temporary card trial
+    temporary_card_trial_days: int = Field(default=7, alias="TEMPORARY_CARD_TRIAL_DAYS")
+
     # Monitoring & Logging
     sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
     sentry_environment: str = Field(default="development", alias="SENTRY_ENVIRONMENT")
@@ -214,13 +222,13 @@ class Settings(BaseSettings):
     db_pool_recycle: int = Field(default=1800, alias="DB_POOL_RECYCLE")
     database_require_ssl: bool = Field(default=False, alias="DATABASE_REQUIRE_SSL")
 
-    # LiberLibrary Platform Integration
-    liberlibrary_enabled: bool = Field(default=False, alias="LIBERLIBRARY_ENABLED")
-    liberlibrary_mock: bool = Field(default=True, alias="LIBERLIBRARY_MOCK")
-    liberlibrary_base_url: str = Field(default="http://localhost:8803", alias="LIBERLIBRARY_BASE_URL")
-    liberlibrary_api_key: str = Field(default="", alias="LIBERLIBRARY_API_KEY")
-    liberlibrary_library_id: str = Field(default="", alias="LIBERLIBRARY_LIBRARY_ID")
-    liberlibrary_timeout_seconds: int = Field(default=10, alias="LIBERLIBRARY_TIMEOUT_SECONDS")
+    # MetisLib Platform Integration
+    metislib_enabled: bool = Field(default=False, alias="METISLIB_ENABLED")
+    metislib_mock: bool = Field(default=True, alias="METISLIB_MOCK")
+    metislib_base_url: str = Field(default="http://localhost:8803", alias="METISLIB_BASE_URL")
+    metislib_api_key: str = Field(default="", alias="METISLIB_API_KEY")
+    metislib_library_id: str = Field(default="", alias="METISLIB_LIBRARY_ID")
+    metislib_timeout_seconds: int = Field(default=10, alias="METISLIB_TIMEOUT_SECONDS")
 
     # Watermark / Social DRM
     watermark_enabled: bool = Field(default=False, alias="WATERMARK_ENABLED")

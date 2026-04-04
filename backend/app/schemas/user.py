@@ -165,6 +165,9 @@ class UserResponse(BaseModel):
     ui_mode: str = Field(default='full', description='UI preference: essentials or full')
     # Indie author info (if user is an indie author)
     indie_author: IndieAuthorInfo | None = None
+    # Temporary card fields
+    card_type: str | None = None
+    card_trial_expires_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -304,3 +307,23 @@ class UserListResponse(BaseModel):
     total: int
     page: int
     limit: int
+
+
+# OAuth schemas
+class OAuthAccountResponse(BaseModel):
+    id: int
+    provider: str
+    provider_email: str | None
+    created_at: datetime
+    last_used_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class OAuthLoginResponse(BaseModel):
+    authorization_url: str
+
+
+class OAuthUnlinkRequest(BaseModel):
+    provider: str

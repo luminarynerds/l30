@@ -1,0 +1,40 @@
+import { useAuth } from '@/contexts/AuthContext'
+
+export default function TemporaryCardBanner(): React.ReactElement | null {
+  const { user } = useAuth()
+
+  if (!user || user.card_type !== 'temporary') return null
+
+  const trialExpired = user.card_trial_expires_at
+    ? new Date(user.card_trial_expires_at) <= new Date()
+    : false
+
+  const daysLeft = user.card_trial_expires_at
+    ? Math.max(0, Math.ceil((new Date(user.card_trial_expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+    : 0
+
+  return (
+    <div
+      className={`px-4 py-3 rounded-lg mb-4 ${
+        trialExpired
+          ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800'
+          : 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
+      }`}
+      role="status"
+      aria-live="polite"
+    >
+      {trialExpired ? (
+        <p className="text-sm text-amber-800 dark:text-amber-200">
+          Your temporary card has expired. Visit the library to get a full card and access everything.
+        </p>
+      ) : (
+        <p className="text-sm text-blue-800 dark:text-blue-200">
+          {daysLeft === 1
+            ? 'Your temporary card expires tomorrow.'
+            : `Your temporary card expires in ${daysLeft} days.`}
+          {' '}Visit the library to get your full card.
+        </p>
+      )}
+    </div>
+  )
+}

@@ -266,5 +266,21 @@ def generate_library_card() -> str:
     return f"LSC{random_digits}"
 
 
+def generate_temp_card() -> str:
+    """Generate a temporary library card number.
+
+    Format: TMP-XXXX-XXXX where X is alphanumeric.
+    Uses branding.TEMP_CARD_PREFIX for the prefix.
+    """
+    import secrets
+    import string
+    from ....core.branding import branding
+
+    alphabet = string.ascii_uppercase + string.digits
+    part1 = ''.join(secrets.choice(alphabet) for _ in range(4))
+    part2 = ''.join(secrets.choice(alphabet) for _ in range(4))
+    return f"{branding.TEMP_CARD_PREFIX}-{part1}-{part2}"
+
+
 # Alias for backwards compatibility - use get_optional_user instead
 get_current_user_optional = get_optional_user

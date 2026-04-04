@@ -64,7 +64,7 @@ class User(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String(255), unique=True, index=True, nullable=False)
-    password_hash = Column(String(255), nullable=False)
+    password_hash = Column(String(255), nullable=True)
 
     first_name = Column(String(100), nullable=False)
     last_name = Column(String(100), nullable=False)
@@ -108,6 +108,12 @@ class User(Base):
 
     # Library card for patrons
     library_card = Column(String(50), unique=True, index=True, nullable=True)
+
+    # Card type and trial tracking
+    card_type = Column(String(20), default="full", nullable=False)  # "temporary" or "full"
+    card_trial_expires_at = Column(DateTime(timezone=True), nullable=True)
+    card_upgraded_at = Column(DateTime(timezone=True), nullable=True)
+    card_upgraded_by_id = Column(Integer, nullable=True)
 
     # Patron contact info
     phone = Column(String(20), nullable=True)
@@ -290,6 +296,12 @@ class User(Base):
     # when explicitly accessed, rather than eagerly loaded.
     refresh_tokens = relationship(
         "RefreshToken",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
+    oauth_accounts = relationship(
+        "OAuthAccount",
         back_populates="user",
         cascade="all, delete-orphan",
         lazy="select"

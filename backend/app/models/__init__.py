@@ -4,6 +4,7 @@ from .known_device import KnownDevice
 
 from app.core.database import Base
 from .user import User, UserRole, RefreshToken
+from .oauth_account import OAuthAccount
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .event import Event
 from .event_registration import EventRegistration, RegistrationStatus

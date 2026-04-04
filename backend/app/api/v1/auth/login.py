@@ -104,6 +104,21 @@ async def login(
     # If the user doesn't exist, verify against a dummy hash so the response time is
     # consistent regardless of whether the email is valid.
     _dummy_hash = "$2b$12$LJ3m4ys3Lg2VBe6p0C5Yn.OhIMFnXHPBpckgVMH/SkYFRsFfTeNHi"
+    # Guard against null password_hash (Google-only users)
+    if user and not user.password_hash:
+        log_security_event(
+            "LOGIN_FAILED",
+            user_id=user.id,
+            email=user.email,
+            ip_address=ip_address,
+            severity="WARNING",
+            details={"reason": "no_password_set"},
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password",
+        )
+
     password_valid = await verify_password_async(
         login_data.password,
         user.password_hash if user else _dummy_hash,

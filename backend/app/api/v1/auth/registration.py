@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
@@ -20,7 +20,7 @@ from ....core.security import (
 )
 from ....models.user import User, UserRole
 from ....schemas.user import MessageResponse, UserCreate, UserResponse
-from .helpers import generate_library_card, get_current_user
+from .helpers import generate_temp_card, get_current_user
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -67,7 +67,9 @@ async def register(
         phone=user_in.phone,
         address=user_in.address,
         role=UserRole.PATRON,
-        library_card=generate_library_card(),
+        library_card=generate_temp_card(),
+        card_type="temporary",
+        card_trial_expires_at=datetime.now(timezone.utc) + timedelta(days=settings.temporary_card_trial_days),
         email_verified=False,
         verification_token=hash_reset_token(verification_token),
         verification_token_expires=get_verification_token_expiry(),
