@@ -343,6 +343,13 @@ export function useVoiceControl(options: UseVoiceControlOptions = {}) {
         setState((prev) => ({ ...prev, error: event.error }));
         onError?.(error);
 
+        // Permission denied or not allowed — stop permanently so onend doesn't restart
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          recognitionRef.current = null;
+          setState((prev) => ({ ...prev, isListening: false, isSupported: false }));
+          return;
+        }
+
         // Restart on recoverable errors
         if (event.error === 'no-speech' || event.error === 'aborted') {
           setTimeout(() => {
@@ -427,11 +434,9 @@ export function useVoiceControl(options: UseVoiceControlOptions = {}) {
     return commandsRef.current;
   }, []);
 
-  // Start/stop based on enabled state
+  // Stop when disabled; don't auto-start — mic permission requires a user gesture
   useEffect(() => {
-    if (enabled && !state.isListening) {
-      startListening();
-    } else if (!enabled && state.isListening) {
+    if (!enabled && state.isListening) {
       stopListening();
     }
 

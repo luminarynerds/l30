@@ -91,7 +91,7 @@ export function VoiceControlIndicator() {
             <MicOff className="w-4 h-4 text-earth-500 dark:text-earth-300" aria-hidden="true" />
           )}
           <span className="text-sm">
-            {isListening ? 'Listening...' : 'Paused'}
+            {isListening ? 'Listening...' : 'Click to start'}
           </span>
         </button>
 
