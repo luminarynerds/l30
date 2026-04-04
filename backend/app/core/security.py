@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 import jwt
 from jwt.exceptions import PyJWTError as JWTError
-from passlib.context import CryptContext
+import bcrypt
 
 from .cache_strategies import CacheTTL
 
@@ -30,7 +30,6 @@ from .config import get_settings
 logger = logging.getLogger(__name__)
 
 settings = get_settings()
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 def generate_library_card() -> str:
@@ -336,7 +335,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         - Does not expose implementation details in error messages
     """
     try:
-        return pwd_context.verify(plain_password, hashed_password)
+        return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
     except Exception as e:
         # Log the real error for debugging but don't expose to caller
         logger.warning("Password verification error: %s: %s", type(e).__name__, e)
@@ -362,7 +361,7 @@ def hash_password(password: str) -> str:
     """
     try:
         # Bcrypt can handle most characters including null bytes via binary encoding
-        return pwd_context.hash(password)
+        return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     except Exception as e:
         # Catch any hashing errors and convert to validation error
         logger.warning("Password hashing error: %s: %s", type(e).__name__, e)

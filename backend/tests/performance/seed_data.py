@@ -56,7 +56,7 @@ DEFAULT_CIRCULATIONS = 1_000_000
 BATCH_SIZE = 5_000  # Rows per INSERT
 
 # Pre-hashed password for all test users: "password123"
-# Using passlib bcrypt - computed once to avoid re-hashing 100k times.
+# Using bcrypt - computed once to avoid re-hashing 100k times.
 PASSWORD_HASH = "$2b$12$LJ3m4ys3Lk0TSwHiPPfXxOQHMcizfAanz0e4fGqKKMc7msTqEf0V2"
 
 ITEM_TYPES = ["book", "audiobook", "ebook", "dvd", "bluray", "cd", "magazine", "game"]

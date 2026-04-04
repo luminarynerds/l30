@@ -21,7 +21,7 @@ from base64 import b64decode, b64encode
 
 import pyotp
 from cryptography.fernet import Fernet
-from passlib.context import CryptContext
+import bcrypt
 
 from .config import get_settings
 
@@ -29,7 +29,6 @@ logger = logging.getLogger(__name__)
 settings = get_settings()
 
 # Recovery code hashing (bcrypt, same as passwords)
-recovery_pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # TOTP configuration
 TOTP_ISSUER = "L30 Library"
@@ -137,7 +136,7 @@ def generate_recovery_codes() -> tuple[list[str], list[str]]:
         # Format as XXXX-XXXX for readability
         formatted = f"{code[:4]}-{code[4:]}"
         plain_codes.append(formatted)
-        hashed_codes.append(recovery_pwd_context.hash(code))  # Hash without dashes
+        hashed_codes.append(bcrypt.hashpw(code.encode("utf-8"), bcrypt.gensalt()).decode("utf-8"))  # Hash without dashes
 
     return plain_codes, hashed_codes
 
@@ -152,7 +151,7 @@ def verify_recovery_code(code: str, hashed_codes: list[str]) -> int | None:
     clean_code = code.replace("-", "").replace(" ", "").upper()
 
     for i, hashed in enumerate(hashed_codes):
-        if hashed and recovery_pwd_context.verify(clean_code, hashed):
+        if hashed and bcrypt.checkpw(clean_code.encode("utf-8"), hashed.encode("utf-8")):
             return i
     return None
 
