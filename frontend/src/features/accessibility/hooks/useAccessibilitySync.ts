@@ -47,8 +47,9 @@ export function useAccessibilitySync({
 
     try {
       const token = getAccessToken();
+      if (!token) return null;
       const response = await fetch(`${API_BASE}/preferences`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (!response.ok) {
@@ -87,11 +88,12 @@ export function useAccessibilitySync({
 
     try {
       const token = getAccessToken();
+      if (!token) return;
       const response = await fetch(`${API_BASE}/preferences/accessibility`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(settingsToSave),
       });
@@ -199,8 +201,9 @@ export function useMergePreferencesOnLogin(
     // Fetch API settings
     try {
       const token = getAccessToken();
+      if (!token) return;
       const response = await fetch(`${API_BASE}/preferences`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (response.ok) {
@@ -225,11 +228,12 @@ export async function saveMergedSettings(
 ): Promise<boolean> {
   try {
     const token = getAccessToken();
+    if (!token) return false;
     const response = await fetch(`${API_BASE}/preferences/accessibility`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(mergedSettings),
     });
