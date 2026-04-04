@@ -362,7 +362,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                 </div>
 
                 <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
-                  <button disabled className="flex-1 px-4 py-2 bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 rounded-lg font-medium cursor-not-allowed opacity-60" title="Coming soon">
+                  <button disabled className="flex-1 px-4 py-2 bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-400 rounded-lg font-medium cursor-not-allowed" title="Coming soon">
                     {cert.status === 'not_started' && (
                       <>
                         <Plus aria-hidden="true" className="w-4 h-4 inline mr-2" />
@@ -376,7 +376,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
                       </>
                     )}
                   </button>
-                  <button disabled className="flex-1 px-4 py-2 bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 rounded-lg font-medium cursor-not-allowed opacity-60" title="Coming soon">
+                  <button disabled className="flex-1 px-4 py-2 bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-400 rounded-lg font-medium cursor-not-allowed" title="Coming soon">
                     Coming Soon
                   </button>
                 </div>
