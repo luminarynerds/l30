@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react'
+import {
+  Users, Loader,
+  Globe, Shield,
+} from 'lucide-react'
+import {
+  collaboratorsApi,
+  type ResearchProject,
+  type ProjectCollaborator,
+} from '@/api/genealogy-research-api'
+import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
+
+export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
+  project: ResearchProject
+  onUpdate: (project: ResearchProject) => void
+}) {
+  const { t } = useTranslation()
+  const [collaborators, setCollaborators] = useState<ProjectCollaborator[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadCollaborators()
+  }, [project.id])
+
+  async function loadCollaborators() {
+    try {
+      setLoading(true)
+      const data = await collaboratorsApi.list(project.id)
+      setCollaborators(data)
+    } catch {
+      toast.error(t('genealogyResearchPageContent.failedToLoadCollaborators'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const roleColors: Record<string, string> = {
+    owner: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
+    admin: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
+    editor: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
+    viewer: 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200',
+  }
+
+  return (
+    <div className="space-y-6 max-w-2xl">
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+        <h3 className="font-semibold text-earth-900 dark:text-white mb-4">Project Settings</h3>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-earth-600 dark:text-earth-300 mb-1">Project Name</label>
+            <p className="text-earth-900 dark:text-white">{project.name}</p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-earth-600 dark:text-earth-300 mb-1">Visibility</label>
+            <p className="text-earth-900 dark:text-white flex items-center gap-2">
+              {project.is_public ? <Globe className="w-4 h-4 text-green-500" /> : <Shield className="w-4 h-4 text-earth-600 dark:text-earth-300" />}
+              {project.is_public ? 'Public' : 'Private'}
+            </p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-earth-600 dark:text-earth-300 mb-1">License</label>
+            <p className="text-earth-900 dark:text-white">{project.default_license}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+        <h3 className="font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+          <Users className="w-4 h-4" />
+          Collaborators
+        </h3>
+        <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+          Team members with access to this research project. Permission levels: Owner (full control),
+          Admin (manage members), Editor (add/edit data), Viewer (read-only).
+        </p>
+        {loading ? (
+          <Loader className="w-5 h-5 animate-spin" />
+        ) : (
+          <div className="space-y-2">
+            {collaborators.map(c => (
+              <div key={c.id} className="flex items-center justify-between p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-sm font-medium text-amber-700 dark:text-amber-300">
+                    U
+                  </div>
+                  <span className="text-sm text-earth-900 dark:text-white">User #{c.user_id}</span>
+                </div>
+                <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${roleColors[c.role] || roleColors.viewer}`}>
+                  {c.role}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

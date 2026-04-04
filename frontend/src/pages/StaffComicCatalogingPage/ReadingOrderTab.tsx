@@ -1,0 +1,182 @@
+import { useState, useEffect, useCallback } from "react"
+import {
+  listReadingOrderEvents,
+  createReadingOrderEvent,
+  ReadingOrderEvent,
+  ReadingOrderEventCreate,
+} from "../../api/comic-cataloging-api"
+import {
+  Plus, Loader2, X,
+} from "lucide-react"
+import toast from "react-hot-toast"
+
+export function ReadingOrderTab() {
+  const [events, setEvents] = useState<ReadingOrderEvent[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [showForm, setShowForm] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [form, setForm] = useState<ReadingOrderEventCreate>({
+    event_name: "",
+    event_type: "",
+  })
+
+  const loadEvents = useCallback(async () => {
+    setIsLoading(true)
+    try {
+      const data = await listReadingOrderEvents()
+      setEvents(data)
+    } catch {
+      toast.error("Failed to load reading order events")
+    }
+    setIsLoading(false)
+  }, [])
+
+  useEffect(() => {
+    loadEvents()
+  }, [loadEvents])
+
+  const handleCreate = async () => {
+    if (!form.event_name.trim()) {
+      toast.error("Event name is required")
+      return
+    }
+    setIsSaving(true)
+    try {
+      await createReadingOrderEvent(form)
+      toast.success(`Event "${form.event_name}" created`)
+      setShowForm(false)
+      setForm({ event_name: "", event_type: "" })
+      loadEvents()
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Failed to create event"
+      toast.error(msg)
+    }
+    setIsSaving(false)
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Reading Order Events</h2>
+        <button onClick={() => setShowForm(!showForm)}
+          className={`px-4 py-2 rounded-lg flex items-center gap-2 ${showForm ? "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}>
+          {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+          {showForm ? "Cancel" : "New Event"}
+        </button>
+      </div>
+
+      {showForm && (
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-indigo-100">
+          <h3 className="font-semibold mb-4">Create Reading Order Event</h3>
+          <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+            Reading order events group crossover storylines that span multiple series,
+            providing patrons with a recommended reading sequence.
+          </p>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Event Name *</label>
+              <input type="text" value={form.event_name}
+                onChange={e => setForm(prev => ({ ...prev, event_name: e.target.value }))}
+                placeholder="e.g., Secret Wars, Civil War, Infinity Gauntlet"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Event Type</label>
+              <select value={form.event_type || ""}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { event_type: e.target.value } : {}) }))}
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                <option value="">Select type...</option>
+                <option value="crossover">Crossover Event</option>
+                <option value="mega_event">Mega Event</option>
+                <option value="mini_event">Mini Event</option>
+                <option value="annual_crossover">Annual Crossover</option>
+                <option value="universe_wide">Universe-Wide</option>
+                <option value="line_wide">Line-Wide</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Total Issues</label>
+              <input type="number" value={form.total_issues || ""}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { total_issues: Number(e.target.value) } : {}) }))}
+                placeholder="Total issue count across all series"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Start Date</label>
+              <input type="text" value={form.start_date || ""}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { start_date: e.target.value } : {}) }))}
+                placeholder="YYYY-MM-DD"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">End Date</label>
+              <input type="text" value={form.end_date || ""}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { end_date: e.target.value } : {}) }))}
+                placeholder="YYYY-MM-DD"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div className="col-span-2">
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Description</label>
+              <textarea value={form.description || ""}
+                onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
+                rows={3}
+                placeholder="Overview of this crossover event..."
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <button onClick={handleCreate} disabled={isSaving}
+            className="mt-4 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2">
+            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            Create Event
+          </button>
+        </div>
+      )}
+
+      {/* Events List */}
+      {isLoading ? (
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-300" /></div>
+      ) : events.length === 0 ? (
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
+          No reading order events yet. Create one to track crossover storylines.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {events.map(event => (
+            <div key={event.id} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4">
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-semibold text-earth-900 dark:text-earth-50">{event.event_name}</h3>
+                    {event.event_type && (
+                      <span className="text-xs px-2 py-0.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full capitalize">
+                        {event.event_type.replace(/_/g, " ")}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-300 mt-1">
+                    {event.total_issues && <span>{event.total_issues} issues</span>}
+                    {event.start_date && <span>Start: {new Date(event.start_date).toLocaleDateString()}</span>}
+                    {event.end_date && <span>End: {new Date(event.end_date).toLocaleDateString()}</span>}
+                  </div>
+                  {event.description && (
+                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-2 line-clamp-2">{event.description}</p>
+                  )}
+                  {event.primary_series && event.primary_series.length > 0 && (
+                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
+                      Primary series: {event.primary_series.join(", ")}
+                    </p>
+                  )}
+                  {event.crossover_series && event.crossover_series.length > 0 && (
+                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
+                      Also includes: {event.crossover_series.join(", ")}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
