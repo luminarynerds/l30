@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react'
+import {
+  Clock, Loader, Globe,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
+
+export default function TimelineTab({ projectId }: { projectId: number }) {
+  const { t } = useTranslation();
+  const [events, setEvents] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadTimeline()
+  }, [projectId])
+
+  async function loadTimeline() {
+    try {
+      setLoading(true)
+      const { personsApi } = await import('@/api/genealogy-research-api')
+      const persons = await personsApi.list(projectId)
+      // Load timelines for all persons
+      const allEvents: any[] = []
+      for (const person of persons.slice(0, 20)) {
+        try {
+          const timeline = await personsApi.getTimeline(projectId, person.id)
+          if (timeline.events) {
+            allEvents.push(...timeline.events.map((e: any) => ({
+              ...e,
+              person_name: `${person.given_names} ${person.surname || ''}`.trim(),
+            })))
+          }
+        } catch {
+          // Skip persons without timeline events
+        }
+      }
+      allEvents.sort((a, b) => (a.event_date || '').localeCompare(b.event_date || ''))
+      setEvents(allEvents)
+    } catch {
+      toast.error(t('genealogyResearchPageContent.failedToLoadTimeline'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const eventTypeColors: Record<string, string> = {
+    birth: 'bg-green-500',
+    death: 'bg-earth-500',
+    marriage: 'bg-pink-500',
+    immigration: 'bg-earth-500',
+    military_service: 'bg-red-500',
+    education: 'bg-purple-500',
+    occupation: 'bg-amber-500',
+    residence: 'bg-teal-500',
+  }
+
+  if (loading) {
+    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin" /></div>
+  }
+
+  return (
+    <div className="space-y-4">
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-white">Family Timeline</h2>
+      {events.length === 0 ? (
+        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+          <Clock className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
+          <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noTimelineEventsYetAdd')}</p>
+        </div>
+      ) : (
+        <div className="relative">
+          <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-earth-200 dark:bg-earth-700" />
+          <div className="space-y-6">
+            {events.map((event: any, i: number) => (
+              <div key={`${event.id}-${i}`} className="relative flex gap-4 pl-4">
+                <div className={`w-5 h-5 rounded-full ${eventTypeColors[event.event_type] || 'bg-earth-400'} flex-shrink-0 z-10 ring-4 ring-white dark:ring-earth-900`} />
+                <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 flex-1">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                      {event.event_date || 'Unknown date'}
+                    </span>
+                    <span className="text-[10px] px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded-full text-earth-600 dark:text-earth-300">
+                      {event.event_type.replace(/_/g, ' ')}
+                    </span>
+                  </div>
+                  <p className="font-medium text-sm text-earth-900 dark:text-white">{event.title}</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{event.person_name}</p>
+                  {event.location && (
+                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 flex items-center gap-1">
+                      <Globe className="w-3 h-3" /> {event.location}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

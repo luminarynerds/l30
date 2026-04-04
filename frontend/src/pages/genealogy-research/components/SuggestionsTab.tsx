@@ -1,0 +1,151 @@
+import { useEffect, useState } from 'react'
+import {
+  Lightbulb,
+  Check, X, Loader,
+  Globe,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
+
+export default function GuidanceTab({ projectId }: { projectId: number }) {
+  const { t } = useTranslation();
+  const [suggestions, setSuggestions] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [generating, setGenerating] = useState(false)
+
+  useEffect(() => {
+    loadSuggestions()
+  }, [projectId])
+
+  async function loadSuggestions() {
+    try {
+      setLoading(true)
+      const { guidanceApi } = await import('@/api/genealogy-research-api')
+      const data = await guidanceApi.list(projectId)
+      setSuggestions(data)
+    } catch {
+      toast.error(t('genealogyResearchPageContent.failedToLoadSuggestions'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleGenerate() {
+    try {
+      setGenerating(true)
+      const { guidanceApi } = await import('@/api/genealogy-research-api')
+      const newSuggestions = await guidanceApi.generate(projectId)
+      toast.success(`Generated ${newSuggestions.length} new suggestions`)
+      loadSuggestions()
+    } catch {
+      toast.error(t('genealogyResearchPageContent.failedToGenerateSuggestions'))
+    } finally {
+      setGenerating(false)
+    }
+  }
+
+  async function handleDismiss(id: number) {
+    try {
+      const { guidanceApi } = await import('@/api/genealogy-research-api')
+      await guidanceApi.dismiss(projectId, id)
+      setSuggestions(prev => prev.filter(s => s.id !== id))
+    } catch {
+      toast.error('Failed to dismiss')
+    }
+  }
+
+  async function handleComplete(id: number) {
+    try {
+      const { guidanceApi } = await import('@/api/genealogy-research-api')
+      await guidanceApi.complete(projectId, id)
+      setSuggestions(prev => prev.filter(s => s.id !== id))
+      toast.success('Marked as completed')
+    } catch {
+      toast.error('Failed to complete')
+    }
+  }
+
+  const priorityLabels = ['Low', 'Medium', 'High']
+  const priorityColors = ['text-earth-600 dark:text-earth-300', 'text-amber-500', 'text-red-500']
+
+  if (loading) {
+    return <div className="flex justify-center py-12"><Loader className="w-6 h-6 animate-spin" /></div>
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-earth-900 dark:text-white">Research Guidance</h2>
+          <p className="text-sm text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.aiPoweredSuggestionsForYour')}</p>
+        </div>
+        <button
+          onClick={handleGenerate}
+          disabled={generating}
+          className="flex items-center gap-2 px-3 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm disabled:opacity-50"
+        >
+          {generating ? <Loader className="w-4 h-4 animate-spin" /> : <Lightbulb className="w-4 h-4" />}
+          {generating ? 'Generating...' : 'Generate Suggestions'}
+        </button>
+      </div>
+
+      {suggestions.length === 0 ? (
+        <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+          <Lightbulb className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
+          <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noActiveSuggestionsClickQuot')}</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {suggestions.map((s: any) => (
+            <div key={s.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <Lightbulb className="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="font-medium text-sm text-earth-900 dark:text-white">{s.title}</h4>
+                      <span className={`text-[10px] font-medium ${priorityColors[s.priority]}`}>
+                        {priorityLabels[s.priority]}
+                      </span>
+                    </div>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{s.description}</p>
+                    {s.rationale && (
+                      <p className="text-xs text-earth-500 dark:text-earth-300 mt-2 italic">{s.rationale}</p>
+                    )}
+                    <div className="flex gap-3 mt-3 text-xs">
+                      {s.suggested_database && (
+                        <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded">
+                          {s.suggested_database}
+                        </span>
+                      )}
+                      {s.suggested_record_type && (
+                        <span className="px-2 py-0.5 bg-green-50 dark:bg-green-900/20 text-green-600 rounded">
+                          {s.suggested_record_type.replace(/_/g, ' ')}
+                        </span>
+                      )}
+                      {s.suggested_location && (
+                        <span className="px-2 py-0.5 bg-purple-50 dark:bg-purple-900/20 text-purple-600 rounded flex items-center gap-1">
+                          <Globe className="w-3 h-3" /> {s.suggested_location}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-1 flex-shrink-0">
+                  <button onClick={() => handleComplete(s.id)}
+                    className="p-1.5 text-green-600 hover:bg-green-50 dark:bg-green-900/20 rounded" title="Mark completed">
+                    <Check className="w-4 h-4" />
+                  </button>
+                  <button onClick={() => handleDismiss(s.id)}
+                    className="p-1.5 text-earth-500 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 rounded" title="Dismiss">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
