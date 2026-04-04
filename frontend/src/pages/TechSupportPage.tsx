@@ -354,83 +354,111 @@ export default function TechSupportPage(): React.ReactElement {
               </p>
             </div>
 
-            {upcomingClasses.map((cls) => (
-              <div
-                key={cls.title}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
-              >
-                <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{cls.title}</h3>
-                      <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                        cls.level === 'Beginner'
-                          ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                          : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
-                      }`}>
-                        {cls.level}
-                      </span>
-                    </div>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{cls.description}</p>
-                    <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                      <span className="flex items-center gap-1">
-                        <Calendar aria-hidden="true" className="w-4 h-4" />
-                        {cls.date}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock aria-hidden="true" className="w-4 h-4" />
-                        {cls.time}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <MapPin aria-hidden="true" className="w-4 h-4" />
-                        {cls.location}
-                      </span>
+            {upcomingClasses.length > 0 ? (
+              <div className="space-y-4">
+                {upcomingClasses.map((cls) => (
+                  <div
+                    key={cls.title}
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                  >
+                    <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{cls.title}</h3>
+                          <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                            cls.level === 'Beginner'
+                              ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                              : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                          }`}>
+                            {cls.level}
+                          </span>
+                        </div>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{cls.description}</p>
+                        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <span className="flex items-center gap-1">
+                            <Calendar aria-hidden="true" className="w-4 h-4" />
+                            {cls.date}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Clock aria-hidden="true" className="w-4 h-4" />
+                            {cls.time}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <MapPin aria-hidden="true" className="w-4 h-4" />
+                            {cls.location}
+                          </span>
+                        </div>
+                      </div>
+                      <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap">
+                        Register
+                      </button>
                     </div>
                   </div>
-                  <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap">
-                    Register
-                  </button>
-                </div>
+                ))}
               </div>
-            ))}
+            ) : (
+              <div className="text-center py-16">
+                <Users aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
+                <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+                  No upcoming classes or workshops
+                </h3>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  Check back soon for new tech classes and workshops!
+                </p>
+              </div>
+            )}
           </div>
         )}
 
         {activeTab === 'help' && (
-          <div id="tabpanel-help" role="tabpanel" aria-labelledby="tab-help" className="grid md:grid-cols-3 gap-6">
-            {techHelpOptions.map((option) => (
-              <div
-                key={option.title}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center"
-              >
-                <div className="inline-flex p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl mb-4">
-                  <div className="text-lsc-orange dark:text-lsc-orange-light">{helpOptionIconMap[option.title]}</div>
-                </div>
-                <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{option.title}</h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{option.description}</p>
-                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
-                  <p className="flex items-center justify-center gap-2">
-                    <Clock aria-hidden="true" className="w-4 h-4" />
-                    {option.schedule}
-                  </p>
-                  {option.location && (
-                    <p className="flex items-center justify-center gap-2">
-                      <MapPin aria-hidden="true" className="w-4 h-4" />
-                      {option.location}
-                    </p>
-                  )}
-                  {option.phone && (
-                    <p className="flex items-center justify-center gap-2">
-                      <Phone aria-hidden="true" className="w-4 h-4" />
-                      {option.phone}
-                    </p>
-                  )}
-                </div>
-                <button className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors">
-                  {option.title === 'Tech Appointments' ? 'Book Appointment' : 'Learn More'}
-                </button>
+          <div id="tabpanel-help" role="tabpanel" aria-labelledby="tab-help">
+            {techHelpOptions.length > 0 ? (
+              <div className="grid md:grid-cols-3 gap-6">
+                {techHelpOptions.map((option) => (
+                  <div
+                    key={option.title}
+                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center"
+                  >
+                    <div className="inline-flex p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl mb-4">
+                      <div className="text-lsc-orange dark:text-lsc-orange-light">{helpOptionIconMap[option.title]}</div>
+                    </div>
+                    <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{option.title}</h3>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{option.description}</p>
+                    <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
+                      <p className="flex items-center justify-center gap-2">
+                        <Clock aria-hidden="true" className="w-4 h-4" />
+                        {option.schedule}
+                      </p>
+                      {option.location && (
+                        <p className="flex items-center justify-center gap-2">
+                          <MapPin aria-hidden="true" className="w-4 h-4" />
+                          {option.location}
+                        </p>
+                      )}
+                      {option.phone && (
+                        <p className="flex items-center justify-center gap-2">
+                          <Phone aria-hidden="true" className="w-4 h-4" />
+                          {option.phone}
+                        </p>
+                      )}
+                    </div>
+                    <button className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors">
+                      {option.title === 'Tech Appointments' ? 'Book Appointment' : 'Learn More'}
+                    </button>
+                  </div>
+                ))}
               </div>
-            ))}
+            ) : (
+              <div className="text-center py-16">
+                <HelpCircle aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
+                <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+                  No help options available
+                </h3>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  Please check back soon or contact us for assistance.
+                </p>
+              </div>
+            )}
           </div>
         )}
         {/* Related Services */}

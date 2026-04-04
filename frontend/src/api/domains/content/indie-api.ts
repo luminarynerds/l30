@@ -11,7 +11,7 @@ import { getAccessToken } from '../../../utils/tokenStore'
 
 export type AuthorVerificationStatus = 'pending' | 'verified' | 'rejected' | 'suspended'
 export type EbookSubmissionStatus = 'draft' | 'submitted' | 'automated_review' | 'staff_review' | 'returned' | 'approved' | 'declined' | 'unpublished'
-export type ContentRating = 'g' | 'pg' | 'pg13' | 't' | 'm' | 'r' | 'nc17' | 'e' | 'e10' | 'general' | 'teen' | 'mature'
+export type ContentRating = 'g' | 'pg' | 'pg13' | 't' | 'm' | 'r' | 'nc17' | 'e' | 'e10' | 'ao' | 'explicit' | 'clean' | 'unrated' | 'not_rated' | 'general' | 'teen' | 'mature'
 export type EbookFormat = 'pdf' | 'epub' | 'mobi' | 'azw3' | 'other'
 export type BorrowStatus = 'active' | 'returned' | 'expired'
 

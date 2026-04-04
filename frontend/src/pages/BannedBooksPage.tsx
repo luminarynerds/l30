@@ -153,15 +153,21 @@ export default function BannedBooksPage() {
       </section>
 
       {/* Statistics */}
-      {!statsLoading && stats && (
-        <section className="mb-12">
-          <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-            <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-              Challenge Statistics
-            </h2>
-            <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 ml-1">All Time</span>
+      <section className="mb-12">
+        <div className="flex items-center gap-2 mb-4">
+          <TrendingUp className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            Challenge Statistics
+          </h2>
+          <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 ml-1">All Time</span>
+        </div>
+        {statsLoading ? (
+          <div className="animate-pulse grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="h-24 bg-lsc-cream dark:bg-earth-800 rounded-lg" />
+            ))}
           </div>
+        ) : stats ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
               <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
@@ -196,8 +202,18 @@ export default function BannedBooksPage() {
               </div>
             </div>
           </div>
-        </section>
-      )}
+        ) : (
+          <div className="bg-lsc-cream dark:bg-earth-800 rounded-lg p-6 border border-lsc-border dark:border-earth-700 text-center">
+            <TrendingUp className="w-12 h-12 text-lsc-orange/50 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Statistics Not Available
+            </h3>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              Challenge statistics will be displayed here as data becomes available.
+            </p>
+          </div>
+        )}
+      </section>
 
       {/* Educational Resources */}
       <section className="mb-12">

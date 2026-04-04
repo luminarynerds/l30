@@ -193,6 +193,7 @@ export default function MakerspacePage(): React.ReactElement {
         {activeTab === 'booking' && (
           <BookingTab
             resourcesData={makerspace.resourcesData}
+            resourcesLoading={makerspace.resourcesLoading}
             selectedEquipment={makerspace.selectedEquipment}
             setSelectedEquipment={makerspace.setSelectedEquipment}
             selectedDate={makerspace.selectedDate}

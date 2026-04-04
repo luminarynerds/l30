@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import toast from 'react-hot-toast'
 import {
   Users,
   Heart,
@@ -96,21 +97,14 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
 
   const handleApplicationSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    alert('Application submitted! We\'ll review it shortly.')
+    toast.success('This program is coming soon! Check back later.')
     setShowApplicationForm(false)
     setFormData({ name: '', bio: '', expertise: '', availability: '', hourlyRate: '' })
   }
 
   const handleHourLogSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const newLog: HourLog = {
-      id: String(hourLogs.length + 1),
-      date: new Date().toISOString().split('T')[0] ?? '',
-      hours: parseFloat(newHourLog.hours),
-      description: newHourLog.description,
-      status: 'pending',
-    }
-    setHourLogs([newLog, ...hourLogs])
+    toast.success('This program is coming soon! Check back later.')
     setNewHourLog({ hours: '', description: '' })
   }
 
@@ -233,13 +227,13 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                     </div>
 
                     <div className="flex gap-3">
-                      <button className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors">
+                      <button disabled className="flex items-center gap-2 px-4 py-2 bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 rounded-xl font-medium cursor-not-allowed opacity-60" title="Coming soon">
                         <Heart aria-hidden="true" className="w-4 h-4" />
-                        Request Mentoring
+                        Coming Soon
                       </button>
-                      <button className="flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 rounded-xl font-medium hover:bg-lsc-cream transition-colors">
+                      <button disabled className="flex items-center gap-2 px-4 py-2 bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 rounded-xl font-medium cursor-not-allowed opacity-60" title="Coming soon">
                         <MessageSquare aria-hidden="true" className="w-4 h-4" />
-                        Message
+                        Coming Soon
                       </button>
                     </div>
                   </div>

@@ -410,14 +410,14 @@ export default function EventsPage(): React.ReactElement {
       )}
 
       {data && data.data.length === 0 && (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
-          <Calendar aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+        <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 text-center py-16 px-4 rounded-2xl bg-lsc-cream/30 dark:bg-lsc-brown/20 border-2 border-dashed border-lsc-border dark:border-earth-600/40">
+          <Calendar aria-hidden="true" className="w-20 h-20 mx-auto mb-6 text-lsc-orange/70 dark:text-lsc-orange-light/60" />
+          <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             {Object.keys(filters).length > 0 || showPastEvents
               ? EMPTY_STATE_MESSAGES.events.noEvents.message
               : EMPTY_STATE_MESSAGES.events.noUpcoming.message}
           </h3>
-          <p className="text-sm max-w-md mx-auto mb-4">
+          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 max-w-md mx-auto mb-6 leading-relaxed">
             {Object.keys(filters).length > 0 || showPastEvents
               ? EMPTY_STATE_MESSAGES.events.noEvents.suggestion
               : EMPTY_STATE_MESSAGES.events.noUpcoming.suggestion}
@@ -428,7 +428,8 @@ export default function EventsPage(): React.ReactElement {
                 setFilters({})
                 setShowPastEvents(false)
               }}
-              className="px-4 py-2 bg-forest-500 text-white rounded-xl font-medium hover:bg-forest-600 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange-dark active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 shadow-sm hover:shadow-md touch-manipulation"
+              aria-label={EMPTY_STATE_MESSAGES.events.noEvents.ctaText}
             >
               {EMPTY_STATE_MESSAGES.events.noEvents.ctaText}
             </button>
@@ -437,12 +438,12 @@ export default function EventsPage(): React.ReactElement {
       )}
 
       {!isLoading && !isFetching && !data && !error && (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
-          <Calendar aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+        <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 text-center py-16 px-4 rounded-2xl bg-lsc-cream/30 dark:bg-lsc-brown/20 border-2 border-dashed border-lsc-border dark:border-earth-600/40">
+          <Calendar aria-hidden="true" className="w-20 h-20 mx-auto mb-6 text-lsc-dark/30 dark:text-lsc-cream/30" />
+          <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             {t('events.unavailable', 'Events unavailable')}
           </h3>
-          <p className="text-sm max-w-md mx-auto">
+          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 max-w-md mx-auto leading-relaxed">
             {t('events.unavailableHelp', 'Unable to load events at this time. Please try again later.')}
           </p>
         </div>

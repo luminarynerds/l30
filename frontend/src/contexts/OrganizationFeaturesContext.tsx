@@ -136,7 +136,7 @@ export function OrganizationFeaturesProvider({ children }: { children: ReactNode
   }, [fetchFeatures]);
 
   const isFeatureEnabled = useCallback((featureName: keyof OrganizationFeatures): boolean => {
-    if (!features) return false;
+    if (features === null) return true; // Still loading, show content by default
     const value = features[featureName];
     return typeof value === 'boolean' ? value : false;
   }, [features]);

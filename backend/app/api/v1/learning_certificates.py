@@ -325,6 +325,16 @@ async def download_certificate_pdf(
     )
 
 
+
+@router.get("/courses/{course_id}/certificate/pdf")
+async def download_certificate_pdf_alias(
+    course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Alias for certificate PDF download (frontend compatibility)."""
+    return await download_certificate_pdf(course_id, db=db, current_user=current_user)
+
 @router.get("/courses/{course_id}/certificate", response_model=CertificateResponse)
 async def get_courses__course_id__certificate(
     course_id: int,

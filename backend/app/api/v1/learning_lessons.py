@@ -156,6 +156,57 @@ async def complete_lesson(
     return progress
 
 
+
+
+@router.put("/lessons/{lesson_id}/progress", response_model=LessonProgressResponse)
+async def update_lesson_progress(
+    lesson_id: int,
+    body: dict,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update lesson progress (status, percentage, etc.)."""
+    result = await db.execute(
+        select(Lesson)
+        .options(selectinload(Lesson.module).selectinload(Module.course))
+        .where(Lesson.id == lesson_id)
+    )
+    lesson = result.scalar_one_or_none()
+    if not lesson:
+        raise HTTPException(status_code=404, detail="Lesson not found")
+
+    if not can_access_course(current_user, lesson.module.course):
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    result = await db.execute(
+        select(LessonProgress).where(
+            LessonProgress.user_id == current_user.id,
+            LessonProgress.lesson_id == lesson_id,
+        )
+    )
+    progress = result.scalar_one_or_none()
+
+    if not progress:
+        progress = LessonProgress(
+            user_id=current_user.id,
+            lesson_id=lesson_id,
+            status="in_progress",
+            started_at=datetime.now(timezone.utc),
+        )
+        db.add(progress)
+
+    # Apply updates from body
+    if "status" in body:
+        progress.status = body["status"]
+        if body["status"] == "completed" and not progress.completed_at:
+            progress.completed_at = datetime.now(timezone.utc)
+    if "progress_percentage" in body:
+        progress.progress_percentage = body["progress_percentage"]
+
+    await db.commit()
+    await db.refresh(progress)
+    return progress
+
 # ============ PREFERENCES (ND Accessibility) ============
 
 

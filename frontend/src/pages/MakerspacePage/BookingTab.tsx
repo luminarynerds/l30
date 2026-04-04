@@ -12,6 +12,7 @@ type MakerspaceReturn = ReturnType<typeof useMakerspace>
 
 interface BookingTabProps {
   resourcesData: MakerspaceReturn['resourcesData']
+  resourcesLoading: MakerspaceReturn['resourcesLoading']
   selectedEquipment: MakerspaceReturn['selectedEquipment']
   setSelectedEquipment: MakerspaceReturn['setSelectedEquipment']
   selectedDate: MakerspaceReturn['selectedDate']
@@ -28,6 +29,7 @@ interface BookingTabProps {
 
 const BookingTab: React.FC<BookingTabProps> = ({
   resourcesData,
+  resourcesLoading,
   selectedEquipment,
   setSelectedEquipment,
   selectedDate,
@@ -43,6 +45,9 @@ const BookingTab: React.FC<BookingTabProps> = ({
 }) => {
   const { t } = useTranslation()
 
+  // Get available resources
+  const availableResources = resourcesData?.items?.filter((r) => r.status === 'available') || []
+
   return (
     <div>
       {/* Booking Form */}
@@ -51,34 +56,45 @@ const BookingTab: React.FC<BookingTabProps> = ({
           Reserve Equipment Time
         </h3>
 
-        <div className="space-y-6">
-          {/* Equipment Selection */}
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-              Select Equipment
-            </label>
-            <select
-              value={selectedEquipment}
-              onChange={(e) => setSelectedEquipment(e.target.value ? Number(e.target.value) : '')}
-              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-            >
-              <option value="">Choose equipment...</option>
-              {resourcesData?.items
-                ?.filter((r) => r.status === 'available')
-                .map((resource) => (
+        {resourcesLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="w-6 h-6 animate-spin text-lsc-orange mr-3" />
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading equipment...</p>
+          </div>
+        ) : availableResources.length === 0 ? (
+          <div className="py-8 text-center">
+            <AlertCircle className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              No equipment currently available for booking. Please try again later.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* Equipment Selection */}
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                Select Equipment
+              </label>
+              <select
+                value={selectedEquipment}
+                onChange={(e) => setSelectedEquipment(e.target.value ? Number(e.target.value) : '')}
+                className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              >
+                <option value="">Choose equipment...</option>
+                {availableResources.map((resource) => (
                   <option key={resource.id} value={resource.id}>
                     {resource.name} - {resource.resource_type.replace('_', ' ')}
                     {resource.requires_certification && !hasResourceCertification(resource.id) ? ' (Certification Required)' : ''}
                   </option>
                 ))}
-            </select>
-            {selectedEquipment && !hasResourceCertification(selectedEquipment as number) && (
-              <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" />
-                You need certification for this equipment. Visit the Certifications tab to enroll.
-              </p>
-            )}
-          </div>
+              </select>
+              {selectedEquipment && !hasResourceCertification(selectedEquipment as number) && (
+                <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3" />
+                  You need certification for this equipment. Visit the Certifications tab to enroll.
+                </p>
+              )}
+            </div>
 
           {/* Date Selection */}
           <div>
@@ -148,26 +164,27 @@ const BookingTab: React.FC<BookingTabProps> = ({
             </ul>
           </div>
 
-          {/* Submit Button */}
-          <button
-            onClick={handleBookingSubmit}
-            disabled={!selectedEquipment || !selectedDate || !selectedTime || createReservationMutation.isPending}
-            className={`w-full px-6 py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
-              selectedEquipment && selectedDate && selectedTime && !createReservationMutation.isPending
-                ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
-                : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
-            }`}
-          >
-            {createReservationMutation.isPending ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Creating Reservation...
-              </>
-            ) : (
-              'Confirm Booking'
-            )}
-          </button>
-        </div>
+            {/* Submit Button */}
+            <button
+              onClick={handleBookingSubmit}
+              disabled={!selectedEquipment || !selectedDate || !selectedTime || createReservationMutation.isPending}
+              className={`w-full px-6 py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
+                selectedEquipment && selectedDate && selectedTime && !createReservationMutation.isPending
+                  ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                  : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
+              }`}
+            >
+              {createReservationMutation.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Creating Reservation...
+                </>
+              ) : (
+                'Confirm Booking'
+              )}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* My Bookings Section */}

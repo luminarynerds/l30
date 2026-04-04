@@ -22,7 +22,7 @@ from ...schemas.learning import (
     CourseFeedbackListResponse,
     CourseFeedbackResponse,
 )
-from .auth import get_current_user
+from .auth import get_current_user, get_optional_user
 from .dependencies import check_staff_access
 
 router = APIRouter(prefix="/learning", tags=["learning-feedback"])
@@ -81,6 +81,114 @@ async def submit_feedback(
     await db.commit()
     await db.refresh(feedback)
     return feedback
+
+
+
+@router.get("/courses/{course_id}/reviews")
+async def get_course_reviews(
+    course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_optional_user),
+):
+    """Get published reviews for a course (public endpoint)."""
+    result = await db.execute(select(Course).where(Course.id == course_id))
+    if not result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Course not found")
+
+    query = (
+        select(CourseFeedback)
+        .where(
+            CourseFeedback.course_id == course_id,
+            CourseFeedback.feedback_type == "review",
+            CourseFeedback.rating.isnot(None),
+            CourseFeedback.status.in_(["approved", "reviewed"]),
+        )
+        .order_by(CourseFeedback.created_at.desc())
+    )
+    result = await db.execute(query)
+    feedbacks = result.scalars().all()
+
+    user_ids = {f.user_id for f in feedbacks if f.user_id}
+    users_map = {}
+    if user_ids:
+        res = await db.execute(select(User).where(User.id.in_(user_ids)))
+        for u in res.scalars().all():
+            users_map[u.id] = u
+
+    reviews = []
+    for fb in feedbacks:
+        user = users_map.get(fb.user_id)
+        reviews.append({
+            "id": fb.id,
+            "user_name": user.full_name if user and hasattr(user, "full_name") else "Anonymous",
+            "rating": fb.rating,
+            "comment": fb.comment,
+            "created_at": fb.created_at.isoformat() if fb.created_at else None,
+        })
+
+    ratings = [fb.rating for fb in feedbacks if fb.rating]
+    distribution = {i: 0 for i in range(1, 6)}
+    for r in ratings:
+        bucket = min(5, max(1, int(round(r))))
+        distribution[bucket] += 1
+
+    summary = {
+        "average_rating": round(sum(ratings) / len(ratings), 1) if ratings else 0,
+        "total_reviews": len(ratings),
+        "rating_distribution": distribution,
+    }
+
+    return {"summary": summary, "reviews": reviews}
+
+
+@router.post("/courses/{course_id}/reviews", status_code=status.HTTP_201_CREATED)
+async def submit_course_review(
+    course_id: int,
+    payload: dict,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Submit a review (rating + comment) for a course."""
+    rating = payload.get("rating")
+    comment = payload.get("comment", "")
+
+    if not rating or not (1 <= rating <= 5):
+        raise HTTPException(status_code=400, detail="Rating must be between 1 and 5")
+
+    result = await db.execute(select(Course).where(Course.id == course_id))
+    if not result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="Course not found")
+
+    existing = await db.execute(
+        select(CourseFeedback).where(
+            CourseFeedback.user_id == current_user.id,
+            CourseFeedback.course_id == course_id,
+            CourseFeedback.feedback_type == "review",
+        )
+    )
+    if existing.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail="You have already reviewed this course")
+
+    feedback = CourseFeedback(
+        user_id=current_user.id,
+        course_id=course_id,
+        feedback_type="review",
+        rating=float(rating),
+        comment=comment[:2000] if comment else None,
+        status="approved",
+    )
+    db.add(feedback)
+    await db.commit()
+    await db.refresh(feedback)
+
+    user_name = current_user.full_name if hasattr(current_user, "full_name") else current_user.email
+    return {
+        "id": feedback.id,
+        "user_name": user_name,
+        "rating": feedback.rating,
+        "comment": feedback.comment,
+        "created_at": feedback.created_at.isoformat() if feedback.created_at else None,
+    }
 
 
 # ---------------------------------------------------------------------------

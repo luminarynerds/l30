@@ -800,7 +800,7 @@ function MARCEditModal({ ebookId, onClose }: {
 
   const handleExport = () => {
     const url = getExportMARCUrl(ebookId, exportFormat)
-    window.open(url, '_blank')
+    window.open(url, '_blank', 'noopener,noreferrer')
   }
 
   return (
