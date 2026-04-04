@@ -36,6 +36,7 @@ class BrandingSettings(BaseSettings):
 
     # System identifiers (used in card numbers, MARC records, cache keys, metrics)
     CARD_PREFIX: str = "L30"
+    TEMP_CARD_PREFIX: str = "TMP"
     MARC_PREFIX: str = "L30"
     CACHE_NAMESPACE: str = "l30"
     METRICS_PREFIX: str = "l30"

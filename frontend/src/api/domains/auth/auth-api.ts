@@ -31,6 +31,8 @@ export interface User {
   patron_status?: string
   last_login_at?: string
   indie_author?: IndieAuthorInfo | null
+  card_type?: 'temporary' | 'full' | null
+  card_trial_expires_at?: string | null
 }
 
 export interface RegisterData {
