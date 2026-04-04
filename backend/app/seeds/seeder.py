@@ -37,6 +37,8 @@ from app.seeds.seed_batch_events_misc import seed_batch_events_misc
 from app.seeds.seed_batch_system import seed_batch_system
 from app.seeds.seed_batch_patron_facing import seed_batch_patron_facing
 from app.seeds.seed_batch_staff_facing import seed_batch_staff_facing
+from app.seeds.seed_batch_community import seed_batch_community
+from app.seeds.seed_batch_operations import seed_batch_operations
 
 logger = logging.getLogger(__name__)
 
@@ -391,6 +393,21 @@ async def initialize_database(
         priority=SeedPriority.NORMAL,
         func=lambda: seed_batch_staff_facing(session),
         description="KB articles, decision trees, dashboards, executive reports, impact stories, courses",
+        required=False,
+    )
+
+    seeder.register_task(
+        name="seed_batch_community",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_community(session),
+        description="Reading activities, milestones, ambassadors, parent groups, mentorship, quiz attempts, overflow purchases, found items, room waitlist, session extensions",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_operations",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_operations(session),
+        description="Budget, ILL costs/tracking, serials, transit, repairs, imports, volunteers, attendance, feedback, content flags, damaged items, skills, committees",
         required=False,
     )
 
