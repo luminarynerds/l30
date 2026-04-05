@@ -118,7 +118,6 @@ async def populate_covers_batch(
                     author=item.author,
                 )
                 if cover_url:
-                    item.cover_url = cover_url
                     return {"id": item.id, "title": item.title, "status": "updated", "cover_url": cover_url}
                 return {"id": item.id, "title": item.title, "status": "no_cover_found"}
             except Exception as e:
@@ -126,6 +125,11 @@ async def populate_covers_batch(
                 return {"id": item.id, "title": item.title, "status": "error", "error": str(e)}
 
     results = await asyncio.gather(*[_fetch_one(item) for item in items])
+
+    # Apply mutations sequentially -- AsyncSession is not safe for concurrent writes
+    for item, result in zip(items, results):
+        if result["status"] == "updated":
+            item.cover_url = result["cover_url"]
     updated = sum(1 for r in results if r["status"] == "updated")
     failed = sum(1 for r in results if r["status"] == "error")
     skipped = sum(1 for r in results if r["status"] == "no_cover_found")
