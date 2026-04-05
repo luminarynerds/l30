@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from io import BytesIO
 
@@ -106,44 +107,28 @@ async def populate_covers_batch(
     result = await db.execute(query)
     items = result.scalars().all()
 
-    updated = 0
-    failed = 0
-    skipped = 0
-    results = []
+    semaphore = asyncio.Semaphore(5)
 
-    for item in items:
-        try:
-            cover_url = await get_cover_url(
-                isbn=item.isbn,
-                title=item.title,
-                author=item.author,
-            )
+    async def _fetch_one(item):
+        async with semaphore:
+            try:
+                cover_url = await get_cover_url(
+                    isbn=item.isbn,
+                    title=item.title,
+                    author=item.author,
+                )
+                if cover_url:
+                    item.cover_url = cover_url
+                    return {"id": item.id, "title": item.title, "status": "updated", "cover_url": cover_url}
+                return {"id": item.id, "title": item.title, "status": "no_cover_found"}
+            except Exception as e:
+                logger.error("Failed to fetch cover for item %s: %s", item.id, e)
+                return {"id": item.id, "title": item.title, "status": "error", "error": str(e)}
 
-            if cover_url:
-                item.cover_url = cover_url
-                updated += 1
-                results.append({
-                    "id": item.id,
-                    "title": item.title,
-                    "status": "updated",
-                    "cover_url": cover_url,
-                })
-            else:
-                skipped += 1
-                results.append({
-                    "id": item.id,
-                    "title": item.title,
-                    "status": "no_cover_found",
-                })
-        except Exception as e:
-            failed += 1
-            logger.error(f"Failed to fetch cover for item {item.id}: {e}")
-            results.append({
-                "id": item.id,
-                "title": item.title,
-                "status": "error",
-                "error": str(e),
-            })
+    results = await asyncio.gather(*[_fetch_one(item) for item in items])
+    updated = sum(1 for r in results if r["status"] == "updated")
+    failed = sum(1 for r in results if r["status"] == "error")
+    skipped = sum(1 for r in results if r["status"] == "no_cover_found")
 
     if updated > 0:
         await db.commit()
