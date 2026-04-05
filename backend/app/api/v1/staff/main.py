@@ -1655,3 +1655,23 @@ async def get_patron_family(
         parent_guardian=parent_guardian,
         children=children,
     )
+
+
+@router.post("/checkin-barcode")
+@limiter.limit("60/minute")
+async def staff_checkin_by_barcode(
+    request: Request,
+    barcode: str = Query(..., description="Item barcode to check in"),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Check in an item by scanning its barcode."""
+    from ....services.unified_circulation_service import checkin_by_barcode
+    
+    try:
+        checkout_response, item = await checkin_by_barcode(barcode=barcode, db=db)
+        await db.commit()
+        return {"message": f"Checked in {item.title}", "checkout": checkout_response}
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))

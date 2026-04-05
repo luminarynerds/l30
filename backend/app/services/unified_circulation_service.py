@@ -34,7 +34,8 @@ from ..core.exceptions import (
     ResourceNotFoundError,
 )
 from ..core.cache import invalidate_catalog_cache, get_redis, _acquire_lock, _release_lock
-from ..models.catalog import CatalogItem, ItemStatus
+from ..models.catalog import CatalogItem
+from ..models.inventory import ItemCopy, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.multi_branch import Branch
 from ..models.user import User
@@ -458,12 +459,23 @@ async def checkin_by_barcode(
     from ..services.fine_service import check_and_create_overdue_fine
 
     normalized = barcode.replace("-", "")
-    item_result = await db.execute(
-        select(CatalogItem).where(
-            (CatalogItem.barcode == barcode) | (CatalogItem.barcode == normalized)
+    # Look up item copy by barcode first, then fall back to catalog item
+    copy_result = await db.execute(
+        select(ItemCopy).where(
+            (ItemCopy.barcode == barcode) | (ItemCopy.barcode == normalized)
         )
     )
-    item = item_result.scalar_one_or_none()
+    copy = copy_result.scalar_one_or_none()
+    if copy:
+        item_result = await db.execute(select(CatalogItem).where(CatalogItem.id == copy.catalog_item_id))
+        item = item_result.scalar_one_or_none()
+    else:
+        item_result = await db.execute(
+            select(CatalogItem).where(
+                (CatalogItem.barcode == barcode) | (CatalogItem.barcode == normalized)
+            )
+        )
+        item = item_result.scalar_one_or_none()
     if not item:
         raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found")
 
