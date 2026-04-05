@@ -136,7 +136,7 @@ export default function Footer() {
                   {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
                 </span>
               </div>
-              <p className="text-xs text-[#908F89] mt-1 font-mono">(555) 867-5309</p>
+              <p className="text-xs text-[#908F89] mt-1 font-mono">(555) 123-4567</p>
             </div>
 
             <div className="flex items-center gap-1">

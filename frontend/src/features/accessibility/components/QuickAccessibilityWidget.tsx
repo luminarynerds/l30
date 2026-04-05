@@ -49,6 +49,7 @@ function QuickToggle({
         }
       `}
       aria-checked={isActive}
+      aria-label={label}
       role="switch"
     >
       <div
