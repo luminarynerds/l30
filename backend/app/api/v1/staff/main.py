@@ -36,6 +36,7 @@ from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
 from ....models.catalog import CatalogItem
+from ....models.inventory import ItemCopy
 from ....models.multi_branch import Branch
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.fine import Fine, FineStatus
@@ -1201,12 +1202,21 @@ async def quick_checkout_for_patron(
     """
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
-    # Look up item by barcode (normalize dashes)
+    # Look up item copy by barcode, then fall back to catalog item barcode/ISBN
     normalized = checkout_data.barcode.replace("-", "")
-    result = await db.execute(select(CatalogItem).where(
-        (CatalogItem.barcode == checkout_data.barcode) | (CatalogItem.barcode == normalized)
+    result = await db.execute(select(ItemCopy).where(
+        (ItemCopy.barcode == checkout_data.barcode) | (ItemCopy.barcode == normalized)
     ))
-    item = result.scalar_one_or_none()
+    copy = result.scalar_one_or_none()
+    if copy:
+        item_result = await db.execute(select(CatalogItem).where(CatalogItem.id == copy.catalog_item_id))
+        item = item_result.scalar_one_or_none()
+    else:
+        # Fall back to catalog item barcode/ISBN
+        result = await db.execute(select(CatalogItem).where(
+            (CatalogItem.barcode == checkout_data.barcode) | (CatalogItem.barcode == normalized)
+        ))
+        item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found with that barcode")
 
