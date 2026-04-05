@@ -293,9 +293,9 @@ async def waive_fine(
         # Create audit log entry before commit so it's in the same transaction
         audit_details = {
             "fine_id": fine.id,
-            "fine_type": fine.fine_type.value,
+            "fine_type": str(fine.fine_type),
             "amount_waived": str(amount_waived),
-            "previous_status": prev_status.value,
+            "previous_status": str(prev_status),
             "new_status": FineStatus.waived.value,
             "waive_reason": waive_data.reason,
             "patron_id": patron.id if patron else None,
@@ -514,15 +514,15 @@ async def record_payment(
         # Create audit log entry before commit so it's in the same transaction
         audit_details = {
             "fine_id": fine.id,
-            "fine_type": fine.fine_type.value,
+            "fine_type": str(fine.fine_type),
             "payment_amount": str(payment_data.amount),
-            "payment_method": payment_data.payment_method.value,
+            "payment_method": payment_data.payment_method,
             "receipt_number": receipt_number,
             "previous_amount_paid": str(prev_amount_paid),
             "new_amount_paid": str(new_amount_paid),
             "remaining_balance": str(new_remaining_balance),
-            "previous_status": prev_status.value,
-            "new_status": fine.status.value,
+            "previous_status": str(prev_status),
+            "new_status": str(fine.status),
             "is_full_payment": new_remaining_balance == 0,
             "patron_id": patron.id if patron else None,
             "patron_name": f"{patron.first_name} {patron.last_name}" if patron else "Unknown",
@@ -549,7 +549,7 @@ async def record_payment(
         log_msg = (
             f"Fine {fine_id} payment recorded by staff {staff_user.id}: "
             f"${payment_data.amount} paid, "
-            f"status {prev_status.value}->{fine.status.value}, "
+            f"status {str(prev_status)}->{fine.status}, "
             f"balance ${new_remaining_balance}"
         )
         logger.info(log_msg)

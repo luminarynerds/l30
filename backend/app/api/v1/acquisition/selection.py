@@ -101,7 +101,7 @@ async def collection_intelligence_report(
                 reason="Requested manually but not currently in catalog.",
                 score=75,
                 source="patron_request_proxy",
-                metadata={"selection_item_id": row.id, "priority": row.priority.value},
+                metadata={"selection_item_id": row.id, "priority": row.priority},
             )
         )
 

@@ -149,7 +149,7 @@ async def get_import_preview(
     if job.status not in (ImportJobStatus.VALIDATED, ImportJobStatus.DRY_RUN):
         raise HTTPException(
             status_code=400,
-            detail=f"Job must be validated first (current status: {job.status.value})",
+            detail=f"Job must be validated first (current status: {job.status})",
         )
 
     records = await ImportService.preview(db, job, limit=limit)
@@ -220,7 +220,7 @@ async def run_dry_run(
     if job.status != ImportJobStatus.VALIDATED:
         raise HTTPException(
             status_code=400,
-            detail=f"Job must be validated before dry run (current: {job.status.value})",
+            detail=f"Job must be validated before dry run (current: {job.status})",
         )
 
     report = await ImportService.dry_run(db, job)
@@ -243,7 +243,7 @@ async def execute_import(
     if job.status != ImportJobStatus.VALIDATED:
         raise HTTPException(
             status_code=400,
-            detail=f"Job must be validated before executing (current: {job.status.value})",
+            detail=f"Job must be validated before executing (current: {job.status})",
         )
 
     batch_size = 100
@@ -271,7 +271,7 @@ async def rollback_import(
     if job.status not in (ImportJobStatus.COMPLETED, ImportJobStatus.FAILED, ImportJobStatus.IMPORTING):
         raise HTTPException(
             status_code=400,
-            detail=f"Cannot rollback job with status '{job.status.value}'",
+            detail=f"Cannot rollback job with status '{job.status}'",
         )
 
     job, count = await ImportService.rollback(

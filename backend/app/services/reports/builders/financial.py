@@ -243,7 +243,7 @@ class FinancialReportBuilder(ReportBuilder):
             row = {
                 "id": fine.id,
                 "patron_id": fine.user_id,
-                "fine_type": fine.fine_type.value,
+                "fine_type": str(fine.fine_type),
                 "original_amount": float(fine.amount),
                 "amount_paid": float(fine.amount_paid),
                 "balance": balance,

@@ -98,7 +98,7 @@ async def get_clinic_registration(
         "email": registration.email,
         "phone": registration.phone,
         "preferred_contact": registration.preferred_contact,
-        "status": registration.status.value if registration.status else None,
+        "status": str(registration.status) if registration.status else None,
         "waitlist_position": registration.waitlist_position,
         "accessibility_needs": registration.accessibility_needs,
         "language_preference": registration.language_preference,

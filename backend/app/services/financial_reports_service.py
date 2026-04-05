@@ -496,7 +496,7 @@ class FinancialReportsService:
             waived_details.append({
                 "id": fine.id,
                 "patron_id": fine.user_id,
-                "fine_type": fine.fine_type.value,
+                "fine_type": str(fine.fine_type),
                 "amount": float(fine.amount),
                 "waived_at": fine.waived_at.isoformat() if fine.waived_at else None,
                 "waived_by_id": fine.waived_by_id,
@@ -784,7 +784,7 @@ class FinancialReportsService:
                     "utilization_percentage": float(
                         ((spent + encumbered) / allocated * 100) if allocated > 0 else 0
                     ),
-                    "status": f.status.value if f.status else "active",
+                    "status": str(f.status) if f.status else "active",
                 })
 
             total_available = total_allocated - total_spent - total_encumbered

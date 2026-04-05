@@ -75,7 +75,7 @@ class StatisticsExportService:
                 "include_peer_comparison": request.include_peer_comparison,
             },
             included_statistics=request.statistics_types,
-            file_format=request.format.value,
+            file_format=str(request.format),
             status=ReportStatus.GENERATING,
             generated_by_id=generated_by_id,
         )

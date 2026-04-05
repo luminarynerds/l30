@@ -310,9 +310,9 @@ class SystemStatusService:
 
         for issue in active_issues:
             if issue.component:
-                comp_name = issue.component.value
+                comp_name = str(issue.component)
                 components[comp_name] = {
-                    "status": issue.status.value,
+                    "status": str(issue.status),
                     "issue": issue.title,
                     "estimated_fix": (
                         issue.estimated_fix_time.isoformat()

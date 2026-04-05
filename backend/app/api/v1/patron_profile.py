@@ -133,7 +133,7 @@ async def get_my_profile(
         phone=current_user.phone,
         address=current_user.address,
         library_card=current_user.library_card,
-        notice_preference=current_user.notice_preference.value if current_user.notice_preference else None,
+        notice_preference=str(current_user.notice_preference) if current_user.notice_preference else None,
         preferred_contact_method=current_user.preferred_contact_method,
         language_preference=current_user.language_preference,
         accessibility_needs=current_user.accessibility_needs,
@@ -175,7 +175,7 @@ async def update_my_profile(
         phone=current_user.phone,
         address=current_user.address,
         library_card=current_user.library_card,
-        notice_preference=current_user.notice_preference.value if current_user.notice_preference else None,
+        notice_preference=str(current_user.notice_preference) if current_user.notice_preference else None,
         preferred_contact_method=current_user.preferred_contact_method,
         language_preference=current_user.language_preference,
         accessibility_needs=current_user.accessibility_needs,
@@ -303,8 +303,8 @@ async def get_my_fines(
     fine_responses = [
         PatronFineResponse(
             id=f.id,
-            fine_type=f.fine_type.value,
-            status=f.status.value,
+            fine_type=str(f.fine_type),
+            status=str(f.status),
             amount=float(f.amount),
             amount_paid=float(f.amount_paid),
             balance=float(f.balance),
@@ -369,7 +369,7 @@ async def get_my_fine_payments(
             id=p.id,
             fine_id=p.fine_id,
             amount=float(p.amount),
-            payment_method=p.payment_method.value if p.payment_method else "unknown",
+            payment_method=str(p.payment_method) if p.payment_method else "unknown",
             notes=p.notes,
             created_at=p.created_at,
         )

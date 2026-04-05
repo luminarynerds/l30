@@ -142,7 +142,7 @@ def format_link_response(link: HouseholdLink) -> HouseholdLinkResponse:
         requester_name=link.requester.full_name,
         target_parent_id=link.target_parent_id,
         target_parent_name=link.target_parent.full_name,
-        status=link.status.value,
+        status=str(link.status),
         message=link.message,
         decline_reason=link.decline_reason,
         created_at=link.created_at,
@@ -270,7 +270,7 @@ async def approve_link(
     if link.status != HouseholdLinkStatus.PENDING:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot modify a {link.status.value} link request"
+            detail=f"Cannot modify a {link.status} link request"
         )
 
     # Update link status

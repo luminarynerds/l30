@@ -82,10 +82,10 @@ async def list_review_cycles(
                     "title": cycle.document.title,
                     "document_number": cycle.document.document_number
                 } if cycle.document else None,
-                "review_frequency": cycle.review_frequency.value,
+                "review_frequency": str(cycle.review_frequency),
                 "scheduled_date": cycle.scheduled_date.isoformat(),
                 "due_date": cycle.due_date.isoformat() if cycle.due_date else None,
-                "status": cycle.status.value,
+                "status": str(cycle.status),
                 "assigned_to": {
                     "id": cycle.assigned_to.id,
                     "name": f"{cycle.assigned_to.first_name} {cycle.assigned_to.last_name}"
@@ -129,14 +129,14 @@ async def get_review_cycle(
             "id": cycle.document.id,
             "title": cycle.document.title,
             "document_number": cycle.document.document_number,
-            "category": cycle.document.category.value
+            "category": str(cycle.document.category)
         } if cycle.document else None,
-        "review_frequency": cycle.review_frequency.value,
+        "review_frequency": str(cycle.review_frequency),
         "scheduled_date": cycle.scheduled_date.isoformat(),
         "started_date": cycle.started_date.isoformat() if cycle.started_date else None,
         "completed_date": cycle.completed_date.isoformat() if cycle.completed_date else None,
         "due_date": cycle.due_date.isoformat() if cycle.due_date else None,
-        "status": cycle.status.value,
+        "status": str(cycle.status),
         "assigned_to": {
             "id": cycle.assigned_to.id,
             "name": f"{cycle.assigned_to.first_name} {cycle.assigned_to.last_name}"
@@ -153,7 +153,7 @@ async def get_review_cycle(
                     "name": f"{review.reviewer.first_name} {review.reviewer.last_name}"
                 } if review.reviewer else None,
                 "review_date": review.review_date.isoformat(),
-                "status": review.status.value,
+                "status": str(review.status),
                 "approved": review.approved,
                 "requires_update": review.requires_update
             }
@@ -204,7 +204,7 @@ async def create_review_cycle(
         "document_id": document_id,
         "scheduled_date": cycle.scheduled_date.isoformat(),
         "due_date": cycle.due_date.isoformat(),
-        "status": cycle.status.value,
+        "status": str(cycle.status),
         "created_at": cycle.created_at.isoformat()
     }
 
@@ -234,7 +234,7 @@ async def start_review_cycle(
 
     return {
         "id": cycle.id,
-        "status": cycle.status.value,
+        "status": str(cycle.status),
         "started_date": cycle.started_date.isoformat()
     }
 
@@ -335,7 +335,7 @@ async def complete_review_cycle(
 
     return {
         "id": cycle.id,
-        "status": cycle.status.value,
+        "status": str(cycle.status),
         "completed_date": cycle.completed_date.isoformat(),
         "outcome_summary": cycle.outcome_summary
     }
@@ -493,7 +493,7 @@ async def get_audit_log(
                     "title": log.document.title,
                     "document_number": log.document.document_number
                 } if log.document else None,
-                "event_type": log.event_type.value,
+                "event_type": str(log.event_type),
                 "event_description": log.event_description,
                 "user": {
                     "id": log.user.id,

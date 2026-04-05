@@ -73,7 +73,7 @@ async def submit_feedback(
         user_id=current_user.id,
         course_id=payload.course_id,
         lesson_id=payload.lesson_id,
-        feedback_type=payload.feedback_type.value,
+        feedback_type=str(payload.feedback_type),
         comment=payload.comment,
         status="pending",
     )

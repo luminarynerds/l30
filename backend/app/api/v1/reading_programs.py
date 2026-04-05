@@ -1722,7 +1722,7 @@ async def get_join(
                 "program_id": program.id,
                 "name": program.name,
                 "description": program.description,
-                "program_type": program.program_type.value if program.program_type else None,
+                "program_type": str(program.program_type) if program.program_type else None,
                 "age_group": program.age_group,
                 "reading_goal_type": program.reading_goal_type,
                 "reading_goal_value": program.reading_goal_value,

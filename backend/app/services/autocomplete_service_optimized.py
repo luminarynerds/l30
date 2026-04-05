@@ -230,7 +230,7 @@ class OptimizedAutocompleteService:
                     "id": item_id,
                     "title": row.title,
                     "author": row.author,
-                    "format": row.item_type.value if row.item_type else "book",
+                    "format": str(row.item_type) if row.item_type else "book",
                     "source": row.source,
                     "cover_url": row.cover_url,
                     "match_type": row.match_type,

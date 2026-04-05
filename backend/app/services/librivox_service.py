@@ -177,7 +177,7 @@ class LibriVoxService:
         return LibriVoxAudiobookDetail(
             id=book.id, librivox_id=book.librivox_id, title=book.title,
             authors=authors, description=book.description, genres=genres,
-            language=book.language, book_type=book.book_type.value if book.book_type else "solo",
+            language=book.language, book_type=str(book.book_type) if book.book_type else "solo",
             total_time=book.total_time, num_sections=book.num_sections,
             copyright_year=book.copyright_year, url_librivox=book.url_librivox,
             url_project=book.url_project, url_rss=book.url_rss, url_zip=book.url_zip,

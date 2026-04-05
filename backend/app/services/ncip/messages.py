@@ -190,7 +190,7 @@ class NCIPProblem:
         """Convert to XML element."""
         problem = ET.SubElement(parent, f"{NCIP_NS_PREFIX}Problem")
         ptype = ET.SubElement(problem, f"{NCIP_NS_PREFIX}ProblemType")
-        ptype.text = self.problem_type.value
+        ptype.text = str(self.problem_type)
         if self.problem_detail:
             detail = ET.SubElement(problem, f"{NCIP_NS_PREFIX}ProblemDetail")
             detail.text = self.problem_detail
@@ -589,7 +589,7 @@ class RequestItemRequest(NCIPMessage):
             bib_info = ET.SubElement(request, f"{NCIP_NS_PREFIX}BibliographicId")
             self.bibliographic_description.to_xml(bib_info)
         req_type = ET.SubElement(request, f"{NCIP_NS_PREFIX}RequestType")
-        req_type.text = self.request_type.value
+        req_type.text = str(self.request_type)
         scope = ET.SubElement(request, f"{NCIP_NS_PREFIX}RequestScopeType")
         scope.text = self.request_scope_type
         if self.need_before_date:
@@ -670,7 +670,7 @@ class RequestItemResponse(NCIPMessage):
                 self.user_id.to_xml(response)
             if self.request_type:
                 req_type = ET.SubElement(response, f"{NCIP_NS_PREFIX}RequestType")
-                req_type.text = self.request_type.value
+                req_type.text = str(self.request_type)
             if self.hold_queue_position is not None:
                 pos = ET.SubElement(response, f"{NCIP_NS_PREFIX}HoldQueuePosition")
                 pos.text = str(self.hold_queue_position)
@@ -1025,7 +1025,7 @@ class CancelRequestItemRequest(NCIPMessage):
             req_id_val.text = self.request_id
         if self.request_type:
             req_type = ET.SubElement(cancel, f"{NCIP_NS_PREFIX}RequestType")
-            req_type.text = self.request_type.value
+            req_type.text = str(self.request_type)
 
     @classmethod
     def parse(cls, element: ET.Element) -> "CancelRequestItemRequest":

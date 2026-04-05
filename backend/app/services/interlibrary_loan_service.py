@@ -566,7 +566,7 @@ class InterlibraryLoanService:
             "to_zip": partner.zip_code or "",
             "to_country": partner.country or "US",
             "shipping_method": (
-                ill_request.shipping_method.value
+                str(ill_request.shipping_method)
                 if ill_request.shipping_method
                 else "usps"
             ),

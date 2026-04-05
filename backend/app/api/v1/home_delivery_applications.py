@@ -913,7 +913,7 @@ async def get_enrollment_my_pause(
         "endpoint": "POST /home-delivery/enrollment/my/pause",
         "description": "Pause your home delivery enrollment",
         "enrolled": True,
-        "current_status": enrollment.status.value,
+        "current_status": str(enrollment.status),
         "can_pause": enrollment.status == HomeDeliveryEnrollmentStatus.active,
         "optional_parameters": {
             "pause_until": "Date to automatically resume (YYYY-MM-DD)",
@@ -1015,7 +1015,7 @@ async def get_enrollment_my_resume(
         "endpoint": "POST /home-delivery/enrollment/my/resume",
         "description": "Resume your paused home delivery enrollment",
         "enrolled": True,
-        "current_status": enrollment.status.value,
+        "current_status": str(enrollment.status),
         "can_resume": enrollment.status == HomeDeliveryEnrollmentStatus.paused,
         "paused_at": enrollment.paused_at.isoformat() if enrollment.paused_at else None,
         "pause_reason": enrollment.pause_reason,

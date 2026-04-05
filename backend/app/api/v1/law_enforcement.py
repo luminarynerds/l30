@@ -113,7 +113,7 @@ async def require_law_enforcement_access(
             "Unauthorized law enforcement data access attempt",
             extra={
                 "user_id": current_user.id,
-                "user_role": current_user.role.value,
+                "user_role": str(current_user.role),
                 "ip_address": client_ip,
                 "user_agent": user_agent,
                 "endpoint": str(request.url),
@@ -129,7 +129,7 @@ async def require_law_enforcement_access(
         "Law enforcement data access granted",
         extra={
             "user_id": current_user.id,
-            "user_role": current_user.role.value,
+            "user_role": str(current_user.role),
             "access_method": access_method,
             "ip_address": client_ip,
         },

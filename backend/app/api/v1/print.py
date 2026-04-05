@@ -248,7 +248,7 @@ async def get_print_queue(
                 "job_name": job.job_name,
                 "pages": job.pages,
                 "copies": job.copies,
-                "color_mode": job.color_mode.value,
+                "color_mode": str(job.color_mode),
                 "submitted_at": job.submitted_at.isoformat(),
             }
             for job in jobs
@@ -708,7 +708,7 @@ async def update_print_job(
     if job.status not in (PrintJobStatus.submitted, PrintJobStatus.held, PrintJobStatus.queued):
         raise HTTPException(
             status_code=400,
-            detail=f"Cannot update job with status '{job.status.value}'"
+            detail=f"Cannot update job with status '{job.status}'"
         )
 
     # Apply updates

@@ -122,7 +122,7 @@ class DigitalAccessService:
             raise ValueError("Order not found")
         if order.status != OrderStatus.PENDING:
             raise ValueError(
-                f"Order cannot be approved: current status is '{order.status.value}'"
+                f"Order cannot be approved: current status is '{order.status}'"
             )
 
         # Update order status

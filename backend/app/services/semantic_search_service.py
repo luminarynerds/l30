@@ -619,9 +619,9 @@ class SemanticSearchService:
                         "author": item.author,
                         "description": (item.description or "")[:300],
                         "cover_url": item.cover_url,
-                        "format": item.item_type.value if item.item_type else "book",
+                        "format": str(item.item_type) if item.item_type else "book",
                         "subjects": item.subjects,
-                        "is_available": item.status and item.status.value == "available",
+                        "is_available": item.status and str(item.status) == "available",
                     }
 
             elif source_collection == "gutenberg" or "gutenberg" in entity_type:
@@ -711,13 +711,13 @@ class SemanticSearchService:
         for item in result.results:
             results.append({
                 "id": item.id,
-                "source": item.source.value,
+                "source": str(item.source),
                 "source_id": item.source_id,
                 "title": item.title,
                 "author": item.author,
                 "description": item.description,
                 "cover_url": item.cover_url,
-                "format": item.format.value,
+                "format": str(item.format),
                 "is_available": item.is_available,
                 "relevance_score": item.relevance_score,
                 "search_confidence": "high",

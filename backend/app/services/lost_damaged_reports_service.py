@@ -320,7 +320,7 @@ class LostDamagedReportsService:
                 amount_paid=amount_paid,
                 amount_waived=amount_waived,
                 balance=charge_amount - amount_paid - amount_waived,
-                status=record.status.value,
+                status=str(record.status),
                 is_found=record.status == LostItemStatus.FOUND
             ))
 
@@ -428,7 +428,7 @@ class LostDamagedReportsService:
         for row in rows:
             percentage = (row.count / total_count * 100) if total_count > 0 else 0
             categories.append(LostByCategory(
-                item_type=row.item_type.value if row.item_type else "unknown",
+                item_type=str(row.item_type) if row.item_type else "unknown",
                 count=row.count,
                 total_value=Decimal(str(row.total_value)),
                 percentage_of_total=round(percentage, 2)

@@ -68,7 +68,7 @@ def _candidate_to_response(candidate: WeedingCandidate) -> dict:
         "item_author": catalog_item.author if catalog_item else None,
         "item_barcode": item_copy.barcode if item_copy else None,
         "item_location": item_copy.location if item_copy else None,
-        "item_type": catalog_item.item_type.value if catalog_item and catalog_item.item_type else None,
+        "item_type": str(catalog_item.item_type) if catalog_item and catalog_item.item_type else None,
         "item_condition": item_copy.condition.value if item_copy and hasattr(item_copy.condition, "value") else str(item_copy.condition) if item_copy else None,
         "publication_year": catalog_item.publication_year if catalog_item else None,
         "isbn": catalog_item.isbn if catalog_item else None,
@@ -294,7 +294,7 @@ async def review_candidate(
     if candidate.status not in [WeedingStatus.CANDIDATE, WeedingStatus.UNDER_REVIEW]:
         raise HTTPException(
             status_code=400,
-            detail=f"Cannot review candidate in '{candidate.status.value}' status",
+            detail=f"Cannot review candidate in '{candidate.status}' status",
         )
 
     now = datetime.now(timezone.utc)

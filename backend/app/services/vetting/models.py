@@ -54,7 +54,7 @@ class PipelineResult:
             }
         for t in self.tracks:
             result[t.track] = {
-                "status": t.status.value,
+                "status": str(t.status),
                 "score": t.score,
                 "details": t.details,
             }

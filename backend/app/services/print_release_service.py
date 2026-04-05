@@ -33,7 +33,7 @@ async def release_job(
     if job.status not in (PrintJobStatus.submitted, PrintJobStatus.held):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Job cannot be released from status '{job.status.value}'"
+            detail=f"Job cannot be released from status '{job.status}'"
         )
 
     # Process payment

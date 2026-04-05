@@ -359,7 +359,7 @@ async def list_preorder_ebooks(
             genre=ebook.genre,
             release_date=ebook.preorder_release_date,
             hold_count=hold_counts.get(ebook.catalog_item_id, 0),
-            content_rating=ebook.content_rating.value if ebook.content_rating else "g",
+            content_rating=str(ebook.content_rating) if ebook.content_rating else "g",
         )
         for ebook in ebooks
     ]
@@ -422,7 +422,7 @@ async def get_preorder_interest(
                 "ebook_id": row.id,
                 "title": row.title,
                 "author_pen_name": row.pen_name,
-                "submission_status": row.submission_status.value if row.submission_status else None,
+                "submission_status": str(row.submission_status) if row.submission_status else None,
                 "cover_url": row.cover_url,
                 "release_date": row.preorder_release_date.isoformat() if row.preorder_release_date else None,
                 "hold_count": row.hold_count,

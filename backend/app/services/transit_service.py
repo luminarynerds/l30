@@ -176,7 +176,7 @@ class TransitService:
             return None
 
         if request.status != TransitStatus.REQUESTED:
-            raise ValueError(f"Cannot approve request in {request.status.value} status")
+            raise ValueError(f"Cannot approve request in {request.status} status")
 
         request.status = TransitStatus.APPROVED
         request.approved_at = datetime.now(timezone.utc)
@@ -198,7 +198,7 @@ class TransitService:
             return None
 
         if request.status in [TransitStatus.RECEIVED, TransitStatus.CANCELLED]:
-            raise ValueError(f"Cannot cancel request in {request.status.value} status")
+            raise ValueError(f"Cannot cancel request in {request.status} status")
 
         request.status = TransitStatus.CANCELLED
         request.cancelled_at = datetime.now(timezone.utc)
@@ -220,7 +220,7 @@ class TransitService:
             return None
 
         if request.status not in [TransitStatus.APPROVED, TransitStatus.REQUESTED]:
-            raise ValueError(f"Cannot pick up request in {request.status.value} status")
+            raise ValueError(f"Cannot pick up request in {request.status} status")
 
         request.status = TransitStatus.PICKED_UP
         request.picked_up_at = datetime.now(timezone.utc)
@@ -240,7 +240,7 @@ class TransitService:
             return None
 
         if request.status != TransitStatus.PICKED_UP:
-            raise ValueError(f"Cannot mark in transit from {request.status.value} status")
+            raise ValueError(f"Cannot mark in transit from {request.status} status")
 
         request.status = TransitStatus.IN_TRANSIT
         request.shipped_at = datetime.now(timezone.utc)
@@ -260,7 +260,7 @@ class TransitService:
             return None
 
         if request.status not in [TransitStatus.IN_TRANSIT, TransitStatus.PICKED_UP]:
-            raise ValueError(f"Cannot receive request in {request.status.value} status")
+            raise ValueError(f"Cannot receive request in {request.status} status")
 
         request.status = TransitStatus.RECEIVED
         request.received_at = datetime.now(timezone.utc)
@@ -291,7 +291,7 @@ class TransitService:
             return None
 
         if request.status != TransitStatus.IN_TRANSIT:
-            raise ValueError(f"Cannot mark lost from {request.status.value} status")
+            raise ValueError(f"Cannot mark lost from {request.status} status")
 
         request.status = TransitStatus.LOST_IN_TRANSIT
         if notes:
@@ -472,7 +472,7 @@ class TransitService:
             raise ValueError(f"Transit request {transit_request_id} not found")
 
         if request.status not in [TransitStatus.APPROVED, TransitStatus.PICKED_UP]:
-            raise ValueError(f"Cannot add request in {request.status.value} status to shipment")
+            raise ValueError(f"Cannot add request in {request.status} status to shipment")
 
         # Mark as picked up if not already
         if request.status == TransitStatus.APPROVED:

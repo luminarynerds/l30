@@ -218,7 +218,7 @@ async def get_admin_audit_logs(
                 id=log.id,
                 admin_id=log.admin_id,
                 admin_email=log.admin.email if log.admin else None,
-                action=log.action.value,
+                action=str(log.action),
                 target_user_id=log.target_user_id,
                 target_user_email=log.target_user.email if log.target_user else None,
                 resource_type=resource_type,

@@ -149,7 +149,7 @@ class MakerspacePaymentService(BaseMakerspaceService[MakerspacePayment]):
                     item_cost = consumable.price_per_unit * item["quantity_used"]
                     consumables_cost += item_cost
                     breakdown.append({
-                        "item": f"{consumable.name} ({item['quantity_used']} {consumable.unit.value})",
+                        "item": f"{consumable.name} ({item['quantity_used']} {consumable.unit})",
                         "cost": item_cost
                     })
 

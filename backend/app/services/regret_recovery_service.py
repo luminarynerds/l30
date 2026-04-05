@@ -64,7 +64,7 @@ class RegretRecoveryTimeline:
         return {
             "action_key": self.action_key,
             "action_label": self.action_label,
-            "severity": self.severity.value,
+            "severity": str(self.severity),
             "requires_confirmation": self.requires_confirmation,
             "requires_typed_confirmation": self.requires_typed_confirmation,
             "soft_delete": self.soft_delete,
@@ -72,7 +72,7 @@ class RegretRecoveryTimeline:
                 {
                     "timeframe": w.timeframe,
                     "seconds": w.seconds,
-                    "difficulty": w.difficulty.value,
+                    "difficulty": str(w.difficulty),
                     "method": w.method,
                     "available": w.available,
                 }

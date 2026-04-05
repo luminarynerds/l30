@@ -362,7 +362,7 @@ async def cancel_hold(
     if hold.status not in (HoldStatus.pending, HoldStatus.ready):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot cancel hold with status '{hold.status.value}'",
+            detail=f"Cannot cancel hold with status '{hold.status}'",
         )
 
     # Determine who is cancelling

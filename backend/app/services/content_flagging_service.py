@@ -410,7 +410,7 @@ class ContentFlaggingService:
             # Build analysis details
             analysis_details = {
                 "flag_categories": {
-                    f.flag_type.value: {
+                    str(f.flag_type): {
                         "score": f.confidence_score,
                         "details": f.details
                     }

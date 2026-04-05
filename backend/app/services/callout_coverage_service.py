@@ -280,7 +280,7 @@ class CalloutCoverageService:
                 }
                 penalty = fatigue_penalty.get(fatigue.fatigue_level, 0)
                 score += penalty
-                factors.append(f"fatigue:{fatigue.fatigue_level.value}")
+                factors.append(f"fatigue:{fatigue.fatigue_level}")
             else:
                 score += 10  # No fatigue data = assume rested
                 factors.append("fatigue:unknown")
@@ -320,7 +320,7 @@ class CalloutCoverageService:
                 "name": name,
                 "score": round(score, 1),
                 "factors": factors,
-                "employment_type": profile.employment_type.value,
+                "employment_type": str(profile.employment_type),
                 "weekly_hours": round(weekly_hours, 1),
                 "headroom": round(headroom, 1),
                 "contacted_at": None,

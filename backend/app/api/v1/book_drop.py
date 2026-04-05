@@ -970,7 +970,7 @@ async def test_sip2_device(
         return {
             "device_id": device.device_id,
             "online": online,
-            "status": device.status.value,
+            "status": str(device.status),
             "last_communication": device.last_communication,
             "error_message": device.error_message
         }
@@ -1219,7 +1219,7 @@ async def get_damage_check_requirement(
         if result.exception_type:
             if result.exception_type in [ExceptionType.DAMAGED_ITEM, ExceptionType.LOST_ITEM_RETURNED]:
                 requires_check = True
-                reason = f"Item has {result.exception_type.value} exception"
+                reason = f"Item has {str(result.exception_type)} exception"
 
         return DamageCheckRequirement(
             check_in_result_id=result_id,

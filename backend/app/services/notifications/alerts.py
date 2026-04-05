@@ -36,13 +36,13 @@ class AlertNotificationService(BaseNotificationService):
             if not admins:
                 return False
 
-            subject = f"Privacy Alert: {alert.alert_type.value.replace('_', ' ').title()}"
+            subject = f"Privacy Alert: {str(alert.alert_type).replace('_', ' ').title()}"
             body = self._format_privacy_alert_email(alert)
 
             for admin in admins:
                 if admin.email:
                     context = {
-                        "severity": alert.severity.value,
+                        "severity": str(alert.severity),
                         "user_id": alert.user_id,
                         "change_count": alert.change_count,
                     }
@@ -86,7 +86,7 @@ class AlertNotificationService(BaseNotificationService):
             for admin in admins:
                 if admin.email:
                     context = {
-                        "severity": alert.severity.value,
+                        "severity": str(alert.severity),
                         "pending_count": alert.pending_count,
                     }
                     await self.send_notification(
@@ -173,8 +173,8 @@ class AlertNotificationService(BaseNotificationService):
 Privacy Alert Notification
 ===========================
 
-Severity: {alert.severity.value.upper()}
-Type: {alert.alert_type.value.replace('_', ' ').title()}
+Severity: {str(alert.severity).upper()}
+Type: {str(alert.alert_type).replace('_', ' ').title()}
 User ID: {alert.user_id}
 Detected: {alert.detected_at.isoformat()}
 
@@ -199,7 +199,7 @@ Alert ID: {alert.id}
 Moderation Alert Notification
 ==============================
 
-Severity: {alert.severity.value.upper()}
+Severity: {str(alert.severity).upper()}
 Type: {alert.alert_type.replace('_', ' ').title()}
 Triggered: {alert.triggered_at.isoformat()}
 
@@ -227,12 +227,12 @@ Alert ID: {alert.id}
 
         privacy_by_severity = {}
         for alert in privacy_alerts:
-            severity = alert.severity.value
+            severity = str(alert.severity)
             privacy_by_severity[severity] = privacy_by_severity.get(severity, 0) + 1
 
         mod_by_severity = {}
         for alert in mod_alerts:
-            severity = alert.severity.value
+            severity = str(alert.severity)
             mod_by_severity[severity] = mod_by_severity.get(severity, 0) + 1
 
         def _format_section(title, by_severity):

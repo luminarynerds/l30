@@ -235,8 +235,8 @@ async def quick_search(
             "id": item.id,
             "title": item.title,
             "author": item.author,
-            "format": item.format.value,
-            "source": item.source.value,
+            "format": str(item.format),
+            "source": str(item.source),
             "is_available": item.is_available,
             "cover_url": item.cover_url,
         })
@@ -297,7 +297,7 @@ async def get_unified_item_details(
             "any_available": item.is_available or any(
                 rs.get("is_available") for rs in item.related_sources
             ),
-            "sources_with_item": [item.source.value] + [
+            "sources_with_item": [str(item.source)] + [
                 rs.get("source") for rs in item.related_sources
             ],
         },

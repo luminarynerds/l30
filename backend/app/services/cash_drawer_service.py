@@ -110,10 +110,10 @@ async def compute_session_totals(db: AsyncSession, session_id: int) -> dict:
         count += row.count
         if row.direction == TransactionDirection.inflow:
             total_inflows += row.total
-            inflow_by_category[row.category.value] = row.total
+            inflow_by_category[str(row.category)] = row.total
         else:
             total_outflows += row.total
-            outflow_by_category[row.category.value] = row.total
+            outflow_by_category[str(row.category)] = row.total
 
     return {
         "total_inflows": total_inflows,

@@ -117,13 +117,13 @@ def generate_reconciliation_pdf(
     for txn in transactions:
         if txn.voided:
             continue
-        if txn.direction.value == "inflow":
+        if str(txn.direction) == "inflow":
             inflows += txn.amount
-            cat = txn.category.value.replace("_", " ").title()
+            cat = str(txn.category).replace("_", " ").title()
             inflow_cats[cat] = inflow_cats.get(cat, Decimal("0")) + txn.amount
         else:
             outflows += txn.amount
-            cat = txn.category.value.replace("_", " ").title()
+            cat = str(txn.category).replace("_", " ").title()
             outflow_cats[cat] = outflow_cats.get(cat, Decimal("0")) + txn.amount
 
     summary_rows = [["Item", "Amount"]]
@@ -199,8 +199,8 @@ def generate_reconciliation_pdf(
             void_prefix = "[VOID] " if txn.voided else ""
             txn_rows.append([
                 txn.created_at.strftime("%I:%M %p") if txn.created_at else "",
-                txn.category.value.replace("_", " ").title(),
-                txn.direction.value.title(),
+                str(txn.category).replace("_", " ").title(),
+                str(txn.direction).title(),
                 _fmt(txn.amount),
                 void_prefix + (txn.description or ""),
             ])

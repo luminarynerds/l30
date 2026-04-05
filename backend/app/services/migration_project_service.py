@@ -172,7 +172,7 @@ class MigrationProjectService:
         if prev_phase.status != MigrationPhaseStatus.COMPLETED:
             return (
                 f"Phase '{prev_phase_enum.value}' must be completed first "
-                f"(current status: {prev_phase.status.value})"
+                f"(current status: {prev_phase.status})"
             )
 
         return None
@@ -214,7 +214,7 @@ class MigrationProjectService:
             MigrationPhaseStatus.ROLLED_BACK,
         ):
             raise ValueError(
-                f"Phase '{phase_name}' is in status '{phase.status.value}' — "
+                f"Phase '{phase_name}' is in status '{phase.status}' — "
                 f"must be 'ready', 'failed', or 'rolled_back' to upload"
             )
 
@@ -260,7 +260,7 @@ class MigrationProjectService:
 
         return {
             "phase": phase_name,
-            "status": phase.status.value,
+            "status": str(phase.status),
             "import_job_id": job.id,
             "total_rows": job.total_rows,
             "error_rows": job.error_rows,
@@ -385,7 +385,7 @@ class MigrationProjectService:
         if phase.status != MigrationPhaseStatus.VALIDATED:
             raise ValueError(
                 f"Phase must be validated before execution "
-                f"(current: {phase.status.value})"
+                f"(current: {phase.status})"
             )
 
         if not phase.import_job_id:
@@ -415,7 +415,7 @@ class MigrationProjectService:
                 phase.error_log = {"reason": "Error threshold exceeded, auto-rolled back"}
             else:
                 phase.status = MigrationPhaseStatus.FAILED
-                phase.error_log = {"reason": f"Import ended with status: {job.status.value}"}
+                phase.error_log = {"reason": f"Import ended with status: {job.status}"}
 
             # Check if all phases complete
             await cls._check_project_completion(db, project_id)
@@ -424,7 +424,7 @@ class MigrationProjectService:
 
             return {
                 "phase": phase_name,
-                "status": phase.status.value,
+                "status": str(phase.status),
                 "created": job.created_rows,
                 "updated": job.updated_rows,
                 "skipped": job.skipped_rows,
@@ -450,7 +450,7 @@ class MigrationProjectService:
             raise ValueError(f"Phase '{phase_name}' not found")
 
         if phase.status != MigrationPhaseStatus.VALIDATED:
-            raise ValueError(f"Phase must be validated (current: {phase.status.value})")
+            raise ValueError(f"Phase must be validated (current: {phase.status})")
 
         if not phase.import_job_id:
             raise ValueError("No import job linked to this phase")
@@ -480,7 +480,7 @@ class MigrationProjectService:
             MigrationPhaseStatus.FAILED,
             MigrationPhaseStatus.EXECUTING,
         ):
-            raise ValueError(f"Cannot rollback phase in status '{phase.status.value}'")
+            raise ValueError(f"Cannot rollback phase in status '{phase.status}'")
 
         rolled_back_count = 0
         if phase.import_job_id:
@@ -529,8 +529,8 @@ class MigrationProjectService:
         total_errors = 0
         for p in phases:
             phase_summaries.append({
-                "phase": p.phase.value,
-                "status": p.status.value,
+                "phase": str(p.phase),
+                "status": str(p.status),
                 "total_records": p.total_records,
                 "created_records": p.created_records,
                 "error_records": p.error_records,
@@ -544,9 +544,9 @@ class MigrationProjectService:
         return {
             "project_id": project.id,
             "project_name": project.name,
-            "status": project.status.value,
+            "status": str(project.status),
             "source_system": project.source_system_name,
-            "cutover_strategy": project.cutover_strategy.value if project.cutover_strategy else None,
+            "cutover_strategy": str(project.cutover_strategy) if project.cutover_strategy else None,
             "total_records_created": total_created,
             "total_errors": total_errors,
             "phases": phase_summaries,

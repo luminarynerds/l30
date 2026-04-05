@@ -248,7 +248,7 @@ class RFIDSimulator:
         event = create_security_alert_event(
             alert_id=alert.id,
             reader_id=reader_id,
-            alert_type=alert.alert_type.value,
+            alert_type=str(alert.alert_type),
             reader_name=reader.name,
             reader_location=reader.location,
             tag_id=tag_id,
@@ -257,11 +257,11 @@ class RFIDSimulator:
         )
         await rfid_ws_manager.broadcast_security_alert(event)
 
-        logger.info(f"Simulated security alert: {alert.alert_type.value} at {reader.name}")
+        logger.info(f"Simulated security alert: {alert.alert_type} at {reader.name}")
 
         return {
             "alert_id": alert.id,
-            "alert_type": alert.alert_type.value,
+            "alert_type": str(alert.alert_type),
             "tag_id": tag_id,
             "item_barcode": alert.item_barcode,
             "item_title": alert.item_title,

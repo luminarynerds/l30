@@ -207,13 +207,13 @@ class PreferenceLearningService:
             day_name = DAY_NAMES[listing.shift_date.weekday()]
             patterns["given_away_days"][day_name] += 1
             if listing.shift_type:
-                patterns["given_away_types"][listing.shift_type.value] += 1
+                patterns["given_away_types"][str(listing.shift_type)] += 1
 
         for listing in sought:
             day_name = DAY_NAMES[listing.shift_date.weekday()]
             patterns["sought_days"][day_name] += 1
             if listing.shift_type:
-                patterns["sought_types"][listing.shift_type.value] += 1
+                patterns["sought_types"][str(listing.shift_type)] += 1
 
         return patterns
 

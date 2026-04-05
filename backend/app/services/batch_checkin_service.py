@@ -429,17 +429,17 @@ class BatchCheckInService:
 
         for r in results:
             # Status breakdown
-            status = str(r.status.value) if r.status else "unknown"
+            status = str(r.status) if r.status else "unknown"
             status_breakdown[status] = status_breakdown.get(status, 0) + 1
 
             # Sort destination breakdown
             if r.sort_destination:
-                dest = str(r.sort_destination.value)
+                dest = str(r.sort_destination)
                 sort_breakdown[dest] = sort_breakdown.get(dest, 0) + 1
 
             # Exception breakdown
             if r.exception_type:
-                exc_type = str(r.exception_type.value)
+                exc_type = str(r.exception_type)
                 exception_breakdown[exc_type] = exception_breakdown.get(exc_type, 0) + 1
 
             # Fine totals
@@ -466,7 +466,7 @@ class BatchCheckInService:
             "branch_location": session.branch_location,
             "book_drop_id": session.book_drop_id,
             "staff_id": session.staff_id,
-            "status": str(session.status.value),
+            "status": str(session.status),
             "started_at": session.started_at.isoformat() if session.started_at else None,
             "ended_at": session.ended_at.isoformat() if session.ended_at else None,
             "use_backdating": session.use_backdating,

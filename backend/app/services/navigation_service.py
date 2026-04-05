@@ -275,7 +275,7 @@ def get_navigation_for_user(user: User) -> NavigationResponse:
 
     return NavigationResponse(
         sections=filtered_sections,
-        role=user.role.value,
+        role=str(user.role),
         canAccessAdmin=can_access_admin_pages(user),
         canAccessStaff=can_access_staff_pages(user),
     )

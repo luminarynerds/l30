@@ -224,7 +224,7 @@ async def subscribe_to_newsletter(
 
     logger.info(
         "Newsletter signup initiated",
-        extra={"email": email[:3] + "***", "source": signup.consent_source.value},
+        extra={"email": email[:3] + "***", "source": str(signup.consent_source)},
     )
 
     return {
@@ -343,8 +343,8 @@ async def get_newsletter_status(
 
     return {
         "subscribed": subscription.is_active,
-        "status": subscription.status.value,
-        "frequency": subscription.frequency.value,
+        "status": str(subscription.status),
+        "frequency": str(subscription.frequency),
         "confirmed": subscription.is_confirmed,
         "interests": [
             InterestCategoryResponse.model_validate(i) for i in interests
@@ -562,7 +562,7 @@ async def list_my_alerts(
             "author_name": alert.author_name,
             "series_name": alert.series_name,
             "delivery_method": alert.delivery_method,
-            "frequency": alert.frequency.value,
+            "frequency": str(alert.frequency),
             "created_at": alert.created_at.isoformat() if alert.created_at else None,
         })
 

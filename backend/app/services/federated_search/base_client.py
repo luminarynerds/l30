@@ -121,7 +121,7 @@ class NormalizedSearchResult:
         return {
             "source_id": self.source_id,
             "source_name": self.source_name,
-            "protocol": self.protocol.value,
+            "protocol": str(self.protocol),
             "title": self.title,
             "author": self.author,
             "isbn": self.isbn,

@@ -196,7 +196,7 @@ async def check_policy_acceptance(
 
     return PolicyAcceptanceCheck(
         has_valid_acceptance=is_valid,
-        policy_type=acceptance.policy_type.value,
+        policy_type=str(acceptance.policy_type),
         accepted_at=acceptance.accepted_at,
         valid_until=valid_until,
         requires_minor_policy=acceptance.is_minor,
@@ -398,7 +398,7 @@ async def create_filter_bypass(
         reason=reason.value,
         reason_details=bypass_request.reason_details,
         workstation_id=bypass_request.workstation_id,
-        status=bypass.status.value,
+        status=str(bypass.status),
         bypass_start=bypass.bypass_start,
         bypass_end=bypass.bypass_end,
         duration_minutes=bypass_request.duration_minutes,
@@ -488,10 +488,10 @@ async def list_filter_bypasses(
             patron_id=bypass.patron_id,
             patron_name=patron.full_name if patron else "Unknown",
             approved_by_name=approver.full_name if approver else "Unknown",
-            reason=bypass.reason.value,
+            reason=str(bypass.reason),
             reason_details=bypass.reason_details,
             workstation_id=bypass.workstation_id,
-            status=bypass.status.value,
+            status=str(bypass.status),
             bypass_start=bypass.bypass_start,
             bypass_end=bypass.bypass_end,
             duration_minutes=bypass.duration_minutes,
@@ -522,7 +522,7 @@ async def revoke_filter_bypass(
     if bypass.status != BypassStatus.ACTIVE:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Bypass is not active (status: {bypass.status.value})"
+            detail=f"Bypass is not active (status: {bypass.status})"
         )
 
     # Revoke the bypass
@@ -550,10 +550,10 @@ async def revoke_filter_bypass(
         patron_id=bypass.patron_id,
         patron_name=patron.full_name if patron else "Unknown",
         approved_by_name=approver.full_name if approver else "Unknown",
-        reason=bypass.reason.value,
+        reason=str(bypass.reason),
         reason_details=bypass.reason_details,
         workstation_id=bypass.workstation_id,
-        status=bypass.status.value,
+        status=str(bypass.status),
         bypass_start=bypass.bypass_start,
         bypass_end=bypass.bypass_end,
         duration_minutes=bypass.duration_minutes,
@@ -659,7 +659,7 @@ async def start_computer_session(
         patron_name=patron.full_name if patron_id and patron else None,
         workstation_id=session.workstation_id,
         branch_location=session.branch_location,
-        status=session.status.value,
+        status=str(session.status),
         is_minor=is_minor,
         content_filtering_enabled=session.content_filtering_enabled,
         minor_filtering_enabled=session.minor_filtering_enabled,
@@ -690,7 +690,7 @@ async def end_computer_session(
     if session.status != ComputerSessionStatus.ACTIVE:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Session is not active (status: {session.status.value})"
+            detail=f"Session is not active (status: {session.status})"
         )
 
     # End the session
@@ -719,7 +719,7 @@ async def end_computer_session(
         patron_name=patron_name,
         workstation_id=session.workstation_id,
         branch_location=session.branch_location,
-        status=session.status.value,
+        status=str(session.status),
         is_minor=session.is_minor,
         content_filtering_enabled=session.content_filtering_enabled,
         minor_filtering_enabled=session.minor_filtering_enabled,
@@ -775,7 +775,7 @@ async def get_active_sessions(
             patron_name=patron_name,
             workstation_id=session.workstation_id,
             branch_location=session.branch_location,
-            status=session.status.value,
+            status=str(session.status),
             is_minor=session.is_minor,
             content_filtering_enabled=session.content_filtering_enabled,
             minor_filtering_enabled=session.minor_filtering_enabled,
@@ -996,7 +996,7 @@ async def generate_cipa_report(
     revocations = 0
 
     for b in bypasses:
-        reason = b.reason.value
+        reason = str(b.reason)
         bypass_by_reason[reason] = bypass_by_reason.get(reason, 0) + 1
         total_bypass_duration += b.duration_minutes
         if b.status == BypassStatus.REVOKED:

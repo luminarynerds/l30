@@ -320,7 +320,7 @@ async def download_ebook(
         EbookFormat.AZW3: "application/vnd.amazon.ebook",
     }
     content_type = content_types.get(ebook.file_format, "application/octet-stream")
-    safe_filename = f"{ebook.title.replace('/', '_')}.{ebook.file_format.value}"
+    safe_filename = f"{ebook.title.replace('/', '_')}.{ebook.file_format}"
 
     # Only increment download count on initial request (not range requests)
     range_header = request.headers.get("range")
@@ -335,7 +335,7 @@ async def download_ebook(
             watermark_svc = WatermarkService()
             watermarked_bytes, watermark_id = await watermark_svc.apply_and_record(
                 file_bytes=file_bytes,
-                file_format=ebook.file_format.value if ebook.file_format else "epub",
+                file_format=str(ebook.file_format) if ebook.file_format else "epub",
                 borrow_id=borrow.id,
                 user_id=current_user.id,
                 ebook_id=ebook.id,

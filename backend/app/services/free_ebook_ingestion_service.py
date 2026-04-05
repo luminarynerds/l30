@@ -292,7 +292,7 @@ class FreeEbookIngestionService:
                 desc_parts.append(f"Total time: {audiobook.total_time}")
             if audiobook.num_sections:
                 desc_parts.append(f"Sections: {audiobook.num_sections}")
-            desc_parts.append(f"LibriVox recording ({audiobook.book_type.value if audiobook.book_type else 'solo'})")
+            desc_parts.append(f"LibriVox recording ({str(audiobook.book_type) if audiobook.book_type else 'solo'})")
 
             catalog_item = CatalogItem(
                 title=audiobook.title[:500],

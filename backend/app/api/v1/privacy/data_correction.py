@@ -170,7 +170,7 @@ async def staff_approve_correction(
     if correction.status != CorrectionStatus.PENDING:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Correction is already {correction.status.value}"
+            detail=f"Correction is already {correction.status}"
         )
 
     # Apply the correction to the user record
@@ -221,7 +221,7 @@ async def staff_reject_correction(
     if correction.status != CorrectionStatus.PENDING:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Correction is already {correction.status.value}"
+            detail=f"Correction is already {correction.status}"
         )
 
     correction.status = CorrectionStatus.REJECTED

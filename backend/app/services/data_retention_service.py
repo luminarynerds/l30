@@ -249,7 +249,7 @@ async def process_scheduled_deletions(db: AsyncSession) -> int:
             # Store info needed for post-deletion tasks
             user_email = user.email
             user_first_name = user.first_name
-            user_role = user.role.value
+            user_role = str(user.role)
             account_age = (now - user.created_at).days if user.created_at else None
 
             # Record email for 90-day re-registration block

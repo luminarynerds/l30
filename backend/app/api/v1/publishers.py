@@ -557,8 +557,8 @@ async def get_publisher_new_releases(
                 "title": book.title,
                 "author": book.author_name,
                 "release_date": book.release_date,
-                "status": book.status.value,
-                "age_rating": book.age_rating.value,
+                "status": str(book.status),
+                "age_rating": str(book.age_rating),
                 "isbn_13": book.isbn_13,
                 "publisher": book.publisher,
             }

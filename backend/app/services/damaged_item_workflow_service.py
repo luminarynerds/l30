@@ -403,7 +403,7 @@ class DamagedItemWorkflowService:
                     status=FineStatus.unpaid,
                     amount=amount,
                     description=f"Damage charge: {damage_record.catalog_item.title if damage_record.catalog_item else 'Unknown item'}",
-                    notes=f"Damage type: {damage_record.severity.value}. {assessment_notes or ''}",
+                    notes=f"Damage type: {damage_record.severity}. {assessment_notes or ''}",
                 )
                 self.db.add(fine)
                 await self.db.flush()

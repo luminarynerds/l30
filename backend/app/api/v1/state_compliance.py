@@ -174,7 +174,7 @@ async def list_configured_states(
         {
             "state_code": c.state_code,
             "state_name": c.state_name,
-            "confidentiality_strength": c.confidentiality_strength.value,
+            "confidentiality_strength": str(c.confidentiality_strength),
             "confidentiality_statute": c.confidentiality_statute,
             "last_reviewed": c.last_reviewed_at.isoformat() if c.last_reviewed_at else None,
         }
@@ -487,8 +487,8 @@ async def list_regulations(
             "regulation_number": r.regulation_number,
             "jurisdiction_type": r.jurisdiction_type,
             "jurisdiction_code": r.jurisdiction_code,
-            "source": r.source.value,
-            "status": r.status.value,
+            "source": str(r.source),
+            "status": str(r.status),
             "effective_date": r.effective_date.isoformat() if r.effective_date else None,
             "priority": r.priority,
             "requires_action": r.requires_action,
@@ -700,7 +700,7 @@ async def get_current_vpat(
         "product_name": vpat.product_name,
         "product_version": vpat.product_version,
         "evaluation_date": vpat.evaluation_date.isoformat(),
-        "overall_conformance": vpat.overall_conformance.value,
+        "overall_conformance": str(vpat.overall_conformance),
         "wcag_version": vpat.wcag_version,
         "wcag_level": vpat.wcag_level,
         "is_current": vpat.is_current,
@@ -805,7 +805,7 @@ async def get_vpat_criteria(
             "criterion_id": c.criterion_id,
             "criterion_name": c.criterion_name,
             "level": c.level,
-            "conformance_level": c.conformance_level.value,
+            "conformance_level": str(c.conformance_level),
             "remarks": c.remarks,
         }
         for c in criteria
@@ -860,7 +860,7 @@ async def update_vpat_criterion(
     return {
         "id": criterion.id,
         "criterion_id": criterion.criterion_id,
-        "conformance_level": criterion.conformance_level.value,
+        "conformance_level": str(criterion.conformance_level),
         "remarks": criterion.remarks,
         "message": "Criterion updated",
     }

@@ -287,7 +287,7 @@ async def get_multi_room_availability(
                             id=r.id,
                             start_time=r.start_time,
                             end_time=r.end_time,
-                            status=r.status.value,
+                            status=str(r.status),
                         )
                         for r in reservations
                     ],
@@ -539,7 +539,7 @@ async def cancel_my_reservation(
     if reservation.status in [ReservationStatus.cancelled, ReservationStatus.completed, ReservationStatus.no_show]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot cancel a reservation with status '{reservation.status.value}'"
+            detail=f"Cannot cancel a reservation with status '{reservation.status}'"
         )
 
     # Get room for email
@@ -861,7 +861,7 @@ async def get_room_availability(
                 id=r.id,
                 start_time=r.start_time,
                 end_time=r.end_time,
-                status=r.status.value,
+                status=str(r.status),
             )
             for r in reservations
         ],
@@ -943,7 +943,7 @@ async def get_room_availability_week(
                         id=r.id,
                         start_time=r.start_time,
                         end_time=r.end_time,
-                        status=r.status.value,
+                        status=str(r.status),
                     )
                     for r in reservations
                 ],
@@ -1055,7 +1055,7 @@ async def create_reservation(
             "reservation_id": reservation.id,
             "room_id": room_id,
             "patron_id": current_user.id,
-            "status": reservation.status.value,
+            "status": str(reservation.status),
         }
     )
 
@@ -1167,7 +1167,7 @@ async def get_room_availability_range(
                         id=r.id,
                         start_time=r.start_time,
                         end_time=r.end_time,
-                        status=r.status.value,
+                        status=str(r.status),
                     )
                     for r in reservations
                 ],

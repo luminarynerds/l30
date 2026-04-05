@@ -130,7 +130,7 @@ async def list_followed_authors(
                     follow_id=follow.id,
                     author=AuthorResponse.model_validate(follow.author),
                     profile_type=(
-                        follow.profile_type.value if follow.profile_type else "parent"
+                        str(follow.profile_type) if follow.profile_type else "parent"
                     ),
                     notify_on_release=follow.notify_on_release,
                 )

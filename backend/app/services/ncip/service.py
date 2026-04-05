@@ -311,7 +311,7 @@ class NCIPService:
             return RequestItemResponse(
                 problem=NCIPProblem(
                     problem_type=NCIPProblemType.ITEM_NOT_AVAILABLE,
-                    problem_detail=f"Item not available for ILL: {item.status.value}",
+                    problem_detail=f"Item not available for ILL: {item.status}",
                 )
             )
 
@@ -364,7 +364,7 @@ class NCIPService:
             return CheckOutItemResponse(
                 problem=NCIPProblem(
                     problem_type=NCIPProblemType.ITEM_NOT_AVAILABLE,
-                    problem_detail=f"Item not available: {item.status.value}",
+                    problem_detail=f"Item not available: {item.status}",
                 )
             )
 

@@ -472,7 +472,7 @@ async def upload_ebook_file(
     if not scan_result.is_safe:
         logger.warning(
             "File upload rejected for ebook %s: status=%s, message=%s",
-            ebook_id, scan_result.status.value, scan_result.message
+            ebook_id, str(scan_result.status), scan_result.message
         )
 
         if scan_result.status == ScanResult.ERROR:
@@ -865,7 +865,7 @@ async def delete_my_ebook(
     if ebook.submission_status not in allowed_statuses:
         raise HTTPException(
             status_code=400,
-            detail=f"Cannot delete ebook in '{ebook.submission_status.value}' status."
+            detail=f"Cannot delete ebook in '{ebook.submission_status}' status."
         )
 
     ebook_title = ebook.title

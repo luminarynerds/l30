@@ -225,7 +225,7 @@ async def create_request(
         "id": prr.id,
         "tracking_number": prr.tracking_number,
         "response_deadline": prr.response_deadline.isoformat(),
-        "status": prr.status.value,
+        "status": str(prr.status),
     }
 
 
@@ -266,13 +266,13 @@ async def list_requests(
             {
                 "id": r.id,
                 "tracking_number": r.tracking_number,
-                "request_type": r.request_type.value,
+                "request_type": str(r.request_type),
                 "requester_name": r.requester_name,
                 "requester_organization": r.requester_organization,
                 "date_received": r.date_received.isoformat(),
                 "response_deadline": r.response_deadline.isoformat(),
                 "extended_deadline": r.extended_deadline.isoformat() if r.extended_deadline else None,
-                "status": r.status.value,
+                "status": str(r.status),
                 "assigned_to": r.assigned_to.full_name if r.assigned_to else None,
                 "is_overdue": r.is_overdue,
                 "days_until_deadline": r.days_until_deadline,
@@ -309,7 +309,7 @@ async def get_overdue_requests(
                 "requester_name": r.requester_name,
                 "response_deadline": r.response_deadline.isoformat(),
                 "days_overdue": abs(r.days_until_deadline),
-                "status": r.status.value,
+                "status": str(r.status),
                 "assigned_to": r.assigned_to.full_name if r.assigned_to else None,
             }
             for r in overdue
@@ -384,8 +384,8 @@ async def get_request(
     return {
         "id": prr.id,
         "tracking_number": prr.tracking_number,
-        "request_type": prr.request_type.value,
-        "jurisdiction": prr.jurisdiction.value,
+        "request_type": str(prr.request_type),
+        "jurisdiction": str(prr.jurisdiction),
         "requester_name": prr.requester_name,
         "requester_email": prr.requester_email,
         "requester_phone": prr.requester_phone,
@@ -403,7 +403,7 @@ async def get_request(
         "extended_deadline": prr.extended_deadline.isoformat() if prr.extended_deadline else None,
         "extension_granted": prr.extension_granted,
         "extension_reason": prr.extension_reason,
-        "status": prr.status.value,
+        "status": str(prr.status),
         "assigned_to_id": prr.assigned_to_id,
         "assigned_to": prr.assigned_to.full_name if prr.assigned_to else None,
         "fee_estimate": float(prr.fee_estimate) if prr.fee_estimate else None,
@@ -429,7 +429,7 @@ async def get_request(
                 "id": red.id,
                 "document_name": red.document_name,
                 "page_number": red.page_number,
-                "exemption_type": red.exemption_type.value,
+                "exemption_type": str(red.exemption_type),
                 "exemption_description": red.exemption_description,
             }
             for red in prr.redactions
@@ -465,7 +465,7 @@ async def acknowledge_request(
     if not prr:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
 
-    return {"message": "Request acknowledged", "status": prr.status.value}
+    return {"message": "Request acknowledged", "status": prr.status}
 
 
 @router.post("/{request_id}/status")
@@ -496,7 +496,7 @@ async def update_status(
     if not prr:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
 
-    return {"message": "Status updated", "status": prr.status.value}
+    return {"message": "Status updated", "status": prr.status}
 
 
 @router.post("/{request_id}/assign")
@@ -628,7 +628,7 @@ async def waive_fees(
     if not prr:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
 
-    return {"message": "Fees waived", "status": prr.status.value}
+    return {"message": "Fees waived", "status": prr.status}
 
 
 @router.post("/{request_id}/record-payment")
@@ -661,7 +661,7 @@ async def record_fee_payment(
     return {
         "message": "Payment recorded",
         "amount_paid": float(prr.fee_paid),
-        "status": prr.status.value,
+        "status": str(prr.status),
     }
 
 
@@ -697,7 +697,7 @@ async def add_redaction(
     return {
         "id": red.id,
         "document_name": red.document_name,
-        "exemption_type": red.exemption_type.value,
+        "exemption_type": str(red.exemption_type),
     }
 
 
@@ -724,7 +724,7 @@ async def get_redactions(
                 "document_name": r.document_name,
                 "page_number": r.page_number,
                 "section_reference": r.section_reference,
-                "exemption_type": r.exemption_type.value,
+                "exemption_type": str(r.exemption_type),
                 "exemption_description": r.exemption_description,
                 "redaction_description": r.redaction_description,
                 "redacted_by": r.redacted_by.full_name if r.redacted_by else None,
@@ -772,7 +772,7 @@ async def record_response(
 
     return {
         "message": "Response recorded",
-        "status": prr.status.value,
+        "status": str(prr.status),
         "records_provided": prr.records_provided_count,
         "records_withheld": prr.records_withheld_count,
     }
@@ -808,7 +808,7 @@ async def deny_request(
 
     return {
         "message": "Request denied",
-        "status": prr.status.value,
+        "status": str(prr.status),
         "appeal_deadline": prr.appeal_deadline.isoformat() if prr.appeal_deadline else None,
     }
 
@@ -840,7 +840,7 @@ async def record_appeal(
     if not prr:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
 
-    return {"message": "Appeal recorded", "status": prr.status.value}
+    return {"message": "Appeal recorded", "status": prr.status}
 
 
 @router.post("/{request_id}/appeal-decision")
@@ -874,7 +874,7 @@ async def record_appeal_decision(
     return {
         "message": "Appeal decision recorded",
         "decision": prr.appeal_decision,
-        "status": prr.status.value,
+        "status": str(prr.status),
     }
 
 
@@ -900,7 +900,7 @@ async def get_audit_log(
         "items": [
             {
                 "id": log.id,
-                "action": log.action.value,
+                "action": str(log.action),
                 "performed_by": log.performed_by.full_name if log.performed_by else "System",
                 "details": log.details,
                 "created_at": log.created_at.isoformat(),

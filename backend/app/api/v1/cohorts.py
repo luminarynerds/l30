@@ -231,8 +231,8 @@ async def get_cohort(
             first_name=m.user.first_name,
             last_name=m.user.last_name,
             email=m.user.email,
-            role=m.role.value,
-            status=m.status.value,
+            role=str(m.role),
+            status=str(m.status),
             joined_at=m.joined_at,
         )
         for m in cohort.members
@@ -369,7 +369,7 @@ async def add_member(
     member = CohortMember(
         cohort_id=cohort_id,
         user_id=data.user_id,
-        role=CohortMemberRole(data.role.value),
+        role=CohortMemberRole(str(data.role)),
         status=CohortMemberStatus.ACTIVE,
     )
     db.add(member)
@@ -382,8 +382,8 @@ async def add_member(
         first_name=user.first_name,
         last_name=user.last_name,
         email=user.email,
-        role=member.role.value,
-        status=member.status.value,
+        role=str(member.role),
+        status=str(member.status),
         joined_at=member.joined_at,
     )
 

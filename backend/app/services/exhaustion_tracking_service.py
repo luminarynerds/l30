@@ -195,7 +195,7 @@ class ExhaustionTrackingService:
             record = await self.calculate_fatigue(profile.staff_id, check_date)
             results.append({
                 "staff_id": profile.staff_id,
-                "fatigue_level": record.fatigue_level.value,
+                "fatigue_level": str(record.fatigue_level),
                 "fatigue_score": record.fatigue_score,
                 "consecutive_days": record.consecutive_days_worked,
                 "hours_7d": record.hours_last_7_days,

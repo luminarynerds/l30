@@ -197,7 +197,7 @@ async def make_partial_payment(
     timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')
     payment_note = (
         f"\n[{timestamp}] Payment: ${payment_data.amount} via "
-        f"{payment_data.payment_method.value}. Receipt: {receipt_number}{check_warning}"
+        f"{payment_data.payment_method}. Receipt: {receipt_number}{check_warning}"
     )
     if payment_data.notes:
         payment_note += f" - {payment_data.notes}"
@@ -207,15 +207,15 @@ async def make_partial_payment(
         # Create audit log entry before commit so it's in the same transaction
         audit_details = {
             "fine_id": fine.id,
-            "fine_type": fine.fine_type.value,
+            "fine_type": str(fine.fine_type),
             "payment_amount": str(payment_data.amount),
-            "payment_method": payment_data.payment_method.value,
+            "payment_method": payment_data.payment_method,
             "previous_amount_paid": str(amount_paid_before),
             "new_amount_paid": str(new_amount_paid),
             "remaining_balance": str(new_remaining),
             "receipt_number": receipt_number,
-            "previous_status": prev_status.value,
-            "new_status": fine.status.value,
+            "previous_status": str(prev_status),
+            "new_status": str(fine.status),
             "is_full_payment": new_remaining == 0,
             "patron_id": patron.id if patron else None,
             "patron_name": f"{patron.first_name} {patron.last_name}" if patron else "Unknown",
@@ -241,9 +241,9 @@ async def make_partial_payment(
 
         log_msg = (
             f"Partial payment recorded on fine {fine_id}: "
-            f"${payment_data.amount} via {payment_data.payment_method.value}, "
+            f"${payment_data.amount} via {payment_data.payment_method}, "
             f"receipt={receipt_number}, "
-            f"status {prev_status.value}->{fine.status.value}, "
+            f"status {str(prev_status)}->{fine.status}, "
             f"balance ${new_remaining}"
         )
         logger.info(log_msg)

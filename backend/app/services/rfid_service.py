@@ -367,7 +367,7 @@ async def program_tag(
     if reader.status != RFIDReaderStatus.ONLINE:
         raise BusinessLogicError(
             code=ErrorCode.INVALID_STATE,
-            message=f"Reader is not online (status: {reader.status.value})"
+            message=f"Reader is not online (status: {reader.status})"
         )
 
     # Verify item exists
@@ -398,7 +398,7 @@ async def program_tag(
             "title": copy.catalog_item.title[:100] if copy.catalog_item.title else "",
             "author": copy.catalog_item.author[:50] if copy.catalog_item.author else "",
             "isbn": copy.catalog_item.isbn or "",
-            "item_type": copy.catalog_item.item_type.value if copy.catalog_item.item_type else "",
+            "item_type": str(copy.catalog_item.item_type) if copy.catalog_item.item_type else "",
         }
 
     # Create tag record
@@ -678,13 +678,13 @@ async def _process_single_checkout(
     if catalog_item.status != ItemStatus.available:
         scan.processed = True
         scan.process_result = "not_available"
-        scan.error_message = f"Item not available (status: {catalog_item.status.value})"
+        scan.error_message = f"Item not available (status: {catalog_item.status})"
         return {
             "tag_id": tag_id,
             "item_barcode": copy.barcode,
             "item_title": catalog_item.title,
             "success": False,
-            "message": f"Item not available (status: {catalog_item.status.value})",
+            "message": f"Item not available (status: {catalog_item.status})",
             "checkout_id": None,
             "due_date": None,
         }
@@ -1332,7 +1332,7 @@ async def find_missing_items(
                     "last_seen_location": None,  # Would need scan history
                     "days_missing": None,
                     "tag_id": tag.tag_id if tag else None,
-                    "checkout_status": checkout.status.value if checkout else "not_checked_out",
+                    "checkout_status": str(checkout.status) if checkout else "not_checked_out",
                 })
 
     elif days_since_last_seen:

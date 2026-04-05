@@ -447,7 +447,7 @@ async def undo_any_recent_action(
             detail=f"Undo window expired (>{UNDO_WINDOW_MINUTES} minutes)",
         )
 
-    if _requires_confirmation(audit_log.action.value) and not confirmed:
+    if _requires_confirmation(str(audit_log.action)) and not confirmed:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="This is a destructive action. Re-submit with confirmed=true.",
@@ -543,14 +543,14 @@ async def check_can_undo(
             return {
                 "can_undo": False,
                 "reason": f"Outside {UNDO_WINDOW_MINUTES}-minute safety window",
-                "requires_confirmation": _requires_confirmation(audit_log.action.value),
+                "requires_confirmation": _requires_confirmation(str(audit_log.action)),
             }
 
         can_revert = await service.check_can_revert(action_id)
         return {
             "can_undo": can_revert.can_revert,
             "reason": can_revert.reason,
-            "requires_confirmation": _requires_confirmation(audit_log.action.value),
+            "requires_confirmation": _requires_confirmation(str(audit_log.action)),
             "warnings": can_revert.warnings,
         }
 
@@ -655,6 +655,6 @@ async def get_confirmation_requirements(
         "action_key": action_key,
         "requires_confirmation": timeline.requires_confirmation,
         "requires_typed_confirmation": timeline.requires_typed_confirmation,
-        "severity": timeline.severity.value,
+        "severity": str(timeline.severity),
         "timeline": timeline.to_dict(),
     }

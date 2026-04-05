@@ -503,7 +503,7 @@ class DeliveryService:
             item_copy_id=item_copy_id,
             item_title=catalog_item.title,
             item_author=catalog_item.author,
-            item_format=catalog_item.item_type.value if catalog_item.item_type else None,
+            item_format=str(catalog_item.item_type) if catalog_item.item_type else None,
             item_barcode=barcode,
             status=DeliveryItemStatus.selected,
             selected_by_id=selected_by_id,

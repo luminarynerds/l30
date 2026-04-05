@@ -190,8 +190,8 @@ async def purchase_ebook_card(
     return EbookCardResponse(
         id=card.id,
         card_number=card.card_number,
-        tier=card.tier.value,
-        status=card.status.value,
+        tier=str(card.tier),
+        status=str(card.status),
         annual_fee=card.annual_fee,
         starts_at=card.starts_at,
         expires_at=card.expires_at,
@@ -227,8 +227,8 @@ async def get_my_card(
     return EbookCardResponse(
         id=card.id,
         card_number=card.card_number,
-        tier=card.tier.value,
-        status=card.status.value,
+        tier=str(card.tier),
+        status=str(card.status),
         annual_fee=card.annual_fee,
         starts_at=card.starts_at,
         expires_at=card.expires_at,
@@ -317,8 +317,8 @@ async def renew_my_card(
     return EbookCardResponse(
         id=new_card.id,
         card_number=new_card.card_number,
-        tier=new_card.tier.value,
-        status=new_card.status.value,
+        tier=str(new_card.tier),
+        status=str(new_card.status),
         annual_fee=new_card.annual_fee,
         starts_at=new_card.starts_at,
         expires_at=new_card.expires_at,
@@ -434,8 +434,8 @@ async def list_all_cards(
         EbookCardResponse(
             id=c.id,
             card_number=c.card_number,
-            tier=c.tier.value,
-            status=c.status.value,
+            tier=str(c.tier),
+            status=str(c.status),
             annual_fee=c.annual_fee,
             starts_at=c.starts_at,
             expires_at=c.expires_at,

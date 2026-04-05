@@ -51,7 +51,7 @@ class ComplianceService:
         )
         ada = ada_result.scalar_one_or_none()
         if ada:
-            dashboard["summary"]["ada_status"] = ada.status.value
+            dashboard["summary"]["ada_status"] = str(ada.status)
             dashboard["compliance_scores"]["ada"] = _calculate_ada_score(ada)
             if ada.next_assessment_due:
                 dashboard["upcoming_deadlines"].append({
@@ -67,7 +67,7 @@ class ComplianceService:
         )
         cipa = cipa_result.scalar_one_or_none()
         if cipa:
-            dashboard["summary"]["cipa_status"] = cipa.status.value
+            dashboard["summary"]["cipa_status"] = str(cipa.status)
             if cipa.next_check_due:
                 dashboard["upcoming_deadlines"].append({
                     "type": "CIPA Compliance Check",
@@ -82,7 +82,7 @@ class ComplianceService:
         )
         coppa = coppa_result.scalar_one_or_none()
         if coppa:
-            dashboard["summary"]["coppa_status"] = coppa.status.value
+            dashboard["summary"]["coppa_status"] = str(coppa.status)
             if coppa.next_training_due:
                 dashboard["upcoming_deadlines"].append({
                     "type": "COPPA Staff Training",
@@ -97,7 +97,7 @@ class ComplianceService:
         )
         pci = pci_result.scalar_one_or_none()
         if pci:
-            dashboard["summary"]["pci_status"] = pci.status.value
+            dashboard["summary"]["pci_status"] = str(pci.status)
             if pci.next_assessment_due:
                 dashboard["upcoming_deadlines"].append({
                     "type": "PCI Assessment",
@@ -152,7 +152,7 @@ class ComplianceService:
             days_until = (policy.expiration_date - date.today()).days
             if days_until <= 90:  # Show if within 3 months
                 dashboard["upcoming_deadlines"].append({
-                    "type": f"{policy.policy_type.value} Insurance",
+                    "type": f"{policy.policy_type} Insurance",
                     "policy_number": policy.policy_number,
                     "due_date": policy.expiration_date.isoformat(),
                     "days_until": days_until,
@@ -173,7 +173,7 @@ class ComplianceService:
             days_until = (inspection.next_inspection_due - date.today()).days
             if days_until <= 60:  # Show if within 2 months
                 dashboard["upcoming_deadlines"].append({
-                    "type": f"{inspection.inspection_type.value} Inspection",
+                    "type": f"{inspection.inspection_type} Inspection",
                     "location": inspection.location,
                     "due_date": inspection.next_inspection_due.isoformat(),
                     "days_until": days_until,
@@ -378,7 +378,7 @@ class ComplianceService:
             alert = await _create_or_update_alert(
                 db=db,
                 organization_id=organization_id,
-                alert_type=f"insurance_expiration_{policy.policy_type.value}",
+                alert_type=f"insurance_expiration_{policy.policy_type}",
                 source_model="InsurancePolicy",
                 source_id=policy.id,
                 deadline_date=policy.expiration_date,
@@ -400,7 +400,7 @@ class ComplianceService:
             alert = await _create_or_update_alert(
                 db=db,
                 organization_id=organization_id,
-                alert_type=f"inspection_due_{inspection.inspection_type.value}",
+                alert_type=f"inspection_due_{inspection.inspection_type}",
                 source_model="SafetyInspection",
                 source_id=inspection.id,
                 deadline_date=inspection.next_inspection_due,
@@ -423,7 +423,7 @@ class ComplianceService:
             alert = await _create_or_update_alert(
                 db=db,
                 organization_id=organization_id,
-                alert_type=f"cert_renewal_{cert.certification_type.value}",
+                alert_type=f"cert_renewal_{cert.certification_type}",
                 source_model="StaffCertification",
                 source_id=cert.id,
                 deadline_date=cert.next_renewal_due,

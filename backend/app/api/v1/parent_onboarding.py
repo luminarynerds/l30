@@ -429,10 +429,10 @@ async def update_childcare_registration(
     for key, value in data.model_dump(exclude_unset=True).items():
         setattr(registration, key, value)
     # Auto-set check-in/out timestamps
-    if data.status and data.status.value == "checked_in" and not registration.checked_in_at:
+    if data.status and str(data.status) == "checked_in" and not registration.checked_in_at:
         from datetime import timezone
         registration.checked_in_at = datetime.now(timezone.utc)
-    if data.status and data.status.value == "checked_out" and not registration.checked_out_at:
+    if data.status and str(data.status) == "checked_out" and not registration.checked_out_at:
         from datetime import timezone
         registration.checked_out_at = datetime.now(timezone.utc)
     await db.flush()

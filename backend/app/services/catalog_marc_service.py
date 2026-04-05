@@ -493,7 +493,7 @@ class CatalogMARCService:
 
         # 521 - Target Audience Note (content rating)
         if item.content_rating:
-            rating_text = CONTENT_RATING_DISPLAY.get(item.content_rating, item.content_rating.value)
+            rating_text = CONTENT_RATING_DISPLAY.get(item.content_rating, str(item.content_rating))
             record.add_field(
                 Field(
                     tag="521",
@@ -659,7 +659,7 @@ class CatalogMARCService:
             ET.SubElement(dc, "dc:date").text = str(item.publication_year)
 
         # dc:type
-        ET.SubElement(dc, "dc:type").text = item.item_type.value.capitalize()
+        ET.SubElement(dc, "dc:type").text = str(item.item_type).capitalize()
 
         # dc:identifier
         if item.isbn:

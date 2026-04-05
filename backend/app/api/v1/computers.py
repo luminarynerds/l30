@@ -765,7 +765,7 @@ async def check_in_reservation(
     if reservation.status != ReservationStatus.confirmed:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot check in: reservation status is {reservation.status.value}"
+            detail=f"Cannot check in: reservation status is {reservation.status}"
         )
 
     now = datetime.now(timezone.utc)

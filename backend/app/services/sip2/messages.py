@@ -150,7 +150,7 @@ class SIP2Message:
 
     def to_sip2(self, include_checksum: bool = True) -> str:
         """Serialize message to SIP2 format."""
-        parts = [self.command.value]
+        parts = [str(self.command)]
 
         # Add fixed fields in order
         for key in sorted(self.fixed_fields.keys()):

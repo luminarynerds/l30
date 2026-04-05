@@ -210,7 +210,7 @@ async def save_content(
         title=request.title,
         generated_text=request.generated_text,
         user_prompt=request.user_prompt,
-        system_prompt=SYSTEM_PROMPTS.get(request.content_type.value, ""),
+        system_prompt=SYSTEM_PROMPTS.get(str(request.content_type), ""),
         model_used=request.model_used,
         temperature=request.temperature,
         generation_time_ms=request.generation_time_ms,

@@ -259,7 +259,7 @@ async def get_overdue_items(
                 "patron_address": "\n".join(address_parts) if address_parts else None,
                 "patron_library_card": user.library_card if user else None,
                 "patron_type": user.patron_type if user else None,
-                "notice_preference": user.notice_preference.value if user and user.notice_preference else None,
+                "notice_preference": str(user.notice_preference) if user and user.notice_preference else None,
                 "item_title": c.item.title if c.item else None,
                 "item_author": c.item.author if c.item else None,
                 "due_date": c.due_date.isoformat() if c.due_date else None,

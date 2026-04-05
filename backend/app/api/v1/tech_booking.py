@@ -541,7 +541,7 @@ async def cancel_booking(
     if booking.status in [BookingStatus.completed, BookingStatus.no_show, BookingStatus.cancelled]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot cancel a booking with status: {booking.status.value}",
+            detail=f"Cannot cancel a booking with status: {booking.status}",
         )
 
     booking.status = BookingStatus.cancelled

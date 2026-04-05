@@ -107,7 +107,7 @@ async def list_outcomes(
         {
             "id": outcome.id,
             "learner_id": outcome.learner_id,
-            "outcome_type": outcome.outcome_type.value,
+            "outcome_type": str(outcome.outcome_type),
             "outcome_date": outcome.outcome_date.isoformat(),
             "is_verified": outcome.is_verified,
             "details": outcome.details
@@ -365,7 +365,7 @@ async def get_outcome_statistics(
     # Count by type
     outcome_counts = {}
     for outcome in all_outcomes:
-        outcome_type_str = outcome.outcome_type.value
+        outcome_type_str = str(outcome.outcome_type)
         outcome_counts[outcome_type_str] = outcome_counts.get(outcome_type_str, 0) + 1
 
     return {

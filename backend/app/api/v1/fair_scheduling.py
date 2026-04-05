@@ -485,7 +485,7 @@ async def export_payroll(
         )
         return PayrollExportResponse(
             batch_id=batch.batch_id,
-            export_status=batch.export_status.value,
+            export_status=str(batch.export_status),
             total_records=batch.total_records,
             total_regular_hours=batch.total_regular_hours,
             total_overtime_hours=batch.total_overtime_hours,
@@ -697,7 +697,7 @@ async def get_fair_scheduling_dashboard(
     latest_batch = latest_batch_result.scalar_one_or_none()
     payroll_status = {
         "latest_batch": latest_batch.batch_id if latest_batch else None,
-        "latest_status": latest_batch.export_status.value if latest_batch else "none",
+        "latest_status": str(latest_batch.export_status) if latest_batch else "none",
         "latest_period": str(latest_batch.pay_period_start) if latest_batch else None,
     }
 

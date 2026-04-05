@@ -209,7 +209,7 @@ async def demo_signup(req: DemoSignupRequest, response: Response, background_tas
         admin_email=req.admin_email,
         library_size=req.library_size,
         feature_flags=features,
-        branding={"library_name": req.library_name, "size": req.library_size.value},
+        branding={"library_name": req.library_name, "size": req.library_size},
         demo_token=demo_token,
         seeded_features=["essentials"],
     )
@@ -243,7 +243,7 @@ async def demo_signup(req: DemoSignupRequest, response: Response, background_tas
     access_token = create_access_token(
         subject=user.id,
         email=user.email,
-        role=user.role.value,
+        role=str(user.role),
         staff_role=user.staff_role,
     )
     refresh_token_str = create_refresh_token()
@@ -261,7 +261,7 @@ async def demo_signup(req: DemoSignupRequest, response: Response, background_tas
     background_tasks.add_task(
         _notify_demo_signup,
         req.library_name, req.admin_name, req.admin_email,
-        req.library_size.value, demo_token,
+        str(req.library_size), demo_token,
     )
 
     return DemoSignupResponse(

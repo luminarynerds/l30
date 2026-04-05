@@ -443,7 +443,7 @@ async def get_reservation_details(
         )
         children = children_result.scalars().all()
         child_reservations = [
-            {"id": c.id, "start_time": c.start_time, "end_time": c.end_time, "status": c.status.value}
+            {"id": c.id, "start_time": c.start_time, "end_time": c.end_time, "status": c.status}
             for c in children
         ]
 
@@ -479,7 +479,7 @@ async def approve_reservation(
     if reservation.status != ReservationStatus.pending:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Reservation is not pending (current status: {reservation.status.value})"
+            detail=f"Reservation is not pending (current status: {reservation.status})"
         )
 
     # Get room for email
@@ -572,7 +572,7 @@ async def staff_cancel_reservation(
     if reservation.status in [ReservationStatus.cancelled, ReservationStatus.completed]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot cancel reservation with status '{reservation.status.value}'"
+            detail=f"Cannot cancel reservation with status '{reservation.status}'"
         )
 
     # Get room and patron for email
@@ -734,7 +734,7 @@ async def staff_check_in_patron(
     if reservation.status != ReservationStatus.confirmed:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot check in reservation with status '{reservation.status.value}'"
+            detail=f"Cannot check in reservation with status '{reservation.status}'"
         )
 
     reservation.status = ReservationStatus.checked_in

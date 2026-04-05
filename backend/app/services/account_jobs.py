@@ -107,7 +107,7 @@ async def process_child_to_adult_transitions() -> None:
             for user in users_to_transition:
                 try:
                     # Store previous state for audit
-                    previous_role = user.role.value
+                    previous_role = str(user.role)
                     previous_reading_minutes_owed = user.reading_minutes_owed
                     parent_guardian_id = user.parent_guardian_id
                     parent_guardian_email = None

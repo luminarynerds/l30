@@ -622,7 +622,7 @@ async def log_database_access(
         subscription_id=database_id,
         user_id=current_user.id if current_user else None,
         patron_type=getattr(current_user, 'patron_type', None) if current_user else None,
-        user_role=current_user.role.value if current_user else None,
+        user_role=str(current_user.role) if current_user else None,
         is_onsite=is_onsite,
         ip_hash=ip_hash,
         access_method="web",

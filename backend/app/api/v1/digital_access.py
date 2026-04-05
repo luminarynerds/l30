@@ -53,7 +53,7 @@ async def purchase_digital_access(
             "card_number": order.card.card_number if hasattr(order, 'card') and order.card else None,
             "collectible_card_serial": collectible.serial_number if collectible else None,
             "amount": order.amount,
-            "status": order.status.value,
+            "status": str(order.status),
         }
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -73,7 +73,7 @@ async def get_my_digital_cards(
             {
                 "card_number": c.card_number,
                 "ebook_id": c.ebook_id,
-                "status": c.status.value,
+                "status": str(c.status),
                 "issued_at": c.issued_at.isoformat() if c.issued_at else None,
                 "access_count": c.access_count,
             }

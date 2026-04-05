@@ -108,7 +108,7 @@ async def get_onboarding_status(
         step_complete_completed=progress.step_complete_completed,
         preferred_genres=genres,
         preferred_formats=formats,
-        reading_goal=progress.reading_goal.value if progress.reading_goal else None,
+        reading_goal=str(progress.reading_goal) if progress.reading_goal else None,
         skipped=progress.skipped,
         completed_at=progress.completed_at,
         started_at=progress.started_at,

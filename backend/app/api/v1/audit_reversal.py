@@ -146,7 +146,7 @@ async def check_if_reversible(
         return ReversibilityCheckResponse(
             audit_log_id=audit_log_id,
             is_reversible=False,
-            action=audit_log.action.value,
+            action=str(audit_log.action),
             reason="This action has already been reverted",
             details={"reverted_at": details.get("reverted_at")},
             warnings=[],
@@ -157,7 +157,7 @@ async def check_if_reversible(
     return ReversibilityCheckResponse(
         audit_log_id=audit_log_id,
         is_reversible=result.can_revert,
-        action=audit_log.action.value,
+        action=str(audit_log.action),
         reason=result.reason,
         details=result.details,
         warnings=result.warnings,
@@ -282,7 +282,7 @@ async def revert_audit_action(
     return ReversalResponse(
         success=result.success,
         audit_log_id=audit_log_id,
-        action=audit_log.action.value,
+        action=str(audit_log.action),
         reversal_audit_log_id=result.audit_log_id,
         reverted_changes=result.reverted_changes,
         warnings=result.warnings,
@@ -330,7 +330,7 @@ async def preview_reversal(
     if details.get("reverted", False):
         return {
             "audit_log_id": audit_log_id,
-            "action_type": audit_log.action.value,
+            "action_type": str(audit_log.action),
             "target_user_id": audit_log.target_user_id,
             "admin_id": audit_log.admin_id,
             "created_at": audit_log.created_at.isoformat() if audit_log.created_at else None,
@@ -346,7 +346,7 @@ async def preview_reversal(
     # Build preview response
     preview = {
         "audit_log_id": audit_log_id,
-        "action_type": audit_log.action.value,
+        "action_type": str(audit_log.action),
         "target_user_id": audit_log.target_user_id,
         "admin_id": audit_log.admin_id,
         "created_at": audit_log.created_at.isoformat() if audit_log.created_at else None,
@@ -359,7 +359,7 @@ async def preview_reversal(
 
     # If it can be reverted, add more specific preview information
     if can_revert_result.can_revert:
-        if audit_log.action.value == "UPDATE_USER":
+        if str(audit_log.action) == "UPDATE_USER":
             changes = audit_log.details.get("changes", {}) if audit_log.details else {}
             preview["changes_to_revert"] = {
                 field: {
@@ -369,11 +369,11 @@ async def preview_reversal(
                 for field, change in changes.items()
                 if isinstance(change, dict) and "old" in change
             }
-        elif audit_log.action.value in ["LOCK_USER", "UNLOCK_USER"]:
+        elif str(audit_log.action) in ["LOCK_USER", "UNLOCK_USER"]:
             preview["changes_to_revert"] = {
-                "action": f"Will {'unlock' if audit_log.action.value == 'LOCK_USER' else 're-lock'} the user"
+                "action": f"Will {'unlock' if audit_log.action == 'LOCK_USER' else 're-lock'} the user"
             }
-        elif audit_log.action.value.startswith("PRIVACY_CHANGE"):
+        elif str(audit_log.action).startswith("PRIVACY_CHANGE"):
             if audit_log.details:
                 preview["changes_to_revert"] = {
                     "resource_type": audit_log.details.get("resource_type"),

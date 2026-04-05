@@ -137,8 +137,8 @@ async def list_alerts(
                 "id": alert.id,
                 "title": alert.title,
                 "message": alert.message,
-                "severity": alert.severity.value,
-                "status": alert.status.value,
+                "severity": str(alert.severity),
+                "status": str(alert.status),
                 "alert_type": alert.alert_type,
                 "due_date": alert.due_date.isoformat() if alert.due_date else None,
                 "document": {
@@ -198,8 +198,8 @@ async def create_alert(
     return {
         "id": alert.id,
         "title": alert.title,
-        "severity": alert.severity.value,
-        "status": alert.status.value,
+        "severity": str(alert.severity),
+        "status": str(alert.status),
         "created_at": alert.created_at.isoformat()
     }
 
@@ -227,7 +227,7 @@ async def acknowledge_alert(
 
     return {
         "id": alert.id,
-        "status": alert.status.value,
+        "status": str(alert.status),
         "acknowledged_at": alert.acknowledged_at.isoformat()
     }
 
@@ -257,7 +257,7 @@ async def resolve_alert(
 
     return {
         "id": alert.id,
-        "status": alert.status.value,
+        "status": str(alert.status),
         "resolved_at": alert.resolved_at.isoformat(),
         "resolution_notes": alert.resolution_notes
     }
@@ -314,7 +314,7 @@ async def list_regulatory_changes(
             {
                 "id": change.id,
                 "title": change.title,
-                "change_type": change.change_type.value,
+                "change_type": str(change.change_type),
                 "jurisdiction": change.jurisdiction,
                 "issuing_authority": change.issuing_authority,
                 "announcement_date": change.announcement_date.isoformat(),
@@ -370,7 +370,7 @@ async def create_regulatory_change(
     return {
         "id": change.id,
         "title": change.title,
-        "change_type": change.change_type.value,
+        "change_type": str(change.change_type),
         "created_at": change.created_at.isoformat()
     }
 
@@ -421,7 +421,7 @@ async def list_enforcement_tracking(
                 } if record.document else None,
                 "incident_date": record.incident_date.isoformat(),
                 "policy_section_violated": record.policy_section_violated,
-                "action_taken": record.action_taken.value,
+                "action_taken": str(record.action_taken),
                 "action_date": record.action_date.isoformat(),
                 "is_resolved": record.is_resolved,
                 "resolution_date": record.resolution_date.isoformat() if record.resolution_date else None,

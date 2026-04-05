@@ -672,7 +672,7 @@ async def create_security_alert(
     ws_event = create_security_alert_event(
         alert_id=alert.id,
         reader_id=alert.reader_id,
-        alert_type=alert.alert_type.value,
+        alert_type=str(alert.alert_type),
         reader_name=alert.reader.name if alert.reader else None,
         reader_location=alert.reader.location if alert.reader else None,
         tag_id=alert.tag_id,

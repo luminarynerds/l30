@@ -342,7 +342,7 @@ class MarcToBibframeService:
             barcode=catalog_item.barcode,
             call_number=catalog_item.call_number,
             shelving_location=catalog_item.location,
-            circulation_status=catalog_item.status.value if catalog_item.status else "available",
+            circulation_status=str(catalog_item.status) if catalog_item.status else "available",
         )
 
         # Create contributor if author exists

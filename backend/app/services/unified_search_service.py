@@ -102,12 +102,12 @@ class UnifiedSearchResult:
         """Convert to dictionary."""
         return {
             "id": self.id,
-            "source": self.source.value,
+            "source": str(self.source),
             "source_id": self.source_id,
             "title": self.title,
             "author": self.author,
             "authors": self.authors,
-            "format": self.format.value,
+            "format": str(self.format),
             "format_details": self.format_details,
             "description": self.description,
             "cover_url": self.cover_url,
@@ -413,7 +413,7 @@ class UnifiedSearchService:
                         author=author_name,
                         authors=[author_name] if author_name else [],
                         format=ContentFormat.EBOOK,
-                        format_details=[item.file_format.value] if item.file_format else [],
+                        format_details=[str(item.file_format)] if item.file_format else [],
                         description=item.description,
                         cover_url=item.cover_url,
                         isbn=item.isbn,
@@ -423,7 +423,7 @@ class UnifiedSearchService:
                         is_available=is_available,
                         copies_available=available_copies,
                         copies_total=item.total_copies,
-                        download_formats=[item.file_format.value] if item.file_format else [],
+                        download_formats=[str(item.file_format)] if item.file_format else [],
                         relevance_score=relevance,
                         dedup_key=self._generate_dedup_key(item.isbn, item.title, author_name),
                     )
@@ -462,12 +462,12 @@ class UnifiedSearchService:
                 existing = seen[key]
 
                 # Prefer indie source over local catalog — indie has richer data and correct links
-                if result.source.value == 'indie' and existing.source.value == 'local':
+                if str(result.source) == 'indie' and str(existing.source) == 'local':
                     # Swap: make indie the primary, demote local to related
                     result.related_sources.append({
-                        "source": existing.source.value,
+                        "source": str(existing.source),
                         "source_id": existing.source_id,
-                        "format": existing.format.value,
+                        "format": str(existing.format),
                         "is_available": existing.is_available,
                         "formats_available": existing.format_details,
                     })
@@ -476,9 +476,9 @@ class UnifiedSearchService:
 
                 # Add to related sources
                 existing.related_sources.append({
-                    "source": result.source.value,
+                    "source": str(result.source),
                     "source_id": result.source_id,
-                    "format": result.format.value,
+                    "format": str(result.format),
                     "is_available": result.is_available,
                     "formats_available": result.format_details,
                 })

@@ -141,8 +141,8 @@ async def create_assessment(
 
     return {
         "id": assessment.id,
-        "assessment_type": assessment.assessment_type.value,
-        "level": assessment.level.value,
+        "assessment_type": str(assessment.assessment_type),
+        "level": str(assessment.level),
         "score": float(assessment.score),
         "assessment_date": assessment.assessment_date.isoformat()
     }

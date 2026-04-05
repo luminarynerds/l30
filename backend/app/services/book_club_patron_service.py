@@ -149,7 +149,7 @@ class BookClubPatronService:
                 user_id=m.user_id,
                 display_name=display_name,
                 joined_at=m.joined_at,
-                role=m.role.value if m.role else "member",
+                role=str(m.role) if m.role else "member",
             ))
 
         # Build upcoming meetings

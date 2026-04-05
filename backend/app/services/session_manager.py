@@ -32,7 +32,7 @@ async def start_session(
     if computer.status != ComputerStatus.available:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"Computer is currently {computer.status.value}"
+            detail=f"Computer is currently {computer.status}"
         )
 
     now = datetime.now(timezone.utc)

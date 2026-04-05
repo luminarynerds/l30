@@ -145,9 +145,9 @@ class ProgramPlanningService:
         template = ProgramTemplate(
             name=template_name,
             description=f"Template based on: {program.title}",
-            category=program.program_type.value if program.program_type else "other",
-            target_audience=program.audience.value if program.audience else "all_ages",
-            program_type=program.program_type.value if program.program_type else "other",
+            category=str(program.program_type) if program.program_type else "other",
+            target_audience=str(program.audience) if program.audience else "all_ages",
+            program_type=str(program.program_type) if program.program_type else "other",
             recommended_capacity=program.max_capacity,
             registration_required=program.registration_required,
             target_attendance=program.actual_attendance or program.expected_attendance,
@@ -621,7 +621,7 @@ class ProgramPlanningService:
                     evaluation.cost_per_attendee if evaluation else None
                 ),
                 "overall_rating": (
-                    evaluation.overall_rating.value if evaluation and evaluation.overall_rating else None
+                    str(evaluation.overall_rating) if evaluation and evaluation.overall_rating else None
                 ),
                 "recommend_repeat": evaluation.recommend_repeat if evaluation else None,
             }

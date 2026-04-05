@@ -68,7 +68,7 @@ def generate_po_pdf(po: PurchaseOrder) -> bytes:
     header_data = [
         [_LIBRARY_NAME, "", "PO Number:", po.po_number],
         ["123 Library Lane", "", "Date:", datetime.now().strftime("%B %d, %Y")],
-        ["Library 2030, NS", "", "Status:", po.status.value.replace("_", " ").title()],
+        ["Library 2030, NS", "", "Status:", str(po.status).replace("_", " ").title()],
         ["Phone: (555) 123-4567", "", "Fund:", po.fund.name if po.fund else "N/A"],
     ]
 
