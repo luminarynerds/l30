@@ -607,22 +607,22 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
         print("  Seeding import_jobs...")
         staff_admin = s[1] if len(s) > 1 else s[0]
         jobs = [
-            ("PATRONS", "CSV", "COMPLETED", "patron_import_2026-03-01.csv",
+            ("PATRONS", "CSV", "completed", "patron_import_2026-03-01.csv",
              "/opt/l30/imports/patron_import_2026-03-01.csv", 245780, 1250, 1250, 1180, 45, 20, 5,
              "MERGE", 0.05, director, "2026-03-01 13:00:00+00", "2026-03-01 13:12:34+00"),
-            ("CATALOG_ITEMS", "MARC21", "COMPLETED", "baker_taylor_march_2026.mrc",
+            ("CATALOG_ITEMS", "MARC21", "completed", "baker_taylor_march_2026.mrc",
              "/opt/l30/imports/baker_taylor_march_2026.mrc", 1842560, 350, 350, 342, 8, 0, 0,
              "MERGE", 0.05, staff_admin, "2026-03-15 18:00:00+00", "2026-03-15 18:08:12+00"),
-            ("CATALOG_ITEMS", "MARCXML", "COMPLETED", "ingram_ya_spring_2026.xml",
+            ("CATALOG_ITEMS", "MARCXML", "completed", "ingram_ya_spring_2026.xml",
              "/opt/l30/imports/ingram_ya_spring_2026.xml", 892400, 175, 175, 170, 3, 0, 2,
              "SKIP", 0.05, staff_admin, "2026-03-20 14:00:00+00", "2026-03-20 14:04:56+00"),
-            ("HOLDINGS", "CSV", "COMPLETED", "holdings_cleanup_2026-02.csv",
+            ("HOLDINGS", "CSV", "completed", "holdings_cleanup_2026-02.csv",
              "/opt/l30/imports/holdings_cleanup_2026-02.csv", 56200, 420, 420, 0, 418, 2, 0,
              "MERGE", 0.05, director, "2026-02-15 15:00:00+00", "2026-02-15 15:03:22+00"),
             ("PATRONS", "CSV", "FAILED", "patron_bulk_update_bad.csv",
              "/opt/l30/imports/patron_bulk_update_bad.csv", 12400, 85, 22, 0, 15, 0, 7,
              "SKIP", 0.05, staff_admin, "2026-03-25 20:00:00+00", "2026-03-25 20:01:05+00"),
-            ("CATALOG_ITEMS", "MARC21", "PENDING", "midwest_april_order.mrc",
+            ("CATALOG_ITEMS", "MARC21", "pending", "midwest_april_order.mrc",
              "/opt/l30/imports/midwest_april_order.mrc", 2105600, 0, 0, 0, 0, 0, 0,
              "MERGE", 0.05, staff_admin, None, None),
         ]
@@ -920,13 +920,13 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
              "FALSE_POSITIVE", _past(30), _past(28)),
             (3, "event_review", "OFF_TOPIC", 71,
              '{"reason": "Review discusses unrelated personal grievance", "flagged_text": "parking lot needs repaving"}',
-             "PENDING", _past(5), _past(5)),
+             "pending", _past(5), _past(5)),
             (4, "event_review", "HATE_SPEECH", 92,
              '{"reason": "Review contains discriminatory language", "flagged_text": "[redacted]"}',
              "RESOLVED", _past(20), _past(18)),
             (5, "event_review", "DUPLICATE", 55,
              '{"reason": "Text is 90 percent similar to review 2 by same user", "original_review_id": 2}',
-             "PENDING", _past(2), _past(2)),
+             "pending", _past(2), _past(2)),
         ]
         for rid, rtype, ftype, conf, details, status, created, updated in flags:
             await session.execute(text("""

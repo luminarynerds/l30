@@ -632,19 +632,19 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
         boundaries = [
             ("CIRCULATION_SUSPENSION", "Circulation Suspension — Excessive Overdue",
              "Patron has 15+ overdue items over 60 days. Borrowing privileges suspended pending return.",
-             "ACTIVE", False),
+             "active", False),
             ("BEHAVIOR_CONTRACT", "Behavior Contract — Disruptive Conduct",
              "Patron was loud and argumentative with staff on two occasions. Required to sign behavior contract.",
-             "ACTIVE", False),
+             "active", False),
             ("SERVICE_RESTRICTION", "Computer Lab Restriction",
              "Patron violated internet use policy by accessing prohibited content. Computer access suspended 30 days.",
-             "ACTIVE", False),
+             "active", False),
             ("TIME_LIMIT", "Visit Time Limit",
              "Patron has been lingering past closing. Limited to standard operating hours only.",
-             "EXPIRED", False),
+             "expired", False),
             ("STAFF_INTERACTION_LIMIT", "Single Point of Contact",
              "Patron directed to work with branch manager only due to pattern of escalating interactions with multiple staff.",
-             "ACTIVE", False),
+             "active", False),
         ]
         for btype, title, desc, status, permanent in boundaries:
             await session.execute(text("""
@@ -667,7 +667,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
                 "title": title, "desc": desc,
                 "status": status, "perm": permanent,
                 "start": _past(random.randint(10, 90)),
-                "end_dt": _past(-30).replace(tzinfo=None) if status == "ACTIVE" else _past(5).replace(tzinfo=None),
+                "end_dt": _past(-30).replace(tzinfo=None) if status == "active" else _past(5).replace(tzinfo=None),
                 "incidents": random.randint(1, 4),
                 "creator": random.choice(staff_ids),
                 "approver": random.choice(staff_ids),
@@ -949,7 +949,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
         link_count = 0
         available_children = list(child_ids)
         available_parents = random.sample(patron_ids, min(len(patron_ids), 4))
-        statuses = ["APPROVED", "APPROVED", "APPROVED", "PENDING", "DECLINED"]
+        statuses = ["approved", "approved", "approved", "pending", "DECLINED"]
 
         used_pairs = set()
         for child in available_children:

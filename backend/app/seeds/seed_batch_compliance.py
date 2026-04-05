@@ -914,10 +914,10 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
         requests_data = [
             ("PRR-2025-001", "MEDIA_INQUIRY", "ILLINOIS", "Sarah Chen", "Daily Tribune",
              "Request for library operating budget and expenditure reports for FY2024-2025.",
-             True, False, "COMPLETED", 30, 15, 3, 0),
+             True, False, "completed", 30, 15, 3, 0),
             ("PRR-2025-002", "STATE_OPEN_RECORDS", "ILLINOIS", "Michael Torres", None,
              "Request for meeting minutes from all Board of Trustees meetings in 2024.",
-             False, False, "COMPLETED", 45, 12, 0, 0),
+             False, False, "completed", 45, 12, 0, 0),
             ("PRR-2026-001", "RESEARCH_REQUEST", "ILLINOIS", "Dr. Emily Watson", "State University",
              "Request for anonymized circulation statistics by material type for academic research.",
              False, False, "IN_PROGRESS", 10, None, None, None),
@@ -1423,10 +1423,10 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
         le_requests = [
             ("LE-2025-001", "Springfield Police Department", "SUBPOENA", 180,
              "Records of computer use sessions for a specific date range.",
-             "APPROVED", "COMPLETED", True, True),
+             "approved", "completed", True, True),
             ("LE-2026-001", "County Sheriff Office", "COURT_ORDER", 30,
              "Patron account information associated with a specific library card number.",
-             "UNDER_REVIEW", "LEGAL_REVIEW", False, False),
+             "under_review", "LEGAL_REVIEW", False, False),
         ]
         for tracking, agency, rtype, days_ago, data_req, legal_status, workflow, notif_permitted, responded in le_requests:
             received = _past(days_ago)

@@ -300,14 +300,14 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
         # Streaming checkouts
         print("  Seeding streaming_checkouts...")
         co_count = 0
-        checkout_statuses = ["ACTIVE", "EXPIRED", "RETURNED", "RETURNED", "EXPIRED"]
+        checkout_statuses = ["active", "expired", "returned", "returned", "expired"]
         for _ in range(15):
             item_idx = random.randrange(len(stream_item_ids))
             svc_id = streaming_items[item_idx][0]
             status = random.choice(checkout_statuses)
             checked_out = _past(random.randint(1, 90))
             expires = checked_out + timedelta(days=random.choice([3, 7, 14, 21]))
-            returned = checked_out + timedelta(days=random.randint(1, 14)) if status == "RETURNED" else None
+            returned = checked_out + timedelta(days=random.randint(1, 14)) if status == "returned" else None
             await session.execute(text("""
                 INSERT INTO streaming_checkouts
                     (user_id, service_config_id, streaming_item_id,

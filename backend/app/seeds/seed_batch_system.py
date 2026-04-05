@@ -644,7 +644,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
         print("  Seeding focus_time_blocks...")
         work_types = ["DEEP_WORK", "CATALOGING", "COLLECTION_DEVELOPMENT", "PROGRAMMING",
                        "REPORT_WRITING", "PROFESSIONAL_DEVELOPMENT", "GRANT_WRITING"]
-        statuses = ["COMPLETED", "COMPLETED", "COMPLETED", "APPROVED", "PENDING_APPROVAL", "CANCELLED"]
+        statuses = ["completed", "completed", "completed", "approved", "pending_approval", "cancelled"]
         block_ids_created = []
         for i in range(15):
             sid = random.choice(staff_ids)
@@ -674,8 +674,8 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "Annual report data compilation",
                 ]),
                 "status": status, "backup": backup,
-                "completed": end.replace(tzinfo=None) if status == "COMPLETED" else None,
-                "cancelled": start.replace(tzinfo=None) if status == "CANCELLED" else None,
+                "completed": end.replace(tzinfo=None) if status == "completed" else None,
+                "cancelled": start.replace(tzinfo=None) if status == "cancelled" else None,
             })
             block_ids_created.append(r2.scalar())
         print(f"    Created 15 focus_time_blocks")
@@ -712,7 +712,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
         if block_ids_created:
             print("  Seeding focus_time_approvals...")
             for bid in block_ids_created[:8]:
-                status = random.choice(["APPROVED", "APPROVED", "APPROVED", "REJECTED"])
+                status = random.choice(["approved", "approved", "approved", "rejected"])
                 await session.execute(text("""
                     INSERT INTO focus_time_approvals (focus_block_id, manager_id, status,
                         decision_comment, requested_at, decided_at)
@@ -721,7 +721,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "bid": bid,
                     "mgr": random.choice(admin_ids or staff_ids),
                     "status": status,
-                    "comment": "Approved — coverage confirmed" if status == "APPROVED" else "Insufficient staffing that day",
+                    "comment": "Approved — coverage confirmed" if status == "approved" else "Insufficient staffing that day",
                     "req": _past(random.randint(5, 30)),
                     "decided": _past(random.randint(3, 28)).replace(tzinfo=None),
                 })
@@ -1228,7 +1228,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 """), {
                     "pid": pid,
                     "approver": random.choice(admin_ids or staff_ids),
-                    "status": random.choice(["APPROVED", "APPROVED", "APPROVED", "DENIED"]),
+                    "status": random.choice(["approved", "approved", "approved", "denied"]),
                     "notes": random.choice(["Approved — enjoy your time off!", "Coverage confirmed", None]),
                     "coverage": random.choice(["Adequate staffing available", "Partial coverage arranged", None]),
                 })
@@ -1299,7 +1299,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             print("  Seeding pto_status_history...")
             count = 0
             for pid in pto_ids[:5]:
-                for old_s, new_s in [("DRAFT", "SUBMITTED"), ("SUBMITTED", "APPROVED")]:
+                for old_s, new_s in [("draft", "submitted"), ("submitted", "approved")]:
                     await session.execute(text("""
                         INSERT INTO pto_status_history (pto_request_id, old_status, new_status,
                             changed_by_id, change_reason, changed_at)
@@ -1396,7 +1396,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "wknd": round(random.uniform(0, 16), 1),
                     "eve": round(random.uniform(0, 8), 1),
                     "ot_mult": 1.5, "hol_mult": 2.0, "wknd_diff": 1.5, "eve_diff": 0.5,
-                    "export": random.choice(["PENDING", "EXPORTED", "CONFIRMED"]),
+                    "export": random.choice(["pending", "exported", "confirmed"]),
                     "sched": reg, "actual": reg + ot,
                     "approved": True,
                     "approver": random.choice(admin_ids or staff_ids),
@@ -1427,7 +1427,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "reg": round(random.uniform(800, 1200), 1),
                 "ot": round(random.uniform(10, 40), 1),
                 "hol": 0.0,
-                "status": "EXPORTED",
+                "status": "exported",
                 "format": "CSV",
                 "exported": _past(28 * (3 - i)),
                 "by": random.choice(admin_ids or staff_ids),
@@ -1822,7 +1822,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                         "cid": cid,
                         "reviewer": random.choice(admin_ids or staff_ids),
                         "rdate": _past_date(random.randint(5, 30)),
-                        "status": random.choice(["APPROVED", "PENDING", "FLAGGED"]),
+                        "status": random.choice(["approved", "pending", "flagged"]),
                         "findings": "Document is current and accurate",
                         "recs": "Minor formatting updates recommended",
                         "update": random.choice([True, False]),

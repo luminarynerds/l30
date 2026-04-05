@@ -261,7 +261,7 @@ async def seed_medium_domains(session: AsyncSession) -> bool:
                 stype = random.choice(shift_types)
                 start_t, end_t, hours = shift_times[stype]
                 is_past = days_offset < 0
-                status = "COMPLETED" if is_past else ("CONFIRMED" if days_offset < 7 else "ASSIGNED")
+                status = "completed" if is_past else ("confirmed" if days_offset < 7 else "assigned")
 
                 await session.execute(text("""
                     INSERT INTO staff_shifts (branch_id, staff_id, shift_date, shift_type, status,
@@ -299,13 +299,13 @@ async def seed_medium_domains(session: AsyncSession) -> bool:
 
         # PTO requests (a handful of past and future)
         pto_data = [
-            ("VACATION", "APPROVED", 14, 18, "Family vacation"),
-            ("SICK", "APPROVED", 5, 5, ""),
-            ("VACATION", "APPROVED", 45, 49, "Holiday travel"),
-            ("PERSONAL", "APPROVED", 30, 30, "Appointment"),
-            ("VACATION", "SUBMITTED", -10, -6, "Spring break trip"),
-            ("SICK", "APPROVED", 3, 3, ""),
-            ("VACATION", "SUBMITTED", -21, -14, "Conference attendance"),
+            ("VACATION", "approved", 14, 18, "Family vacation"),
+            ("SICK", "approved", 5, 5, ""),
+            ("VACATION", "approved", 45, 49, "Holiday travel"),
+            ("PERSONAL", "approved", 30, 30, "Appointment"),
+            ("VACATION", "submitted", -10, -6, "Spring break trip"),
+            ("SICK", "approved", 3, 3, ""),
+            ("VACATION", "submitted", -21, -14, "Conference attendance"),
         ]
         for pto_type, status, start_ago, end_ago, reason in pto_data:
             sid = random.choice(profile_staff)
@@ -321,7 +321,7 @@ async def seed_medium_domains(session: AsyncSession) -> bool:
                     'FULL_DAY', :reason, :approver, false, false, false)
             """), {
                 "uid": sid, "start": start, "end": end, "type": pto_type,
-                "status": status, "reason": reason, "approver": approver if status == "APPROVED" else None,
+                "status": status, "reason": reason, "approver": approver if status == "approved" else None,
             })
 
         await session.commit()
