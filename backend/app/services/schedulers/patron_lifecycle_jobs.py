@@ -604,9 +604,11 @@ async def process_expired_institutional_cards_job() -> None:
             today = date.today()
 
             # Find all active institutional cards that have expired
+            # Note: cannot use joinedload with FOR UPDATE (PostgreSQL rejects
+            # FOR UPDATE on the nullable side of an outer join), so we load
+            # the partner relationship after the locked select.
             stmt = (
                 select(InstitutionalCard)
-                .options(joinedload(InstitutionalCard.partner))
                 .where(
                     and_(
                         InstitutionalCard.status == InstitutionalCardStatus.ACTIVE.value,
@@ -619,6 +621,10 @@ async def process_expired_institutional_cards_job() -> None:
 
             result = await db.execute(stmt)
             expired_cards = result.scalars().all()
+
+            # Eagerly load partner for each card (avoids lazy load inside loop)
+            for card in expired_cards:
+                await db.refresh(card, attribute_names=["partner"])
 
             logger.info(
                 f"Found {len(expired_cards)} institutional cards to expire"
