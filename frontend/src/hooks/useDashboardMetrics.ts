@@ -15,7 +15,7 @@ export const useCompleteMetrics = () => {
     queryKey: ['dashboard', 'metrics', 'complete'],
     queryFn: dashboardApi.getCompleteMetrics,
     refetchInterval: 60000, // Auto-refetch every 60 seconds
-    staleTime: 60000, // Consider stale after 60 seconds
+    staleTime: 120000, // Trust data until next poll cycle
     gcTime: 300000, // Cache for 5 minutes (was cacheTime)
   });
 };
@@ -28,7 +28,7 @@ export const useCirculationSnapshot = () => {
     queryKey: ['dashboard', 'circulation', 'snapshot'],
     queryFn: dashboardApi.getCirculationSnapshot,
     refetchInterval: DASHBOARD_REFRESH_INTERVAL_MS, // Auto-refetch every 30 seconds
-    staleTime: DASHBOARD_REFRESH_INTERVAL_MS,
+    staleTime: DASHBOARD_REFRESH_INTERVAL_MS * 2, // Trust data until next poll cycle
     gcTime: 120000,
   });
 };
@@ -41,7 +41,7 @@ export const useOverdueItems = (skip: number = 0, limit: number = 20) => {
     queryKey: ['dashboard', 'overdue', skip, limit],
     queryFn: () => dashboardApi.getOverdueItems(skip, limit),
     refetchInterval: 120000, // Auto-refetch every 2 minutes
-    staleTime: 120000,
+    staleTime: 240000, // Trust data until next poll cycle
     gcTime: 300000,
   });
 };
@@ -54,7 +54,7 @@ export const usePopularItems = (days: number = 90, limit: number = 20) => {
     queryKey: ['dashboard', 'popular', days, limit],
     queryFn: () => dashboardApi.getPopularItems(days, limit),
     refetchInterval: 300000, // Auto-refetch every 5 minutes
-    staleTime: 300000,
+    staleTime: 600000, // Trust data until next poll cycle
     gcTime: 600000,
   });
 };
@@ -67,7 +67,7 @@ export const useThemeVelocity = (days: number = 90) => {
     queryKey: ['dashboard', 'velocity', days],
     queryFn: () => dashboardApi.getThemeVelocity(days),
     refetchInterval: 300000, // Auto-refetch every 5 minutes
-    staleTime: 300000,
+    staleTime: 600000, // Trust data until next poll cycle
     gcTime: 600000,
   });
 };
@@ -80,7 +80,7 @@ export const useHoldQueueStatus = () => {
     queryKey: ['dashboard', 'holds', 'queue'],
     queryFn: dashboardApi.getHoldQueueStatus,
     refetchInterval: 60000, // Auto-refetch every 1 minute
-    staleTime: 60000,
+    staleTime: 120000, // Trust data until next poll cycle
     gcTime: 300000,
   });
 };
@@ -93,7 +93,7 @@ export const useSystemAlerts = () => {
     queryKey: ['dashboard', 'alerts'],
     queryFn: dashboardApi.getSystemAlerts,
     refetchInterval: 60000, // Auto-refetch every 1 minute
-    staleTime: 60000,
+    staleTime: 120000, // Trust data until next poll cycle
     gcTime: 300000,
   });
 };
@@ -106,7 +106,7 @@ export const useCollectionHealth = () => {
     queryKey: ['dashboard', 'health', 'collection'],
     queryFn: dashboardApi.getCollectionHealth,
     refetchInterval: 600000, // Auto-refetch every 10 minutes
-    staleTime: 600000,
+    staleTime: 1200000, // Trust data until next poll cycle
     gcTime: 1200000,
   });
 };

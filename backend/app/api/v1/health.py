@@ -13,13 +13,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict
 
-import redis.asyncio as aioredis
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User
 
+from ...core.cache import get_redis
 from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.logging import get_logger
@@ -77,16 +79,15 @@ async def _check_postgres(db: AsyncSession) -> Dict[str, Any]:
 
 async def _check_redis() -> Dict[str, Any]:
     """Verify Redis connectivity and gather server info."""
-    redis_client = None
     start = time.perf_counter()
     try:
-        redis_client = aioredis.from_url(
-            settings.redis_url,
-            encoding="utf-8",
-            decode_responses=True,
-            socket_connect_timeout=5,
-            socket_timeout=5,
-        )
+        redis_client = await get_redis()
+        if redis_client is None:
+            return {
+                "status": "unhealthy",
+                "response_time_ms": 0,
+                "error": "Redis client unavailable",
+            }
         await redis_client.ping()
         latency_ms = round((time.perf_counter() - start) * 1000, 2)
 
@@ -111,15 +112,31 @@ async def _check_redis() -> Dict[str, Any]:
             "response_time_ms": latency_ms,
             "error": str(e),
         }
-    finally:
-        if redis_client:
-            await redis_client.aclose()
 
 
-def _check_scheduler() -> Dict[str, Any]:
-    """Check APScheduler state, job count, and next-run time."""
+def _probe_scheduler_lock() -> str:
+    """Check if another worker holds the scheduler lock. Returns status string.
+
+    This is a synchronous helper because fcntl.flock is blocking I/O.
+    """
     import fcntl
 
+    try:
+        lock_fd = open("/tmp/.lsc_scheduler.lock", "r")
+        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        # We got the lock — no other worker has it, scheduler isn't running
+        fcntl.flock(lock_fd, fcntl.LOCK_UN)
+        lock_fd.close()
+        return "not_running"
+    except (IOError, OSError):
+        # Lock is held by another worker — scheduler is running there
+        return "running_elsewhere"
+    except FileNotFoundError:
+        return "no_lock_file"
+
+
+async def _check_scheduler() -> Dict[str, Any]:
+    """Check APScheduler state, job count, and next-run time."""
     try:
         from ...services.schedulers.main import get_scheduler
 
@@ -129,18 +146,13 @@ def _check_scheduler() -> Dict[str, Any]:
             # holds the lock (meaning the scheduler is running elsewhere).
             if not settings.scheduler_enabled:
                 return {"status": "disabled", "message": "Scheduler disabled via config"}
-            try:
-                lock_fd = open("/tmp/.lsc_scheduler.lock", "r")
-                fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                # We got the lock — no other worker has it, scheduler isn't running
-                fcntl.flock(lock_fd, fcntl.LOCK_UN)
-                lock_fd.close()
-                return {"status": "unhealthy", "message": "Scheduler enabled but not running"}
-            except (IOError, OSError):
-                # Lock is held by another worker — scheduler is running there
+            lock_status = await asyncio.to_thread(_probe_scheduler_lock)
+            if lock_status == "running_elsewhere":
                 return {"status": "healthy", "message": "Running on another worker"}
-            except FileNotFoundError:
+            elif lock_status == "no_lock_file":
                 return {"status": "unhealthy", "message": "Scheduler lock file not found"}
+            else:
+                return {"status": "unhealthy", "message": "Scheduler enabled but not running"}
 
         running = sched.running
         jobs = sched.get_jobs()
@@ -325,7 +337,7 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
     checks: Dict[str, Any] = {}
     checks["database"] = await _check_postgres(db)
     checks["redis"] = await _check_redis()
-    checks["scheduler"] = _check_scheduler()
+    checks["scheduler"] = await _check_scheduler()
     checks["websockets"] = _check_websockets()
     checks["disk"] = _check_disk()
     checks["encryption"] = _check_encryption()
@@ -360,7 +372,7 @@ async def startup_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
         result = await db.execute(text("SELECT 1"))
         result.scalar()
 
-        scheduler_info = _check_scheduler()
+        scheduler_info = await _check_scheduler()
 
         return {
             "status": "started",
@@ -406,7 +418,7 @@ async def detailed_health_check(
     checks["database"] = pg
 
     checks["redis"] = await _check_redis()
-    checks["scheduler"] = _check_scheduler()
+    checks["scheduler"] = await _check_scheduler()
     checks["websockets"] = _check_websockets()
     checks["disk"] = _check_disk()
     checks["encryption"] = _check_encryption()
@@ -475,7 +487,7 @@ async def health_dashboard(
     checks["redis"] = await _check_redis()
 
     # --- APScheduler ---
-    sched_check = _check_scheduler()
+    sched_check = await _check_scheduler()
     try:
         from ...services.schedulers.main import get_scheduler
 
