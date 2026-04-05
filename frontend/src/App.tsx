@@ -24,8 +24,8 @@ const queryClient = new QueryClient({
         }
         return failureCount < 2
       },
-      refetchOnWindowFocus: 'always', // Refetch stale data on focus for real-time accuracy
-      refetchOnReconnect: 'always', // Sync when back online
+      refetchOnWindowFocus: false, // Polling handles freshness; tab-switch refetches waste bandwidth
+      refetchOnReconnect: true, // Only refetch stale data on reconnect
       networkMode: 'offlineFirst', // Serve cached data immediately, revalidate in background
     },
     mutations: {
