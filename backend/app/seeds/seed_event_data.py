@@ -582,31 +582,31 @@ async def _seed_event_reviews(session: AsyncSession) -> None:
         {
             "rating": 5,
             "comment": "Absolutely amazing event! The presenter was knowledgeable and engaging. Can't wait for the next one!",
-            "moderation_status": "APPROVED",
+            "moderation_status": "approved",
             "moderated_by": "staff@library.org",
         },
         {
             "rating": 4,
             "comment": "Great event overall. A bit crowded but well organized.",
-            "moderation_status": "APPROVED",
+            "moderation_status": "approved",
             "moderated_by": "staff@library.org",
         },
         {
             "rating": 3,
             "comment": "It was okay. Could have had better materials and more time for questions.",
-            "moderation_status": "APPROVED",
+            "moderation_status": "approved",
             "moderated_by": "staff@library.org",
         },
         {
             "rating": 5,
             "comment": "Perfect event for our family! Kids loved it and we learned so much.",
-            "moderation_status": "PENDING",
+            "moderation_status": "pending",
             "moderated_by": None,
         },
         {
             "rating": 2,
             "comment": "Didn't meet my expectations. The location was hard to find.",
-            "moderation_status": "PENDING",
+            "moderation_status": "pending",
             "moderated_by": None,
         },
     ]
@@ -628,7 +628,7 @@ async def _seed_event_reviews(session: AsyncSession) -> None:
                 "comment": review["comment"],
                 "moderation_status": review["moderation_status"],
                 "moderated_by": review["moderated_by"],
-                "moderated_at": datetime.now() if review["moderation_status"] == "APPROVED" else None,
+                "moderated_at": datetime.now() if review["moderation_status"] == "approved" else None,
                 "is_removed": 0,
             })
 

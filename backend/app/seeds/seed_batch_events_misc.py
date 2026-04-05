@@ -529,14 +529,14 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding notification_queue...")
         notifs = [
-            ("new_match", "SENT", "Book Swap Match Found!", "<p>Great news! A match was found for your book swap request.</p>"),
-            ("match_accepted", "SENT", "Your Swap Was Accepted", "<p>Your book swap partner has accepted the match.</p>"),
-            ("swap_expiring", "PENDING", "Swap Expiring Soon", "<p>Your book swap expires in 48 hours. Please complete the exchange.</p>"),
-            ("new_match", "SENT", "New Match Available", "<p>We found another patron interested in the same title.</p>"),
-            ("swap_claimed", "SENT", "Swap Claimed", "<p>A patron has claimed your offered book.</p>"),
+            ("new_match", "sent", "Book Swap Match Found!", "<p>Great news! A match was found for your book swap request.</p>"),
+            ("match_accepted", "sent", "Your Swap Was Accepted", "<p>Your book swap partner has accepted the match.</p>"),
+            ("swap_expiring", "pending", "Swap Expiring Soon", "<p>Your book swap expires in 48 hours. Please complete the exchange.</p>"),
+            ("new_match", "sent", "New Match Available", "<p>We found another patron interested in the same title.</p>"),
+            ("swap_claimed", "sent", "Swap Claimed", "<p>A patron has claimed your offered book.</p>"),
             ("claim_approved", "FAILED", "Claim Approved", "<p>Your claim has been approved. Please pick up at the front desk.</p>"),
-            ("match_rejected", "CANCELLED", "Match Update", "<p>Unfortunately, the match did not work out. We will keep looking!</p>"),
-            ("new_match", "PENDING", "Another Match Found", "<p>Good news — we have a new potential match for you.</p>"),
+            ("match_rejected", "cancelled", "Match Update", "<p>Unfortunately, the match did not work out. We will keep looking!</p>"),
+            ("new_match", "pending", "Another Match Found", "<p>Good news — we have a new potential match for you.</p>"),
         ]
         for ntype, status, subject, body in notifs:
             uid = random.choice(all_ids)
@@ -554,7 +554,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "email": f"user{uid}@example.com",
                 "subject": subject, "body": body,
                 "scheduled": scheduled,
-                "sent": scheduled + timedelta(seconds=30) if status == "SENT" else None,
+                "sent": scheduled + timedelta(seconds=30) if status == "sent" else None,
                 "retry": 0 if status != "FAILED" else 3,
             })
         print(f"    Created {len(notifs)} notification queue entries")
@@ -649,14 +649,14 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding sms_queue...")
         sms_items = [
-            ("HOLD_READY", "DELIVERED", "(555) 234-5678", "L30 Library: Your hold 'Project Hail Mary' is ready at Main Branch. Pick up by 3/25."),
-            ("OVERDUE_NOTICE", "DELIVERED", "(555) 345-6789", "L30 Library: 'The Midnight Library' is overdue. Please return to avoid fees."),
-            ("DUE_DATE_REMINDER", "SENT", "(555) 456-7890", "L30 Library: 'Lessons in Chemistry' is due on 3/20. Renew online."),
-            ("EVENT_REMINDER", "DELIVERED", "(555) 567-8901", "L30 Library: Reminder — Board Game Night is tomorrow at 6 PM!"),
+            ("HOLD_READY", "delivered", "(555) 234-5678", "L30 Library: Your hold 'Project Hail Mary' is ready at Main Branch. Pick up by 3/25."),
+            ("OVERDUE_NOTICE", "delivered", "(555) 345-6789", "L30 Library: 'The Midnight Library' is overdue. Please return to avoid fees."),
+            ("DUE_DATE_REMINDER", "sent", "(555) 456-7890", "L30 Library: 'Lessons in Chemistry' is due on 3/20. Renew online."),
+            ("EVENT_REMINDER", "delivered", "(555) 567-8901", "L30 Library: Reminder — Board Game Night is tomorrow at 6 PM!"),
             ("HOLD_READY", "FAILED", "(555) 678-9012", "L30 Library: Your hold 'Tomorrow and Tomorrow' is ready."),
-            ("CHECKOUT_RECEIPT", "DELIVERED", "(555) 789-0123", "L30 Library: You checked out 3 items. Due back 4/1."),
-            ("AD_HOC", "PENDING", "(555) 890-1234", "L30 Library: The library will be closed this Saturday for maintenance."),
-            ("OVERDUE_NOTICE", "DELIVERED", "(555) 901-2345", "L30 Library: 'Yellowface' is overdue. Please return."),
+            ("CHECKOUT_RECEIPT", "delivered", "(555) 789-0123", "L30 Library: You checked out 3 items. Due back 4/1."),
+            ("AD_HOC", "pending", "(555) 890-1234", "L30 Library: The library will be closed this Saturday for maintenance."),
+            ("OVERDUE_NOTICE", "delivered", "(555) 901-2345", "L30 Library: 'Yellowface' is overdue. Please return."),
         ]
         sms_q_ids = []
         for ntype, status, phone, msg in sms_items:
@@ -676,11 +676,11 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             """), {
                 "uid": uid, "ntype": ntype, "status": status, "phone": phone,
                 "msg": msg, "scheduled": scheduled,
-                "sent": scheduled + timedelta(seconds=5) if status in ("SENT", "DELIVERED") else None,
-                "delivered": scheduled + timedelta(seconds=15) if status == "DELIVERED" else None,
+                "sent": scheduled + timedelta(seconds=5) if status in ("sent", "delivered") else None,
+                "delivered": scheduled + timedelta(seconds=15) if status == "delivered" else None,
                 "failed": scheduled + timedelta(seconds=10) if status == "FAILED" else None,
                 "retry": 3 if status == "FAILED" else 0,
-                "cost": random.choice([1, 1, 2]) if status == "DELIVERED" else None,
+                "cost": random.choice([1, 1, 2]) if status == "delivered" else None,
                 "staff": random.choice(staff_ids),
             })
             sms_q_ids.append(r2.scalar())
@@ -695,7 +695,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         print("  Seeding sms_delivery_log...")
         count = 0
         for sqid in sq_ids:
-            for prev, new in [("PENDING", "SENT"), ("SENT", "DELIVERED")]:
+            for prev, new in [("pending", "sent"), ("sent", "delivered")]:
                 await session.execute(text("""
                     INSERT INTO sms_delivery_log
                         (sms_queue_id, previous_status, new_status)
@@ -795,9 +795,9 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding print_notice_batches...")
         batches = [
-            ("BATCH-2026-001", "January Overdue Notices", "COMPLETED", 12, 18),
-            ("BATCH-2026-002", "February Mixed Notices", "MAILED", 8, 12),
-            ("BATCH-2026-003", "March Overdue Notices", "PRINTED", 15, 22),
+            ("BATCH-2026-001", "January Overdue Notices", "completed", 12, 18),
+            ("BATCH-2026-002", "February Mixed Notices", "mailed", 8, 12),
+            ("BATCH-2026-003", "March Overdue Notices", "printed", 15, 22),
             ("BATCH-2026-004", "March Welcome Letters", "OPEN", 5, 5),
         ]
         batch_ids_created = []
@@ -821,9 +821,9 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "postage_cost": round(notice_ct * 0.63, 2),
                 "opened": opened,
                 "closed": opened + timedelta(hours=2) if status != "OPEN" else None,
-                "printed": opened + timedelta(hours=4) if status in ("PRINTED", "MAILED", "COMPLETED") else None,
-                "mailed": opened + timedelta(days=1) if status in ("MAILED", "COMPLETED") else None,
-                "completed": opened + timedelta(days=5) if status == "COMPLETED" else None,
+                "printed": opened + timedelta(hours=4) if status in ("printed", "mailed", "completed") else None,
+                "mailed": opened + timedelta(days=1) if status in ("mailed", "completed") else None,
+                "completed": opened + timedelta(days=5) if status == "completed" else None,
                 "staff": random.choice(staff_ids),
                 "notes": f"Batch {bnum} — {status.lower()}",
             })
@@ -1030,7 +1030,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                     "ob_id": ob_id, "title": title, "desc": desc,
                     "sched": sched, "dur": dur, "loc": loc,
                     "staff": random.choice(staff_ids),
-                    "status": random.choice(["COMPLETED", "COMPLETED", "PENDING"]),
+                    "status": random.choice(["completed", "completed", "pending"]),
                 })
         print(f"    Created {len(ob_ids) * len(activities)} orientation schedule entries")
         await session.commit()
@@ -1051,7 +1051,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         for ob_id in ob_ids:
             for title, desc, category in items:
                 assigned = random.choice(staff_ids)
-                status = random.choice(["COMPLETED", "COMPLETED", "COMPLETED", "PENDING"])
+                status = random.choice(["completed", "completed", "completed", "pending"])
                 await session.execute(text("""
                     INSERT INTO pre_arrival_checklist_items
                         (onboarding_id, title, description, category,
@@ -1063,8 +1063,8 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 """), {
                     "ob_id": ob_id, "title": title, "desc": desc, "cat": category,
                     "assigned": assigned, "status": status,
-                    "completed": _past(random.randint(1, 15)) if status == "COMPLETED" else None,
-                    "completed_by": assigned if status == "COMPLETED" else None,
+                    "completed": _past(random.randint(1, 15)) if status == "completed" else None,
+                    "completed_by": assigned if status == "completed" else None,
                 })
         print(f"    Created {len(ob_ids) * len(items)} pre-arrival checklist items")
         await session.commit()
@@ -1077,14 +1077,14 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         print("  Seeding donation_records...")
         donations = [
             ("Margaret Chen", "margaret.chen@email.com", False, True, "The Great Gatsby", "F. Scott Fitzgerald", "978-0743273565", "BOOK", 2, "Good", "ACCEPTED", 15),
-            ("Anonymous", None, True, False, None, None, None, "BOOK", 25, "Mixed condition — box of paperbacks", "PENDING", None),
-            ("Robert Foster", "rfoster@email.com", False, True, "National Geographic Collection", None, None, "MAGAZINE", 50, "1990-2000 complete years", "UNDER_REVIEW", 100),
+            ("Anonymous", None, True, False, None, None, None, "BOOK", 25, "Mixed condition — box of paperbacks", "pending", None),
+            ("Robert Foster", "rfoster@email.com", False, True, "National Geographic Collection", None, None, "MAGAZINE", 50, "1990-2000 complete years", "under_review", 100),
             ("David Park", "dpark@email.com", False, False, "The Hobbit — First Edition", "J.R.R. Tolkien", "978-0618260300", "BOOK", 1, "Excellent, dust jacket intact", "ACCEPTED", 75),
             ("Susan Miller", "smiller@email.com", False, True, "Assorted children's books", None, None, "BOOK", 15, "Gently used picture books", "ACCEPTED", 30),
             ("Anonymous", None, True, False, "DVD Collection — Marvel Films", None, None, "DVD", 12, "Good condition", "ACCEPTED", 60),
             ("James O'Connor", "joconnor@email.com", False, True, "Programming textbooks", None, None, "BOOK", 8, "Recent editions, clean", "ACCEPTED", 120),
-            ("Patricia Hughes", "phughes@email.com", False, False, "Local history documents", None, None, "BOOK", 3, "Fragile, historical maps included", "UNDER_REVIEW", None),
-            ("Anonymous", None, True, False, None, None, None, "BOOK", 40, "Large box, unsorted", "PENDING", None),
+            ("Patricia Hughes", "phughes@email.com", False, False, "Local history documents", None, None, "BOOK", 3, "Fragile, historical maps included", "under_review", None),
+            ("Anonymous", None, True, False, None, None, None, "BOOK", 40, "Large box, unsorted", "pending", None),
             ("Tom Richardson", "trich@email.com", False, True, "Complete Harry Potter set", "J.K. Rowling", None, "BOOK", 7, "Hardcover, first US editions", "ACCEPTED", 85),
             ("Angela Brooks", "abrooks@email.com", False, False, "Audiobook CDs", None, None, "AUDIOBOOK", 20, "Various titles, good condition", "ACCEPTED", 60),
             ("Maria Santos", "msantos@email.com", False, True, "Spanish language children's books", None, None, "BOOK", 10, "New condition", "ACCEPTED", 50),
@@ -1093,7 +1093,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             ("Linda Washington", "lwash@email.com", False, True, "Knitting pattern books", None, None, "BOOK", 5, "Like new", "ACCEPTED", 25),
             ("Anonymous", None, True, False, None, None, None, "DVD", 8, "Scratched discs", "DECLINED", None),
             ("Kevin Nguyen", "knguyen@email.com", False, True, "Vietnamese language materials", None, None, "BOOK", 12, "New, imported", "ACCEPTED", 90),
-            ("Sarah Kim", "skim@email.com", False, False, "College textbooks — biology", None, None, "BOOK", 4, "Current edition, clean", "UNDER_REVIEW", 80),
+            ("Sarah Kim", "skim@email.com", False, False, "College textbooks — biology", None, None, "BOOK", 4, "Current edition, clean", "under_review", 80),
         ]
         for (name, email, anon, receipt, title, author, isbn, mtype,
              qty, condition, status, value) in donations:

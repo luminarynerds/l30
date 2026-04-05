@@ -31,6 +31,16 @@ else
     echo "⚠️  Alembic migrations failed (continuing with startup...)"
 fi
 
+# Step 1c: Check for model/migration drift (warn only, never blocks)
+# Detects when SQLAlchemy models have changed without a corresponding migration
+echo "🔍 Checking for unmigrated model changes..."
+if alembic check 2>&1; then
+    echo "✅ Models match migration history"
+else
+    echo "⚠️  WARNING: Schema drift detected! Models have changes not captured in migrations."
+    echo "⚠️  Run 'alembic revision --autogenerate -m "description"' to generate a migration."
+fi
+
 # Step 2: Bootstrap library system (core tables seeding - always run)
 echo "🌳 Bootstrapping library system..."
 if python -m app.seeds.cli bootstrap 2>&1 | tee /tmp/bootstrap.log; then

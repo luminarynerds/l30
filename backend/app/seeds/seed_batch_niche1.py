@@ -533,7 +533,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
         # Record links (potential matches between documents/persons)
         if all_person_ids and len(all_person_ids) >= 4:
             links_data = [
-                (all_person_ids[0], all_person_ids[2], 0.85, "Name and location match", "name,location", "CONFIRMED"),
+                (all_person_ids[0], all_person_ids[2], 0.85, "Name and location match", "name,location", "confirmed"),
                 (all_person_ids[1], all_person_ids[3], 0.72, "Name similar, date close", "name,date", "PENDING_REVIEW"),
                 (all_person_ids[4], all_person_ids[6], 0.60, "Location match only", "location", "SUGGESTED"),
             ]
@@ -694,7 +694,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
         # DNA matches between profiles
         if len(profile_ids) >= 2:
             matches = [
-                (profile_ids[0], profile_ids[1], 1750.0, 68, 85.5, "1st-2nd Cousin", 0.92, "CONFIRMED"),
+                (profile_ids[0], profile_ids[1], 1750.0, 68, 85.5, "1st-2nd Cousin", 0.92, "confirmed"),
                 (profile_ids[0], profile_ids[2], 450.0, 22, 35.2, "3rd-4th Cousin", 0.75, "REVIEWING"),
             ]
             for p1, p2, cm, segs, longest, predicted, conf, status in matches:

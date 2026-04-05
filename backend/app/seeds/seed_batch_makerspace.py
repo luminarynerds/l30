@@ -708,7 +708,7 @@ async def seed_batch_makerspace(session: AsyncSession) -> bool:
              "Contains excessive profanity and promotes anti-police sentiment.",
              "The committee found the language reflects authentic teen voices and the book promotes critical thinking about social justice. Retained without changes."),
             ("Lawn Boy", "Jonathan Evison", "978-1984898982", "SEXUAL_CONTENT",
-             "UNDER_REVIEW", "PENDING",
+             "under_review", "pending",
              "Contains sexually explicit content involving minors.",
              None),
             ("Captain Underpants (series)", "Dav Pilkey", "978-0439014571", "AGE_INAPPROPRIATE",
