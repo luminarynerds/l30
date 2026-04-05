@@ -72,7 +72,7 @@ class PlanResponse(PlanBase):
     id: int
     last_reviewed: Optional[datetime] = None
     next_review: Optional[datetime] = None
-    created_at: datetime
+    created_at: datetime | None = None
     goals: List[GoalResponse] = []
 
     class Config:
@@ -116,7 +116,9 @@ async def get_active_plan(db: AsyncSession = Depends(get_db)):
         .limit(1)
     )
     plan = result.scalar_one_or_none()
-    return plan
+    if plan is None:
+        return None
+    return PlanResponse.model_validate(plan)
 
 
 @router.get("/plans", response_model=PaginatedPlanSummary)
@@ -200,7 +202,7 @@ async def get_plan(plan_id: int, db: AsyncSession = Depends(get_db)):
     plan = result.scalar_one_or_none()
     if not plan:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plan not found")
-    return plan
+    return PlanResponse.model_validate(plan)
 
 
 # ============================================================================

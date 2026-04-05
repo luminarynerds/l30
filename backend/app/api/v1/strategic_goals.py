@@ -52,7 +52,7 @@ class GoalBase(BaseModel):
     target_date: Optional[datetime] = None
     progress: int = Field(default=0, ge=0, le=100)
     status: str = "not_started"
-    metrics: List[dict] = []
+    metrics: Optional[List[dict]] = []
     owner: Optional[str] = None
     priority: int = Field(default=3, ge=1, le=5)
 
@@ -77,8 +77,8 @@ class GoalResponse(GoalBase):
     id: int
     plan_id: int
     completed_date: Optional[datetime] = None
-    updates: List[dict] = []
-    created_at: datetime
+    updates: Optional[List[dict]] = []
+    created_at: datetime | None = None
 
     class Config:
         from_attributes = True

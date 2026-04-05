@@ -63,7 +63,7 @@ class MilestoneUpdate(BaseModel):
 class MilestoneResponse(MilestoneBase):
     id: int
     plan_id: int
-    created_at: datetime
+    created_at: datetime | None = None
 
     class Config:
         from_attributes = True

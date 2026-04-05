@@ -216,6 +216,10 @@ class GutenbergClient:
 
             return response.json()
 
+        except json.JSONDecodeError as e:
+            logger.error(f"Invalid JSON from Gutenberg API: {e}")
+            raise GutenbergClientError(f"Invalid response from Gutenberg API: {e}")
+
         except httpx.TimeoutException as e:
             logger.error(f"Timeout calling Gutenberg API: {e}")
             raise GutenbergClientError(f"Request timeout: {e}")

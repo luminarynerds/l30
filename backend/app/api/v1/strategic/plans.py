@@ -28,7 +28,10 @@ router = APIRouter(prefix="/strategic", tags=["strategic-plans"])
 @router.get("/plans/active", response_model=Optional[PlanResponse])
 async def get_active_plan(db: AsyncSession = Depends(get_db)):
     """Get the current active strategic plan (public)."""
-    return await svc.get_active_plan(db)
+    plan = await svc.get_active_plan(db)
+    if plan is None:
+        return None
+    return PlanResponse.model_validate(plan)
 
 
 @router.get("/plans", response_model=PaginatedPlanSummary)
@@ -76,7 +79,8 @@ async def list_plans(
 @router.get("/plans/{plan_id}", response_model=PlanResponse)
 async def get_plan(plan_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific strategic plan with its goals."""
-    return await svc.get_plan_by_id(db, plan_id)
+    plan = await svc.get_plan_by_id(db, plan_id)
+    return PlanResponse.model_validate(plan)
 
 
 # ============ Admin Endpoints - Plans ============

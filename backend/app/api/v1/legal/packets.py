@@ -144,8 +144,8 @@ def _packet_to_response(packet) -> dict:
         "is_active": packet.is_active,
         "download_count": packet.download_count,
         "view_count": packet.view_count,
-        "created_at": packet.created_at,
-        "updated_at": packet.updated_at,
+        "created_at": getattr(packet, "created_at", None),
+        "updated_at": getattr(packet, "updated_at", None),
         "created_by_id": packet.created_by_id,
         "forms": [_packet_item_to_response(f) for f in packet.forms],
         "topic_name": packet.topic.name if packet.topic else None

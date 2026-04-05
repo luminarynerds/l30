@@ -298,7 +298,7 @@ async def list_club_kits(
 ):
     """List kits for a club."""
     result = await db.execute(
-        select(BookClubKit).where(BookClubKit.book_club_id == club_id)
+        select(BookClubKit).where(BookClubKit.book_club_id == club_id).options(selectinload(BookClubKit.items))
     )
     kits = result.scalars().all()
 

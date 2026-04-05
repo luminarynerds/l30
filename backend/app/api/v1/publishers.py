@@ -478,21 +478,13 @@ async def get_collection_development_info(
     # Count total titles linked to publisher
     titles_result = await db.execute(
         select(func.count(BibframeInstance.id)).where(
-            BibframeInstance.publisher_id == publisher_id
+            BibframeInstance.publisher == publisher.name
         )
     )
     total_titles = titles_result.scalar() or 0
 
-    # Count out-of-print
-    oop_result = await db.execute(
-        select(func.count(BibframeInstance.id)).where(
-            and_(
-                BibframeInstance.publisher_id == publisher_id,
-                BibframeInstance.out_of_print_status == "out_of_print",
-            )
-        )
-    )
-    out_of_print_titles = oop_result.scalar() or 0
+    # out_of_print_status column does not exist on BibframeInstance
+    out_of_print_titles = 0
 
     # Get featured series
     featured_result = await db.execute(
@@ -537,13 +529,14 @@ async def get_publisher_new_releases(
     pub_result = await db.execute(
         select(Publisher).where(Publisher.id == publisher_id)
     )
-    if not pub_result.scalar_one_or_none():
+    publisher = pub_result.scalar_one_or_none()
+    if not publisher:
         raise HTTPException(status_code=404, detail="Publisher not found")
 
     # Get tracked books for this publisher
     result = await db.execute(
         select(TrackerBook)
-        .where(TrackerBook.publisher_id == publisher_id)
+        .where(TrackerBook.publisher == publisher.name)
         .order_by(TrackerBook.release_date.desc())
         .limit(50)
     )

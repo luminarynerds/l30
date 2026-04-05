@@ -258,16 +258,32 @@ class GutenbergService:
 
         return await self._book_to_detail(book, user)
 
+    @staticmethod
+    def _safe_json_loads(value):
+        """Safely parse a JSON string, returning None on failure."""
+        if not value:
+            return None
+        try:
+            return json.loads(value)
+        except (json.JSONDecodeError, TypeError):
+            return None
+
     async def _book_to_detail(self, book: GutenbergBook, user: User | None = None) -> GutenbergBookDetail:
         """Convert database book to detail response."""
         # Parse authors
         authors = None
         if book.authors:
-            authors_data = json.loads(book.authors)
-            authors = [GutenbergAuthorResponse(**a) for a in authors_data]
+            try:
+                authors_data = json.loads(book.authors)
+                authors = [GutenbergAuthorResponse(**a) for a in authors_data]
+            except (json.JSONDecodeError, TypeError):
+                authors = None
 
         # Parse formats
-        formats = json.loads(book.formats) if book.formats else {}
+        try:
+            formats = json.loads(book.formats) if book.formats else {}
+        except (json.JSONDecodeError, TypeError):
+            formats = {}
 
         # Extract specific format URLs
         epub_url = formats.get("application/epub+zip") or formats.get("application/epub")
@@ -317,8 +333,8 @@ class GutenbergService:
             gutenberg_id=book.gutenberg_id,
             title=book.title,
             authors=authors,
-            subjects=json.loads(book.subjects) if book.subjects else None,
-            bookshelves=json.loads(book.bookshelves) if book.bookshelves else None,
+            subjects=self._safe_json_loads(book.subjects),
+            bookshelves=self._safe_json_loads(book.bookshelves),
             languages=book.languages,
             copyright_status=book.copyright_status,
             media_type=book.media_type,
@@ -326,8 +342,8 @@ class GutenbergService:
             formats=formats,
             cover_url=book.cover_url,
             catalog_item_id=book.catalog_item_id,
-            last_synced_at=book.last_synced_at,
-            created_at=book.created_at,
+            last_synced_at=getattr(book, "last_synced_at", None),
+            created_at=getattr(book, "created_at", None),
             epub_url=epub_url,
             kindle_url=kindle_url,
             html_url=html_url,

@@ -248,7 +248,7 @@ async def list_works(
                 subjects=[
                     WorkListSubject(id=s.id, label=s.label) for s in w.subjects
                 ],
-                created_at=w.created_at.isoformat() if w.created_at else None,
+                created_at=None,
             )
             for w in works
         ],
@@ -358,8 +358,8 @@ async def get_work(
             for l in work.authority_links
         ] if include_authorities else None,
         "source": work.source,
-        "created_at": work.created_at.isoformat() if work.created_at else None,
-        "updated_at": work.updated_at.isoformat() if work.updated_at else None,
+        "created_at": None,
+        "updated_at": None,
     }
 
 
@@ -1212,6 +1212,7 @@ async def get_work_schema_org(
             selectinload(BibframeWork.contributors),
             selectinload(BibframeWork.subjects),
             selectinload(BibframeWork.instances),
+            selectinload(BibframeWork.authority_links),
         )
     )
     work = result.scalar_one_or_none()

@@ -1147,6 +1147,9 @@ class StrategicAttachment(Base):
     file_type = Column(String(100))  # MIME type
     file_size = Column(Integer)  # Size in bytes
 
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
     # Audit
     uploaded_by_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True

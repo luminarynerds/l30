@@ -303,8 +303,8 @@ class LegalFormPacketUpdate(BaseModel):
 class LegalFormPacketResponse(LegalFormPacketBase):
     """Response schema for form packet."""
     id: int
-    download_count: int
-    view_count: int
+    download_count: Optional[int] = 0
+    view_count: Optional[int] = 0
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
@@ -524,10 +524,10 @@ class LegalServiceProviderUpdate(BaseModel):
 class LegalServiceProviderResponse(LegalServiceProviderBase):
     """Response schema for legal service provider."""
     id: int
-    is_verified: bool
+    is_verified: Optional[bool] = False
     verified_at: Optional[datetime] = None
-    view_count: int
-    referral_count: int
+    view_count: Optional[int] = 0
+    referral_count: Optional[int] = 0
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
@@ -545,10 +545,10 @@ class LegalServiceProviderSummaryResponse(BaseModel):
     city: Optional[str] = None
     state: Optional[str] = None
     phone: Optional[str] = None
-    languages_spoken: list[str]
-    accepts_walkins: bool
-    virtual_services: bool
-    is_active: bool
+    languages_spoken: list[str] = ["English"]
+    accepts_walkins: Optional[bool] = False
+    virtual_services: Optional[bool] = False
+    is_active: Optional[bool] = True
 
     class Config:
         from_attributes = True
@@ -1367,11 +1367,11 @@ class LegalCollectionUpdate(BaseModel):
 class LegalCollectionResponse(LegalCollectionBase):
     """Response schema for legal collection."""
     id: int
-    view_count: int
-    click_through_count: int
-    completion_count: int
-    helpful_count: int
-    unhelpful_count: int
+    view_count: Optional[int] = 0
+    click_through_count: Optional[int] = 0
+    completion_count: Optional[int] = 0
+    helpful_count: Optional[int] = 0
+    unhelpful_count: Optional[int] = 0
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
