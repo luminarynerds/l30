@@ -34,8 +34,8 @@ from ..core.exceptions import (
     ResourceNotFoundError,
 )
 from ..core.cache import invalidate_catalog_cache, get_redis, _acquire_lock, _release_lock
-from ..models.catalog import CatalogItem
-from ..models.inventory import ItemCopy, ItemStatus
+from ..models.catalog import CatalogItem, ItemStatus
+from ..models.inventory import ItemCopy
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.multi_branch import Branch
 from ..models.user import User
