@@ -341,6 +341,7 @@ export function BranchFinder({
                 <div className="flex sm:flex-col gap-2">
                   <a
                     href={getDirectionsUrl(branch)}
+                    aria-label={`Directions to ${branch.name}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 min-w-[44px] min-h-[44px]"
@@ -359,6 +360,7 @@ export function BranchFinder({
                   {onSelectBranch && (
                     <button
                       onClick={() => onSelectBranch(branch)}
+                      aria-label={`Select ${branch.name}`}
                       className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 min-w-[44px] min-h-[44px]"
                     >
                       Select
