@@ -796,7 +796,7 @@ class TransitService:
             .group_by(TransitRequest.status)
         )
         status_result = await self.db.execute(status_query)
-        by_status = {row[0].value: row[1] for row in status_result.all()}
+        by_status = {(row[0].value if hasattr(row[0], "value") else row[0]): row[1] for row in status_result.all()}
 
         # By reason
         reason_query = (
@@ -805,7 +805,7 @@ class TransitService:
             .group_by(TransitRequest.reason)
         )
         reason_result = await self.db.execute(reason_query)
-        by_reason = {row[0].value: row[1] for row in reason_result.all()}
+        by_reason = {(row[0].value if hasattr(row[0], "value") else row[0]): row[1] for row in reason_result.all()}
 
         # Average transit time (for completed)
         completed_conditions = base_conditions + [

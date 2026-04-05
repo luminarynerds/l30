@@ -28,6 +28,8 @@ from ...models.bibframe import (
     BibframeItem,
     BibframeContributor,
     BibframeSubject,
+    work_contributors,
+    work_subjects,
 )
 
 router = APIRouter(prefix="/bibframe-catalog", tags=["bibframe-catalog"])
@@ -359,13 +361,13 @@ async def get_bibframe_linked_data(
 
     # Get contributors
     contributors_result = await db.execute(
-        select(BibframeContributor).where(BibframeContributor.work_id == work_id)
+        select(BibframeContributor).join(work_contributors, BibframeContributor.id == work_contributors.c.contributor_id).where(work_contributors.c.work_id == work_id)
     )
     contributors = list(contributors_result.scalars().all())
 
     # Get subjects
     subjects_result = await db.execute(
-        select(BibframeSubject).where(BibframeSubject.work_id == work_id)
+        select(BibframeSubject).join(work_subjects, BibframeSubject.id == work_subjects.c.subject_id).where(work_subjects.c.work_id == work_id)
     )
     subjects = list(subjects_result.scalars().all())
 

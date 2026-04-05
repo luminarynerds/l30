@@ -164,9 +164,9 @@ async def get_related_works(
         work_id=work_id,
         related_as_source=[
             {
-                "work_id": item["target_work_id"],
-                "title": item["target_work"].title,
-                "work_type": item["target_work"].work_type,
+                "work_id": item.get("target_work_id", item.get("work_id")),
+                "title": (item.get("target_work") or item.get("work")).title,
+                "work_type": (item.get("target_work") or item.get("work")).work_type,
                 "relationship_type": item["relationship_type"],
                 "relationship_id": item["relationship"].id
             }
@@ -174,9 +174,9 @@ async def get_related_works(
         ],
         related_as_target=[
             {
-                "work_id": item["work_id"],
-                "title": item["work"].title,
-                "work_type": item["work"].work_type,
+                "work_id": item.get("work_id", item.get("source_work_id")),
+                "title": (item.get("work") or item.get("source_work")).title,
+                "work_type": (item.get("work") or item.get("source_work")).work_type,
                 "relationship_type": item["relationship_type"],
                 "relationship_id": item["relationship"].id
             }

@@ -150,7 +150,10 @@ async def get_forms__form_id__download(
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """Get download information for a specific form."""
-    form = await require_resource(legal_service.get_form_by_id, db, form_id)
+    form = require_resource(
+        await legal_service.get_form_by_id(db, form_id),
+        message="Legal form not found",
+    )
 
     download_info = {
         "form_id": form.id,

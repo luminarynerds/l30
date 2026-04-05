@@ -54,7 +54,7 @@ class ComputerListResponse(BaseModel):
 
 class ReservationCreateRequest(BaseModel):
     """Request to create a computer reservation."""
-    computer_id: int
+    computer_id: int | None = None
     start_time: datetime
     duration_minutes: int = Field(..., gt=0, le=480)  # Max 8 hours
     is_guest_pass: bool = False
@@ -66,7 +66,7 @@ class ReservationCreateRequest(BaseModel):
 class ReservationResponse(BaseModel):
     """Response model for a computer reservation."""
     id: int
-    computer_id: int
+    computer_id: int | None = None
     patron_id: Optional[int] = None
     reserved_start_time: datetime
     reserved_end_time: datetime
@@ -97,11 +97,11 @@ class ReservationResponse(BaseModel):
 class SessionResponse(BaseModel):
     """Response model for a computer session."""
     id: int
-    reservation_id: int
-    computer_id: int
+    reservation_id: int | None = None
+    computer_id: int | None = None
     patron_id: Optional[int] = None
-    session_start_time: datetime
-    session_end_time: datetime
+    session_start_time: datetime | None = None
+    session_end_time: datetime | None = None
     actual_end_time: Optional[datetime] = None
     is_active: bool
     was_extended: bool
@@ -158,7 +158,7 @@ class GuestPassResponse(BaseModel):
 class WaitlistResponse(BaseModel):
     """Response model for a waitlist entry."""
     id: int
-    computer_id: int
+    computer_id: int | None = None
     patron_id: Optional[int] = None
     is_guest: bool
     guest_phone: Optional[str] = None
@@ -180,7 +180,7 @@ class WaitlistResponse(BaseModel):
 class ExtensionRequestResponse(BaseModel):
     """Response model for a session extension request."""
     id: int
-    reservation_id: int
+    reservation_id: int | None = None
     session_id: int
     extension_minutes: int
     status: str
@@ -199,7 +199,7 @@ class ExtensionRequestResponse(BaseModel):
 class UsageStatsResponse(BaseModel):
     """Response model for computer usage statistics."""
     id: int
-    computer_id: int
+    computer_id: int | None = None
     date: datetime
     total_reservations: int
     completed_sessions: int

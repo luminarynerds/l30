@@ -387,6 +387,18 @@ class BranchClosureResponse(BranchClosureBase):
     closure_documentation: str | None = None
     reopening_announcement: str | None = None
 
+    @field_validator(
+        "patrons_with_holds_notified", "staff_notified",
+        "partner_organizations_notified", "website_updated",
+        "phone_message_updated", "social_media_updated",
+        "google_maps_updated", "apple_maps_updated",
+        "events_canceled", "programs_rescheduled",
+        mode="before",
+    )
+    @classmethod
+    def coerce_none_to_false(cls, v):
+        return v if v is not None else False
+
 
 class CloseTodayRequest(BaseModel):
     """Request to close a branch immediately for today."""
@@ -407,7 +419,7 @@ class ClosureStatusResponse(BaseModel):
     closure: BranchClosureResponse
     notifications: dict[str, bool]
     external_services: dict[str, bool]
-    event_management: dict[str, bool]
+    event_management: dict[str, bool | None]
 
 
 class ClosureCompletionStatus(BaseModel):

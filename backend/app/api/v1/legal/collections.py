@@ -203,7 +203,7 @@ async def get_related_collections(
     ][:limit]
 
     return paginated_response(
-        key="related_collections",
+        key="collections",
         items=related,
         total=len(related),
         limit=limit,

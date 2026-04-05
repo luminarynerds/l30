@@ -111,13 +111,13 @@ class ESLClassCreate(BaseModel):
     end_date: Optional[date] = None
     start_time: Optional[str] = None
     end_time: Optional[str] = None
-    day_of_week: List[str] = Field(default_factory=list)
+    day_of_week: Optional[List[str]] = Field(default_factory=list)
     max_capacity: Optional[int] = None
     tuition_cost: Optional[float] = None
     tuition_notes: Optional[str] = None
     prerequisites: Optional[str] = None
-    skills_covered: List[str] = Field(default_factory=list)
-    certifications_offered: List[str] = Field(default_factory=list)
+    skills_covered: Optional[List[str]] = Field(default_factory=list)
+    certifications_offered: Optional[List[str]] = Field(default_factory=list)
     registration_deadline: Optional[date] = None
     contact_email: Optional[EmailStr] = None
     contact_phone: Optional[str] = None
@@ -171,19 +171,19 @@ class ESLClassResponse(BaseModel):
     end_date: Optional[date]
     start_time: Optional[str]
     end_time: Optional[str]
-    day_of_week: List[str]
+    day_of_week: Optional[List[str]] = []
     max_capacity: Optional[int]
     current_enrollment: int
     tuition_cost: Optional[float]
     tuition_notes: Optional[str]
     prerequisites: Optional[str]
-    skills_covered: List[str]
-    certifications_offered: List[str]
+    skills_covered: Optional[List[str]] = []
+    certifications_offered: Optional[List[str]] = []
     registration_deadline: Optional[date]
     contact_email: Optional[str]
     contact_phone: Optional[str]
-    is_virtual: bool
-    is_in_person: bool
+    is_virtual: bool = False
+    is_in_person: bool = True
     created_at: datetime | None = None
     updated_at: datetime | None = None
     class Config:
@@ -244,7 +244,7 @@ class ConversationCircleCreate(BaseModel):
     end_date: Optional[date] = None
     start_time: Optional[str] = None
     end_time: Optional[str] = None
-    day_of_week: List[str] = Field(default_factory=list)
+    day_of_week: Optional[List[str]] = Field(default_factory=list)
     max_capacity: Optional[int] = None
     languages_discussed: List[str] = Field(default_factory=list)
     target_age_group: Optional[str] = None
@@ -291,7 +291,7 @@ class ConversationCircleResponse(BaseModel):
     end_date: Optional[date]
     start_time: Optional[str]
     end_time: Optional[str]
-    day_of_week: List[str]
+    day_of_week: Optional[List[str]] = []
     max_capacity: Optional[int]
     languages_discussed: List[str]
     target_age_group: Optional[str]
@@ -380,8 +380,8 @@ class CulturalProgramResponse(BaseModel):
     event_time: Optional[str]
     location: Optional[str]
     virtual_link: Optional[str]
-    is_virtual: bool
-    is_in_person: bool
+    is_virtual: bool = False
+    is_in_person: bool = True
     expected_attendance: Optional[int]
     actual_attendance: Optional[int]
     budget: Optional[float]

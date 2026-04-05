@@ -149,7 +149,10 @@ async def get_clinic_registration_info(
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """Get registration form information and requirements for a clinic."""
-    clinic = await require_resource(legal_service.get_clinic_by_id, db, clinic_id)
+    clinic = require_resource(
+        await legal_service.get_clinic_by_id(db, clinic_id),
+        message="Legal clinic not found",
+    )
 
     return {
         "clinic_id": clinic.id,

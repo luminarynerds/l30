@@ -245,7 +245,10 @@ async def get_guide_helpful_stats(
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """Get helpfulness ratings for a legal guide."""
-    guide = await require_resource(legal_service.get_guide_by_id, db, guide_id)
+    guide = require_resource(
+        await legal_service.get_guide_by_id(db, guide_id),
+        message="Legal guide not found",
+    )
 
     return {
         "guide_id": guide.id,
@@ -308,7 +311,10 @@ async def get_guide_publish_status(
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """Get publication status and history for a legal guide."""
-    guide = await require_resource(legal_service.get_guide_by_id, db, guide_id)
+    guide = require_resource(
+        await legal_service.get_guide_by_id(db, guide_id),
+        message="Legal guide not found",
+    )
 
     return {
         "guide_id": guide.id,
@@ -399,14 +405,14 @@ async def list_feedback(
     limit: int = Query(50, ge=1, le=200),
 ):
     """List feedback submissions about legal content (staff view)."""
-    feedback_items = await legal_service.list_feedback(
+    feedback_items, total = await legal_service.list_feedback(
         db, skip=offset, limit=limit
     )
 
     return paginated_response(
         key="feedback",
         items=feedback_items,
-        total=len(feedback_items),
+        total=total,
         limit=limit,
         offset=offset,
         mapper=_feedback_to_response,

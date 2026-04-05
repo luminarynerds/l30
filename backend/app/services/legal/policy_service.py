@@ -371,7 +371,7 @@ async def list_feedback(
     total = count_result.scalar()
 
     # Get results
-    base_query = base_query.order_by(LegalContentFeedback.created_at.desc())
+    base_query = base_query.order_by(LegalContentFeedback.id.desc())
     base_query = base_query.offset(skip).limit(limit)
     result = await db.execute(base_query)
     feedback = result.scalars().all()
@@ -386,10 +386,16 @@ async def list_feedback(
 async def list_collections(
     db: AsyncSession,
     situation: Optional[str] = None,
+    complexity_level: Optional[str] = None,
+    fee_waiver_available: Optional[bool] = None,
+    estimated_cost_max: Optional[float] = None,
+    language: Optional[str] = None,
     is_published: bool = True,
     is_featured: Optional[bool] = None,
+    search_query: Optional[str] = None,
     skip: int = 0,
-    limit: int = 100
+    limit: int = 100,
+    sort_by: str = "featured",
 ) -> tuple[list[LegalCollection], int]:
     """List legal collections with optional filtering."""
     query = select(LegalCollection)
@@ -401,6 +407,20 @@ async def list_collections(
         filters.append(LegalCollection.situation == situation)
     if is_featured is not None:
         filters.append(LegalCollection.is_featured == is_featured)
+    if complexity_level:
+        filters.append(LegalCollection.complexity_level == complexity_level)
+    if fee_waiver_available is not None:
+        filters.append(LegalCollection.fee_waiver_available == fee_waiver_available)
+    if estimated_cost_max is not None:
+        filters.append(LegalCollection.estimated_cost_max <= estimated_cost_max)
+    if language:
+        filters.append(LegalCollection.available_languages.any(language))
+    if search_query:
+        safe_q = search_query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        filters.append(
+            LegalCollection.title.ilike(f"%{safe_q}%")
+            | LegalCollection.description.ilike(f"%{safe_q}%")
+        )
 
     query = query.where(and_(*filters))
     count_query = count_query.where(and_(*filters))
@@ -410,11 +430,16 @@ async def list_collections(
     total = count_result.scalar()
 
     # Get paginated results
-    query = query.order_by(
-        LegalCollection.is_featured.desc(),
-        LegalCollection.display_order,
-        LegalCollection.created_at.desc()
-    )
+    if sort_by == "alphabetical":
+        query = query.order_by(LegalCollection.title)
+    elif sort_by == "newest":
+        query = query.order_by(LegalCollection.created_at.desc())
+    else:
+        query = query.order_by(
+            LegalCollection.is_featured.desc(),
+            LegalCollection.display_order,
+            LegalCollection.created_at.desc()
+        )
     query = query.offset(skip).limit(limit)
     result = await db.execute(query)
     collections = result.scalars().all()

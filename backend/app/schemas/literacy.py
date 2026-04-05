@@ -177,6 +177,8 @@ class TutorResponse(BaseModel):
     total_learners_taught: int
     total_hours_taught: Decimal
     average_learner_satisfaction: Optional[Decimal]
+    class Config:
+        from_attributes = True
 
 
 class QualificationRequest(BaseModel):
@@ -209,6 +211,8 @@ class MatchResponse(BaseModel):
     reason: Optional[str]
     compatibility_score: Optional[Decimal]
     sessions_completed: int
+    class Config:
+        from_attributes = True
 
 
 # ==================== SESSION SCHEMAS ====================

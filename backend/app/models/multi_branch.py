@@ -71,6 +71,9 @@ class TransitStatus(str, enum.Enum):
     RECEIVED = "received"
     CANCELLED = "cancelled"
     LOST_IN_TRANSIT = "lost_in_transit"
+    # Legacy values from seed data
+    PENDING = "pending"
+    COMPLETED = "completed"
 
 
 class TransitPriority(str, enum.Enum):
@@ -79,6 +82,8 @@ class TransitPriority(str, enum.Enum):
     NORMAL = "normal"
     HIGH = "high"
     URGENT = "urgent"
+    # Legacy values from seed data
+    RUSH = "rush"
 
 
 class TransitReason(str, enum.Enum):
@@ -90,6 +95,10 @@ class TransitReason(str, enum.Enum):
     REPAIR = "repair"
     WEEDING = "weeding"
     SPECIAL_REQUEST = "special_request"
+    # Legacy values from seed data
+    HOLD = "hold"
+    RETURN = "return"
+    REBALANCE = "rebalance"
 
 
 class ConsortiumMemberType(str, enum.Enum):

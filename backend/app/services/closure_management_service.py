@@ -224,7 +224,7 @@ class ClosureManagementService:
             )
             .where(
                 and_(
-                    Hold.branch_id == branch.id,
+                    Hold.pickup_location_id == branch.id,
                     Hold.status == "ready",
                 )
             )
@@ -247,10 +247,10 @@ class ClosureManagementService:
         # Get holds ready during this closure period
         result = await self.db.execute(
             select(Hold)
-            .options(joinedload(Hold.user))
+            .options(joinedload(Hold.user), joinedload(Hold.item))
             .where(
                 and_(
-                    Hold.branch_id == closure.branch_id,
+                    Hold.pickup_location_id == closure.branch_id,
                     Hold.status == "ready",
                 )
             )
@@ -260,7 +260,7 @@ class ClosureManagementService:
         return [
             {
                 "patron_id": hold.user_id,
-                "patron_name": hold.user.name if hold.user else "Unknown",
+                "patron_name": hold.user.full_name if hold.user else "Unknown",
                 "patron_email": hold.user.email if hold.user else None,
                 "item_title": hold.item.title if hold.item else "Unknown",
                 "hold_placed_at": hold.created_at.isoformat() if hold.created_at else None,
@@ -281,7 +281,7 @@ class ClosureManagementService:
             select(User)
             .where(
                 and_(
-                    User.branch_id == branch.id,
+                    User.work_branch_id == branch.id,
                     User.is_active == True,
                 )
             )
@@ -304,7 +304,7 @@ class ClosureManagementService:
             select(User)
             .where(
                 and_(
-                    User.branch_id == closure.branch_id,
+                    User.work_branch_id == closure.branch_id,
                     User.is_active == True,
                 )
             )
@@ -314,7 +314,7 @@ class ClosureManagementService:
         return [
             {
                 "staff_id": member.id,
-                "name": member.name,
+                "name": member.full_name,
                 "email": member.email,
                 "role": member.role,
             }

@@ -94,6 +94,9 @@ class ConnectionGroupType(str, Enum):
     single_parents = "single_parents"
     postpartum_support = "postpartum_support"
     general = "general"
+    support = "support"
+    education = "education"
+    activity = "activity"
 
 
 class GroupMemberStatus(str, Enum):

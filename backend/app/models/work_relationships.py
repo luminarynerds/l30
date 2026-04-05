@@ -65,6 +65,9 @@ class RelationshipType(str, Enum):
     related_series = "related_series"  # Related but independent series
 
     # Discovery suggestions
+    PARENT_CHILD = "PARENT_CHILD"
+    SIBLING = "SIBLING"
+    OTHER = "OTHER"
     if_you_liked = "if_you_liked"  # Recommendation: if you liked X, try Y
 
 

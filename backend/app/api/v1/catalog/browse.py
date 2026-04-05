@@ -178,7 +178,7 @@ async def list_books(
         return cached_result
 
     # NOTE: checkouts and holds tables don't exist in current schema
-    query = select(CatalogItem)
+    query = select(CatalogItem).options(selectinload(CatalogItem.images))
     count_query = select(func.count(CatalogItem.id))
 
     # Always filter to books
@@ -316,7 +316,7 @@ async def list_materials(
         return cached_result
 
     # NOTE: checkouts and holds tables don't exist in current schema
-    query = select(CatalogItem)
+    query = select(CatalogItem).options(selectinload(CatalogItem.images))
     count_query = select(func.count(CatalogItem.id))
 
     # Filter by material type if specified
