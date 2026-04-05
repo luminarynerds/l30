@@ -293,9 +293,9 @@ class PostgresSearchService:
                 "id": row.id,
                 "title": row.title,
                 "author": row.author,
-                "item_type": row.item_type.value if row.item_type else None,
+                "item_type": str(row.item_type) if row.item_type else None,
                 "cover_url": row.cover_url,
-                "is_available": row.status and row.status.value == "available",
+                "is_available": row.status and str(row.status) == "available",
                 "similarity": round(float(row.sim), 3),
                 "suggestion_type": "title",
             })
@@ -774,8 +774,8 @@ class PostgresSearchService:
             "id": item.id,
             "title": item.title,
             "author": item.author,
-            "item_type": item.item_type.value if item.item_type else None,
-            "status": item.status.value if item.status else None,
+            "item_type": str(item.item_type) if item.item_type else None,
+            "status": str(item.status) if item.status else None,
             "isbn": item.isbn,
             "publisher": item.publisher,
             "publication_year": item.publication_year,
@@ -785,7 +785,7 @@ class PostgresSearchService:
             "page_count": item.page_count,
             "location": item.location,
             "barcode": item.barcode,
-            "is_available": item.status and item.status.value == "available",
+            "is_available": item.status and str(item.status) == "available",
         }
 
 

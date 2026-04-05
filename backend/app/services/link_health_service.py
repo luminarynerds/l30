@@ -531,7 +531,7 @@ class LinkHealthService:
                     source_name=endpoint["name"],
                 )
                 results[endpoint["name"]] = {
-                    "status": check.status.value,
+                    "status": str(check.status),
                     "response_time_ms": check.response_time_ms,
                     "http_status": check.http_status_code,
                 }

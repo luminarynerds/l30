@@ -252,7 +252,7 @@ class StreamingServiceManager:
             responses.append(StreamingBudgetResponse(
                 id=budget.id,
                 service_config_id=budget.service_config_id,
-                service_name=budget.service_config.service.value if budget.service_config else None,
+                service_name=str(budget.service_config.service) if budget.service_config else None,
                 fiscal_year=budget.fiscal_year,
                 fiscal_month=budget.fiscal_month,
                 allocated_amount=budget.allocated_amount,
@@ -338,7 +338,7 @@ class StreamingServiceManager:
             return limit
 
         # Get default limit for user's role
-        default_limit = await self._get_default_limit(service_config_id, user.role.value)
+        default_limit = await self._get_default_limit(service_config_id, str(user.role))
 
         limit = PatronStreamingLimit(
             user_id=user.id,
@@ -465,7 +465,7 @@ class StreamingServiceManager:
                     page_size=page_size,
                 )
 
-                services_searched.append(config.service.value)
+                services_searched.append(str(config.service))
                 total_count += count
 
                 for item in items:
@@ -478,7 +478,7 @@ class StreamingServiceManager:
                     all_items.append(self._to_catalog_item_response(db_item, config))
 
             except StreamingClientError as e:
-                logger.error(f"Error searching {config.service.value}: {e}")
+                logger.error(f"Error searching {config.service}: {e}")
                 continue
 
         # Sort by title
@@ -570,7 +570,7 @@ class StreamingServiceManager:
         return StreamingCatalogItemResponse(
             id=item.id,
             service_config_id=item.service_config_id,
-            service_name=config.service.value,
+            service_name=str(config.service),
             external_id=item.external_id,
             title=item.title,
             author=item.author,
@@ -668,7 +668,7 @@ class StreamingServiceManager:
             id=checkout.id,
             user_id=checkout.user_id,
             service_config_id=checkout.service_config_id,
-            service_name=config.service.value,
+            service_name=str(config.service),
             streaming_item_id=checkout.streaming_item_id,
             external_checkout_id=checkout.external_checkout_id,
             status=checkout.status,
@@ -764,7 +764,7 @@ class StreamingServiceManager:
                 id=checkout.id,
                 user_id=checkout.user_id,
                 service_config_id=checkout.service_config_id,
-                service_name=config.service.value if config else None,
+                service_name=str(config.service) if config else None,
                 streaming_item_id=checkout.streaming_item_id,
                 external_checkout_id=checkout.external_checkout_id,
                 status=checkout.status,
@@ -811,7 +811,7 @@ class StreamingServiceManager:
 
             services.append(PatronStreamingOverview(
                 service=config.service,
-                service_name=config.service.value.title(),
+                service_name=str(config.service).title(),
                 monthly_limit=limit.monthly_limit,
                 current_month_checkouts=limit.current_month_checkouts,
                 remaining_checkouts=limit.remaining_checkouts,
@@ -858,7 +858,7 @@ class StreamingServiceManager:
                 id=checkout.id,
                 user_id=checkout.user_id,
                 service_config_id=checkout.service_config_id,
-                service_name=config.service.value if config else None,
+                service_name=str(config.service) if config else None,
                 streaming_item_id=checkout.streaming_item_id,
                 external_checkout_id=checkout.external_checkout_id,
                 status=checkout.status,
@@ -1045,7 +1045,7 @@ class StreamingServiceManager:
         # Per-service breakdown
         service_stats = {}
         for checkout in checkouts:
-            service_name = checkout.service_config.service.value if checkout.service_config else "unknown"
+            service_name = str(checkout.service_config.service) if checkout.service_config else "unknown"
             if service_name not in service_stats:
                 service_stats[service_name] = {
                     "service": service_name,
@@ -1091,7 +1091,7 @@ class StreamingServiceManager:
         # Checkouts by content type
         type_counts: dict[str, int] = {}
         for checkout in checkouts:
-            ct = checkout.item_content_type.value if checkout.item_content_type else "unknown"
+            ct = str(checkout.item_content_type) if checkout.item_content_type else "unknown"
             type_counts[ct] = type_counts.get(ct, 0) + 1
 
         # Daily trend (last 30 days)
@@ -1146,8 +1146,8 @@ class StreamingServiceManager:
                 title_data[title] = {
                     "title": title,
                     "checkouts": 0,
-                    "service": checkout.service_config.service.value if checkout.service_config else None,
-                    "content_type": checkout.item_content_type.value if checkout.item_content_type else None,
+                    "service": str(checkout.service_config.service) if checkout.service_config else None,
+                    "content_type": str(checkout.item_content_type) if checkout.item_content_type else None,
                 }
             title_data[title]["checkouts"] += 1
 
@@ -1173,7 +1173,7 @@ class StreamingServiceManager:
         # Content type breakdown
         type_counts: dict[str, int] = {}
         for checkout in checkouts:
-            ct = checkout.item_content_type.value if checkout.item_content_type else "unknown"
+            ct = str(checkout.item_content_type) if checkout.item_content_type else "unknown"
             type_counts[ct] = type_counts.get(ct, 0) + 1
 
         most_active_types = sorted(
@@ -1188,16 +1188,16 @@ class StreamingServiceManager:
         cost_by_type: dict[str, Decimal] = {}
 
         for checkout in checkouts:
-            service = checkout.service_config.service.value if checkout.service_config else "unknown"
+            service = str(checkout.service_config.service) if checkout.service_config else "unknown"
             cost_by_service[service] = cost_by_service.get(service, Decimal("0.00")) + checkout.cost
 
-            ct = checkout.item_content_type.value if checkout.item_content_type else "unknown"
+            ct = str(checkout.item_content_type) if checkout.item_content_type else "unknown"
             cost_by_type[ct] = cost_by_type.get(ct, Decimal("0.00")) + checkout.cost
 
         # Cost per checkout by service
         service_checkout_counts: dict[str, int] = {}
         for checkout in checkouts:
-            service = checkout.service_config.service.value if checkout.service_config else "unknown"
+            service = str(checkout.service_config.service) if checkout.service_config else "unknown"
             service_checkout_counts[service] = service_checkout_counts.get(service, 0) + 1
 
         cost_per_checkout = {
@@ -1210,7 +1210,7 @@ class StreamingServiceManager:
         patron_by_service: dict[str, set] = {}
         for checkout in checkouts:
             if checkout.user_id:
-                service = checkout.service_config.service.value if checkout.service_config else "unknown"
+                service = str(checkout.service_config.service) if checkout.service_config else "unknown"
                 if service not in patron_by_service:
                     patron_by_service[service] = set()
                 patron_by_service[service].add(checkout.user_id)
@@ -1273,7 +1273,7 @@ class StreamingServiceManager:
             # Content type breakdown
             type_counts: dict[str, int] = {}
             for checkout in checkouts:
-                ct = checkout.item_content_type.value if checkout.item_content_type else "unknown"
+                ct = str(checkout.item_content_type) if checkout.item_content_type else "unknown"
                 type_counts[ct] = type_counts.get(ct, 0) + 1
 
             # Top items

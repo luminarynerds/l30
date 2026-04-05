@@ -213,7 +213,7 @@ class CheckoutProblemResolver:
                     "fines": [
                         {
                             "id": f.id,
-                            "type": f.fine_type.value,
+                            "type": str(f.fine_type),
                             "amount": float(f.amount),
                             "balance": float(f.balance),
                         }
@@ -379,7 +379,7 @@ class CheckoutProblemResolver:
                 severity="warning",
             )
 
-        status = item.status.value if item.status else "unknown"
+        status = str(item.status) if item.status else "unknown"
 
         return ProblemDetails(
             problem_type="item_missing" if status == "lost" else "item_not_available",

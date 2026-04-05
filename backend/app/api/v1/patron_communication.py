@@ -360,9 +360,9 @@ async def get_patron_notes(
                 patron_id=note.patron_id,
                 author_id=note.author_id,
                 author_name=authors.get(note.author_id) if note.author_id else None,
-                category=note.category.value,
+                category=str(note.category),
                 content=note.content,
-                priority=note.priority.value,
+                priority=str(note.priority),
                 is_branch_shared=note.is_branch_shared,
                 visible_to_branch_ids=note.visible_to_branch_ids,
                 created_at=note.created_at,
@@ -424,8 +424,8 @@ async def create_patron_note(
         action="created",
         changed_by_id=staff_user.id,
         new_content=note.content,
-        new_category=note.category.value,
-        new_priority=note.priority.value,
+        new_category=str(note.category),
+        new_priority=str(note.priority),
     )
     db.add(audit)
     await db.commit()
@@ -435,9 +435,9 @@ async def create_patron_note(
         patron_id=note.patron_id,
         author_id=note.author_id,
         author_name=f"{staff_user.first_name} {staff_user.last_name}",
-        category=note.category.value,
+        category=str(note.category),
         content=note.content,
-        priority=note.priority.value,
+        priority=str(note.priority),
         is_branch_shared=note.is_branch_shared,
         visible_to_branch_ids=note.visible_to_branch_ids,
         created_at=note.created_at,
@@ -483,8 +483,8 @@ async def update_patron_note(
 
     # Track changes for audit
     previous_content = note.content
-    previous_category = note.category.value if note.category else None
-    previous_priority = note.priority.value if note.priority else None
+    previous_category = str(note.category) if note.category else None
+    previous_priority = str(note.priority) if note.priority else None
 
     # Update fields
     if note_in.content is not None:
@@ -509,9 +509,9 @@ async def update_patron_note(
         previous_content=previous_content,
         new_content=note.content,
         previous_category=previous_category,
-        new_category=note.category.value,
+        new_category=str(note.category),
         previous_priority=previous_priority,
-        new_priority=note.priority.value,
+        new_priority=str(note.priority),
         change_reason=note_in.change_reason,
     )
     db.add(audit)
@@ -532,9 +532,9 @@ async def update_patron_note(
         patron_id=note.patron_id,
         author_id=note.author_id,
         author_name=author_name,
-        category=note.category.value,
+        category=str(note.category),
         content=note.content,
-        priority=note.priority.value,
+        priority=str(note.priority),
         is_branch_shared=note.is_branch_shared,
         visible_to_branch_ids=note.visible_to_branch_ids,
         created_at=note.created_at,
@@ -838,8 +838,8 @@ async def get_patron_messages(
                 patron_id=msg.patron_id,
                 sender_id=msg.sender_id,
                 sender_name=senders.get(msg.sender_id) if msg.sender_id else None,
-                message_type=msg.message_type.value,
-                channel=msg.channel.value,
+                message_type=str(msg.message_type),
+                channel=str(msg.channel),
                 subject=msg.subject,
                 body=msg.body,
                 recipient_email=msg.recipient_email,
@@ -958,8 +958,8 @@ async def send_patron_message(
         patron_id=message.patron_id,
         sender_id=message.sender_id,
         sender_name=f"{staff_user.first_name} {staff_user.last_name}",
-        message_type=message.message_type.value,
-        channel=message.channel.value,
+        message_type=str(message.message_type),
+        channel=str(message.channel),
         subject=message.subject,
         body=message.body,
         recipient_email=message.recipient_email,

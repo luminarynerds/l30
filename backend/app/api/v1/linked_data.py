@@ -240,7 +240,7 @@ async def list_works(
                 uri=bibframe_rdf_service.get_work_uri(w),
                 title=w.title,
                 subtitle=w.subtitle,
-                work_type=w.work_type.value if w.work_type else None,
+                work_type=str(w.work_type) if w.work_type else None,
                 language=w.language,
                 contributors=[
                     WorkListContributor(id=c.id, name=c.name) for c in w.contributors
@@ -330,7 +330,7 @@ async def get_work(
         "title": work.title,
         "subtitle": work.subtitle,
         "title_sort": work.title_sort,
-        "work_type": work.work_type.value if work.work_type else None,
+        "work_type": str(work.work_type) if work.work_type else None,
         "language": work.language,
         "original_language": work.original_language,
         "summary": work.summary,
@@ -354,7 +354,7 @@ async def get_work(
             for i in (work.instances or [])
         ] if include_instances else None,
         "authority_links": [
-            {"source": l.source.value, "authority_id": l.authority_id, "uri": l.authority_uri}
+            {"source": l.source, "authority_id": l.authority_id, "uri": l.authority_uri}
             for l in work.authority_links
         ] if include_authorities else None,
         "source": work.source,
@@ -610,9 +610,9 @@ async def get_instance(
         "work_id": instance.work_id,
         "title": instance.title,
         "subtitle": instance.subtitle,
-        "instance_type": instance.instance_type.value if instance.instance_type else None,
-        "carrier_type": instance.carrier_type.value if instance.carrier_type else None,
-        "media_type": instance.media_type.value if instance.media_type else None,
+        "instance_type": str(instance.instance_type) if instance.instance_type else None,
+        "carrier_type": str(instance.carrier_type) if instance.carrier_type else None,
+        "media_type": str(instance.media_type) if instance.media_type else None,
         "isbn_10": instance.isbn_10,
         "isbn_13": instance.isbn_13,
         "lccn": instance.lccn,

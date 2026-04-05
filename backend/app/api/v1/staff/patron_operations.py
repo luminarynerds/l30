@@ -1428,7 +1428,7 @@ async def get_patron_fraud_alerts(
         "alerts": [
             {
                 "id": alert.id,
-                "type": alert.action.value,
+                "type": str(alert.action),
                 "details": alert.details,
                 "created_at": alert.created_at.isoformat() if alert.created_at else None,
                 "staff_id": alert.admin_id,

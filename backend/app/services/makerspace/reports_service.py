@@ -95,7 +95,7 @@ class MakerspaceReportsService:
             reports.append({
                 "resource_id": resource.id,
                 "resource_name": resource.name,
-                "resource_type": resource.resource_type.value,
+                "resource_type": str(resource.resource_type),
                 "total_reservations": len(reservations),
                 "total_hours_reserved": round(total_hours_reserved, 2),
                 "total_hours_used": round(total_hours_used, 2),
@@ -144,7 +144,7 @@ class MakerspaceReportsService:
         by_resource_type: dict[str, Decimal] = {}
         for r in reservations:
             if r.resource:
-                rtype = r.resource.resource_type.value
+                rtype = str(r.resource.resource_type)
                 by_resource_type[rtype] = by_resource_type.get(rtype, Decimal("0.00")) + (
                     r.actual_cost or r.estimated_cost
                 )
@@ -167,7 +167,7 @@ class MakerspaceReportsService:
                 by_resource.append({
                     "resource_id": resource.id,
                     "name": resource.name,
-                    "type": resource.resource_type.value,
+                    "type": str(resource.resource_type),
                     "revenue": round(revenue, 2)
                 })
 
@@ -232,7 +232,7 @@ class MakerspaceReportsService:
                 items.append({
                     "resource_id": resource.id,
                     "name": resource.name,
-                    "type": resource.resource_type.value,
+                    "type": str(resource.resource_type),
                     "reservation_count": row.reservation_count,
                     "hours_used": round(float(row.total_hours or 0), 2),
                     "revenue": round(float(row.total_revenue or 0), 2)
@@ -261,7 +261,7 @@ class MakerspaceReportsService:
 
         by_severity = {s.value: 0 for s in IncidentSeverity}
         for incident in incidents:
-            by_severity[incident.severity.value] += 1
+            by_severity[str(incident.severity)] += 1
 
         by_resource: dict[int, dict] = {}
         for incident in incidents:

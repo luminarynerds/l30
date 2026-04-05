@@ -173,7 +173,7 @@ class CheckoutResolutionService:
             "item_id": item_id,
             "item_title": item.title,
             "old_status": old_status.value if old_status else None,
-            "new_status": item.status.value,
+            "new_status": str(item.status),
         }
 
     async def waive_fines(
@@ -336,7 +336,7 @@ class CheckoutResolutionService:
         if new_item.status != ItemStatus.available:
             raise ConflictError(
                 code=ErrorCode.ITEM_NOT_AVAILABLE,
-                message=f"Item is {new_item.status.value}"
+                message=f"Item is {new_item.status}"
             )
 
         # Perform swap

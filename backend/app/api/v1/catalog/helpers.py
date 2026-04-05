@@ -94,7 +94,7 @@ async def _execute_catalog_search(
         sort_direction=sort_direction,
         page=page,
         per_page=per_page,
-        user_role=current_user.role.value if current_user else None,
+        user_role=str(current_user.role) if current_user else None,
         include_facets=include_facets,
     )
 

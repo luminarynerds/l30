@@ -105,7 +105,7 @@ async def report_damage(
     if result.assessment:
         assessment_response = DamageAssessmentResponse(
             is_repairable=result.assessment.is_repairable,
-            severity=result.assessment.severity.value,
+            severity=str(result.assessment.severity),
             estimated_repair_cost=result.assessment.estimated_repair_cost,
             recommended_action=result.assessment.recommended_action,
             patron_charge_amount=result.assessment.patron_charge_amount,
@@ -465,7 +465,7 @@ async def get_bulk_mending_assign_info(
             {
                 "id": s.id,
                 "name": f"{s.first_name} {s.last_name}",
-                "role": s.role.value,
+                "role": str(s.role),
             }
             for s in available_staff
         ],

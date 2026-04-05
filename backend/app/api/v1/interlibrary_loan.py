@@ -571,7 +571,7 @@ def _to_patron_view(ill_request, tracking_updates) -> dict:
         "title": ill_request.title,
         "author": ill_request.author,
         "status": ill_request.status,
-        "status_label": STATUS_LABELS.get(ill_request.status, ill_request.status.value),
+        "status_label": STATUS_LABELS.get(ill_request.status, str(ill_request.status)),
         "due_date": ill_request.due_date,
         "needed_by": ill_request.needed_by,
         "pickup_branch_id": ill_request.pickup_branch_id,

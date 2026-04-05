@@ -46,6 +46,9 @@ COPY --chown=appuser:appuser alembic.ini ./alembic.ini
 COPY --chown=appuser:appuser alembic/ ./alembic/
 COPY --chown=appuser:appuser entrypoint.sh ./entrypoint.sh
 
+# Create audit log directory (writable by appuser)
+RUN mkdir -p /var/log/l30 && chown appuser:appuser /var/log/l30
+
 # Set Python path to use local packages
 ENV PATH=/home/appuser/.local/bin:$PATH \
     PYTHONUNBUFFERED=1 \

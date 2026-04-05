@@ -246,7 +246,7 @@ class PrintNoticeService:
         total_balance = Decimal("0.00")
         for fine in fines:
             fine_items.append({
-                "description": fine.description or fine.fine_type.value.replace("_", " ").title(),
+                "description": fine.description or str(fine.fine_type).replace("_", " ").title(),
                 "date": fine.created_at.strftime("%B %d, %Y") if fine.created_at else "N/A",
                 "item_title": "N/A",  # Would need to join with checkout/item
                 "amount": f"{fine.amount:.2f}",
@@ -292,7 +292,7 @@ class PrintNoticeService:
             "items": [{
                 "title": hold.catalog_item.title if hold.catalog_item else "Unknown",
                 "author": hold.catalog_item.author if hold.catalog_item else "Unknown",
-                "format": hold.catalog_item.item_type.value if hold.catalog_item else "Unknown",
+                "format": str(hold.catalog_item.item_type) if hold.catalog_item else "Unknown",
                 "pickup_by": pickup_by,
             }],
             "pickup_location": "Main Library",
@@ -492,12 +492,12 @@ class PrintNoticeService:
             }
             for notice in group:
                 combined_context["merged_notices"].append({
-                    "type": notice.notice_type.value,
+                    "type": str(notice.notice_type),
                     "subject": notice.subject,
                     "context": notice.context_data,
                 })
-                if notice.notice_type.value not in combined_context["notice_types"]:
-                    combined_context["notice_types"].append(notice.notice_type.value)
+                if str(notice.notice_type) not in combined_context["notice_types"]:
+                    combined_context["notice_types"].append(str(notice.notice_type))
 
             primary.context_data = combined_context
 
@@ -577,7 +577,7 @@ class PrintNoticeService:
                 pdf_bytes = await self._generate_notice_pdf(notice)
 
                 # Save PDF
-                pdf_filename = f"{notice.id}_{notice.notice_type.value}_{notice.recipient_name.replace(' ', '_')}.pdf"
+                pdf_filename = f"{notice.id}_{notice.notice_type}_{notice.recipient_name.replace(' ', '_')}.pdf"
                 pdf_path = batch_dir / pdf_filename
                 pdf_path.write_bytes(pdf_bytes)
 

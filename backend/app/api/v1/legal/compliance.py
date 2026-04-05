@@ -85,8 +85,8 @@ async def list_requirements(
                 "id": req.id,
                 "title": req.title,
                 "requirement_code": req.requirement_code,
-                "requirement_type": req.requirement_type.value,
-                "compliance_status": req.compliance_status.value,
+                "requirement_type": str(req.requirement_type),
+                "compliance_status": str(req.compliance_status),
                 "risk_level": req.risk_level,
                 "effective_date": req.effective_date.isoformat(),
                 "deadline_date": req.deadline_date.isoformat() if req.deadline_date else None,
@@ -137,11 +137,11 @@ async def get_requirement(
         "id": requirement.id,
         "title": requirement.title,
         "requirement_code": requirement.requirement_code,
-        "requirement_type": requirement.requirement_type.value,
+        "requirement_type": str(requirement.requirement_type),
         "description": requirement.description,
         "legal_citation": requirement.legal_citation,
         "jurisdiction": requirement.jurisdiction,
-        "compliance_status": requirement.compliance_status.value,
+        "compliance_status": str(requirement.compliance_status),
         "effective_date": requirement.effective_date.isoformat(),
         "deadline_date": requirement.deadline_date.isoformat() if requirement.deadline_date else None,
         "last_assessed_date": requirement.last_assessed_date.isoformat() if requirement.last_assessed_date else None,
@@ -208,7 +208,7 @@ async def create_requirement(
         "id": requirement.id,
         "requirement_code": requirement.requirement_code,
         "title": requirement.title,
-        "compliance_status": requirement.compliance_status.value,
+        "compliance_status": str(requirement.compliance_status),
         "created_at": requirement.created_at.isoformat()
     }
 
@@ -245,7 +245,7 @@ async def update_requirement_status(
     return {
         "id": requirement.id,
         "old_status": old_status.value,
-        "new_status": requirement.compliance_status.value,
+        "new_status": str(requirement.compliance_status),
         "last_assessed_date": requirement.last_assessed_date.isoformat(),
         "next_assessment_date": requirement.next_assessment_date.isoformat()
     }

@@ -84,7 +84,7 @@ async def get_author_dashboard(
             "id": author.id,
             "pen_name": author.pen_name,
             "profile_image_url": author.profile_image_url,
-            "verified": author.verification_status.value,
+            "verified": str(author.verification_status),
             "trust_level": author.trust_level,
             "approved_books": author.approved_books,
             "total_borrows": author.total_borrows
@@ -92,7 +92,7 @@ async def get_author_dashboard(
         "earnings": earnings,
         "stripe": stripe_status,
         "settings": {
-            "payout_frequency": settings.payout_frequency.value,
+            "payout_frequency": str(settings.payout_frequency),
             "minimum_payout_amount": settings.minimum_payout_amount,
             "notify_on_payout": settings.notify_on_payout,
             "notify_on_checkout": settings.notify_on_checkout,
@@ -140,7 +140,7 @@ async def get_payout_settings(
         await db.refresh(settings)
 
     return {
-        "payout_frequency": settings.payout_frequency.value,
+        "payout_frequency": str(settings.payout_frequency),
         "minimum_payout_amount": settings.minimum_payout_amount,
         "notify_on_payout": settings.notify_on_payout,
         "notify_on_checkout": settings.notify_on_checkout,
@@ -208,7 +208,7 @@ async def update_payout_settings(
     return {
         "success": True,
         "message": "Settings updated successfully",
-        "payout_frequency": settings.payout_frequency.value,
+        "payout_frequency": str(settings.payout_frequency),
         "minimum_payout_amount": settings.minimum_payout_amount,
         "notify_on_payout": settings.notify_on_payout,
         "notify_on_checkout": settings.notify_on_checkout,

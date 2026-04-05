@@ -350,7 +350,7 @@ async def submit_staff_review(
             to_email=author_user.email,
             first_name=author_user.first_name,
             book_title=ebook.title,
-            decision=ebook.submission_status.value,
+            decision=str(ebook.submission_status),
             notes=review.notes,
             rejection_reason=ebook.rejection_reason,
         )
@@ -421,7 +421,7 @@ async def verify_author(
             send_indie_author_verification_notification,
             to_email=author_user.email,
             first_name=author_user.first_name,
-            decision=author.verification_status.value,
+            decision=str(author.verification_status),
             notes=author.verification_notes,
         )
 
@@ -464,9 +464,9 @@ async def run_ai_review(ebook_id: int):
             pipeline_result = await pipeline.run(
                 ebook_id=ebook.id,
                 file_path=ebook.file_path,
-                file_format=ebook.file_format.value if ebook.file_format else "",
+                file_format=str(ebook.file_format) if ebook.file_format else "",
                 cover_path=ebook.cover_url,
-                cover_art_origin=ebook.cover_art_origin.value if ebook.cover_art_origin else None,
+                cover_art_origin=str(ebook.cover_art_origin) if ebook.cover_art_origin else None,
                 cover_proof_path=ebook.cover_proof_path,
                 title=ebook.title,
                 description=ebook.description or "",
@@ -533,7 +533,7 @@ async def run_ai_review(ebook_id: int):
                             to_email=author_user.email,
                             first_name=author_user.first_name,
                             book_title=ebook.title,
-                            decision=ebook.submission_status.value,
+                            decision=str(ebook.submission_status),
                             notes=None,
                             rejection_reason=ebook.rejection_reason,
                         )

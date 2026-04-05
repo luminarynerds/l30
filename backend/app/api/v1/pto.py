@@ -359,8 +359,8 @@ async def get_pto_calendar(
                 "id": request.id,
                 "user_id": request.user_id,
                 "user_name": request.user.full_name if request.user else "Unknown",
-                "pto_type": request.pto_type.value,
-                "partial_day_type": request.partial_day_type.value,
+                "pto_type": str(request.pto_type),
+                "partial_day_type": str(request.partial_day_type),
                 "coverage_assigned": request.coverage_manager_assigned is not None,
             })
             current += timedelta(days=1)
@@ -413,8 +413,8 @@ async def check_pto_conflicts(
                 "id": req.id,
                 "start_date": req.start_date.isoformat(),
                 "end_date": req.end_date.isoformat(),
-                "pto_type": req.pto_type.value,
-                "status": req.status.value,
+                "pto_type": str(req.pto_type),
+                "status": str(req.status),
             })
 
     return {
@@ -458,7 +458,7 @@ async def get_team_coverage(
             "user_name": req.user.full_name if req.user else "Unknown",
             "start_date": req.start_date.isoformat(),
             "end_date": req.end_date.isoformat(),
-            "pto_type": req.pto_type.value,
+            "pto_type": str(req.pto_type),
             "coverage_assigned": req.coverage_manager_assigned is not None,
         })
 

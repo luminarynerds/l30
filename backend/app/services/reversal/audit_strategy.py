@@ -203,13 +203,13 @@ class AuditReversalStrategy:
                 return CanRevertResult(
                     can_revert=False,
                     reason="Target user no longer exists",
-                    action_type=audit_log.action.value,
+                    action_type=str(audit_log.action),
                 )
         else:
             return CanRevertResult(
                 can_revert=False,
                 reason="No target user ID in audit log",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         details = audit_log.details or {}
@@ -219,7 +219,7 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="No change details stored in audit log - cannot determine what to revert",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         revertable_fields = []
@@ -233,13 +233,13 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="No revertable fields found in change details",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         return CanRevertResult(
             can_revert=True,
             reason=f"Can revert changes to fields: {', '.join(revertable_fields)}",
-            action_type=audit_log.action.value,
+            action_type=str(audit_log.action),
             details={"revertable_fields": revertable_fields, "changes": changes},
             warnings=warnings,
         )
@@ -250,7 +250,7 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="No target user ID in audit log",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         user = await get_user(self.db, audit_log.target_user_id)
@@ -258,20 +258,20 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="Target user no longer exists",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         if not user.is_locked():
             return CanRevertResult(
                 can_revert=False,
                 reason="User is not currently locked - may have already been unlocked",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         return CanRevertResult(
             can_revert=True,
             reason="Can unlock the user to revert the lock action",
-            action_type=audit_log.action.value,
+            action_type=str(audit_log.action),
             details={"user_email": user.email, "locked_until": str(user.locked_until)},
         )
 
@@ -283,7 +283,7 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="No target user ID in audit log",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         user = await get_user(self.db, audit_log.target_user_id)
@@ -291,14 +291,14 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="Target user no longer exists",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         if user.is_locked():
             return CanRevertResult(
                 can_revert=False,
                 reason="User is already locked - may have been locked again",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         warnings.append("Re-locking will use a new lock duration (100 years from now)")
@@ -306,7 +306,7 @@ class AuditReversalStrategy:
         return CanRevertResult(
             can_revert=True,
             reason="Can re-lock the user to revert the unlock action",
-            action_type=audit_log.action.value,
+            action_type=str(audit_log.action),
             details={"user_email": user.email},
             warnings=warnings,
         )
@@ -319,7 +319,7 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="Old privacy setting not stored in audit log",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         resource_type = details.get("resource_type", "unknown")
@@ -329,13 +329,13 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="Resource ID not stored in audit log",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         return CanRevertResult(
             can_revert=True,
             reason=f"Can revert privacy setting for {resource_type} to '{details.get('old_privacy')}'",
-            action_type=audit_log.action.value,
+            action_type=str(audit_log.action),
             details={
                 "resource_type": resource_type,
                 "resource_id": resource_id,
@@ -360,7 +360,7 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="Merge details (source/target user IDs) not stored in audit log",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         pre_merge_state = details.get("pre_merge_state")
@@ -370,7 +370,7 @@ class AuditReversalStrategy:
         return CanRevertResult(
             can_revert=True,
             reason="Patron merge can potentially be reverted - manual review recommended",
-            action_type=audit_log.action.value,
+            action_type=str(audit_log.action),
             details={
                 "source_user_id": source_user_id,
                 "target_user_id": target_user_id,
@@ -388,7 +388,7 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="No fine ID stored in audit log - cannot locate fine record",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         result = await self.db.execute(
@@ -400,7 +400,7 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason=f"Fine record {fine_id} no longer exists",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         previous_status = details.get("previous_status")
@@ -408,16 +408,16 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="Previous fine status not stored in audit log - cannot determine revert target",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         return CanRevertResult(
             can_revert=True,
-            reason=f"Can revert fine {fine_id} from '{fine.status.value}' back to '{previous_status}'",
-            action_type=audit_log.action.value,
+            reason=f"Can revert fine {fine_id} from '{fine.status}' back to '{previous_status}'",
+            action_type=str(audit_log.action),
             details={
                 "fine_id": fine_id,
-                "current_status": fine.status.value,
+                "current_status": str(fine.status),
                 "previous_status": previous_status,
             },
         )
@@ -432,14 +432,14 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="No checkout ID stored in audit log - cannot locate loan record",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         if not old_due_date:
             return CanRevertResult(
                 can_revert=False,
                 reason="Previous due date not stored in audit log - cannot determine revert target",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         result = await self.db.execute(
@@ -451,20 +451,20 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason=f"Checkout record {checkout_id} no longer exists",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         if checkout.status != CheckoutStatus.active:
             return CanRevertResult(
                 can_revert=False,
-                reason=f"Checkout is no longer active (status: {checkout.status.value}) - cannot revert extension",
-                action_type=audit_log.action.value,
+                reason=f"Checkout is no longer active (status: {checkout.status}) - cannot revert extension",
+                action_type=str(audit_log.action),
             )
 
         return CanRevertResult(
             can_revert=True,
             reason=f"Can revert due date for checkout {checkout_id} to '{old_due_date}'",
-            action_type=audit_log.action.value,
+            action_type=str(audit_log.action),
             details={
                 "checkout_id": checkout_id,
                 "old_due_date": old_due_date,
@@ -481,7 +481,7 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="Previous privacy setting not stored in audit log - cannot determine revert target",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         setting_name = details.get("setting_name") or details.get("field") or "privacy_setting"
@@ -489,7 +489,7 @@ class AuditReversalStrategy:
         return CanRevertResult(
             can_revert=True,
             reason=f"Can revert privacy setting '{setting_name}' to previous value '{old_value}'",
-            action_type=audit_log.action.value,
+            action_type=str(audit_log.action),
             details={
                 "setting_name": setting_name,
                 "old_value": old_value,
@@ -507,7 +507,7 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="No content ID stored in audit log - cannot locate content record",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         warnings = []
@@ -517,8 +517,8 @@ class AuditReversalStrategy:
 
         return CanRevertResult(
             can_revert=True,
-            reason=f"Can revert {audit_log.action.value.lower()} for {content_type} {content_id}",
-            action_type=audit_log.action.value,
+            reason=f"Can revert {str(audit_log.action).lower()} for {content_type} {content_id}",
+            action_type=str(audit_log.action),
             details={
                 "content_id": content_id,
                 "content_type": content_type,
@@ -536,7 +536,7 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="No meeting ID stored in audit log - cannot locate meeting record",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         old_state = details.get("old_state") or details.get("previous_state") or details.get("changes", {})
@@ -544,13 +544,13 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="Previous meeting state not stored in audit log - cannot determine revert target",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         return CanRevertResult(
             can_revert=True,
             reason=f"Can revert meeting {meeting_id} to previous state",
-            action_type=audit_log.action.value,
+            action_type=str(audit_log.action),
             details={
                 "meeting_id": meeting_id,
                 "previous_state": old_state,
@@ -567,20 +567,20 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="No action item ID stored in audit log - cannot locate item record",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         if not previous_status:
             return CanRevertResult(
                 can_revert=False,
                 reason="Previous status not stored in audit log - cannot determine revert target",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         return CanRevertResult(
             can_revert=True,
             reason=f"Can revert action item {item_id} status to '{previous_status}'",
-            action_type=audit_log.action.value,
+            action_type=str(audit_log.action),
             details={
                 "item_id": item_id,
                 "previous_status": previous_status,
@@ -598,13 +598,13 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="No note ID or content stored in audit log - cannot identify note to remove",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         return CanRevertResult(
             can_revert=True,
             reason="Can mark note as retracted in the audit record",
-            action_type=audit_log.action.value,
+            action_type=str(audit_log.action),
             details={
                 "note_id": note_id,
                 "note_content": note_content,
@@ -623,20 +623,20 @@ class AuditReversalStrategy:
             return CanRevertResult(
                 can_revert=False,
                 reason="No resource ID stored in audit log - cannot locate record",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         if not previous_status:
             return CanRevertResult(
                 can_revert=False,
                 reason="Previous status not stored in audit log - cannot determine revert target",
-                action_type=audit_log.action.value,
+                action_type=str(audit_log.action),
             )
 
         return CanRevertResult(
             can_revert=True,
             reason=f"Can revert {resource_type} {resource_id} status to '{previous_status}'",
-            action_type=audit_log.action.value,
+            action_type=str(audit_log.action),
             details={
                 "resource_id": resource_id,
                 "resource_type": resource_type,
@@ -707,7 +707,7 @@ class AuditReversalStrategy:
             details={
                 "original_audit_log_id": audit_log.id,
                 "reverted_changes": reverted_changes,
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -768,7 +768,7 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "email": user.email,
                 "previous_locked_until": old_locked_until.isoformat() if old_locked_until else None,
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -825,7 +825,7 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "email": user.email,
                 "new_locked_until": new_locked_until.isoformat(),
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -905,7 +905,7 @@ class AuditReversalStrategy:
                 "resource_id": resource_id,
                 "reverted_from": new_privacy,
                 "reverted_to": old_privacy,
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -1016,7 +1016,7 @@ class AuditReversalStrategy:
                 "target_user_id": target_user_id,
                 "reverted_items": reverted_items,
                 "warnings": warnings,
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -1072,7 +1072,7 @@ class AuditReversalStrategy:
                 message=f"Fine record {fine_id} not found",
             )
 
-        current_status = fine.status.value
+        current_status = str(fine.status)
 
         try:
             fine.status = FineStatus(previous_status)
@@ -1105,7 +1105,7 @@ class AuditReversalStrategy:
                 "fine_id": fine_id,
                 "reverted_from": current_status,
                 "reverted_to": previous_status,
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -1186,7 +1186,7 @@ class AuditReversalStrategy:
                 "checkout_id": checkout_id,
                 "reverted_from": current_due_date.isoformat() if current_due_date else None,
                 "reverted_to": old_due_date,
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -1251,7 +1251,7 @@ class AuditReversalStrategy:
                 "setting_name": setting_name,
                 "reverted_from": new_value,
                 "reverted_to": old_value,
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -1305,7 +1305,7 @@ class AuditReversalStrategy:
         reverted_changes = {
             "content_id": content_id,
             "content_type": content_type,
-            "action_reverted": audit_log.action.value,
+            "action_reverted": str(audit_log.action),
         }
         if previous_state:
             reverted_changes["restored_state"] = previous_state
@@ -1318,9 +1318,9 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "content_id": content_id,
                 "content_type": content_type,
-                "action_reverted": audit_log.action.value,
+                "action_reverted": str(audit_log.action),
                 "restored_state": previous_state,
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -1341,7 +1341,7 @@ class AuditReversalStrategy:
 
         return ReversalResult(
             success=True,
-            message=f"Successfully reverted {audit_log.action.value} for {content_type} {content_id}",
+            message=f"Successfully reverted {audit_log.action} for {content_type} {content_id}",
             audit_log_id=reversal_audit.id,
             reverted_changes=reverted_changes,
             warnings=warnings,
@@ -1373,7 +1373,7 @@ class AuditReversalStrategy:
                 "original_audit_log_id": audit_log.id,
                 "meeting_id": meeting_id,
                 "restored_state": old_state,
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -1393,11 +1393,11 @@ class AuditReversalStrategy:
 
         return ReversalResult(
             success=True,
-            message=f"Successfully reverted {audit_log.action.value} for meeting {meeting_id}",
+            message=f"Successfully reverted {audit_log.action} for meeting {meeting_id}",
             audit_log_id=reversal_audit.id,
             reverted_changes={
                 "meeting_id": meeting_id,
-                "action_reverted": audit_log.action.value,
+                "action_reverted": str(audit_log.action),
                 "restored_state": old_state,
             },
         )
@@ -1430,7 +1430,7 @@ class AuditReversalStrategy:
                 "action_item_id": item_id,
                 "reverted_from": new_status,
                 "reverted_to": previous_status,
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -1479,7 +1479,7 @@ class AuditReversalStrategy:
                 "note_id": note_id,
                 "note_content": note_content,
                 "retraction_reason": "Admin reversal of NOTE_ADDED action",
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,
@@ -1538,7 +1538,7 @@ class AuditReversalStrategy:
                 "resource_type": resource_type,
                 "reverted_from": new_status,
                 "reverted_to": previous_status,
-                "original_action": audit_log.action.value,
+                "original_action": str(audit_log.action),
                 "original_action_date": audit_log.created_at.isoformat() if audit_log.created_at else None,
             },
             ip_address=ip_address,

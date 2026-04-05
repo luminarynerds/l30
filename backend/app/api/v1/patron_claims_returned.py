@@ -389,7 +389,7 @@ async def get_eligible_checkouts(
                 "item_title": checkout.item.title if checkout.item else "Unknown",
                 "item_author": checkout.item.author if checkout.item else None,
                 "due_date": checkout.due_date,
-                "status": checkout.status.value,
+                "status": str(checkout.status),
                 "has_active_dispute": False,
             })
 

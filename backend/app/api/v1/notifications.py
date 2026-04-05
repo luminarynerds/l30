@@ -163,7 +163,7 @@ def _serialize_notification(notification) -> dict:
     """Serialize a PatronNotification for API response."""
     return {
         "id": notification.id,
-        "category": notification.category.value if notification.category else None,
+        "category": str(notification.category) if notification.category else None,
         "title": notification.title,
         "message": notification.message,
         "source_event_type": notification.source_event_type,

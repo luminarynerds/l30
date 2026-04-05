@@ -153,7 +153,7 @@ async def check_access(
 
     return {
         "allowed": allowed,
-        "role": current_user.role.value,
+        "role": str(current_user.role),
         "path": path,
         "canAccessStaff": can_access_staff,
         "canAccessAdmin": can_access_admin,

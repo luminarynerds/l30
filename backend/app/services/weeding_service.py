@@ -123,7 +123,7 @@ def _classify_crew_category(item: CatalogItem) -> CREWCategory | None:
                     pass
 
     # Fiction detection
-    if item.item_type and item.item_type.value == "book":
+    if item.item_type and str(item.item_type) == "book":
         if "fiction" in subjects or (item.call_number and item.call_number.upper().startswith("F ")):
             return CREWCategory.FICTION
 

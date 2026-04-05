@@ -111,7 +111,7 @@ class ProgressTrackingService:
             )
 
         return {
-            "current_level": learner.current_level.value if learner.current_level else None,
+            "current_level": str(learner.current_level) if learner.current_level else None,
             "total_hours_attended": float(learner.total_hours_attended),
             "total_sessions_completed": learner.total_sessions_completed,
             "total_assessments": len(assessments),

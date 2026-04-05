@@ -430,7 +430,7 @@ async def get_moderation_queue_status(
         alerts=[
             ModerationAlertResponse(
                 id=a.id,
-                severity=a.severity.value,
+                severity=str(a.severity),
                 alert_type=a.alert_type,
                 description=a.description,
                 pending_count=a.pending_count,

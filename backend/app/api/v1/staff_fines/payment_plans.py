@@ -302,7 +302,7 @@ async def record_payment_plan_payment(
         plan.completed_at = datetime.now(timezone.utc)
 
     # Add note
-    payment_note = f"\n[{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')}] Payment ${payment_data.amount} via {payment_data.payment_method.value}"
+    payment_note = f"\n[{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')}] Payment ${payment_data.amount} via {payment_data.payment_method}"
     if payment_data.notes:
         payment_note += f" - {payment_data.notes}"
     plan.notes = (plan.notes or "") + payment_note

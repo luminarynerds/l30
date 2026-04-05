@@ -978,8 +978,8 @@ async def get_patrons_requiring_print_notices(
                 "id": p.id,
                 "name": p.full_name,
                 "library_card": p.library_card,
-                "notice_preference": p.notice_preference.value,
-                "address_status": p.address_status.value,
+                "notice_preference": str(p.notice_preference),
+                "address_status": str(p.address_status),
                 "has_valid_address": bool(
                     p.address_line1 and p.city and p.state and p.zip_code
                 ),

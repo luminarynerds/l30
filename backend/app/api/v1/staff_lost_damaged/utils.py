@@ -75,7 +75,7 @@ def convert_lost_record(record) -> LostItemRecordResponse:
     fine_status = None
     if record.fine:
         fine_amount = record.fine.amount
-        fine_status = record.fine.status.value
+        fine_status = str(record.fine.status)
 
     return LostItemRecordResponse(
         id=record.id,
@@ -117,7 +117,7 @@ def convert_damaged_record(record) -> DamagedItemRecordResponse:
 
     fine_status = None
     if record.fine:
-        fine_status = record.fine.status.value
+        fine_status = str(record.fine.status)
 
     return DamagedItemRecordResponse(
         id=record.id,

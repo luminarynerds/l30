@@ -72,7 +72,7 @@ def _build_application_response(author: IndieAuthor) -> AuthorApplicationRespons
     return AuthorApplicationResponse(
         id=author.id,
         pen_name=author.pen_name,
-        application_status=author.application_status.value if author.application_status else None,
+        application_status=str(author.application_status) if author.application_status else None,
         author_statement=author.author_statement,
         manuscript_title=author.application_manuscript_title,
         manuscript_page_count=author.application_manuscript_page_count,
@@ -400,7 +400,7 @@ async def get_application_queue(
             manuscript_page_count=author.application_manuscript_page_count,
             manuscript_word_count=author.application_manuscript_word_count,
             manuscript_format=author.application_manuscript_format,
-            application_status=author.application_status.value if author.application_status else "submitted",
+            application_status=str(author.application_status) if author.application_status else "submitted",
             review_call_status=author.review_call_status,
             review_call_scheduled_at=author.review_call_scheduled_at,
             review_call_notes=author.review_call_notes,
@@ -623,7 +623,7 @@ async def decide_application(
     ]:
         raise HTTPException(
             status_code=400,
-            detail=f"Cannot decide application in '{author.application_status.value}' status",
+            detail=f"Cannot decide application in '{author.application_status}' status",
         )
 
     # Enforce checklist rules server-side

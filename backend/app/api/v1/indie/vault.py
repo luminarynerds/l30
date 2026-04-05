@@ -240,7 +240,7 @@ async def download_vault_ebook(
         EbookFormat.AZW3: "application/vnd.amazon.ebook",
     }
     content_type = content_types.get(ebook.file_format, "application/octet-stream")
-    safe_filename = f"{ebook.title.replace('/', '_')}.{ebook.file_format.value}"
+    safe_filename = f"{ebook.title.replace('/', '_')}.{ebook.file_format}"
 
     return await create_range_response(
         request=request,

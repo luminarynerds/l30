@@ -80,8 +80,8 @@ def _project_to_response(project) -> ProjectResponse:
     phases = []
     for p in (project.phases or []):
         phases.append(PhaseResponse(
-            phase=p.phase.value,
-            status=p.status.value,
+            phase=str(p.phase),
+            status=str(p.status),
             import_job_id=p.import_job_id,
             total_records=p.total_records,
             created_records=p.created_records,
@@ -94,8 +94,8 @@ def _project_to_response(project) -> ProjectResponse:
     return ProjectResponse(
         id=project.id,
         name=project.name,
-        status=project.status.value,
-        cutover_strategy=project.cutover_strategy.value if project.cutover_strategy else None,
+        status=str(project.status),
+        cutover_strategy=str(project.cutover_strategy) if project.cutover_strategy else None,
         source_system_name=project.source_system_name,
         source_system_type=project.source_system_type,
         estimated_catalog_size=project.estimated_catalog_size,

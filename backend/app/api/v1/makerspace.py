@@ -743,7 +743,7 @@ async def get_queue_status(
         queue.append(QueueJobItem(
             position=i + 1,
             job_number=job.job_number,
-            status=job.status.value,
+            status=str(job.status),
             estimated_time_minutes=job.estimated_print_time_minutes,
             resource_name=job.resource.name if job.resource else None,
             submitted_at=job.created_at.isoformat() if job.created_at else None
@@ -951,7 +951,7 @@ async def get_my_waitlist_entries(
             user_name=current_user.full_name,
             user_email=current_user.email,
             resource_name=e.resource.name if e.resource else None,
-            resource_type=e.resource.resource_type.value if e.resource else None
+            resource_type=str(e.resource.resource_type) if e.resource else None
         )
         for e in entries
     ]

@@ -121,7 +121,7 @@ class LawEnforcementService:
             performed_by_id=created_by.id,
             details={
                 "tracking_number": tracking_number,
-                "request_type": data.request_type.value,
+                "request_type": str(data.request_type),
                 "requesting_agency": data.requesting_agency,
                 "patron_id": data.patron_id,
             },
@@ -136,7 +136,7 @@ class LawEnforcementService:
             f"Law enforcement request created: {tracking_number}",
             extra={
                 "tracking_number": tracking_number,
-                "request_type": data.request_type.value,
+                "request_type": str(data.request_type),
                 "created_by": created_by.id,
             },
         )
@@ -341,7 +341,7 @@ class LawEnforcementService:
             performed_by_id=reviewer.id,
             details={
                 "old_status": old_status.value,
-                "new_status": data.legal_review_status.value,
+                "new_status": str(data.legal_review_status),
                 "notes": data.legal_review_notes,
             },
             ip_address=ip_address,
@@ -385,7 +385,7 @@ class LawEnforcementService:
             performed_by_id=updated_by.id,
             details={
                 "old_status": old_status.value,
-                "new_status": data.workflow_status.value,
+                "new_status": str(data.workflow_status),
                 "notes": data.notes,
             },
             ip_address=ip_address,
@@ -668,7 +668,7 @@ class LawEnforcementService:
                 {
                     "id": c.id,
                     "item_id": c.item_id,
-                    "status": c.status.value,
+                    "status": str(c.status),
                     "checked_out_at": c.checked_out_at.isoformat()
                     if c.checked_out_at
                     else None,
@@ -694,7 +694,7 @@ class LawEnforcementService:
                 {
                     "id": h.id,
                     "item_id": h.item_id,
-                    "status": h.status.value,
+                    "status": str(h.status),
                     "created_at": h.created_at.isoformat() if h.created_at else None,
                 }
                 for h in hold_result.scalars().all()
@@ -715,8 +715,8 @@ class LawEnforcementService:
                     "id": f.id,
                     "amount": str(f.amount),
                     "amount_paid": str(f.amount_paid),
-                    "status": f.status.value,
-                    "fine_type": f.fine_type.value,
+                    "status": str(f.status),
+                    "fine_type": str(f.fine_type),
                     "created_at": f.created_at.isoformat() if f.created_at else None,
                 }
                 for f in fine_result.scalars().all()
@@ -771,7 +771,7 @@ class LawEnforcementService:
             recipient_type="law_enforcement",
             purpose=DataSharingPurpose.LAW_ENFORCEMENT_REQUEST,
             data_categories=exported_data.data_categories_included,
-            legal_basis=le_request.request_type.value,
+            legal_basis=str(le_request.request_type),
             reference_id=str(le_request.id),
             reference_type="law_enforcement_request",
             patron_notified=le_request.patron_notification_date is not None,
@@ -1035,7 +1035,7 @@ class LawEnforcementService:
             "date_received": request.date_received.strftime("%B %d, %Y"),
             "date_today": datetime.now().strftime("%B %d, %Y"),
             "patron_name": request.patron_name_on_request or "",
-            "request_type": request.request_type.value.replace("_", " ").title(),
+            "request_type": str(request.request_type).replace("_", " ").title(),
             "data_requested": request.data_requested,
             "library_name": os.environ.get("LIBRARY_NAME", "My Library"),
         }

@@ -207,7 +207,7 @@ async def get_all_formats(
                 {
                     "id": work.id,
                     "title": work.title,
-                    "work_type": work.work_type.value
+                    "work_type": str(work.work_type)
                 }
                 for work in works
             ]

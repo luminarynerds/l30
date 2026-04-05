@@ -65,7 +65,7 @@ def _donation_to_response(donation: DonationRecord) -> dict:
         "quantity": donation.quantity,
         "condition_notes": donation.condition_notes,
         "estimated_value": donation.estimated_value,
-        "status": donation.status.value if donation.status else "pending",
+        "status": str(donation.status) if donation.status else "pending",
         "received_date": donation.received_date,
         "received_by_id": donation.received_by_id,
         "received_by_name": (
@@ -236,7 +236,7 @@ async def update_donation(
     if donation.status not in [DonationStatus.PENDING, DonationStatus.UNDER_REVIEW]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot update a donation with status '{donation.status.value}'",
+            detail=f"Cannot update a donation with status '{donation.status}'",
         )
 
     update_data = body.model_dump(exclude_unset=True)
@@ -274,7 +274,7 @@ async def review_donation(
     if donation.status not in [DonationStatus.PENDING, DonationStatus.UNDER_REVIEW]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot review a donation with status '{donation.status.value}'",
+            detail=f"Cannot review a donation with status '{donation.status}'",
         )
 
     now = datetime.now(timezone.utc)
@@ -327,7 +327,7 @@ async def process_donation(
     if donation.status != DonationStatus.ACCEPTED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Only accepted donations can be processed (current: {donation.status.value})",
+            detail=f"Only accepted donations can be processed (current: {donation.status})",
         )
 
     # Determine catalog item

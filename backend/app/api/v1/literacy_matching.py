@@ -81,7 +81,7 @@ async def activate_match(
     await db.commit()
     return {
         "id": match.id,
-        "status": match.status.value,
+        "status": str(match.status),
         "message": "Match activated successfully"
     }
 
@@ -102,7 +102,7 @@ async def end_match(
     await db.commit()
     return {
         "id": match.id,
-        "status": match.status.value,
+        "status": str(match.status),
         "end_date": match.end_date.isoformat() if match.end_date else None
     }
 
@@ -151,7 +151,7 @@ async def schedule_session(
         "match_id": session.match_id,
         "scheduled_date": session.scheduled_date.isoformat(),
         "start_time": session.start_time.isoformat(),
-        "status": session.status.value
+        "status": str(session.status)
     }
 
 
@@ -171,7 +171,7 @@ async def get_session(
         "scheduled_date": session.scheduled_date.isoformat(),
         "start_time": session.start_time.isoformat(),
         "duration_minutes": session.duration_minutes,
-        "status": session.status.value,
+        "status": str(session.status),
         "location": session.location,
         "is_remote": session.is_remote,
         "meeting_url": session.meeting_url,
@@ -324,7 +324,7 @@ async def list_sessions(
             "scheduled_date": s.scheduled_date.isoformat(),
             "start_time": s.start_time.isoformat(),
             "duration_minutes": s.duration_minutes,
-            "status": s.status.value,
+            "status": str(s.status),
             "location": s.location,
             "is_remote": s.is_remote
         }

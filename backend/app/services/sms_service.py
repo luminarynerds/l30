@@ -353,7 +353,7 @@ class SMSService:
             return False, "SMS queue record not found"
 
         if sms.status not in (SMSDeliveryStatus.PENDING, SMSDeliveryStatus.QUEUED_DND):
-            return False, f"SMS already processed: {sms.status.value}"
+            return False, f"SMS already processed: {sms.status}"
 
         try:
             # Check opt-out again before sending
@@ -385,7 +385,7 @@ class SMSService:
             log = SMSDeliveryLog(
                 sms_queue_id=sms.id,
                 previous_status=SMSDeliveryStatus.PENDING.value,
-                new_status=sms.status.value,
+                new_status=str(sms.status),
                 twilio_sid=sms.twilio_sid,
                 twilio_status=sms.twilio_status,
             )
@@ -408,7 +408,7 @@ class SMSService:
                 extra={
                     "sms_queue_id": sms.id,
                     "twilio_sid": sms.twilio_sid,
-                    "status": sms.status.value
+                    "status": str(sms.status)
                 }
             )
 
@@ -441,7 +441,7 @@ class SMSService:
             log = SMSDeliveryLog(
                 sms_queue_id=sms.id,
                 previous_status=SMSDeliveryStatus.PENDING.value,
-                new_status=sms.status.value,
+                new_status=str(sms.status),
                 twilio_error_message=str(e),
             )
             db.add(log)
@@ -996,7 +996,7 @@ class SMSService:
         # Group by notification type
         by_type = {}
         for r in records:
-            type_name = r.notification_type.value
+            type_name = str(r.notification_type)
             if type_name not in by_type:
                 by_type[type_name] = {
                     "sent": 0,

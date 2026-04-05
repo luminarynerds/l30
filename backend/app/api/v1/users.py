@@ -356,7 +356,7 @@ async def export_users_csv(
                     user.email,
                     user.first_name or "",
                     user.last_name or "",
-                    user.role.value if user.role else "",
+                    str(user.role) if user.role else "",
                     user_status,
                     locked_str,
                     created_date,
@@ -505,7 +505,7 @@ async def create_user(
         admin_id=admin_user.id,
         action=AuditAction.CREATE_USER,
         target_user_id=user.id,
-        details={"email": user.email, "role": user.role.value},
+        details={"email": user.email, "role": user.role},
         ip_address=get_client_ip(request),
         user_agent=request.headers.get("User-Agent"),
     )

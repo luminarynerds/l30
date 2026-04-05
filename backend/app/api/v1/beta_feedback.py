@@ -79,7 +79,7 @@ async def list_feedback(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    if current_user.role.value not in ("SUPER_ADMIN", "ADMIN", "STAFF"):
+    if str(current_user.role) not in ("SUPER_ADMIN", "ADMIN", "STAFF"):
         raise HTTPException(status_code=403, detail="Staff access required")
 
     query = select(BetaFeedback).options(selectinload(BetaFeedback.submitted_by)).order_by(BetaFeedback.created_at.desc())
@@ -99,7 +99,7 @@ async def feedback_stats(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    if current_user.role.value not in ("SUPER_ADMIN", "ADMIN", "STAFF"):
+    if str(current_user.role) not in ("SUPER_ADMIN", "ADMIN", "STAFF"):
         raise HTTPException(status_code=403, detail="Staff access required")
 
     total = await db.execute(select(func.count(BetaFeedback.id)))
@@ -127,7 +127,7 @@ async def update_feedback(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    if current_user.role.value not in ("SUPER_ADMIN", "ADMIN", "STAFF"):
+    if str(current_user.role) not in ("SUPER_ADMIN", "ADMIN", "STAFF"):
         raise HTTPException(status_code=403, detail="Staff access required")
 
     result = await db.execute(select(BetaFeedback).where(BetaFeedback.id == feedback_id))

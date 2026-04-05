@@ -77,7 +77,7 @@ async def process_failed_notification_retries() -> None:
                     logger.warning(
                         f"Notification abandoned after {record.retry_count} retries",
                         extra={
-                            "channel": record.channel.value if record.channel else "unknown",
+                            "channel": str(record.channel) if record.channel else "unknown",
                             "template": record.template_name,
                             "recipient_hint": record.recipient_hint,
                             "original_error": record.error_message[:200],

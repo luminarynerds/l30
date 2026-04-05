@@ -122,7 +122,7 @@ class OverflowPurchaseService:
         if purchase.status != OverflowPurchaseStatus.PENDING:
             logger.warning(
                 "Purchase %d already in status %s, skipping",
-                purchase.id, purchase.status.value,
+                purchase.id, str(purchase.status),
             )
             return purchase
 
@@ -212,7 +212,7 @@ class OverflowPurchaseService:
         if purchase.status != OverflowPurchaseStatus.PENDING:
             logger.info(
                 "Purchase %d already %s, ignoring expiry",
-                purchase.id, purchase.status.value,
+                purchase.id, str(purchase.status),
             )
             return
 

@@ -583,7 +583,7 @@ async def get_family_tree(
                     surname=person.surname,
                     birth_date=person.birth_date,
                     death_date=person.death_date,
-                    gender=person.gender.value if person.gender else None,
+                    gender=str(person.gender) if person.gender else None,
                     is_living=person.is_living,
                     profile_photo_url=person.profile_photo_url,
                     confidence_level=person.confidence_level,

@@ -89,7 +89,7 @@ async def recheck_accessibility(
         raise HTTPException(status_code=404, detail=error_detail("FILE_NOT_ON_SERVER"))
 
     service = get_accessibility_service()
-    fmt = ebook.file_format.value if ebook.file_format else "epub"
+    fmt = str(ebook.file_format) if ebook.file_format else "epub"
 
     if fmt in ("epub", "application/epub+zip"):
         report = await service.check_epub(str(file_path))

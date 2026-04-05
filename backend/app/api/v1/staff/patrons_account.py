@@ -490,7 +490,7 @@ async def merge_patron_records(
         "address": secondary.address,
         "library_card": secondary.library_card,
         "is_active": secondary.is_active,
-        "role": secondary.role.value if secondary.role else None,
+        "role": str(secondary.role) if secondary.role else None,
         "created_at": secondary.created_at.isoformat() if secondary.created_at else None,
         "notification_preferences": {
             "email_enabled": notification_prefs.email_enabled if notification_prefs else True,
@@ -528,7 +528,7 @@ async def merge_patron_records(
         checkout_data = {
             "id": checkout.id,
             "item_id": checkout.item_id,
-            "status": checkout.status.value if checkout.status else None,
+            "status": str(checkout.status) if checkout.status else None,
             "checked_out_at": checkout.checked_out_at.isoformat() if checkout.checked_out_at else None,
             "due_date": checkout.due_date.isoformat() if checkout.due_date else None,
         }
@@ -551,7 +551,7 @@ async def merge_patron_records(
         hold_data = {
             "id": hold.id,
             "item_id": hold.item_id,
-            "status": hold.status.value if hold.status else None,
+            "status": str(hold.status) if hold.status else None,
             "position": hold.position,
             "created_at": hold.created_at.isoformat() if hold.created_at else None,
         }
@@ -573,10 +573,10 @@ async def merge_patron_records(
     for fine in fines:
         fine_data = {
             "id": fine.id,
-            "fine_type": fine.fine_type.value if fine.fine_type else None,
+            "fine_type": str(fine.fine_type) if fine.fine_type else None,
             "amount": str(fine.amount) if fine.amount else "0.00",
             "amount_paid": str(fine.amount_paid) if fine.amount_paid else "0.00",
-            "status": fine.status.value if fine.status else None,
+            "status": str(fine.status) if fine.status else None,
             "description": fine.description,
             "created_at": fine.created_at.isoformat() if fine.created_at else None,
         }
@@ -1324,7 +1324,7 @@ async def get_estate_outstanding_items(
             "barcode": item.barcode,
             "checked_out_at": checkout.checked_out_at.isoformat() if checkout.checked_out_at else None,
             "due_date": checkout.due_date.isoformat() if checkout.due_date else None,
-            "status": checkout.status.value,
+            "status": str(checkout.status),
         })
 
     # Get outstanding fines with details
@@ -1342,7 +1342,7 @@ async def get_estate_outstanding_items(
         total_fines += amount_due
         fines.append({
             "fine_id": fine.id,
-            "type": fine.fine_type.value if fine.fine_type else "other",
+            "type": str(fine.fine_type) if fine.fine_type else "other",
             "amount": float(fine.amount),
             "amount_paid": float(fine.amount_paid),
             "amount_due": float(amount_due),

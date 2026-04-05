@@ -60,7 +60,7 @@ async def generate_monthly_consortium_billing() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from .consortium_billing_service import ConsortiumBillingService
+            from ..consortium_billing_service import ConsortiumBillingService
 
             # For monthly, we bill for the previous month
             today = date.today()
@@ -117,7 +117,7 @@ async def generate_quarterly_consortium_billing() -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            from .consortium_billing_service import ConsortiumBillingService
+            from ..consortium_billing_service import ConsortiumBillingService
 
             # For quarterly, we bill for the previous quarter
             today = date.today()
@@ -188,7 +188,7 @@ async def mark_overdue_consortium_invoices() -> None:
     """
     try:
         async with AsyncSessionLocal() as db:
-            from .consortium_billing_service import ConsortiumBillingService
+            from ..consortium_billing_service import ConsortiumBillingService
 
             billing_service = ConsortiumBillingService(db)
             count = await billing_service.mark_overdue()

@@ -160,7 +160,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <DollarSign className="w-3.5 h-3.5" />
-                    Est. ${suggestion.estimated_total.toFixed(2)}
+                    Est. ${(suggestion.estimated_total ?? 0).toFixed(2)}
                   </span>
                 </div>
 
@@ -191,7 +191,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
                           )}
                         </div>
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0 ml-2">
-                          ${item.estimated_price.toFixed(2)}
+                          ${(item.estimated_price ?? 0).toFixed(2)}
                         </span>
                       </div>
                     ))}

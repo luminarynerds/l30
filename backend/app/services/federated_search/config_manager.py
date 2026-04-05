@@ -511,7 +511,7 @@ class ServerConfigManager:
             "name": server.name,
             "host": server.host,
             "port": server.port,
-            "protocol": server.protocol.value,
+            "protocol": str(server.protocol),
             "database": server.database,
             "requires_auth": server.requires_auth,
             "username": server.username if server.requires_auth else None,

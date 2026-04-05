@@ -227,7 +227,7 @@ async def get_skill_gap_analysis(
             status_code=403, detail="Staff access required for gap analysis"
         )
 
-    role_name = current_user.role.value
+    role_name = str(current_user.role)
 
     requirements_result = await db.execute(
         select(RoleRequiredSkill)

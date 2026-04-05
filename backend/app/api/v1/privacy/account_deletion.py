@@ -129,7 +129,7 @@ async def delete_my_account(
         target_user_id=None,  # Anonymized - don't reference deleted user
         details={
             "deletion_type": "immediate_self_service",
-            "user_role": current_user.role.value,
+            "user_role": str(current_user.role),
             "account_age_days": (datetime.now(timezone.utc) - current_user.created_at).days if current_user.created_at else None,
         },
         ip_address=request.client.host if request.client else None,

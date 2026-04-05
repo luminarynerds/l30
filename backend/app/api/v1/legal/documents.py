@@ -95,8 +95,8 @@ async def list_documents(
                 "title": doc.title,
                 "document_number": doc.document_number,
                 "document_type": doc.document_type,
-                "category": doc.category.value,
-                "status": doc.status.value,
+                "category": str(doc.category),
+                "status": str(doc.status),
                 "effective_date": doc.effective_date.isoformat() if doc.effective_date else None,
                 "expiration_date": doc.expiration_date.isoformat() if doc.expiration_date else None,
                 "next_review_date": doc.next_review_date.isoformat() if doc.next_review_date else None,
@@ -146,11 +146,11 @@ async def get_document(
         "title": document.title,
         "document_number": document.document_number,
         "document_type": document.document_type,
-        "category": document.category.value,
+        "category": str(document.category),
         "description": document.description,
         "purpose": document.purpose,
         "scope": document.scope,
-        "status": document.status.value,
+        "status": str(document.status),
         "effective_date": document.effective_date.isoformat() if document.effective_date else None,
         "expiration_date": document.expiration_date.isoformat() if document.expiration_date else None,
         "last_reviewed_date": document.last_reviewed_date.isoformat() if document.last_reviewed_date else None,
@@ -235,7 +235,7 @@ async def create_document(
         event_description=f"Document created: {title}",
         new_values={"title": title, "document_type": document_type, "category": category.value},
         user_id=staff_user.id,
-        user_role=staff_user.role.value
+        user_role=str(staff_user.role)
     )
     db.add(audit_log)
 
@@ -246,7 +246,7 @@ async def create_document(
         "id": document.id,
         "document_number": document.document_number,
         "title": document.title,
-        "status": document.status.value,
+        "status": str(document.status),
         "created_at": document.created_at.isoformat()
     }
 
@@ -312,7 +312,7 @@ async def update_document(
             new_values=new_values,
             field_changes=field_changes,
             user_id=staff_user.id,
-            user_role=staff_user.role.value
+            user_role=str(staff_user.role)
         )
         db.add(audit_log)
 
@@ -391,7 +391,7 @@ async def create_document_version(
         event_description=f"Version {version_number} created",
         new_values={"version_number": version_number, "change_summary": change_summary},
         user_id=staff_user.id,
-        user_role=staff_user.role.value
+        user_role=str(staff_user.role)
     )
     db.add(audit_log)
 
@@ -476,7 +476,7 @@ async def approve_document(
         old_values={"status": old_status.value},
         new_values={"status": DocumentStatus.approved.value, "approval_notes": approval_notes},
         user_id=staff_user.id,
-        user_role=staff_user.role.value
+        user_role=str(staff_user.role)
     )
     db.add(audit_log)
 
@@ -485,7 +485,7 @@ async def approve_document(
 
     return {
         "id": document.id,
-        "status": document.status.value,
+        "status": str(document.status),
         "approved_at": document.approved_at.isoformat()
     }
 
@@ -514,7 +514,7 @@ async def get_document_audit_log(
         "audit_logs": [
             {
                 "id": log.id,
-                "event_type": log.event_type.value,
+                "event_type": str(log.event_type),
                 "event_description": log.event_description,
                 "old_values": log.old_values,
                 "new_values": log.new_values,

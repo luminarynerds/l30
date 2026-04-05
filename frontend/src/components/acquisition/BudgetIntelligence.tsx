@@ -287,8 +287,8 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
               <tbody>
                 {data.fy_comparison.map((row) => {
                   const allocChange =
-                    row.fy2025_allocated > 0
-                      ? ((row.fy2026_allocated - row.fy2025_allocated) / row.fy2025_allocated) * 100
+                    (row.fy2025_allocated ?? 0) > 0
+                      ? (((row.fy2026_allocated ?? 0) - (row.fy2025_allocated ?? 0)) / (row.fy2025_allocated ?? 1)) * 100
                       : 0
                   const changeColor =
                     allocChange > 0

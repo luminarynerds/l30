@@ -475,7 +475,7 @@ class PTOPromotionService:
             total_available += available
 
             promotion_data["pto_balances"].append({
-                "pto_type": balance.pto_type.value,
+                "pto_type": str(balance.pto_type),
                 "available_days": available,
                 "accrued_days": balance.accrued_days,
                 "used_days": balance.used_days,
@@ -498,7 +498,7 @@ class PTOPromotionService:
                 "start_date": upcoming.start_date,
                 "end_date": upcoming.end_date,
                 "days": upcoming.number_of_days,
-                "type": upcoming.pto_type.value,
+                "type": str(upcoming.pto_type),
             }
 
         # Get recent reminders

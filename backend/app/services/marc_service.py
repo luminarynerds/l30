@@ -373,7 +373,7 @@ class MARCRecordService:
                 "epub": "EPUB",
                 "mobi": "MOBI",
                 "azw3": "Kindle",
-            }.get(ebook.file_format.value.lower(), "text file")
+            }.get(str(ebook.file_format).lower(), "text file")
             record.add_field(Field(
                 tag="347",
                 indicators=[" ", " "],
@@ -650,7 +650,7 @@ class MARCRecordService:
 
         # dc:format
         if ebook.file_format:
-            ET.SubElement(dc, "dc:format").text = f"application/{ebook.file_format.value}"
+            ET.SubElement(dc, "dc:format").text = f"application/{ebook.file_format}"
 
         # dc:identifier
         if ebook.isbn:

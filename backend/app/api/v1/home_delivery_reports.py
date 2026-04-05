@@ -958,7 +958,7 @@ async def download_export(
             d.id,
             patron_name,
             d.scheduled_date,
-            d.status.value,
+            str(d.status),
             d.items_count or 0,
             d.items_delivered or 0,
             d.delivery_address

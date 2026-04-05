@@ -317,10 +317,10 @@ async def update_copy(
             db=db,
             item_copy_id=copy_id,
             event_type=event_type,
-            description=f"Condition changed from {previous_condition.value} to {new_condition.value}",
+            description=f"Condition changed from {str(previous_condition)} to {str(new_condition)}",
             metadata={
-                "from": previous_condition.value,
-                "to": new_condition.value,
+                "from": str(previous_condition),
+                "to": str(new_condition),
                 "source": "item_update",
             },
             performed_by_id=current_user.id,
@@ -370,7 +370,7 @@ async def withdraw_copy(
         item_copy_id=copy_id,
         event_type=LifecycleEventType.DISPOSED,
         description=f"Item withdrawn from circulation: {request.reason}",
-        metadata={"reason": request.reason, "previous_condition": previous_condition.value},
+        metadata={"reason": request.reason, "previous_condition": str(previous_condition)},
         performed_by_id=current_user.id,
     )
 
@@ -407,7 +407,7 @@ async def repair_copy(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Repair endpoint is only for condition improvements. "
-            f"Cannot repair from {previous_condition.value} to {request.new_condition.value}",
+            f"Cannot repair from {str(previous_condition)} to {request.new_condition}",
         )
 
     # Log the condition change with repair details
@@ -430,10 +430,10 @@ async def repair_copy(
         db=db,
         item_copy_id=copy_id,
         event_type=LifecycleEventType.REPAIRED,
-        description=f"Item repaired from {previous_condition.value} to {request.new_condition.value}",
+        description=f"Item repaired from {str(previous_condition)} to {request.new_condition}",
         metadata={
-            "from": previous_condition.value,
-            "to": request.new_condition.value,
+            "from": str(previous_condition),
+            "to": str(request.new_condition),
             "repair_notes": request.repair_notes,
             "repair_cost": str(request.repair_cost) if request.repair_cost else None,
         },
@@ -518,12 +518,12 @@ async def log_condition_change(
         db=db,
         item_copy_id=copy_id,
         event_type=event_type,
-        description=f"Condition changed from {previous_condition.value} to {change_in.new_condition.value}",
+        description=f"Condition changed from {str(previous_condition)} to {str(change_in.new_condition)}",
         metadata={
-            "from": previous_condition.value,
-            "to": change_in.new_condition.value,
+            "from": str(previous_condition),
+            "to": str(change_in.new_condition),
             "damage_type": (
-                change_in.damage_type.value if change_in.damage_type else None
+                str(change_in.damage_type) if change_in.damage_type else None
             ),
             "description": change_in.damage_description,
         },
@@ -875,7 +875,7 @@ async def get_copies_condition_info(
         "item_copy": {
             "id": copy.id,
             "barcode": copy.barcode,
-            "current_condition": copy.condition.value,
+            "current_condition": str(copy.condition),
             "location": copy.location,
             "catalog_title": copy.catalog_item.title if copy.catalog_item else None,
         },
@@ -937,7 +937,7 @@ async def get_copies_repair_info(
         "item_copy": {
             "id": copy.id,
             "barcode": copy.barcode,
-            "current_condition": copy.condition.value,
+            "current_condition": str(copy.condition),
             "location": copy.location,
             "catalog_title": copy.catalog_item.title if copy.catalog_item else None,
         },
@@ -947,8 +947,8 @@ async def get_copies_repair_info(
         "optional_fields": ["repair_cost"],
         "recent_condition_changes": [
             {
-                "from": change.previous_condition.value,
-                "to": change.new_condition.value,
+                "from": str(change.previous_condition),
+                "to": str(change.new_condition),
                 "date": change.created_at.isoformat(),
                 "is_repair": change.repair_notes is not None,
             }
@@ -1030,7 +1030,7 @@ async def get_section_items(
             "barcode": copy.barcode,
             "copy_number": copy.copy_number,
             "location": copy.location,
-            "condition": copy.condition.value,
+            "condition": str(copy.condition),
             "catalog_title": copy.catalog_item.title if copy.catalog_item else None,
             "catalog_author": copy.catalog_item.author if copy.catalog_item else None,
             "call_number": getattr(copy.catalog_item, "call_number", None) if copy.catalog_item else None,
@@ -1195,7 +1195,7 @@ async def get_copies_withdraw_info(
         "item_copy": {
             "id": copy.id,
             "barcode": copy.barcode,
-            "current_condition": copy.condition.value,
+            "current_condition": str(copy.condition),
             "location": copy.location,
             "acquisition_cost": str(copy.acquisition_cost) if copy.acquisition_cost else None,
         },

@@ -635,7 +635,7 @@ async def staff_send_sms(
             "ok": success,
             "message": "SMS sent" if success else f"Failed: {error}",
             "sms_id": sms.id,
-            "status": sms.status.value,
+            "status": str(sms.status),
         }
 
     except Exception:
@@ -754,8 +754,8 @@ async def get_sms_queue(
                 "id": m.id,
                 "user_id": m.user_id,
                 "recipient_phone": m.recipient_phone[-4:],
-                "notification_type": m.notification_type.value,
-                "status": m.status.value,
+                "notification_type": str(m.notification_type),
+                "status": str(m.status),
                 "message_preview": m.message_body[:50] + "..." if len(m.message_body) > 50 else m.message_body,
                 "segments": m.message_segments,
                 "scheduled_for": m.scheduled_for.isoformat() if m.scheduled_for else None,
@@ -804,7 +804,7 @@ async def get_sms_stats(
     # Group by notification type
     by_type = {}
     for r in records:
-        type_name = r.notification_type.value
+        type_name = str(r.notification_type)
         if type_name not in by_type:
             by_type[type_name] = {
                 "sent": 0,
@@ -880,8 +880,8 @@ async def get_patron_sms_history(
         "messages": [
             {
                 "id": m.id,
-                "notification_type": m.notification_type.value,
-                "status": m.status.value,
+                "notification_type": str(m.notification_type),
+                "status": str(m.status),
                 "message_body": m.message_body,
                 "segments": m.message_segments,
                 "sent_at": m.sent_at.isoformat() if m.sent_at else None,

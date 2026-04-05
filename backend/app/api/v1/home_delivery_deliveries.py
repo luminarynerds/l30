@@ -902,7 +902,7 @@ async def track_my_delivery(
     return {
         "delivery_id": delivery.id,
         "status": delivery.status,
-        "status_display": status_display_map.get(delivery.status, delivery.status.value),
+        "status_display": status_display_map.get(delivery.status, str(delivery.status)),
         "scheduled_date": delivery.scheduled_date,
         "time_window": time_window,
         "delivery_address": delivery.delivery_address,

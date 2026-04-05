@@ -103,15 +103,15 @@ class ThreatResponseService:
         alert.dispatch_called = True
         alert.dispatch_time = datetime.now(timezone.utc)
         alert.dispatch_notes = (
-            f"Automatic 911 dispatch initiated for {alert.threat_type.value} "
+            f"Automatic 911 dispatch initiated for {alert.threat_type} "
             f"at {branch.name}. Location: {alert.location_description or 'Primary location'}. "
-            f"Threat Level: {alert.threat_level.value}"
+            f"Threat Level: {alert.threat_level}"
         )
 
         logger.critical(
-            f"THREAT ALERT: 911 Dispatch for {alert.threat_type.value} "
+            f"THREAT ALERT: 911 Dispatch for {alert.threat_type} "
             f"at Branch {alert.branch_id} ({branch.name}). "
-            f"Level: {alert.threat_level.value}"
+            f"Level: {alert.threat_level}"
         )
 
         # Notify all admins and directors
@@ -538,8 +538,8 @@ class ThreatResponseService:
 
         return {
             "alert_id": alert.id,
-            "threat_type": alert.threat_type.value,
-            "threat_level": alert.threat_level.value,
+            "threat_type": str(alert.threat_type),
+            "threat_level": str(alert.threat_level),
             "created_at": alert.created_at,
             "lockdown_initiated": alert.lockdown_initiated,
             "evacuation_initiated": alert.evacuation_initiated,

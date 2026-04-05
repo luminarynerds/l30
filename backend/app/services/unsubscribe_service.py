@@ -346,7 +346,7 @@ class UnsubscribeService:
             "email": email,
             "newsletter": {
                 "subscribed": newsletter is not None and newsletter.is_active,
-                "frequency": newsletter.frequency.value if newsletter else None,
+                "frequency": str(newsletter.frequency) if newsletter else None,
             } if newsletter else None,
             "notifications": {
                 "checkout_receipt": notification_prefs.email_checkout_receipt if notification_prefs else True,

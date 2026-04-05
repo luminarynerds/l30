@@ -197,7 +197,7 @@ async def cancel_my_request(
     if req.status not in [PurchaseRequestStatus.PENDING, PurchaseRequestStatus.UNDER_REVIEW]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot cancel a request with status '{req.status.value}'",
+            detail=f"Cannot cancel a request with status '{req.status}'",
         )
     req.status = PurchaseRequestStatus.CANCELLED
     await db.commit()
@@ -328,7 +328,7 @@ async def staff_approve_request(
     if req.status not in [PurchaseRequestStatus.PENDING, PurchaseRequestStatus.UNDER_REVIEW]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot approve a request with status '{req.status.value}'",
+            detail=f"Cannot approve a request with status '{req.status}'",
         )
 
     req.status = PurchaseRequestStatus.APPROVED
@@ -360,7 +360,7 @@ async def staff_decline_request(
     if req.status not in [PurchaseRequestStatus.PENDING, PurchaseRequestStatus.UNDER_REVIEW]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot decline a request with status '{req.status.value}'",
+            detail=f"Cannot decline a request with status '{req.status}'",
         )
 
     req.status = PurchaseRequestStatus.DECLINED
@@ -409,7 +409,7 @@ async def staff_bulk_approve(
         if req.status not in [PurchaseRequestStatus.PENDING, PurchaseRequestStatus.UNDER_REVIEW]:
             results.append(BulkActionResult(
                 request_id=rid, success=False,
-                error=f"Invalid status: {req.status.value}",
+                error=f"Invalid status: {req.status}",
             ))
             continue
 
@@ -455,7 +455,7 @@ async def staff_bulk_decline(
         if req.status not in [PurchaseRequestStatus.PENDING, PurchaseRequestStatus.UNDER_REVIEW]:
             results.append(BulkActionResult(
                 request_id=rid, success=False,
-                error=f"Invalid status: {req.status.value}",
+                error=f"Invalid status: {req.status}",
             ))
             continue
 
@@ -499,7 +499,7 @@ async def staff_link_to_order(
     if req.status not in [PurchaseRequestStatus.APPROVED, PurchaseRequestStatus.ORDERED]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Can only link orders for approved requests (current: {req.status.value})",
+            detail=f"Can only link orders for approved requests (current: {req.status})",
         )
 
     req.purchase_order_id = body.purchase_order_id
@@ -537,7 +537,7 @@ async def staff_mark_received(
     if req.status not in [PurchaseRequestStatus.ORDERED, PurchaseRequestStatus.APPROVED]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Can only mark ordered/approved requests as received (current: {req.status.value})",
+            detail=f"Can only mark ordered/approved requests as received (current: {req.status})",
         )
 
     req.status = PurchaseRequestStatus.RECEIVED

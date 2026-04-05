@@ -380,7 +380,7 @@ async def review_application(
     if application.status in [CardApplicationStatus.approved, CardApplicationStatus.denied]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Application has already been {application.status.value}"
+            detail=f"Application has already been {application.status}"
         )
 
     # Update application

@@ -83,7 +83,7 @@ class ConsortiumInvoiceExportService:
             ["Invoice Number:", billing_record.invoice_number or "N/A"],
             ["Date:", datetime.now(timezone.utc).strftime("%B %d, %Y")],
             ["Due Date:", billing_record.due_date.strftime("%B %d, %Y") if billing_record.due_date else "N/A"],
-            ["Status:", billing_record.status.value.upper()],
+            ["Status:", str(billing_record.status).upper()],
         ]
         header_table = Table(header_data, colWidths=[2 * inch, 4 * inch])
         header_table.setStyle(
@@ -134,7 +134,7 @@ class ConsortiumInvoiceExportService:
         line_items_data = [
             ["Item Type", "Quantity", "Unit Amount", "Total Amount", "Period"],
             [
-                billing_record.item_type.value.replace("_", " ").title(),
+                str(billing_record.item_type).replace("_", " ").title(),
                 str(billing_record.quantity),
                 f"${billing_record.unit_amount:.2f}",
                 f"${billing_record.total_amount:.2f}",
@@ -258,13 +258,13 @@ class ConsortiumInvoiceExportService:
                     "Billed Member": record.billed_member.library_system.name
                     if record.billed_member
                     else "",
-                    "Item Type": record.item_type.value,
+                    "Item Type": str(record.item_type),
                     "Quantity": record.quantity,
                     "Unit Amount": f"{record.unit_amount:.2f}",
                     "Total Amount": f"{record.total_amount:.2f}",
                     "Period Start": record.billing_period_start.isoformat(),
                     "Period End": record.billing_period_end.isoformat(),
-                    "Status": record.status.value,
+                    "Status": str(record.status),
                     "Due Date": record.due_date.isoformat() if record.due_date else "",
                     "Invoice Date": record.invoiced_at.isoformat() if record.invoiced_at else "",
                     "Payment Reference": record.payment_reference or "",

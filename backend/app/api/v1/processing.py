@@ -52,7 +52,7 @@ def _serialize_item(row) -> dict:
         "author": row.author,
         "barcode": row.barcode,
         "call_number": row.call_number,
-        "current_step": row.processing_step.value if row.processing_step else None,
+        "current_step": str(row.processing_step) if row.processing_step else None,
         "assigned_staff_id": None,
         "assigned_staff_name": None,
         "received_at": row.created_at.isoformat() if row.created_at else None,
@@ -189,7 +189,7 @@ async def get_processing_queue(
     }
 
     for row in rows:
-        step_val = row.processing_step.value
+        step_val = str(row.processing_step)
         if step_val in grouped:
             grouped[step_val].append(_serialize_item(row))
             totals[step_val] += 1

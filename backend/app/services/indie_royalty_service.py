@@ -260,7 +260,7 @@ class RoyaltyCalculationService:
                     "id": t.id,
                     "ebook_id": t.ebook_id,
                     "amount": float(t.amount),
-                    "status": t.status.value,
+                    "status": str(t.status),
                     "transaction_date": t.transaction_date.isoformat() if t.transaction_date else None
                 }
                 for t in recent_transactions

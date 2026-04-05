@@ -271,7 +271,7 @@ class BibframeRdfService:
             if content_uri:
                 jsonld["bf:content"] = {"@id": content_uri}
             else:
-                jsonld["bf:content"] = {"rdfs:label": work.work_type.value}
+                jsonld["bf:content"] = {"rdfs:label": work.work_type}
 
         # Language
         if work.language:

@@ -225,7 +225,7 @@ async def export_all_authors_earnings(
             author.total_borrows,
             f"${author.total_borrows * 0.15:.2f}",  # Simple calculation
             author.trust_level,
-            author.verification_status.value,
+            str(author.verification_status),
             "Yes" if author.stripe_account_id else "No"
         ])
 

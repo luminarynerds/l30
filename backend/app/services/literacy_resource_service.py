@@ -74,9 +74,9 @@ class ResourceRecommendationService:
             recommendations.append({
                 "resource_id": resource.id,
                 "title": resource.title,
-                "type": resource.resource_type.value,
-                "level": resource.min_level.value if resource.min_level else None,
-                "theme": resource.theme.value if resource.theme else None,
+                "type": str(resource.resource_type),
+                "level": str(resource.min_level) if resource.min_level else None,
+                "theme": str(resource.theme) if resource.theme else None,
                 "author": resource.author,
                 "score": float(score),
                 "reason": rec.reason,
@@ -99,9 +99,9 @@ class ResourceRecommendationService:
             {
                 "id": r.id,
                 "title": r.title,
-                "type": r.resource_type.value,
-                "format": r.format.value,
-                "theme": r.theme.value if r.theme else None,
+                "type": str(r.resource_type),
+                "format": str(r.format),
+                "theme": str(r.theme) if r.theme else None,
                 "author": r.author,
                 "publisher": r.publisher,
                 "rating": float(r.average_rating) if r.average_rating else None,
@@ -174,8 +174,8 @@ class ResourceRecommendationService:
                     "id": item.resource.id,
                     "title": item.resource.title,
                     "author": item.resource.author,
-                    "type": item.resource.resource_type.value,
-                    "level": item.resource.min_level.value if item.resource.min_level else None,
+                    "type": str(item.resource.resource_type),
+                    "level": str(item.resource.min_level) if item.resource.min_level else None,
                 }
             }
             for item in collection.items
@@ -186,9 +186,9 @@ class ResourceRecommendationService:
             "name": collection.name,
             "description": collection.description,
             "type": collection.collection_type,
-            "min_level": collection.min_level.value if collection.min_level else None,
-            "max_level": collection.max_level.value if collection.max_level else None,
-            "theme": collection.theme.value if collection.theme else None,
+            "min_level": str(collection.min_level) if collection.min_level else None,
+            "max_level": str(collection.max_level) if collection.max_level else None,
+            "theme": str(collection.theme) if collection.theme else None,
             "item_count": collection.item_count,
             "is_featured": collection.is_featured,
             "items": items
@@ -277,7 +277,7 @@ class ResourceRecommendationService:
         # Theme match with goals (30%)
         theme_score = 0.5
         if learner.primary_goal_type and resource.theme:
-            if learner.primary_goal_type.lower() in resource.theme.value.lower():
+            if learner.primary_goal_type.lower() in str(resource.theme).lower():
                 theme_score = 1.0
         scores.append(theme_score)
         weights.append(0.30)
@@ -314,7 +314,7 @@ class ResourceRecommendationService:
             return "Highly rated by learners"
 
         if resource.theme and learner.primary_goal_type:
-            if resource.theme.value in learner.primary_goal_type.lower():
+            if str(resource.theme) in learner.primary_goal_type.lower():
                 return f"Matches your {learner.primary_goal_type.replace('_', ' ').lower()} goal"
 
         return "Recommended for your level"

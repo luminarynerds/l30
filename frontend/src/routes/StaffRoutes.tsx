@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import RequireAuth from '../components/RequireAuth'
 import RequireFeature from '../components/RequireFeature'
 import { lazyWithRetry } from '../utils/lazyWithRetry'
@@ -210,6 +210,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="manga-cataloging" element={<Auth><StaffMangaCatalogingPage /></Auth>} />
       <Route path="comic-cataloging" element={<Auth><StaffComicCatalogingPage /></Auth>} />
       <Route path="acquisition" element={<RequireFeature feature="acquisition_enabled"><Auth><StaffAcquisitionPage /></Auth></RequireFeature>} />
+      <Route path="acquisitions" element={<Navigate to="/staff/acquisition" replace />} />
       <Route path="inventory" element={<Auth><StaffInventoryPage /></Auth>} />
       <Route path="reports" element={<Auth><CirculationReportsPage /></Auth>} />
       <Route path="analytics" element={<Auth><StaffAnalyticsPage /></Auth>} />

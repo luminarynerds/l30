@@ -175,7 +175,7 @@ EMERGENCY DISPATCH NOTIFICATION
 ================================
 Alert Number: {panic_alert.alert_number}
 Type: {alert_description}
-Severity: {panic_alert.severity.value.upper()}
+Severity: {str(panic_alert.severity).upper()}
 Time: {panic_alert.triggered_at.isoformat()}
 Location: {panic_alert.location or 'Unknown'}
 {"Details: " + location_details if location_details else ""}
@@ -190,8 +190,8 @@ IMMEDIATE RESPONSE REQUIRED
 SECURITY ALERT NOTIFICATION
 ============================
 Alert Number: {panic_alert.alert_number}
-Type: {panic_alert.alert_type.value}
-Severity: {panic_alert.severity.value.upper()}
+Type: {panic_alert.alert_type}
+Severity: {str(panic_alert.severity).upper()}
 Time Triggered: {panic_alert.triggered_at.isoformat()}
 Location: {panic_alert.location or "Building"}
 
@@ -245,7 +245,7 @@ MEDICAL EMERGENCY PROTOCOL:
 BUILDING EMERGENCY ALERT
 ========================
 Alert Number: {panic_alert.alert_number}
-Type: {panic_alert.alert_type.value.replace('_', ' ').title()}
+Type: {str(panic_alert.alert_type).replace('_', ' ').title()}
 Time: {panic_alert.triggered_at.isoformat()}
 Location: {panic_alert.location or "Building"}
 

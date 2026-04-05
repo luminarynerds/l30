@@ -517,7 +517,7 @@ class UnifiedComplianceService:
         for inspection in overdue_inspections.scalars().all():
             violations_found.append({
                 "type": "overdue_inspection",
-                "inspection_type": inspection.inspection_type.value,
+                "inspection_type": str(inspection.inspection_type),
                 "location": inspection.location,
                 "severity": "high",
             })
@@ -612,15 +612,15 @@ class UnifiedComplianceService:
             results["actions"].append({
                 "rule_id": rule.id,
                 "rule_name": rule.rule_name,
-                "action": rule.expiry_action.value,
-                "data_category": rule.data_category.value,
+                "action": str(rule.expiry_action),
+                "data_category": str(rule.data_category),
                 "target_table": rule.target_table,
             })
             results["rules_executed"] += 1
 
             logger.info(
                 f"Retention policy '{rule.rule_name}' executed: "
-                f"{rule.expiry_action.value} on {rule.target_table}"
+                f"{rule.expiry_action} on {rule.target_table}"
             )
 
         if results["rules_executed"] > 0:
@@ -984,7 +984,7 @@ class UnifiedComplianceService:
             {
                 "type": "verification",
                 "title": req.requirement_title,
-                "regulation": req.regulation_type.value,
+                "regulation": str(req.regulation_type),
                 "due_date": req.next_verification_due.isoformat(),
                 "days_until": (req.next_verification_due - today).days,
                 "overdue": req.next_verification_due < today,
@@ -1398,9 +1398,9 @@ async def _build_retention_report(
     rules = [
         {
             "rule_name": rule.rule_name,
-            "data_category": rule.data_category.value,
+            "data_category": str(rule.data_category),
             "retention_days": rule.retention_days,
-            "action": rule.expiry_action.value,
+            "action": str(rule.expiry_action),
             "is_active": rule.is_active,
             "last_executed": (
                 rule.last_executed_at.isoformat()

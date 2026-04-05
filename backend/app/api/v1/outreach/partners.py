@@ -36,7 +36,7 @@ async def create_partner(
     """Create a new outreach partner (school, organization, etc.)."""
     partner = OutreachPartner(
         **partner_data.model_dump(exclude={"school_level"}),
-        school_level=partner_data.school_level.value if partner_data.school_level else None,
+        school_level=str(partner_data.school_level) if partner_data.school_level else None,
         created_by_id=current_user.id
     )
     db.add(partner)
@@ -155,7 +155,7 @@ async def update_partner(
 
     update_dict = update_data.model_dump(exclude_unset=True, exclude={"school_level"})
     if update_data.school_level is not None:
-        update_dict["school_level"] = update_data.school_level.value
+        update_dict["school_level"] = str(update_data.school_level)
 
     for field, value in update_dict.items():
         setattr(partner, field, value)

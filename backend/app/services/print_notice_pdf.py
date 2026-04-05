@@ -962,7 +962,7 @@ def generate_batch_manifest_pdf(
         rows.append([
             str(i),
             notice.recipient_name[:25],
-            notice.notice_type.value.replace("_", " ").title(),
+            str(notice.notice_type).replace("_", " ").title(),
             address_short,
             str(notice.pages),
         ])

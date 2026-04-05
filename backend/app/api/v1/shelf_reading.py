@@ -828,6 +828,6 @@ async def _update_schedule_on_completion(
         "monthly": 30,
         "quarterly": 90,
     }
-    days = freq_days.get(schedule.frequency.value, 30)
+    days = freq_days.get(str(schedule.frequency), 30)
     schedule.next_due_at = session.completed_at + timedelta(days=days)
     schedule.updated_at = datetime.now(timezone.utc)

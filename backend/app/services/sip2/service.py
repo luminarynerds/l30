@@ -242,7 +242,7 @@ class SIP2Service:
                         "command": message.command.name,
                     },
                 )
-                return self._error_response(f"Unsupported command: {message.command.value}")
+                return self._error_response(f"Unsupported command: {message.command}")
 
         except ValueError as e:
             self.logger.error(

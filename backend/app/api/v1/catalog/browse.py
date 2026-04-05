@@ -454,7 +454,7 @@ async def get_catalog_item_by_barcode(
     current_user: User | None = Depends(get_optional_user),
 ):
     """Look up a catalog item by its barcode. Used for self-checkout."""
-    cache_key = make_cache_key("catalog:item:barcode", barcode=barcode, user_role=current_user.role.value if current_user else "public")
+    cache_key = make_cache_key("catalog:item:barcode", barcode=barcode, user_role=str(current_user.role) if current_user else "public")
     cached_result = await get_cached(cache_key)
     if cached_result:
         return cached_result
@@ -494,7 +494,7 @@ async def get_catalog_item_by_id(
     current_user: User | None = Depends(get_optional_user),
 ):
     """Get a specific catalog item by ID."""
-    cache_key = f"catalog:item:id:{item_id}:user:{current_user.role.value if current_user else 'public'}"
+    cache_key = f"catalog:item:id:{item_id}:user:{str(current_user.role) if current_user else 'public'}"
     cached_result = await get_cached(cache_key)
     if cached_result:
         return cached_result
@@ -584,7 +584,7 @@ async def get_catalog_item(
     current_user: User | None = Depends(get_optional_user),
 ):
     """Get a specific catalog item by ID (backward compatibility endpoint)."""
-    cache_key = f"catalog:item:id:{item_id}:user:{current_user.role.value if current_user else 'public'}"
+    cache_key = f"catalog:item:id:{item_id}:user:{str(current_user.role) if current_user else 'public'}"
     cached_result = await get_cached(cache_key)
     if cached_result:
         return cached_result

@@ -95,7 +95,7 @@ async def get_statistics_dashboard(
     """
     service = UsageStatisticsService(db)
     return await service.get_dashboard(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, str(period_type), branch_location
     )
 
 
@@ -116,7 +116,7 @@ async def get_circulation_summary(
     """Get circulation statistics summary for a period."""
     service = UsageStatisticsService(db)
     return await service.get_circulation_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, str(period_type), branch_location
     )
 
 
@@ -131,7 +131,7 @@ async def create_circulation_statistics(
     return await service.generate_circulation_statistics(
         data.period_start,
         data.period_end,
-        data.period_type.value,
+        str(data.period_type),
         data.branch_location,
         current_user.id,
     )
@@ -149,7 +149,7 @@ async def get_circulation_history(
     result = await db.execute(
         select(CirculationStatistics)
         .where(
-            CirculationStatistics.period_type == period_type.value,
+            CirculationStatistics.period_type == str(period_type),
             CirculationStatistics.branch_location == branch_location,
         )
         .order_by(CirculationStatistics.period_start.desc())
@@ -207,7 +207,7 @@ async def get_patron_summary(
     """Get patron statistics summary."""
     service = UsageStatisticsService(db)
     return await service.get_patron_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, str(period_type), branch_location
     )
 
 
@@ -222,7 +222,7 @@ async def create_patron_statistics(
     return await service.generate_patron_statistics(
         data.period_start,
         data.period_end,
-        data.period_type.value,
+        str(data.period_type),
         data.branch_location,
         current_user.id,
     )
@@ -245,7 +245,7 @@ async def get_program_summary(
     """Get program/event statistics summary."""
     service = UsageStatisticsService(db)
     return await service.get_program_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, str(period_type), branch_location
     )
 
 
@@ -260,7 +260,7 @@ async def create_program_statistics(
     return await service.generate_program_statistics(
         data.period_start,
         data.period_end,
-        data.period_type.value,
+        str(data.period_type),
         data.branch_location,
         current_user.id,
     )
@@ -283,7 +283,7 @@ async def get_computer_usage_summary(
     """Get computer usage statistics summary."""
     service = UsageStatisticsService(db)
     return await service.get_computer_usage_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, str(period_type), branch_location
     )
 
 
@@ -297,7 +297,7 @@ async def create_computer_usage_statistics(
     stats = ComputerUsageStatistics(
         period_start=data.period_start,
         period_end=data.period_end,
-        period_type=data.period_type.value,
+        period_type=str(data.period_type),
         branch_location=data.branch_location,
         total_sessions=data.total_sessions,
         unique_users=data.unique_users,
@@ -334,7 +334,7 @@ async def get_reference_summary(
     """Get reference statistics summary."""
     service = UsageStatisticsService(db)
     return await service.get_reference_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, str(period_type), branch_location
     )
 
 
@@ -411,7 +411,7 @@ async def get_visit_summary(
     """Get visit statistics summary."""
     service = UsageStatisticsService(db)
     return await service.get_visit_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, str(period_type), branch_location
     )
 
 
@@ -943,7 +943,7 @@ async def get_circulation(
     """Get circulation statistics summary for a period."""
     service = UsageStatisticsService(db)
     return await service.get_circulation_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, str(period_type), branch_location
     )
 
 
@@ -973,7 +973,7 @@ async def get_computer(
     """Get computer usage statistics summary for a period."""
     service = UsageStatisticsService(db)
     return await service.get_computer_usage_summary(
-        period_start, period_end, period_type.value, branch_location
+        period_start, period_end, str(period_type), branch_location
     )
 
 

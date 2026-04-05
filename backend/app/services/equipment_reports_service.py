@@ -222,7 +222,7 @@ async def get_condition_trends(
             equipment_trends[log.equipment_id] = []
         equipment_trends[log.equipment_id].append({
             "date": log.created_at.date().isoformat(),
-            "condition": log.new_condition.value,
+            "condition": str(log.new_condition),
             "reason": log.change_reason,
         })
 

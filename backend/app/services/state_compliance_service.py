@@ -226,7 +226,7 @@ class StateComplianceService:
             "reason": reason,
             "state_code": state_code,
             "confidentiality_statute": config.confidentiality_statute,
-            "confidentiality_strength": config.confidentiality_strength.value,
+            "confidentiality_strength": str(config.confidentiality_strength),
             "record_protected": True,
             "requires_court_order": config.requires_court_order,
             "subpoena_sufficient": config.subpoena_sufficient,
@@ -290,7 +290,7 @@ class StateComplianceService:
             "notification_allowed": config.patron_notification_allowed,
             "delay_days": config.notification_delay_days,
             "state_code": state_code,
-            "confidentiality_strength": config.confidentiality_strength.value,
+            "confidentiality_strength": str(config.confidentiality_strength),
         }
 
     # =========================================================================
@@ -663,7 +663,7 @@ class StateComplianceService:
             "last_reviewed": config.last_reviewed_at.isoformat() if config.last_reviewed_at else None,
             "confidentiality": {
                 "statute": config.confidentiality_statute,
-                "strength": config.confidentiality_strength.value,
+                "strength": str(config.confidentiality_strength),
                 "requires_court_order": config.requires_court_order,
                 "patron_notification_required": config.patron_notification_required,
             },
@@ -1086,7 +1086,7 @@ class StateComplianceService:
             dashboard_data["widgets"]["accessibility_status"] = {
                 "has_vpat": vpat is not None,
                 "vpat_version": vpat.report_version if vpat else None,
-                "overall_conformance": vpat.overall_conformance.value if vpat else None,
+                "overall_conformance": str(vpat.overall_conformance) if vpat else None,
                 "evaluation_date": vpat.evaluation_date.isoformat() if vpat else None,
                 "wcag_level": vpat.wcag_level if vpat else "AA",
             }
@@ -1331,7 +1331,7 @@ class StateComplianceService:
                     "id": criterion.criterion_id,
                     "name": criterion.criterion_name,
                     "level": criterion.level,
-                    "conformance": criterion.conformance_level.value,
+                    "conformance": str(criterion.conformance_level),
                     "remarks": criterion.remarks,
                 })
 
@@ -1370,7 +1370,7 @@ class StateComplianceService:
                 "en_301_549": vpat.en_301_549_applicable,
             },
             "summary": {
-                "overall_conformance": vpat.overall_conformance.value,
+                "overall_conformance": str(vpat.overall_conformance),
                 "total_criteria": total,
                 "supports": supports,
                 "partially_supports": partial,

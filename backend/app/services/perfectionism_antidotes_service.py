@@ -86,7 +86,7 @@ class PerfectionismAntidotesService:
             antidote_dict = self._antidote_to_dict(ua.antidote)
             antidote_dict.update({
                 "user_adoption_id": ua.id,
-                "adoption_status": ua.adoption_status.value,
+                "adoption_status": str(ua.adoption_status),
                 "confidence_level": ua.confidence_level,
                 "reminder_count": ua.reminder_count,
                 "times_acknowledged": ua.times_acknowledged,
@@ -139,7 +139,7 @@ class PerfectionismAntidotesService:
             "times_acknowledged": user_antidote.times_acknowledged,
             "times_applied": user_antidote.times_applied,
             "confidence_level": user_antidote.confidence_level,
-            "adoption_status": user_antidote.adoption_status.value
+            "adoption_status": str(user_antidote.adoption_status)
         }
 
     async def mark_favorite(self, user_id: int, antidote_id: int, is_favorite: bool = True) -> Dict:
@@ -392,7 +392,7 @@ class PerfectionismAntidotesService:
 
         return {
             "id": antidote.id,
-            "type": antidote.antidote_type.value,
+            "type": str(antidote.antidote_type),
             "title": antidote.title,
             "description": antidote.description,
             "reminder_text": antidote.reminder_text,
@@ -420,7 +420,7 @@ class PerfectionismAntidotesService:
             "challenge_description": session.challenge_description,
             "coaching_notes": session.coaching_notes,
             "action_plan": session.action_plan,
-            "status": session.session_status.value,
+            "status": str(session.session_status),
             "progress_made": session.progress_made,
             "confidence_increase": session.confidence_increase,
             "scheduled_at": session.scheduled_at.isoformat() if session.scheduled_at else None,

@@ -170,9 +170,9 @@ async def create_support_ticket(
 
     return SupportTicketResponse(
         ticket_id=str(new_ticket.id),
-        status=new_ticket.status.value,
+        status=str(new_ticket.status),
         reference_number=new_ticket.ticket_number,
-        message=f"Your support request has been received. Reference number: {new_ticket.ticket_number}. We'll contact you via {new_ticket.contact_method.value} soon.",
+        message=f"Your support request has been received. Reference number: {new_ticket.ticket_number}. We'll contact you via {new_ticket.contact_method} soon.",
     )
 
 

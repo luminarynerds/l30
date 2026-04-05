@@ -379,7 +379,7 @@ async def _warm_popular_catalog_items() -> CacheWarmingResult:
                         "title": item.title,
                         "author": item.author,
                         "isbn": item.isbn,
-                        "status": item.status.value if item.status else None,
+                        "status": str(item.status) if item.status else None,
                     },
                     ttl_seconds=3600,  # 1 hour
                 )

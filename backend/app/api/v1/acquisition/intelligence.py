@@ -777,7 +777,7 @@ async def _compute_vendor_performance(
         recent_orders.append(OrderHistoryItem(
             po_number=po.po_number,
             order_date=po.order_date.isoformat() if po.order_date else "",
-            status=po.status.value if po.status else "",
+            status=str(po.status) if po.status else "",
             total_amount=float(po.total_amount or 0),
             items_ordered=items_ordered,
             items_received=items_received,
@@ -1379,7 +1379,7 @@ async def acquisition_dashboard(
     for po in recent_pos:
         recent_activity.append(RecentAction(
             action="order_created",
-            description=f"PO {po.po_number} created ({po.status.value})",
+            description=f"PO {po.po_number} created ({po.status})",
             timestamp=po.created_at.isoformat() if po.created_at else "",
             entity_type="purchase_order",
             entity_id=po.id,

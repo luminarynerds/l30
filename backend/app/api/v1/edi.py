@@ -334,7 +334,7 @@ async def test_connection(
         details={
             "host": profile.transport_host,
             "port": profile.transport_port,
-            "protocol": profile.transport_protocol.value,
+            "protocol": str(profile.transport_protocol),
             "error": test_result.error
         } if not test_result.success else None
     )

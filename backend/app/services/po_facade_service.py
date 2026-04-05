@@ -185,7 +185,7 @@ class POFacadeService:
             if fund.status != FundStatus.ACTIVE:
                 raise ValidationError(
                     code=ErrorCode.INVALID_STATE,
-                    message=f"Cannot create PO against fund '{fund.code}' - fund is {fund.status.value}"
+                    message=f"Cannot create PO against fund '{fund.code}' - fund is {fund.status}"
                 )
 
             # Validate order date matches fund fiscal year
@@ -736,7 +736,7 @@ class POFacadeService:
         if fund.status != FundStatus.ACTIVE:
             raise ValidationError(
                 code=ErrorCode.INVALID_STATE,
-                message=f"Cannot submit PO - fund '{fund.code}' is {fund.status.value}"
+                message=f"Cannot submit PO - fund '{fund.code}' is {fund.status}"
             )
 
         # Encumber budget
@@ -991,7 +991,7 @@ class POFacadeService:
                         po_id=po_id,
                         po_number=po.po_number,
                         success=False,
-                        error=f"Order is not pending approval (status: {po.status.value})",
+                        error=f"Order is not pending approval (status: {po.status})",
                     ))
                     failed_count += 1
                     continue

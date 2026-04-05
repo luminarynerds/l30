@@ -62,7 +62,7 @@ async def register_tutor(
     return {
         "id": tutor.id,
         "user_id": tutor.user_id,
-        "status": tutor.status.value,
+        "status": str(tutor.status),
         "message": "Tutor registered successfully. Please complete mandatory training."
     }
 
@@ -244,7 +244,7 @@ async def get_training_history(
     return [
         {
             "id": record.id,
-            "training_topic": record.training_topic.value,
+            "training_topic": str(record.training_topic),
             "training_date": record.training_date.isoformat(),
             "hours_completed": float(record.hours_completed),
             "training_provider": record.training_provider,

@@ -311,7 +311,7 @@ async def verify_2fa_login(
     consume_2fa_pending_token(verify_request.pending_token)
 
     access_token = create_access_token(
-        subject=user.id, email=user.email, role=user.role.value, staff_role=user.staff_role
+        subject=user.id, email=user.email, role=str(user.role), staff_role=user.staff_role
     )
     refresh_token = create_refresh_token()
 
@@ -424,7 +424,7 @@ async def verify_2fa_recovery(
     consume_2fa_pending_token(recovery_request.pending_token)
 
     access_token = create_access_token(
-        subject=user.id, email=user.email, role=user.role.value, staff_role=user.staff_role
+        subject=user.id, email=user.email, role=str(user.role), staff_role=user.staff_role
     )
     refresh_token = create_refresh_token()
 

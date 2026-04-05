@@ -152,7 +152,7 @@ async def find_applicable_policy(
             role_match = True
         else:
             roles = [r.strip() for r in policy.applies_to_user_roles.split(",")]
-            role_match = user.role.value in roles
+            role_match = str(user.role) in roles
 
         # Calculate score (higher score = more specific match)
         if item_type_match and role_match:
