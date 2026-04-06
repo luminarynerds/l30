@@ -588,9 +588,9 @@ export default function CatalogItemPage(): React.ReactElement {
         reduceMotion={reduceMotion}
       />
 
-      {/* Sticky action bar */}
+      {/* Sticky action bar — mobile only */}
       {showStickyBar && item && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-lsc-white/95 dark:bg-earth-800/95 backdrop-blur-sm border-t border-lsc-border dark:border-earth-700 shadow-lg">
+        <div className="fixed bottom-0 left-0 right-0 z-40 bg-lsc-white/95 dark:bg-earth-800/95 backdrop-blur-sm border-t border-lsc-border dark:border-earth-700 shadow-lg md:hidden">
           <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <span className="font-medium text-lsc-dark dark:text-lsc-cream truncate text-sm">
@@ -611,7 +611,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 disabled={!user || !token}
                 className="px-4 py-2 bg-lsc-orange text-white rounded-xl text-sm font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
               >
-                {item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
+                {item.item_type === 'ebook' && item.status === 'available' ? 'Borrow eBook' : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
               </button>
               <button
                 onClick={() => formatTabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}

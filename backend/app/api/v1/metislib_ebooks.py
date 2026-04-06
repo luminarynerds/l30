@@ -192,11 +192,14 @@ async def get_my_checkouts(
 # ============================================================================
 
 @router.get("/{ebook_id}")
-async def get_ebook_detail(ebook_id: int):
+async def get_ebook_detail(
+    ebook_id: int,
+    entry_type: Optional[str] = Query(None, pattern="^(ebook|indie_ebook)$"),
+):
     """Get full detail for a single ebook."""
     client = _require_metislib()
     try:
-        return await client.get_ebook(ebook_id)
+        return await client.get_ebook(ebook_id, entry_type=entry_type)
     except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found")
     except MetisLibUnavailable:

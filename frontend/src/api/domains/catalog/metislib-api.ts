@@ -54,8 +54,9 @@ export async function browseMetisLibEbooks(params: {
   return apiClient<MetisLibCatalogResponse>('/ebooks', { params: params as any })
 }
 
-export async function getMetisLibEbook(id: number): Promise<MetisLibEbook> {
-  return apiClient<MetisLibEbook>(`/ebooks/${id}`)
+export async function getMetisLibEbook(id: number, entryType?: 'ebook' | 'indie_ebook'): Promise<MetisLibEbook> {
+  const params = entryType ? `?entry_type=${entryType}` : ''
+  return apiClient<MetisLibEbook>(`/ebooks/${id}${params}`)
 }
 
 export async function getMetisLibFeatured(): Promise<MetisLibCatalogResponse> {

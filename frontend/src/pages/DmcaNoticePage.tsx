@@ -4,7 +4,7 @@ import { Shield, AlertTriangle, CheckCircle, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 import { submitDmcaNotice, type DmcaNoticeResponse } from '@/api/dmca-api'
-import { StaffLayout } from '../components/staff/StaffLayout'
+// StaffLayout removed — this is a public-facing page at /indie/dmca
 
 interface FormData {
   complainant_name: string
@@ -97,7 +97,6 @@ export default function DmcaNoticePage() {
   }
 
   return (
-    <StaffLayout title="DMCA Notice">
     <div className="max-w-2xl mx-auto py-12 px-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-8">
         <div className="flex items-center gap-3 mb-6">
@@ -246,6 +245,5 @@ export default function DmcaNoticePage() {
         </form>
       </div>
     </div>
-  </StaffLayout>
   )
 }

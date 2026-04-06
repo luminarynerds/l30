@@ -107,7 +107,7 @@ function EarningsByBookCard({ ebook }: { ebook: EarningsByEbook }): React.ReactE
         <div>
           <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Avg per Borrow</p>
           <p className="font-semibold text-lsc-dark dark:text-lsc-cream mt-1">
-            ${(ebook.total_earnings / Math.max(ebook.total_borrows, 1)).toFixed(2)}
+            ${((ebook.total_earnings ?? 0) / Math.max(ebook.total_borrows, 1)).toFixed(2)}
           </p>
         </div>
       </div>

@@ -403,20 +403,87 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
 
   if (!user) {
     return (
-      <div className="max-w-lg mx-auto text-center py-12">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Sign In Required
-        </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          You need a library account to apply as an indie author.
-        </p>
-        <Link
-          to="/login"
-          className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
-        >
-          Sign In
-        </Link>
+      <div className="max-w-3xl mx-auto py-12 space-y-10">
+        {/* Marketing Hero */}
+        <div className="text-center space-y-6">
+          <div className="inline-flex items-center justify-center p-4 bg-lsc-orange/10 rounded-full">
+            <BookOpen className="w-10 h-10 text-lsc-orange" />
+          </div>
+          <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+            Libraries pay $10.<br />You get $9.41.
+          </h1>
+          <p className="text-xl text-earth-600 dark:text-earth-300 max-w-xl mx-auto">
+            Keep your rights. Keep selling everywhere else. Earn $0.25 every time a patron borrows your book.
+          </p>
+        </div>
+
+        {/* The Math */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
+          <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-5 text-center">
+            <p className="text-3xl font-bold text-lsc-orange">$10</p>
+            <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">per copy to libraries</p>
+          </div>
+          <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-5 text-center">
+            <p className="text-3xl font-bold text-lsc-orange">94%</p>
+            <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">goes directly to you</p>
+          </div>
+          <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-5 text-center">
+            <p className="text-3xl font-bold text-lsc-orange">$0.25</p>
+            <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">every time someone borrows</p>
+          </div>
+        </div>
+
+        {/* How It's Different */}
+        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-earth-200 dark:border-earth-700 p-6 max-w-2xl mx-auto">
+          <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 text-center">
+            How We Compare
+          </h2>
+          <div className="overflow-x-auto -mx-2 px-2">
+            <table className="w-full text-sm min-w-[400px]">
+              <thead>
+                <tr className="border-b border-earth-200 dark:border-earth-700">
+                  <th className="text-left py-2 pr-4 text-earth-500 dark:text-earth-400 font-medium"></th>
+                  <th className="py-2 px-3 text-lsc-orange font-semibold">MetisLib</th>
+                  <th className="py-2 px-3 text-earth-500 dark:text-earth-400 font-medium">OverDrive</th>
+                  <th className="py-2 px-3 text-earth-500 dark:text-earth-400 font-medium">KDP Select</th>
+                </tr>
+              </thead>
+              <tbody className="text-earth-700 dark:text-earth-300">
+                <tr className="border-b border-earth-100 dark:border-earth-700/50">
+                  <td className="py-2 pr-4 font-medium">Author royalty</td>
+                  <td className="py-2 px-3 text-center text-lsc-orange font-semibold">94%</td>
+                  <td className="py-2 px-3 text-center">15-25%</td>
+                  <td className="py-2 px-3 text-center">~$0.005/page</td>
+                </tr>
+                <tr className="border-b border-earth-100 dark:border-earth-700/50">
+                  <td className="py-2 pr-4 font-medium">Exclusivity required</td>
+                  <td className="py-2 px-3 text-center text-green-600">No</td>
+                  <td className="py-2 px-3 text-center text-red-500">Often</td>
+                  <td className="py-2 px-3 text-center text-red-500">Yes (90 days)</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-4 font-medium">You keep your rights</td>
+                  <td className="py-2 px-3 text-center text-green-600">Always</td>
+                  <td className="py-2 px-3 text-center">Varies</td>
+                  <td className="py-2 px-3 text-center">Varies</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* CTA */}
+        <div className="text-center space-y-3">
+          <Link
+            to="/login"
+            className="inline-block px-8 py-4 bg-lsc-orange text-white text-lg rounded-xl font-semibold hover:bg-lsc-orange/90 transition-colors"
+          >
+            Sign In to Apply
+          </Link>
+          <p className="text-sm text-earth-500 dark:text-earth-400">
+            Free library account required. Takes 30 seconds.
+          </p>
+        </div>
       </div>
     )
   }

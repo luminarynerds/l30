@@ -74,7 +74,7 @@ export function useBreadcrumbs(): Breadcrumb[] {
           label = 'Board Portal'
           break
         case 'accessibility':
-          label = 'Accessibility Settings'
+          label = 'Accessibility'
           break
         case 'faq':
           label = 'FAQ'
@@ -107,10 +107,10 @@ export function useBreadcrumbs(): Breadcrumb[] {
           label = 'Privacy Policy'
           break
         case 'terms':
+          label = 'Terms of Service'
+          break
         case 'dmca':
           label = 'DMCA Notice'
-          break
-          label = 'Terms of Service'
           break
         case 'tech-support':
           label = 'Tech Support'

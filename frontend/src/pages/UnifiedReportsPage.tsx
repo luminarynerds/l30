@@ -139,8 +139,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
           const isSelected = type === selectedType
 
           return (
-
-    <StaffLayout title="Unified Reports">            <button
+            <button
               key={type}
               role="radio"
               aria-checked={isSelected}
@@ -157,7 +156,6 @@ export default function UnifiedReportsPage(): React.ReactElement {
               </h2>
               <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">{config.description}</p>
             </button>
-          </StaffLayout>
   )
         })}
       </div>

@@ -42,6 +42,7 @@ const AskLibrarianPage = lazy(() => import('../pages/AskLibrarianPage'))
 const YouthPage = lazy(() => import('../pages/YouthPage'))
 const IndieAuthorRegisterPage = lazy(() => import('../pages/IndieAuthorRegisterPage'))
 const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
+const IndieAuthorBrowsePage = lazy(() => import('../pages/IndieAuthorBrowsePage'))
 const IndieAuthorEditProfilePage = lazy(() => import('../pages/IndieAuthorEditProfilePage'))
 const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
 const AnnouncementsPage = lazy(() => import('../pages/AnnouncementsPage'))
@@ -297,6 +298,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="indie-authors/books/new" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
       <Route path="indie/book/new" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
       <Route path="indie/book/edit/:id" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
+      <Route path="indie/author/browse" element={withFeature('indie_platform_enabled', <IndieAuthorBrowsePage />)} />
       <Route path="indie/author/:slug" element={withFeature('indie_platform_enabled', <IndieAuthorProfilePage />)} />
       <Route path="interlibrary-loan" element={withFeature('ill_enabled', withAuth(<InterlibraryLoanPage />))} />
       <Route path="ill" element={<Navigate to="/interlibrary-loan" replace />} />

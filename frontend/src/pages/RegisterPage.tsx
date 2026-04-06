@@ -807,10 +807,10 @@ export default function RegisterPage(): React.ReactElement {
               {registrationStep === 2 && (<>
 
               {/* Card Delivery Preference */}
-              <fieldset className="bg-lsc-cream/30 dark:bg-lsc-dark/50 p-4 rounded-lg border border-lsc-border dark:border-earth-700">
-                <legend className="text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-3">
+              <div className="bg-lsc-cream/30 dark:bg-lsc-dark/50 p-4 rounded-lg border border-lsc-border dark:border-earth-700">
+                <p className="text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-3">
                   How would you like your library card? <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">(Optional)</span>
-                </legend>
+                </p>
                 <div className="space-y-2">
                   <label className="flex items-center p-3 border border-lsc-border dark:border-earth-700 rounded-lg cursor-pointer hover:bg-lsc-cream dark:hover:bg-lsc-dark/70 transition-colors"
                     onClick={() => setCardDelivery('print')}>
@@ -837,7 +837,7 @@ export default function RegisterPage(): React.ReactElement {
                     <span className="ml-3 text-lsc-dark dark:text-lsc-cream">{t('register.textDigitalCardInstant')}</span>
                   </label>
                 </div>
-              </fieldset>
+              </div>
 
               {/* Optional Fields */}
               <details className="group">

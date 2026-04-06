@@ -1,9 +1,10 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import RequireAuth from '../components/RequireAuth'
 import RequireFeature from '../components/RequireFeature'
 import { lazyWithRetry } from '../utils/lazyWithRetry'
 
+const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 const StaffDashboardPage = lazy(() => import('../pages/StaffDashboardPage'))
 const StaffCirculationPage = lazy(() => import('../pages/StaffCirculationPage'))
 const StreamlinedCheckoutPage = lazy(() => import('../pages/StreamlinedCheckoutPage'))
@@ -398,6 +399,9 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="parent-onboarding/home-visits" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentHomeVisitsPage /></Auth></RequireFeature>} />
       <Route path="parent-onboarding/connection-groups" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentConnectionGroupsPage /></Auth></RequireFeature>} />
       <Route path="parent-onboarding/resources" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentResourcesPage /></Auth></RequireFeature>} />
+
+      {/* Catch-all 404 for staff routes */}
+      <Route path="*" element={<Suspense fallback={null}><NotFoundPage /></Suspense>} />
     </Routes>
   )
 }

@@ -133,7 +133,8 @@ async function parseAndThrow(res: Response): Promise<never> {
     // Try to parse as JSON first
     try {
       const errorBody = await res.json()
-      const rawDetail = errorBody.detail
+      // Support both FastAPI format ({detail: ...}) and app format ({error: {message: ...}})
+      const rawDetail = errorBody.detail ?? errorBody.error?.message ?? errorBody.message
       if (typeof rawDetail === 'string') {
         detail = rawDetail
       } else if (Array.isArray(rawDetail)) {

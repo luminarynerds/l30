@@ -181,12 +181,80 @@ def generate_slug(title: str, id: int) -> str:
     return f"{slug}-{id}"
 
 
-def parse_slug_id(slug: str) -> int:
-    """Extract ID from slug (format: title-slug-123)"""
+def parse_slug_id(slug: str) -> int | None:
+    """Extract ID from slug (format: title-slug-123). Returns None if no trailing ID."""
     try:
         return int(slug.split('-')[-1])
     except (ValueError, IndexError):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=error_detail("INVALID_SLUG"))
+        return None
+
+
+async def resolve_book_from_slug(db: AsyncSession, slug: str) -> IndieEbook:
+    """Resolve an indie ebook from a slug — by trailing ID or by title match."""
+    ebook_id = parse_slug_id(slug)
+
+    if ebook_id is not None:
+        result = await db.execute(
+            select(IndieEbook)
+            .options(selectinload(IndieEbook.author))
+            .where(
+                IndieEbook.id == ebook_id,
+                IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+                IndieEbook.lending_enabled == True,
+            )
+        )
+        ebook = result.scalar_one_or_none()
+        if ebook:
+            return ebook
+
+    # Fallback: search by normalized title derived from slug
+    title_search = slug.replace('-', ' ').strip()
+    result = await db.execute(
+        select(IndieEbook)
+        .options(selectinload(IndieEbook.author))
+        .where(
+            func.lower(IndieEbook.title).contains(title_search.lower()),
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+            IndieEbook.lending_enabled == True,
+        )
+        .limit(1)
+    )
+    ebook = result.scalar_one_or_none()
+    if ebook:
+        return ebook
+
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=error_detail("BOOK_NOT_FOUND"))
+
+
+async def resolve_author_from_slug(db: AsyncSession, slug: str) -> IndieAuthor:
+    """Resolve an indie author from a slug — by trailing ID or by pen_name match."""
+    author_id = parse_slug_id(slug)
+
+    if author_id is not None:
+        result = await db.execute(
+            select(IndieAuthor).where(
+                IndieAuthor.id == author_id,
+                IndieAuthor.verification_status == AuthorVerificationStatus.VERIFIED,
+            )
+        )
+        author = result.scalar_one_or_none()
+        if author:
+            return author
+
+    # Fallback: search by normalized pen_name derived from slug
+    name_search = slug.replace('-', ' ').strip()
+    result = await db.execute(
+        select(IndieAuthor).where(
+            func.lower(IndieAuthor.pen_name).contains(name_search.lower()),
+            IndieAuthor.verification_status == AuthorVerificationStatus.VERIFIED,
+        )
+        .limit(1)
+    )
+    author = result.scalar_one_or_none()
+    if author:
+        return author
+
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=error_detail("AUTHOR_NOT_FOUND"))
 
 
 async def get_approved_ebook(db: AsyncSession, ebook_id: int) -> IndieEbook:
@@ -258,19 +326,11 @@ async def get_book_detail(
     Always tries the local DB first (catalog IDs are local), then falls back
     to MetisLib for books not stored locally.
     """
-    ebook_id = parse_slug_id(slug)
-
-    # --- Try local DB first (catalog uses local IDs) ---
-    result = await db.execute(
-        select(IndieEbook)
-        .options(selectinload(IndieEbook.author))
-        .where(
-            IndieEbook.id == ebook_id,
-            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
-            IndieEbook.lending_enabled == True
-        )
-    )
-    ebook = result.scalar_one_or_none()
+    # --- Try local DB first via slug resolver (ID-based or name-based) ---
+    try:
+        ebook = await resolve_book_from_slug(db, slug)
+    except HTTPException:
+        ebook = None
 
     if ebook:
         return BookDetailResponse(
@@ -303,11 +363,12 @@ async def get_book_detail(
         )
 
     # --- Fall back to MetisLib for network-only books ---
+    metislib_id = parse_slug_id(slug)
     settings = get_settings()
-    if settings.metislib_enabled:
+    if metislib_id is not None and settings.metislib_enabled:
         client = get_metislib_client()
         try:
-            data = await client.get_ebook(ebook_id)
+            data = await client.get_ebook(metislib_id)
             # Normalize nullable array fields that frontend expects as []
             data.setdefault("content_warnings", [])
             data.setdefault("subjects", [])
@@ -397,10 +458,8 @@ async def get_author_profile(
     The slug format is: pen-name-{id}
     Example: /indie/public/author/jane-doe-456
     """
-    author_id = parse_slug_id(slug)
-
-    # Always check local database first - only show verified authors on public profile
-    author = await get_verified_author(db, author_id)
+    # Resolve author from slug (ID-based or name-based)
+    author = await resolve_author_from_slug(db, slug)
 
     # Calculate total_borrows from ebooks (denormalized column on author may be stale)
     borrows_result = await db.execute(
@@ -436,16 +495,13 @@ async def get_author_books(
     db: AsyncSession = Depends(get_db)
 ):
     """Get all public books by an author"""
-    author_id = parse_slug_id(slug)
-
-    # Always use local DB
-    await get_verified_author(db, author_id)
+    author = await resolve_author_from_slug(db, slug)
 
     result = await db.execute(
         select(IndieEbook)
         .options(selectinload(IndieEbook.author))
         .where(
-            IndieEbook.author_id == author_id,
+            IndieEbook.author_id == author.id,
             IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
             IndieEbook.lending_enabled == True
         )

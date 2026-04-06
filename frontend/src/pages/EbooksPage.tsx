@@ -35,7 +35,7 @@ function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'n
 
   return (
     <Link
-      to={`/ebooks/${ebook.id}`}
+      to={ebook.entry_type === 'indie_ebook' ? `/ebooks/${ebook.id}?entry_type=indie_ebook` : `/ebooks/${ebook.id}`}
       className={clsx(
         'flex-shrink-0 rounded-2xl overflow-hidden group relative',
         'bg-gradient-to-b from-white/5 to-white/[0.02] dark:from-white/10 dark:to-white/[0.03]',

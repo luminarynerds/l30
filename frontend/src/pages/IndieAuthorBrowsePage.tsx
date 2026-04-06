@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen, Users, Search } from 'lucide-react'
-import { getPublicAuthorLists } from '@/api/domains/content/indie-api'
+import { getPublicAuthorLists, generateSlug } from '@/api/domains/content/indie-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import toast from 'react-hot-toast'
 
@@ -130,7 +131,7 @@ interface AuthorCardProps {
 
 function AuthorCard({ author, staffNote }: AuthorCardProps) {
   return (
-    
+    <Link to={`/indie/author/${generateSlug(author.pen_name, author.id)}`} className="block">
     <div className="bg-earth-50 dark:bg-earth-700/50 rounded-xl p-4 hover:shadow-md transition-shadow">
       <div className="flex gap-4">
         {author.profile_image_url ? (
@@ -163,6 +164,6 @@ function AuthorCard({ author, staffNote }: AuthorCardProps) {
         </div>
       </div>
     </div>
-  
+    </Link>
   )
 }

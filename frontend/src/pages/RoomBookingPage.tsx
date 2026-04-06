@@ -475,8 +475,8 @@ export default function RoomBookingPage() {
           {!roomsLoading && rooms.length > 0 && (
             <form onSubmit={handleSubmit} className="space-y-8">
               {/* Room Selection */}
-              <fieldset className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <legend className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Select a Room *</legend>
+              <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+                <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Select a Room *</h2>
                 <div className="grid gap-4 md:grid-cols-2" role="radiogroup" aria-label="Select a Room">
                   {rooms.map(room => (
                     <label
@@ -528,7 +528,7 @@ export default function RoomBookingPage() {
                     </label>
                   ))}
                 </div>
-              </fieldset>
+              </div>
 
               {/* Room Amenities */}
               {selectedRoomData?.amenities && selectedRoomData.amenities.length > 0 && (

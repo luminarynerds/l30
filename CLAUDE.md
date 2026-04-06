@@ -1,10 +1,13 @@
 # L30 — Little Schitt Creek Library System
 
+> **⚠️ BE CAREFUL — WE ARE LIVE ON PROD**
+
 ## Access
 
-- SSH: `ssh stacks`
 - Working dir: `/opt/l30`
 - Domains: littleschitt.com, librarians.cloud
+- Live URL: https://littleschitt.com
+- Local: http://localhost:8081
 
 ## Stack
 
@@ -49,21 +52,25 @@ Host nginx config: `/etc/nginx/sites-available/l30` → proxies to `127.0.0.1:80
 - API directory reorg (see `API_REORGANIZATION.md`)
 - Pokemon exception handling (bare except clauses)
 
-## Outstanding Issues
-
-(none)
-
 ## Tech Debt (non-blocking backlog)
 
-- 284 `any` TypeScript types
-- God components (e.g. GenealogyResearch with 44 useState)
-- i18n decision pending (6,564 t() calls, English-only)
-- bcrypt/passlib upgrade
-- Dependabot high severity vulnerability
-- Alembic migration adoption
+- ~99 `any` TypeScript types remaining
 
-## Git
+## Deploy / Rebuild
 
-- Only commit/push when explicitly asked
-- Never push directly to main — use PRs
-- Conventional commits: `feat:`, `fix:`, `refactor:`, `test:`
+```bash
+# Rebuild a service (e.g. backend)
+cd /opt/l30 && docker-compose -f docker-compose.prod.yml build --no-cache l30-backend
+
+# Restart with new image
+docker-compose -f docker-compose.prod.yml up -d l30-backend
+
+# Verify
+docker-compose -f docker-compose.prod.yml ps
+curl -s http://localhost:8081/api/health
+docker-compose -f docker-compose.prod.yml logs --tail=50 l30-backend
+```
+
+**Rollback:** `git revert <bad-commit>`, then rebuild and redeploy.
+
+<!-- Git rules, denies, deploy sequence, and rollback are in the global CLAUDE.md -->
