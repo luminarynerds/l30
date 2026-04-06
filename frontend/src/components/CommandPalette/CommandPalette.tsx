@@ -452,15 +452,15 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
           <div className="flex items-center justify-between px-4 py-2.5 border-t border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/50">
             <div className="flex items-center gap-4 text-xs text-lsc-dark/40 dark:text-lsc-cream/70">
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-[10px]">↑↓</kbd>
+                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-xs">↑↓</kbd>
                 Navigate
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-[10px]">↵</kbd>
+                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-xs">↵</kbd>
                 Open
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-[10px]">Esc</kbd>
+                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-xs">Esc</kbd>
                 Close
               </span>
             </div>

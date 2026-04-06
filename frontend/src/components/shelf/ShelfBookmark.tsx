@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { Bookmark } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
@@ -49,8 +49,14 @@ export default function ShelfBookmark({ catalogItemId, className }: ShelfBookmar
   const currentStatus = shelfMap.get(catalogItemId)
   const isShelved = !!currentStatus
 
-  // Use media query check for mobile bottom sheet
-  const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+  // Reactive media query check for mobile bottom sheet
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)')
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [])
 
   const handleClick = useCallback(
     (e: React.MouseEvent) => {

@@ -89,7 +89,7 @@ export const OnboardingProgressCard: React.FC<OnboardingProgressCardProps> = ({
         </div>
 
         {/* Key Indicators */}
-        <div className="grid grid-cols-2 gap-3 py-3 border-t border-b">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-3 border-t border-b">
           <div className="flex items-center gap-2">
             {onboarding.all_policies_acknowledged ? (
               <CheckCircle2 className="w-4 h-4 text-green-600" />

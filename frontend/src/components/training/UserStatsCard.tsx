@@ -55,7 +55,7 @@ export function UserStatsCard({ hideGamification = false }: UserStatsCardProps) 
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex items-center gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
           <Flame aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
           <div>

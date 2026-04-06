@@ -88,7 +88,7 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
                     <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
                       {event.event_date || 'Unknown date'}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded-full text-earth-600 dark:text-earth-300">
+                    <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded-full text-earth-600 dark:text-earth-300">
                       {event.event_type.replace(/_/g, ' ')}
                     </span>
                   </div>

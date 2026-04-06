@@ -90,7 +90,7 @@ export default function EssentialsHomePage() {
 
           {/* Search */}
           <form onSubmit={handleSearch} role="search" aria-label={t('components.essentialsHome.searchTheLibraryCatalog')}>
-            <label htmlFor="home-search" className="block text-[15px] text-[#6B6B66] dark:text-[#A8A8A2] mb-3">
+            <label htmlFor="home-search" className="block text-sm text-[#6B6B66] dark:text-[#A8A8A2] mb-3">
               Search books, media, and resources
             </label>
             <div className="flex gap-0">
@@ -126,7 +126,7 @@ export default function EssentialsHomePage() {
               className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
             >
               <div>
-                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Browse Full Catalog</span>
+                <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">Browse Full Catalog</span>
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.booksAudiobooksDvdsGamesDigital')}</span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
@@ -138,7 +138,7 @@ export default function EssentialsHomePage() {
               className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
             >
               <div>
-                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">My Account</span>
+                <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">My Account</span>
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">
                   {isAuthenticated ? 'Checkouts, holds, fines, reading history' : 'Sign in to view your account'}
                 </span>
@@ -153,7 +153,7 @@ export default function EssentialsHomePage() {
                 className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
               >
                 <div>
-                  <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Events &amp; Programs</span>
+                  <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">Events &amp; Programs</span>
                   <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.classesReadingsKidsProgramsCommunity')}</span>
                 </div>
                 <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
@@ -167,7 +167,7 @@ export default function EssentialsHomePage() {
                 className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
               >
                 <div>
-                  <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Book a Room</span>
+                  <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">Book a Room</span>
                   <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.studyRoomsMeetingSpacesRecording')}</span>
                 </div>
                 <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
@@ -180,7 +180,7 @@ export default function EssentialsHomePage() {
               className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
             >
               <div>
-                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Digital Resources</span>
+                <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">Digital Resources</span>
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.databasesStreamingEBooksResearch')}</span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
@@ -192,7 +192,7 @@ export default function EssentialsHomePage() {
               className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
             >
               <div>
-                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Ask a Librarian</span>
+                <span className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">Ask a Librarian</span>
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.chatEmailOrCallFor')}</span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
@@ -236,7 +236,7 @@ export default function EssentialsHomePage() {
         {!isAuthenticated && (
           <div className="mt-10 border border-[#E2E2DE] dark:border-[#333330] px-4 py-4 flex items-center justify-between gap-4 flex-wrap rounded-xl">
             <div>
-              <p className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">{t('components.essentialsHome.getALibraryCard')}</p>
+              <p className="text-sm font-medium text-[#111111] dark:text-[#F5F5F0]">{t('components.essentialsHome.getALibraryCard')}</p>
               <p className="text-sm text-[#8A8A85] dark:text-[#6B6B66]">{t('components.essentialsHome.freeForAllResidentsApply')}</p>
             </div>
             <button

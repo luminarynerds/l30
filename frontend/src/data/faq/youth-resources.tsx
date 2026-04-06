@@ -18,7 +18,7 @@ export const youthResourcesCategory: FAQCategory = {
         <div className="space-y-3">
           <p>The <strong>Homework Hub</strong> is our free online collection of educational resources for students of all ages.</p>
           <p className="font-medium mt-4">Subjects covered:</p>
-          <div className="grid grid-cols-2 gap-2 text-sm mt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm mt-2">
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Math (245 resources)</div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">English (198 resources)</div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Science (187 resources)</div>

@@ -194,7 +194,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
                             {ci.method.replace('_', ' ')}
                           </span>
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${ciRisk.bg} ${ciRisk.text}`}
+                            className={`px-1.5 py-0.5 rounded text-xs font-medium ${ciRisk.bg} ${ciRisk.text}`}
                           >
                             {ciRisk.label}
                           </span>
@@ -212,7 +212,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
                           {ci.actions_taken.map((a, i) => (
                             <span
                               key={i}
-                              className="px-2 py-0.5 bg-earth-200 dark:bg-earth-600 rounded text-[11px] text-earth-700 dark:text-earth-300"
+                              className="px-2 py-0.5 bg-earth-200 dark:bg-earth-600 rounded text-xs text-earth-700 dark:text-earth-300"
                             >
                               {a}
                             </span>

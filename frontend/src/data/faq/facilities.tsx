@@ -116,7 +116,7 @@ export const facilitiesCategory: FAQCategory = {
       answer: (
         <div className="space-y-3">
           <p>Our <strong>Library of Things</strong> includes:</p>
-          <div className="grid grid-cols-2 gap-2 text-sm mt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm mt-2">
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Portable WiFi hotspots</div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">E-readers</div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Board games</div>

@@ -178,7 +178,7 @@ export default function ReadingLogEntryForm({
       {/* Mode selector */}
       <div className="space-y-3">
         <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('components.readingLogEntryForm.howMuchDidYouRead')}</label>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Button variant="secondary"
             onClick={() => {
               setMode('quick')
@@ -274,7 +274,7 @@ export default function ReadingLogEntryForm({
       {mode === 'detailed' && (
         <form onSubmit={handleDetailedEntry} className="space-y-4">
           {/* Reading amounts grid */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label htmlFor="det_minutes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                 <Clock className="w-4 h-4 inline mr-1" aria-hidden="true" />

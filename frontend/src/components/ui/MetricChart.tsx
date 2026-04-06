@@ -52,11 +52,11 @@ export function MetricChart({
           <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
           <XAxis
             dataKey={xAxisKey}
-            tick={{ fontSize: 12 }}
+            tick={{ fontSize: '0.75rem' }}
             className="text-earth-600 dark:text-earth-300"
           />
           <YAxis
-            tick={{ fontSize: 12 }}
+            tick={{ fontSize: '0.75rem' }}
             className="text-earth-600 dark:text-earth-300"
           />
           <Tooltip

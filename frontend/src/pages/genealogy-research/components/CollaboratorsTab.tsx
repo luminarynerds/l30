@@ -86,7 +86,7 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
                   </div>
                   <span className="text-sm text-earth-900 dark:text-white">User #{c.user_id}</span>
                 </div>
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${roleColors[c.role] || roleColors.viewer}`}>
+                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${roleColors[c.role] || roleColors.viewer}`}>
                   {c.role}
                 </span>
               </div>

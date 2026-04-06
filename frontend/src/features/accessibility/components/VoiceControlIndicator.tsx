@@ -136,7 +136,7 @@ export function VoiceControlIndicator() {
           aria-modal="true"
         >
           <div
-            className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[80vh] overflow-hidden"
+            className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[80vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700">

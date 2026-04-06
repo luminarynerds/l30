@@ -98,7 +98,7 @@ const HoldQueueStatus: React.FC = () => {
       <div className="border-t border-earth-200 dark:border-earth-700 pt-6 space-y-3">
         <h4 className="font-semibold text-earth-900 dark:text-white">Wait Time Statistics</h4>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
             <p className="text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wide">
               Average Wait

@@ -110,7 +110,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                     >
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="text-[10px] text-earth-500 dark:text-earth-400 mt-1 text-center">
+                    <span className="text-xs text-earth-500 dark:text-earth-400 mt-1 text-center">
                       {stage.label}
                     </span>
                   </div>
@@ -168,7 +168,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                     )}
                   </div>
                   <span
-                    className={`text-[10px] mt-1 text-center ${
+                    className={`text-xs mt-1 text-center ${
                       isCurrent
                         ? 'text-lsc-orange font-semibold'
                         : 'text-earth-500 dark:text-earth-400'

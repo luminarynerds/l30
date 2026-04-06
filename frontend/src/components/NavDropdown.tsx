@@ -162,12 +162,12 @@ export default function NavDropdown({
   }, [focusedIndex, isOpen])
 
   // Track dropdown position for portal rendering
-  const [menuPos, setMenuPos] = useState<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: 0 })
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number; width: number; viewportWidth: number }>({ top: 0, left: 0, width: 0, viewportWidth: window.innerWidth })
 
   const updateMenuPos = useCallback(() => {
     if (buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect()
-      setMenuPos({ top: rect.bottom + 8, left: rect.left, width: rect.width })
+      setMenuPos({ top: rect.bottom + 8, left: rect.left, width: rect.width, viewportWidth: window.innerWidth })
     }
   }, [])
 
@@ -202,7 +202,7 @@ export default function NavDropdown({
   const getMenuStyle = useCallback((): React.CSSProperties => {
     const style: React.CSSProperties = { position: 'fixed', top: menuPos.top, zIndex: 9999 }
     if (align === 'right') {
-      style.right = window.innerWidth - menuPos.left - menuPos.width
+      style.right = menuPos.viewportWidth - menuPos.left - menuPos.width
     } else if (align === 'center') {
       style.left = menuPos.left + menuPos.width / 2
       style.transform = 'translateX(-50%)'

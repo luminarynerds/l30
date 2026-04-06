@@ -262,7 +262,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
               <span className="relative inline-flex rounded-full h-3 w-3 bg-lsc-orange" />
             </span>
             {/* Badge with count */}
-            <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold bg-lsc-orange text-white rounded-full shadow-sm">
+            <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold bg-lsc-orange text-white rounded-full shadow-sm">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           </>

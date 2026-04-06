@@ -37,7 +37,7 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
 
   return (
     <div
-      className="flex-shrink-0 w-[280px] bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden group"
+      className="flex-shrink-0 w-[85vw] sm:w-[280px] bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden group"
       role="listitem"
       tabIndex={0}
       aria-label={`View details for ${event.title}`}
@@ -65,7 +65,7 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
 
         {/* Date badge overlay */}
         <div className="absolute top-2 left-2 w-12 h-12 bg-white dark:bg-earth-800 rounded-lg flex flex-col items-center justify-center shadow-sm">
-          <span className="text-[10px] text-lsc-orange dark:text-lsc-orange-light font-medium leading-none">
+          <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium leading-none">
             {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
           </span>
           <span className="text-base font-bold text-lsc-orange dark:text-lsc-cream leading-none mt-0.5">
@@ -132,12 +132,12 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
         {/* Bottom row: category pill + registered badge */}
         <div className="flex items-center gap-2 flex-wrap">
           {event.category && (
-            <span className={`text-[11px] px-2 py-0.5 rounded font-medium ${getCategoryColorClasses(event.category)}`}>
+            <span className={`text-xs px-2 py-0.5 rounded font-medium ${getCategoryColorClasses(event.category)}`}>
               {getCategoryDisplayName(event.category)}
             </span>
           )}
           {registered && (
-            <span className="text-[11px] px-2 py-0.5 rounded font-semibold bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
+            <span className="text-xs px-2 py-0.5 rounded font-semibold bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
               Registered
             </span>
           )}

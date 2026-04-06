@@ -319,7 +319,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
           {/* Options */}
           <div className={clsx(
             "space-y-3",
-            isTrueFalse && "grid grid-cols-2 gap-4 space-y-0"
+            isTrueFalse && "grid grid-cols-1 sm:grid-cols-2 gap-4 space-y-0"
           )}>
             {currentQuestion.options.map((option, idx) => {
               const isSelected = answers.get(currentQuestion.id) === idx;

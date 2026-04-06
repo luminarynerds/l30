@@ -22,7 +22,7 @@ export default function MilestoneCard({ milestone, onDismiss }: MilestoneCardPro
               {milestone.description}
             </p>
           )}
-          <p className="text-[10px] text-lsc-dark/40 dark:text-lsc-cream/60 mt-1">
+          <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-1">
             {new Date(milestone.earned_at).toLocaleDateString()}
           </p>
         </div>

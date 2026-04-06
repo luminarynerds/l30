@@ -76,7 +76,7 @@ export default function ActivityFeed() {
                   <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
                     {a.summary}
                   </p>
-                  <span className="text-[10px] text-lsc-dark/40 dark:text-lsc-cream/60 shrink-0 ml-3">
+                  <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 shrink-0 ml-3">
                     {new Date(a.occurred_at).toLocaleDateString()}
                   </span>
                 </div>

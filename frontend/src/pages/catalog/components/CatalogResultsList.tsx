@@ -273,7 +273,7 @@ export default function CatalogResultsList({
             <div className="pt-3 border-t border-dashed border-lsc-border dark:border-earth-700">
               <a
                 href="#results-top"
-                className="inline-block text-[13px] font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                className="inline-block text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
               >
                 &uarr; {t('catalog.results.backToTop')}
               </a>

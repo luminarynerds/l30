@@ -109,7 +109,7 @@ export default function ButtonGroup<T extends string>({
             {label}
             {isSelected && (
               <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-lsc-orange rounded-full flex items-center justify-center shadow-sm" aria-hidden="true">
-                <span className="text-white text-[9px] leading-none">✓</span>
+                <span className="text-white text-xs leading-none">✓</span>
               </span>
             )}
           </button>

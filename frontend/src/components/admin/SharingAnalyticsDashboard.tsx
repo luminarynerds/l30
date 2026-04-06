@@ -352,9 +352,9 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 dataKey="date"
                 stroke={textColor}
                 tickFormatter={(date) => formatDate(date)}
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: '0.75rem' }}
               />
-              <YAxis stroke={textColor} tick={{ fontSize: 12 }} />
+              <YAxis stroke={textColor} tick={{ fontSize: '0.75rem' }} />
               <Tooltip
                 contentStyle={{
                   backgroundColor: isDarkMode ? '#1F2937' : '#FFFFFF',
@@ -441,12 +441,12 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 opacity={0.3}
                 horizontal={false}
               />
-              <XAxis type="number" stroke={textColor} tick={{ fontSize: 12 }} />
+              <XAxis type="number" stroke={textColor} tick={{ fontSize: '0.75rem' }} />
               <YAxis
                 dataKey="type"
                 type="category"
                 stroke={textColor}
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: '0.75rem' }}
                 width={120}
               />
               <Tooltip
