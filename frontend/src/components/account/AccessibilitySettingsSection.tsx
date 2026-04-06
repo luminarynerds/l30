@@ -27,6 +27,7 @@ import {
   RotateCcw,
   Loader2,
   BookOpen,
+  Monitor,
 } from 'lucide-react'
 import { usePreferences } from '../../contexts/PreferencesContext'
 import { useUnifiedAccessibility } from '../../features/accessibility'
@@ -131,6 +132,7 @@ function CollapsibleSection({ title, description, icon, children, defaultOpen = 
 }
 
 const presetIcons: Record<string, React.ReactNode> = {
+  standard: <Monitor className="w-5 h-5" />,
   minimal: <Moon className="w-5 h-5" />,
   focus: <Focus className="w-5 h-5" />,
   exploration: <Sparkles className="w-5 h-5" />,
@@ -286,6 +288,12 @@ export const AccessibilitySettingsSection: React.FC = () => {
   }
 
   const handlePresetSelect = (presetId: SettingsPreset) => {
+    if (presetId === 'standard') {
+      resetSettings()
+      toast.success('Reset to standard settings')
+      announceToScreenReader('All settings reset to standard defaults')
+      return
+    }
     applyLegacyPreset(presetId)
     const presetName = PRESETS.find(p => p.id === presetId)?.name
     toast.success(`Applied "${presetName}" settings`)

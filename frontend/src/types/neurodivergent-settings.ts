@@ -127,6 +127,7 @@ export interface NeurodivergentSettings {
 
 // Preset profiles
 export type SettingsPreset =
+  | "standard"
   | "minimal"
   | "focus"
   | "exploration"
