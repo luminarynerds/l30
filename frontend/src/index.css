@@ -276,10 +276,38 @@ body {
   outline-offset: 2px;
 }
 
-/* Buttons: clear borders */
-.high-contrast button,
-.high-contrast [role="button"] {
+/* Buttons: ensure visible borders on borderless buttons */
+.high-contrast button:not([class*="border"]),
+.high-contrast [role="button"]:not([class*="border"]) {
   border: 2px solid #000000 !important;
+}
+
+/* Header icons/buttons: force visible color on white header */
+.high-contrast header button,
+.high-contrast header [role="button"],
+.high-contrast [role="banner"] button,
+.high-contrast [role="banner"] [role="button"] {
+  color: #000000 !important;
+}
+
+.high-contrast header button:hover,
+.high-contrast header [role="button"]:hover {
+  background-color: #E0E0E0 !important;
+}
+
+/* Footer: dark bg with hardcoded grays needs explicit contrast */
+.high-contrast footer {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+.high-contrast footer a {
+  color: #FFFFFF !important;
+  text-decoration: underline !important;
+}
+
+.high-contrast footer a:hover {
+  color: #CCCCFF !important;
 }
 
 /* Status badges */
@@ -896,6 +924,51 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
   height: 1px;
   background: linear-gradient(90deg, transparent 0%, #C88080 20%, #C88080 80%, transparent 100%);
   opacity: 0.2;
+}
+
+/* ============================================================================
+   Accessibility: Font Size Scaling
+   These MUST live in index.css (not lazy-loaded neuro-inclusive.css).
+   html. prefix ensures specificity beats dyslexia-friendly.css.
+   Percentage values scale all rem-based Tailwind sizing.
+   ============================================================================ */
+
+html.font-size-normal {
+  font-size: 100%;
+}
+
+html.font-size-large {
+  font-size: 112.5% !important;
+}
+
+html.font-size-xlarge {
+  font-size: 125% !important;
+}
+
+/* When dyslexia mode is on at normal size, enforce 18px minimum */
+html.font-size-normal[data-dyslexia-mode="true"] {
+  font-size: 112.5%;
+}
+
+/* ============================================================================
+   Accessibility: Line Spacing
+   Also must be always-loaded. html. prefix for specificity.
+   ============================================================================ */
+
+html.leading-relaxed {
+  line-height: 1.75;
+}
+
+html.leading-loose {
+  line-height: 2;
+}
+
+/* Cascade to text containers only — don't override Tailwind on buttons/badges */
+html.leading-relaxed p, html.leading-relaxed li, html.leading-relaxed td,
+html.leading-relaxed dd, html.leading-relaxed blockquote, html.leading-relaxed article,
+html.leading-loose p, html.leading-loose li, html.leading-loose td,
+html.leading-loose dd, html.leading-loose blockquote, html.leading-loose article {
+  line-height: inherit;
 }
 
 /* ============================================================================

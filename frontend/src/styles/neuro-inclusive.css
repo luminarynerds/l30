@@ -401,18 +401,18 @@
    Highlight active element, dim background
    =============================================== */
 
-.enhanced-focus *:focus {
+/* Only dim siblings of the focused element's container, not everything */
+.enhanced-focus :focus-visible {
   position: relative;
   z-index: 100;
+  opacity: 1 !important;
 }
 
-.enhanced-focus *:focus ~ *,
-.enhanced-focus *:not(:focus-within) {
+.enhanced-focus :focus-visible ~ * {
   opacity: var(--enhanced-focus-opacity, 0.6);
 }
 
-.enhanced-focus *:focus,
-.enhanced-focus *:focus-within {
+.enhanced-focus :focus-within {
   opacity: 1;
 }
 
@@ -740,47 +740,15 @@
 
 /* ===============================================
    FONT SIZE SCALING
+   Moved to index.css — must be always-loaded, not lazy.
+   See index.css html.font-size-* rules.
    =============================================== */
-
-.font-size-normal {
-  font-size: 1rem;
-}
-
-.font-size-large {
-  font-size: 1.125rem;
-}
-
-.font-size-xlarge {
-  font-size: 1.25rem;
-}
-
-/* Scale all text elements */
-.font-size-large *,
-.font-size-xlarge * {
-  font-size: calc(1em * var(--font-scale, 1));
-}
 
 /* ===============================================
    LINE SPACING
+   Moved to index.css — must be always-loaded, not lazy.
+   See index.css html.leading-* rules.
    =============================================== */
-
-.leading-normal {
-  line-height: 1.5;
-}
-
-.leading-relaxed {
-  line-height: 1.75;
-}
-
-.leading-loose {
-  line-height: 2;
-}
-
-/* Apply to all text */
-.leading-relaxed *,
-.leading-loose * {
-  line-height: inherit;
-}
 
 /* ===============================================
    VOICE CONTROL INDICATOR

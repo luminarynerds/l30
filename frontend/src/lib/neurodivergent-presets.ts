@@ -120,6 +120,16 @@ export const DEFAULT_NEURODIVERGENT_SETTINGS: NeurodivergentSettings = {
 // Preset definitions
 export const PRESETS: PresetDefinition[] = [
   {
+    id: "standard",
+    name: "Standard",
+    description: "Default settings, no modifications",
+    icon: "Monitor",
+    settings: {
+      ...DEFAULT_NEURODIVERGENT_SETTINGS,
+      presetName: "standard",
+    },
+  },
+  {
     id: "minimal",
     name: "Calm Mode",
     description: "Reduced everything, minimal UI, maximum calm",

@@ -22,8 +22,9 @@
   /* Use OpenDyslexic as primary font with Atkinson Hyperlegible fallback */
   font-family: 'OpenDyslexic', 'Atkinson Hyperlegible', system-ui, sans-serif;
 
-  /* 18px minimum body text - BDA recommendation */
-  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  /* Font size is handled by html.font-size-* rules in index.css.
+     The 18px BDA minimum is enforced by:
+     html.font-size-normal[data-dyslexia-mode="true"] { font-size: 112.5% } */
 
   /* 1.8x line height minimum for dyslexia (vs 1.5 standard) */
   line-height: 1.8;
