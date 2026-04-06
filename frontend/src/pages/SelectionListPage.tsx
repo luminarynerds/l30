@@ -483,7 +483,7 @@ export default function SelectionListPage(): React.ReactElement {
         {/* Add Item Modal */}
         {showAddModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
+            <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">{t('selectionList.addToSelectionList')}</h3>
                 <button onClick={() => { setShowAddModal(false); resetForm() }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">

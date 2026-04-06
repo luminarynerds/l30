@@ -255,7 +255,7 @@ function RelatedEventsSection({
           >
             {/* Date badge */}
             <div className="w-12 h-12 flex-shrink-0 bg-lsc-white dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
-              <span className="text-[10px] text-lsc-orange dark:text-lsc-orange-light font-medium leading-none">
+              <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium leading-none">
                 {new Date(relatedEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
               </span>
               <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream leading-none">
@@ -274,7 +274,7 @@ function RelatedEventsSection({
                   {formatRelatedTime(relatedEvent.start_time)}
                 </span>
                 {relatedEvent.category && (
-                  <span className={`px-1.5 py-0.5 rounded text-[10px] ${getCategoryColorClasses(relatedEvent.category)}`}>
+                  <span className={`px-1.5 py-0.5 rounded text-xs ${getCategoryColorClasses(relatedEvent.category)}`}>
                     {getCategoryDisplayName(relatedEvent.category)}
                   </span>
                 )}

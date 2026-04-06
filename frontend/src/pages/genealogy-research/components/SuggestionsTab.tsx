@@ -109,7 +109,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className="font-medium text-sm text-earth-900 dark:text-white">{s.title}</h4>
-                      <span className={`text-[10px] font-medium ${priorityColors[s.priority]}`}>
+                      <span className={`text-xs font-medium ${priorityColors[s.priority]}`}>
                         {priorityLabels[s.priority]}
                       </span>
                     </div>

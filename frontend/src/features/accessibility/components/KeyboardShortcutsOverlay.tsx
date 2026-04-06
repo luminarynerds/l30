@@ -135,7 +135,7 @@ export function KeyboardShortcutsOverlay({
       aria-labelledby="keyboard-shortcuts-title"
     >
       <div
-        className="bg-white dark:bg-earth-900 rounded-xl shadow-lg max-w-2xl w-full max-h-[80vh] overflow-hidden"
+        className="bg-white dark:bg-earth-900 rounded-xl shadow-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

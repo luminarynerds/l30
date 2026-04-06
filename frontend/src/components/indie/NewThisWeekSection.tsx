@@ -26,7 +26,7 @@ function NewBookCard({
   onBookClick: (slug: string) => void
 }): React.ReactElement {
   return (
-    <li className="flex-shrink-0 w-[180px]">
+    <li className="flex-shrink-0 w-[70vw] sm:w-[180px]">
       <Link
         to={`/indie/book/${book.slug}`}
         aria-label={`${book.title} by ${book.author_pen_name} — new this week`}
@@ -49,7 +49,7 @@ function NewBookCard({
           )}
 
           {/* "New" badge */}
-          <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-lsc-orange px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
+          <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-lsc-orange px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             New
           </span>

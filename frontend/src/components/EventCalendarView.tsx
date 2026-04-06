@@ -197,7 +197,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
         {DAYS_OF_WEEK_SHORT.map((day, i) => (
           <div
             key={day + i}
-            className="w-7 h-6 flex items-center justify-center text-[10px] font-medium text-lsc-dark/70 dark:text-lsc-cream/70"
+            className="w-7 h-6 flex items-center justify-center text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70"
             aria-hidden="true"
           >
             {day}

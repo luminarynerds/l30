@@ -465,7 +465,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                       title={collapsed ? item.label : undefined}
                     >
                       <ItemIcon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
+                      {!collapsed && <span className="whitespace-normal">{item.label}</span>}
                     </Link>
                   )
                 })}

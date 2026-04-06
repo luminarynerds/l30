@@ -275,9 +275,9 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
                       {note.title}
                     </h4>
                     {note.is_pinned && <Star className="w-3 h-3 text-amber-500" />}
-                    {note.is_resolved && <span className="text-[10px] px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">Resolved</span>}
+                    {note.is_resolved && <span className="text-xs px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">Resolved</span>}
                     {note.priority > 0 && (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                      <span className={`text-xs px-1.5 py-0.5 rounded-full ${
                         note.priority >= 2 ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' :
                         note.priority >= 1 ? 'bg-amber-100 text-amber-700' : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                       }`}>
@@ -286,7 +286,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
                     )}
                   </div>
                   <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 line-clamp-2">{note.content}</p>
-                  <div className="flex items-center gap-3 mt-2 text-[10px] text-earth-500 dark:text-earth-300">
+                  <div className="flex items-center gap-3 mt-2 text-xs text-earth-500 dark:text-earth-300">
                     <span className="capitalize">{note.note_type.replace(/_/g, ' ')}</span>
                     <span>{new Date(note.created_at).toLocaleDateString()}</span>
                   </div>

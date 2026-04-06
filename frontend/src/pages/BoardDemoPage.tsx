@@ -742,10 +742,10 @@ function DashboardScene() {
             { month: 'Jan', checkouts: 4300 }, { month: 'Feb', checkouts: 4500 },
           ]} margin={{ top: 5, right: 5, bottom: 5, left: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-            <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={40} />
+            <XAxis dataKey="month" tick={{ fontSize: '0.6875rem', fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: '0.6875rem', fill: '#9ca3af' }} axisLine={false} tickLine={false} width={40} />
             <Tooltip
-              contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '12px' }}
+              contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '0.75rem' }}
               formatter={(value) => [Number(value).toLocaleString(), 'Checkouts']}
             />
             <Bar dataKey="checkouts" radius={[4, 4, 0, 0]} animationDuration={1500}>
@@ -778,10 +778,10 @@ function DashboardScene() {
                 <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={40} domain={[2300, 'auto']} />
+            <XAxis dataKey="month" tick={{ fontSize: '0.6875rem', fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: '0.6875rem', fill: '#9ca3af' }} axisLine={false} tickLine={false} width={40} domain={[2300, 'auto']} />
             <Tooltip
-              contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '12px' }}
+              contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '0.75rem' }}
               formatter={(value) => [Number(value).toLocaleString(), 'Active Patrons']}
             />
             <Area type="monotone" dataKey="patrons" stroke="#10b981" strokeWidth={2} fill="url(#patronGradient)" animationDuration={2000} />

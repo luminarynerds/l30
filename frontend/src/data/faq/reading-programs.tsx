@@ -66,7 +66,7 @@ export const readingProgramsCategory: FAQCategory = {
         <div className="space-y-3">
           <p><strong>Reading badges</strong> are fun achievements you can earn by reaching reading goals!</p>
           <p className="font-medium mt-4">Examples of badges:</p>
-          <div className="grid grid-cols-2 gap-2 text-sm mt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm mt-2">
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Bookworm</strong> - Read for 100 minutes
             </div>

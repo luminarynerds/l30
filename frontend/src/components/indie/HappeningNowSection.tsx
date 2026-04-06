@@ -161,7 +161,7 @@ export default function HappeningNowSection({
                       {update.title || update.body.slice(0, 60)}
                     </p>
                     {update.published_at && (
-                      <span className="text-[10px] text-lsc-dark/40 dark:text-lsc-cream/60">
+                      <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60">
                         {formatTimeAgo(update.published_at)}
                       </span>
                     )}
@@ -205,7 +205,7 @@ export default function HappeningNowSection({
                         {book.title}
                       </p>
                       {book.author_name && (
-                        <p className="text-[10px] text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
                           {book.author_name}
                         </p>
                       )}

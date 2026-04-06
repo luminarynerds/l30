@@ -42,7 +42,7 @@ const defaultOptions: ToastOptions = {
     color: '#F9F6F0',
     borderRadius: '0.75rem',
     padding: '12px 16px',
-    fontSize: '14px',
+    fontSize: '0.875rem',
     fontFamily: 'Atkinson Hyperlegible, system-ui, sans-serif',
   },
 }

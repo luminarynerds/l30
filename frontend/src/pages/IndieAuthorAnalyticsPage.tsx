@@ -246,13 +246,13 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
                   <XAxis
                     dataKey="date"
                     tickFormatter={(d) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                    tick={{ fontSize: 11 }}
+                    tick={{ fontSize: '0.6875rem' }}
                     stroke="currentColor"
                     className="text-lsc-dark/50 dark:text-lsc-cream/50"
                   />
-                  <YAxis tick={{ fontSize: 11 }} stroke="currentColor" className="text-lsc-dark/50 dark:text-lsc-cream/50" />
+                  <YAxis tick={{ fontSize: '0.6875rem' }} stroke="currentColor" className="text-lsc-dark/50 dark:text-lsc-cream/50" />
                   <Tooltip
-                    contentStyle={{ backgroundColor: 'var(--tw-bg-opacity, #fff)', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '12px' }}
+                    contentStyle={{ backgroundColor: 'var(--tw-bg-opacity, #fff)', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '0.75rem' }}
                     labelFormatter={(d) => new Date(d).toLocaleDateString()}
                   />
                   <Bar dataKey="count" fill="#e87b35" radius={[4, 4, 0, 0]} />
@@ -283,13 +283,13 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
                   <XAxis
                     dataKey="date"
                     tickFormatter={(d) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                    tick={{ fontSize: 11 }}
+                    tick={{ fontSize: '0.6875rem' }}
                     stroke="currentColor"
                     className="text-lsc-dark/50 dark:text-lsc-cream/50"
                   />
-                  <YAxis tick={{ fontSize: 11 }} stroke="currentColor" className="text-lsc-dark/50 dark:text-lsc-cream/50" />
+                  <YAxis tick={{ fontSize: '0.6875rem' }} stroke="currentColor" className="text-lsc-dark/50 dark:text-lsc-cream/50" />
                   <Tooltip
-                    contentStyle={{ backgroundColor: 'var(--tw-bg-opacity, #fff)', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '12px' }}
+                    contentStyle={{ backgroundColor: 'var(--tw-bg-opacity, #fff)', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '0.75rem' }}
                     labelFormatter={(d) => new Date(d).toLocaleDateString()}
                   />
                   <Bar dataKey="count" fill="#4ade80" radius={[4, 4, 0, 0]} />
@@ -321,18 +321,18 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
                 <XAxis
                   dataKey="date"
                   tickFormatter={(d) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: '0.6875rem' }}
                   stroke="currentColor"
                   className="text-lsc-dark/50 dark:text-lsc-cream/50"
                 />
                 <YAxis
                   tickFormatter={(v) => `$${v}`}
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: '0.6875rem' }}
                   stroke="currentColor"
                   className="text-lsc-dark/50 dark:text-lsc-cream/50"
                 />
                 <Tooltip
-                  contentStyle={{ backgroundColor: 'var(--tw-bg-opacity, #fff)', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '12px' }}
+                  contentStyle={{ backgroundColor: 'var(--tw-bg-opacity, #fff)', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '0.75rem' }}
                   formatter={((value: number) => [`$${value.toFixed(2)}`, 'Earnings']) as any}
                   labelFormatter={(d) => new Date(d).toLocaleDateString()}
                 />

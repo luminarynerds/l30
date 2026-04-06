@@ -58,7 +58,7 @@ const NavLink = memo(function NavLink({
     <Link
       to={to}
       className={clsx(
-        'flex items-center shrink-0 gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl text-sm font-medium motion-safe:transition-all whitespace-nowrap',
+        'flex items-center shrink-0 gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl text-sm font-medium motion-safe:transition-all whitespace-normal',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
         isActive
           ? 'bg-lsc-orange/10 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-b-2 border-lsc-orange'
@@ -258,7 +258,7 @@ export default function Layout(): React.ReactElement {
               {/* Library name — desktop only */}
               <Link
                 to="/"
-                className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-earth-900 dark:text-white hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors whitespace-nowrap"
+                className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-earth-900 dark:text-white hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors whitespace-normal"
               >
                 <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                 L30
@@ -651,7 +651,7 @@ export default function Layout(): React.ReactElement {
               {/* Mobile: Library name + Search/Notifications */}
               <Link
                 to="/"
-                className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-earth-900 dark:text-white whitespace-nowrap"
+                className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-earth-900 dark:text-white whitespace-normal"
               >
                 <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                 <span className="hidden sm:inline">{t('components.layout.littleSchittCreekRegionalLibrary')}</span>
@@ -741,7 +741,7 @@ export default function Layout(): React.ReactElement {
                     <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full ring-2 ring-lsc-cream dark:ring-lsc-brown" aria-hidden="true" />
                   )}
                 </div>
-                <span className="text-[10px] sm:text-xs leading-tight max-w-[60px] sm:max-w-none truncate">{label}</span>
+                <span className="text-xs leading-tight max-w-[60px] sm:max-w-none whitespace-normal">{label}</span>
               </Link>
             ))}
             <MobileMoreMenu

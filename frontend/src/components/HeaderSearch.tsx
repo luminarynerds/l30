@@ -111,9 +111,17 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
   const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false)
   const [catalogFacetFilter, setCatalogFacetFilter] = useState<string | null>(null)
   const speechSupported = checkSpeechSupport()
+  const [isLargeScreen, setIsLargeScreen] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
   const inputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const recognitionRef = useRef<SpeechRecognition | null>(null)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const handler = (e: MediaQueryListEvent) => setIsLargeScreen(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [])
 
   useEffect(() => {
     if (isExpanded) {
@@ -155,11 +163,11 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
       }
     }
 
-    if (isExpanded && window.innerWidth >= 1024) {
+    if (isExpanded && isLargeScreen) {
       document.addEventListener('mousedown', handleClickOutside)
     }
     return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [isExpanded, query])
+  }, [isExpanded, query, isLargeScreen])
 
   useEffect(() => {
     if (isExpanded) {
@@ -688,7 +696,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                                 )}
                               </div>
                               {suggestion.item_type && (
-                                <span className="text-[10px] uppercase tracking-wider text-[#666] shrink-0">
+                                <span className="text-xs uppercase tracking-wider text-[#666] shrink-0">
                                   {suggestion.item_type}
                                 </span>
                               )}

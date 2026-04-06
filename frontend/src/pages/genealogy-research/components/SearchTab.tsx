@@ -125,11 +125,11 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <h4 className="font-medium text-sm text-earth-900 dark:text-white">{result.title}</h4>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${typeColors[result.result_type] || 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${typeColors[result.result_type] || 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'}`}>
                       {result.result_type}
                     </span>
                     {result.relevance_score > 0 && (
-                      <span className="text-[10px] text-earth-500 dark:text-earth-300">
+                      <span className="text-xs text-earth-500 dark:text-earth-300">
                         {Math.round(result.relevance_score * 100)}% relevance
                       </span>
                     )}

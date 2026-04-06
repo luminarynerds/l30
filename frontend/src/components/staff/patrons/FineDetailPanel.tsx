@@ -58,7 +58,7 @@ function FineCard({ fine }: { fine: FineDetailItem }) {
         </span>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <span className={clsx('text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full', STATUS_STYLES[fine.status] || STATUS_STYLES.unpaid)}>
+            <span className={clsx('text-xs font-semibold uppercase px-1.5 py-0.5 rounded-full', STATUS_STYLES[fine.status] || STATUS_STYLES.unpaid)}>
               {fine.status}
             </span>
             <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60">

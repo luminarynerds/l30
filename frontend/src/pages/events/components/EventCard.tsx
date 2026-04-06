@@ -40,7 +40,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
 
   const handleMouseEnter = useCallback(() => {
     // Only show quick view on desktop (lg and above)
-    if (window.innerWidth >= 1024) {
+    if (window.matchMedia('(min-width: 1024px)').matches) {
       hoverTimeoutRef.current = setTimeout(() => {
         setShowQuickView(true)
       }, 300) // Small delay to prevent accidental triggers

@@ -32,9 +32,9 @@ function ShelfCard({ item }: { item: ShelfItem }) {
   return (
     <Link
       to={catalogItemLink(item.id, item.title, item.source)}
-      className="flex-shrink-0 w-[160px] group focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-xl"
+      className="flex-shrink-0 w-[65vw] sm:w-[160px] group focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-xl"
     >
-      <div className="w-[160px] h-[220px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2 relative">
+      <div className="w-full h-[220px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2 relative">
         {coverSrc ? (
           <img src={coverSrc} alt="" className="w-full h-full object-cover" loading="lazy" />
         ) : (

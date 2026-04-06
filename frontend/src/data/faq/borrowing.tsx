@@ -16,7 +16,7 @@ export const borrowingCategory: FAQCategory = {
       quickAnswer: 'Books: 3 weeks. DVDs: 1 week. Magazines: 2 weeks.',
       answer: (
         <div className="space-y-2">
-          <div className="grid grid-cols-2 gap-2 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <span className="font-medium">Books & Audiobooks</span>
               <span className="block text-lsc-orange font-bold">3 weeks</span>
@@ -167,7 +167,7 @@ export const borrowingCategory: FAQCategory = {
           <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80">
             <strong>Fines are capped</strong> so they won't keep growing. We want you to feel comfortable using the library!
           </p>
-          <div className="grid grid-cols-2 gap-2 text-sm mt-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm mt-3">
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <span className="font-medium">Daily late fee</span>
               <span className="block text-lsc-orange font-bold">$0.25/day per item</span>

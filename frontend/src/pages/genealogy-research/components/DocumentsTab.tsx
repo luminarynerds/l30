@@ -86,7 +86,7 @@ export default function DocumentsTab({ projectId }: { projectId: number }) {
                 </div>
               </div>
               <div className="flex items-center gap-2 mt-3">
-                <span className={`text-[10px] px-2 py-0.5 rounded-full ${
+                <span className={`text-xs px-2 py-0.5 rounded-full ${
                   doc.status === 'verified' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' :
                   doc.status === 'ocr_complete' ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' :
                   'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'

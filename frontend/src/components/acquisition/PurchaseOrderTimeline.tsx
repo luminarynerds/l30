@@ -318,7 +318,7 @@ export default function PurchaseOrderTimeline({
                     {step.completedAt && (
                       <time
                         dateTime={step.completedAt}
-                        className="block text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5"
+                        className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5"
                         title={formatDateTime(step.completedAt)}
                       >
                         {formatRelativeTime(step.completedAt)}

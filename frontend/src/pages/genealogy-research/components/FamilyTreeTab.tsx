@@ -42,13 +42,13 @@ function PersonCard({ person, parentCount, childCount, spouseCount }: {
           {person.given_names} {person.surname || ''}
         </p>
         {person.is_living && (
-          <span className="text-[10px] px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">Living</span>
+          <span className="text-xs px-1.5 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">Living</span>
         )}
       </div>
       <p className="text-xs text-earth-600 dark:text-earth-300">
         {person.birth_date || '?'} &ndash; {person.is_living ? '' : (person.death_date || '?')}
       </p>
-      <div className="flex gap-3 mt-2 text-[10px] text-earth-500 dark:text-earth-300">
+      <div className="flex gap-3 mt-2 text-xs text-earth-500 dark:text-earth-300">
         {parentCount > 0 && <span>{parentCount} parent{parentCount > 1 ? 's' : ''}</span>}
         {childCount > 0 && <span>{childCount} child{childCount > 1 ? 'ren' : ''}</span>}
         {spouseCount > 0 && <span>{spouseCount} spouse{spouseCount > 1 ? 's' : ''}</span>}
