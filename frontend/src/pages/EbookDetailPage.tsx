@@ -3,7 +3,7 @@
  * Full detail view with borrow/hold actions
  */
 import { useState, useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -30,19 +30,22 @@ import {
   getMetisLibDownloadUrl,
   overflowPurchase,
 } from '@/api/domains/catalog/metislib-api'
+import { generateSlug } from '@/api/domains/content/indie-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 
 export default function EbookDetailPage(): React.ReactElement {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
+  const [searchParams] = useSearchParams()
+  const entryType = searchParams.get('entry_type') as 'ebook' | 'indie_ebook' | null
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [coverFailed, setCoverFailed] = useState(false)
 
   const { data: ebook, isLoading, error } = useQuery({
-    queryKey: ['metislib-ebook', id],
-    queryFn: () => getMetisLibEbook(Number(id)),
+    queryKey: ['metislib-ebook', id, entryType],
+    queryFn: () => getMetisLibEbook(Number(id), entryType || undefined),
     enabled: !!id,
   })
 
@@ -300,7 +303,17 @@ export default function EbookDetailPage(): React.ReactElement {
               {ebook.title}
             </h1>
             <p className="text-lg text-earth-500 dark:text-earth-400 mt-1">
-              by {ebook.author_name}
+              by{' '}
+              {ebook.entry_type === 'indie_ebook' ? (
+                <Link
+                  to={`/indie/author/${ebook.author_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
+                  className="text-lsc-orange hover:underline"
+                >
+                  {ebook.author_name}
+                </Link>
+              ) : (
+                ebook.author_name
+              )}
             </p>
           </div>
 

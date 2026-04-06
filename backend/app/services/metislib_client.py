@@ -191,9 +191,10 @@ class MetisLibClient:
         key = f"metislib:catalog:{self._hash_params(**params)}"
         return await self._cached_get(key, "/catalog", params=params)
 
-    async def get_ebook(self, ebook_id: int) -> dict:
-        key = f"metislib:ebook:{ebook_id}"
-        return await self._cached_get(key, f"/catalog/{ebook_id}", ttl=CACHE_TTL_MEDIUM)
+    async def get_ebook(self, ebook_id: int, entry_type: str | None = None) -> dict:
+        params = {"entry_type": entry_type} if entry_type else None
+        key = f"metislib:ebook:{ebook_id}:{entry_type or 'auto'}"
+        return await self._cached_get(key, f"/catalog/{ebook_id}", params=params, ttl=CACHE_TTL_MEDIUM)
 
     async def get_featured(self) -> dict:
         return await self._cached_get("metislib:featured", "/catalog", params={"featured": True, "limit": 10})

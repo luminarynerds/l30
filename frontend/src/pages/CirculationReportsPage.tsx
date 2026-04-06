@@ -654,7 +654,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.patron_name}</p>
                       </div>
                       <span className="text-sm font-medium text-red-600 dark:text-red-400 whitespace-nowrap">
-                        {item.days_overdue} days late
+                        {item.days_overdue} {item.days_overdue === 1 ? 'day' : 'days'} late
                       </span>
                     </div>
                   ))}

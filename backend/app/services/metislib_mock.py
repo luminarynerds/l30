@@ -145,7 +145,7 @@ class MetisLibMockClient:
             "pages": (total + per_page - 1) // per_page,
         }
 
-    async def get_ebook(self, ebook_id: int) -> dict:
+    async def get_ebook(self, ebook_id: int, entry_type: str | None = None) -> dict:
         """Get full detail for a single ebook."""
         for ebook in self.MOCK_EBOOKS:
             if ebook["id"] == ebook_id:

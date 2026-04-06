@@ -29,6 +29,14 @@ os.environ.setdefault("LOG_FORMAT", "text")
 os.environ.setdefault("SENTRY_DSN", "")
 os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 os.environ.setdefault("STORAGE_LOCAL_PATH", "/tmp/l30_test_uploads")
+os.environ.setdefault("TRUSTED_HOSTS", "localhost,test,testserver")
+# MetisLib integration - enable with mock client for tests
+os.environ.setdefault("METISLIB_ENABLED", "true")
+os.environ.setdefault("METISLIB_MOCK", "true")
+os.environ.setdefault("METISLIB_BASE_URL", "http://localhost:8803")
+os.environ.setdefault("METISLIB_API_KEY", "test-metislib-key")
+os.environ.setdefault("METISLIB_LIBRARY_ID", "l30_test")
+os.environ.setdefault("METISLIB_TIMEOUT_SECONDS", "5")
 
 
 def _check_database_availability_sync(db_url: str) -> bool:

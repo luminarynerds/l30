@@ -184,6 +184,28 @@ export default function AboutPage(): React.ReactElement {
         </div>
       </section>
 
+      {/* A Note From the Director */}
+      <section className="py-10 bg-earth-50 dark:bg-earth-900">
+        <div className="container mx-auto px-4 max-w-3xl">
+          <div className="flex items-start gap-6">
+            <div className="flex-shrink-0 w-12 h-12 bg-lsc-orange/10 rounded-full flex items-center justify-center mt-1">
+              <Heart className="w-6 h-6 text-lsc-orange" />
+            </div>
+            <div>
+              <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+                A Note From the Director
+              </h2>
+              <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-3">
+                I started this library because I believe the tools we build should belong to the communities that use them. When we looked at how digital lending works today &mdash; the licensing fees, the restrictions, the corporate gatekeeping &mdash; we decided to build our own path. Every piece of software that runs this library is ours. Every ebook in our indie collection goes directly to the author. Every dollar stays in the community.
+              </p>
+              <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
+                We&apos;re small. We&apos;re scrappy. And we&apos;re proving that a library can own its digital future without a six-figure vendor contract. If you&apos;re a librarian, an author, or just someone who believes public knowledge matters &mdash; we&apos;d love to hear from you.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* By the Numbers */}
       <section className="py-10 bg-sage-100 dark:bg-sage-900">
         <div className="container mx-auto px-4">
@@ -678,6 +700,36 @@ export default function AboutPage(): React.ReactElement {
           ) : (
             <p className="text-center text-earth-600 dark:text-earth-300">{t('about.branchInformationComingSoon')}</p>
           )}
+        </div>
+      </section>
+
+      {/* Roadmap */}
+      <section className="py-12 bg-earth-50 dark:bg-earth-900">
+        <div className="container mx-auto px-4 max-w-3xl">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="flex-shrink-0 w-10 h-10 bg-lsc-orange/10 rounded-full flex items-center justify-center">
+              <Target className="w-5 h-5 text-lsc-orange" />
+            </div>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              What&apos;s Next
+            </h2>
+          </div>
+          <div className="space-y-4">
+            {[
+              { quarter: 'Q2 2026', milestone: '5 pilot libraries using MetisLib', status: 'in-progress' },
+              { quarter: 'Q3 2026', milestone: 'First author payout report published', status: 'upcoming' },
+              { quarter: 'Q4 2026', milestone: '50+ indie authors, 1,000+ ebook titles', status: 'upcoming' },
+              { quarter: '2027', milestone: 'Open-source release of library tools', status: 'upcoming' },
+            ].map((item) => (
+              <div key={item.quarter} className="flex items-center gap-4">
+                <span className="flex-shrink-0 w-20 text-right text-sm font-bold text-lsc-orange">
+                  {item.quarter}
+                </span>
+                <div className={`flex-shrink-0 w-3 h-3 rounded-full ${item.status === 'in-progress' ? 'bg-lsc-orange animate-pulse' : 'bg-earth-300 dark:bg-earth-600'}`} />
+                <p className="text-earth-700 dark:text-earth-300 text-sm">{item.milestone}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
