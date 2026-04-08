@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronUp, Heart, Mail } from 'lucide-react'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { useLibraryInfo } from '@/contexts/LibraryInfoContext'
 
 const BlueskyIcon = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} {...props}>
@@ -63,6 +63,7 @@ function getLibraryStatus(): { isOpen: boolean; statusText: string; statusKey: s
 export default function Footer() {
   const { t } = useTranslation()
   const { isFeatureEnabled } = useOrganizationFeatures()
+  const { library } = useLibraryInfo()
   const [showBackToTop, setShowBackToTop] = useState(false)
   const libraryStatus = useMemo(() => getLibraryStatus(), [])
 
@@ -103,9 +104,10 @@ export default function Footer() {
   ]
 
   const socialLinks = [
-    { href: 'https://bsky.app/profile/library2030.org', label: 'Bluesky', icon: BlueskyIcon },
-    { href: 'https://mastodon.social/@library2030', label: 'Mastodon', icon: MastodonIcon },
-    { href: `mailto:${CONTACT_EMAIL}`, label: t('footer.emailUs'), icon: Mail },
+    ...(library.social.bluesky ? [{ href: library.social.bluesky, label: 'Bluesky', icon: BlueskyIcon }] : []),
+    ...(library.social.mastodon ? [{ href: library.social.mastodon, label: 'Mastodon', icon: MastodonIcon }] : []),
+    ...(library.social.facebook ? [{ href: library.social.facebook, label: 'Facebook', icon: Mail }] : []),
+    { href: `mailto:${library.contact.contact_email || library.contact.email || ''}`, label: t('footer.emailUs'), icon: Mail },
   ]
 
   return (
@@ -120,7 +122,7 @@ export default function Footer() {
           {/* Top row: branding + status */}
           <div className="flex flex-wrap items-start justify-between gap-4 sm:gap-6 mb-8 sm:mb-10">
             <div>
-              <span className="font-semibold text-base tracking-tight" style={{ color: '#FFFFFF' }}>{t('components.footer.littleSchittCreekRegionalLibrary')}</span>
+              <span className="font-semibold text-base tracking-tight" style={{ color: '#FFFFFF' }}>{library.name}</span>
               <div className="flex items-center gap-2 mt-2">
                 <span
                   className={`inline-flex items-center gap-1.5 text-xs font-mono ${
@@ -136,7 +138,7 @@ export default function Footer() {
                   {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
                 </span>
               </div>
-              <p className="text-xs text-[#908F89] mt-1 font-mono">(555) 123-4567</p>
+              <p className="text-xs text-[#908F89] mt-1 font-mono">{library.contact.phone}</p>
             </div>
 
             <div className="flex items-center gap-1">
@@ -216,7 +218,7 @@ export default function Footer() {
           {/* Copyright */}
           <div className="border-t border-[#2A2A28] pt-6">
             <p className="text-xs text-[#908F89] font-mono">
-              {t('footer.copyright')}
+              &copy; {new Date().getFullYear()} {library.copyright_holder || library.name}
             </p>
           </div>
         </div>

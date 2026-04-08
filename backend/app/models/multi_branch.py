@@ -187,6 +187,23 @@ class LibrarySystem(TimestampMixin, Base):
     phone = Column(String(20))
     fax = Column(String(20))
 
+    # Department emails (optional, for public display)
+    contact_email = Column(String(255))  # General inquiries (e.g. howdy@...)
+    privacy_email = Column(String(255))
+    giving_email = Column(String(255))
+    events_email = Column(String(255))
+    makerspace_email = Column(String(255))
+
+    # Social media links
+    social_bluesky = Column(String(255))
+    social_mastodon = Column(String(255))
+    social_facebook = Column(String(255))
+    social_instagram = Column(String(255))
+
+    # Branding
+    copyright_holder = Column(String(255))  # e.g. "L30 Community Library"
+    short_name = Column(String(50))  # Compact display name
+
     # Address
     address_line1 = Column(String(100))
     address_line2 = Column(String(100))

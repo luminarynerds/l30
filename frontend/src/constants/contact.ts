@@ -1,9 +1,17 @@
 /**
  * Contact Information Constants
  *
- * Centralized email addresses and contact info to avoid hardcoding
- * throughout the codebase. Update these values in one place when
- * contact details change.
+ * MIGRATION NOTE: These static constants are kept for backward compatibility.
+ * New code should use the `useLibraryInfo()` hook from
+ * `@/contexts/LibraryInfoContext` instead — it reads the library's identity
+ * from the database so another library can plug in their info without
+ * changing code.
+ *
+ * Example:
+ *   const { library } = useLibraryInfo()
+ *   library.contact.contact_email  // replaces CONTACT_EMAIL
+ *   library.contact.phone          // replaces CONTACT_PHONE
+ *   library.address.city           // replaces LIBRARY_CITY
  */
 
 // Primary contact email

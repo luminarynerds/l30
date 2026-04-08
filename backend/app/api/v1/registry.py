@@ -106,6 +106,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     metislib_ebooks = _lazy_import('app.api.v1.metislib_ebooks')
     overflow_webhook = _lazy_import('app.api.v1.overflow_webhook')
 
+    library_info = _lazy_import('app.api.v1.library_info')
+    app.include_router(library_info.router, prefix="/api/v1")
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(account_security.router, prefix="/api/v1")
     app.include_router(catalog.router, prefix="/api/v1")

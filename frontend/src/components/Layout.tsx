@@ -4,6 +4,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom'
 import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Heart, Phone as PhoneIcon } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
+import { useLibraryInfo } from '../contexts/LibraryInfoContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import { useTranslation } from '../i18n/I18nContext'
@@ -79,6 +80,7 @@ export default function Layout(): React.ReactElement {
   const { isDark, toggleTheme } = useThemeToggle()
   const { preferences } = usePreferences()
   const { isFeatureEnabled } = useOrganizationFeatures()
+  const { library } = useLibraryInfo()
   const { isSticky, isVisible } = useStickyHeader(80)
   const { isEssentialsMode, toggleMode, isLoading } = useEssentialsMode()
   const { settings: accessibilitySettings, updateSetting: updateAccessibilitySetting } = useAccessibility()
@@ -654,8 +656,8 @@ export default function Layout(): React.ReactElement {
                 className="lg:hidden flex items-center gap-2 shrink-0 text-base font-bold text-earth-900 dark:text-white whitespace-normal"
               >
                 <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
-                <span className="hidden sm:inline">{t('components.layout.littleSchittCreekRegionalLibrary')}</span>
-                <span className="sm:hidden">L30</span>
+                <span className="hidden sm:inline">{library.name}</span>
+                <span className="sm:hidden">{library.short_name || library.code}</span>
               </Link>
               <div className="flex lg:hidden items-center gap-1">
                 {isStaffUser && <HeaderSOSButton variant="mobile" />}

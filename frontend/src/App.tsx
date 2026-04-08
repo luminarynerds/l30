@@ -3,6 +3,7 @@ import { AuthProvider } from './contexts/AuthContext'
 import { EssentialsModeProvider } from './contexts/EssentialsModeContext'
 import { PreferencesProvider } from './contexts/PreferencesContext'
 import { OrganizationFeaturesProvider } from './contexts/OrganizationFeaturesContext'
+import { LibraryInfoProvider } from './contexts/LibraryInfoContext'
 import { OnboardingProvider } from './contexts/OnboardingContext'
 import { UnifiedAccessibilityProvider } from './features/accessibility'
 import { I18nProvider } from './i18n/I18nContext'
@@ -38,6 +39,7 @@ const queryClient = new QueryClient({
 export default function App(): React.ReactElement {
   return (
     <QueryClientProvider client={queryClient}>
+      <LibraryInfoProvider>
       <I18nProvider>
         <AuthProvider>
           <EssentialsModeProvider>
@@ -58,6 +60,7 @@ export default function App(): React.ReactElement {
           </EssentialsModeProvider>
         </AuthProvider>
       </I18nProvider>
+      </LibraryInfoProvider>
     </QueryClientProvider>
   )
 }
