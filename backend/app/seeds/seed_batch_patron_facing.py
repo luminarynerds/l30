@@ -82,7 +82,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
             new_id = r2.scalar()
             program_ids.append(new_id)
         print(f"    Reading programs now: {len(program_ids)}")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 2. READING REGISTRATIONS — 35 patrons registered
@@ -114,7 +114,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
             reg_ids_map.append((reg_id, uid, pid))
             reg_count += 1
         print(f"    Created {reg_count} reading registrations")
-        await session.commit()
+        await session.flush()
     else:
         # Load existing registrations for log entries
         rr = await session.execute(text("SELECT id, user_id, program_id FROM reading_registrations"))
@@ -197,7 +197,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
             })
             log_count += 1
         print(f"    Created {log_count} reading log entries")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 4. READING PRIZES — 10 prizes
@@ -233,7 +233,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
                 "sort": sort, "creator": random.choice(staff_ids), "now": now,
             })
         print(f"    Created {len(prizes)} reading prizes")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 5. READING ACHIEVEMENTS — ~30 patrons linked
@@ -275,7 +275,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
                 })
                 ra_count += 1
         print(f"    Created {ra_count} reading achievements")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 6. EBOOK FEATURED — 10 featured displays
@@ -309,7 +309,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
                 "added_by": random.choice(staff_ids), "now": now,
             })
         print(f"    Created {len(featured)} featured ebook displays")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 7. STORYTIME ATTENDANCE — 60 records
@@ -367,7 +367,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
             })
             att_count += 1
         print(f"    Created {att_count} storytime attendance records")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 8. STORYTIME CRAFTS — 12 craft projects
@@ -461,7 +461,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
                 "notes": notes,
             })
         print(f"    Created {len(crafts)} storytime crafts")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 9. CERTIFICATE TEMPLATES — 4 templates
@@ -506,7 +506,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
             })
             template_ids.append(r2.scalar())
         print(f"    Created {len(templates)} certificate templates")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 10. CERTIFICATES — ~20 earned certificates
@@ -533,7 +533,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
             })
             cert_count += 1
         print(f"    Created {cert_count} certificates")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 11. FAQ CHATBOT CONVERSATIONS — 18 conversations
@@ -614,7 +614,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
                 "created": _past(random.randint(1, 120)),
             })
         print(f"    Created {len(conversations)} chatbot conversations")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 12. FAQ ANALYTICS — usage stats
@@ -659,7 +659,7 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
                 "signage": signage, "signage_pri": signage_pri,
             })
         print(f"    Created {len(analytics)} FAQ analytics entries")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # FIX SEQUENCES
@@ -679,6 +679,6 @@ async def seed_batch_patron_facing(session: AsyncSession) -> bool:
         except Exception:
             pass  # Some tables might not have standard sequence naming
 
-    await session.commit()
+    await session.flush()
     print("  Patron-facing batch seeding complete!")
     return True

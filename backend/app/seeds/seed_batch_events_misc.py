@@ -80,7 +80,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             })
             campaign_ids_created.append(r2.scalar())
         print(f"    Created {len(campaigns_data)} event marketing campaigns")
-        await session.commit()
+        await session.flush()
 
     # Fetch campaign IDs for dependent tables
     emc_r = await session.execute(text("SELECT id FROM event_marketing_campaigns ORDER BY id"))
@@ -133,7 +133,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "token": _tok(), "created": _past(random.randint(1, 60)),
             })
         print(f"    Created {len(feedback_items)} event feedback entries")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 2. EVENT FLYERS + EVENT GRAPHICS
@@ -166,7 +166,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "staff": random.choice(staff_ids), "created": _past(random.randint(5, 60)),
             })
         print(f"    Created {len(flyers)} event flyers")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM event_graphics"))
     if r.scalar() == 0 and emc_ids:
@@ -198,7 +198,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "created": _past(random.randint(5, 60)),
             })
         print(f"    Created {len(graphics)} event graphics")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 4. CAMPAIGN RECIPIENTS  (FK -> marketing_campaigns, not event_marketing_campaigns)
@@ -242,7 +242,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} campaign recipients")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 5. EVENT DISTRIBUTIONS + EVENT REGISTRATION SOURCES
@@ -271,7 +271,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} event distributions")
-        await session.commit()
+        await session.flush()
 
     reg_r = await session.execute(text("SELECT id FROM event_registrations ORDER BY id"))
     reg_ids = [r[0] for r in reg_r.fetchall()]
@@ -305,7 +305,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "created": _past(random.randint(1, 30)),
             })
         print(f"    Created {len(sources)} event registration sources")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 6. EVENT REVIEW RESPONSES + REPEAT ATTENDEES + SHARED EVENTS
@@ -338,7 +338,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "content": content, "is_staff": is_staff,
             })
         print(f"    Created {len(responses)} event review responses")
-        await session.commit()
+        await session.flush()
 
     st_r = await session.execute(text("SELECT id FROM storytime_sessions ORDER BY id"))
     st_ids = [r[0] for r in st_r.fetchall()]
@@ -375,7 +375,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "status": status,
             })
         print(f"    Created {len(attendees)} repeat attendees")
-        await session.commit()
+        await session.flush()
 
     op_r = await session.execute(text("SELECT id FROM outreach_partners ORDER BY id"))
     op_ids = [r[0] for r in op_r.fetchall()]
@@ -412,7 +412,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "staff": random.choice(staff_ids),
             })
         print(f"    Created {len(shared)} shared events")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 7. SOCIAL MEDIA CONFIGS + SOCIAL SHARING CONFIG
@@ -440,7 +440,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "staff": random.choice(staff_ids), "created": _past(120),
             })
         print(f"    Created {len(configs)} social media configs")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM social_sharing_config"))
     if r.scalar() == 0:
@@ -460,7 +460,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                     :staff, :created, :created)
         """), {"staff": random.choice(staff_ids), "created": _past(90)})
         print("    Created 1 social sharing config")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 8. GENERATED MARKETING CONTENT + SUBSCRIBER INTERESTS
@@ -493,7 +493,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "staff": random.choice(staff_ids), "created": _past(random.randint(1, 60)),
             })
         print(f"    Created {len(content_items)} generated marketing content items")
-        await session.commit()
+        await session.flush()
 
     # subscriber_interests requires interest_categories — check if any exist
     ic_r = await session.execute(text("SELECT id FROM interest_categories ORDER BY id"))
@@ -514,7 +514,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                     """), {"sid": sid, "cid": cid, "sub_at": _past(random.randint(1, 90))})
                     count += 1
         print(f"    Created {count} subscriber interests")
-        await session.commit()
+        await session.flush()
     elif not ic_ids:
         print("  Skipping subscriber_interests — no interest_categories exist")
 
@@ -529,14 +529,14 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding notification_queue...")
         notifs = [
-            ("hold_ready", "sent", "Hold Ready for Pickup", "<p>Great news! Your hold is ready for pickup at the front desk.</p>"),
-            ("due_date_reminder", "sent", "Items Due Soon", "<p>You have items due in 3 days. Please return or renew them.</p>"),
-            ("overdue_notice", "pending", "Overdue Notice", "<p>Your borrowed items are now overdue. Please return them soon.</p>"),
-            ("hold_expiring", "sent", "Hold Expiring Soon", "<p>Your hold will expire in 48 hours. Please pick it up.</p>"),
-            ("checkout_receipt", "sent", "Checkout Confirmation", "<p>Your checkout has been confirmed.</p>"),
+            ("hold_ready", "SENT", "Hold Ready for Pickup", "<p>Great news! Your hold is ready for pickup at the front desk.</p>"),
+            ("due_date_reminder", "SENT", "Items Due Soon", "<p>You have items due in 3 days. Please return or renew them.</p>"),
+            ("overdue_notice", "PENDING", "Overdue Notice", "<p>Your borrowed items are now overdue. Please return them soon.</p>"),
+            ("hold_expiring", "SENT", "Hold Expiring Soon", "<p>Your hold will expire in 48 hours. Please pick it up.</p>"),
+            ("checkout_receipt", "SENT", "Checkout Confirmation", "<p>Your checkout has been confirmed.</p>"),
             ("event_reminder", "FAILED", "Event Reminder", "<p>Reminder: your registered event is coming up soon.</p>"),
-            ("welcome_email", "cancelled", "Welcome to the Library", "<p>Welcome! Your library account has been created.</p>"),
-            ("daily_digest", "pending", "Your Daily Library Digest", "<p>Here is your daily library activity summary.</p>"),
+            ("welcome_email", "CANCELLED", "Welcome to the Library", "<p>Welcome! Your library account has been created.</p>"),
+            ("overdue_notice", "PENDING", "Your Daily Library Digest", "<p>Here is your daily library activity summary.</p>"),
         ]
         for ntype, status, subject, body in notifs:
             uid = random.choice(all_ids)
@@ -554,11 +554,11 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "email": f"user{uid}@example.com",
                 "subject": subject, "body": body,
                 "scheduled": scheduled,
-                "sent": scheduled + timedelta(seconds=30) if status == "sent" else None,
+                "sent": scheduled + timedelta(seconds=30) if status == "SENT" else None,
                 "retry": 0 if status != "FAILED" else 3,
             })
         print(f"    Created {len(notifs)} notification queue entries")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM notification_history"))
     if r.scalar() == 0:
@@ -582,7 +582,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} notification history entries")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM notification_metrics"))
     if r.scalar() == 0:
@@ -611,7 +611,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} notification metrics entries")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 11. SMS TEMPLATES + SMS QUEUE + SMS DELIVERY LOG + SMS COST RECORDS + SMS OPT OUTS
@@ -643,7 +643,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "staff": random.choice(staff_ids),
             })
         print(f"    Created {len(templates)} SMS templates")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM sms_queue"))
     if r.scalar() == 0:
@@ -685,7 +685,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             })
             sms_q_ids.append(r2.scalar())
         print(f"    Created {len(sms_items)} SMS queue entries")
-        await session.commit()
+        await session.flush()
 
     sq_r = await session.execute(text("SELECT id FROM sms_queue ORDER BY id"))
     sq_ids = [r[0] for r in sq_r.fetchall()]
@@ -703,7 +703,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 """), {"sqid": sqid, "prev": prev, "new": new})
                 count += 1
         print(f"    Created {count} SMS delivery log entries")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM sms_cost_records"))
     if r.scalar() == 0:
@@ -729,7 +729,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} SMS cost records")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM sms_opt_outs"))
     if r.scalar() == 0:
@@ -755,7 +755,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "active": active,
             })
         print(f"    Created {len(opt_outs)} SMS opt-out records")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 12. EMAIL UNSUBSCRIBE TOKENS
@@ -786,7 +786,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "expires": _future(90),
             })
         print(f"    Created {len(tokens)} email unsubscribe tokens")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 13. PRINT NOTICE BATCHES + PRINT NOTICES + PRINT NOTICE HISTORY + COST CONFIG
@@ -829,7 +829,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             })
             batch_ids_created.append(r2.scalar())
         print(f"    Created {len(batches)} print notice batches")
-        await session.commit()
+        await session.flush()
 
     pnb_r = await session.execute(text("SELECT id FROM print_notice_batches ORDER BY id"))
     pnb_ids = [r[0] for r in pnb_r.fetchall()]
@@ -861,7 +861,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} print notices")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM print_notice_history"))
     if r.scalar() == 0:
@@ -889,7 +889,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} print notice history entries")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM print_notice_cost_config"))
     if r.scalar() == 0:
@@ -904,7 +904,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                     true, :eff, 'Current USPS rates as of Jan 2026', :staff)
         """), {"eff": datetime(2026, 1, 1, tzinfo=utc), "staff": random.choice(staff_ids)})
         print("    Created 1 print notice cost config")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 14. WELCOME PACKETS + ASSEMBLIES + DISTRIBUTIONS
@@ -939,7 +939,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "created": _past(120),
             })
         print(f"    Created {len(packets)} welcome packets")
-        await session.commit()
+        await session.flush()
 
     wp_r = await session.execute(text("SELECT id FROM welcome_packets ORDER BY id"))
     wp_ids = [r[0] for r in wp_r.fetchall()]
@@ -968,7 +968,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} welcome packet assemblies")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM welcome_packet_distributions"))
     if r.scalar() == 0 and wp_ids:
@@ -995,7 +995,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} welcome packet distributions")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 15. ORIENTATION SCHEDULES + PRE-ARRIVAL CHECKLIST ITEMS
@@ -1033,7 +1033,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                     "status": random.choice(["completed", "completed", "pending"]),
                 })
         print(f"    Created {len(ob_ids) * len(activities)} orientation schedule entries")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM pre_arrival_checklist_items"))
     if r.scalar() == 0 and ob_ids:
@@ -1067,7 +1067,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                     "completed_by": assigned if status == "completed" else None,
                 })
         print(f"    Created {len(ob_ids) * len(items)} pre-arrival checklist items")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 16. DONATION RECORDS
@@ -1118,7 +1118,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "staff": random.choice(staff_ids), "created": _past(random.randint(1, 90)),
             })
         print(f"    Created {len(donations)} donation records")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 17. BUDGET ITEMS + BUDGET ALLOCATIONS + BUDGET TRANSACTIONS
@@ -1164,7 +1164,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                     "code": code, "dept": category,
                 })
             print(f"    Created {len(items)} budget items")
-            await session.commit()
+            await session.flush()
 
         r = await session.execute(text("SELECT COUNT(*) FROM budget_allocations"))
         if r.scalar() == 0:
@@ -1190,7 +1190,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                     "staff": random.choice(staff_ids),
                 })
             print(f"    Created {len(allocs)} budget allocations")
-            await session.commit()
+            await session.flush()
 
         r = await session.execute(text("SELECT COUNT(*) FROM budget_transactions"))
         if r.scalar() == 0:
@@ -1221,7 +1221,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                     "staff": random.choice(staff_ids),
                 })
             print(f"    Created {len(txns)} budget transactions")
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 18. FOUND ITEMS + STORAGE LOCATIONS + PHOTOS
@@ -1251,7 +1251,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "verify": secure, "restricted": restricted,
             })
         print(f"    Created {len(locations)} found item storage locations")
-        await session.commit()
+        await session.flush()
 
     fsl_r = await session.execute(text("SELECT id FROM found_item_storage_locations ORDER BY id"))
     fsl_ids = [r[0] for r in fsl_r.fetchall()]
@@ -1310,7 +1310,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             """), {"slid": slid})
 
         print(f"    Created {len(items)} found items")
-        await session.commit()
+        await session.flush()
 
     fi_r = await session.execute(text("SELECT id FROM found_items ORDER BY id"))
     found_ids = [r[0] for r in fi_r.fetchall()]
@@ -1335,7 +1335,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} found item photos")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 19. WORKFLOWS + WORKFLOW STEPS + WORKFLOW EXECUTIONS
@@ -1369,7 +1369,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             })
             wf_ids_created.append(r2.scalar())
         print(f"    Created {len(wf_data)} workflows")
-        await session.commit()
+        await session.flush()
 
     wf_r = await session.execute(text("SELECT id FROM workflows ORDER BY id"))
     wf_ids = [r[0] for r in wf_r.fetchall()]
@@ -1419,7 +1419,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                     })
                     count += 1
         print(f"    Created {count} workflow steps")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM workflow_executions"))
     if r.scalar() == 0 and wf_ids:
@@ -1443,7 +1443,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 })
                 count += 1
         print(f"    Created {count} workflow executions")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 20. NOTE TEMPLATES + NOTE AUDITS
@@ -1474,7 +1474,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "created": _past(random.randint(30, 180)),
             })
         print(f"    Created {len(templates)} note templates")
-        await session.commit()
+        await session.flush()
 
     pn_r = await session.execute(text("SELECT id FROM patron_notes ORDER BY id"))
     pn_ids = [r[0] for r in pn_r.fetchall()]
@@ -1500,7 +1500,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} note audits")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 21. SEASONAL FAQS + POPULAR BOOK CLUB PICKS
@@ -1535,7 +1535,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "staff": random.choice(staff_ids),
             })
         print(f"    Created {len(faqs)} seasonal FAQs")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM popular_book_club_picks"))
     if r.scalar() == 0 and catalog_ids:
@@ -1566,7 +1566,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             })
             count += 1
         print(f"    Created {count} popular book club picks")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 22. STAFF AUTHOR LISTS + ITEMS
@@ -1591,10 +1591,13 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "staff": random.choice(staff_ids), "created": _past(random.randint(10, 60)),
             })
         print(f"    Created {len(lists)} staff author lists")
-        await session.commit()
+        await session.flush()
 
     sal_r = await session.execute(text("SELECT id FROM staff_author_lists ORDER BY id"))
     sal_ids = [r[0] for r in sal_r.fetchall()]
+
+    ia_r = await session.execute(text("SELECT id FROM indie_authors ORDER BY id"))
+    ia_ids = [r[0] for r in ia_r.fetchall()]
 
     r = await session.execute(text("SELECT COUNT(*) FROM staff_author_list_items"))
     if r.scalar() == 0 and sal_ids and ia_ids:
@@ -1628,7 +1631,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                     })
                     count += 1
         print(f"    Created {count} staff author list items")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 23. VIDEO TUTORIALS + DISCUSSION GUIDES + MULTILINGUAL RESOURCES
@@ -1660,7 +1663,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "created": _past(random.randint(30, 180)),
             })
         print(f"    Created {len(tutorials)} video tutorials")
-        await session.commit()
+        await session.flush()
 
     bcm_r = await session.execute(text("SELECT id FROM book_club_meetings ORDER BY id"))
     bcm_ids = [r[0] for r in bcm_r.fetchall()]
@@ -1698,7 +1701,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "created": _past(random.randint(5, 90)),
             })
         print(f"    Created {len(guides)} discussion guides")
-        await session.commit()
+        await session.flush()
 
     r = await session.execute(text("SELECT COUNT(*) FROM multilingual_resources"))
     if r.scalar() == 0:
@@ -1733,7 +1736,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "created": _past(random.randint(30, 180)),
             })
         print(f"    Created {len(resources)} multilingual resources")
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # FIX SEQUENCES
@@ -1771,6 +1774,6 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         except Exception:
             pass
 
-    await session.commit()
+    await session.flush()
     print("  Events/misc batch seeding complete!")
     return True

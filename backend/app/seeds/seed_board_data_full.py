@@ -104,7 +104,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                 "now": now
             })
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {len(board_data)} board members")
 
     # Get board member IDs
@@ -165,7 +165,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                 "now": now
             })
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {len(committees_data)} committees")
 
     # Get committee IDs
@@ -215,7 +215,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                 })
                 count += 1
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {count} committee member assignments")
 
     # ════════════════════════════════════════════════════════════════
@@ -273,7 +273,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                 "now": now
             })
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {len(meetings)} board meetings")
 
     # Get meeting IDs
@@ -306,15 +306,16 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
 
         count = 0
         for mtg_id in meeting_ids:
-            for item_num, title, presenter, desc, action, duration, requires_action, action_type in agenda_templates:
+            for sort_idx, (item_num, title, presenter, desc, action, duration, requires_action, action_type) in enumerate(agenda_templates, 1):
                 await session.execute(text("""
                     INSERT INTO agenda_items
                     (meeting_id, item_number, title, description, presenter, estimated_duration_minutes,
                      requires_action, action_type, sort_order, created_at, updated_at)
-                    VALUES (:mtg_id, :item_num, :title, :desc, :presenter, :duration, :req_action, :action_type, :item_num, :now, :now)
+                    VALUES (:mtg_id, :item_num, :title, :desc, :presenter, :duration, :req_action, :action_type, :sort_ord, :now, :now)
                 """), {
                     "mtg_id": mtg_id,
-                    "item_num": item_num,
+                    "item_num": str(item_num),
+                    "sort_ord": sort_idx,
                     "title": title,
                     "desc": desc or f"See {title.lower()} agenda",
                     "presenter": presenter,
@@ -325,7 +326,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                 })
                 count += 1
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {count} agenda items")
 
     # ════════════════════════════════════════════════════════════════
@@ -368,7 +369,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                 })
                 count += 1
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {count} attendance records")
 
     # ════════════════════════════════════════════════════════════════
@@ -427,7 +428,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
             })
             count += 1
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {count} minutes records")
 
     # ════════════════════════════════════════════════════════════════
@@ -473,10 +474,10 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
             await session.execute(text("""
                 INSERT INTO board_documents
                 (document_type, title, description, filename, file_path, file_size_bytes, mime_type,
-                 status, published_date, published_by_id, is_public, is_confidential,
+                 version_number, status, published_date, published_by_id, is_public, is_confidential,
                  meeting_id, created_at, updated_at, created_by_id)
                 VALUES (:dtype, :title, :desc, :filename, :filepath, :size, 'application/pdf',
-                        :status, :pub_date, :user_id, true, false,
+                        1, :status, :pub_date, :user_id, true, false,
                         :mtg_id, :now, :now, :user_id)
             """), {
                 "dtype": dtype,
@@ -493,7 +494,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
             })
             count += 1
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {count} board documents")
 
     # ════════════════════════════════════════════════════════════════
@@ -554,7 +555,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
             })
             count += 1
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {count} board votes")
 
     # ════════════════════════════════════════════════════════════════
@@ -626,7 +627,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
             })
             count += 1
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {count} board motions")
 
     # ════════════════════════════════════════════════════════════════
@@ -700,7 +701,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
             })
             count += 1
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {count} board resolutions")
 
     # ════════════════════════════════════════════════════════════════
@@ -758,7 +759,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                 })
                 count += 1
 
-        await session.commit()
+        await session.flush()
         print(f"    Created {count} action items")
 
     print("  Board governance seed completed successfully!")
@@ -779,6 +780,6 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
     await session.execute(text("ANALYZE board_motions"))
     await session.execute(text("ANALYZE board_resolutions"))
     await session.execute(text("ANALYZE meeting_action_items"))
-    await session.commit()
+    await session.flush()
 
     return True
