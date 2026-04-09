@@ -265,6 +265,7 @@ export default function SelectionListPage(): React.ReactElement {
   }
 
   return (
+    <StaffLayout title="Selection List">
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
@@ -421,8 +422,7 @@ export default function SelectionListPage(): React.ReactElement {
                     const pendingIds = pendingItems.map(i => i.id)
                     const pendingIndex = pendingItems.findIndex(i => i.id === item.id)
                     return (
-
-    <StaffLayout title="Selection List">                    <tr key={item.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
+                    <tr key={item.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
                       <td className="py-3 px-4">
                         {item.status === 'pending' && (
                           <input
@@ -464,7 +464,6 @@ export default function SelectionListPage(): React.ReactElement {
                         </button>
                       </td>
                     </tr>
-                  </StaffLayout>
   )})}
 
                 </tbody>
@@ -758,5 +757,6 @@ export default function SelectionListPage(): React.ReactElement {
         />
       </div>
     </div>
+    </StaffLayout>
   )
 }

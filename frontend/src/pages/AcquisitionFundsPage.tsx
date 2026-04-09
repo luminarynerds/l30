@@ -147,6 +147,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
   ) || { initial: 0, current: 0, encumbered: 0, spent: 0 }
 
   return (
+    <StaffLayout title="Acquisition Funds">
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
@@ -279,8 +280,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                       ? ((Number(fund.spent_amount) + Number(fund.encumbered_amount)) / Number(fund.allocated_amount)) * 100
                       : 0
                     return (
-
-    <StaffLayout title="Acquisition Funds">                      <tr key={fund.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
+                      <tr key={fund.id} className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/30">
                         <td className="py-3 px-4">
                           <div>
                             <p className="font-medium text-earth-900 dark:text-earth-100">{fund.name}</p>
@@ -319,7 +319,6 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                           </button>
                         </td>
                       </tr>
-                    </StaffLayout>
   )
                   })}
                 </tbody>
@@ -482,5 +481,6 @@ export default function AcquisitionFundsPage(): React.ReactElement {
         )}
       </div>
     </div>
+    </StaffLayout>
   )
 }
