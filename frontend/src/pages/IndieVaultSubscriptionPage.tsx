@@ -573,6 +573,15 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
             Browse cards as a patron
             <ChevronRight className="w-4 h-4" />
           </Link>
+          <a
+            href="/api/v1/library-pitch/pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-8 py-3 border-2 border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-800 font-semibold transition-colors"
+          >
+            Download 1-page overview (PDF)
+            <ChevronRight className="w-4 h-4" />
+          </a>
         </div>
       </section>
     </div>
