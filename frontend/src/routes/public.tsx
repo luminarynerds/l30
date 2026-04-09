@@ -191,12 +191,12 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="my-account/settings" element={<Navigate to="/account?tab=settings" replace />} />
       <Route path="home-delivery" element={withFeature('home_delivery_enabled', withAuth(<PatronHomeDeliveryPage />))} />
       <Route path="suggest-purchase" element={withAuth(<PurchaseRequestPage />)} />
-      <Route path="notifications" element={withAuth(<NotificationsPage />)} />
+      <Route path="notifications" element={withFeature('notifications_enabled', withAuth(<NotificationsPage />))} />
       <Route path="my-reading-insights" element={withFeature('gamification_enabled', withAuth(<MyReadingInsightsPage />))} />
       <Route path="book-clubs" element={withFeature('community_features_enabled', <BookClubsPage />)} />
       <Route path="book-clubs/:id" element={withFeature('community_features_enabled', <BookClubDetailPage />)} />
       <Route path="book-clubs/:id/discuss/:meetingId" element={withFeature('community_features_enabled', <BookClubDiscussionPage />)} />
-      <Route path="notifications/preferences" element={withAuth(<NotificationPreferencesPage />)} />
+      <Route path="notifications/preferences" element={withFeature('notifications_enabled', withAuth(<NotificationPreferencesPage />))} />
       <Route path="business" element={<BusinessResourcesPage />} />
       <Route path="community" element={<Navigate to="/help-guide#community" replace />} />
       <Route path="about" element={<Navigate to="/about/library" replace />} />
@@ -220,10 +220,10 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="hours" element={<Navigate to="/branches" replace />} />
       <Route path="privacy" element={<PrivacyPage />} />
       <Route path="terms" element={<TermsOfServicePage />} />
-      <Route path="announcements" element={<AnnouncementsPage />} />
+      <Route path="announcements" element={withFeature('notifications_enabled', <AnnouncementsPage />)} />
       <Route path="help" element={<KnowledgeBasePage />} />
       <Route path="knowledge-base" element={<KnowledgeBasePage />} />
-      <Route path="strategic-plan" element={<StrategicPlanPage />} />
+      <Route path="strategic-plan" element={withFeature('strategic_planning_enabled', <StrategicPlanPage />)} />
       <Route path="get-help" element={<GetHelpPage />} />
       <Route path="ask-librarian" element={<AskLibrarianPage />} />
       <Route path="transparency" element={<Navigate to="/transparency/material-costs" replace />} />
@@ -235,18 +235,18 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="resources/digital" element={<Navigate to="/digital" replace />} />
       <Route path="status" element={<StatusPage />} />
       <Route path="system-status" element={<SystemStatusPage />} />
-      <Route path="emergency-operations" element={withAuth(<EmergencyOperationsDashboardPage />)} />
-      <Route path="emergency-operations/status" element={withAuth(<EmergencyOperationsDashboardPage />)} />
-      <Route path="emergency-operations/offline-mode" element={withAuth(<EmergencyOperationsOfflineModePage />)} />
-      <Route path="emergency-operations/paper-backup" element={withAuth(<EmergencyOperationsPaperBackupPage />)} />
-      <Route path="emergency-operations/data-sync" element={withAuth(<EmergencyOperationsDataSyncPage />)} />
-      <Route path="emergency-operations/cascades" element={withAuth(<EmergencyOperationsCascadePage />)} />
-      <Route path="emergency-operations/closures" element={withAuth(<EmergencyOperationsClosurePage />)} />
-      <Route path="emergency-operations/service-priorities" element={withAuth(<EmergencyOperationsServicePriorityPage />)} />
-      <Route path="emergency-operations/recovery" element={withAuth(<EmergencyOperationsRecoveryPage />)} />
-      <Route path="emergency-operations/insurance" element={withAuth(<EmergencyOperationsInsurancePage />)} />
-      <Route path="emergency-operations/assessment" element={withAuth(<EmergencyOperationsAssessmentPage />)} />
-      <Route path="emergency-operations/community-hubs" element={withAuth(<EmergencyOperationsCommunityHubPage />)} />
+      <Route path="emergency-operations" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsDashboardPage />))} />
+      <Route path="emergency-operations/status" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsDashboardPage />))} />
+      <Route path="emergency-operations/offline-mode" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsOfflineModePage />))} />
+      <Route path="emergency-operations/paper-backup" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsPaperBackupPage />))} />
+      <Route path="emergency-operations/data-sync" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsDataSyncPage />))} />
+      <Route path="emergency-operations/cascades" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsCascadePage />))} />
+      <Route path="emergency-operations/closures" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsClosurePage />))} />
+      <Route path="emergency-operations/service-priorities" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsServicePriorityPage />))} />
+      <Route path="emergency-operations/recovery" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsRecoveryPage />))} />
+      <Route path="emergency-operations/insurance" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsInsurancePage />))} />
+      <Route path="emergency-operations/assessment" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsAssessmentPage />))} />
+      <Route path="emergency-operations/community-hubs" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsCommunityHubPage />))} />
       <Route path="youth" element={withFeature('community_features_enabled', <YouthPage />)} />
       <Route path="youth/homework-help" element={withFeature('community_features_enabled', <YouthHomeworkHelpPage />)} />
       <Route path="youth/coding-tracks" element={withAuth(withFeature('community_features_enabled', <YouthCodingTracksPage />))} />
@@ -302,7 +302,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="indie/author/:slug" element={withFeature('indie_platform_enabled', <IndieAuthorProfilePage />)} />
       <Route path="interlibrary-loan" element={withFeature('ill_enabled', withAuth(<InterlibraryLoanPage />))} />
       <Route path="ill" element={<Navigate to="/interlibrary-loan" replace />} />
-      <Route path="shift-swap" element={withAuth(<ShiftSwapBoard />, ['STAFF', 'ADMIN'])} />
+      <Route path="shift-swap" element={withFeature('staff_scheduling_enabled', withAuth(<ShiftSwapBoard />, ['STAFF', 'ADMIN']))} />
       <Route path="share-experience" element={<PatronPositivityPage />} />
       <Route path="my-reports" element={withAuth(<PatronReportsDashboardPage />)} />
       <Route path="library-stats" element={<PublicLibraryStatsPage />} />

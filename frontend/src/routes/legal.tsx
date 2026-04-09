@@ -13,10 +13,10 @@ const BankruptcyFilingsPage = lazy(() => import('../pages/BankruptcyFilingsPage'
 
 export const legalRoutes: React.ReactElement = (
   <>
-      <Route path="legal" element={<LegalResourcesPage />} />
-      <Route path="legal/calculators" element={<LegalCalculatorsPage />} />
-      <Route path="legal/wizard" element={withAuth(<LegalDocumentWizardPage />)} />
-      <Route path="legal/bankruptcy" element={<BankruptcyFilingsPage />} />
+      <Route path="legal" element={withFeature('legal_services_enabled', <LegalResourcesPage />)} />
+      <Route path="legal/calculators" element={withFeature('legal_services_enabled', <LegalCalculatorsPage />)} />
+      <Route path="legal/wizard" element={withFeature('legal_services_enabled', withAuth(<LegalDocumentWizardPage />))} />
+      <Route path="legal/bankruptcy" element={withFeature('legal_services_enabled', <BankruptcyFilingsPage />)} />
       <Route
         path="banned-books"
         element={withFeature('banned_books_tracking_enabled', <BannedBooksPage />)}

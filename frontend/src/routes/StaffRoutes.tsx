@@ -224,10 +224,10 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="rfid" element={<Auth><StaffRFIDPage /></Auth>} />
       <Route path="rfid/simulator" element={<RequireAuth requiredRoles={['ADMIN']}><RFIDSimulatorPage /></RequireAuth>} />
       <Route path="feature-flags" element={<Auth><StaffFeatureFlagsPage /></Auth>} />
-      <Route path="streaming" element={<Auth><StaffStreamingPage /></Auth>} />
-      <Route path="streaming/reports" element={<Auth><StreamingReportsPage /></Auth>} />
-      <Route path="panic-alerts" element={<Auth><StaffPanicAlertsPage /></Auth>} />
-      <Route path="medical-emergency" element={<Auth><StaffMedicalEmergencyPage /></Auth>} />
+      <Route path="streaming" element={<RequireFeature feature="streaming_enabled"><Auth><StaffStreamingPage /></Auth></RequireFeature>} />
+      <Route path="streaming/reports" element={<RequireFeature feature="streaming_enabled"><Auth><StreamingReportsPage /></Auth></RequireFeature>} />
+      <Route path="panic-alerts" element={<RequireFeature feature="emergency_services_enabled"><Auth><StaffPanicAlertsPage /></Auth></RequireFeature>} />
+      <Route path="medical-emergency" element={<RequireFeature feature="emergency_services_enabled"><Auth><StaffMedicalEmergencyPage /></Auth></RequireFeature>} />
       <Route path="knowledge-base" element={<Auth><StaffKnowledgeBase /></Auth>} />
       <Route path="indie-review" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffIndieReviewPage /></Auth></RequireFeature>} />
       <Route path="indie-settings" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieSettingsPage /></Auth></RequireFeature>} />
@@ -251,7 +251,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="rooms" element={<RequireFeature feature="meeting_rooms_enabled"><Auth><StaffRoomsPage /></Auth></RequireFeature>} />
       <Route path="patron-segmentation" element={<Auth><StaffPatronSegmentationPage /></Auth>} />
       <Route path="audit-logs" element={<Auth><StaffAuditLogPage /></Auth>} />
-      <Route path="sip2" element={<Auth><StaffSIP2Page /></Auth>} />
+      <Route path="sip2" element={<RequireFeature feature="sip2_rfid_enabled"><Auth><StaffSIP2Page /></Auth></RequireFeature>} />
       <Route path="content-flags" element={<Auth><StaffContentFlagsPage /></Auth>} />
       <Route path="review-responses" element={<Auth><StaffReviewResponsesPage /></Auth>} />
       <Route path="book-drop" element={<Auth><BookDropManagementPage /></Auth>} />
@@ -279,10 +279,10 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="lcsh" element={<Auth><StaffLCSHPage /></Auth>} />
       <Route path="audit-reversal" element={<Auth><StaffAuditReversalPage /></Auth>} />
       <Route path="releases" element={<Auth><ReleasesManagementPage /></Auth>} />
-      <Route path="shift-swap" element={<Auth><ShiftSwapBoard /></Auth>} />
-      <Route path="focus-time" element={<Auth><StaffFocusTimePage /></Auth>} />
-      <Route path="computers" element={<Auth><ComputersPage /></Auth>} />
-      <Route path="volunteers" element={<Auth><StaffVolunteerManagementPage /></Auth>} />
+      <Route path="shift-swap" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><ShiftSwapBoard /></Auth></RequireFeature>} />
+      <Route path="focus-time" element={<RequireFeature feature="staff_wellness_enabled"><Auth><StaffFocusTimePage /></Auth></RequireFeature>} />
+      <Route path="computers" element={<RequireFeature feature="tech_services_enabled"><Auth><ComputersPage /></Auth></RequireFeature>} />
+      <Route path="volunteers" element={<RequireFeature feature="volunteers_enabled"><Auth><StaffVolunteerManagementPage /></Auth></RequireFeature>} />
       <Route path="onboarding" element={<Auth><StaffOnboardingPage /></Auth>} />
       <Route path="workflows" element={<Auth><StaffWorkflowsPage /></Auth>} />
       <Route path="end-of-day" element={<Auth><EndOfDayPage /></Auth>} />
@@ -290,7 +290,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="audiobooks/review" element={<Auth><StaffAudiobookReviewPage /></Auth>} />
       <Route path="book-challenges" element={<RequireFeature feature="banned_books_tracking_enabled"><Auth><StaffBookChallengesPage /></Auth></RequireFeature>} />
       <Route path="end-of-shift" element={<Auth><EndOfShiftPage /></Auth>} />
-      <Route path="positivity" element={<Auth><StaffPositivityHubPage /></Auth>} />
+      <Route path="positivity" element={<RequireFeature feature="staff_wellness_enabled"><Auth><StaffPositivityHubPage /></Auth></RequireFeature>} />
       <Route path="events" element={<RequireFeature feature="events_enabled"><Auth><EventManagementPage /></Auth></RequireFeature>} />
       <Route path="attendance" element={<RequireFeature feature="events_enabled"><Auth><AttendanceTrackingPage /></Auth></RequireFeature>} />
       <Route path="interlibrary-loan" element={<RequireFeature feature="ill_enabled"><Auth><InterlibraryLoanPage /></Auth></RequireFeature>} />
@@ -300,10 +300,10 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="donations" element={<RequireFeature feature="acquisition_enabled"><Auth><StaffDonationsPage /></Auth></RequireFeature>} />
       <Route path="weeding" element={<Auth><StaffWeedingPage /></Auth>} />
       <Route path="processing" element={<RequireFeature feature="processing_queue_enabled"><Auth><StaffProcessingQueuePage /></Auth></RequireFeature>} />
-      <Route path="fines" element={<Auth><StaffFineManagementPage /></Auth>} />
+      <Route path="fines" element={<RequireFeature feature="financial_reports_enabled"><Auth><StaffFineManagementPage /></Auth></RequireFeature>} />
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
       <Route path="message-board" element={<Auth><StaffMessageBoardPage /></Auth>} />
-      <Route path="print" element={<Auth><StaffPrintManagementPage /></Auth>} />
+      <Route path="print" element={<RequireFeature feature="printing_enabled"><Auth><StaffPrintManagementPage /></Auth></RequireFeature>} />
       <Route path="reports/unified" element={<Auth><UnifiedReportsPage /></Auth>} />
       <Route path="reference-chat" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffReferenceChatPage /></Auth></RequireFeature>} />
       <Route path="homepage" element={<Auth><StaffHomepageManagerPage /></Auth>} />
@@ -351,17 +351,17 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/analytics" element={<Auth><AnalyticsDashboardPage /></Auth>} />
       <Route path="admin/analytics/sharing" element={<Auth><AdminSharingAnalyticsPage /></Auth>} />
       <Route path="admin/analytics/journeys" element={<RequireFeature feature="outreach_enabled"><Auth><JourneyAnalyticsDashboard /></Auth></RequireFeature>} />
-      <Route path="admin/legal" element={<Auth><AdminLegalPage /></Auth>} />
-      <Route path="admin/unified-compliance" element={<AdminAuth><UnifiedComplianceAuditPage /></AdminAuth>} />
-      <Route path="admin/cipa" element={<AdminAuth><AdminCIPACompliancePage /></AdminAuth>} />
-      <Route path="admin/state-compliance" element={<AdminAuth><AdminStateCompliancePage /></AdminAuth>} />
-      <Route path="admin/law-enforcement" element={<AdminAuth><AdminLawEnforcementPage /></AdminAuth>} />
-      <Route path="admin/ban-tracker" element={<AdminAuth><AdminBanTrackerPage /></AdminAuth>} />
-      <Route path="admin/public-records" element={<AdminAuth><AdminPublicRecordsPage /></AdminAuth>} />
+      <Route path="admin/legal" element={<RequireFeature feature="legal_services_enabled"><Auth><AdminLegalPage /></Auth></RequireFeature>} />
+      <Route path="admin/unified-compliance" element={<RequireFeature feature="compliance_enabled"><AdminAuth><UnifiedComplianceAuditPage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/cipa" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminCIPACompliancePage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/state-compliance" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminStateCompliancePage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/law-enforcement" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminLawEnforcementPage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/ban-tracker" element={<RequireFeature feature="banned_books_tracking_enabled"><AdminAuth><AdminBanTrackerPage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/public-records" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminPublicRecordsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/sms" element={<AdminAuth><AdminSMSSettingsPage /></AdminAuth>} />
       <Route path="admin/meta-tags" element={<AdminAuth><AdminMetaTagsPage /></AdminAuth>} />
       <Route path="admin/social-sharing" element={<AdminAuth><AdminSocialSharingPage /></AdminAuth>} />
-      <Route path="admin/edi" element={<AdminAuth><AdminEDISettingsPage /></AdminAuth>} />
+      <Route path="admin/edi" element={<RequireFeature feature="acquisition_enabled"><AdminAuth><AdminEDISettingsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/recommendations" element={<Auth><AdminRecommendationsPage /></Auth>} />
       <Route path="admin/semantic-search" element={<Auth><AdminSemanticSearchPage /></Auth>} />
       <Route path="admin/system-limits" element={<AdminAuth><AdminSystemLimitsPage /></AdminAuth>} />
@@ -375,18 +375,18 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/cache" element={<AdminAuth><AdminCacheMetricsPage /></AdminAuth>} />
       <Route path="admin/link-health" element={<AdminAuth><AdminLinkHealthPage /></AdminAuth>} />
       <Route path="admin/consortium" element={<RequireFeature feature="outreach_enabled"><AdminAuth><ConsortiumManagementPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/treasurer" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><TreasurerDashboardPage /></RequireAuth>} />
+      <Route path="admin/treasurer" element={<RequireFeature feature="financial_reports_enabled"><RequireAuth requiredRoles={['ADMIN', 'STAFF']}><TreasurerDashboardPage /></RequireAuth></RequireFeature>} />
       <Route path="admin/board-treasurer" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardTreasurerDashboardPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/strategic/analytics" element={<RequireFeature feature="board_features_enabled"><AdminAuth><StrategicAnalyticsPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/audiobooks" element={<AdminAuth><AdminAudiobooksPage /></AdminAuth>} />
+      <Route path="admin/audiobooks" element={<RequireFeature feature="streaming_enabled"><AdminAuth><AdminAudiobooksPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/releases" element={<RequireFeature feature="acquisition_enabled"><Auth><ReleasesManagementPage /></Auth></RequireFeature>} />
       <Route path="admin/attendance" element={<RequireFeature feature="events_enabled"><Auth><AttendanceTrackingPage /></Auth></RequireFeature>} />
-      <Route path="admin/scheduler" element={<AdminAuth><AdminSchedulerSettingsPage /></AdminAuth>} />
+      <Route path="admin/scheduler" element={<RequireFeature feature="staff_scheduling_enabled"><AdminAuth><AdminSchedulerSettingsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/security" element={<AdminAuth><AdminSecuritySettingsPage /></AdminAuth>} />
-      <Route path="admin/sip2" element={<AdminAuth><AdminSIP2SettingsPage /></AdminAuth>} />
+      <Route path="admin/sip2" element={<RequireFeature feature="sip2_rfid_enabled"><AdminAuth><AdminSIP2SettingsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/z3950" element={<AdminAuth><AdminZ3950SettingsPage /></AdminAuth>} />
       <Route path="admin/home-delivery-settings" element={<RequireFeature feature="home_delivery_enabled"><AdminAuth><AdminHomeDeliverySettingsPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/email-marketing" element={<AdminAuth><AdminMailchimpSettingsPage /></AdminAuth>} />
+      <Route path="admin/email-marketing" element={<RequireFeature feature="marketing_enabled"><AdminAuth><AdminMailchimpSettingsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/virus-scan" element={<AdminAuth><AdminVirusScanSettingsPage /></AdminAuth>} />
       <Route path="admin/search-engine" element={<AdminAuth><AdminSearchEngineSettingsPage /></AdminAuth>} />
       <Route path="admin/storage" element={<AdminAuth><AdminStorageSettingsPage /></AdminAuth>} />

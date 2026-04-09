@@ -19,8 +19,9 @@ export default function AdminOrganizationFeaturesPage() {
   const [ageGroupOpen, setAgeGroupOpen] = useState(false);
   const [applyingPreset, setApplyingPreset] = useState(false);
 
-  const handleApplyPreset = async (preset: 'barebones' | 'full') => {
-    const label = preset === 'barebones' ? 'Barebones ILS' : 'All Features';
+  const handleApplyPreset = async (preset: 'barebones' | 'full' | 'small_library') => {
+    const labels: Record<string, string> = { barebones: 'Barebones ILS', full: 'All Features', small_library: 'Small Library' };
+    const label = labels[preset] || preset;
     const confirmed = window.confirm(
       `Apply "${label}" preset? This will bulk-update all feature toggles.`
     );
@@ -150,6 +151,13 @@ export default function AdminOrganizationFeaturesPage() {
               className="px-3 py-1.5 text-sm bg-earth-200 dark:bg-earth-700 hover:bg-earth-300 dark:hover:bg-earth-600 text-earth-900 dark:text-white rounded-lg transition-colors disabled:opacity-50"
             >
               {applyingPreset ? 'Applying...' : 'Barebones ILS'}
+            </button>
+            <button
+              onClick={() => handleApplyPreset('small_library')}
+              disabled={applyingPreset}
+              className="px-3 py-1.5 text-sm bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors disabled:opacity-50"
+            >
+              {applyingPreset ? 'Applying...' : 'Small Library'}
             </button>
             <button
               onClick={() => handleApplyPreset('full')}

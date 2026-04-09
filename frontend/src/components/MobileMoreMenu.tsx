@@ -152,8 +152,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
       ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark }] : []),
       ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap }] : []),
       ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather }] : []),
-      { to: '/book-clubs', label: 'Book Clubs', icon: UsersIcon },
-      { to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale },
+      ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: 'Book Clubs', icon: UsersIcon }] : []),
+      ...(isFeatureEnabled('banned_books_tracking_enabled') ? [{ to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale }] : []),
     ],
     [t, isFeatureEnabled]
   )

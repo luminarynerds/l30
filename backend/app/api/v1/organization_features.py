@@ -32,6 +32,16 @@ PRESETS: dict[str, dict[str, bool]] = {
         field: field != "seed_library_enabled"
         for field in _BOOLEAN_FIELDS
     },
+    "small_library": {
+        field: field in {
+            "events_enabled",
+            "indie_platform_enabled",
+            "email_notifications_enabled",
+            "notifications_enabled",
+            "processing_queue_enabled",
+        }
+        for field in _BOOLEAN_FIELDS
+    },
 }
 
 logger = logging.getLogger(__name__)
@@ -122,7 +132,7 @@ async def apply_feature_preset(
     """
     Apply a feature preset (bulk toggle).
 
-    Admin-only endpoint. Accepted preset names: "barebones", "full".
+    Admin-only endpoint. Accepted preset names: "barebones", "full", "small_library".
     """
     _ensure_admin(current_user)
 
