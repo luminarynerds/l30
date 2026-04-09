@@ -69,9 +69,9 @@ Extend the existing `seed_test_accounts.py` to add 3 accounts (Phase 1) with `st
 
 | Persona | Email | Role | staff_role |
 |---------|-------|------|------------|
-| Circulation Clerk | `test-circ@littleschitt.com` | STAFF | `front_desk` |
-| Patron | `test-patron@littleschitt.com` | PATRON | -- |
-| Indie Author | `test-indie@littleschitt.com` | PATRON | -- |
+| Circulation Clerk | `test-circ@l30.org` | STAFF | `front_desk` |
+| Patron | `test-patron@l30.org` | PATRON | -- |
+| Indie Author | `test-indie@l30.org` | PATRON | -- |
 
 All accounts share one password from `SMOKE_TEST_PASSWORD` env var (default: `SmokeTest123!`).
 

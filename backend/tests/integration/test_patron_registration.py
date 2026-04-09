@@ -95,7 +95,7 @@ def _unique_email():
     for registration. For endpoints that use strict EmailStr (forgot-password,
     magic-link), use _unique_real_email() instead.
     """
-    return f"patron_{uuid.uuid4().hex[:8]}@littleschitt.com"
+    return f"patron_{uuid.uuid4().hex[:8]}@l30.org"
 
 
 def _unique_real_email():

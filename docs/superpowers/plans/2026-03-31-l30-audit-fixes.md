@@ -90,7 +90,7 @@ sleep 15
 
 TOKEN=$(curl -s -X POST https://littleschitt.com/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@littleschitt.com","password":"Admin123!"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
+  -d '{"email":"admin@l30.org","password":"Admin123!"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
 
 curl -s https://littleschitt.com/api/v1/acquisition/purchase-orders \
   -H "Authorization: Bearer $TOKEN" | head -c 300
@@ -314,7 +314,7 @@ sleep 15
 # Admin should be able to checkin any checkout
 ADMIN_TOKEN=$(curl -s -X POST https://littleschitt.com/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@littleschitt.com","password":"Admin123!"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
+  -d '{"email":"admin@l30.org","password":"Admin123!"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
 
 # Get an active checkout
 CHECKOUT_ID=$(cd /opt/l30 && docker compose -f docker-compose.prod.yml exec -T database psql -U l30 -d l30_library -t -c \
@@ -737,7 +737,7 @@ Update the test accounts table in the audit plan document.
 
 ```bash
 cd /opt/l30 && docker compose -f docker-compose.prod.yml exec -T database psql -U l30 -d l30_library -c \
-  "UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE email = 'superadmin@littleschitt.com';"
+  "UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE email = 'superadmin@l30.org';"
 ```
 
 - [ ] **Step 4: Verify superadmin can login**
@@ -746,7 +746,7 @@ cd /opt/l30 && docker compose -f docker-compose.prod.yml exec -T database psql -
 # Use actual password from seed
 curl -s -X POST https://littleschitt.com/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"superadmin@littleschitt.com","password":"SuperAdmin123!"}' | head -c 200
+  -d '{"email":"superadmin@l30.org","password":"SuperAdmin123!"}' | head -c 200
 ```
 
 - [ ] **Step 5: Commit docs update**
@@ -797,7 +797,7 @@ After all tasks complete, verify improvement:
 ```bash
 TOKEN=$(curl -s -X POST https://littleschitt.com/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@littleschitt.com","password":"Admin123!"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
+  -d '{"email":"admin@l30.org","password":"Admin123!"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
 
 # Phase 1: 500 errors should be fixed
 for ep in "acquisition/purchase-orders" "annual-reports" "board/meetings" "home-delivery/volunteers" "cohorts" "outreach/visits"; do

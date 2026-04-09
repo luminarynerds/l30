@@ -63,21 +63,21 @@ def get_comprehensive_programs():
             "is_active": True,
             "registrations": [
                 {
-                    "email": "reader.just-started-kids@littleschitt.com",
+                    "email": "reader.just-started-kids@l30.org",
                     "progress": "just_started",
                     "books": 1,
                     "minutes": 45,
                     "entries_count": 1,
                 },
                 {
-                    "email": "reader.halfway-kids@littleschitt.com",
+                    "email": "reader.halfway-kids@l30.org",
                     "progress": "halfway",
                     "books": 10,
                     "minutes": 500,
                     "entries_count": 5,
                 },
                 {
-                    "email": "reader.completed-kids@littleschitt.com",
+                    "email": "reader.completed-kids@l30.org",
                     "progress": "completed",
                     "books": 20,
                     "minutes": 1000,
@@ -100,21 +100,21 @@ def get_comprehensive_programs():
             "is_active": True,
             "registrations": [
                 {
-                    "email": "reader.just-started-teens@littleschitt.com",
+                    "email": "reader.just-started-teens@l30.org",
                     "progress": "just_started",
                     "books": 2,
                     "minutes": 150,
                     "entries_count": 1,
                 },
                 {
-                    "email": "reader.halfway-teens@littleschitt.com",
+                    "email": "reader.halfway-teens@l30.org",
                     "progress": "halfway",
                     "books": 5,
                     "minutes": 1000,
                     "entries_count": 3,
                 },
                 {
-                    "email": "reader.completed-teens@littleschitt.com",
+                    "email": "reader.completed-teens@l30.org",
                     "progress": "completed",
                     "books": 10,
                     "minutes": 2000,
@@ -137,21 +137,21 @@ def get_comprehensive_programs():
             "is_active": True,
             "registrations": [
                 {
-                    "email": "reader.just-started-adults@littleschitt.com",
+                    "email": "reader.just-started-adults@l30.org",
                     "progress": "just_started",
                     "books": 1,
                     "minutes": 200,
                     "entries_count": 1,
                 },
                 {
-                    "email": "reader.halfway-adults@littleschitt.com",
+                    "email": "reader.halfway-adults@l30.org",
                     "progress": "halfway",
                     "books": 3,
                     "minutes": 600,
                     "entries_count": 2,
                 },
                 {
-                    "email": "reader.completed-adults@littleschitt.com",
+                    "email": "reader.completed-adults@l30.org",
                     "progress": "completed",
                     "books": 5,
                     "minutes": 1200,
@@ -174,21 +174,21 @@ def get_comprehensive_programs():
             "is_active": True,
             "registrations": [
                 {
-                    "email": "reader.winter-just-started@littleschitt.com",
+                    "email": "reader.winter-just-started@l30.org",
                     "progress": "just_started",
                     "books": 1,
                     "minutes": 100,
                     "entries_count": 1,
                 },
                 {
-                    "email": "reader.winter-halfway@littleschitt.com",
+                    "email": "reader.winter-halfway@l30.org",
                     "progress": "halfway",
                     "books": 2,
                     "minutes": 250,
                     "entries_count": 2,
                 },
                 {
-                    "email": "reader.winter-completed@littleschitt.com",
+                    "email": "reader.winter-completed@l30.org",
                     "progress": "completed",
                     "books": 3,
                     "minutes": 500,
@@ -212,7 +212,7 @@ def get_comprehensive_programs():
             "is_active": False,
             "registrations": [
                 {
-                    "email": "reader.completed-past@littleschitt.com",
+                    "email": "reader.completed-past@l30.org",
                     "progress": "completed",
                     "books": 15,
                     "minutes": 750,
@@ -251,7 +251,7 @@ def get_comprehensive_programs():
             "is_active": True,
             "registrations": [
                 {
-                    "email": "reader.child-restricted@littleschitt.com",
+                    "email": "reader.child-restricted@l30.org",
                     "progress": "halfway",
                     "books": 25,
                     "minutes": 300,
@@ -275,7 +275,7 @@ def get_comprehensive_programs():
             "is_active": True,
             "registrations": [
                 {
-                    "email": "reader.teen-program@littleschitt.com",
+                    "email": "reader.teen-program@l30.org",
                     "progress": "halfway",
                     "books": 6,
                     "minutes": 600,
@@ -299,7 +299,7 @@ def get_comprehensive_programs():
             "is_active": True,
             "registrations": [
                 {
-                    "email": "reader.adult-program@littleschitt.com",
+                    "email": "reader.adult-program@l30.org",
                     "progress": "halfway",
                     "books": 10,
                     "minutes": 1200,
@@ -323,21 +323,21 @@ def get_comprehensive_programs():
             "is_active": True,
             "registrations": [
                 {
-                    "email": "reader.family-1@littleschitt.com",
+                    "email": "reader.family-1@l30.org",
                     "progress": "just_started",
                     "books": 2,
                     "minutes": 300,
                     "entries_count": 2,
                 },
                 {
-                    "email": "reader.family-2@littleschitt.com",
+                    "email": "reader.family-2@l30.org",
                     "progress": "halfway",
                     "books": 8,
                     "minutes": 1000,
                     "entries_count": 5,
                 },
                 {
-                    "email": "reader.family-3@littleschitt.com",
+                    "email": "reader.family-3@l30.org",
                     "progress": "completed",
                     "books": 20,
                     "minutes": 2000,

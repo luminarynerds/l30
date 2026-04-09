@@ -41,35 +41,35 @@ from app.models.inventory import ItemCopy, ItemCondition, AcquisitionSource
 SCENARIO_PATRONS = [
     # Checkout due date scenarios
     {
-        "email": "patron.due-today@littleschitt.com",
+        "email": "patron.due-today@l30.org",
         "password": "Patron123!",
         "first_name": "Today",
         "last_name": "Due",
         "scenario": "Item due TODAY",
     },
     {
-        "email": "patron.due-tomorrow@littleschitt.com",
+        "email": "patron.due-tomorrow@l30.org",
         "password": "Patron123!",
         "first_name": "Tomorrow",
         "last_name": "Due",
         "scenario": "Item due TOMORROW",
     },
     {
-        "email": "patron.overdue-1day@littleschitt.com",
+        "email": "patron.overdue-1day@l30.org",
         "password": "Patron123!",
         "first_name": "Overdue",
         "last_name": "One",
         "scenario": "Overdue by 1 DAY",
     },
     {
-        "email": "patron.overdue-7days@littleschitt.com",
+        "email": "patron.overdue-7days@l30.org",
         "password": "Patron123!",
         "first_name": "Overdue",
         "last_name": "Week",
         "scenario": "Overdue by 7 DAYS",
     },
     {
-        "email": "patron.overdue-30days@littleschitt.com",
+        "email": "patron.overdue-30days@l30.org",
         "password": "Patron123!",
         "first_name": "Overdue",
         "last_name": "Month",
@@ -77,21 +77,21 @@ SCENARIO_PATRONS = [
     },
     # Renewal scenarios
     {
-        "email": "patron.renewed-once@littleschitt.com",
+        "email": "patron.renewed-once@l30.org",
         "password": "Patron123!",
         "first_name": "Renewed",
         "last_name": "Once",
         "scenario": "Item with 1 RENEWAL used",
     },
     {
-        "email": "patron.renewed-twice@littleschitt.com",
+        "email": "patron.renewed-twice@l30.org",
         "password": "Patron123!",
         "first_name": "Renewed",
         "last_name": "Twice",
         "scenario": "Item with 2 RENEWALS used",
     },
     {
-        "email": "patron.at-max-renewals@littleschitt.com",
+        "email": "patron.at-max-renewals@l30.org",
         "password": "Patron123!",
         "first_name": "Renewed",
         "last_name": "Max",
@@ -99,35 +99,35 @@ SCENARIO_PATRONS = [
     },
     # Hold scenarios
     {
-        "email": "patron.holds-queue-pos1@littleschitt.com",
+        "email": "patron.holds-queue-pos1@l30.org",
         "password": "Patron123!",
         "first_name": "Queue",
         "last_name": "First",
         "scenario": "Hold in queue - POSITION 1",
     },
     {
-        "email": "patron.holds-queue-pos2@littleschitt.com",
+        "email": "patron.holds-queue-pos2@l30.org",
         "password": "Patron123!",
         "first_name": "Queue",
         "last_name": "Second",
         "scenario": "Hold in queue - POSITION 2",
     },
     {
-        "email": "patron.holds-queue-pos3@littleschitt.com",
+        "email": "patron.holds-queue-pos3@l30.org",
         "password": "Patron123!",
         "first_name": "Queue",
         "last_name": "Third",
         "scenario": "Hold in queue - POSITION 3+",
     },
     {
-        "email": "patron.hold-ready@littleschitt.com",
+        "email": "patron.hold-ready@l30.org",
         "password": "Patron123!",
         "first_name": "Ready",
         "last_name": "Pickup",
         "scenario": "Hold READY FOR PICKUP",
     },
     {
-        "email": "patron.hold-expiring-today@littleschitt.com",
+        "email": "patron.hold-expiring-today@l30.org",
         "password": "Patron123!",
         "first_name": "Hold",
         "last_name": "Expiring",
@@ -135,21 +135,21 @@ SCENARIO_PATRONS = [
     },
     # Fine scenarios
     {
-        "email": "patron.fine-paid@littleschitt.com",
+        "email": "patron.fine-paid@l30.org",
         "password": "Patron123!",
         "first_name": "Fine",
         "last_name": "Paid",
         "scenario": "PAID FINES",
     },
     {
-        "email": "patron.fine-waived@littleschitt.com",
+        "email": "patron.fine-waived@l30.org",
         "password": "Patron123!",
         "first_name": "Fine",
         "last_name": "Waived",
         "scenario": "WAIVED FINES",
     },
     {
-        "email": "patron.fine-partial@littleschitt.com",
+        "email": "patron.fine-partial@l30.org",
         "password": "Patron123!",
         "first_name": "Fine",
         "last_name": "Partial",
@@ -157,21 +157,21 @@ SCENARIO_PATRONS = [
     },
     # Dispute scenarios
     {
-        "email": "patron.claims-returned@littleschitt.com",
+        "email": "patron.claims-returned@l30.org",
         "password": "Patron123!",
         "first_name": "Claims",
         "last_name": "Returned",
         "scenario": "CLAIMS RETURNED dispute",
     },
     {
-        "email": "patron.lost-item@littleschitt.com",
+        "email": "patron.lost-item@l30.org",
         "password": "Patron123!",
         "first_name": "Lost",
         "last_name": "Item",
         "scenario": "LOST ITEM CHARGE",
     },
     {
-        "email": "patron.damaged-item@littleschitt.com",
+        "email": "patron.damaged-item@l30.org",
         "password": "Patron123!",
         "first_name": "Damaged",
         "last_name": "Item",
@@ -514,7 +514,7 @@ async def seed_circulation_scenarios():
             hold_items = items[item_idx:]
 
             # Hold Position 1
-            result = await db.execute(select(User).where(User.email == "patron.holds-queue-pos1@littleschitt.com"))
+            result = await db.execute(select(User).where(User.email == "patron.holds-queue-pos1@l30.org"))
             patron = result.scalar_one()
 
             if not await has_active_hold(db, patron.id, hold_items[0].id):
@@ -531,7 +531,7 @@ async def seed_circulation_scenarios():
             print("  Position: 1 (first in queue)\n")
 
             # Hold Position 2
-            result = await db.execute(select(User).where(User.email == "patron.holds-queue-pos2@littleschitt.com"))
+            result = await db.execute(select(User).where(User.email == "patron.holds-queue-pos2@l30.org"))
             patron = result.scalar_one()
 
             if not await has_active_hold(db, patron.id, hold_items[0].id):
@@ -548,7 +548,7 @@ async def seed_circulation_scenarios():
             print("  Position: 2 (second in queue)\n")
 
             # Hold Position 3+
-            result = await db.execute(select(User).where(User.email == "patron.holds-queue-pos3@littleschitt.com"))
+            result = await db.execute(select(User).where(User.email == "patron.holds-queue-pos3@l30.org"))
             patron = result.scalar_one()
 
             if not await has_active_hold(db, patron.id, hold_items[0].id):
@@ -565,7 +565,7 @@ async def seed_circulation_scenarios():
             print("  Position: 3+ (third+ in queue)\n")
 
             # Hold Ready for Pickup
-            result = await db.execute(select(User).where(User.email == "patron.hold-ready@littleschitt.com"))
+            result = await db.execute(select(User).where(User.email == "patron.hold-ready@l30.org"))
             patron = result.scalar_one()
 
             if not await has_active_hold(db, patron.id, hold_items[1].id):
@@ -583,7 +583,7 @@ async def seed_circulation_scenarios():
             print("  Status: READY FOR PICKUP\n")
 
             # Hold Expiring Today
-            result = await db.execute(select(User).where(User.email == "patron.hold-expiring-today@littleschitt.com"))
+            result = await db.execute(select(User).where(User.email == "patron.hold-expiring-today@l30.org"))
             patron = result.scalar_one()
 
             if not await has_active_hold(db, patron.id, hold_items[2].id):
@@ -603,7 +603,7 @@ async def seed_circulation_scenarios():
         # === FINE SCENARIOS ===
 
         # Paid Fines
-        result = await db.execute(select(User).where(User.email == "patron.fine-paid@littleschitt.com"))
+        result = await db.execute(select(User).where(User.email == "patron.fine-paid@l30.org"))
         patron = result.scalar_one()
 
         fine = Fine(
@@ -622,7 +622,7 @@ async def seed_circulation_scenarios():
         print(f"  Paid on: {(now - timedelta(days=5)).strftime('%Y-%m-%d')}\n")
 
         # Waived Fines
-        result = await db.execute(select(User).where(User.email == "patron.fine-waived@littleschitt.com"))
+        result = await db.execute(select(User).where(User.email == "patron.fine-waived@l30.org"))
         patron = result.scalar_one()
 
         fine = Fine(
@@ -641,7 +641,7 @@ async def seed_circulation_scenarios():
         print(f"  Waived on: {(now - timedelta(days=3)).strftime('%Y-%m-%d')}\n")
 
         # Partially Paid Fines
-        result = await db.execute(select(User).where(User.email == "patron.fine-partial@littleschitt.com"))
+        result = await db.execute(select(User).where(User.email == "patron.fine-partial@l30.org"))
         patron = result.scalar_one()
 
         fine = Fine(
@@ -661,7 +661,7 @@ async def seed_circulation_scenarios():
         # === DISPUTE SCENARIOS ===
 
         # Claims Returned
-        result = await db.execute(select(User).where(User.email == "patron.claims-returned@littleschitt.com"))
+        result = await db.execute(select(User).where(User.email == "patron.claims-returned@l30.org"))
         patron = result.scalar_one()
 
         if item_idx < len(items):
@@ -688,7 +688,7 @@ async def seed_circulation_scenarios():
             item_idx += 1
 
         # Lost Item
-        result = await db.execute(select(User).where(User.email == "patron.lost-item@littleschitt.com"))
+        result = await db.execute(select(User).where(User.email == "patron.lost-item@l30.org"))
         patron = result.scalar_one()
 
         fine = Fine(
@@ -705,7 +705,7 @@ async def seed_circulation_scenarios():
         print("  Amount: $45.00 (replacement cost)\n")
 
         # Damaged Item
-        result = await db.execute(select(User).where(User.email == "patron.damaged-item@littleschitt.com"))
+        result = await db.execute(select(User).where(User.email == "patron.damaged-item@l30.org"))
         patron = result.scalar_one()
 
         fine = Fine(

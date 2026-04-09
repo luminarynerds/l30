@@ -45,7 +45,7 @@ class L30DataSeeder:
         patrons_created = 0
         for i in range(count):
             # Create user account
-            email = f"patron{i+1}@littleschitt.com"
+            email = f"patron{i+1}@l30.org"
 
             # Check if exists
             existing = self.db.query(User).filter(User.email == email).first()
@@ -203,9 +203,9 @@ class L30DataSeeder:
                 checkout.item.status = "available"
         self.db.query(Checkout).delete()
 
-        # Clear test patrons (those with @littleschitt.com email)
+        # Clear test patrons (those with @l30.org email)
         test_users = self.db.query(User).filter(
-            User.email.like('%@littleschitt.com')
+            User.email.like('%@l30.org')
         ).all()
 
         for user in test_users:

@@ -7,15 +7,15 @@
  */
 
 // Primary contact email
-export const CONTACT_EMAIL = 'howdy@littleschitt.com'
+export const CONTACT_EMAIL = 'howdy@l30.org'
 
 // Department-specific emails
-export const PRIVACY_EMAIL = 'privacy@littleschitt.com'
-export const GIVING_EMAIL = 'giving@littleschitt.com'
-export const PRINT_EMAIL = 'print@littleschitt.com'
-export const MAKERSPACE_EMAIL = 'makerspace@littleschitt.com'
-export const INDIE_EMAIL = 'indie@littleschitt.com'
-export const EVENTS_EMAIL = 'events@littleschitt.com'
+export const PRIVACY_EMAIL = 'privacy@l30.org'
+export const GIVING_EMAIL = 'giving@l30.org'
+export const PRINT_EMAIL = 'print@l30.org'
+export const MAKERSPACE_EMAIL = 'makerspace@l30.org'
+export const INDIE_EMAIL = 'indie@l30.org'
+export const EVENTS_EMAIL = 'events@l30.org'
 
 // Phone
 export const CONTACT_PHONE = '(555) 867-5309'

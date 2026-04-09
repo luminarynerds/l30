@@ -29,7 +29,7 @@ class TestLearningJourneySeeding:
     async def test_carmen_accessibility_journey_created(self, db):
         """Test that Carmen's accessibility journey patron is created."""
         result = await db.execute(
-            select(User).where(User.email == "carmen.accessibility@littleschitt.com")
+            select(User).where(User.email == "carmen.accessibility@l30.org")
         )
         carmen = result.scalar_one_or_none()
 
@@ -43,7 +43,7 @@ class TestLearningJourneySeeding:
     async def test_amir_digital_literacy_journey_created(self, db):
         """Test that Amir's digital literacy journey patron is created."""
         result = await db.execute(
-            select(User).where(User.email == "amir.digital@littleschitt.com")
+            select(User).where(User.email == "amir.digital@l30.org")
         )
         amir = result.scalar_one_or_none()
 
@@ -56,7 +56,7 @@ class TestLearningJourneySeeding:
     async def test_sofia_makerspace_journey_created(self, db):
         """Test that Sofia's makerspace journey patron is created."""
         result = await db.execute(
-            select(User).where(User.email == "sofia.maker@littleschitt.com")
+            select(User).where(User.email == "sofia.maker@l30.org")
         )
         sofia = result.scalar_one_or_none()
 
@@ -69,7 +69,7 @@ class TestLearningJourneySeeding:
     async def test_carmen_has_course_enrollments(self, db):
         """Test that Carmen is enrolled in accessibility courses."""
         result = await db.execute(
-            select(User).where(User.email == "carmen.accessibility@littleschitt.com")
+            select(User).where(User.email == "carmen.accessibility@l30.org")
         )
         carmen = result.scalar_one_or_none()
 
@@ -97,7 +97,7 @@ class TestLearningJourneySeeding:
     async def test_amir_has_course_enrollments(self, db):
         """Test that Amir is enrolled in digital literacy courses."""
         result = await db.execute(
-            select(User).where(User.email == "amir.digital@littleschitt.com")
+            select(User).where(User.email == "amir.digital@l30.org")
         )
         amir = result.scalar_one_or_none()
 
@@ -129,7 +129,7 @@ class TestLearningJourneySeeding:
     async def test_sofia_has_course_enrollments(self, db):
         """Test that Sofia is enrolled in makerspace courses."""
         result = await db.execute(
-            select(User).where(User.email == "sofia.maker@littleschitt.com")
+            select(User).where(User.email == "sofia.maker@l30.org")
         )
         sofia = result.scalar_one_or_none()
 
@@ -162,9 +162,9 @@ class TestLearningJourneySeeding:
     async def test_patrons_have_event_registrations(self, db):
         """Test that journey patrons are registered for events."""
         emails = [
-            "carmen.accessibility@littleschitt.com",
-            "amir.digital@littleschitt.com",
-            "sofia.maker@littleschitt.com",
+            "carmen.accessibility@l30.org",
+            "amir.digital@l30.org",
+            "sofia.maker@l30.org",
         ]
 
         for email in emails:
@@ -180,7 +180,7 @@ class TestLearningJourneySeeding:
     async def test_patrons_have_checkouts(self, db):
         """Test that journey patrons have made checkouts."""
         result = await db.execute(
-            select(User).where(User.email == "carmen.accessibility@littleschitt.com")
+            select(User).where(User.email == "carmen.accessibility@l30.org")
         )
         carmen = result.scalar_one_or_none()
 
@@ -198,7 +198,7 @@ class TestLearningJourneySeeding:
         from app.models.learning import UserPreferences
 
         result = await db.execute(
-            select(User).where(User.email == "carmen.accessibility@littleschitt.com")
+            select(User).where(User.email == "carmen.accessibility@l30.org")
         )
         carmen = result.scalar_one_or_none()
 
@@ -216,13 +216,13 @@ class TestLearningJourneySeeding:
         """Test that running seed twice doesn't create duplicates."""
         # First query - should find Carmen
         result1 = await db.execute(
-            select(User).where(User.email == "carmen.accessibility@littleschitt.com")
+            select(User).where(User.email == "carmen.accessibility@l30.org")
         )
         carmen1 = result1.scalar_one_or_none()
 
         # Second query - should find same Carmen
         result2 = await db.execute(
-            select(User).where(User.email == "carmen.accessibility@littleschitt.com")
+            select(User).where(User.email == "carmen.accessibility@l30.org")
         )
         carmen2 = result2.scalar_one_or_none()
 
@@ -231,9 +231,9 @@ class TestLearningJourneySeeding:
 
     async def test_all_three_journeys_distinct(self, db):
         """Test that the three journey patrons are distinct."""
-        carmen_email = "carmen.accessibility@littleschitt.com"
-        amir_email = "amir.digital@littleschitt.com"
-        sofia_email = "sofia.maker@littleschitt.com"
+        carmen_email = "carmen.accessibility@l30.org"
+        amir_email = "amir.digital@l30.org"
+        sofia_email = "sofia.maker@l30.org"
 
         # Query all three
         result = await db.execute(
@@ -265,9 +265,9 @@ class TestLearningJourneyDataQuality:
         result = await db.execute(
             select(User).where(
                 User.email.in_([
-                    "carmen.accessibility@littleschitt.com",
-                    "amir.digital@littleschitt.com",
-                    "sofia.maker@littleschitt.com",
+                    "carmen.accessibility@l30.org",
+                    "amir.digital@l30.org",
+                    "sofia.maker@l30.org",
                 ])
             )
         )
@@ -282,9 +282,9 @@ class TestLearningJourneyDataQuality:
         result = await db.execute(
             select(User).where(
                 User.email.in_([
-                    "carmen.accessibility@littleschitt.com",
-                    "amir.digital@littleschitt.com",
-                    "sofia.maker@littleschitt.com",
+                    "carmen.accessibility@l30.org",
+                    "amir.digital@l30.org",
+                    "sofia.maker@l30.org",
                 ])
             )
         )
@@ -298,9 +298,9 @@ class TestLearningJourneyDataQuality:
         result = await db.execute(
             select(User).where(
                 User.email.in_([
-                    "carmen.accessibility@littleschitt.com",
-                    "amir.digital@littleschitt.com",
-                    "sofia.maker@littleschitt.com",
+                    "carmen.accessibility@l30.org",
+                    "amir.digital@l30.org",
+                    "sofia.maker@l30.org",
                 ])
             )
         )
@@ -314,9 +314,9 @@ class TestLearningJourneyDataQuality:
         result = await db.execute(
             select(User).where(
                 User.email.in_([
-                    "carmen.accessibility@littleschitt.com",
-                    "amir.digital@littleschitt.com",
-                    "sofia.maker@littleschitt.com",
+                    "carmen.accessibility@l30.org",
+                    "amir.digital@l30.org",
+                    "sofia.maker@l30.org",
                 ])
             )
         )

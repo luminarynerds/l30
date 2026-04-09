@@ -112,7 +112,7 @@ vi.mock('../contexts/AuthContext', () => ({
     isAuthenticated: true,
     user: {
       id: 42,
-      email: 'patron@littleschitt.com',
+      email: 'patron@l30.org',
       first_name: 'Roland',
       last_name: 'Schitt',
       full_name: 'Roland Schitt',

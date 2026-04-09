@@ -113,7 +113,7 @@ Embed on "How It Works" page. Captions, no narration.
 - Export as MP4, embed via `<video>` tag on site (no YouTube needed)
 
 ### Demo account (verified working)
-Login: `patron.reader@littleschitt.com` / `Patron123!`
+Login: `patron.reader@l30.org` / `Patron123!`
 - This account is linked to indie author **J.T. Morales** (2 published books, 22 borrows, 4.2 avg rating)
 - Can borrow ebooks (tested: access_id returned, checkout tracked)
 - Can view author dashboard at `/indie/dashboard`

@@ -31,7 +31,7 @@ from app.models.user import User, UserRole, PatronStatus, NoticePreference
 TEST_ACCOUNTS = [
     # SUPER_ADMIN - Full system access
     {
-        "email": "superadmin@littleschitt.com",
+        "email": "superadmin@l30.org",
         "password": "SuperAdmin123!",
         "first_name": "Super",
         "last_name": "Admin",
@@ -40,7 +40,7 @@ TEST_ACCOUNTS = [
     },
     # ADMIN - System administration and user management
     {
-        "email": "admin@littleschitt.com",
+        "email": "admin@l30.org",
         "password": "Admin123!",
         "first_name": "Admin",
         "last_name": "User",
@@ -49,7 +49,7 @@ TEST_ACCOUNTS = [
     },
     # DIRECTOR - Library Director with sensitive operations access
     {
-        "email": "director@littleschitt.com",
+        "email": "director@l30.org",
         "password": "Director123!",
         "first_name": "Library",
         "last_name": "Director",
@@ -58,7 +58,7 @@ TEST_ACCOUNTS = [
     },
     # LEGAL - Legal counsel with law enforcement request access
     {
-        "email": "legal@littleschitt.com",
+        "email": "legal@l30.org",
         "password": "Legal123!",
         "first_name": "Legal",
         "last_name": "Counsel",
@@ -67,7 +67,7 @@ TEST_ACCOUNTS = [
     },
     # STAFF - General library staff
     {
-        "email": "staff@littleschitt.com",
+        "email": "staff@l30.org",
         "password": "Staff123!",
         "first_name": "Library",
         "last_name": "Staff",
@@ -76,7 +76,7 @@ TEST_ACCOUNTS = [
     },
     # STAFF - Multiple staff for different branches
     {
-        "email": "staff.main@littleschitt.com",
+        "email": "staff.main@l30.org",
         "password": "Staff123!",
         "first_name": "Main",
         "last_name": "Branch Staff",
@@ -84,7 +84,7 @@ TEST_ACCOUNTS = [
         "description": "Staff Account - Main branch operations"
     },
     {
-        "email": "staff.downtown@littleschitt.com",
+        "email": "staff.downtown@l30.org",
         "password": "Staff123!",
         "first_name": "Downtown",
         "last_name": "Branch Staff",
@@ -93,7 +93,7 @@ TEST_ACCOUNTS = [
     },
     # PATRON - Regular patron
     {
-        "email": "patron.reader@littleschitt.com",
+        "email": "patron.reader@l30.org",
         "password": "Patron123!",
         "first_name": "Reader",
         "last_name": "Patron",
@@ -102,16 +102,16 @@ TEST_ACCOUNTS = [
     },
     # PATRON - Active patron with testing scenarios
     {
-        "email": "patron.active@littleschitt.com",
+        "email": "patron.active@l30.org",
         "password": "Patron123!",
         "first_name": "Active",
         "last_name": "Member",
         "role": UserRole.PATRON,
         "description": "Patron 2 - Active patron for testing"
     },
-    # CHILD - Child patron (COPPA compliance) - Will link to guardian@littleschitt.com
+    # CHILD - Child patron (COPPA compliance) - Will link to guardian@l30.org
     {
-        "email": "child@littleschitt.com",
+        "email": "child@l30.org",
         "password": "Child123!",
         "first_name": "Child",
         "last_name": "User",
@@ -120,7 +120,7 @@ TEST_ACCOUNTS = [
     },
     # PATRON - Guardian for child patron
     {
-        "email": "guardian@littleschitt.com",
+        "email": "guardian@l30.org",
         "password": "Guardian123!",
         "first_name": "Guardian",
         "last_name": "Parent",
@@ -129,7 +129,7 @@ TEST_ACCOUNTS = [
     },
     # BOOKMOBILE - Bookmobile service staff
     {
-        "email": "bookmobile@littleschitt.com",
+        "email": "bookmobile@l30.org",
         "password": "Bookmobile123!",
         "first_name": "Book",
         "last_name": "Mobile",
@@ -138,7 +138,7 @@ TEST_ACCOUNTS = [
     },
     # HOMEBOND - HomeDelivery delivery service patron
     {
-        "email": "home.delivery@littleschitt.com",
+        "email": "home.delivery@l30.org",
         "password": "HomeDelivery123!",
         "first_name": "Home",
         "last_name": "Bound",
@@ -150,7 +150,7 @@ TEST_ACCOUNTS = [
     # ==========================================================================
     # Circulation Clerk - front_desk staff role
     {
-        "email": "test-circ@littleschitt.com",
+        "email": "test-circ@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Circ",
@@ -160,7 +160,7 @@ TEST_ACCOUNTS = [
     },
     # Cataloger - cataloger staff role
     {
-        "email": "test-cataloger@littleschitt.com",
+        "email": "test-cataloger@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Cataloger",
@@ -170,7 +170,7 @@ TEST_ACCOUNTS = [
     },
     # Youth Services - youth_services staff role
     {
-        "email": "test-youth@littleschitt.com",
+        "email": "test-youth@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Youth",
@@ -180,7 +180,7 @@ TEST_ACCOUNTS = [
     },
     # Acquisitions Librarian - cataloger staff role
     {
-        "email": "test-acquisitions@littleschitt.com",
+        "email": "test-acquisitions@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Acquisitions",
@@ -190,7 +190,7 @@ TEST_ACCOUNTS = [
     },
     # Reference Librarian - front_desk staff role
     {
-        "email": "test-reference@littleschitt.com",
+        "email": "test-reference@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Reference",
@@ -200,7 +200,7 @@ TEST_ACCOUNTS = [
     },
     # Director - library director role
     {
-        "email": "test-director@littleschitt.com",
+        "email": "test-director@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Director",
@@ -209,7 +209,7 @@ TEST_ACCOUNTS = [
     },
     # Patron
     {
-        "email": "test-patron@littleschitt.com",
+        "email": "test-patron@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Patron",
@@ -218,7 +218,7 @@ TEST_ACCOUNTS = [
     },
     # Child Patron - COPPA compliance testing
     {
-        "email": "test-child@littleschitt.com",
+        "email": "test-child@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Child",
@@ -227,7 +227,7 @@ TEST_ACCOUNTS = [
     },
     # Indie Author
     {
-        "email": "test-indie@littleschitt.com",
+        "email": "test-indie@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Indie",

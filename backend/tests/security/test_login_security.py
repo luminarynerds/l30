@@ -57,7 +57,7 @@ _ensure_routers()
 def _make_user(db, **overrides):
     """Create a verified, active patron with sensible defaults."""
     defaults = dict(
-        email="victim@littleschitt.com",
+        email="victim@l30.org",
         password_hash=hash_password("Correct!Horse1Battery"),
         first_name="Test",
         last_name="Patron",
@@ -180,7 +180,7 @@ class TestBruteForceLogin:
         The codebase verifies against a dummy hash even when the user is not
         found. This test verifies the dummy-hash path returns 401, not 500.
         """
-        resp = await _login(client, "no-such-user@littleschitt.com", "AnyPassword1!")
+        resp = await _login(client, "no-such-user@l30.org", "AnyPassword1!")
         assert resp.status_code == 401
         # Error message should be generic (no enumeration)
         assert "incorrect" in _get_detail(resp).lower() or \
@@ -281,7 +281,7 @@ class TestCommonPasswordBlocking:
     async def test_registration_rejects_common_password(self, client, test_db):
         """The /register endpoint must reject common passwords end-to-end."""
         resp = await client.post("/api/v1/auth/register", json={
-            "email": "newuser@littleschitt.com",
+            "email": "newuser@l30.org",
             "password": "password123",
             "first_name": "New",
             "last_name": "User",
@@ -429,15 +429,15 @@ class TestPasswordResetSecurity:
         """Forgot-password must return the same response for valid AND invalid emails."""
         # Non-existent email
         resp1 = await client.post("/api/v1/auth/forgot-password", json={
-            "email": "nonexistent@littleschitt.com",
+            "email": "nonexistent@l30.org",
         })
 
         # Create a real user
-        _ = _make_user(test_db, email="real@littleschitt.com")
+        _ = _make_user(test_db, email="real@l30.org")
         await test_db.commit()
 
         resp2 = await client.post("/api/v1/auth/forgot-password", json={
-            "email": "real@littleschitt.com",
+            "email": "real@l30.org",
         })
 
         # Both should return 200 with the same generic message shape
@@ -592,7 +592,7 @@ class TestTokenBruteForce:
 
     def test_access_tokens_are_signed(self):
         """JWT tokens must be signed and reject tampered payloads."""
-        token = create_access_token(subject="1", email="test@littleschitt.com")
+        token = create_access_token(subject="1", email="test@l30.org")
         # Tamper with the token (flip a character in the signature)
         parts = token.split(".")
         sig = list(parts[2])
@@ -607,7 +607,7 @@ class TestTokenBruteForce:
         """Expired JWTs must be rejected."""
         token = create_access_token(
             subject="1",
-            email="test@littleschitt.com",
+            email="test@l30.org",
             expires_delta=timedelta(seconds=-1),
         )
         with pytest.raises(Exception):
@@ -617,7 +617,7 @@ class TestTokenBruteForce:
         """Tokens with algorithm 'none' must be rejected."""
         import jwt as pyjwt
 
-        payload = {"sub": "1", "email": "test@littleschitt.com", "exp": 9999999999}
+        payload = {"sub": "1", "email": "test@l30.org", "exp": 9999999999}
         unsigned = pyjwt.encode(payload, key="", algorithm="none")
 
         with pytest.raises(Exception):
@@ -786,7 +786,7 @@ class TestEmailEnumeration:
         # Wrong password for real user
         resp1 = await _login(client, test_user_data["email"], "WrongPass1!")
         # Nonexistent user entirely
-        resp2 = await _login(client, "ghost@littleschitt.com", "WrongPass1!")
+        resp2 = await _login(client, "ghost@l30.org", "WrongPass1!")
 
         # Both must return 401 with the same message
         assert resp1.status_code == 401
@@ -809,10 +809,10 @@ class TestEmailEnumeration:
     async def test_resend_verification_no_enumeration(self, client, test_db):
         """Resend-verification must return the same message whether email exists or not."""
         resp1 = await client.post("/api/v1/auth/resend-verification", json={
-            "email": "nobody@littleschitt.com",
+            "email": "nobody@l30.org",
         })
         resp2 = await client.post("/api/v1/auth/resend-verification", json={
-            "email": "also-nobody@littleschitt.com",
+            "email": "also-nobody@l30.org",
         })
 
         assert resp1.status_code == 200
@@ -905,7 +905,7 @@ class TestJWTEdgeCases:
         settings = get_settings()
         payload = {
             "sub": "1",
-            "email": "test@littleschitt.com",
+            "email": "test@l30.org",
             "exp": 9999999999,
         }
 
@@ -920,7 +920,7 @@ class TestJWTEdgeCases:
         from app.core.config import get_settings
 
         settings = get_settings()
-        payload = {"sub": "1", "email": "test@littleschitt.com"}
+        payload = {"sub": "1", "email": "test@l30.org"}
         # Encode without exp and with verify_exp disabled at creation
         token = pyjwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
         with pytest.raises(Exception):

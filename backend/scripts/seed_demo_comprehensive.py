@@ -255,11 +255,11 @@ async def seed_comprehensive_reservations(db):
 
     # Get test patrons from database
     patron_emails = [
-        "patron.reading-history@littleschitt.com",
-        "patron.with-active-holds@littleschitt.com",
-        "patron.with-overdue@littleschitt.com",
-        "patron.at-checkout-limit@littleschitt.com",
-        "patron.with-fines@littleschitt.com",
+        "patron.reading-history@l30.org",
+        "patron.with-active-holds@l30.org",
+        "patron.with-overdue@l30.org",
+        "patron.at-checkout-limit@l30.org",
+        "patron.with-fines@l30.org",
     ]
 
     patrons = []

@@ -6,9 +6,9 @@
 ## Pre-Demo Setup
 
 1. Four Chrome profiles open, each pre-logged-in:
-   - **Window 1 (Director):** `director@littleschitt.com` / `Director123!` on admin dashboard
-   - **Window 2 (Staff):** `staff@littleschitt.com` / `Staff123!` on staff dashboard
-   - **Window 3 (Patron):** `guardian@littleschitt.com` / `Guardian123!` on public homepage
+   - **Window 1 (Director):** `director@l30.org` / `Director123!` on admin dashboard
+   - **Window 2 (Staff):** `staff@l30.org` / `Staff123!` on staff dashboard
+   - **Window 3 (Patron):** `guardian@l30.org` / `Guardian123!` on public homepage
    - **Window 4 (Author):** `margaux.vane@indie.littleschitt.com` / `Author123!` on author dashboard
 2. Browser zoom at 125-150%, bookmark bars hidden
 3. All pages pre-loaded (warm caches)

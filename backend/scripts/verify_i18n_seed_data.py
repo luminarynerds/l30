@@ -87,9 +87,9 @@ async def verify_international_patron_names():
 
     async with AsyncSessionLocal() as db:
         patrons_to_check = [
-            ("carmen.accessibility@littleschitt.com", "Carmen", "Rivera", "Spanish"),
-            ("amir.digital@littleschitt.com", "Amir", "Hassan", "Arabic"),
-            ("sofia.maker@littleschitt.com", "Sofia", "Chen", "Chinese"),
+            ("carmen.accessibility@l30.org", "Carmen", "Rivera", "Spanish"),
+            ("amir.digital@l30.org", "Amir", "Hassan", "Arabic"),
+            ("sofia.maker@l30.org", "Sofia", "Chen", "Chinese"),
         ]
 
         found_count = 0

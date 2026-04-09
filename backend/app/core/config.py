@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     # Email (SendGrid)
     resend_api_key: str = Field(default="", alias="RESEND_API_KEY")
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")  # deprecated, use RESEND_API_KEY
-    from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
+    from_email: str = Field(default="noreply@l30.org", alias="FROM_EMAIL")
     email_daily_send_cap: int = Field(default=500, alias="EMAIL_DAILY_SEND_CAP")
 
     # OAuth2 providers

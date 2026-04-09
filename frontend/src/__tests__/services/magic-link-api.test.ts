@@ -43,11 +43,11 @@ describe('Magic Link API', () => {
     it('should send email in the request body', async () => {
       vi.mocked(apiClient.fetchApi).mockResolvedValue({ message: 'ok' })
 
-      await requestMagicLink('patron@littleschitt.com')
+      await requestMagicLink('patron@l30.org')
 
       const call = vi.mocked(apiClient.fetchApi).mock.calls[0]!
       const body = call[1]?.body as { email: string }
-      expect(body.email).toBe('patron@littleschitt.com')
+      expect(body.email).toBe('patron@l30.org')
     })
 
     it('should throw error when API returns error', async () => {

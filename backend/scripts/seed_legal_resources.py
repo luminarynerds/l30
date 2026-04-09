@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta
 async def get_or_create_admin_user(db: AsyncSession) -> User:
     """Get or create admin user for created_by references."""
     result = await db.execute(
-        select(User).where(User.email == "admin@littleschitt.com").limit(1)
+        select(User).where(User.email == "admin@l30.org").limit(1)
     )
     admin = result.scalar_one_or_none()
 

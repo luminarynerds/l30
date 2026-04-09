@@ -18,13 +18,13 @@ export const API_PREFIX = "/api/v1"
 export const SMOKE_PASSWORD = process.env.SMOKE_TEST_PASSWORD || "SmokeTest123!"
 
 export const PERSONAS = {
-  circulation: { email: "test-circ@littleschitt.com", password: SMOKE_PASSWORD },
-  cataloger: { email: "test-cataloger@littleschitt.com", password: SMOKE_PASSWORD },
-  youth: { email: "test-youth@littleschitt.com", password: SMOKE_PASSWORD },
-  acquisitions: { email: "test-acquisitions@littleschitt.com", password: SMOKE_PASSWORD },
-  reference: { email: "test-reference@littleschitt.com", password: SMOKE_PASSWORD },
-  director: { email: "test-director@littleschitt.com", password: SMOKE_PASSWORD },
-  patron: { email: "test-patron@littleschitt.com", password: SMOKE_PASSWORD },
-  child: { email: "test-child@littleschitt.com", password: SMOKE_PASSWORD },
-  indie: { email: "test-indie@littleschitt.com", password: SMOKE_PASSWORD },
+  circulation: { email: "test-circ@l30.org", password: SMOKE_PASSWORD },
+  cataloger: { email: "test-cataloger@l30.org", password: SMOKE_PASSWORD },
+  youth: { email: "test-youth@l30.org", password: SMOKE_PASSWORD },
+  acquisitions: { email: "test-acquisitions@l30.org", password: SMOKE_PASSWORD },
+  reference: { email: "test-reference@l30.org", password: SMOKE_PASSWORD },
+  director: { email: "test-director@l30.org", password: SMOKE_PASSWORD },
+  patron: { email: "test-patron@l30.org", password: SMOKE_PASSWORD },
+  child: { email: "test-child@l30.org", password: SMOKE_PASSWORD },
+  indie: { email: "test-indie@l30.org", password: SMOKE_PASSWORD },
 } as const
