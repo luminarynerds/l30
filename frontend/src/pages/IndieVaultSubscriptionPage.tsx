@@ -47,12 +47,13 @@ const tiers = [
     icon: BookOpen,
     price: 10,
     tagline: 'The foundation. Author-first, always.',
-    description: 'Library owns it forever. No platform fee. Author keeps $9.41 of every $10.',
+    description: 'Library owns it forever. $8 goes to the author, $1 to the library kitty, $1 covers platform and payment processing.',
     breakdown: [
-      { label: 'Author', amount: 9.41, color: 'bg-emerald-500' },
-      { label: 'Stripe', amount: 0.59, color: 'bg-slate-400' },
+      { label: 'Author', amount: 8, color: 'bg-emerald-500' },
+      { label: 'Library Kitty', amount: 1, color: 'bg-blue-500' },
+      { label: 'Platform + Stripe', amount: 1, color: 'bg-lsc-orange' },
     ],
-    platformCut: 0,
+    platformCut: 1,
   },
   {
     name: 'Audiobook',
@@ -133,7 +134,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
     description: 'Indie books, collectible cards, and a library program that pays for itself. See exactly where every dollar goes.',
     canonicalPath: '/indie/vault/subscribe',
     ogTitle: 'Indie Author Vault - L30',
-    ogDescription: 'Authors keep $9.41 of every $10 eBook. No platform fee for libraries. No listing fee for authors. See the full breakdown.',
+    ogDescription: 'Authors keep $8 of every $10 eBook. $1 goes to the library kitty. $1 covers platform and processing. See the full breakdown.',
     ogType: 'product',
   })
 
@@ -182,7 +183,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
           <span className="text-lsc-orange">Your library's catalog, expanded.</span>
         </h1>
         <p className="text-lg text-earth-600 dark:text-earth-300 max-w-2xl mx-auto leading-relaxed">
-          Authors submit their work and keep 94% of every sale — no listing fees, no platform fees, no catches.
+          Authors submit their work and keep 80% of every sale. $1 goes to a library kitty that funds new acquisitions. $1 covers platform and payment processing. No listing fees, no catches.
           Libraries get vetted indie titles licensed under Creative Commons alongside their existing collection.
           Patrons discover local voices they can't find anywhere else.
           This page shows exactly how it works and where every dollar goes.
@@ -345,8 +346,9 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
                   </h2>
                   <p className="text-earth-600 dark:text-earth-300 leading-relaxed">
                     Submit your eBook or audiobook. There is no listing fee, no submission fee, no annual commitment.
-                    When a library buys your $10 eBook, you get $9.41. We get $0. The only cut is Stripe's
-                    payment processing fee, and we show that on this page because we think you should see it.
+                    When a library buys your $10 eBook, you get $8. $1 goes into a library kitty that funds
+                    new title purchases — growing the collection that carries your book. $1 covers platform and
+                    payment processing. We show every dollar on this page because we think you should see it.
                   </p>
                   <p className="text-earth-600 dark:text-earth-300 leading-relaxed">
                     When patrons buy Access It Now Cards for your title, you earn $9 per card on top of the
@@ -405,7 +407,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
               {
                 icon: Heart,
                 title: 'Authors keep almost everything',
-                detail: '$9.41 of every $10 eBook goes directly to the creator. We take $0.',
+                detail: '$8 of every $10 eBook goes to the author. $1 funds the library kitty. $1 covers platform + processing.',
               },
               {
                 icon: TrendingUp,
@@ -414,8 +416,8 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
               },
               {
                 icon: Shield,
-                title: 'No fees to participate',
-                detail: 'No platform fee for libraries. No listing fee for authors. No submission fee. No minimum purchase.',
+                title: 'Transparent and simple',
+                detail: '$1 per sale covers platform and processing. No listing fee, no submission fee, no minimum purchase. Every dollar accounted for.',
               },
             ].map((item, i) => (
               <div
@@ -516,12 +518,12 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
         <p className="sr-only">The following items are crossed out to indicate we do not charge for them:</p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3" role="list">
           {[
-            'Platform fee for libraries',
             'Monthly subscription for libraries',
             'Listing fee for authors',
             'Submission fee',
             'Annual commitment',
             'Minimum purchase',
+            'Hidden fees',
           ].map((item, i) => (
             <div
               key={i}
@@ -537,11 +539,11 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
         {/* The strongest line on the page. Give it room to breathe. */}
         <div className="pt-4">
           <p className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream leading-relaxed">
-            If a library just buys books and nothing else ever happens,
-            the platform made $0 from that library.
+            $1 per sale covers everything — payment processing, hosting, and platform.
+            The other $9 goes to the people who matter.
           </p>
           <p className="font-serif text-xl md:text-2xl text-lsc-orange mt-2">
-            And that is fine.
+            Authors and libraries. That is the point.
           </p>
         </div>
       </section>
