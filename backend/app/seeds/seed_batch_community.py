@@ -1,11 +1,19 @@
 """Seed data for patron-facing community features — reading activities, milestones, ambassadors, parent groups, etc."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 utc = timezone.utc
+
+def _dt(s: str) -> datetime:
+    """Parse ISO-ish datetime string to timezone-aware datetime object."""
+    return datetime.fromisoformat(s.replace("+00", "+00:00"))
+
+def _d(s: str) -> date:
+    """Parse date string like '2026-03-28' to date object."""
+    return date.fromisoformat(s)
 
 
 def _past(days_ago: int) -> datetime:
@@ -68,32 +76,32 @@ async def seed_batch_community(session: AsyncSession) -> bool:
 
         activities = [
             (p[0] if len(p) > 0 else all_ids[0], ci_31, "pages_read", "Read chapters 1-3 of Yellowface",
-             "{pages: 45, duration_minutes: 62}", "2026-04-01 18:30:00+00"),
+             "{pages: 45, duration_minutes: 62}", datetime(2026, 4, 1, 18, 30, tzinfo=utc)),
             (p[1] if len(p) > 1 else all_ids[1], ci_31, "pages_read", "Finished Yellowface",
-             "{pages: 120, duration_minutes: 180}", "2026-04-02 14:00:00+00"),
+             "{pages: 120, duration_minutes: 180}", datetime(2026, 4, 2, 14, 0, tzinfo=utc)),
             (p[2] if len(p) > 2 else all_ids[2], ci_2074, "session", "Played Codenames at game night",
-             "{duration_minutes: 45, players: 6}", "2026-03-28 22:30:00+00"),
+             "{duration_minutes: 45, players: 6}", datetime(2026, 3, 28, 22, 30, tzinfo=utc)),
             (p[3] if len(p) > 3 else all_ids[3], ci_2075, "session", "Played Azul during lunch break",
-             "{duration_minutes: 30, players: 2}", "2026-03-29 16:15:00+00"),
+             "{duration_minutes: 30, players: 2}", datetime(2026, 3, 29, 16, 15, tzinfo=utc)),
             (p[4] if len(p) > 4 else all_ids[4], ci_31, "pages_read", "Started Yellowface for book club",
-             "{pages: 25, duration_minutes: 35}", "2026-04-03 13:00:00+00"),
+             "{pages: 25, duration_minutes: 35}", datetime(2026, 4, 3, 13, 0, tzinfo=utc)),
             (p[5] if len(p) > 5 else all_ids[5], ci_2080, "session", "Weekly Scrabble meetup",
-             "{duration_minutes: 90, score: 312}", "2026-03-30 18:00:00+00"),
+             "{duration_minutes: 90, score: 312}", datetime(2026, 3, 30, 18, 0, tzinfo=utc)),
             (p[6] if len(p) > 6 else all_ids[6], None, "pages_read", "Read magazine in periodicals section",
-             "{pages: 15, duration_minutes: 20}", "2026-04-01 15:00:00+00"),
+             "{pages: 15, duration_minutes: 20}", datetime(2026, 4, 1, 15, 0, tzinfo=utc)),
             (p[7] if len(p) > 7 else all_ids[7], ci_2084, "session", "Clue with kids after school",
-             "{duration_minutes: 40, players: 4}", "2026-04-02 19:30:00+00"),
+             "{duration_minutes: 40, players: 4}", datetime(2026, 4, 2, 19, 30, tzinfo=utc)),
             (p[8] if len(p) > 8 else all_ids[8], ci_31, "pages_read", "Listening to Yellowface audiobook",
-             "{pages: 60, duration_minutes: 90, format: audiobook}", "2026-04-03 12:00:00+00"),
+             "{pages: 60, duration_minutes: 90, format: audiobook}", datetime(2026, 4, 3, 12, 0, tzinfo=utc)),
             (p[9] if len(p) > 9 else all_ids[9], ci_2088, "session", "Exploding Kittens at teen game night",
-             "{duration_minutes: 25, players: 5}", "2026-04-01 21:00:00+00"),
+             "{duration_minutes: 25, players: 5}", datetime(2026, 4, 1, 21, 0, tzinfo=utc)),
         ]
         for uid, cid, atype, summary, meta, occurred in activities:
             await session.execute(text("""
                 INSERT INTO reading_activities (user_id, catalog_item_id, activity_type, summary, metadata_json, occurred_at)
                 VALUES (:uid, :cid, :atype, :summary, :meta, :occurred)
             """), {"uid": uid, "cid": cid, "atype": atype, "summary": summary, "meta": meta, "occurred": occurred})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 2. READING MILESTONES
@@ -125,7 +133,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                 VALUES (:uid, :mtype, :mkey, :title, :desc, :earned, :dismissed)
             """), {"uid": uid, "mtype": mtype, "mkey": mkey, "title": title, "desc": desc,
                    "earned": earned, "dismissed": dismissed})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 3. READING PROGRESS
@@ -161,7 +169,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                 VALUES (:uid, :cid, :cur_pg, :tot_pg, :pct, :note, :logged)
             """), {"uid": uid, "cid": cid, "cur_pg": cur_pg, "tot_pg": tot_pg,
                    "pct": pct, "note": note, "logged": logged})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 4. PATRON READING LISTS + ITEMS
@@ -187,7 +195,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                 RETURNING id
             """), {"pid": patron_id, "name": name, "desc": desc, "pub": is_pub})
             list_ids_map.append(r2.scalar())
-        await session.commit()
+        await session.flush()
 
         # Reading list items (requires indie_ebooks to exist)
         if ebook_ids and list_ids_map:
@@ -209,7 +217,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                                 INSERT INTO reading_list_items (list_id, ebook_id, source_type, sort_order)
                                 VALUES (:lid, :eid, 'indie', :so)
                             """), {"lid": list_ids_map[list_idx], "eid": eid, "so": sort_order})
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 5. QUIZ ATTEMPTS
@@ -222,34 +230,34 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         attempts = [
             (p[0] if len(p) > 0 else all_ids[0], lid[0] if len(lid) > 0 else lid[0], 90, True,
              '[{"answer": "a", "correct": true, "question_id": 1}, {"answer": "b", "correct": true, "question_id": 2}]',
-             "2026-03-25 14:00:00+00", "2026-03-25 14:15:00+00"),
+             _dt("2026-03-25 14:00:00+00"), _dt("2026-03-25 14:15:00+00")),
             (p[1] if len(p) > 1 else all_ids[1], lid[0] if len(lid) > 0 else lid[0], 80, True,
              '[{"answer": "a", "correct": true, "question_id": 1}, {"answer": "c", "correct": false, "question_id": 2}]',
-             "2026-03-26 18:00:00+00", "2026-03-26 18:12:00+00"),
+             _dt("2026-03-26 18:00:00+00"), _dt("2026-03-26 18:12:00+00")),
             (p[2] if len(p) > 2 else all_ids[2], lid[1] if len(lid) > 1 else lid[0], 70, True,
              '[{"answer": "b", "correct": true, "question_id": 1}]',
-             "2026-03-27 13:30:00+00", "2026-03-27 13:45:00+00"),
+             _dt("2026-03-27 13:30:00+00"), _dt("2026-03-27 13:45:00+00")),
             (p[3] if len(p) > 3 else all_ids[3], lid[2] if len(lid) > 2 else lid[0], 100, True,
              '[{"answer": "a", "correct": true, "question_id": 1}, {"answer": "b", "correct": true, "question_id": 2}]',
-             "2026-03-28 15:00:00+00", "2026-03-28 15:10:00+00"),
+             _dt("2026-03-28 15:00:00+00"), _dt("2026-03-28 15:10:00+00")),
             (p[4] if len(p) > 4 else all_ids[4], lid[0] if len(lid) > 0 else lid[0], 40, False,
              '[{"answer": "c", "correct": false, "question_id": 1}, {"answer": "d", "correct": false, "question_id": 2}]',
-             "2026-03-29 20:00:00+00", "2026-03-29 20:08:00+00"),
+             _dt("2026-03-29 20:00:00+00"), _dt("2026-03-29 20:08:00+00")),
             (p[4] if len(p) > 4 else all_ids[4], lid[0] if len(lid) > 0 else lid[0], 80, True,
              '[{"answer": "a", "correct": true, "question_id": 1}, {"answer": "b", "correct": true, "question_id": 2}]',
-             "2026-03-30 14:00:00+00", "2026-03-30 14:14:00+00"),
+             _dt("2026-03-30 14:00:00+00"), _dt("2026-03-30 14:14:00+00")),
             (p[5] if len(p) > 5 else all_ids[5], lid[3] if len(lid) > 3 else lid[0], 90, True,
              '[{"answer": "a", "correct": true, "question_id": 1}]',
-             "2026-03-31 17:00:00+00", "2026-03-31 17:20:00+00"),
+             _dt("2026-03-31 17:00:00+00"), _dt("2026-03-31 17:20:00+00")),
             (p[6] if len(p) > 6 else all_ids[6], lid[4] if len(lid) > 4 else lid[0], 60, False,
              '[{"answer": "b", "correct": false, "question_id": 1}]',
-             "2026-04-01 14:30:00+00", "2026-04-01 14:42:00+00"),
+             _dt("2026-04-01 14:30:00+00"), _dt("2026-04-01 14:42:00+00")),
             (p[9] if len(p) > 9 else all_ids[9], lid[5] if len(lid) > 5 else lid[0], 85, True,
              '[{"answer": "a", "correct": true, "question_id": 1}]',
-             "2026-04-02 13:00:00+00", "2026-04-02 13:18:00+00"),
+             _dt("2026-04-02 13:00:00+00"), _dt("2026-04-02 13:18:00+00")),
             (p[10] if len(p) > 10 else all_ids[0], lid[6] if len(lid) > 6 else lid[0], 75, True,
              '[{"answer": "a", "correct": true, "question_id": 1}]',
-             "2026-04-03 18:30:00+00", "2026-04-03 18:45:00+00"),
+             _dt("2026-04-03 18:30:00+00"), _dt("2026-04-03 18:45:00+00")),
         ]
         for uid, lesid, score, passed, answers, started, completed in attempts:
             await session.execute(text("""
@@ -257,7 +265,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                 VALUES (:uid, :lid, :score, :passed, cast(:answers as jsonb), :started, :completed)
             """), {"uid": uid, "lid": lesid, "score": score, "passed": passed,
                    "answers": answers, "started": started, "completed": completed})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 6. READING AMBASSADOR CERTIFICATIONS
@@ -267,18 +275,18 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         print("  Seeding reading_ambassador_certifications...")
         certs = [
             (p[0] if len(p) > 0 else all_ids[0], partner_ids[0], "bronze", "Reading Ambassador - Bronze",
-             3, 3, "2026-03-01 14:00:00+00", "2027-03-01 14:00:00+00", "2026-12-01 14:00:00+00", True),
+             3, 3, _dt("2026-03-01 14:00:00+00"), _dt("2027-03-01 14:00:00+00"), _dt("2026-12-01 14:00:00+00"), True),
             (p[1] if len(p) > 1 else all_ids[1], partner_ids[1] if len(partner_ids) > 1 else partner_ids[0],
              "silver", "Reading Ambassador - Silver",
-             6, 6, "2026-02-15 18:00:00+00", "2027-02-15 18:00:00+00", "2026-11-15 18:00:00+00", True),
+             6, 6, _dt("2026-02-15 18:00:00+00"), _dt("2027-02-15 18:00:00+00"), _dt("2026-11-15 18:00:00+00"), True),
             (p[2] if len(p) > 2 else all_ids[2], partner_ids[0], "gold", "Reading Ambassador - Gold",
-             10, 10, "2026-01-10 13:00:00+00", "2027-01-10 13:00:00+00", "2026-10-10 13:00:00+00", True),
+             10, 10, _dt("2026-01-10 13:00:00+00"), _dt("2027-01-10 13:00:00+00"), _dt("2026-10-10 13:00:00+00"), True),
             (p[3] if len(p) > 3 else all_ids[3], partner_ids[2] if len(partner_ids) > 2 else partner_ids[0],
              "bronze", "Reading Ambassador - Bronze",
              2, 3, None, None, None, False),
             (p[4] if len(p) > 4 else all_ids[4], partner_ids[3] if len(partner_ids) > 3 else partner_ids[0],
              "silver", "Reading Ambassador - Silver",
-             6, 6, "2026-03-20 15:00:00+00", "2027-03-20 15:00:00+00", "2026-12-20 15:00:00+00", True),
+             6, 6, _dt("2026-03-20 15:00:00+00"), _dt("2027-03-20 15:00:00+00"), _dt("2026-12-20 15:00:00+00"), True),
         ]
         for uid, pid, level, name, completed, total, cert_at, exp_at, renew_at, active in certs:
             await session.execute(text("""
@@ -290,7 +298,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
             """), {"uid": uid, "pid": pid, "level": level, "name": name,
                    "completed": completed, "total": total,
                    "cert_at": cert_at, "exp_at": exp_at, "renew_at": renew_at, "active": active})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 7. MENTORSHIP PAIRINGS
@@ -300,26 +308,26 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         print("  Seeding mentorship_pairings...")
         tv = teen_vol_ids
         pairings = [
-            (tv[0], tv[1], "active", "2026-03-01 14:00:00+00", s[2] if len(s) > 2 else s[0],
+            (tv[0], tv[1], "active", _dt("2026-03-01 14:00:00+00"), s[2] if len(s) > 2 else s[0],
              "Experienced volunteer paired with new member",
-             '{"leadership development","shelving proficiency"}',
-             "3 months", '{circulation,"customer service"}', "weekly", "afternoon", "Teen Lounge"),
-            (tv[0], tv[2], "completed", "2025-12-01 13:00:00+00", s[2] if len(s) > 2 else s[0],
+             ["leadership development", "shelving proficiency"],
+             "3 months", ["circulation", "customer service"], "weekly", "afternoon", "Teen Lounge"),
+            (tv[0], tv[2], "completed", _dt("2025-12-01 13:00:00+00"), s[2] if len(s) > 2 else s[0],
              "Training on reference desk procedures",
-             '{"reference skills","database searching"}',
-             "2 months", '{reference,technology}', "biweekly", "morning", "Reference Desk"),
-            (tv[1], tv[3], "active", "2026-03-15 18:00:00+00", s[3] if len(s) > 3 else s[0],
+             ["reference skills", "database searching"],
+             "2 months", ["reference", "technology"], "biweekly", "morning", "Reference Desk"),
+            (tv[1], tv[3], "active", _dt("2026-03-15 18:00:00+00"), s[3] if len(s) > 3 else s[0],
              "Summer reading program preparation",
-             '{"program planning","event setup"}',
-             "2 months", '{programs,outreach}', "weekly", "afternoon", "Meeting Room A"),
+             ["program planning", "event setup"],
+             "2 months", ["programs", "outreach"], "weekly", "afternoon", "Meeting Room A"),
             (tv[2], tv[4], "pending_match", None, s[4] if len(s) > 4 else s[0],
              "New volunteer needs orientation buddy",
-             '{orientation,"library basics"}',
-             "1 month", '{general,shelving}', "weekly", "morning", "Main Hall"),
-            (tv[3], tv[4], "paused", "2026-02-01 14:00:00+00", s[2] if len(s) > 2 else s[0],
+             ["orientation", "library basics"],
+             "1 month", ["general", "shelving"], "weekly", "morning", "Main Hall"),
+            (tv[3], tv[4], "paused", _dt("2026-02-01 14:00:00+00"), s[2] if len(s) > 2 else s[0],
              "Paired for teen advisory board work",
-             '{advocacy,"community engagement"}',
-             "6 months", '{"teen advisory",programming}', "monthly", "evening", "Teen Lounge"),
+             ["advocacy", "community engagement"],
+             "6 months", ["teen advisory", "programming"], "monthly", "evening", "Teen Lounge"),
         ]
         for mentor, mentee, status, paired, paired_by, reason, goals, dur, focus, freq, time, loc in pairings:
             await session.execute(text("""
@@ -333,7 +341,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                    "paired": paired, "paired_by": paired_by, "reason": reason,
                    "goals": goals, "dur": dur, "focus": focus,
                    "freq": freq, "time": time, "loc": loc})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 8. PARENT CONNECTION GROUPS + MEMBERS
@@ -346,22 +354,22 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         groups = [
             ("New Parents Circle", "Support group for parents of newborns and infants",
              s[2] if len(s) > 2 else s[0], b1, "support", 12, "weekly", "Tuesday", "10:00",
-             "Meeting Room A", "{English}", True),
+             "Meeting Room A", ["English"], True),
             ("Bilingual Families", "Spanish-English bilingual family reading and activities",
              s[4] if len(s) > 4 else s[0], b1, "activity", 15, "biweekly", "Thursday", "18:00",
-             "Main Hall", "{English,Spanish}", True),
+             "Main Hall", ["English", "Spanish"], True),
             ("Toddler Tales", "Storytime and play for ages 1-3 with caregivers",
              s[3] if len(s) > 3 else s[0], b1, "activity", 20, "weekly", "Wednesday", "10:30",
-             "Main Hall", "{English}", True),
+             "Main Hall", ["English"], True),
             ("Homeschool Connect", "Resources and community for homeschooling families",
              s[5] if len(s) > 5 else s[0], b2, "education", 10, "monthly", "Friday", "13:00",
-             "Meeting Room B", "{English}", True),
+             "Meeting Room B", ["English"], True),
             ("Single Parents Network", "Peer support for single-parent households",
              s[2] if len(s) > 2 else s[0], b1, "support", 8, "biweekly", "Saturday", "09:00",
-             "Meeting Room A", "{English}", True),
+             "Meeting Room A", ["English"], True),
             ("Grandparents Raising Kids", "Support for grandparents as primary caregivers",
              s[6] if len(s) > 6 else s[0], b1, "support", 10, "monthly", "Monday", "14:00",
-             "Meeting Room B", "{English}", False),
+             "Meeting Room B", ["English"], False),
         ]
         group_ids = []
         for name, desc, fac, bid, gtype, maxm, freq, dow, mtime, loc, langs, active in groups:
@@ -377,21 +385,21 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                    "maxm": maxm, "freq": freq, "dow": dow, "mtime": mtime,
                    "loc": loc, "langs": langs, "active": active})
             group_ids.append(r2.scalar())
-        await session.commit()
+        await session.flush()
 
         # Group members
         print("  Seeding parent_connection_group_members...")
         members = [
-            (group_ids[0], p[0] if len(p) > 0 else all_ids[0], "active", "2026-01-15", None, 12),
-            (group_ids[0], p[5] if len(p) > 5 else all_ids[5], "active", "2026-02-01", None, 8),
-            (group_ids[0], p[9] if len(p) > 9 else all_ids[9], "active", "2026-03-01", None, 4),
-            (group_ids[1], p[2] if len(p) > 2 else all_ids[2], "active", "2026-01-10", None, 6),
-            (group_ids[1], p[8] if len(p) > 8 else all_ids[8], "active", "2026-02-20", None, 3),
-            (group_ids[2], p[7] if len(p) > 7 else all_ids[7], "active", "2026-01-05", None, 13),
-            (group_ids[2], p[2] if len(p) > 2 else all_ids[2], "active", "2026-03-10", None, 2),
-            (group_ids[3], p[3] if len(p) > 3 else all_ids[3], "active", "2026-02-01", None, 2),
-            (group_ids[4], p[10] if len(p) > 10 else all_ids[0], "active", "2026-03-01", None, 3),
-            (group_ids[4], p[11] if len(p) > 11 else all_ids[1], "inactive", "2025-11-01", "2026-02-15", 5),
+            (group_ids[0], p[0] if len(p) > 0 else all_ids[0], "active", _d("2026-01-15"), None, 12),
+            (group_ids[0], p[5] if len(p) > 5 else all_ids[5], "active", _d("2026-02-01"), None, 8),
+            (group_ids[0], p[9] if len(p) > 9 else all_ids[9], "active", _d("2026-03-01"), None, 4),
+            (group_ids[1], p[2] if len(p) > 2 else all_ids[2], "active", _d("2026-01-10"), None, 6),
+            (group_ids[1], p[8] if len(p) > 8 else all_ids[8], "active", _d("2026-02-20"), None, 3),
+            (group_ids[2], p[7] if len(p) > 7 else all_ids[7], "active", _d("2026-01-05"), None, 13),
+            (group_ids[2], p[2] if len(p) > 2 else all_ids[2], "active", _d("2026-03-10"), None, 2),
+            (group_ids[3], p[3] if len(p) > 3 else all_ids[3], "active", _d("2026-02-01"), None, 2),
+            (group_ids[4], p[10] if len(p) > 10 else all_ids[0], "active", _d("2026-03-01"), None, 3),
+            (group_ids[4], p[11] if len(p) > 11 else all_ids[1], "inactive", _d("2025-11-01"), _d("2026-02-15"), 5),
         ]
         for gid, pid, status, joined, left, att in members:
             await session.execute(text("""
@@ -400,7 +408,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                 VALUES (:gid, :pid, :status, :joined, :left, :att)
             """), {"gid": gid, "pid": pid, "status": status, "joined": joined,
                    "left": left, "att": att})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 9. PARENT ONBOARDING SESSIONS
@@ -414,40 +422,40 @@ async def seed_batch_community(session: AsyncSession) -> bool:
 
         sessions_data = [
             (p[0] if len(p) > 0 else all_ids[0], s[2] if len(s) > 2 else s[0], b1, "completed",
-             "2026-01-10 14:00:00+00", "2026-01-10 15:00:00+00", 3, "{English}",
+             _dt("2026-01-10 14:00:00+00"), _dt("2026-01-10 15:00:00+00"), 3, ["English"],
              "First-time parent, very engaged",
              '["early literacy materials", "baby storytime info"]',
              '["pediatric clinic", "WIC office"]',
              wp[0] if len(wp) > 0 else None),
             (p[5] if len(p) > 5 else all_ids[5], s[3] if len(s) > 3 else s[0], b1, "completed",
-             "2026-02-05 18:00:00+00", "2026-02-05 19:00:00+00", 8, "{English,Hindi}",
+             _dt("2026-02-05 18:00:00+00"), _dt("2026-02-05 19:00:00+00"), 8, ["English", "Hindi"],
              "Multilingual household, looking for bilingual resources",
              '["bilingual books", "ESL classes"]',
              '["language tutoring center"]',
              wp[1] if len(wp) > 1 else None),
             (p[9] if len(p) > 9 else all_ids[9], s[4] if len(s) > 4 else s[0], b1, "completed",
-             "2026-02-20 14:00:00+00", "2026-02-20 14:45:00+00", 14, "{English,Spanish}",
+             _dt("2026-02-20 14:00:00+00"), _dt("2026-02-20 14:45:00+00"), 14, ["English", "Spanish"],
              "Single mother, needs flexible scheduling",
              '["toddler programs", "parenting books"]',
              '["community action center", "food bank"]',
              wp[2] if len(wp) > 2 else None),
             (p[7] if len(p) > 7 else all_ids[7], s[2] if len(s) > 2 else s[0], b1, "completed",
-             "2026-03-01 13:00:00+00", "2026-03-01 14:00:00+00", 6, "{English}",
+             _dt("2026-03-01 13:00:00+00"), _dt("2026-03-01 14:00:00+00"), 6, ["English"],
              "Stay-at-home parent with two kids",
              '["sibling activities", "storytime schedule"]',
              None,
              wp[3] if len(wp) > 3 else None),
             (p[2] if len(p) > 2 else all_ids[2], s[5] if len(s) > 5 else s[0], b2, "scheduled",
-             "2026-04-08 14:00:00+00", None, 2, "{English}",
+             _dt("2026-04-08 14:00:00+00"), None, 2, ["English"],
              None, None, None, None),
             (p[10] if len(p) > 10 else all_ids[0], s[6] if len(s) > 6 else s[0], b1, "scheduled",
-             "2026-04-10 18:00:00+00", None, 5, "{English,Urdu}",
+             _dt("2026-04-10 18:00:00+00"), None, 5, ["English", "Urdu"],
              "Extended family household", None, None, None),
             (p[2] if len(p) > 2 else all_ids[2], s[2] if len(s) > 2 else s[0], b1, "cancelled",
-             "2026-03-15 14:00:00+00", None, 18, "{English,Spanish}",
+             _dt("2026-03-15 14:00:00+00"), None, 18, ["English", "Spanish"],
              "Rescheduled due to weather", None, None, None),
             (p[8] if len(p) > 8 else all_ids[8], s[3] if len(s) > 3 else s[0], b1, "completed",
-             "2026-03-25 15:00:00+00", "2026-03-25 16:00:00+00", 10, "{English}",
+             _dt("2026-03-25 15:00:00+00"), _dt("2026-03-25 16:00:00+00"), 10, ["English"],
              "Interested in STEM activities for baby",
              '["sensory play materials", "STEM baby books"]',
              None,
@@ -467,7 +475,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                    "sched": sched, "comp": comp, "age": age, "langs": langs,
                    "notes": notes, "needs": needs, "svc": svc, "wpid": wpid})
             onboarding_ids.append(r2.scalar())
-        await session.commit()
+        await session.flush()
 
         # ════════════════════════════════════════════════════════════
         # 10. PARENT HOME VISITS
@@ -477,51 +485,51 @@ async def seed_batch_community(session: AsyncSession) -> bool:
             print("  Seeding parent_home_visits...")
             visits = [
                 (p[0] if len(p) > 0 else all_ids[0], s[2] if len(s) > 2 else s[0], onboarding_ids[0],
-                 "welcome", "completed", "2026-01-20", "10:00",
-                 "2026-01-20 14:05:00+00", "2026-01-20 14:45:00+00",
+                 "welcome", "completed", _d("2026-01-20"), "10:00",
+                 _dt("2026-01-20 14:05:00+00"), _dt("2026-01-20 14:45:00+00"),
                  "123 Elm St, Schitt Creek",
                  "Delivered welcome packet and early literacy kit",
                  '["welcome packet", "board books", "library card application"]',
                  '["storytime schedule", "baby lap-sit program"]', False, None),
                 (p[5] if len(p) > 5 else all_ids[5], s[3] if len(s) > 3 else s[0], onboarding_ids[1],
-                 "follow_up", "completed", "2026-02-20", "14:00",
-                 "2026-02-20 18:10:00+00", "2026-02-20 18:50:00+00",
+                 "follow_up", "completed", _d("2026-02-20"), "14:00",
+                 _dt("2026-02-20 18:10:00+00"), _dt("2026-02-20 18:50:00+00"),
                  "456 Oak Ave, Schitt Creek",
                  "Family settling in well, connected with Hindi book collection",
                  '["bilingual book list", "library card"]',
-                 '["ESL resources", "cultural programs"]', True, "2026-04-20"),
+                 '["ESL resources", "cultural programs"]', True, _d("2026-04-20")),
                 (p[9] if len(p) > 9 else all_ids[9], s[4] if len(s) > 4 else s[0], onboarding_ids[2],
-                 "welcome", "completed", "2026-03-05", "10:00",
-                 "2026-03-05 14:00:00+00", "2026-03-05 14:40:00+00",
+                 "welcome", "completed", _d("2026-03-05"), "10:00",
+                 _dt("2026-03-05 14:00:00+00"), _dt("2026-03-05 14:40:00+00"),
                  "789 Maple Dr, Schitt Creek",
                  "Mom very interested in toddler programs",
                  '["welcome packet", "toddler activity guide"]',
-                 '["toddler tales group", "food assistance"]', True, "2026-04-15"),
+                 '["toddler tales group", "food assistance"]', True, _d("2026-04-15")),
                 (p[7] if len(p) > 7 else all_ids[7], s[2] if len(s) > 2 else s[0], onboarding_ids[3],
-                 "follow_up", "completed", "2026-03-20", "09:00",
-                 "2026-03-20 13:00:00+00", "2026-03-20 13:35:00+00",
+                 "follow_up", "completed", _d("2026-03-20"), "09:00",
+                 _dt("2026-03-20 13:00:00+00"), _dt("2026-03-20 13:35:00+00"),
                  "321 Pine Ln, Schitt Creek",
                  "Both kids loving storytime, older child interested in summer reading",
                  '["summer reading flyer"]',
                  '["summer reading program", "sibling activities"]', False, None),
                 (p[2] if len(p) > 2 else all_ids[2], s[5] if len(s) > 5 else s[0], onboarding_ids[4],
-                 "welcome", "scheduled", "2026-04-15", "10:00",
+                 "welcome", "scheduled", _d("2026-04-15"), "10:00",
                  None, None, "555 Birch Rd, Schitt Creek", None, None, None, False, None),
                 (p[10] if len(p) > 10 else all_ids[0], s[6] if len(s) > 6 else s[0], onboarding_ids[5],
-                 "welcome", "scheduled", "2026-04-18", "14:00",
+                 "welcome", "scheduled", _d("2026-04-18"), "14:00",
                  None, None, "678 Cedar Way, Schitt Creek", None, None, None, False, None),
                 (p[8] if len(p) > 8 else all_ids[8], s[3] if len(s) > 3 else s[0], onboarding_ids[7],
-                 "follow_up", "completed", "2026-04-02", "11:00",
-                 "2026-04-02 15:00:00+00", "2026-04-02 15:30:00+00",
+                 "follow_up", "completed", _d("2026-04-02"), "11:00",
+                 _dt("2026-04-02 15:00:00+00"), _dt("2026-04-02 15:30:00+00"),
                  "234 Spruce St, Schitt Creek",
                  "Baby enjoying sensory play materials, parent asking about baby sign language class",
                  '["STEM activity cards"]',
-                 '["baby sign language", "sensory play"]', True, "2026-05-01"),
+                 '["baby sign language", "sensory play"]', True, _d("2026-05-01")),
                 (p[2] if len(p) > 2 else all_ids[2], s[2] if len(s) > 2 else s[0], None,
-                 "assessment", "cancelled", "2026-03-18", "10:00",
+                 "assessment", "cancelled", _d("2026-03-18"), "10:00",
                  None, None, "890 Willow Ct, Schitt Creek",
                  "Cancelled due to illness, to be rescheduled",
-                 None, None, True, "2026-04-20"),
+                 None, None, True, _d("2026-04-20")),
             ]
             for patron, visitor, psid, purpose, status, sdate, stime, astart, aend, addr, notes, items, svc, follow, nxt in visits:
                 await session.execute(text("""
@@ -537,7 +545,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                        "status": status, "sdate": sdate, "stime": stime, "astart": astart,
                        "aend": aend, "addr": addr, "notes": notes, "items": items,
                        "svc": svc, "follow": follow, "nxt": nxt})
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 11. OVERFLOW PURCHASES
@@ -547,21 +555,21 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         print("  Seeding overflow_purchases...")
         purchases = [
             (p[0] if len(p) > 0 else all_ids[0], 101, "The Quiet Ones", "Marguerite Holloway",
-             "cs_seed_001", "pi_seed_001", 999, 59, 100, 600, 10, "completed", "2026-03-15 14:05:00+00", None),
+             "cs_seed_001", "pi_seed_001", 999, 59, 100, 600, 10, "completed", _dt("2026-03-15 14:05:00+00"), None),
             (p[1] if len(p) > 1 else all_ids[1], 102, "Salt and Citrus", "Nina Delgado-Ruiz",
-             "cs_seed_002", "pi_seed_002", 1299, 68, 130, 780, 10, "completed", "2026-03-18 18:20:00+00", None),
+             "cs_seed_002", "pi_seed_002", 1299, 68, 130, 780, 10, "completed", _dt("2026-03-18 18:20:00+00"), None),
             (p[4] if len(p) > 4 else all_ids[4], 103, "The Griot's Algorithm", "Kofi Asante",
-             "cs_seed_003", "pi_seed_003", 1499, 74, 150, 900, 10, "completed", "2026-03-22 13:30:00+00", None),
+             "cs_seed_003", "pi_seed_003", 1499, 74, 150, 900, 10, "completed", _dt("2026-03-22 13:30:00+00"), None),
             (p[5] if len(p) > 5 else all_ids[5], 104, "Banchan for One", "Ji-Yeon Park",
-             "cs_seed_004", "pi_seed_004", 899, 56, 90, 540, 10, "completed", "2026-03-25 20:00:00+00", None),
+             "cs_seed_004", "pi_seed_004", 899, 56, 90, 540, 10, "completed", _dt("2026-03-25 20:00:00+00"), None),
             (p[8] if len(p) > 8 else all_ids[8], 105, "Due Date", "Tamara Washington",
-             "cs_seed_005", "pi_seed_005", 1199, 65, 120, 720, 10, "completed", "2026-03-28 15:15:00+00", None),
+             "cs_seed_005", "pi_seed_005", 1199, 65, 120, 720, 10, "completed", _dt("2026-03-28 15:15:00+00"), None),
             (p[10] if len(p) > 10 else all_ids[0], 106, "Quiet Hours", "Lena Bjork",
              "cs_seed_006", "pi_seed_006", 999, 59, 100, 600, 10, "pending", None, None),
             (p[3] if len(p) > 3 else all_ids[3], 107, "Rain Check", "Devon Mills",
-             "cs_seed_007", "pi_seed_007", 1099, 62, 110, 660, 10, "completed", "2026-04-01 17:45:00+00", None),
+             "cs_seed_007", "pi_seed_007", 1099, 62, 110, 660, 10, "completed", _dt("2026-04-01 17:45:00+00"), None),
             (p[6] if len(p) > 6 else all_ids[6], 108, "The Hollow Season", "Ruth Evers",
-             "cs_seed_008", "pi_seed_008", 799, 53, 80, 480, 10, "refunded", "2026-03-30 14:00:00+00", None),
+             "cs_seed_008", "pi_seed_008", 799, 53, 80, 480, 10, "refunded", _dt("2026-03-30 14:00:00+00"), None),
         ]
         for uid, eid, title, author, cs, pi, price, fee, kick, royalty, pct, status, comp, refund in purchases:
             await session.execute(text("""
@@ -569,15 +577,15 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                     (user_id, metislib_ebook_id, ebook_title, ebook_author,
                      stripe_checkout_session_id, stripe_payment_intent_id,
                      sale_price_cents, stripe_fee_cents, library_kickback_cents,
-                     author_royalty_cents, library_kickback_percent, status,
+                     author_royalty_cents, library_kickback_percent, currency, status,
                      completed_at, refunded_at)
                 VALUES (:uid, :eid, :title, :author, :cs, :pi, :price, :fee, :kick,
-                        :royalty, :pct, :status, :comp, :refund)
+                        :royalty, :pct, 'USD', :status, :comp, :refund)
             """), {"uid": uid, "eid": eid, "title": title, "author": author,
                    "cs": cs, "pi": pi, "price": price, "fee": fee, "kick": kick,
                    "royalty": royalty, "pct": pct, "status": status,
                    "comp": comp, "refund": refund})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 12. FOUND ITEM MATCHES
@@ -588,31 +596,31 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         matches = [
             (found_item_ids[0], lost_item_ids[0], "high", 92.50,
              '["color match", "brand match", "location match"]', '["size uncertain"]',
-             True, "Patron confirmed this is their Hydro Flask", True, "2026-03-20 14:00:00+00", s[2] if len(s) > 2 else s[0]),
+             True, "Patron confirmed this is their Hydro Flask", True, _dt("2026-03-20 14:00:00+00"), s[2] if len(s) > 2 else s[0]),
             (found_item_ids[1], lost_item_ids[1], "high", 88.00,
              '["description match", "location match"]', '["frame color slightly different in report"]',
-             True, "Patron picked up glasses, confirmed match", True, "2026-03-21 18:30:00+00", s[3] if len(s) > 3 else s[0]),
+             True, "Patron picked up glasses, confirmed match", True, _dt("2026-03-21 18:30:00+00"), s[3] if len(s) > 3 else s[0]),
             (found_item_ids[2], lost_item_ids[2], "medium", 72.00,
              '["color match", "material match"]', '["pattern not specified in lost report"]',
-             False, None, True, "2026-03-25 13:00:00+00", None),
+             False, None, True, _dt("2026-03-25 13:00:00+00"), None),
             (found_item_ids[3], lost_item_ids[3], "high", 95.00,
              '["brand match", "case description match", "area found matches"]', None,
-             True, "Patron unlocked phone to verify ownership", True, "2026-03-22 15:00:00+00", s[4] if len(s) > 4 else s[0]),
+             True, "Patron unlocked phone to verify ownership", True, _dt("2026-03-22 15:00:00+00"), s[4] if len(s) > 4 else s[0]),
             (found_item_ids[4] if len(found_item_ids) > 4 else found_item_ids[0],
              lost_item_ids[4] if len(lost_item_ids) > 4 else lost_item_ids[0],
              "medium", 68.50,
              '["key type match"]', '["fob color uncertain", "number of keys different"]',
-             None, None, True, "2026-03-28 20:00:00+00", None),
+             None, None, True, _dt("2026-03-28 20:00:00+00"), None),
             (found_item_ids[5] if len(found_item_ids) > 5 else found_item_ids[0],
              lost_item_ids[5] if len(lost_item_ids) > 5 else lost_item_ids[0],
              "high", 91.00,
              '["exact description match", "name on lunchbox"]', None,
-             True, "Name label inside matches patron child", True, "2026-03-26 14:30:00+00", s[2] if len(s) > 2 else s[0]),
+             True, "Name label inside matches patron child", True, _dt("2026-03-26 14:30:00+00"), s[2] if len(s) > 2 else s[0]),
             (found_item_ids[7] if len(found_item_ids) > 7 else found_item_ids[0],
              lost_item_ids[6] if len(lost_item_ids) > 6 else lost_item_ids[0],
              "low", 45.00,
              '["general category match"]', '["color mismatch", "size mismatch"]',
-             False, "Patron says this is not their stuffed animal", True, "2026-04-01 18:00:00+00", s[3] if len(s) > 3 else s[0]),
+             False, "Patron says this is not their stuffed animal", True, _dt("2026-04-01 18:00:00+00"), s[3] if len(s) > 3 else s[0]),
             (found_item_ids[6] if len(found_item_ids) > 6 else found_item_ids[0],
              lost_item_ids[7] if len(lost_item_ids) > 7 else lost_item_ids[0],
              "medium", 75.00,
@@ -631,7 +639,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
             """), {"fid": fid, "lid": lid, "conf": conf, "score": score,
                    "mf": mf, "nmf": nmf, "confirmed": confirmed, "notes": notes,
                    "notified": notified, "notified_at": notified_at, "confirmed_by": confirmed_by})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 13. ROOM WAITLIST
@@ -641,21 +649,21 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         print("  Seeding room_waitlist...")
         waitlist = [
             (room_ids[0] if len(room_ids) > 0 else room_ids[0], p[0] if len(p) > 0 else all_ids[0],
-             "2026-04-07 14:00:00+00", "2026-04-07 16:00:00+00", "pending", None, "2026-04-07 13:00:00+00"),
+             _dt("2026-04-07 14:00:00+00"), _dt("2026-04-07 16:00:00+00"), "pending", None, _dt("2026-04-07 13:00:00+00")),
             (room_ids[0] if len(room_ids) > 0 else room_ids[0], p[1] if len(p) > 1 else all_ids[1],
-             "2026-04-07 14:00:00+00", "2026-04-07 15:00:00+00", "pending", None, "2026-04-07 13:00:00+00"),
+             _dt("2026-04-07 14:00:00+00"), _dt("2026-04-07 15:00:00+00"), "pending", None, _dt("2026-04-07 13:00:00+00")),
             (room_ids[1] if len(room_ids) > 1 else room_ids[0], p[4] if len(p) > 4 else all_ids[4],
-             "2026-04-08 18:00:00+00", "2026-04-08 20:00:00+00", "notified", "2026-04-04 14:00:00+00", "2026-04-08 17:00:00+00"),
+             _dt("2026-04-08 18:00:00+00"), _dt("2026-04-08 20:00:00+00"), "notified", _dt("2026-04-04 14:00:00+00"), _dt("2026-04-08 17:00:00+00")),
             (room_ids[2] if len(room_ids) > 2 else room_ids[0], p[5] if len(p) > 5 else all_ids[5],
-             "2026-04-05 13:00:00+00", "2026-04-05 15:00:00+00", "expired", None, "2026-04-04 12:00:00+00"),
+             _dt("2026-04-05 13:00:00+00"), _dt("2026-04-05 15:00:00+00"), "expired", None, _dt("2026-04-04 12:00:00+00")),
             (room_ids[3] if len(room_ids) > 3 else room_ids[0], p[10] if len(p) > 10 else all_ids[0],
-             "2026-04-09 17:00:00+00", "2026-04-09 19:00:00+00", "pending", None, "2026-04-09 16:00:00+00"),
+             _dt("2026-04-09 17:00:00+00"), _dt("2026-04-09 19:00:00+00"), "pending", None, _dt("2026-04-09 16:00:00+00")),
             (room_ids[7] if len(room_ids) > 7 else room_ids[0], p[3] if len(p) > 3 else all_ids[3],
-             "2026-04-10 22:00:00+00", "2026-04-11 00:00:00+00", "pending", None, "2026-04-10 21:00:00+00"),
+             _dt("2026-04-10 22:00:00+00"), _dt("2026-04-11 00:00:00+00"), "pending", None, _dt("2026-04-10 21:00:00+00")),
             (room_ids[8] if len(room_ids) > 8 else room_ids[0], p[2] if len(p) > 2 else all_ids[2],
-             "2026-04-06 19:00:00+00", "2026-04-06 21:00:00+00", "notified", "2026-04-03 20:00:00+00", "2026-04-06 18:00:00+00"),
+             _dt("2026-04-06 19:00:00+00"), _dt("2026-04-06 21:00:00+00"), "notified", _dt("2026-04-03 20:00:00+00"), _dt("2026-04-06 18:00:00+00")),
             (room_ids[9] if len(room_ids) > 9 else room_ids[0], p[6] if len(p) > 6 else all_ids[6],
-             "2026-04-11 14:00:00+00", "2026-04-11 16:00:00+00", "pending", None, "2026-04-11 13:00:00+00"),
+             _dt("2026-04-11 14:00:00+00"), _dt("2026-04-11 16:00:00+00"), "pending", None, _dt("2026-04-11 13:00:00+00")),
         ]
         for rid, pid, dstart, dend, status, notified, expires in waitlist:
             await session.execute(text("""
@@ -665,7 +673,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                 VALUES (:rid, :pid, :dstart, :dend, :status, :notified, :expires)
             """), {"rid": rid, "pid": pid, "dstart": dstart, "dend": dend,
                    "status": status, "notified": notified, "expires": expires})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 14. SESSION EXTENSION REQUESTS
@@ -677,22 +685,22 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         ses = session_ids_comp
         extensions = [
             (res[0] if len(res) > 0 else res[0], ses[0] if len(ses) > 0 else ses[0], 30, "approved",
-             "2026-03-25 18:30:00+00", "2026-03-25 18:32:00+00", s[2] if len(s) > 2 else s[0], None),
+             _dt("2026-03-25 18:30:00+00"), _dt("2026-03-25 18:32:00+00"), s[2] if len(s) > 2 else s[0], None),
             (res[1] if len(res) > 1 else res[0], ses[1] if len(ses) > 1 else ses[0], 15, "approved",
-             "2026-03-26 15:00:00+00", "2026-03-26 15:05:00+00", s[3] if len(s) > 3 else s[0], None),
+             _dt("2026-03-26 15:00:00+00"), _dt("2026-03-26 15:05:00+00"), s[3] if len(s) > 3 else s[0], None),
             (res[2] if len(res) > 2 else res[0], ses[2] if len(ses) > 2 else ses[0], 30, "denied",
-             "2026-03-27 19:45:00+00", None, s[4] if len(s) > 4 else s[0],
+             _dt("2026-03-27 19:45:00+00"), None, s[4] if len(s) > 4 else s[0],
              "Computer lab closing in 20 minutes, not enough time for extension"),
             (res[3] if len(res) > 3 else res[0], ses[3] if len(ses) > 3 else ses[0], 15, "approved",
-             "2026-03-28 14:30:00+00", "2026-03-28 14:31:00+00", s[2] if len(s) > 2 else s[0], None),
+             _dt("2026-03-28 14:30:00+00"), _dt("2026-03-28 14:31:00+00"), s[2] if len(s) > 2 else s[0], None),
             (res[4] if len(res) > 4 else res[0], ses[4] if len(ses) > 4 else ses[0], 30, "expired",
-             "2026-03-29 20:00:00+00", None, None, None),
+             _dt("2026-03-29 20:00:00+00"), None, None, None),
             (res[5] if len(res) > 5 else res[0], ses[5] if len(ses) > 5 else ses[0], 15, "pending",
-             "2026-04-03 18:00:00+00", None, None, None),
+             _dt("2026-04-03 18:00:00+00"), None, None, None),
             (res[6] if len(res) > 6 else res[0], ses[6] if len(ses) > 6 else ses[0], 30, "approved",
-             "2026-04-01 15:15:00+00", "2026-04-01 15:18:00+00", s[5] if len(s) > 5 else s[0], None),
+             _dt("2026-04-01 15:15:00+00"), _dt("2026-04-01 15:18:00+00"), s[5] if len(s) > 5 else s[0], None),
             (res[7] if len(res) > 7 else res[0], ses[7] if len(ses) > 7 else ses[0], 15, "denied",
-             "2026-04-02 20:30:00+00", None, s[3] if len(s) > 3 else s[0],
+             _dt("2026-04-02 20:30:00+00"), None, s[3] if len(s) > 3 else s[0],
              "Patron already used maximum extensions for today"),
         ]
         for resid, sesid, mins, status, req_at, app_at, app_by, denial in extensions:
@@ -703,7 +711,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                 VALUES (:resid, :sesid, :mins, :status, :req_at, :app_at, :app_by, :denial)
             """), {"resid": resid, "sesid": sesid, "mins": mins, "status": status,
                    "req_at": req_at, "app_at": app_at, "app_by": app_by, "denial": denial})
-        await session.commit()
+        await session.flush()
 
     # FIX SEQUENCES
     seq_tables = [
@@ -724,6 +732,6 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         except Exception:
             pass
 
-    await session.commit()
+    await session.flush()
     print("  Community batch seeding complete!")
     return True

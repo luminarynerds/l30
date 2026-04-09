@@ -1,6 +1,6 @@
 """Seed data for staff/admin operational features -- budget, ILL, serials, transit, repairs, imports, volunteers, attendance, etc."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,6 +8,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 utc = timezone.utc
 def _past(days_ago: int) -> datetime:
     return datetime.now(utc) - timedelta(days=days_ago)
+def _dt(s: str) -> datetime:
+    """Parse ISO-ish datetime string to timezone-aware datetime object."""
+    return datetime.fromisoformat(s.replace("+00", "+00:00"))
+def _d(s: str) -> date:
+    """Parse date string like '2026-03-28' to date object."""
+    return date.fromisoformat(s)
 async def seed_batch_operations(session: AsyncSession) -> bool:
     """Seed staff/admin operational tables. Idempotent -- checks each table."""
 
@@ -71,7 +77,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                 INSERT INTO skills (name, description, category, is_active)
                 VALUES (:name, :desc, :cat, true)
             """), {"name": name, "desc": desc, "cat": cat})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 2. COMMITTEES + MEMBERS
@@ -119,7 +125,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "standing": standing, "proposed_by": proposed_by, "approved": approved,
                    "focus": focus, "outcomes": outcomes})
             committee_ids.append(r2.scalar())
-        await session.commit()
+        await session.flush()
 
         # Committee members
         print("  Seeding committee_members...")
@@ -152,7 +158,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                 VALUES (:cid, :sid, :role, :status, :joined, :departed, :contrib)
             """), {"cid": cid, "sid": sid, "role": role, "status": status,
                    "joined": joined, "departed": departed, "contrib": contrib})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 3. STRATEGIC BUDGETS + ALLOCATIONS + ITEMS + TRANSACTIONS
@@ -164,15 +170,15 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
             (plan_ids[0], "FY2026 Operating Budget",
              "Annual operating budget for library services and collections",
              2026, 485000.00, 392000.00, 178500.00, 85000.00, 221500.00, "active",
-             "2025-10-15 13:00:00+00", director, admin),
+             _dt("2025-10-15 13:00:00+00"), director, admin),
             (plan_ids[0], "FY2026 Capital Improvements",
              "Capital budget for facility upgrades and major equipment",
              2026, 125000.00, 95000.00, 42000.00, 35000.00, 48000.00, "active",
-             "2025-10-15 13:00:00+00", director, admin),
+             _dt("2025-10-15 13:00:00+00"), director, admin),
             (plan_ids[0], "FY2025 Operating Budget",
              "Prior year operating budget - closed",
              2025, 460000.00, 460000.00, 448200.00, 0.00, 11800.00, "closed",
-             "2024-10-10 13:00:00+00", director, admin),
+             _dt("2024-10-10 13:00:00+00"), director, admin),
         ]
         budget_ids = []
         for pid, name, desc, fy, total, alloc, spent, commit, avail, status, approved, approved_by, owner in budgets:
@@ -189,30 +195,30 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "status": status, "approved": approved, "approved_by": approved_by,
                    "owner": owner})
             budget_ids.append(r2.scalar())
-        await session.commit()
+        await session.flush()
 
         # Budget allocations
         print("  Seeding budget_allocations...")
         ini = initiative_ids
         allocs = [
-            (budget_ids[0], "Collections - Adult Materials", 120000.00, "2025-11-01 13:00:00+00",
+            (budget_ids[0], "Collections - Adult Materials", 120000.00, _dt("2025-11-01 13:00:00+00"),
              "Annual allocation for adult fiction and nonfiction acquisitions",
              ini[0] if len(ini) > 0 else None, "Collections", director),
-            (budget_ids[0], "Collections - Youth Materials", 85000.00, "2025-11-01 13:00:00+00",
+            (budget_ids[0], "Collections - Youth Materials", 85000.00, _dt("2025-11-01 13:00:00+00"),
              "Annual allocation for children and YA materials",
              ini[1] if len(ini) > 1 else None, "Youth Services", director),
-            (budget_ids[0], "Technology Services", 62000.00, "2025-11-01 13:00:00+00",
+            (budget_ids[0], "Technology Services", 62000.00, _dt("2025-11-01 13:00:00+00"),
              "IT infrastructure, software licenses, and digital resources",
              ini[2] if len(ini) > 2 else None, "Technology", director),
-            (budget_ids[0], "Programming and Events", 45000.00, "2025-11-01 13:00:00+00",
+            (budget_ids[0], "Programming and Events", 45000.00, _dt("2025-11-01 13:00:00+00"),
              "Library programming, author visits, summer reading",
              ini[3] if len(ini) > 3 else None, "Programming", director),
-            (budget_ids[0], "Facilities Operations", 80000.00, "2025-11-01 13:00:00+00",
+            (budget_ids[0], "Facilities Operations", 80000.00, _dt("2025-11-01 13:00:00+00"),
              "Utilities, maintenance, supplies", None, "Facilities", director),
-            (budget_ids[1], "HVAC System Upgrade", 55000.00, "2025-11-15 13:00:00+00",
+            (budget_ids[1], "HVAC System Upgrade", 55000.00, _dt("2025-11-15 13:00:00+00"),
              "Replace aging HVAC units in main branch",
              ini[4] if len(ini) > 4 else None, "Facilities", director),
-            (budget_ids[1], "Self-Checkout Stations", 40000.00, "2025-11-15 13:00:00+00",
+            (budget_ids[1], "Self-Checkout Stations", 40000.00, _dt("2025-11-15 13:00:00+00"),
              "Install 4 new self-checkout kiosks",
              ini[2] if len(ini) > 2 else None, "Technology", director),
         ]
@@ -224,7 +230,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                 VALUES (:bid, :desc, :amt, :adate, :purpose, :iid, :dept, :auth)
             """), {"bid": bid, "desc": desc, "amt": amt, "adate": adate,
                    "purpose": purpose, "iid": iid, "dept": dept, "auth": auth})
-        await session.commit()
+        await session.flush()
 
         # Budget items
         print("  Seeding budget_items...")
@@ -265,31 +271,31 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
             """), {"bid": bid, "cat": cat, "subcat": subcat, "desc": desc,
                    "budgeted": budgeted, "allocated": allocated, "spent": spent,
                    "remaining": remaining, "code": code, "dept": dept, "iid": iid, "just": just})
-        await session.commit()
+        await session.flush()
 
         # Budget transactions
         print("  Seeding budget_transactions...")
         txns = [
             (budget_ids[0], "expenditure", "Baker & Taylor - March adult fiction order",
-             4250.00, "2026-03-15 14:30:00+00", "collections",
+             4250.00, _dt("2026-03-15 14:30:00+00"), "collections",
              ini[0] if len(ini) > 0 else None, "INV-2026-03-1847", "Baker & Taylor", director),
             (budget_ids[0], "expenditure", "Ingram - YA materials spring order",
-             2890.00, "2026-03-20 18:00:00+00", "collections",
+             2890.00, _dt("2026-03-20 18:00:00+00"), "collections",
              ini[1] if len(ini) > 1 else None, "INV-2026-03-2201", "Ingram Library Services", director),
             (budget_ids[0], "expenditure", "OCLC annual subscription renewal",
-             8500.00, "2026-01-10 13:00:00+00", "technology",
+             8500.00, _dt("2026-01-10 13:00:00+00"), "technology",
              ini[2] if len(ini) > 2 else None, "INV-2026-01-0042", "OCLC", director),
             (budget_ids[0], "expenditure", "Demco - processing supplies",
-             1245.00, "2026-02-28 15:15:00+00", "supplies",
+             1245.00, _dt("2026-02-28 15:15:00+00"), "supplies",
              None, "INV-2026-02-0891", "Demco", admin),
             (budget_ids[0], "expenditure", "Summer reading prize inventory",
-             3200.00, "2026-03-01 14:00:00+00", "programming",
+             3200.00, _dt("2026-03-01 14:00:00+00"), "programming",
              ini[3] if len(ini) > 3 else None, "INV-2026-03-0156", "Oriental Trading", director),
             (budget_ids[1], "expenditure", "HVAC contractor - phase 2 installation",
-             22000.00, "2026-02-15 13:00:00+00", "capital",
+             22000.00, _dt("2026-02-15 13:00:00+00"), "capital",
              ini[4] if len(ini) > 4 else None, "INV-2026-02-HC-004", "Comfort Systems HVAC", director),
             (budget_ids[0], "adjustment", "State grant funds received - digital literacy",
-             -15000.00, "2026-01-20 13:00:00+00", "technology",
+             -15000.00, _dt("2026-01-20 13:00:00+00"), "technology",
              ini[2] if len(ini) > 2 else None, None, None, director),
         ]
         for bid, ttype, desc, amt, tdate, cat, iid, inv, vendor, approved_by in txns:
@@ -301,7 +307,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
             """), {"bid": bid, "ttype": ttype, "desc": desc, "amt": amt,
                    "tdate": tdate, "cat": cat, "iid": iid, "inv": inv,
                    "vendor": vendor, "approved_by": approved_by})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 4. ILL COST RECORDS
@@ -314,22 +320,22 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
         costs = [
             (ill[-6] if len(ill) >= 6 else ill[0], "shipping",
              "USPS Media Mail shipping to Columbus Metropolitan Library", 4.50, True,
-             "2026-03-10 14:00:00+00", staff_admin),
+             _dt("2026-03-10 14:00:00+00"), staff_admin),
             (ill[-5] if len(ill) >= 5 else ill[0], "lending_fee",
              "Lending fee charged by Ohio State University Libraries", 25.00, True,
-             "2026-03-12 18:30:00+00", staff_admin),
+             _dt("2026-03-12 18:30:00+00"), staff_admin),
             (ill[-4] if len(ill) >= 4 else ill[0], "shipping",
              "Return shipping via FedEx", 8.75, True,
-             "2026-03-18 13:00:00+00", staff_admin),
+             _dt("2026-03-18 13:00:00+00"), staff_admin),
             (ill[-3] if len(ill) >= 3 else ill[0], "photocopy",
              "Article photocopy from Cleveland Public Library", 12.00, False,
              None, staff_admin),
             (ill[-2] if len(ill) >= 2 else ill[0], "processing",
              "Processing fee for rush ILL request", 5.00, True,
-             "2026-03-25 15:00:00+00", staff_admin),
+             _dt("2026-03-25 15:00:00+00"), staff_admin),
             (ill[-1], "shipping",
              "USPS Priority Mail - fragile AV item", 12.50, True,
-             "2026-03-28 14:00:00+00", staff_admin),
+             _dt("2026-03-28 14:00:00+00"), staff_admin),
         ]
         for illid, cat, desc, amt, invoiced, inv_at, created_by in costs:
             await session.execute(text("""
@@ -339,7 +345,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                 VALUES (:illid, :cat, :desc, :amt, :invoiced, :inv_at, :created_by)
             """), {"illid": illid, "cat": cat, "desc": desc, "amt": amt,
                    "invoiced": invoiced, "inv_at": inv_at, "created_by": created_by})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 5. ILL TRACKING UPDATES
@@ -378,7 +384,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                 VALUES (:illid, :status, :msg, :visible, :created_by)
             """), {"illid": illid, "status": status, "msg": msg,
                    "visible": visible, "created_by": staff_admin})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 6. SERIAL TITLES + SUBSCRIPTIONS
@@ -415,7 +421,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "country": country, "lang": lang, "freq": freq, "active": active,
                    "notes": notes, "created_by": staff_admin})
             serial_title_ids.append(r2.scalar())
-        await session.commit()
+        await session.flush()
 
         # Serial subscriptions
         r = await session.execute(text("SELECT COUNT(*) FROM serial_subscriptions"))
@@ -427,19 +433,19 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
             v2 = vendor_ids[1] if len(vendor_ids) > 1 else v1
             v4 = vendor_ids[3] if len(vendor_ids) > 3 else v1
             subs = [
-                (serial_title_ids[0], v1, f9, b1, "SUB-LJ-2026-001", 1, "2026-01-01", "2026-12-31",
+                (serial_title_ids[0], v1, f9, b1, "SUB-LJ-2026-001", 1, _d("2026-01-01"), _d("2026-12-31"),
                  189.99, "active", "Professional development collection"),
-                (serial_title_ids[1], v1, f9, b1, "SUB-SLJ-2026-001", 1, "2026-01-01", "2026-12-31",
+                (serial_title_ids[1], v1, f9, b1, "SUB-SLJ-2026-001", 1, _d("2026-01-01"), _d("2026-12-31"),
                  164.99, "active", "Youth services desk reference"),
-                (serial_title_ids[2], v1, f9, b1, "SUB-BL-2026-001", 1, "2026-01-01", "2026-12-31",
+                (serial_title_ids[2], v1, f9, b1, "SUB-BL-2026-001", 1, _d("2026-01-01"), _d("2026-12-31"),
                  170.00, "active", "Collection development tool"),
-                (serial_title_ids[3], v2, f9, b1, "SUB-PW-2026-001", 1, "2026-01-01", "2026-12-31",
+                (serial_title_ids[3], v2, f9, b1, "SUB-PW-2026-001", 1, _d("2026-01-01"), _d("2026-12-31"),
                  289.99, "active", "Acquisitions reference"),
-                (serial_title_ids[4], v4, f9, b1, "SUB-PPL-2026-001", 2, "2026-01-01", "2026-12-31",
+                (serial_title_ids[4], v4, f9, b1, "SUB-PPL-2026-001", 2, _d("2026-01-01"), _d("2026-12-31"),
                  199.99, "active", "High-demand popular periodical, 2 copies for main branch"),
-                (serial_title_ids[5], v4, f9, b1, "SUB-NG-2026-001", 2, "2026-01-01", "2026-12-31",
+                (serial_title_ids[5], v4, f9, b1, "SUB-NG-2026-001", 2, _d("2026-01-01"), _d("2026-12-31"),
                  49.00, "active", "1 copy circulating, 1 reference"),
-                (serial_title_ids[6], v4, f9, b1, "SUB-CR-2026-001", 1, "2026-01-01", "2026-12-31",
+                (serial_title_ids[6], v4, f9, b1, "SUB-CR-2026-001", 1, _d("2026-01-01"), _d("2026-12-31"),
                  39.00, "pending_renewal", "Renewal pending board approval for FY2027"),
             ]
             for stid, vid, fid, bid, subnum, copies, start, end, cost, rstatus, notes in subs:
@@ -452,7 +458,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                 """), {"stid": stid, "vid": vid, "fid": fid, "bid": bid, "subnum": subnum,
                        "copies": copies, "start": start, "end": end, "cost": cost,
                        "rstatus": rstatus, "notes": notes, "created_by": staff_admin})
-            await session.commit()
+            await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 7. TRANSIT REQUESTS + SHIPMENTS + ITEMS
@@ -467,17 +473,17 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
 
         requests = [
             (ic[0], b[0], b[1] if len(b) > 1 else b[0], "hold", "normal", "in_transit",
-             "2026-04-01 13:00:00+00", staff_admin, "2026-04-03", "Patron hold request"),
+             _dt("2026-04-01 13:00:00+00"), staff_admin, _d("2026-04-03"), "Patron hold request"),
             (ic[1] if len(ic) > 1 else ic[0], b[2] if len(b) > 2 else b[0], b[0], "return", "normal", "pending",
-             "2026-04-02 14:30:00+00", staff_admin, "2026-04-05", "Return to owning branch"),
+             _dt("2026-04-02 14:30:00+00"), staff_admin, _d("2026-04-05"), "Return to owning branch"),
             (ic[2] if len(ic) > 2 else ic[0], b[0], b[3] if len(b) > 3 else b[0], "hold", "rush", "approved",
-             "2026-04-03 12:15:00+00", staff_admin, "2026-04-04", "Rush hold - patron traveling"),
+             _dt("2026-04-03 12:15:00+00"), staff_admin, _d("2026-04-04"), "Rush hold - patron traveling"),
             (ic[3] if len(ic) > 3 else ic[0], b[1] if len(b) > 1 else b[0], b[0], "rebalance", "low", "pending",
-             "2026-04-03 18:00:00+00", staff_circ, None, "Collection rebalancing - excess copies at Northern"),
+             _dt("2026-04-03 18:00:00+00"), staff_circ, None, "Collection rebalancing - excess copies at Northern"),
             (ic[4] if len(ic) > 4 else ic[0], b[3] if len(b) > 3 else b[0], b[0], "repair", "normal", "completed",
-             "2026-03-25 13:00:00+00", staff_admin, "2026-03-28", "Sending for rebinding at main branch"),
+             _dt("2026-03-25 13:00:00+00"), staff_admin, _d("2026-03-28"), "Sending for rebinding at main branch"),
             (ic[5] if len(ic) > 5 else ic[0], b[0], b[2] if len(b) > 2 else b[0], "hold", "normal", "in_transit",
-             "2026-04-02 15:00:00+00", staff_circ, "2026-04-04", ""),
+             _dt("2026-04-02 15:00:00+00"), staff_circ, _d("2026-04-04"), ""),
         ]
         transit_req_ids = []
         for icid, fb, tb, reason, pri, status, req_at, req_by, exp_arr, notes in requests:
@@ -491,18 +497,18 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "status": status, "req_at": req_at, "req_by": req_by,
                    "exp_arr": exp_arr, "notes": notes})
             transit_req_ids.append(r2.scalar())
-        await session.commit()
+        await session.flush()
 
         # Transit shipments
         print("  Seeding transit_shipments...")
         shipments = [
             ("SHP-2026-0401-001", b[0], b[1] if len(b) > 1 else b[0], 3, 1, staff_admin,
-             "2026-04-01 14:00:00+00", staff_admin, None, None, "Library courier", None, "Regular Tuesday courier run"),
+             _dt("2026-04-01 14:00:00+00"), staff_admin, None, None, "Library courier", None, "Regular Tuesday courier run"),
             ("SHP-2026-0401-002", b[2] if len(b) > 2 else b[0], b[0], 5, 2, staff_circ,
-             "2026-04-01 14:30:00+00", staff_circ, "2026-04-01 19:00:00+00", staff_admin,
+             _dt("2026-04-01 14:30:00+00"), staff_circ, _dt("2026-04-01 19:00:00+00"), staff_admin,
              "Library courier", None, "Returns batch"),
             ("SHP-2026-0402-001", b[0], b[3] if len(b) > 3 else b[0], 2, 1, staff_admin,
-             "2026-04-02 13:30:00+00", staff_admin, None, None, "Library courier", None, "Rush items for NE branch"),
+             _dt("2026-04-02 13:30:00+00"), staff_admin, None, None, "Library courier", None, "Rush items for NE branch"),
             ("SHP-2026-0403-001", b[1] if len(b) > 1 else b[0], b[0], 4, 1, staff_circ,
              None, None, None, None, None, None, "Pending pickup - Thursday courier"),
         ]
@@ -521,18 +527,18 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "recv": recv, "recv_by": recv_by, "carrier": carrier,
                    "tracking": tracking, "notes": notes})
             shipment_ids.append(r2.scalar())
-        await session.commit()
+        await session.flush()
 
         # Transit shipment items
         print("  Seeding transit_shipment_items...")
         sit_items = [
-            (shipment_ids[0], transit_req_ids[0], "2026-04-01 14:05:00+00", staff_admin, None, None, ""),
-            (shipment_ids[0], transit_req_ids[5], "2026-04-01 14:06:00+00", staff_admin, None, None, ""),
-            (shipment_ids[1], transit_req_ids[1], "2026-04-01 14:35:00+00", staff_circ,
-             "2026-04-01 19:02:00+00", staff_admin, "Received in good condition"),
-            (shipment_ids[1], transit_req_ids[4], "2026-04-01 14:36:00+00", staff_circ,
-             "2026-04-01 19:03:00+00", staff_admin, "Returning after repair"),
-            (shipment_ids[2], transit_req_ids[2], "2026-04-02 13:35:00+00", staff_admin,
+            (shipment_ids[0], transit_req_ids[0], _dt("2026-04-01 14:05:00+00"), staff_admin, None, None, ""),
+            (shipment_ids[0], transit_req_ids[5], _dt("2026-04-01 14:06:00+00"), staff_admin, None, None, ""),
+            (shipment_ids[1], transit_req_ids[1], _dt("2026-04-01 14:35:00+00"), staff_circ,
+             _dt("2026-04-01 19:02:00+00"), staff_admin, "Received in good condition"),
+            (shipment_ids[1], transit_req_ids[4], _dt("2026-04-01 14:36:00+00"), staff_circ,
+             _dt("2026-04-01 19:03:00+00"), staff_admin, "Returning after repair"),
+            (shipment_ids[2], transit_req_ids[2], _dt("2026-04-02 13:35:00+00"), staff_admin,
              None, None, "Rush item - notify NE branch on arrival"),
         ]
         for sid, trid, scanned, scanned_by, recv, recv_by, notes in sit_items:
@@ -543,7 +549,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                 VALUES (:sid, :trid, :scanned, :scanned_by, :recv, :recv_by, :notes)
             """), {"sid": sid, "trid": trid, "scanned": scanned, "scanned_by": scanned_by,
                    "recv": recv, "recv_by": recv_by, "notes": notes})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 8. REPAIR RECORDS
@@ -564,25 +570,25 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
         ci_2076 = 2076 if 2076 in ci else ci[4] if len(ci) > 4 else ci[0]
 
         repairs = [
-            (ci_31, staff_admin, "rebinding", "in_progress",
+            (ci_31, staff_admin, "rebinding", "in_repair",
              "Spine cracked, pages loose in signatures 3 and 4",
              "Sent to Brodart for professional rebinding", 18.50, None, f8, v4,
-             "2026-03-28", "2026-04-15", None, None, None),
+             _d("2026-03-28"), _d("2026-04-15"), None, None, None),
             (ci_518, staff_circ, "cover_repair", "completed",
              "Front cover detached from text block",
              "Reattached with PVA adhesive, reinforced with book tape", 5.00, 3.50, f8, None,
-             None, None, "2026-03-20", staff_admin, "2026-03-20"),
+             None, None, _d("2026-03-20"), staff_admin, _d("2026-03-20")),
             (ci_2074, staff_admin, "page_repair", "pending",
              "Water damage to pages 45-60, some text obscured",
              None, 12.00, None, f8, None, None, None, None, None, None),
             (ci_2075, staff_circ, "spine_repair", "completed",
              "Spine label peeling, barcode damaged",
              "New spine label and barcode applied", 2.00, 1.50, f8, None,
-             None, None, "2026-03-15", staff_circ, "2026-03-15"),
+             None, None, _d("2026-03-15"), staff_circ, _d("2026-03-15")),
             (ci_2076, staff_admin, "rebinding", "sent_out",
              "Heavily used picture book, binding failing",
              "Sent to Brodart for library binding", 15.00, None, f8, v4,
-             "2026-04-01", "2026-04-20", None, None, None),
+             _d("2026-04-01"), _d("2026-04-20"), None, None, None),
         ]
         for cid, rep_by, rtype, status, damage, rnotes, est, actual, fid, vid, sent, exp_ret, ret, comp_by, comp_date in repairs:
             await session.execute(text("""
@@ -597,7 +603,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "damage": damage, "rnotes": rnotes, "est": est, "actual": actual,
                    "fid": fid, "vid": vid, "sent": sent, "exp_ret": exp_ret,
                    "ret": ret, "comp_by": comp_by, "comp_date": comp_date})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 9. IMPORT JOBS
@@ -607,22 +613,22 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
         print("  Seeding import_jobs...")
         staff_admin = s[1] if len(s) > 1 else s[0]
         jobs = [
-            ("PATRONS", "CSV", "completed", "patron_import_2026-03-01.csv",
+            ("PATRONS", "CSV", "COMPLETED", "patron_import_2026-03-01.csv",
              "/opt/l30/imports/patron_import_2026-03-01.csv", 245780, 1250, 1250, 1180, 45, 20, 5,
-             "MERGE", 0.05, director, "2026-03-01 13:00:00+00", "2026-03-01 13:12:34+00"),
-            ("CATALOG_ITEMS", "MARC21", "completed", "baker_taylor_march_2026.mrc",
+             "MERGE", 0.05, director, _dt("2026-03-01 13:00:00+00"), _dt("2026-03-01 13:12:34+00")),
+            ("CATALOG_ITEMS", "MARC21", "COMPLETED", "baker_taylor_march_2026.mrc",
              "/opt/l30/imports/baker_taylor_march_2026.mrc", 1842560, 350, 350, 342, 8, 0, 0,
-             "MERGE", 0.05, staff_admin, "2026-03-15 18:00:00+00", "2026-03-15 18:08:12+00"),
-            ("CATALOG_ITEMS", "MARCXML", "completed", "ingram_ya_spring_2026.xml",
+             "MERGE", 0.05, staff_admin, _dt("2026-03-15 18:00:00+00"), _dt("2026-03-15 18:08:12+00")),
+            ("CATALOG_ITEMS", "MARCXML", "COMPLETED", "ingram_ya_spring_2026.xml",
              "/opt/l30/imports/ingram_ya_spring_2026.xml", 892400, 175, 175, 170, 3, 0, 2,
-             "SKIP", 0.05, staff_admin, "2026-03-20 14:00:00+00", "2026-03-20 14:04:56+00"),
-            ("HOLDINGS", "CSV", "completed", "holdings_cleanup_2026-02.csv",
+             "SKIP", 0.05, staff_admin, _dt("2026-03-20 14:00:00+00"), _dt("2026-03-20 14:04:56+00")),
+            ("HOLDINGS", "CSV", "COMPLETED", "holdings_cleanup_2026-02.csv",
              "/opt/l30/imports/holdings_cleanup_2026-02.csv", 56200, 420, 420, 0, 418, 2, 0,
-             "MERGE", 0.05, director, "2026-02-15 15:00:00+00", "2026-02-15 15:03:22+00"),
+             "MERGE", 0.05, director, _dt("2026-02-15 15:00:00+00"), _dt("2026-02-15 15:03:22+00")),
             ("PATRONS", "CSV", "FAILED", "patron_bulk_update_bad.csv",
              "/opt/l30/imports/patron_bulk_update_bad.csv", 12400, 85, 22, 0, 15, 0, 7,
-             "SKIP", 0.05, staff_admin, "2026-03-25 20:00:00+00", "2026-03-25 20:01:05+00"),
-            ("CATALOG_ITEMS", "MARC21", "pending", "midwest_april_order.mrc",
+             "SKIP", 0.05, staff_admin, _dt("2026-03-25 20:00:00+00"), _dt("2026-03-25 20:01:05+00")),
+            ("CATALOG_ITEMS", "MARC21", "PENDING", "midwest_april_order.mrc",
              "/opt/l30/imports/midwest_april_order.mrc", 2105600, 0, 0, 0, 0, 0, 0,
              "MERGE", 0.05, staff_admin, None, None),
         ]
@@ -641,7 +647,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "processed": processed, "created": created, "updated": updated,
                    "skipped": skipped, "errors": errors, "dup": dup, "thresh": thresh,
                    "created_by": created_by, "started": started, "completed": completed})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 10. VOLUNTEER SHIFTS
@@ -653,34 +659,34 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
         shifts = [
             ("Book Shelving - Main Branch",
              "Reshelve returned materials in adult and youth collections",
-             "shelving", "2026-04-07", "09:00", "12:00", 3, "Main Branch Library", None,
-             2, 1, "{}", "{}", True, "weekly", None, False),
+             "shelving", _d("2026-04-07"), "09:00", "12:00", 3, "Main Branch Library", None,
+             2, 1, [], [], True, "weekly", None, False),
             ("Summer Reading Prep",
              "Help assemble summer reading packets and organize prize inventory",
-             "programming", "2026-04-12", "10:00", "14:00", 4,
+             "programming", _d("2026-04-12"), "10:00", "14:00", 4,
              "Main Branch Library - Community Room", None,
-             4, 2, "{}", "{}", False, None, "Lunch provided", False),
+             4, 2, [], [], False, None, "Lunch provided", False),
             ("Tech Help Desk",
              "Assist patrons with computer basics, printing, and digital resources",
-             "tech_support", "2026-04-08", "13:00", "17:00", 4,
+             "tech_support", _d("2026-04-08"), "13:00", "17:00", 4,
              "Main Branch Library - Computer Lab", None,
-             1, 1, "{digital_literacy}", "{basic_computing}", True, "weekly", None, False),
+             1, 1, ["digital_literacy"], ["basic_computing"], True, "weekly", None, False),
             ("Story Time Assistant",
              "Help with craft prep and crowd management during preschool story time",
-             "programming", "2026-04-09", "09:30", "11:30", 2,
+             "programming", _d("2026-04-09"), "09:30", "11:30", 2,
              "Main Branch Library - Childrens Area", None,
-             2, 0, "{}", "{}", True, "weekly", None, False),
+             2, 0, [], [], True, "weekly", None, False),
             ("Delivery Driver - Branch Courier",
              "Drive courier van between branches for interlibrary materials",
-             "delivery", "2026-04-08", "08:00", "12:00", 4,
+             "delivery", _d("2026-04-08"), "08:00", "12:00", 4,
              "All branches", None,
-             1, 1, "{driver_safety}", "{valid_license}", True, "biweekly",
+             1, 1, ["driver_safety"], ["valid_license"], True, "biweekly",
              "Must have valid Ohio driver license and clean driving record", False),
             ("Book Sale Sorting",
              "Sort donated books for upcoming Friends of the Library sale",
-             "community_outreach", "2026-04-15", "10:00", "15:00", 5,
+             "community_outreach", _d("2026-04-15"), "10:00", "15:00", 5,
              "Main Branch Library - Basement", None,
-             6, 3, "{}", "{}", False, None, "Annual spring book sale prep", False),
+             6, 3, [], [], False, None, "Annual spring book sale prep", False),
         ]
         for title, desc, role, sdate, start, end, dur, loc, addr, needed, signed, training, skills, recurring, pattern, notes, cancelled in shifts:
             await session.execute(text("""
@@ -697,7 +703,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "needed": needed, "signed": signed, "training": training,
                    "skills": skills, "recurring": recurring, "pattern": pattern,
                    "created_by": staff_admin, "notes": notes, "cancelled": cancelled})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 11. VOLUNTEER REFERENCES
@@ -709,26 +715,26 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
         refs = [
             (va[0] if len(va) > 0 else va[0], "Margaret Chen", "Former supervisor",
              "m.chen@littleschittcreek.gov", "555-0142",
-             "2026-03-01 13:00:00+00", "2026-03-03 18:22:00+00",
+             _dt("2026-03-01 13:00:00+00"), _dt("2026-03-03 18:22:00+00"),
              "Excellent volunteer. Very reliable, always on time. Great with the public. Highly recommend."),
             (va[0] if len(va) > 0 else va[0], "Robert Fitzgerald", "Colleague",
              "rfitz@gmail.com", "555-0198",
-             "2026-03-01 13:00:00+00", "2026-03-05 14:15:00+00",
+             _dt("2026-03-01 13:00:00+00"), _dt("2026-03-05 14:15:00+00"),
              "Worked with the applicant at community food bank for 2 years. Very organized and dependable."),
             (va[1] if len(va) > 1 else va[0], "Sarah Johnson", "Teacher",
              "sjohnson@lscschools.edu", "555-0167",
-             "2026-03-10 13:00:00+00", "2026-03-12 20:45:00+00",
+             _dt("2026-03-10 13:00:00+00"), _dt("2026-03-12 20:45:00+00"),
              "Outstanding student. Very responsible and enthusiastic about library work. Would be a great teen volunteer."),
             (va[1] if len(va) > 1 else va[0], "David Park", "Youth group leader",
              "dpark@lscchurch.org", "555-0211",
-             "2026-03-10 13:00:00+00", None, None),
+             _dt("2026-03-10 13:00:00+00"), None, None),
             (va[2] if len(va) > 2 else va[0], "Linda Torres", "Neighbor",
              "ltorres@outlook.com", None,
-             "2026-03-15 13:00:00+00", "2026-03-18 13:30:00+00",
+             _dt("2026-03-15 13:00:00+00"), _dt("2026-03-18 13:30:00+00"),
              "Known the applicant for 10 years. Very community-minded, always helping others. Would be wonderful at the library."),
             (va[3] if len(va) > 3 else va[0], "James Wilson", "Former employer",
              "jwilson@acmeretail.com", "555-0234",
-             "2026-03-20 13:00:00+00", None, None),
+             _dt("2026-03-20 13:00:00+00"), None, None),
         ]
         for appid, name, rel, email, phone, invited, responded, content in refs:
             await session.execute(text("""
@@ -740,7 +746,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
             """), {"appid": appid, "name": name, "rel": rel, "email": email,
                    "phone": phone, "invited": invited, "responded": responded,
                    "content": content})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 12. ATTENDANCE SESSIONS + CHECK-INS
@@ -753,37 +759,37 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
 
         sessions_data = [
             (ev[14] if len(ev) > 14 else None, pr[0] if len(pr) > 0 else None,
-             "Story Time - March 15", "2026-03-15", "closed", "st-20260315-abc123",
+             "Story Time - March 15", _d("2026-03-15"), "closed", "st-20260315-abc123",
              False, 0, 12, 4, 8, 6, 2, 0.00, "No cost - regular weekly program", False,
              s[2] if len(s) > 2 else s[0], s[2] if len(s) > 2 else s[0],
              _past(20), "Good turnout despite rain. Two new families attended."),
             (ev[15] if len(ev) > 15 else None, None,
-             "Teen Book Club - March 20", "2026-03-20", "closed", "tbc-20260320-def456",
+             "Teen Book Club - March 20", _d("2026-03-20"), "closed", "tbc-20260320-def456",
              False, 0, 8, 2, 6, 5, 1, 15.50, "Snacks and beverages", True,
              s[4] if len(s) > 4 else s[0], s[4] if len(s) > 4 else s[0],
              _past(15), "Discussed Yellowface. Lively debate about cultural appropriation themes."),
             (ev[16] if len(ev) > 16 else None, None,
-             "Adult Book Club - March 25", "2026-03-25", "closed", "abc-20260325-ghi789",
+             "Adult Book Club - March 25", _d("2026-03-25"), "closed", "abc-20260325-ghi789",
              False, 0, 15, 3, 12, 10, 2, 8.00, "Coffee and cookies", False,
              s[3] if len(s) > 3 else s[0], s[3] if len(s) > 3 else s[0],
              _past(10), "Record attendance this month. Patron requested more diverse author selections."),
             (ev[18] if len(ev) > 18 else None, None,
-             "Computer Basics - March 28", "2026-03-28", "closed", "cb-20260328-jkl012",
+             "Computer Basics - March 28", _d("2026-03-28"), "closed", "cb-20260328-jkl012",
              True, 6, 0, 0, 0, 0, 0, 0.00, None, False,
              s[4] if len(s) > 4 else s[0], s[4] if len(s) > 4 else s[0],
              _past(7), "Head count only session. All seniors, focused on email setup."),
             (ev[19] if len(ev) > 19 else None, None,
-             "Maker Monday - March 31", "2026-03-31", "closed", "mm-20260331-mno345",
+             "Maker Monday - March 31", _d("2026-03-31"), "closed", "mm-20260331-mno345",
              False, 0, 10, 5, 5, 3, 4, 45.00, "3D printer filament and craft supplies", False,
              s[2] if len(s) > 2 else s[0], s[2] if len(s) > 2 else s[0],
              _past(4), "Kids loved the 3D printed bookmarks project."),
             (None, pr[1] if len(pr) > 1 else None,
-             "Preschool STEAM - April 1", "2026-04-01", "closed", "ps-20260401-pqr678",
+             "Preschool STEAM - April 1", _d("2026-04-01"), "closed", "ps-20260401-pqr678",
              False, 0, 9, 3, 6, 4, 2, 12.00, "Craft supplies for volcano experiment", False,
              s[2] if len(s) > 2 else s[0], s[2] if len(s) > 2 else s[0],
              _past(3), "Volcano experiment was a huge hit. Minor cleanup needed afterward."),
             (None, pr[2] if len(pr) > 2 else None,
-             "Teen Code Club - April 3", "2026-04-03", "open", "tcc-20260403-stu901",
+             "Teen Code Club - April 3", _d("2026-04-03"), "open", "tcc-20260403-stu901",
              False, 0, 5, 1, 4, 3, 1, 0.00, "Using library laptops", False,
              s[4] if len(s) > 4 else s[0], None,
              None, "Session in progress. Working on Python basics."),
@@ -807,35 +813,35 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "cost": cost, "cost_notes": cost_notes, "survey": survey,
                    "opened": opened, "closed_by": closed_by, "closed_at": closed_at, "notes": notes})
             att_session_ids.append(r2.scalar())
-        await session.commit()
+        await session.flush()
 
         # Check-ins
         print("  Seeding attendance_check_ins...")
         asid = att_session_ids
         checkins = [
             (asid[0], p[5] if len(p) > 5 else all_ids[5], None, "card_scan",
-             _past(20), s[2] if len(s) > 2 else s[0], "L30-0371", "child", True, 8, "2025-09-15", "not_sent", None),
+             _past(20), s[2] if len(s) > 2 else s[0], "L30-0371", "child", True, 8, _d("2025-09-15"), "not_sent", None),
             (asid[0], None, "Maria Santos", "walk_in",
-             _past(20), s[2] if len(s) > 2 else s[0], None, "adult", False, 0, "2026-03-15", "not_sent",
+             _past(20), s[2] if len(s) > 2 else s[0], None, "adult", False, 0, _d("2026-03-15"), "not_sent",
              "First time visitor with two toddlers"),
             (asid[0], p[0] if len(p) > 0 else all_ids[0], None, "qr_scan",
-             _past(20), None, "L30-0107", "adult", True, 12, "2025-06-01", "not_sent", None),
+             _past(20), None, "L30-0107", "adult", True, 12, _d("2025-06-01"), "not_sent", None),
             (asid[1], p[4] if len(p) > 4 else all_ids[4], None, "card_scan",
-             _past(15), s[4] if len(s) > 4 else s[0], "L30-0391", "teen", True, 5, "2025-10-20", "sent", None),
+             _past(15), s[4] if len(s) > 4 else s[0], "L30-0391", "teen", True, 5, _d("2025-10-20"), "sent", None),
             (asid[1], p[3] if len(p) > 3 else all_ids[3], None, "card_scan",
-             _past(15), s[4] if len(s) > 4 else s[0], "L30-0389", "teen", True, 3, "2025-12-01", "sent", None),
+             _past(15), s[4] if len(s) > 4 else s[0], "L30-0389", "teen", True, 3, _d("2025-12-01"), "sent", None),
             (asid[1], None, "Tyler Washington", "walk_in",
-             _past(15), s[4] if len(s) > 4 else s[0], None, "teen", False, 0, "2026-03-20", "sent",
+             _past(15), s[4] if len(s) > 4 else s[0], None, "teen", False, 0, _d("2026-03-20"), "sent",
              "Friend of Lilith, interested in joining book club"),
             (asid[2], p[1] if len(p) > 1 else all_ids[1], None, "card_scan",
-             _past(10), s[3] if len(s) > 3 else s[0], "L30-0133", "adult", True, 10, "2025-04-15", "not_sent", None),
+             _past(10), s[3] if len(s) > 3 else s[0], "L30-0133", "adult", True, 10, _d("2025-04-15"), "not_sent", None),
             (asid[2], p[3] if len(p) > 3 else all_ids[3], None, "qr_scan",
-             _past(10), None, "L30-0127", "adult", True, 7, "2025-07-01", "not_sent", None),
+             _past(10), None, "L30-0127", "adult", True, 7, _d("2025-07-01"), "not_sent", None),
             (asid[2], p[2] if len(p) > 2 else all_ids[2], None, "card_scan",
-             _past(10), s[3] if len(s) > 3 else s[0], "L30-0105", "adult", True, 15, "2025-01-10", "not_sent",
+             _past(10), s[3] if len(s) > 3 else s[0], "L30-0105", "adult", True, 15, _d("2025-01-10"), "not_sent",
              "Suggested adding Colson Whitehead to next month reading list"),
             (asid[4], p[5] if len(p) > 5 else all_ids[5], None, "card_scan",
-             _past(4), s[2] if len(s) > 2 else s[0], "L30-0371", "child", True, 9, "2025-09-15", "not_sent",
+             _past(4), s[2] if len(s) > 2 else s[0], "L30-0371", "child", True, 9, _d("2025-09-15"), "not_sent",
              "Made a 3D printed bookmark of a dragon"),
         ]
         for sid, pid, guest, method, checked_at, checked_by, card, age, repeat, prev, first, survey, notes in checkins:
@@ -851,7 +857,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "checked_at": checked_at, "checked_by": checked_by, "card": card,
                    "age": age, "repeat": repeat, "prev": prev, "first": first,
                    "survey": survey, "notes": notes})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 13. BETA FEEDBACK
@@ -903,7 +909,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "submitted_by": submitted_by, "email": email,
                    "admin_notes": admin_notes, "resolved_by": resolved_by,
                    "resolved_at": resolved_at, "updated": updated})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 14. CONTENT FLAGS
@@ -936,7 +942,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                 VALUES (:rid, :rtype, :ftype, :conf, cast(:details as jsonb), :status, :created, :updated)
             """), {"rid": rid, "rtype": rtype, "ftype": ftype, "conf": conf,
                    "details": details, "status": status, "created": created, "updated": updated})
-        await session.commit()
+        await session.flush()
 
     # ════════════════════════════════════════════════════════════════
     # 15. DAMAGED ITEMS
@@ -989,7 +995,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
                    "rcost": rcost, "rstatus": rstatus, "dassessed": dassessed,
                    "drecovered": drecovered, "assessed_by": assessed_by,
                    "claim": claim, "camount": camount})
-        await session.commit()
+        await session.flush()
 
     # FIX SEQUENCES
     seq_tables = [
@@ -1010,6 +1016,6 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
         except Exception:
             pass
 
-    await session.commit()
+    await session.flush()
     print("  Operations batch seeding complete!")
     return True
