@@ -22,7 +22,7 @@ from app.models.user import User
 async def get_or_create_staff_user(db: AsyncSession) -> User:
     """Get or create a staff user for created_by references."""
     result = await db.execute(
-        select(User).where(User.email == "staff@lsc.org").limit(1)
+        select(User).where(User.email == "staff@l30.org").limit(1)
     )
     staff = result.scalar_one_or_none()
 
