@@ -55,54 +55,31 @@ export default function BoardManagementPage(): React.ReactElement {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark">
-      {/* Header */}
-      <div className="bg-white dark:bg-earth-800 shadow-sm border-b border-earth-200 dark:border-earth-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-lsc-orange/10 rounded-lg">
-              <Shield className="w-8 h-8 text-lsc-orange" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-                Board Management
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                Manage board members, meetings, voting, and documents
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <StaffLayout title="Board Management">
       {/* Tabs */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-        <div className="flex flex-wrap gap-2 bg-white dark:bg-earth-800 rounded-lg p-1 shadow-sm border border-earth-200 dark:border-earth-700">
-          {tabs.map((tab) => {
-            const Icon = tab.icon
-            const isActive = activeTab === tab.id
-            return (
-
-    <StaffLayout title="Board Management">              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-                  isActive
-                    ? 'bg-lsc-orange text-white'
-                    : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span className="hidden sm:inline">{tab.label}</span>
-              </button>
-            </StaffLayout>
-  )
-          })}
-        </div>
+      <div className="flex flex-wrap gap-2 bg-white dark:bg-earth-800 rounded-lg p-1 shadow-sm border border-earth-200 dark:border-earth-700 mb-6">
+        {tabs.map((tab) => {
+          const Icon = tab.icon
+          const isActive = activeTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+                isActive
+                  ? 'bg-lsc-orange text-white'
+                  : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span className="hidden sm:inline">{tab.label}</span>
+            </button>
+          )
+        })}
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div>
         {isLoading && (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
@@ -134,7 +111,7 @@ export default function BoardManagementPage(): React.ReactElement {
               Auto-compile all materials for an upcoming meeting into a single, downloadable prep packet.
             </p>
             <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
-              Select a meeting from the Meetings tab, then click "Prep Packet" to generate a comprehensive briefing document including the agenda, pending motions, financial snapshot, compliance status, and open action items.
+              Select a meeting from the Meetings tab, then click &ldquo;Prep Packet&rdquo; to generate a comprehensive briefing document including the agenda, pending motions, financial snapshot, compliance status, and open action items.
             </p>
             <a
               href="/board/meetings"
@@ -146,6 +123,6 @@ export default function BoardManagementPage(): React.ReactElement {
           </div>
         )}
       </div>
-    </div>
+    </StaffLayout>
   )
 }

@@ -142,13 +142,13 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
     '@type': 'WebPage',
     name: 'Indie Author Vault - L30',
     description: 'Indie books, collectible cards, and a library program that pays for itself.',
-    url: 'https://littleschitt.com/indie/vault/subscribe',
+    url: 'https://l30.org/indie/vault/subscribe',
     breadcrumb: {
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://littleschitt.com/' },
-        { '@type': 'ListItem', position: 2, name: 'Indie Vault', item: 'https://littleschitt.com/indie' },
-        { '@type': 'ListItem', position: 3, name: 'About the program', item: 'https://littleschitt.com/indie/vault/subscribe' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://l30.org/' },
+        { '@type': 'ListItem', position: 2, name: 'Indie Vault', item: 'https://l30.org/indie' },
+        { '@type': 'ListItem', position: 3, name: 'About the program', item: 'https://l30.org/indie/vault/subscribe' },
       ],
     },
     mainEntity: {
@@ -178,13 +178,14 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
       {/* Hero: genre-aware, what-is-this-first */}
       <header className="text-center space-y-6 max-w-3xl mx-auto">
         <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-lsc-dark dark:text-lsc-cream leading-[1.1]">
-          Indie books. Collectible cards.<br />
-          <span className="text-lsc-orange">A library program that pays for itself.</span>
+          Indie books. Fair royalties.<br />
+          <span className="text-lsc-orange">Your library's catalog, expanded.</span>
         </h1>
         <p className="text-lg text-earth-600 dark:text-earth-300 max-w-2xl mx-auto leading-relaxed">
-          The Indie Author Vault connects local writers with library readers. Libraries buy indie eBooks and audiobooks
-          at fair prices. Patrons collect limited-edition author cards. Authors keep almost every dollar. No one pays
-          a platform fee. This page explains exactly how it works and where every dollar goes.
+          Authors submit their work and keep 94% of every sale — no listing fees, no platform fees, no catches.
+          Libraries get vetted indie titles licensed under Creative Commons alongside their existing collection.
+          Patrons discover local voices they can't find anywhere else.
+          This page shows exactly how it works and where every dollar goes.
         </p>
       </header>
 
