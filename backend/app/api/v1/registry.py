@@ -650,8 +650,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # --- Homepage content management (no toggle) ---
     homepage_quick_links = _lazy_import('app.api.v1.homepage_quick_links')
     library_hours = _lazy_import('app.api.v1.library_hours')
+    library_pitch = _lazy_import('app.api.v1.library_pitch')
     app.include_router(homepage_quick_links.router, prefix="/api/v1")
     app.include_router(library_hours.router, prefix="/api/v1")
+    app.include_router(library_pitch.router, prefix="/api/v1")
 
     # Core infrastructure (no toggle)
     cache_dashboard = _lazy_import('app.api.v1.cache_dashboard')
