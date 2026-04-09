@@ -1377,7 +1377,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
                   Have information about a ban or challenge? Contact our library staff to submit a report.
                 </p>
                 <a
-                  href="mailto:freedomtoread@littleschitt.com?subject=Book%20Ban%20Report"
+                  href="mailto:freedomtoread@l30.org?subject=Book%20Ban%20Report"
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white font-semibold rounded-xl hover:bg-lsc-orange/90 transition-colors text-sm"
                 >
                   Submit a Report

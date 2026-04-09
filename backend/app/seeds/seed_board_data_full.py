@@ -66,21 +66,21 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
         print("  Seeding board_members...")
 
         board_data = [
-            ("Patricia", "Chen", "patricia.chen@littleschitt.com", "(555) 0101", "president",
+            ("Patricia", "Chen", "patricia.chen@l30.org", "(555) 0101", "president",
              "Former librarian with 25+ years in public library management. Passionate about community engagement."),
-            ("Robert", "Martinez", "robert.martinez@littleschitt.com", "(555) 0102", "vice_president",
+            ("Robert", "Martinez", "robert.martinez@l30.org", "(555) 0102", "vice_president",
              "Business owner and philanthropist. Focuses on strategic growth and development."),
-            ("Margaret", "Thompson", "margaret.thompson@littleschitt.com", "(555) 0103", "secretary",
+            ("Margaret", "Thompson", "margaret.thompson@l30.org", "(555) 0103", "secretary",
              "Retired teacher. Dedicated to youth literacy and educational programming."),
-            ("David", "Nakamura", "david.nakamura@littleschitt.com", "(555) 0104", "treasurer",
+            ("David", "Nakamura", "david.nakamura@l30.org", "(555) 0104", "treasurer",
              "CPA with extensive nonprofit financial management experience."),
-            ("Lisa", "Williamson", "lisa.williamson@littleschitt.com", "(555) 0105", "member",
+            ("Lisa", "Williamson", "lisa.williamson@l30.org", "(555) 0105", "member",
              "University professor specializing in information sciences and technology."),
-            ("James", "Rodriguez", "james.rodriguez@littleschitt.com", "(555) 0106", "member",
+            ("James", "Rodriguez", "james.rodriguez@l30.org", "(555) 0106", "member",
              "Community advocate and long-time library patron. Represents patron interests."),
-            ("Catherine", "Sullivan", "catherine.sullivan@littleschitt.com", "(555) 0107", "member",
+            ("Catherine", "Sullivan", "catherine.sullivan@l30.org", "(555) 0107", "member",
              "Marketing executive and member of the Friends of the Library board."),
-            ("Michael", "Johnson", "michael.johnson@littleschitt.com", "(555) 0108", "member",
+            ("Michael", "Johnson", "michael.johnson@l30.org", "(555) 0108", "member",
              "Healthcare administrator. Committed to diversity and accessibility initiatives."),
         ]
 

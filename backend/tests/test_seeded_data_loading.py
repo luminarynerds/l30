@@ -125,7 +125,7 @@ class TestSeedDataLoading:
     async def test_test_admin_account_exists(self, test_db: AsyncSession):
         """Verify test admin account is available."""
         admin = await test_db.execute(
-            select(User).where(User.email == "admin@littleschitt.com")
+            select(User).where(User.email == "admin@l30.org")
         )
         admin_user = admin.scalar()
         assert admin_user is not None, "Admin test account not found"

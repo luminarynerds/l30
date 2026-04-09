@@ -64,13 +64,13 @@ All test accounts use the password: Patron@LSC2026!
 
 | Role | Email | Access Level |
 |------|-------|-------------|
-| Director | director@littleschitt.com | Full admin + sensitive operations |
-| Admin | admin@littleschitt.com | Administrative functions |
-| Staff | staff@littleschitt.com | Staff tools and patron management |
-| Patron | elena.vasquez@littleschitt.com | Patron-facing features |
-| Child | yuki.sato@littleschitt.com | Age-restricted patron account |
+| Director | director@l30.org | Full admin + sensitive operations |
+| Admin | admin@l30.org | Administrative functions |
+| Staff | staff@l30.org | Staff tools and patron management |
+| Patron | elena.vasquez@l30.org | Patron-facing features |
+| Child | yuki.sato@l30.org | Age-restricted patron account |
 
-Additional patron accounts: marcus.chen@, priya.sharma@, jamal.washington@, sophie.dubois@ (all @littleschitt.com).
+Additional patron accounts: marcus.chen@, priya.sharma@, jamal.washington@, sophie.dubois@ (all @l30.org).
 
 ## Useful Commands
 

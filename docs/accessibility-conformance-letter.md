@@ -89,7 +89,7 @@ No critical, serious, or moderate WCAG 2.1 AA violations were identified during 
 
 We welcome accessibility feedback from patrons and community members. If you encounter a barrier while using our website or services, please contact us:
 
-- **Email:** howdy@littleschitt.com
+- **Email:** howdy@l30.org
 - **Phone:** (555) 123-4567
 - **Response time:** Within 2 business days (Monday through Friday)
 

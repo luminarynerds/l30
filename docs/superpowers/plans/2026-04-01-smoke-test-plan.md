@@ -207,7 +207,7 @@ docker exec l30-backend curl -s http://localhost:8000/health | head -1
 # Login as staff to get a token
 TOKEN=$(docker exec l30-backend curl -s -X POST http://localhost:8000/api/v1/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"staff@littleschitt.com","password":"Staff123!"}' | python3 -c "import sys,json; print(json.load(sys.stdin).get('access_token',''))")
+  -d '{"email":"staff@l30.org","password":"Staff123!"}' | python3 -c "import sys,json; print(json.load(sys.stdin).get('access_token',''))")
 
 # Call cleanup with a dummy run_id (should return empty counts)
 docker exec l30-backend curl -s -X DELETE http://localhost:8000/api/v1/test/cleanup \
@@ -242,7 +242,7 @@ In `backend/scripts/seed_test_accounts.py`, add these 3 entries to the `TEST_ACC
     # ==========================================================================
     # Circulation Clerk - front_desk staff role
     {
-        "email": "test-circ@littleschitt.com",
+        "email": "test-circ@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Circ",
@@ -252,7 +252,7 @@ In `backend/scripts/seed_test_accounts.py`, add these 3 entries to the `TEST_ACC
     },
     # Patron
     {
-        "email": "test-patron@littleschitt.com",
+        "email": "test-patron@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Patron",
@@ -261,7 +261,7 @@ In `backend/scripts/seed_test_accounts.py`, add these 3 entries to the `TEST_ACC
     },
     # Indie Author
     {
-        "email": "test-indie@littleschitt.com",
+        "email": "test-indie@l30.org",
         "password": os.environ.get("SMOKE_TEST_PASSWORD", "SmokeTest123!"),
         "first_name": "Smoke",
         "last_name": "Indie",
@@ -301,9 +301,9 @@ docker exec l30-backend python /app/scripts/seed_test_accounts.py
 
 Expected output includes:
 ```
-✓ CREATED: test-circ@littleschitt.com
-✓ CREATED: test-patron@littleschitt.com
-✓ CREATED: test-indie@littleschitt.com
+✓ CREATED: test-circ@l30.org
+✓ CREATED: test-patron@l30.org
+✓ CREATED: test-indie@l30.org
 ```
 
 - [ ] **Step 4: Verify accounts via API**
@@ -312,7 +312,7 @@ Expected output includes:
 # Login as circ clerk
 curl -s -X POST http://localhost:8081/api/v1/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"test-circ@littleschitt.com","password":"SmokeTest123!"}' | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('user',{}).get('role','FAIL'))"
+  -d '{"email":"test-circ@l30.org","password":"SmokeTest123!"}' | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('user',{}).get('role','FAIL'))"
 ```
 
 Expected: `STAFF`
@@ -358,9 +358,9 @@ export const API_PREFIX = "/api/v1"
 export const SMOKE_PASSWORD = process.env.SMOKE_TEST_PASSWORD || "SmokeTest123!"
 
 export const PERSONAS = {
-  circulation: { email: "test-circ@littleschitt.com", password: SMOKE_PASSWORD },
-  patron: { email: "test-patron@littleschitt.com", password: SMOKE_PASSWORD },
-  indie: { email: "test-indie@littleschitt.com", password: SMOKE_PASSWORD },
+  circulation: { email: "test-circ@l30.org", password: SMOKE_PASSWORD },
+  patron: { email: "test-patron@l30.org", password: SMOKE_PASSWORD },
+  indie: { email: "test-indie@l30.org", password: SMOKE_PASSWORD },
 } as const
 ```
 
@@ -1137,7 +1137,7 @@ After tests pass, verify no test data remains:
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:8081/api/v1/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"test-circ@littleschitt.com","password":"SmokeTest123!"}' | python3 -c "import sys,json; print(json.load(sys.stdin).get('access_token',''))")
+  -d '{"email":"test-circ@l30.org","password":"SmokeTest123!"}' | python3 -c "import sys,json; print(json.load(sys.stdin).get('access_token',''))")
 
 curl -s http://localhost:8081/api/v1/catalog/search?q=%5BTEST%3A | python3 -c "import sys,json; d=json.load(sys.stdin); print(f'Test items remaining: {len(d.get(\"items\", d.get(\"results\", [])))}') "
 ```

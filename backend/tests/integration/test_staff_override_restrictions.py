@@ -62,7 +62,7 @@ async def staff_test_user(test_db):
     from app.core.security import hash_password
 
     staff = User(
-        email="override_staff@littleschitt.com",
+        email="override_staff@l30.org",
         password_hash=hash_password("StaffTestPassword123!"),
         first_name="Staff",
         last_name="Override",
@@ -82,7 +82,7 @@ async def admin_test_user(test_db):
     from app.core.security import hash_password
 
     admin = User(
-        email="override_admin@littleschitt.com",
+        email="override_admin@l30.org",
         password_hash=hash_password("AdminTestPassword123!"),
         first_name="Admin",
         last_name="Override",
@@ -343,7 +343,7 @@ class TestWaiveFines:
         unpaid_fine_record,
     ):
         """Staff should be able to waive an unpaid fine."""
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None, "Failed to get staff token"
 
         response = client.post(
@@ -374,7 +374,7 @@ class TestWaiveFines:
         partial_fine_record,
     ):
         """Staff should be able to waive remaining balance of a partial fine."""
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -413,7 +413,7 @@ class TestWaiveFines:
         await test_db.commit()
         await test_db.refresh(paid_fine)
 
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -446,7 +446,7 @@ class TestWaiveFines:
         test_db.add(another_fine)
         await test_db.commit()
 
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -485,7 +485,7 @@ class TestOverrideRenewal:
         item, checkout = checked_out_item_with_checkout
         original_due_date = checkout.due_date
 
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -512,7 +512,7 @@ class TestOverrideRenewal:
         """Staff should be able to renew an overdue checkout."""
         item, checkout = overdue_checkout_item
 
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -546,7 +546,7 @@ class TestOverrideRenewal:
         item, checkout, hold = item_with_hold_record
         original_due_date = checkout.due_date
 
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -572,7 +572,7 @@ class TestOverrideRenewal:
         checked_out_item_with_checkout,
     ):
         """Staff should be able to renew all eligible items for a patron."""
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -603,7 +603,7 @@ class TestLiftBlocks:
         blocked_patron_user,
     ):
         """Staff should be able to unblock a blocked patron."""
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -630,7 +630,7 @@ class TestLiftBlocks:
         suspended_patron_user,
     ):
         """Staff should be able to lift a suspension."""
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -658,7 +658,7 @@ class TestLiftBlocks:
         blocked_patron_user,
     ):
         """Legacy block endpoint should also work for unblocking."""
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -679,7 +679,7 @@ class TestLiftBlocks:
         patron_test_user,
     ):
         """Staff should be able to block a patron with a reason."""
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -711,7 +711,7 @@ class TestLiftBlocks:
         """Staff should be able to suspend a patron with an expiry date."""
         expiry_date = datetime.now(timezone.utc) + timedelta(days=30)
 
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -741,7 +741,7 @@ class TestLiftBlocks:
         patron_test_user,
     ):
         """Blocking a patron should require a reason."""
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -772,7 +772,7 @@ class TestStaffCheckoutBypass:
         test_available_item,
     ):
         """Staff should be able to checkout items for a patron."""
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -800,7 +800,7 @@ class TestStaffCheckoutBypass:
         """Staff should be able to checkin items by barcode."""
         item, checkout = checked_out_item_with_checkout
 
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -823,7 +823,7 @@ class TestStaffCheckoutBypass:
         """Staff should be able to checkin items by checkout ID."""
         item, checkout = checked_out_item_with_checkout
 
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.post(
@@ -844,7 +844,7 @@ class TestStaffCheckoutBypass:
         checked_out_item_with_checkout,
     ):
         """Staff should be able to see all patron checkouts."""
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         response = client.get(
@@ -876,7 +876,7 @@ class TestCombinedScenarios:
         test_available_item,
     ):
         """Staff should be able to unblock a patron and then checkout for them."""
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         # First, unblock the patron
@@ -938,7 +938,7 @@ class TestCombinedScenarios:
         await test_db.refresh(fine)
         await test_db.refresh(patron)
 
-        token = get_staff_token(client, "override_staff@littleschitt.com", "StaffTestPassword123!")
+        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         # Waive the fine

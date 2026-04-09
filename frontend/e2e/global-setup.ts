@@ -5,9 +5,9 @@ import path from 'path'
 const API_BASE = process.env.VITE_API_BASE
 
 const TEST_USERS = {
-  admin: { email: 'admin@littleschitt.com', password: 'Admin123!' },
-  staff: { email: 'staff.main@littleschitt.com', password: 'Admin123!' },
-  patron: { email: 'patron.good-standing@littleschitt.com', password: 'Admin123!' },
+  admin: { email: 'admin@l30.org', password: 'Admin123!' },
+  staff: { email: 'staff.main@l30.org', password: 'Admin123!' },
+  patron: { email: 'patron.good-standing@l30.org', password: 'Admin123!' },
 }
 
 async function globalSetup(config: FullConfig) {

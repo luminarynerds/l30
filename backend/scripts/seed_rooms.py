@@ -298,8 +298,8 @@ async def seed_room_reservations(db):
     # Get test patrons
     result = await db.execute(
         select(User).where(User.email.in_([
-            "patron.reader@littleschitt.com",
-            "patron.active@littleschitt.com"
+            "patron.reader@l30.org",
+            "patron.active@l30.org"
         ]))
     )
     patrons = result.scalars().all()

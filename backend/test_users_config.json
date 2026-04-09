@@ -52,7 +52,7 @@
         }
       },
       {
-        "email": "admin@littleschitt.com",
+        "email": "admin@l30.org",
         "password": "Admin123!",
         "password_env": null,
         "first_name": "Admin",
@@ -139,7 +139,7 @@
         }
       },
       {
-        "email": "staff@littleschitt.com",
+        "email": "staff@l30.org",
         "password": "Staff123!",
         "password_env": null,
         "first_name": "Library",
@@ -224,7 +224,7 @@
         }
       },
       {
-        "email": "patron.reader@littleschitt.com",
+        "email": "patron.reader@l30.org",
         "password": "Patron123!",
         "password_env": null,
         "first_name": "Reader",
@@ -244,7 +244,7 @@
         }
       },
       {
-        "email": "patron.active@littleschitt.com",
+        "email": "patron.active@l30.org",
         "password": "Patron123!",
         "password_env": null,
         "first_name": "Active",

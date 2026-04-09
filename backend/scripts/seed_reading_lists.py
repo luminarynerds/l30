@@ -32,7 +32,7 @@ async def seed_reading_lists():
 
         # Get a staff user to own the curated lists
         result = await db.execute(text(
-            "SELECT id FROM users WHERE email = 'staff@littleschitt.com' LIMIT 1"
+            "SELECT id FROM users WHERE email = 'staff@l30.org' LIMIT 1"
         ))
         staff_row = result.fetchone()
         if not staff_row:

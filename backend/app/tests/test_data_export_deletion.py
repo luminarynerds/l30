@@ -89,7 +89,7 @@ async def db():
 async def patron(db: AsyncSession) -> User:
     """Create a sample patron user."""
     user = User(
-        email="patron@littleschitt.com",
+        email="patron@l30.org",
         password_hash="hashed_password",
         first_name="Jane",
         last_name="Reader",
@@ -110,7 +110,7 @@ async def patron(db: AsyncSession) -> User:
 async def staff_user(db: AsyncSession) -> User:
     """Create a sample staff user."""
     user = User(
-        email="staff@littleschitt.com",
+        email="staff@l30.org",
         password_hash="hashed_password",
         first_name="Staff",
         last_name="Member",
@@ -368,8 +368,8 @@ class TestDataCorrections:
         correction = DataCorrectionLog(
             user_id=patron.id,
             field_name="email",
-            old_value="patron@littleschitt.com",
-            new_value="new.email@littleschitt.com",
+            old_value="patron@l30.org",
+            new_value="new.email@l30.org",
             reason="Typo in email",
             status=CorrectionStatus.PENDING,
             requested_by_user_id=patron.id,

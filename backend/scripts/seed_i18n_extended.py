@@ -73,31 +73,31 @@ I18N_CATALOG_ITEMS = [
 I18N_PATRON_NOTES = [
     {
         "name": "Ahmed Al-Rashid",
-        "email": "ahmed.rashid@littleschitt.com",
+        "email": "ahmed.rashid@l30.org",
         "note": "Prefers reading in Arabic (العربية) and English. Has accessibility needs for dyslexia.",
         "language_preference": "ara",
     },
     {
         "name": "Sarah Okonkwo",
-        "email": "sarah.okonkwo@littleschitt.com",
+        "email": "sarah.okonkwo@l30.org",
         "note": "Interested in African literature. Reading Mañana series next. 📖",
         "language_preference": "eng",
     },
     {
         "name": "François Leblanc",
-        "email": "francois.leblanc@littleschitt.com",
+        "email": "francois.leblanc@l30.org",
         "note": "Préfère les livres en français. Looking for café & cuisine publications. ☕",
         "language_preference": "fre",
     },
     {
         "name": "Klaus Hoffmann",
-        "email": "klaus.hoffmann@littleschitt.com",
+        "email": "klaus.hoffmann@l30.org",
         "note": "Deutsche Bücher nur. Schüler und Literatur sind meine Leidenschaft. 🎓",
         "language_preference": "ger",
     },
     {
         "name": "David Cohen",
-        "email": "david.cohen@littleschitt.com",
+        "email": "david.cohen@l30.org",
         "note": "עברית וגם אנגלית. Interested in both Hebrew and English materials. 📚",
         "language_preference": "heb",
     },

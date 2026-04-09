@@ -39,9 +39,9 @@ async def get_or_create_test_users(db):
 
     # Get existing test users
     test_emails = [
-        "patron.reader@littleschitt.com",
-        "patron.active@littleschitt.com",
-        "staff@littleschitt.com"
+        "patron.reader@l30.org",
+        "patron.active@l30.org",
+        "staff@l30.org"
     ]
 
     for email in test_emails:
@@ -54,8 +54,8 @@ async def get_or_create_test_users(db):
 
     # Create home-delivery-specific patrons if needed
     home_delivery_patron_emails = [
-        ("home.delivery.patient@littleschitt.com", "Margaret", "Johnson"),
-        ("home.delivery.senior@littleschitt.com", "Robert", "Chen"),
+        ("home.delivery.patient@l30.org", "Margaret", "Johnson"),
+        ("home.delivery.senior@l30.org", "Robert", "Chen"),
     ]
 
     for email, first_name, last_name in home_delivery_patron_emails:
@@ -93,7 +93,7 @@ async def seed_home_delivery_applications(db, users):
 
     applications_data = [
         {
-            "patron_email": "home.delivery.patient@littleschitt.com",
+            "patron_email": "home.delivery.patient@l30.org",
             "reason": "Recovering from surgery - mobility restricted for 3 months",
             "delivery_address": "123 Oak Street, Apt 4B",
             "delivery_instructions": "Leave on front porch, cannot climb stairs",
@@ -104,7 +104,7 @@ async def seed_home_delivery_applications(db, users):
             "preferred_time_end": "12:00",
         },
         {
-            "patron_email": "home.delivery.senior@littleschitt.com",
+            "patron_email": "home.delivery.senior@l30.org",
             "reason": "Age-related mobility limitations",
             "delivery_address": "456 Elm Avenue",
             "delivery_instructions": "Ring doorbell three times, I may be slow to answer",
@@ -213,7 +213,7 @@ async def seed_volunteers(db, users):
     volunteers_data = [
         {
             "name": "Angela Martinez",
-            "email": "volunteer.angela@littleschitt.com",
+            "email": "volunteer.angela@l30.org",
             "phone": "555-0201",
             "has_vehicle": True,
             "vehicle_type": "Honda Civic",
@@ -223,7 +223,7 @@ async def seed_volunteers(db, users):
         },
         {
             "name": "David Wong",
-            "email": "volunteer.david@littleschitt.com",
+            "email": "volunteer.david@l30.org",
             "phone": "555-0202",
             "has_vehicle": True,
             "vehicle_type": "Toyota Corolla",

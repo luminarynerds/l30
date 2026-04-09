@@ -297,8 +297,8 @@ async def seed_patron_certifications(db):
     # Get test patrons
     result = await db.execute(
         select(User).where(User.email.in_([
-            "patron.reader@littleschitt.com",
-            "patron.active@littleschitt.com"
+            "patron.reader@l30.org",
+            "patron.active@l30.org"
         ]))
     )
     patrons = result.scalars().all()
@@ -404,8 +404,8 @@ async def seed_pending_certifications(db):
     # Try to find additional test users or create pending certifications for existing patrons
     result = await db.execute(
         select(User).where(User.email.in_([
-            "patron.reader@littleschitt.com",
-            "patron.active@littleschitt.com"
+            "patron.reader@l30.org",
+            "patron.active@l30.org"
         ]))
     )
     patrons = result.scalars().all()
@@ -625,8 +625,8 @@ async def seed_reservations(db):
     # Get test patrons
     result = await db.execute(
         select(User).where(User.email.in_([
-            "patron.reader@littleschitt.com",
-            "patron.active@littleschitt.com"
+            "patron.reader@l30.org",
+            "patron.active@l30.org"
         ]))
     )
     patrons = result.scalars().all()

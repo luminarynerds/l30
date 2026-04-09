@@ -1386,7 +1386,7 @@
         "q": "How do I renew items?"
       },
       "reportIssue": {
-        "a": "First, check our System Status page to see if we already know about the issue. If everything shows \"operational\" but something still isn't working, call us at (555) 123-4567 or email howdy@littleschitt.com. Please describe what you were trying to do - that helps us fix it faster.",
+        "a": "First, check our System Status page to see if we already know about the issue. If everything shows \"operational\" but something still isn't working, call us at (555) 123-4567 or email howdy@l30.org. Please describe what you were trying to do - that helps us fix it faster.",
         "q": "Something seems broken. Where do I report it?"
       },
       "systemStatus": {
@@ -1791,7 +1791,7 @@
     "dmcaNotice": "DMCA Notice",
     "donate": "Donate",
     "donateMessage": "Your donation keeps the library free, open, and growing for everyone.",
-    "email": "howdy@littleschitt.com",
+    "email": "howdy@l30.org",
     "emailOpensApp": "Opens email app",
     "emailPlaceholder": "Enter your email",
     "emailUs": "Email Us",
@@ -2017,7 +2017,7 @@
     "location": {
       "address": "123 Main Street",
       "cityState": "L30, SN 12345",
-      "email": "howdy@littleschitt.com",
+      "email": "howdy@l30.org",
       "parkingNote": "Parking in back. Accessible entrance on Main St.",
       "phone": "(555) 123-4567",
       "title": "Where to Find Us"
@@ -2579,7 +2579,7 @@
     },
     "lastUpdated": "Last updated: January 2026",
     "pageTitle": "Privacy Policy",
-    "privacyEmail": "privacy@littleschitt.com",
+    "privacyEmail": "privacy@l30.org",
     "protection1": "Encrypted data transmission and storage (your information is scrambled when sent to our servers and locked in secure storage, so others cannot read it)",
     "protection2": "Regular security audits and updates",
     "protection3": "Staff training on privacy and confidentiality",

@@ -845,13 +845,13 @@ def build_users(existing_emails: set[str]) -> list[dict]:
     used_names: set[tuple[str, str]] = set()
 
     def make_email(first: str, last: str) -> str:
-        base = f"{first.lower()}.{last.lower().replace(' ', '')}@littleschitt.com"
+        base = f"{first.lower()}.{last.lower().replace(' ', '')}@l30.org"
         if base not in used_emails:
             used_emails.add(base)
             return base
         # Append a number
         for i in range(2, 100):
-            alt = f"{first.lower()}.{last.lower().replace(' ', '')}{i}@littleschitt.com"
+            alt = f"{first.lower()}.{last.lower().replace(' ', '')}{i}@l30.org"
             if alt not in used_emails:
                 used_emails.add(alt)
                 return alt
