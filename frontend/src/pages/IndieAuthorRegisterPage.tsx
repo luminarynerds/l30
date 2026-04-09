@@ -410,7 +410,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
             <BookOpen className="w-10 h-10 text-lsc-orange" />
           </div>
           <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
-            Libraries pay $10.<br />You get $9.41.
+            Libraries pay $10.<br />You get $8.
           </h1>
           <p className="text-xl text-earth-600 dark:text-earth-300 max-w-xl mx-auto">
             Keep your rights. Keep selling everywhere else. Earn $0.25 every time a patron borrows your book.
@@ -424,7 +424,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
             <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">per copy to libraries</p>
           </div>
           <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-5 text-center">
-            <p className="text-3xl font-bold text-lsc-orange">94%</p>
+            <p className="text-3xl font-bold text-lsc-orange">80%</p>
             <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">goes directly to you</p>
           </div>
           <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-5 text-center">
@@ -451,7 +451,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
               <tbody className="text-earth-700 dark:text-earth-300">
                 <tr className="border-b border-earth-100 dark:border-earth-700/50">
                   <td className="py-2 pr-4 font-medium">Author royalty</td>
-                  <td className="py-2 px-3 text-center text-lsc-orange font-semibold">94%</td>
+                  <td className="py-2 px-3 text-center text-lsc-orange font-semibold">80%</td>
                   <td className="py-2 px-3 text-center">15-25%</td>
                   <td className="py-2 px-3 text-center">~$0.005/page</td>
                 </tr>

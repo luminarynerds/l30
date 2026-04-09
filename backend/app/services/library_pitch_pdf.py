@@ -92,9 +92,9 @@ async def generate_library_pitch_pdf() -> bytes:
     rows = [
         ("Cost per eBook", "$15-65", "$10"),
         ("License term", "1-2 years", "Forever"),
-        ("Author royalty", "~10-25%", "94%"),
-        ("Platform fee", "Yes", "$0"),
-        ("Listing fee", "N/A", "$0"),
+        ("Author royalty", "~10-25%", "80%"),
+        ("Library kitty", "N/A", "$1/sale"),
+        ("Platform + processing", "Yes", "$1/sale"),
         ("Local authors", "Rarely", "Primary"),
     ]
 
