@@ -529,14 +529,14 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding notification_queue...")
         notifs = [
-            ("new_match", "sent", "Book Swap Match Found!", "<p>Great news! A match was found for your book swap request.</p>"),
-            ("match_accepted", "sent", "Your Swap Was Accepted", "<p>Your book swap partner has accepted the match.</p>"),
-            ("swap_expiring", "pending", "Swap Expiring Soon", "<p>Your book swap expires in 48 hours. Please complete the exchange.</p>"),
-            ("new_match", "sent", "New Match Available", "<p>We found another patron interested in the same title.</p>"),
-            ("swap_claimed", "sent", "Swap Claimed", "<p>A patron has claimed your offered book.</p>"),
-            ("claim_approved", "FAILED", "Claim Approved", "<p>Your claim has been approved. Please pick up at the front desk.</p>"),
-            ("match_rejected", "cancelled", "Match Update", "<p>Unfortunately, the match did not work out. We will keep looking!</p>"),
-            ("new_match", "pending", "Another Match Found", "<p>Good news — we have a new potential match for you.</p>"),
+            ("hold_ready", "sent", "Hold Ready for Pickup", "<p>Great news! Your hold is ready for pickup at the front desk.</p>"),
+            ("due_date_reminder", "sent", "Items Due Soon", "<p>You have items due in 3 days. Please return or renew them.</p>"),
+            ("overdue_notice", "pending", "Overdue Notice", "<p>Your borrowed items are now overdue. Please return them soon.</p>"),
+            ("hold_expiring", "sent", "Hold Expiring Soon", "<p>Your hold will expire in 48 hours. Please pick it up.</p>"),
+            ("checkout_receipt", "sent", "Checkout Confirmation", "<p>Your checkout has been confirmed.</p>"),
+            ("event_reminder", "FAILED", "Event Reminder", "<p>Reminder: your registered event is coming up soon.</p>"),
+            ("welcome_email", "cancelled", "Welcome to the Library", "<p>Welcome! Your library account has been created.</p>"),
+            ("daily_digest", "pending", "Your Daily Library Digest", "<p>Here is your daily library activity summary.</p>"),
         ]
         for ntype, status, subject, body in notifs:
             uid = random.choice(all_ids)
