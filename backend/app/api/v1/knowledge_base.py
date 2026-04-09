@@ -27,7 +27,9 @@ class KnowledgeEntryResponse(BaseModel):
 
     id: int
     category: str
+    entry_type: Optional[str] = None
     title: str
+    summary: Optional[str] = None
     content: str
     tags: Optional[str] = None
     is_featured: bool
@@ -61,7 +63,9 @@ class KnowledgeEntryCreate(BaseModel):
     """Create a knowledge base entry"""
 
     category: str = Field(..., min_length=1, max_length=50)
+    entry_type: Optional[str] = Field(default=None, max_length=30)
     title: str = Field(..., min_length=1, max_length=200)
+    summary: Optional[str] = Field(default=None, max_length=500)
     content: str = Field(..., min_length=1)
     tags: Optional[str] = Field(default=None, max_length=500)
     is_featured: bool = False
@@ -78,7 +82,9 @@ class KnowledgeEntryUpdate(BaseModel):
     """Update a knowledge base entry"""
 
     category: Optional[str] = Field(default=None, min_length=1, max_length=50)
+    entry_type: Optional[str] = Field(default=None, max_length=30)
     title: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    summary: Optional[str] = Field(default=None, max_length=500)
     content: Optional[str] = Field(default=None, min_length=1)
     tags: Optional[str] = Field(default=None, max_length=500)
     is_featured: Optional[bool] = None
@@ -100,7 +106,11 @@ class KnowledgeEntryUpdate(BaseModel):
 async def search_knowledge_base(
     category: Optional[str] = Query(
         default=None,
-        description="Filter by category (read_alike, faq, community, gardening)",
+        description="Filter by topic category (Account & Membership, Borrowing & Returns, etc.)",
+    ),
+    entry_type: Optional[str] = Query(
+        default=None,
+        description="Filter by entry type (faq, guide, policy, how-to, read-alike)",
     ),
     search: Optional[str] = Query(
         default=None,
@@ -108,29 +118,31 @@ async def search_knowledge_base(
         max_length=100,
         description="Search in title and content",
     ),
+    q: Optional[str] = Query(
+        default=None,
+        min_length=1,
+        max_length=100,
+        description="Alias for search",
+    ),
     featured_only: bool = Query(
         default=False, description="Only return featured entries"
     ),
-    limit: int = Query(default=50, ge=1, le=100),
+    page: int = Query(default=1, ge=1),
+    per_page: int = Query(default=50, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ) -> List[KnowledgeEntryResponse]:
-    """
-    Search the knowledge base.
-
-    - **category**: Filter by category (read_alike, faq, community, gardening, local_history)
-    - **search**: Search in title and content
-    - **featured_only**: Only show featured entries
-    - **limit**: Maximum number of results
-    """
+    """Search the knowledge base."""
+    search_term = q or search
     query = select(KnowledgeEntry)
 
-    # Filter by category
     if category:
         query = query.where(KnowledgeEntry.category == category)
 
-    # Search in title and content
-    if search:
-        search_pattern = f"%{search}%"
+    if entry_type:
+        query = query.where(KnowledgeEntry.entry_type == entry_type)
+
+    if search_term:
+        search_pattern = f"%{search_term}%"
         query = query.where(
             or_(
                 KnowledgeEntry.title.ilike(search_pattern),
@@ -139,16 +151,14 @@ async def search_knowledge_base(
             )
         )
 
-    # Featured only
     if featured_only:
         query = query.where(KnowledgeEntry.is_featured == True)
 
-    # Order by featured first, then helpful count, then recency
     query = query.order_by(
         KnowledgeEntry.is_featured.desc(),
         KnowledgeEntry.helpful_count.desc(),
         KnowledgeEntry.created_at.desc(),
-    ).limit(limit)
+    ).offset((page - 1) * per_page).limit(per_page)
 
     result = await db.execute(query)
     return result.scalars().all()
@@ -171,7 +181,7 @@ async def get_read_alikes(
     - **search**: Search for a book title or author
     - **limit**: Maximum number of recommendations
     """
-    query = select(KnowledgeEntry).where(KnowledgeEntry.category == "read_alike")
+    query = select(KnowledgeEntry).where(KnowledgeEntry.entry_type == "read-alike")
 
     # Search in book titles and authors
     if search:
@@ -195,15 +205,15 @@ async def get_read_alikes(
 
 @router.get("/faqs", response_model=List[KnowledgeEntryResponse])
 async def get_faqs(
+    category: Optional[str] = Query(default=None, description="Filter by topic category"),
     search: Optional[str] = Query(default=None, min_length=1, max_length=100),
     db: AsyncSession = Depends(get_db),
 ) -> List[KnowledgeEntryResponse]:
-    """
-    Get frequently asked questions.
+    """Get frequently asked questions."""
+    query = select(KnowledgeEntry).where(KnowledgeEntry.entry_type == "faq")
 
-    - **search**: Search FAQ titles and content
-    """
-    query = select(KnowledgeEntry).where(KnowledgeEntry.category == "faq")
+    if category:
+        query = query.where(KnowledgeEntry.category == category)
 
     if search:
         search_pattern = f"%{search}%"

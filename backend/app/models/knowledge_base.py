@@ -48,6 +48,10 @@ class KnowledgeEntry(Base):
     title = Column(String(200), nullable=False)
     content = Column(Text, nullable=False)
 
+    # Content classification
+    entry_type = Column(String(30), nullable=True, index=True)  # faq, guide, policy, how-to, read-alike
+    summary = Column(String(500), nullable=True)  # Short preview for card display
+
     # Additional structured data (JSON)
     entry_metadata = Column(JSON, nullable=True)
 
