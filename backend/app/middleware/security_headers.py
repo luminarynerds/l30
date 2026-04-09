@@ -124,7 +124,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         # has its own CSP set in frontend/nginx.conf.
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
-            "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://analytics.littleschitt.com; "
+            "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; "
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
             "img-src 'self' data: https:; "
             "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; "

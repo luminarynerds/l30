@@ -3,7 +3,7 @@
 # =============================================================================
 # WARNING: Do NOT change container_name, ports, or volume names without
 # updating the host nginx config at /etc/nginx/sites-available/l30
-# Host nginx proxies littleschitt.com and librarians.cloud -> 127.0.0.1:8081
+# Host nginx proxies l30.org -> 127.0.0.1:8081
 # =============================================================================
 
 services:
@@ -141,7 +141,7 @@ services:
       - EMBEDDING_DIMENSION=${EMBEDDING_DIMENSION:-768}
       - WORKERS=2
       - RATE_LIMIT_ENABLED=true
-      - TRUSTED_HOSTS=littleschitt.com,librarians.cloud,localhost,l30-nginx
+      - TRUSTED_HOSTS=l30.org,www.l30.org,localhost,l30-nginx
       - API_DOCS_ENABLED=false
       - SEARCH_ENGINE=${SEARCH_ENGINE:-postgresql}
       - ELASTICSEARCH_ENABLED=false
@@ -249,7 +249,7 @@ services:
     volumes:
       - l30_nginx_cache:/var/cache/nginx
     environment:
-      - DOMAIN=${DOMAIN:-littleschitt.com}
+      - DOMAIN=${DOMAIN:-l30.org}
       - API_BACKEND=http://l30-backend:8000
       - FRONTEND_BACKEND=http://l30-frontend:80
     depends_on:
