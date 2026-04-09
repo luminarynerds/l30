@@ -1,12 +1,13 @@
 from fastapi import APIRouter
-from . import browse, crud, search, images
+from . import browse, crud, search, images, opds
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
-# Order matters: crud/search/images before browse because browse has
+# Order matters: crud/search/images/opds before browse because browse has
 # catch-all /{item_id} routes that would shadow specific paths.
 router.include_router(crud.router)
 router.include_router(search.router)
 router.include_router(images.router)
+router.include_router(opds.router)
 router.include_router(browse.router)
 
-__all__ = ["router", "browse", "crud", "search", "images"]
+__all__ = ["router", "browse", "crud", "search", "images", "opds"]

@@ -11,7 +11,7 @@ interface PageMeta {
 }
 
 const SITE_NAME = 'L30 Community Library'
-const BASE_URL = 'https://littleschitt.com'
+const BASE_URL = 'https://l30.org'
 const DEFAULT_DESCRIPTION = 'L30 Community Library - Search the catalog, reserve a room, check your holds, find events.'
 const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.png`
 
