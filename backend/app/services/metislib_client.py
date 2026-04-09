@@ -460,6 +460,78 @@ class MetisLibClient:
     async def ama_reorder_question(self, question_id: int, display_order: int) -> dict:
         return await self._request("PUT", f"/ama/questions/{question_id}/order", json_body={"display_order": display_order})
 
+    # ---- Authority Records (MARC-A) ----
+
+    async def get_authority(self, author_id: int) -> dict:
+        """Get MARC Authority record for an indie author.
+
+        Returns the authority fields, heading change history, and
+        pending overlay reviews for this library.
+        """
+        return await self._cached_get(
+            f"metislib:authority:{author_id}",
+            f"/marc/authority/{author_id}",
+            ttl=CACHE_TTL_SHORT,
+        )
+
+    async def get_authority_xml(self, author_id: int) -> bytes:
+        """Get MARCXML authority export for an author."""
+        client = await self._get_http_client()
+        response = await client.get(f"/marc/authority/{author_id}/export")
+        if response.status_code == 404:
+            raise MetisLibNotFound("Author not found", 404)
+        return response.content
+
+    async def get_authority_with_bibs_xml(self, author_id: int) -> bytes:
+        """Get combined authority + all bib records for an author as MARCXML."""
+        client = await self._get_http_client()
+        response = await client.get(f"/marc/authority/{author_id}/with-bibs")
+        if response.status_code == 404:
+            raise MetisLibNotFound("Author not found", 404)
+        return response.content
+
+    async def submit_overlay_decision(
+        self, author_id: int, change_id: int, decision: str, notes: str | None = None,
+    ) -> dict:
+        """Accept or reject a breaking heading change."""
+        return await self._request(
+            "POST",
+            f"/marc/authority/{author_id}/overlay-decision",
+            json_body={"change_id": change_id, "decision": decision, "notes": notes},
+        )
+
+    async def get_overlay_history(self, author_id: int) -> dict:
+        """Get this library's overlay decisions for an author."""
+        return await self._request("GET", f"/marc/authority/{author_id}/overlay-history")
+
+    async def submit_correction(
+        self, author_id: int, field_tag: str, reason: str,
+        current_value: str | None = None, suggested_value: str | None = None,
+    ) -> dict:
+        """Flag an issue on an authority record."""
+        return await self._request(
+            "POST",
+            f"/marc/authority/{author_id}/corrections",
+            json_body={
+                "field_tag": field_tag,
+                "current_value": current_value,
+                "suggested_value": suggested_value,
+                "reason": reason,
+            },
+        )
+
+    async def list_corrections(self, author_id: int) -> dict:
+        """Get correction requests this library has filed on an author."""
+        return await self._request("GET", f"/marc/authority/{author_id}/corrections")
+
+    async def get_marc_bib(self, ebook_id: int) -> dict:
+        """Get MARC bibliographic record for an ebook."""
+        return await self._cached_get(
+            f"metislib:marc:{ebook_id}",
+            f"/marc/{ebook_id}",
+            ttl=CACHE_TTL_MEDIUM,
+        )
+
     # ---- Cleanup ----
 
     async def close(self):
