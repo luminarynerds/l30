@@ -76,6 +76,9 @@ class OrganizationFeatures(Base, TimestampMixin):
     ama_enabled = Column(Boolean, nullable=False, default=False)
     processing_queue_enabled = Column(Boolean, nullable=False, default=True)
 
+    # Parent onboarding
+    parent_onboarding_enabled = Column(Boolean, nullable=False, default=True)
+
     # Reading shelf expansion toggles
     reading_shelf_enabled = Column(Boolean, nullable=False, default=True)
     reading_goals_enabled = Column(Boolean, nullable=False, default=False)
