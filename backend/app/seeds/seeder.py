@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.seeds.bootstrap_library_system import LibrarySystemBootstrap
 from app.seeds.seed_event_data import seed_events_and_related_data
 from app.seeds.seed_staff_knowledge_base import seed_staff_knowledge_base
+from app.seeds.seed_knowledge_base_public import seed_knowledge_base_public
 from app.seeds.seed_board_data import seed_board_data
 from app.seeds.seed_board_data_full import seed_board_data_full
 from app.seeds.seed_simple_domains import seed_simple_domains
@@ -259,6 +260,14 @@ async def initialize_database(
         priority=SeedPriority.NORMAL,
         func=lambda: seed_staff_knowledge_base(session),
         description="Populate staff knowledge base with articles, decision trees, videos, and Q&A",
+        required=False,
+    )
+
+    seeder.register_task(
+        name="seed_knowledge_base_public",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_knowledge_base_public(session),
+        description="Patron-facing FAQs, guides, policies, how-tos, read-alikes, chatbot patterns, seasonal FAQs",
         required=False,
     )
 
