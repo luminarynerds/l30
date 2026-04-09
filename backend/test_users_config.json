@@ -9,7 +9,7 @@
   "test_users": {
     "SUPER_ADMIN": [
       {
-        "email": "superadmin@lsc.org",
+        "email": "superadmin@l30.org",
         "password": "SuperAdmin@123!",
         "password_env": "TEST_PASSWORD_SUPERADMIN",
         "first_name": "Super",
@@ -32,7 +32,7 @@
     ],
     "ADMIN": [
       {
-        "email": "admin@lsc.org",
+        "email": "admin@l30.org",
         "password": "Admin@123!",
         "password_env": "TEST_PASSWORD_ADMIN",
         "first_name": "Admin",
@@ -74,7 +74,7 @@
     ],
     "DIRECTOR": [
       {
-        "email": "director@lsc.org",
+        "email": "director@l30.org",
         "password": "Director@123!",
         "password_env": "TEST_PASSWORD_DIRECTOR",
         "first_name": "Library",
@@ -96,7 +96,7 @@
     ],
     "LEGAL": [
       {
-        "email": "legal@lsc.org",
+        "email": "legal@l30.org",
         "password": "Legal@123!",
         "password_env": "TEST_PASSWORD_LEGAL",
         "first_name": "Legal",
@@ -118,7 +118,7 @@
     ],
     "STAFF": [
       {
-        "email": "staff@lsc.org",
+        "email": "staff@l30.org",
         "password": "Staff@123!",
         "password_env": "TEST_PASSWORD_STAFF",
         "first_name": "Staff",
@@ -160,7 +160,7 @@
         }
       },
       {
-        "email": "staff.main@lsc.org",
+        "email": "staff.main@l30.org",
         "password": "StaffMain@123!",
         "password_env": "TEST_PASSWORD_STAFF_MAIN",
         "first_name": "Main",
@@ -181,7 +181,7 @@
         }
       },
       {
-        "email": "staff.downtown@lsc.org",
+        "email": "staff.downtown@l30.org",
         "password": "StaffDowntown@123!",
         "password_env": "TEST_PASSWORD_STAFF_DOWNTOWN",
         "first_name": "Downtown",
@@ -204,7 +204,7 @@
     ],
     "PATRON": [
       {
-        "email": "patron@lsc.org",
+        "email": "patron@l30.org",
         "password": "Patron@123!",
         "password_env": "TEST_PASSWORD_PATRON",
         "first_name": "Patron",
@@ -264,7 +264,7 @@
         }
       },
       {
-        "email": "guardian@lsc.org",
+        "email": "guardian@l30.org",
         "password": "Guardian@123!",
         "password_env": "TEST_PASSWORD_GUARDIAN",
         "first_name": "Guardian",
@@ -287,7 +287,7 @@
     ],
     "CHILD": [
       {
-        "email": "child@lsc.org",
+        "email": "child@l30.org",
         "password": "Child@123!",
         "password_env": "TEST_PASSWORD_CHILD",
         "first_name": "Child",
@@ -297,7 +297,7 @@
         "is_active": true,
         "email_verified": true,
         "patron_status": "ACTIVE",
-        "parent_email": "guardian@lsc.org",
+        "parent_email": "guardian@l30.org",
         "reading_minutes_owed": 0,
         "reading_minutes_logged": 0,
         "permissions": {
@@ -314,7 +314,7 @@
     ],
     "BOOKMOBILE": [
       {
-        "email": "bookmobile@lsc.org",
+        "email": "bookmobile@l30.org",
         "password": "Bookmobile@123!",
         "password_env": "TEST_PASSWORD_BOOKMOBILE",
         "first_name": "Book",
@@ -337,7 +337,7 @@
     ],
     "HOMEBOND": [
       {
-        "email": "homebond@lsc.org",
+        "email": "homebond@l30.org",
         "password": "HomeDelivery@123!",
         "password_env": "TEST_PASSWORD_HOMEBOND",
         "first_name": "Home",
@@ -402,7 +402,7 @@
       "method": "POST",
       "path": "/api/v1/auth/login",
       "content_type": "application/x-www-form-urlencoded",
-      "example": "curl -X POST http://localhost:8000/api/v1/auth/login -d 'username=admin@lsc.org&password=Admin@123!'"
+      "example": "curl -X POST http://localhost:8000/api/v1/auth/login -d 'username=admin@l30.org&password=Admin@123!'"
     },
     "current_user": {
       "method": "GET",
