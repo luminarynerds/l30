@@ -139,7 +139,7 @@ export async function checkFeatureEnabled(featureName: string): Promise<FeatureC
  * Admin-only endpoint - requires authentication.
  */
 export async function applyFeaturePreset(
-  preset: 'barebones' | 'full'
+  preset: 'barebones' | 'full' | 'small_library'
 ): Promise<OrganizationFeatures> {
   const token = getAccessToken()
   try {

@@ -37,9 +37,32 @@ export interface OrganizationFeatures {
   reading_challenges_enabled: boolean;
   shelf_recommendations_enabled: boolean;
   shelf_data_export_enabled: boolean;
+  migration_enabled: boolean;
   legal_services_enabled: boolean;
+  strategic_planning_enabled: boolean;
+  literacy_programs_enabled: boolean;
   tech_services_enabled: boolean;
+  emergency_services_enabled: boolean;
+  compliance_enabled: boolean;
+  volunteers_enabled: boolean;
+  notifications_enabled: boolean;
+  marketing_enabled: boolean;
+  streaming_enabled: boolean;
+  staff_scheduling_enabled: boolean;
+  beta_features_enabled: boolean;
+  storytime_enabled: boolean;
   digital_access_enabled: boolean;
+  collection_management_enabled: boolean;
+  patron_engagement_enabled: boolean;
+  staff_wellness_enabled: boolean;
+  faq_chatbot_enabled: boolean;
+  financial_reports_enabled: boolean;
+  book_clubs_enabled: boolean;
+  sip2_rfid_enabled: boolean;
+  signage_enabled: boolean;
+  printing_enabled: boolean;
+  processing_queue_enabled: boolean;
+  parent_onboarding_enabled: boolean;
   enabled_focus_modes: string[];
   enabled_themes: string[];
   enabled_fonts: string[];
@@ -92,9 +115,32 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   reading_challenges_enabled: false,
   shelf_recommendations_enabled: false,
   shelf_data_export_enabled: true,
+  migration_enabled: true,
   legal_services_enabled: true,
+  strategic_planning_enabled: true,
+  literacy_programs_enabled: true,
   tech_services_enabled: true,
+  emergency_services_enabled: true,
+  compliance_enabled: true,
+  volunteers_enabled: true,
+  notifications_enabled: true,
+  marketing_enabled: true,
+  streaming_enabled: true,
+  staff_scheduling_enabled: true,
+  beta_features_enabled: false,
+  storytime_enabled: true,
   digital_access_enabled: true,
+  collection_management_enabled: true,
+  patron_engagement_enabled: true,
+  staff_wellness_enabled: true,
+  faq_chatbot_enabled: true,
+  financial_reports_enabled: true,
+  book_clubs_enabled: true,
+  sip2_rfid_enabled: true,
+  signage_enabled: true,
+  printing_enabled: true,
+  processing_queue_enabled: true,
+  parent_onboarding_enabled: true,
   enabled_focus_modes: [],
   enabled_themes: [],
   enabled_fonts: [],
