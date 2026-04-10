@@ -62,7 +62,9 @@ export default function StaffMakerspacePage(): React.ReactElement {
     queryKey: ["staff-makerspace-queue"],
     queryFn: async () => {
       if (!token) return { items: [], total: 0 }
-      return await fetchApi<{ items: QueueJob[]; total: number }>("/staff/makerspace/jobs/queue", { token })
+      const data = await fetchApi<QueueJob[] | { items: QueueJob[]; total: number }>("/staff/makerspace/jobs/queue", { token })
+      if (Array.isArray(data)) return { items: data, total: data.length }
+      return data
     },
     enabled: !!token && activeTab === "queue",
   })

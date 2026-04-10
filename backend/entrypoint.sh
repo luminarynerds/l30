@@ -4,6 +4,11 @@ set -e
 # Get environment for conditional seeding
 ENVIRONMENT="${ENVIRONMENT:-production}"
 
+# --- Skip flags for non-essential startup phases ---
+# SKIP_ALEMBIC_CHECK: skip `alembic check` (dev-only diagnostic, ~10s). Default: true (skip in prod)
+# SKIP_DRIFT_DETECTION: skip drift detection at end (~20s). Default: true (skip in prod)
+# SKIP_SEEDS: skip seed orchestrator when data already exists (~32s). Default: false (still run)
+
 # Step 1: Initialize database schema using ORM (with retries)
 echo "🗄️  Initializing database schema..."
 MAX_RETRIES=10
@@ -33,12 +38,16 @@ fi
 
 # Step 1c: Check for model/migration drift (warn only, never blocks)
 # Detects when SQLAlchemy models have changed without a corresponding migration
-echo "🔍 Checking for unmigrated model changes..."
-if alembic check 2>&1; then
-    echo "✅ Models match migration history"
+if [ "${SKIP_ALEMBIC_CHECK:-true}" != "true" ]; then
+    echo "🔍 Checking for unmigrated model changes..."
+    if alembic check 2>&1; then
+        echo "✅ Models match migration history"
+    else
+        echo "⚠️  WARNING: Schema drift detected! Models have changes not captured in migrations."
+        echo "⚠️  Run 'alembic revision --autogenerate -m \"description\"' to generate a migration."
+    fi
 else
-    echo "⚠️  WARNING: Schema drift detected! Models have changes not captured in migrations."
-    echo "⚠️  Run 'alembic revision --autogenerate -m "description"' to generate a migration."
+    echo "⏭️  Skipping alembic check (SKIP_ALEMBIC_CHECK=true)"
 fi
 
 # Step 2: Bootstrap library system (core tables seeding - always run)
@@ -76,13 +85,19 @@ else
     exit 1
 fi
 
-# Step 3: Seed all reference data via the orchestrator (idempotent, always runs)
-echo "📚 Loading seed data via orchestrator..."
-
-if python -m app.seeds.cli seed 2>&1 | tee /tmp/seed_all.log; then
-    echo "✅ All seed data loaded"
+# Step 3: Seed all reference data via the orchestrator (idempotent)
+# Note: The orchestrator internally re-runs bootstrap as its first CRITICAL task.
+# Since bootstrap already ran above, the orchestrator's bootstrap call is a
+# fast no-op (idempotent), but can be skipped entirely with SKIP_SEEDS=true.
+if [ "${SKIP_SEEDS:-false}" != "true" ]; then
+    echo "📚 Loading seed data via orchestrator..."
+    if python -m app.seeds.cli seed 2>&1 | tee /tmp/seed_all.log; then
+        echo "✅ All seed data loaded"
+    else
+        echo "⚠️  Seed orchestrator had issues (continuing with startup...)"
+    fi
 else
-    echo "⚠️  Seed orchestrator had issues (continuing with startup...)"
+    echo "⏭️  Skipping seed orchestrator (SKIP_SEEDS=true)"
 fi
 
 # Test accounts: only in non-production environments
@@ -105,11 +120,15 @@ else
 fi
 
 # Step 5: Run startup drift detection (warn only, never blocks)
-echo "🔍 Running drift detection..."
-if python scripts/check_drift.py --mode startup 2>&1 | head -20; then
-    echo "✅ No schema drift detected"
+if [ "${SKIP_DRIFT_DETECTION:-true}" != "true" ]; then
+    echo "🔍 Running drift detection..."
+    if python scripts/check_drift.py --mode startup 2>&1 | head -20; then
+        echo "✅ No schema drift detected"
+    else
+        echo "⚠️  Schema drift detected (see /health/drift for details)"
+    fi
 else
-    echo "⚠️  Schema drift detected (see /health/drift for details)"
+    echo "⏭️  Skipping drift detection (SKIP_DRIFT_DETECTION=true)"
 fi
 
 echo "🚀 Starting application..."
