@@ -148,7 +148,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
   const salvageRate = totalItems > 0 ? ((totalSalvaged / totalItems) * 100).toFixed(1) : 0
 
   return (
-    <StaffLayout title="Collection Recovery Projects">
+    <StaffLayout title="Collection Recovery Projects" subtitle={t('emergencyOperationsRecovery.trackDamagedItemsAndRecovery')}>
       <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -156,10 +156,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
             <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
-            <div>
-              <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Collection Recovery Projects</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsRecovery.trackDamagedItemsAndRecovery')}</p>
-            </div>
+            <div></div>
           </div>
           <button
             onClick={() => setShowCreateModal(true)}

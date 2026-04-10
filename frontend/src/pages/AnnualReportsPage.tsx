@@ -102,14 +102,13 @@ export default function AnnualReportsPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="State Annual Reports">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 py-8">
+    <StaffLayout title="State Annual Reports" subtitle="Automated state annual report generation with pre-populated statistical data">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <FileText className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
-              <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">State Annual Reports</h1>
             </div>
             <button
               onClick={() => setShowGenerateModal(true)}
@@ -119,9 +118,6 @@ export default function AnnualReportsPage(): React.ReactElement {
               Generate Report
             </button>
           </div>
-          <p className="text-earth-600 dark:text-earth-300">
-            Automated state annual report generation with pre-populated statistical data
-          </p>
         </div>
 
         {/* Quick Stats */}

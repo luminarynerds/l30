@@ -370,17 +370,10 @@ export default function StaffPicksPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Staff Picks">
+    <StaffLayout title="Staff Picks" subtitle="Create and manage curated reading lists for patrons">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                Staff Picks
-              </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Create and manage curated reading lists for patrons
-              </p>
-            </div>
+            <div></div>
             <div className="flex items-center gap-3">
               <button
                 onClick={fetchLists}

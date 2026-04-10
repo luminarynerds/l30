@@ -91,7 +91,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
   }
 
   return (
-    <StaffLayout title="Post-Disaster Assessment">
+    <StaffLayout title="Post-Disaster Assessment" subtitle={t('emergencyOperationsAssessment.comprehensiveDamageDocumentationAndRecovery')}>
       <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -99,10 +99,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
             <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
-            <div>
-              <h2 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Post-Disaster Assessment</h2>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsAssessment.comprehensiveDamageDocumentationAndRecovery')}</p>
-            </div>
+            <div></div>
           </div>
           <button
             onClick={() => setShowCreateModal(true)}

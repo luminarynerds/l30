@@ -247,7 +247,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Emergency Contact Cascades">
+    <StaffLayout title="Emergency Contact Cascades" subtitle={t('emergencyOperationsCascade.multiLevelEmergencyNotificationSystem')}>
       <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -255,10 +255,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
             <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
-            <div>
-              <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Emergency Contact Cascades</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsCascade.multiLevelEmergencyNotificationSystem')}</p>
-            </div>
+            <div></div>
           </div>
           <button
             onClick={() => setShowCreateCascadeModal(true)}

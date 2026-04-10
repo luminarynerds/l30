@@ -279,12 +279,7 @@ export default function BoardReportsPage() {
     <div className="container mx-auto py-8 px-4">
       {/* Header */}
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Reports</h1>
-          <p className="text-earth-600 dark:text-earth-300 mt-1">
-            Month-end board prep in 10 minutes. Auto-generated with charts and comparisons.
-          </p>
-        </div>
+        <div></div>
         <div className="flex flex-wrap gap-2">
           <button
             onClick={generateMonthlyReport}

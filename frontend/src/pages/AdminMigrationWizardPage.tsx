@@ -47,16 +47,11 @@ export default function AdminMigrationWizardPage() {
   }
 
   return (
-    <StaffLayout title="Data Migration">
+    <StaffLayout title="Data Migration" subtitle="Import data from Sirsi, Koha, or CSV sources">
       <div className="space-y-6">
         {/* Header */}
         <div className="flex justify-between items-center">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Data Migration Wizard</h2>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">
-              Import data from Sirsi, Koha, or CSV sources
-            </p>
-          </div>
+          <div></div>
           <button
             onClick={() => (window.location.href = '/onboarding/migration')}
             className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 flex items-center gap-2"

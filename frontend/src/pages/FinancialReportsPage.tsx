@@ -124,13 +124,10 @@ export default function FinancialReportsPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Financial Reports">    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
+    <StaffLayout title="Financial Reports" subtitle={t('financialReports.revenueExpensesAndFundManagement')}>    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Financial Reports</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('financialReports.revenueExpensesAndFundManagement')}</p>
-          </div>
+          <div></div>
           <button onClick={handleExportCSV} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
             <Download className="w-5 h-5" />
             Export CSV

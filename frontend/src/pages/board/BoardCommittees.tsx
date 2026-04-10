@@ -97,12 +97,6 @@ export default function BoardCommittees() {
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Committees</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
-          The Board of Trustees operates through various committees to efficiently
-          manage library governance. Each committee focuses on specific areas of
-          library operations and policy.
-        </p>
       </div>
 
       {/* Filters */}

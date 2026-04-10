@@ -56,18 +56,13 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
   ]
 
   return (
-    <StaffLayout title="Comic & Graphic Novel Cataloging">
+    <StaffLayout title="Comic & Graphic Novel Cataloging" subtitle="Manage comic series, issue tracking with variant covers, creator roles, story arc grouping, and reading order for crossover events.">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
           <div className="mb-6">
             <div className="flex items-center gap-3 mb-1">
               <BarChart3 className="w-6 h-6 text-indigo-600" />
-              <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Comic &amp; Graphic Novel Cataloging</h1>
             </div>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">
-              Manage comic series, issue tracking with variant covers, creator roles, story arc grouping,
-              and reading order for crossover events.
-            </p>
           </div>
 
           {/* Tab Navigation */}

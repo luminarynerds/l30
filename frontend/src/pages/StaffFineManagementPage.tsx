@@ -816,18 +816,14 @@ export default function StaffFineManagementPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Fine Management">
+    <StaffLayout title="Fine Management" subtitle="Track fines, process payments, manage waivers and payment plans.">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">
             <div className="p-2 bg-lsc-green/10 rounded-lg">
               <DollarSign className="h-6 w-6 text-lsc-green" />
             </div>
-            <h1 className="text-2xl font-bold text-earth-800 dark:text-earth-100">Fine Management</h1>
           </div>
-          <p className="text-sm text-earth-500 dark:text-earth-300 ml-12">
-            Track fines, process payments, manage waivers and payment plans.
-          </p>
         </div>
 
         {/* Tab Navigation */}

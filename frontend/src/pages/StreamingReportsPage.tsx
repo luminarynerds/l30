@@ -89,12 +89,7 @@ export default function StreamingReportsPage() {
       <div className="bg-white dark:bg-earth-800 border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between flex-wrap gap-4">
-            <div>
-              <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Collection Development Report</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">
-                Analyze streaming usage to inform collection decisions
-              </p>
-            </div>
+            <div></div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <label className="text-sm text-earth-600 dark:text-earth-300">From:</label>

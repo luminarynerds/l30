@@ -90,12 +90,7 @@ export default function StaffStreamingPage() {
       <div className="bg-white dark:bg-earth-800 border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Streaming Services</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">
-                Manage Palace Project streaming integration
-              </p>
-            </div>
+            <div></div>
             <button
               onClick={handleRefresh}
               disabled={refreshing}

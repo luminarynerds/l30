@@ -39,19 +39,23 @@ async def submit_takedown_notice(
 
 # ---- Staff Review ----
 
-@router.get("/staff/notices", response_model=list[DmcaNoticeResponse])
+@router.get("/staff/notices")
 async def list_pending_notices(
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    per_page: int = Query(20, ge=1, le=100, alias="page_size"),
+    status: str | None = Query(None),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """List pending DMCA notices for staff review."""
+    """List DMCA notices for staff review."""
     if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail=error_detail("STAFF_REQUIRED"))
     service = get_dmca_service()
-    notices, _ = await service.get_pending_notices(db, page, per_page)
-    return [DmcaNoticeResponse.model_validate(n) for n in notices]
+    notices, total = await service.get_pending_notices(db, page, per_page, status=status)
+    return {
+        "items": [DmcaNoticeResponse.model_validate(n) for n in notices],
+        "total": total,
+    }
 
 
 @router.get("/staff/notices/{notice_id}", response_model=DmcaNoticeResponse)

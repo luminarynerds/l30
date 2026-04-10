@@ -806,18 +806,14 @@ export default function StaffWeedingPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Smart Weeding">
+    <StaffLayout title="Smart Weeding" subtitle="CREW method-based collection analysis. Take the guesswork out of weeding.">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">
             <div className="p-2 bg-lsc-green/10 rounded-lg">
               <Leaf className="h-6 w-6 text-lsc-green" />
             </div>
-            <h1 className="text-2xl font-bold text-earth-800 dark:text-earth-100">Smart Weeding</h1>
           </div>
-          <p className="text-sm text-earth-500 dark:text-earth-300 ml-12">
-            CREW method-based collection analysis. Take the guesswork out of weeding.
-          </p>
         </div>
 
         <WorkflowNextStep

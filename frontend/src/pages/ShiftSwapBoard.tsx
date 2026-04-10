@@ -240,7 +240,6 @@ export const ShiftSwapBoard: React.FC = () => {
 
     <StaffLayout title="Shift Swap Board">    <div className="shift-swap-board">
       <header className="board-header">
-        <h1>Shift Swap Board</h1>
         <div className="header-actions">
           {user && (
             <>
