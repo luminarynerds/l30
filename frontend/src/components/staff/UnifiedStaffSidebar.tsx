@@ -122,6 +122,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
         label: 'Indie Platform',
         defaultCollapsed: true,
         items: [
+          { label: 'Review Queue', path: '/staff/indie-review', icon: ClipboardCheck, featureFlag: 'indie_platform_enabled' },
           { label: 'Author Applications', path: '/staff/author-applications', icon: Users, featureFlag: 'indie_platform_enabled' },
           { label: 'Settings', path: '/staff/indie-settings', icon: Settings, featureFlag: 'indie_platform_enabled' },
           { label: 'Authors', path: '/staff/indie-authors', icon: Users, featureFlag: 'indie_platform_enabled' },
