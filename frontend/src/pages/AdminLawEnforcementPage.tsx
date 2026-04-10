@@ -212,7 +212,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         })
         if (!response.ok) throw new Error("Failed to fetch checklist")
         const data = await response.json()
-        setChecklist(data.items || [])
+        setChecklist(Array.isArray(data) ? data : data.items || [])
       } catch (error: unknown) {
         toast.error(t('admin.adminLawEnforcement.failedToLoadChecklist'))
       }
@@ -229,7 +229,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         })
         if (!response.ok) throw new Error("Failed to fetch audit log")
         const data = await response.json()
-        setAuditLog(data.items || [])
+        setAuditLog(Array.isArray(data) ? data : data.items || [])
       } catch (error: unknown) {
         toast.error(t('admin.adminLawEnforcement.failedToLoadAuditLog'))
       }

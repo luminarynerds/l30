@@ -305,7 +305,9 @@ export async function getCohorts(params?: {
   if (params?.per_page) searchParams.set('per_page', params.per_page.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {
-    return await fetchApi<{ items: Cohort[]; total: number }>(`/cohorts${query}`, { ...(token ? { token } : {}) })
+    const data = await fetchApi<Cohort[] | { items: Cohort[]; total: number }>(`/cohorts${query}`, { ...(token ? { token } : {}) })
+    if (Array.isArray(data)) return { items: data, total: data.length }
+    return data
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Request failed')
