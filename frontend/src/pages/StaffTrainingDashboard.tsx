@@ -397,11 +397,8 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   const maxCount = Math.max(...completionTimeline.map(m => m.count), 1);
 
   return (
-    <StaffLayout title="Training Center">
-          <div>
-            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Training Center</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffTrainingDashboard.manageYourTrainingAndSkill')}</p>
-          </div>
+    <StaffLayout title="Training Center" subtitle={t('staffTrainingDashboard.manageYourTrainingAndSkill')}>
+          <div></div>
 
           {/* Tab Navigation */}
           <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700">

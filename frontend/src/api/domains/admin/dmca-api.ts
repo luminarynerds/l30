@@ -99,12 +99,16 @@ export function fileCounterNotice(data: DmcaCounterNoticeRequest): Promise<DmcaC
 
 // ── Staff endpoints ────────────────────────────────────────────
 
-export function getStaffNotices(params?: {
+export async function getStaffNotices(params?: {
   status?: DmcaNoticeStatus
   page?: number
   page_size?: number
 }): Promise<{ items: DmcaNoticeResponse[]; total: number }> {
-  return fetchApi('/indie/dmca/staff/notices', clean({ params }))
+  const data = await fetchApi<DmcaNoticeResponse[] | { items: DmcaNoticeResponse[]; total: number }>('/indie/dmca/staff/notices', clean({ params }))
+  if (Array.isArray(data)) {
+    return { items: data, total: data.length }
+  }
+  return data
 }
 
 export function getStaffNoticeDetail(id: number): Promise<DmcaNoticeResponse> {

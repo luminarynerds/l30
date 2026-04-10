@@ -251,18 +251,13 @@ export default function BoardMotionsPage() {
   }
 
   return (
-    <StaffLayout title="Board Motions">
+    <StaffLayout title="Board Motions" subtitle="View and track motions from board meetings. Motions follow parliamentary procedure and progress through various stages before final resolution.">
     <div className="container mx-auto py-8 px-4">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <Gavel className="h-8 w-8 text-lsc-orange" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Motions</h1>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-          View and track motions from board meetings. Motions follow parliamentary procedure
-          and progress through various stages before final resolution.
-        </p>
       </div>
 
       {error ? (

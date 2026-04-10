@@ -496,13 +496,9 @@ export default function StaffWorkflowsPage() {
 
   return (
 
-    <StaffLayout title="Workflow Automation">    <div className="max-w-7xl mx-auto px-4 py-8">
+    <StaffLayout title="Workflow Automation" subtitle="Create automated multi-step processes that run without manual intervention.">    <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Page header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">Workflow Automation</h1>
-        <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
-          Create automated multi-step processes that run without manual intervention.
-        </p>
       </div>
 
       {/* Tab bar */}

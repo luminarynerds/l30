@@ -320,11 +320,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
   ]
 
   return (
-    <StaffLayout title="Manga Cataloging">
+    <StaffLayout title="Manga Cataloging" subtitle="Efficient cataloging for manga series with templates, auto-fill, and batch operations">
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
-            <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Manga Cataloging</h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">Efficient cataloging for manga series with templates, auto-fill, and batch operations</p>
           </div>
 
           {/* Tab Navigation */}

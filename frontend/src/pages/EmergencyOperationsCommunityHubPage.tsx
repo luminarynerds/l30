@@ -215,7 +215,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
   }
 
   return (
-    <StaffLayout title="Community Resource Hubs">
+    <StaffLayout title="Community Resource Hubs" subtitle={t('emergencyOperationsCommunityHub.emergencyCommunitySupportCenters')}>
       <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -223,10 +223,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
             <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
-            <div>
-              <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Community Resource Hubs</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsCommunityHub.emergencyCommunitySupportCenters')}</p>
-            </div>
+            <div></div>
           </div>
           <button
             onClick={() => setShowCreateModal(true)}

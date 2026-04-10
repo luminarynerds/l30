@@ -349,17 +349,14 @@ export default function HomeDeliveryManagementPage() {
 
   return (
 
-    <StaffLayout title="Home Delivery Service">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <StaffLayout title="Home Delivery Service" subtitle={t('homeDeliveryManagement.managePatronApplicationsVolunteersAnd')}>    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
       <div className="bg-white dark:bg-earth-800 border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-6">
             <div className="flex items-center gap-3">
               <Home className="w-8 h-8 text-amber-600" />
-              <div>
-                <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">Home Delivery Service</h1>
-                <p className="text-sm text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.managePatronApplicationsVolunteersAnd')}</p>
-              </div>
+              <div></div>
             </div>
           </div>
 

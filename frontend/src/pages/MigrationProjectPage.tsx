@@ -255,7 +255,7 @@ export default function MigrationProjectPage() {
   }
 
   return (
-    <StaffLayout title="Library Migration">
+    <StaffLayout title="Library Migration" subtitle="Migrate your catalog, patrons, and circulation from any ILS">
       <div className="space-y-6">
         {/* Error Alert */}
         {error && (
@@ -275,12 +275,7 @@ export default function MigrationProjectPage() {
         {!project ? (
           <div className="space-y-6">
             <div className="flex justify-between items-center">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Library Migration Projects</h2>
-                <p className="text-gray-600 dark:text-gray-400 mt-1">
-                  Migrate your catalog, patrons, and circulation from any ILS
-                </p>
-              </div>
+              <div></div>
               <button
                 onClick={() => setShowCreate(true)}
                 className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 flex items-center gap-2"

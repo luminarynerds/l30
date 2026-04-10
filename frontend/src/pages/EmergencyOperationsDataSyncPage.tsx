@@ -145,7 +145,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Data Synchronization Monitor">
+    <StaffLayout title="Data Synchronization Monitor" subtitle={t('emergencyOperationsDataSync.realTimeSyncStatusAnd')}>
       <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -153,10 +153,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
             <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
-            <div>
-              <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Data Synchronization Monitor</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsDataSync.realTimeSyncStatusAnd')}</p>
-            </div>
+            <div></div>
           </div>
 
           <div className="flex items-center gap-2">

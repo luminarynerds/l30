@@ -182,16 +182,18 @@ class DmcaService:
         await db.refresh(notice)
         return notice
 
-    async def get_pending_notices(self, db: AsyncSession, page: int = 1, per_page: int = 20) -> tuple[list, int]:
+    async def get_pending_notices(self, db: AsyncSession, page: int = 1, per_page: int = 20, status: str | None = None) -> tuple[list, int]:
+        if status:
+            status_filter = DmcaNotice.status == status.upper()
+        else:
+            status_filter = DmcaNotice.status.in_([DmcaNoticeStatus.PENDING, DmcaNoticeStatus.UNDER_REVIEW])
         count_result = await db.execute(
-            select(func.count(DmcaNotice.id)).where(
-                DmcaNotice.status.in_([DmcaNoticeStatus.PENDING, DmcaNoticeStatus.UNDER_REVIEW])
-            )
+            select(func.count(DmcaNotice.id)).where(status_filter)
         )
         total = count_result.scalar() or 0
         result = await db.execute(
             select(DmcaNotice)
-            .where(DmcaNotice.status.in_([DmcaNoticeStatus.PENDING, DmcaNoticeStatus.UNDER_REVIEW]))
+            .where(status_filter)
             .order_by(DmcaNotice.created_at.asc())
             .offset((page - 1) * per_page)
             .limit(per_page)

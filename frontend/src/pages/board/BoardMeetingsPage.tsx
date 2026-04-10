@@ -270,14 +270,9 @@ export default function BoardMeetingsPage() {
   }
 
   return (
-    <StaffLayout title="Board Meetings">
+    <StaffLayout title="Board Meetings" subtitle="All board meetings are open to the public. Community members are welcome to attend and participate during the public comment period.">
     <div className="container mx-auto py-8 px-4">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Meetings</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mt-2">
-          All board meetings are open to the public. Community members are
-          welcome to attend and participate during the public comment period.
-        </p>
       </div>
 
       {/* Search & Filter Panel */}

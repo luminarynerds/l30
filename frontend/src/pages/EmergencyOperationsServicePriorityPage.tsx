@@ -164,7 +164,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
   }
 
   return (
-    <StaffLayout title="Service Continuity Priorities">
+    <StaffLayout title="Service Continuity Priorities" subtitle={t('emergencyOperationsServicePriority.recoveryTimeObjectivesRtoAnd')}>
       <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -172,10 +172,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
             <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
-            <div>
-              <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Service Continuity Priorities</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsServicePriority.recoveryTimeObjectivesRtoAnd')}</p>
-            </div>
+            <div></div>
           </div>
           <button
             onClick={() => setShowCreateModal(true)}

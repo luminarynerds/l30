@@ -125,11 +125,9 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
   )
 
   return (
-    <StaffLayout title="Emergency Operations">
+    <StaffLayout title="Emergency Operations" subtitle={t('emergencyOperationsDashboard.crisisManagementAndContinuityPlanning')}>
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">Emergency Operations</h1>
-          <p className="text-earth-600 dark:text-earth-300">{t('emergencyOperationsDashboard.crisisManagementAndContinuityPlanning')}</p>
         </div>
 
         {/* Offline Status Alert */}

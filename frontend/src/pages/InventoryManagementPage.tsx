@@ -203,14 +203,11 @@ export default function InventoryManagementPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Inventory Management">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <StaffLayout title="Inventory Management" subtitle={t('inventoryManagement.manageItemCopiesConductAudits')}>    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100">Inventory Management</h1>
-            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('inventoryManagement.manageItemCopiesConductAudits')}</p>
-          </div>
+          <div></div>
           <a
             href="/staff/inventory/scan"
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 font-medium"

@@ -152,7 +152,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
   }
 
   return (
-    <StaffLayout title="Offline Mode Management">
+    <StaffLayout title="Offline Mode Management" subtitle={t('emergencyOperationsOfflineMode.enableOperationsDuringSystemOutages')}>
       <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -160,10 +160,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
             <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
-            <div>
-              <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Offline Mode Management</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsOfflineMode.enableOperationsDuringSystemOutages')}</p>
-            </div>
+            <div></div>
           </div>
         </div>
 

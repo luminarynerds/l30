@@ -170,7 +170,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Building Closure Management">
+    <StaffLayout title="Building Closure Management" subtitle={t('emergencyOperationsClosure.communicateClosuresAndManagePatron')}>
       <div>
       <div>
         {/* Header */}
@@ -179,10 +179,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
             <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
-            <div>
-              <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Building Closure Management</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsClosure.communicateClosuresAndManagePatron')}</p>
-            </div>
+            <div></div>
           </div>
           <button
             onClick={() => setShowCreateModal(true)}

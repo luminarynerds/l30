@@ -111,7 +111,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Insurance Documentation">
+    <StaffLayout title="Insurance Documentation" subtitle={t('emergencyOperationsInsurance.manageDisasterClaimsAndRecovery')}>
       <div>
       <div>
         {/* Header */}
@@ -120,10 +120,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
             <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
               <ChevronLeft className="w-6 h-6" />
             </button>
-            <div>
-              <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50">Insurance Documentation</h1>
-              <p className="text-earth-600 dark:text-earth-300 mt-1">{t('emergencyOperationsInsurance.manageDisasterClaimsAndRecovery')}</p>
-            </div>
+            <div></div>
           </div>
           <button
             onClick={() => setShowCreateModal(true)}

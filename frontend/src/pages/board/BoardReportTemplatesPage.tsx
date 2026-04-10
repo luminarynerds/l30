@@ -88,12 +88,7 @@ export default function BoardReportTemplatesPage() {
     <div className="container mx-auto py-8 px-4">
       {/* Header */}
       <div className="mb-8 flex justify-between items-start">
-        <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Report Templates</h1>
-          <p className="text-earth-600 dark:text-earth-200 mt-2">
-            Customize templates for board report generation, including branding, sections, and layout.
-          </p>
-        </div>
+        <div></div>
         <button
           onClick={() => {
             setEditingId(null);
