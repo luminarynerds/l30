@@ -33,10 +33,10 @@ async def seed_batch_system(session: AsyncSession) -> bool:
     # ── Grab reusable IDs ──────────────────────────────────────────
     users_r = await session.execute(text("SELECT id, role FROM users"))
     users = users_r.fetchall()
-    staff_ids = [u[0] for u in users if u[1] not in ("PATRON", "CHILD")]
-    patron_ids = [u[0] for u in users if u[1] in ("PATRON", "CHILD")]
+    staff_ids = [u[0] for u in users if u[1] not in ("patron", "child")]
+    patron_ids = [u[0] for u in users if u[1] in ("patron", "child")]
     all_ids = [u[0] for u in users]
-    admin_ids = [u[0] for u in users if u[1] in ("ADMIN", "DIRECTOR", "SUPER_ADMIN")]
+    admin_ids = [u[0] for u in users if u[1] in ("admin", "director", "super_admin")]
 
     branch_r = await session.execute(text("SELECT id FROM branches"))
     branch_ids = [r[0] for r in branch_r.fetchall()]
@@ -366,11 +366,11 @@ async def seed_batch_system(session: AsyncSession) -> bool:
         perm_r = await session.execute(text("SELECT id, code FROM permissions"))
         perm_map = {r[1]: r[0] for r in perm_r.fetchall()}
         role_perms = {
-            "STAFF": ["circ.checkout", "circ.checkin", "patron.view", "patron.create", "reports.view", "events.manage"],
-            "ADMIN": ["circ.checkout", "circ.checkin", "circ.waive_fines", "circ.override_limits",
+            "staff": ["circ.checkout", "circ.checkin", "patron.view", "patron.create", "reports.view", "events.manage"],
+            "admin": ["circ.checkout", "circ.checkin", "circ.waive_fines", "circ.override_limits",
                        "catalog.create", "catalog.edit", "patron.view", "patron.edit", "patron.create",
                        "staff.manage", "reports.view", "reports.export", "events.manage", "rooms.manage"],
-            "DIRECTOR": ["circ.checkout", "circ.checkin", "circ.waive_fines", "circ.override_limits",
+            "director": ["circ.checkout", "circ.checkin", "circ.waive_fines", "circ.override_limits",
                           "catalog.create", "catalog.edit", "catalog.delete", "patron.view", "patron.edit",
                           "patron.create", "staff.manage", "reports.view", "reports.export",
                           "system.settings", "events.manage", "rooms.manage"],
@@ -391,12 +391,12 @@ async def seed_batch_system(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding role_settings...")
         rs_data = [
-            ("PATRON", 25, 15, 3, 21, 7, 2500, False, False, 0, 0, True, True, True, True, False, False),
-            ("CHILD", 10, 5, 2, 14, 7, 500, False, True, 15, 300, True, False, False, False, True, False),
-            ("STAFF", 50, 25, 5, 28, 10, 0, True, False, 0, 0, True, True, True, True, False, False),
-            ("ADMIN", 99, 50, 10, 28, 14, 0, True, False, 0, 0, True, True, True, True, False, False),
-            ("DIRECTOR", 99, 99, 99, 28, 14, 0, True, False, 0, 0, True, True, True, True, False, False),
-            ("HOMEBOND", 15, 10, 3, 28, 7, 2500, False, False, 0, 0, True, True, False, False, False, True),
+            ("patron", 25, 15, 3, 21, 7, 2500, False, False, 0, 0, True, True, True, True, False, False),
+            ("child", 10, 5, 2, 14, 7, 500, False, True, 15, 300, True, False, False, False, True, False),
+            ("staff", 50, 25, 5, 28, 10, 0, True, False, 0, 0, True, True, True, True, False, False),
+            ("admin", 99, 50, 10, 28, 14, 0, True, False, 0, 0, True, True, True, True, False, False),
+            ("director", 99, 99, 99, 28, 14, 0, True, False, 0, 0, True, True, True, True, False, False),
+            ("homebond", 15, 10, 3, 28, 7, 2500, False, False, 0, 0, True, True, False, False, False, True),
         ]
         for role, max_co, max_h, max_ren, co_days, hold_days, max_fine, fine_ex, use_rm, min_per_day, max_rm, digital, adult, rooms, printer, guardian, home in rs_data:
             await session.execute(text("""
@@ -423,7 +423,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             print("  Seeding role_required_skills...")
             count = 0
             used = set()
-            for role in ["STAFF", "ADMIN", "DIRECTOR"]:
+            for role in ["staff", "admin", "director"]:
                 for sid in random.sample(skill_ids, min(len(skill_ids), 3)):
                     if (role, sid) not in used:
                         used.add((role, sid))
@@ -569,11 +569,11 @@ async def seed_batch_system(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding ai_usage_limits...")
         limits = [
-            ("PATRON", 20, 5, 1024, True),
-            ("CHILD", 10, 3, 512, True),
-            ("STAFF", 100, 25, 2048, True),
-            ("ADMIN", 200, 50, 4096, True),
-            ("DIRECTOR", 500, 100, 4096, True),
+            ("patron", 20, 5, 1024, True),
+            ("child", 10, 3, 512, True),
+            ("staff", 100, 25, 2048, True),
+            ("admin", 200, 50, 4096, True),
+            ("director", 500, 100, 4096, True),
         ]
         for role, daily, hourly, tokens, enabled in limits:
             await session.execute(text("""
@@ -1551,7 +1551,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     :justification, :endpoint, :records, :ip, :after, :bulk, :flagged, :at)
             """), {
                 "org": org_id, "sid": sid,
-                "role": random.choice(["STAFF", "ADMIN"]),
+                "role": random.choice(["staff", "admin"]),
                 "atype": random.choice(["view", "search", "modify"]),
                 "dcat": random.choice(["patron_pii", "checkout_history", "financial_records", "reading_history"]),
                 "rtype": random.choice(["patron_record", "checkout_record", "fine_record"]),
@@ -1853,7 +1853,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     """), {
                         "doc": doc_id, "etype": etype, "edesc": edesc,
                         "uid": random.choice(admin_ids or staff_ids),
-                        "role": "ADMIN",
+                        "role": "admin",
                         "created": _past(random.randint(1, 365)),
                     })
             print(f"    Created {len(legal_doc_ids[:3]) * len(events)} document_audit_logs")

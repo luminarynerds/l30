@@ -290,7 +290,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }): React
     !state.welcomeWizardCompleted &&
     !state.welcomeWizardSkipped &&
     !user.onboarding_completed_at &&
-    (user.role === 'PATRON' || user.role === 'CHILD');
+    (user.role === 'patron' || user.role === 'child');
 
   const value: OnboardingContextType = {
     ...state,

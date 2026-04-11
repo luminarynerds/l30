@@ -308,7 +308,7 @@ export default function MeetingForm({
                 <option value="SCHEDULED">Scheduled</option>
                 <option value="IN_PROGRESS">In Progress</option>
                 <option value="COMPLETED">Completed</option>
-                <option value="CANCELLED">Cancelled</option>
+                <option value="cancelled">Cancelled</option>
               </select>
             </div>
           )}

@@ -116,7 +116,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const isActive = (path: string): boolean => {
     return location.pathname.startsWith(path)
   }
-  const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN', 'DIRECTOR'].includes(user.role))
+  const isStaffUser = Boolean(user && ['staff', 'admin', 'super_admin', 'director'].includes(user.role))
 
   // ─────────────────────────────────────────────────────────
   // 3 sections matching desktop: Services, Explore, Visit

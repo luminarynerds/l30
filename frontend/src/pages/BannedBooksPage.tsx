@@ -25,7 +25,7 @@ const INITIAL_FORM: ReconsiderationRequest = {
   title: '',
   author: null,
   isbn: null,
-  primary_reason: 'OTHER',
+  primary_reason: 'other',
   challenger_complaint: '',
   challenger_name: '',
   challenger_contact: null,
@@ -87,14 +87,14 @@ export default function BannedBooksPage() {
 
   const getOutcomeIcon = (outcome: ChallengeOutcome) => {
     switch (outcome) {
-      case 'RETAINED':
-      case 'RETAINED_WITH_CHANGES':
+      case 'retained':
+      case 'retained_with_changes':
         return <CheckCircle className="w-5 h-5 text-green-600" />
-      case 'REMOVED':
+      case 'removed':
         return <XCircle className="w-5 h-5 text-red-600" />
-      case 'RESTRICTED':
+      case 'restricted':
         return <AlertTriangle className="w-5 h-5 text-yellow-600" />
-      case 'WITHDRAWN':
+      case 'withdrawn':
         return <Clock className="w-5 h-5 text-earth-600 dark:text-earth-300" />
       default:
         return <Clock className="w-5 h-5 text-earth-500 dark:text-earth-300" />
@@ -103,14 +103,14 @@ export default function BannedBooksPage() {
 
   const getOutcomeColor = (outcome: ChallengeOutcome) => {
     switch (outcome) {
-      case 'RETAINED':
-      case 'RETAINED_WITH_CHANGES':
+      case 'retained':
+      case 'retained_with_changes':
         return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-      case 'REMOVED':
+      case 'removed':
         return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
-      case 'RESTRICTED':
+      case 'restricted':
         return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
-      case 'WITHDRAWN':
+      case 'withdrawn':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
       default:
         return 'bg-earth-100 text-earth-600 dark:bg-earth-900/30 dark:text-earth-300'

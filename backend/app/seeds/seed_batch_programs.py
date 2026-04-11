@@ -57,9 +57,9 @@ async def seed_batch_programs(session: AsyncSession) -> bool:
             print("ERROR: No users found. Run bootstrap seed first.")
             return False
 
-        patron_ids = [u[0] for u in users if u[1] in ("PATRON",)]
-        child_ids = [u[0] for u in users if u[1] in ("CHILD",)]
-        staff_ids = [u[0] for u in users if u[1] in ("STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR")]
+        patron_ids = [u[0] for u in users if u[1] in ("patron",)]
+        child_ids = [u[0] for u in users if u[1] in ("child",)]
+        staff_ids = [u[0] for u in users if u[1] in ("staff", "admin", "super_admin", "director")]
         all_user_ids = [u[0] for u in users]
 
         branches_r = await session.execute(text("SELECT id FROM branches ORDER BY id"))

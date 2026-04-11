@@ -113,7 +113,7 @@ export default function StaffLCSHPage(): React.ReactElement {
     )
   }
 
-  if (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!user || !["staff", "admin", "super_admin"].includes(user.role)) {
     navigate("/account")
     return <></>
   }

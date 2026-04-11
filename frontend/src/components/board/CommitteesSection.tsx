@@ -68,8 +68,8 @@ export default function CommitteesSection({
   const [filterStatus, setFilterStatus] = useState<Committee['status'] | 'ALL'>('ALL')
   const [filterType, setFilterType] = useState<Committee['committee_type'] | 'ALL'>('ALL')
 
-  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
-  const isSuperAdmin = userRole === 'SUPER_ADMIN'
+  const isAdmin = ['admin', 'super_admin'].includes(userRole)
+  const isSuperAdmin = userRole === 'super_admin'
 
   const fetchCommittees = useCallback(async () => {
     if (!token) return

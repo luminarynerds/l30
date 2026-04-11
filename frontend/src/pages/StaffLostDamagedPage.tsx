@@ -88,7 +88,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
   const [bulkPriority, setBulkPriority] = useState(3)
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -336,7 +336,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     )
   }
 
-  if (!user || user.role === "PATRON") return <></>
+  if (!user || user.role === "patron") return <></>
 
   return (
     <StaffLayout title="Lost & Damaged Items">

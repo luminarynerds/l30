@@ -14,7 +14,7 @@ export interface User {
   first_name: string
   last_name: string
   full_name?: string
-  role: 'SUPER_ADMIN' | 'ADMIN' | 'STAFF' | 'PATRON' | 'CHILD' | 'BOOKMOBILE' | 'HOMEBOND'
+  role: 'super_admin' | 'admin' | 'staff' | 'patron' | 'child' | 'bookmobile' | 'homebond'
   is_active: boolean
   library_card: string | null
   phone: string | null

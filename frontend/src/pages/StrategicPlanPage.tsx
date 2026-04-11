@@ -95,8 +95,8 @@ const statusLabels: Record<string, string> = {
 export default function StrategicPlanPage() {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const isAdmin = user && ["ADMIN", "SUPER_ADMIN"].includes(user.role);
-  const isStaff = user && ["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role);
+  const isAdmin = user && ["admin", "super_admin"].includes(user.role);
+  const isStaff = user && ["staff", "admin", "super_admin"].includes(user.role);
 
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);

@@ -44,7 +44,7 @@ export const FocusTimeWidget: React.FC = () => {
     return blockDate.getTime() === today.getTime()
   })
 
-  const nextBlock = blocks.find((b) => new Date(b.start_time) > new Date() && b.status !== 'CANCELLED')
+  const nextBlock = blocks.find((b) => new Date(b.start_time) > new Date() && b.status !== 'cancelled')
 
   if (blocks.length === 0 && approvals.length === 0) {
     return (
@@ -100,7 +100,7 @@ export const FocusTimeWidget: React.FC = () => {
                   })}
                 </div>
                 <div className="mt-1 flex gap-1">
-                  {block.status === 'APPROVED' && (
+                  {block.status === 'approved' && (
                     <Badge variant="outline" className="text-xs">
                       ✓ Approved
                     </Badge>
@@ -129,7 +129,7 @@ export const FocusTimeWidget: React.FC = () => {
                   minute: '2-digit',
                 })}
               </div>
-              {nextBlock.status === 'APPROVED' && (
+              {nextBlock.status === 'approved' && (
                 <Badge variant="outline" className="text-xs mt-1">
                   ✓ Approved
                 </Badge>

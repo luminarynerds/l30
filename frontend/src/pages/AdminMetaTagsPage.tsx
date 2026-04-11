@@ -82,7 +82,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
   })
 
   useEffect(() => {
-    if (!authLoading && (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role))) {
+    if (!authLoading && (!user || !["admin", "super_admin"].includes(user.role))) {
       toast.error("Admin access required")
       navigate("/account")
     }
@@ -211,7 +211,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
     )
   }
 
-  if (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!user || !["admin", "super_admin"].includes(user.role)) {
     return <></>
   }
 

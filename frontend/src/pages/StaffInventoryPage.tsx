@@ -53,7 +53,7 @@ export default function StaffInventoryPage(): React.ReactElement {
   const [loadingLifecycle, setLoadingLifecycle] = useState(false)
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -81,7 +81,7 @@ export default function StaffInventoryPage(): React.ReactElement {
   }, [token, activeTab, conditionFilter, locationFilter])
 
   useEffect(() => {
-    if (token && isAuthenticated && user?.role !== "PATRON") loadData()
+    if (token && isAuthenticated && user?.role !== "patron") loadData()
   }, [token, isAuthenticated, user, activeTab, loadData])
 
   const handleCreateCopy = async (e: React.FormEvent) => {
@@ -169,7 +169,7 @@ export default function StaffInventoryPage(): React.ReactElement {
   }
 
   if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
-  if (!user || user.role === "PATRON") return <></>
+  if (!user || user.role === "patron") return <></>
 
   return (
     <StaffLayout title="Inventory" subtitle={t('staffInventory.managePhysicalCopiesAndRun')} actions={<button onClick={() => navigate("/staff/inventory/scan")} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm"><QrCode aria-hidden="true" className="w-4 h-4" />Mobile Scan</button>}>

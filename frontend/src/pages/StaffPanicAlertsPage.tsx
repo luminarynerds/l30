@@ -41,7 +41,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
 
   // Check if user has permission to manage alerts
   const canManageAlerts =
-    user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)
+    user && ['staff', 'admin', 'super_admin'].includes(user.role)
 
   if (!canManageAlerts) {
     return (

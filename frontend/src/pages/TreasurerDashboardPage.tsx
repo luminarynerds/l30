@@ -92,11 +92,11 @@ export default function TreasurerDashboardPage() {
   })
 
   // Check if user has permission to manage payments
-  const canManagePayments = user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)
-  const canDownload = user && ['ADMIN', 'STAFF', 'SUPER_ADMIN'].includes(user.role)
+  const canManagePayments = user && ['admin', 'super_admin'].includes(user.role)
+  const canDownload = user && ['admin', 'staff', 'super_admin'].includes(user.role)
 
   // Check if user has permission to access this page
-  if (!user || !['ADMIN', 'STAFF', 'SUPER_ADMIN'].includes(user.role)) {
+  if (!user || !['admin', 'staff', 'super_admin'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-lsc-cream to-lsc-cream/50 dark:from-earth-900 dark:to-earth-900/50 flex items-center justify-center">
         <div className="text-center">
@@ -288,16 +288,16 @@ export default function TreasurerDashboardPage() {
   // Calculate statistics
   const stats = {
     total: filteredRecords.length,
-    pending: filteredRecords.filter((r) => r.status === 'PENDING').length,
-    invoiced: filteredRecords.filter((r) => r.status === 'INVOICED').length,
-    paid: filteredRecords.filter((r) => r.status === 'PAID').length,
-    overdue: filteredRecords.filter((r) => r.status === 'OVERDUE').length,
+    pending: filteredRecords.filter((r) => r.status === 'pending').length,
+    invoiced: filteredRecords.filter((r) => r.status === 'invoiced').length,
+    paid: filteredRecords.filter((r) => r.status === 'paid').length,
+    overdue: filteredRecords.filter((r) => r.status === 'overdue').length,
     totalAmount: filteredRecords.reduce((sum, r) => sum + parseFloat(r.total_amount), 0),
     paidAmount: filteredRecords
-      .filter((r) => r.status === 'PAID')
+      .filter((r) => r.status === 'paid')
       .reduce((sum, r) => sum + parseFloat(r.total_amount), 0),
     outstandingAmount: filteredRecords
-      .filter((r) => r.status === 'INVOICED' || r.status === 'OVERDUE')
+      .filter((r) => r.status === 'invoiced' || r.status === 'overdue')
       .reduce((sum, r) => sum + parseFloat(r.total_amount), 0),
   }
 
@@ -406,11 +406,11 @@ export default function TreasurerDashboardPage() {
                   className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 >
                   <option value="all">All Statuses</option>
-                  <option value="PENDING">Pending</option>
-                  <option value="INVOICED">Invoiced</option>
-                  <option value="PAID">Paid</option>
-                  <option value="OVERDUE">Overdue</option>
-                  <option value="DISPUTED">Disputed</option>
+                  <option value="pending">Pending</option>
+                  <option value="invoiced">Invoiced</option>
+                  <option value="paid">Paid</option>
+                  <option value="overdue">Overdue</option>
+                  <option value="disputed">Disputed</option>
                 </select>
               </div>
 
@@ -573,7 +573,7 @@ export default function TreasurerDashboardPage() {
                                 </button>
                               </>
                             )}
-                            {canManagePayments && record.status === 'INVOICED' && (
+                            {canManagePayments && record.status === 'invoiced' && (
                               <button
                                 onClick={() => openPaymentModal(record.id)}
                                 className="px-3 py-1 text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg transition-colors"

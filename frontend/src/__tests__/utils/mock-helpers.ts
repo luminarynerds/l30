@@ -17,7 +17,7 @@ export const mockUser: User = {
   first_name: 'Test',
   last_name: 'User',
   library_card: 'LSC000001',
-  role: 'PATRON' as const,
+  role: 'patron' as const,
   is_active: true,
   phone: null,
   address: null,
@@ -33,14 +33,14 @@ export const mockAdminUser = {
   ...mockUser,
   id: 2,
   email: 'admin@example.com',
-  role: 'ADMIN' as const,
+  role: 'admin' as const,
 }
 
 export const mockStaffUser = {
   ...mockUser,
   id: 3,
   email: 'staff@example.com',
-  role: 'STAFF' as const,
+  role: 'staff' as const,
 }
 
 // ==================== Mock Catalog Items ====================

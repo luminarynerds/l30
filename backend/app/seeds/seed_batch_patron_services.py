@@ -29,9 +29,9 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
     # ── Grab reusable IDs ──────────────────────────────────────────
     users_r = await session.execute(text("SELECT id, role FROM users"))
     users = users_r.fetchall()
-    staff_ids = [u[0] for u in users if u[1] not in ("PATRON", "CHILD")]
-    patron_ids = [u[0] for u in users if u[1] == "PATRON"]
-    child_ids = [u[0] for u in users if u[1] == "CHILD"]
+    staff_ids = [u[0] for u in users if u[1] not in ("patron", "child")]
+    patron_ids = [u[0] for u in users if u[1] == "patron"]
+    child_ids = [u[0] for u in users if u[1] == "child"]
     all_ids = [u[0] for u in users]
 
     items_r = await session.execute(text("SELECT id FROM catalog_items"))

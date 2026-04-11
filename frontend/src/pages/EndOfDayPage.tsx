@@ -252,7 +252,7 @@ export default function EndOfDayPage(): React.ReactElement {
 
   // Redirect if not authenticated or not staff
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       navigate("/")
       toast.error("Staff access required")
     }

@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
 import { onboardingApi } from '../api/onboarding-api'
 
-const MANAGER_ROLES = ['ADMIN', 'DIRECTOR', 'SUPER_ADMIN']
+const MANAGER_ROLES = ['admin', 'director', 'super_admin']
 
 export default function StaffOnboardingPage(): React.ReactElement {
   const [searchParams, setSearchParams] = useSearchParams()

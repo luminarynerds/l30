@@ -267,7 +267,7 @@ export default function StaffRoomsPage(): React.ReactElement {
 
   // Check auth
   useEffect(() => {
-    if (!authLoading && (!user || user.role === 'PATRON')) {
+    if (!authLoading && (!user || user.role === 'patron')) {
       toast.error('Staff access required')
       navigate('/account')
     }
@@ -370,7 +370,7 @@ export default function StaffRoomsPage(): React.ReactElement {
     )
   }
 
-  if (!user || user.role === 'PATRON') return <></>
+  if (!user || user.role === 'patron') return <></>
 
   return (
     <StaffLayout title="Room Management">

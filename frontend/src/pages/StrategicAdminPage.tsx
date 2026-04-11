@@ -96,7 +96,7 @@ const milestoneTypes = [
 export default function StrategicAdminPage() {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const isAdmin = user && ["ADMIN", "SUPER_ADMIN"].includes(user.role);
+  const isAdmin = user && ["admin", "super_admin"].includes(user.role);
 
   const [activeTab, setActiveTab] = useState("plan");
   const [loading, setLoading] = useState(true);

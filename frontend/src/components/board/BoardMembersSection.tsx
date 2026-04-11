@@ -47,7 +47,7 @@ export default function BoardMembersSection({
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
+  const isAdmin = ['admin', 'super_admin'].includes(userRole)
 
   const fetchMembers = useCallback(async () => {
     if (!token) return

@@ -15,31 +15,31 @@ COPPA_AGE_THRESHOLD = 13
 
 
 class UserRole(str, Enum):
-    SUPER_ADMIN = "SUPER_ADMIN"
-    ADMIN = "ADMIN"
-    DIRECTOR = "DIRECTOR"  # Library Director - access to sensitive operations
-    LEGAL = "LEGAL"  # Legal counsel - access to law enforcement requests
-    STAFF = "STAFF"
-    PATRON = "PATRON"
-    CHILD = "CHILD"
-    BOOKMOBILE = "BOOKMOBILE"
-    HOMEBOND = "HOMEBOND"
+    SUPER_ADMIN = "super_admin"
+    ADMIN = "admin"
+    DIRECTOR = "director"  # Library Director - access to sensitive operations
+    LEGAL = "legal"  # Legal counsel - access to law enforcement requests
+    STAFF = "staff"
+    PATRON = "patron"
+    CHILD = "child"
+    BOOKMOBILE = "bookmobile"
+    HOMEBOND = "homebond"
 
 
 class NoticePreference(str, Enum):
     """Patron notice delivery preference"""
-    EMAIL = "EMAIL"
-    SMS = "SMS"
-    PRINT = "PRINT"
-    NONE = "NONE"
+    EMAIL = "email"
+    SMS = "sms"
+    PRINT = "print"
+    NONE = "none"
 
 
 class AddressStatus(str, Enum):
     """Status of patron's mailing address"""
-    VALID = "VALID"
-    UNVERIFIED = "UNVERIFIED"
-    RETURNED_MAIL = "RETURNED_MAIL"
-    INVALID = "INVALID"
+    VALID = "valid"
+    UNVERIFIED = "unverified"
+    RETURNED_MAIL = "returned_mail"
+    INVALID = "invalid"
 
 
 class PatronStatus(str, Enum):
@@ -53,10 +53,10 @@ class PatronStatus(str, Enum):
     - blocked: Administrative action by staff. Requires staff intervention to unblock.
     - deceased: Patron has passed away - all circulation blocked
     """
-    ACTIVE = "ACTIVE"
-    SUSPENDED = "SUSPENDED"
-    BLOCKED = "BLOCKED"
-    DECEASED = "DECEASED"
+    ACTIVE = "active"
+    SUSPENDED = "suspended"
+    BLOCKED = "blocked"
+    DECEASED = "deceased"
 
 
 class User(Base):

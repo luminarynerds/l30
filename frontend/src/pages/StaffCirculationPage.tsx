@@ -51,7 +51,7 @@ export default function StaffCirculationPage(): React.ReactElement {
 
   // Autofocus based on active tab
   useEffect(() => {
-    if (!authLoading && isAuthenticated && user && user.role !== "PATRON") {
+    if (!authLoading && isAuthenticated && user && user.role !== "patron") {
       const timer = setTimeout(() => {
         if (activeTab === "checkin") { checkinInputRef.current?.focus() }
         else if (activeTab === "renew") { searchInputRef.current?.focus() }
@@ -61,7 +61,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     }
   }, [authLoading, isAuthenticated, user, activeTab])
 
-  useEffect(() => { if (!authLoading && (!user || user.role === "PATRON")) { toast.error(t('staffCirculation.staffAccessRequired')); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
+  useEffect(() => { if (!authLoading && (!user || user.role === "patron")) { toast.error(t('staffCirculation.staffAccessRequired')); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
 
   const handlePatronSearch = async (e: React.FormEvent) => {
     e.preventDefault()

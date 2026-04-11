@@ -315,7 +315,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                               : "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300"
                           }`}
                         >
-                          {submission.synced ? "SYNCED" : "PENDING"}
+                          {submission.synced ? "SYNCED" : "pending"}
                         </span>
 
                         {expandedSubmission === submission.id ? (

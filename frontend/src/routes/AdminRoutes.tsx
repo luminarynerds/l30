@@ -80,11 +80,11 @@ const MigrationProjectPage = lazy(() => import('../pages/MigrationProjectPage'))
 const AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPage'))
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
-  <RequireAuth requiredRoles={['ADMIN']}>{children}</RequireAuth>
+  <RequireAuth requiredRoles={['admin']}>{children}</RequireAuth>
 )
 
 const StaffAuth = ({ children }: { children: React.ReactElement }) => (
-  <RequireAuth requiredRoles={['STAFF', 'ADMIN']}>{children}</RequireAuth>
+  <RequireAuth requiredRoles={['staff', 'admin']}>{children}</RequireAuth>
 )
 
 export default function AdminRoutes(): React.ReactElement {
@@ -119,7 +119,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="board/public-comments" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardPublicCommentsAdminPage /></AdminAuth></RequireFeature>} />
       <Route path="staff" element={<AdminAuth><StaffManagementPage /></AdminAuth>} />
       <Route path="financial" element={<RequireFeature feature="board_features_enabled"><AdminAuth><FinancialReportsPage /></AdminAuth></RequireFeature>} />
-      <Route path="annual-reports" element={<RequireFeature feature="board_features_enabled"><RequireAuth requiredRoles={['ADMIN', 'DIRECTOR', 'STAFF']}><AnnualReportsPage /></RequireAuth></RequireFeature>} />
+      <Route path="annual-reports" element={<RequireFeature feature="board_features_enabled"><RequireAuth requiredRoles={['admin', 'director', 'staff']}><AnnualReportsPage /></RequireAuth></RequireFeature>} />
       <Route path="acquisition" element={<RequireFeature feature="acquisition_enabled"><StaffAuth><AcquisitionManagementPage /></StaffAuth></RequireFeature>} />
       <Route path="databases" element={<StaffAuth><AdminDatabasesPage /></StaffAuth>} />
       <Route path="migration" element={<RequireFeature feature="migration_enabled"><AdminAuth><AdminMigrationWizardPage /></AdminAuth></RequireFeature>} />
@@ -153,7 +153,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="cache" element={<AdminAuth><AdminCacheMetricsPage /></AdminAuth>} />
       <Route path="link-health" element={<AdminAuth><AdminLinkHealthPage /></AdminAuth>} />
       <Route path="consortium" element={<RequireFeature feature="outreach_enabled"><AdminAuth><ConsortiumManagementPage /></AdminAuth></RequireFeature>} />
-      <Route path="treasurer" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><TreasurerDashboardPage /></RequireAuth>} />
+      <Route path="treasurer" element={<RequireAuth requiredRoles={['admin', 'staff']}><TreasurerDashboardPage /></RequireAuth>} />
       <Route path="board-treasurer" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardTreasurerDashboardPage /></AdminAuth></RequireFeature>} />
       <Route path="strategic/analytics" element={<RequireFeature feature="board_features_enabled"><AdminAuth><StrategicAnalyticsPage /></AdminAuth></RequireFeature>} />
       <Route path="audiobooks" element={<AdminAuth><AdminAudiobooksPage /></AdminAuth>} />

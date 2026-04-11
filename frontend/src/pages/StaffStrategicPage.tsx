@@ -59,7 +59,7 @@ const departmentColors: Record<string, string> = {
 export default function StaffStrategicPage() {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const isStaff = user && ["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role);
+  const isStaff = user && ["staff", "admin", "super_admin"].includes(user.role);
 
   const [data, setData] = useState<StaffGoalsData | null>(null);
   const [loading, setLoading] = useState(true);

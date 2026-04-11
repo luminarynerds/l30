@@ -297,7 +297,7 @@ export default function AdminAISettingsPage() {
   }, []);
 
   useEffect(() => {
-    if (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+    if (!user || !["admin", "super_admin"].includes(user.role)) {
       navigate("/");
       return;
     }
@@ -1094,10 +1094,10 @@ export default function AdminAISettingsPage() {
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
                 >
                   <option value="">Select role...</option>
-                  <option value="PATRON">Patron</option>
-                  <option value="STAFF">Staff (Librarian)</option>
-                  <option value="ADMIN">Admin</option>
-                  <option value="CHILD">Child</option>
+                  <option value="patron">Patron</option>
+                  <option value="staff">Staff (Librarian)</option>
+                  <option value="admin">Admin</option>
+                  <option value="child">Child</option>
                 </select>
               </div>
               <div>

@@ -44,7 +44,7 @@ export default function StaffStreamingPage() {
   const [configs, setConfigs] = useState<StreamingServiceConfig[]>([])
   const [refreshing, setRefreshing] = useState(false)
 
-  const isAdmin = user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)
+  const isAdmin = user && ['admin', 'super_admin'].includes(user.role)
 
   const fetchData = useCallback(async () => {
     if (!token) return

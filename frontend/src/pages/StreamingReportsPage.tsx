@@ -75,7 +75,7 @@ export default function StreamingReportsPage() {
     toast.success('Report exported successfully')
   }
 
-  if (!user || !['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+  if (!user || !['staff', 'admin', 'super_admin'].includes(user.role)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <p className="text-earth-600 dark:text-earth-300">{t('streamingReports.youDonTHavePermission')}</p>

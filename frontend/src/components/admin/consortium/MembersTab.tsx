@@ -198,7 +198,7 @@ function MembersTab({
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
-                        {member.status === 'ACTIVE' ? (
+                        {member.status === 'active' ? (
                           <button
                             onClick={(e) => {
                               e.stopPropagation()
@@ -213,7 +213,7 @@ function MembersTab({
                           >
                             <Pause className="w-4 h-4" />
                           </button>
-                        ) : member.status === 'SUSPENDED' ? (
+                        ) : member.status === 'suspended' ? (
                           <button
                             onClick={(e) => {
                               e.stopPropagation()

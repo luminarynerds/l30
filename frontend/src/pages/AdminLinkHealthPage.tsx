@@ -111,7 +111,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
   const [checkResult, setCheckResult] = useState<LinkHealthCheck | null>(null)
 
   useEffect(() => {
-    if (!authLoading && (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role))) {
+    if (!authLoading && (!user || !["staff", "admin", "super_admin"].includes(user.role))) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -336,11 +336,11 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     )
   }
 
-  if (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!user || !["staff", "admin", "super_admin"].includes(user.role)) {
     return <></>
   }
 
-  const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(user.role)
+  const isAdmin = ["admin", "super_admin"].includes(user.role)
 
   return (
     <StaffLayout title="Link Health Monitoring">

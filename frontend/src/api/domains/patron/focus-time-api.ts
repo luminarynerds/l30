@@ -17,14 +17,14 @@ export type FocusWorkType =
 
 export type FocusTimeStatus =
   | 'PENDING_APPROVAL'
-  | 'APPROVED'
-  | 'REJECTED'
-  | 'ACTIVE'
+  | 'approved'
+  | 'rejected'
+  | 'active'
   | 'COMPLETED'
-  | 'CANCELLED'
+  | 'cancelled'
   | 'OVERRIDDEN'
 
-export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED'
+export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'expired'
 
 export type OverrideReason =
   | 'urgent_patron'

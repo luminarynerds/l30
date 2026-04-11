@@ -156,7 +156,7 @@ export default function AdminSystemLimitsPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+    if (!user || !['admin', 'super_admin'].includes(user.role)) {
       navigate('/');
       return;
     }

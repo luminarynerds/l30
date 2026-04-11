@@ -87,8 +87,8 @@ export default function ReleasesManagementPage(): React.ReactElement {
   const [confirmRefreshAll, setConfirmRefreshAll] = useState(false)
 
   const isStaffOrAdmin =
-    isAuthenticated && user && ['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)
-  const isAdmin = isAuthenticated && user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)
+    isAuthenticated && user && ['admin', 'super_admin', 'staff'].includes(user.role)
+  const isAdmin = isAuthenticated && user && ['admin', 'super_admin'].includes(user.role)
 
   // Load releases
   const loadReleases = useCallback(async () => {

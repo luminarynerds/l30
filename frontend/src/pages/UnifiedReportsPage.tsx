@@ -100,7 +100,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
     }
   }, [selectedType])
 
-  if (!user || !['STAFF', 'ADMIN', 'SUPER_ADMIN', 'DIRECTOR'].includes(user.role)) {
+  if (!user || !['staff', 'admin', 'super_admin', 'director'].includes(user.role)) {
     return (
       <div className="p-8 text-center">
         <p className="text-earth-600 dark:text-earth-400">Staff access required.</p>

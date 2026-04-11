@@ -64,7 +64,7 @@ export function useStaffCataloging() {
 
   // Auth guard
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -120,7 +120,7 @@ export function useStaffCataloging() {
 
   // Initial search
   useEffect(() => {
-    if (token && isAuthenticated && user?.role !== "PATRON") handleSearch(1)
+    if (token && isAuthenticated && user?.role !== "patron") handleSearch(1)
   }, [token, isAuthenticated, user])
 
   // Duplicate check with debounce

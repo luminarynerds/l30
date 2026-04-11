@@ -11,7 +11,7 @@ import { useTranslation } from '@/i18n'
 
 type FocusTimeTab = 'schedule' | 'approvals' | 'analytics'
 
-const MANAGER_ROLES = ['ADMIN', 'SUPER_ADMIN', 'DIRECTOR']
+const MANAGER_ROLES = ['admin', 'super_admin', 'director']
 
 export default function StaffFocusTimePage(): React.ReactElement {
   const { t } = useTranslation()

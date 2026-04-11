@@ -193,11 +193,11 @@ const ParentConnectionGroupsPage = lazy(() => import('../pages/ParentConnectionG
 const ParentResourcesPage = lazy(() => import('../pages/ParentResourcesPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
-  <RequireAuth requiredRoles={['STAFF', 'ADMIN', 'DIRECTOR']}>{children}</RequireAuth>
+  <RequireAuth requiredRoles={['staff', 'admin', 'director']}>{children}</RequireAuth>
 )
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
-  <RequireAuth requiredRoles={['ADMIN', 'DIRECTOR']}>{children}</RequireAuth>
+  <RequireAuth requiredRoles={['admin', 'director']}>{children}</RequireAuth>
 )
 
 export default function StaffRoutes(): React.ReactElement {
@@ -222,7 +222,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="strategic" element={<RequireFeature feature="board_features_enabled"><Auth><StaffStrategicPage /></Auth></RequireFeature>} />
       <Route path="strategic/analytics" element={<RequireFeature feature="board_features_enabled"><Auth><StrategicAnalyticsPage /></Auth></RequireFeature>} />
       <Route path="rfid" element={<Auth><StaffRFIDPage /></Auth>} />
-      <Route path="rfid/simulator" element={<RequireAuth requiredRoles={['ADMIN']}><RFIDSimulatorPage /></RequireAuth>} />
+      <Route path="rfid/simulator" element={<RequireAuth requiredRoles={['admin']}><RFIDSimulatorPage /></RequireAuth>} />
       <Route path="feature-flags" element={<Auth><StaffFeatureFlagsPage /></Auth>} />
       <Route path="streaming" element={<RequireFeature feature="streaming_enabled"><Auth><StaffStreamingPage /></Auth></RequireFeature>} />
       <Route path="streaming/reports" element={<RequireFeature feature="streaming_enabled"><Auth><StreamingReportsPage /></Auth></RequireFeature>} />
@@ -339,7 +339,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/board/public-comments" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardPublicCommentsAdminPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/staff" element={<AdminAuth><StaffManagementPage /></AdminAuth>} />
       <Route path="admin/financial" element={<RequireFeature feature="board_features_enabled"><AdminAuth><FinancialReportsPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/annual-reports" element={<RequireFeature feature="board_features_enabled"><RequireAuth requiredRoles={['ADMIN', 'DIRECTOR', 'STAFF']}><AnnualReportsPage /></RequireAuth></RequireFeature>} />
+      <Route path="admin/annual-reports" element={<RequireFeature feature="board_features_enabled"><RequireAuth requiredRoles={['admin', 'director', 'staff']}><AnnualReportsPage /></RequireAuth></RequireFeature>} />
       <Route path="admin/acquisition" element={<RequireFeature feature="acquisition_enabled"><Auth><AcquisitionManagementPage /></Auth></RequireFeature>} />
       <Route path="admin/databases" element={<Auth><AdminDatabasesPage /></Auth>} />
       <Route path="admin/migration" element={<RequireFeature feature="migration_enabled"><AdminAuth><AdminMigrationWizardPage /></AdminAuth></RequireFeature>} />
@@ -375,7 +375,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/cache" element={<AdminAuth><AdminCacheMetricsPage /></AdminAuth>} />
       <Route path="admin/link-health" element={<AdminAuth><AdminLinkHealthPage /></AdminAuth>} />
       <Route path="admin/consortium" element={<RequireFeature feature="outreach_enabled"><AdminAuth><ConsortiumManagementPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/treasurer" element={<RequireFeature feature="financial_reports_enabled"><RequireAuth requiredRoles={['ADMIN', 'STAFF']}><TreasurerDashboardPage /></RequireAuth></RequireFeature>} />
+      <Route path="admin/treasurer" element={<RequireFeature feature="financial_reports_enabled"><RequireAuth requiredRoles={['admin', 'staff']}><TreasurerDashboardPage /></RequireAuth></RequireFeature>} />
       <Route path="admin/board-treasurer" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardTreasurerDashboardPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/strategic/analytics" element={<RequireFeature feature="board_features_enabled"><AdminAuth><StrategicAnalyticsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/audiobooks" element={<RequireFeature feature="streaming_enabled"><AdminAuth><AdminAudiobooksPage /></AdminAuth></RequireFeature>} />

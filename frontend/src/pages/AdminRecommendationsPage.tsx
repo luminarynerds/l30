@@ -144,7 +144,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
 
   // Redirect non-admin users
   useEffect(() => {
-    if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
+    if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
       navigate('/')
     }
   }, [user, navigate])

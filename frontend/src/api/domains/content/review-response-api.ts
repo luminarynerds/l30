@@ -5,7 +5,7 @@
 
 import { api } from '@/lib/api-client'
 
-export type ModerationStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+export type ModerationStatus = 'pending' | 'approved' | 'rejected'
 export type ReviewType = 'event' | 'strain' | 'indie-ebook'
 
 export interface ReviewResponse {

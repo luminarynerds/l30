@@ -20,7 +20,7 @@ export default function VotingForm({
   const [formData, setFormData] = useState({
     title: vote?.title || '',
     description: vote?.description || '',
-    status: vote?.status || ('PENDING' as const),
+    status: vote?.status || ('pending' as const),
     due_date: vote?.due_date ? new Date(vote.due_date).toISOString().split('T')[0] : '',
   })
 
@@ -138,9 +138,9 @@ export default function VotingForm({
               disabled={isLoading}
               className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
             >
-              <option value="PENDING">Pending</option>
-              <option value="OPEN">Open for Voting</option>
-              <option value="CLOSED">Closed</option>
+              <option value="pending">Pending</option>
+              <option value="open">Open for Voting</option>
+              <option value="closed">Closed</option>
             </select>
           </div>
 

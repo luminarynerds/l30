@@ -85,7 +85,7 @@ export default function Layout(): React.ReactElement {
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
-  const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN', 'DIRECTOR'].includes(user.role))
+  const isStaffUser = Boolean(user && ['staff', 'admin', 'super_admin', 'director'].includes(user.role))
 
   const isActive = useCallback((path: string, exact = false): boolean => {
     if (exact) return location.pathname === path
@@ -501,7 +501,7 @@ export default function Layout(): React.ReactElement {
                             )}
 
                             {/* Admin links */}
-                            {(user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') && (
+                            {(user?.role === 'admin' || user?.role === 'super_admin') && (
                               <>
                                 <div className="border-t border-lsc-border dark:border-earth-700 py-1">
                                   <div className="px-4 py-2">

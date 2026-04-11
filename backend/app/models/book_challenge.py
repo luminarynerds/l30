@@ -15,40 +15,40 @@ from ..core.database import Base
 
 class ChallengeStatus(str, Enum):
     """Status of a book challenge."""
-    RECEIVED = "RECEIVED"
-    UNDER_REVIEW = "UNDER_REVIEW"
-    COMMITTEE_REVIEW = "COMMITTEE_REVIEW"
-    BOARD_REVIEW = "BOARD_REVIEW"
-    RESOLVED_RETAINED = "RESOLVED_RETAINED"
-    RESOLVED_RESTRICTED = "RESOLVED_RESTRICTED"
-    RESOLVED_REMOVED = "RESOLVED_REMOVED"
-    WITHDRAWN = "WITHDRAWN"
+    RECEIVED = "received"
+    UNDER_REVIEW = "under_review"
+    COMMITTEE_REVIEW = "committee_review"
+    BOARD_REVIEW = "board_review"
+    RESOLVED_RETAINED = "resolved_retained"
+    RESOLVED_RESTRICTED = "resolved_restricted"
+    RESOLVED_REMOVED = "resolved_removed"
+    WITHDRAWN = "withdrawn"
 
 
 class ChallengeOutcome(str, Enum):
     """Final outcome of a resolved book challenge."""
-    RETAINED = "RETAINED"  # Book stays in collection unchanged
-    RETAINED_WITH_CHANGES = "RETAINED_WITH_CHANGES"  # Kept but moved/relabeled
-    RESTRICTED = "RESTRICTED"  # Limited access (e.g., parent permission required)
-    REMOVED = "REMOVED"  # Removed from collection
-    WITHDRAWN = "WITHDRAWN"  # Challenger withdrew the complaint
-    PENDING = "PENDING"  # Not yet resolved
+    RETAINED = "retained"  # Book stays in collection unchanged
+    RETAINED_WITH_CHANGES = "retained_with_changes"  # Kept but moved/relabeled
+    RESTRICTED = "restricted"  # Limited access (e.g., parent permission required)
+    REMOVED = "removed"  # Removed from collection
+    WITHDRAWN = "withdrawn"  # Challenger withdrew the complaint
+    PENDING = "pending"  # Not yet resolved
 
 
 class ChallengeReason(str, Enum):
     """Common reasons books are challenged."""
-    SEXUAL_CONTENT = "SEXUAL_CONTENT"
-    LGBTQ_CONTENT = "LGBTQ_CONTENT"
-    VIOLENCE = "VIOLENCE"
-    LANGUAGE = "LANGUAGE"
-    RELIGIOUS_VIEWPOINT = "RELIGIOUS_VIEWPOINT"
-    POLITICAL_VIEWPOINT = "POLITICAL_VIEWPOINT"
-    AGE_INAPPROPRIATE = "AGE_INAPPROPRIATE"
-    RACISM = "RACISM"
-    DRUGS_ALCOHOL = "DRUGS_ALCOHOL"
-    ANTI_FAMILY = "ANTI_FAMILY"
-    OCCULT_SUPERNATURAL = "OCCULT_SUPERNATURAL"
-    OTHER = "OTHER"
+    SEXUAL_CONTENT = "sexual_content"
+    LGBTQ_CONTENT = "lgbtq_content"
+    VIOLENCE = "violence"
+    LANGUAGE = "language"
+    RELIGIOUS_VIEWPOINT = "religious_viewpoint"
+    POLITICAL_VIEWPOINT = "political_viewpoint"
+    AGE_INAPPROPRIATE = "age_inappropriate"
+    RACISM = "racism"
+    DRUGS_ALCOHOL = "drugs_alcohol"
+    ANTI_FAMILY = "anti_family"
+    OCCULT_SUPERNATURAL = "occult_supernatural"
+    OTHER = "other"
 
 
 class BookChallenge(TimestampMixin, Base):

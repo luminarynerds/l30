@@ -292,7 +292,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   // Permission check
   if (
     !user ||
-    !['ADMIN', 'SUPER_ADMIN'].includes(user.role)
+    !['admin', 'super_admin'].includes(user.role)
   ) {
     return (
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">

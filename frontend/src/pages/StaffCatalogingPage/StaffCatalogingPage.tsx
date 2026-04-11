@@ -11,7 +11,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
   const cataloging = useStaffCataloging()
 
   if (cataloging.authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
-  if (!cataloging.user || cataloging.user.role === "PATRON") return <></>
+  if (!cataloging.user || cataloging.user.role === "patron") return <></>
 
   return (
     <StaffLayout title="Catalog Management" subtitle="Add, edit, and manage library items">

@@ -6,7 +6,7 @@ import { StaffLayout } from '../../components/staff/StaffLayout'
 
 export default function BoardMinutesPage() {
   const { token, user } = useAuth()
-  const userRole = user?.role || 'PATRON'
+  const userRole = user?.role || 'patron'
 
   return (
     <StaffLayout title="Board Minutes">

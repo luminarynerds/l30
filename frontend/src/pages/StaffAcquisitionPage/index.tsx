@@ -43,7 +43,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
   const [saveTemplateForm, setSaveTemplateForm] = useState({ name: "", description: "", is_shared: false })
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -98,7 +98,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
   }, [token, activeTab])
 
   useEffect(() => {
-    if (token && isAuthenticated && user?.role !== "PATRON") loadData()
+    if (token && isAuthenticated && user?.role !== "patron") loadData()
   }, [token, isAuthenticated, user, activeTab, loadData])
 
   const handleCreatePOFromReleases = async (selectedIds: string[], vendorId: number, fundId: number) => {
@@ -124,7 +124,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
   }
 
   if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
-  if (!user || user.role === "PATRON") return <></>
+  if (!user || user.role === "patron") return <></>
 
   return (
     <StaffLayout title="Acquisitions" subtitle={t('staffAcquisition.manageFundsVendorsAndPurchase')}>

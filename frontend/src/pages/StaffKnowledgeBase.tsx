@@ -39,9 +39,9 @@ export default function StaffKnowledgeBase() {
   const { user } = useAuth();
 
   const isStaff =
-    user?.role === 'STAFF' ||
-    user?.role === 'ADMIN' ||
-    user?.role === 'SUPER_ADMIN';
+    user?.role === 'staff' ||
+    user?.role === 'admin' ||
+    user?.role === 'super_admin';
 
   const { data: stats } = useQuery({
     queryKey: ['kb-stats'],

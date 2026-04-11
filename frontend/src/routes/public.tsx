@@ -303,7 +303,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="indie/author/:slug" element={withFeature('indie_platform_enabled', <IndieAuthorProfilePage />)} />
       <Route path="interlibrary-loan" element={withFeature('ill_enabled', withAuth(<InterlibraryLoanPage />))} />
       <Route path="ill" element={<Navigate to="/interlibrary-loan" replace />} />
-      <Route path="shift-swap" element={withFeature('staff_scheduling_enabled', withAuth(<ShiftSwapBoard />, ['STAFF', 'ADMIN']))} />
+      <Route path="shift-swap" element={withFeature('staff_scheduling_enabled', withAuth(<ShiftSwapBoard />, ['staff', 'admin']))} />
       <Route path="share-experience" element={<PatronPositivityPage />} />
       <Route path="my-reports" element={withAuth(<PatronReportsDashboardPage />)} />
       <Route path="library-stats" element={<PublicLibraryStatsPage />} />

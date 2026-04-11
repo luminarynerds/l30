@@ -59,7 +59,7 @@ Gmail App:
 3. Search: "Gmail"
 4. Tap blue "GET" button
 5. Use Face ID or Apple ID to confirm
-6. Tap "OPEN" when done
+6. Tap "open" when done
 
 Outlook App:
 1. Open "App Store"
@@ -67,7 +67,7 @@ Outlook App:
 3. Search: "Outlook"
 4. Tap blue "GET"
 5. Confirm with Face ID or Apple ID
-6. Tap "OPEN"
+6. Tap "open"
 
 Yahoo Mail App:
 1. Open "App Store"

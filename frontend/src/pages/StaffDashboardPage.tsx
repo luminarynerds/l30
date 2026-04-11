@@ -39,7 +39,7 @@ interface SidebarCategory {
 function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const isAdmin = user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)
+  const isAdmin = user && ['admin', 'super_admin'].includes(user.role)
   const { isFeatureEnabled } = useOrganizationFeatures()
   const illEnabled = isFeatureEnabled('ill_enabled')
 
@@ -432,7 +432,7 @@ export default function StaffDashboardPage(): React.ReactElement {
 
     return alerts
   }
-  useEffect(() => { if (!authLoading && (!user || user.role === "PATRON")) { toast.error("Staff access required"); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
+  useEffect(() => { if (!authLoading && (!user || user.role === "patron")) { toast.error("Staff access required"); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
 
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp)
@@ -511,7 +511,7 @@ export default function StaffDashboardPage(): React.ReactElement {
   ]
 
   if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
-  if (!user || user.role === "PATRON") return <></>
+  if (!user || user.role === "patron") return <></>
 
   return (
     <StaffLayout title="Staff Dashboard" subtitle={`Welcome back, ${user.first_name}!`}>

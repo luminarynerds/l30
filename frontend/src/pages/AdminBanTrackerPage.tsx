@@ -49,7 +49,7 @@ interface BanReport {
   state: string
   district: string | null
   institution: string | null
-  ban_type: 'CHALLENGED' | 'RESTRICTED' | 'BANNED' | 'PENDING'
+  ban_type: 'challenged' | 'restricted' | 'banned' | 'pending'
   reason: string | null
   reason_category: string | null
   source: string | null
@@ -110,7 +110,7 @@ interface BanReportFormData {
   state: string
   district: string
   institution: string
-  ban_type: 'CHALLENGED' | 'RESTRICTED' | 'BANNED' | 'PENDING'
+  ban_type: 'challenged' | 'restricted' | 'banned' | 'pending'
   reason: string
   reason_category: string
   source: string
@@ -133,7 +133,7 @@ type TabType = 'matches' | 'all' | 'templates'
 // CONSTANTS
 // ============================================================================
 
-const BAN_TYPES = ['CHALLENGED', 'RESTRICTED', 'BANNED', 'PENDING'] as const
+const BAN_TYPES = ['challenged', 'restricted', 'banned', 'pending'] as const
 
 const US_STATES = [
   'AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA',
@@ -171,7 +171,7 @@ const EMPTY_REPORT_FORM: BanReportFormData = {
   state: '',
   district: '',
   institution: '',
-  ban_type: 'CHALLENGED',
+  ban_type: 'challenged',
   reason: '',
   reason_category: '',
   source: '',
@@ -194,13 +194,13 @@ const EMPTY_TEMPLATE_FORM: LetterTemplateFormData = {
 
 function banTypeBadgeClasses(type: string): string {
   switch (type) {
-    case 'BANNED':
+    case 'banned':
       return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
-    case 'RESTRICTED':
+    case 'restricted':
       return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
-    case 'CHALLENGED':
+    case 'challenged':
       return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
-    case 'PENDING':
+    case 'pending':
       return 'bg-gray-100 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300'
     default:
       return 'bg-gray-100 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300'
@@ -231,7 +231,7 @@ const REASON_LABELS: Record<string, string> = {
 
 const SOURCE_LABELS: Record<string, string> = {
   PEN_AMERICA: 'PEN America',
-  ALA: 'ALA',
+  ALA: 'ala',
   STAFF_ENTRY: 'Staff Entry',
   NEWS: 'News Report',
 }
@@ -305,7 +305,7 @@ export default function AdminBanTrackerPage() {
   const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null)
   const [syncing, setSyncing] = useState(false)
 
-  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
+  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
 
   // ========================================================================
   // DATA FETCHING
@@ -529,7 +529,7 @@ export default function AdminBanTrackerPage() {
   // AUTH GUARD
   // ========================================================================
 
-  if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
+  if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
       <StaffLayout title="Ban Tracker">
         <div className="flex items-center justify-center h-64">

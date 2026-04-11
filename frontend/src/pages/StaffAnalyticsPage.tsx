@@ -1168,7 +1168,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
   }
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }

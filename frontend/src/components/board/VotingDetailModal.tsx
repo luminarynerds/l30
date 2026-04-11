@@ -57,7 +57,7 @@ export default function VotingDetailModal({
           </div>
 
           {/* Result Status */}
-          {vote.status === 'CLOSED' && (
+          {vote.status === 'closed' && (
             <div
               className={`p-4 rounded-lg ${
                 passed
@@ -197,11 +197,11 @@ export default function VotingDetailModal({
 
 function getStatusColor(status: string) {
   switch (status) {
-    case 'OPEN':
+    case 'open':
       return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
-    case 'CLOSED':
+    case 'closed':
       return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-    case 'PENDING':
+    case 'pending':
       return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
     default:
       return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
