@@ -28,18 +28,13 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     conn = op.get_bind()
 
-    # These 32 enum types have intentionally UPPERCASE Python values
+    # These 13 enum types have genuinely UPPERCASE Python values
     # (e.g., UserRole.ADMIN = "ADMIN"). Do NOT lowercase their PG labels.
     UPPERCASE_VALUE_TYPES = {
-        'addressstatus', 'alertseverity', 'announcementpriority', 'auditaction',
-        'bansource', 'bantype', 'bookingstatus', 'challengeoutcome',
-        'challengereason', 'challengestatus', 'documentstatus', 'documenttype',
-        'ebooksubmissionstatus', 'maintenancestatus', 'maintenancetype',
-        'milestonetype', 'noticepreference', 'notificationtype', 'packettype',
-        'patronstatus', 'registrationstatus', 'reservationstatus', 'resourcetype',
-        'reviewdecision', 'reviewmoderationstatus', 'reviewstatus',
-        'royaltytransactionstatus', 'sessionstatus', 'sip2commandtype',
-        'transactiontype', 'userrole', 'volunteerstatus',
+        'addressstatus', 'auditaction', 'bansource', 'bantype',
+        'challengeoutcome', 'challengereason', 'challengestatus',
+        'noticepreference', 'patronstatus', 'reviewmoderationstatus',
+        'sip2commandtype', 'userrole',
     }
 
     # Find all enum labels that contain at least one uppercase letter
