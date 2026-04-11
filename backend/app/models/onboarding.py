@@ -109,7 +109,7 @@ class StaffOnboarding(Base):
 
     # Onboarding status and timeline
     status = Column(
-        SQLEnum(OnboardingStatus, name="onboardingstatus", create_type=False),
+        SQLEnum(OnboardingStatus, name="onboardingstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=OnboardingStatus.pending,
         nullable=False, index=True
     )
@@ -136,7 +136,7 @@ class StaffOnboarding(Base):
     probation_start_date = Column(Date, nullable=True)
     probation_end_date = Column(Date, nullable=True)
     probation_status = Column(
-        SQLEnum(ProbationStatus, name="probationstatus", create_type=False),
+        SQLEnum(ProbationStatus, name="probationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ProbationStatus.active,
         nullable=False
     )
@@ -186,7 +186,7 @@ class PreArrivalChecklistItem(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(ChecklistItemStatus, name="checklistitemstatus", create_type=False),
+        SQLEnum(ChecklistItemStatus, name="checklistitemstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ChecklistItemStatus.not_started,
         nullable=False, index=True
     )
@@ -240,7 +240,7 @@ class OrientationSchedule(Base):
 
     # Completion tracking
     status = Column(
-        SQLEnum(ChecklistItemStatus, name="checklistitemstatus", create_type=False),
+        SQLEnum(ChecklistItemStatus, name="checklistitemstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ChecklistItemStatus.not_started,
         nullable=False
     )
@@ -302,7 +302,7 @@ class TrainingModuleAssignment(Base):
 
     # Completion tracking
     status = Column(
-        SQLEnum(TrainingModuleStatus, name="trainingmodulestatus", create_type=False),
+        SQLEnum(TrainingModuleStatus, name="trainingmodulestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=TrainingModuleStatus.not_started,
         nullable=False, index=True
     )
@@ -436,7 +436,7 @@ class SystemAccessProvisioning(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(SystemAccessStatus, name="systemaccessstatus", create_type=False),
+        SQLEnum(SystemAccessStatus, name="systemaccessstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=SystemAccessStatus.not_requested,
         nullable=False, index=True
     )
@@ -487,7 +487,7 @@ class CheckInMeeting(Base):
 
     # Meeting details
     period = Column(
-        SQLEnum(CheckInPeriod, name="checkinperiod", create_type=False),
+        SQLEnum(CheckInPeriod, name="checkinperiod", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     scheduled_date = Column(Date, nullable=False)
@@ -584,7 +584,7 @@ class OnboardingFeedback(Base):
 
     # Feedback details
     feedback_type = Column(
-        SQLEnum(FeedbackType, name="feedbacktype", create_type=False),
+        SQLEnum(FeedbackType, name="feedbacktype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     rating = Column(Integer, nullable=True)  # 1-5 scale

@@ -162,7 +162,7 @@ work_contributors = Table(
     Base.metadata,
     Column("work_id", Integer, ForeignKey("bibframe_works.id", ondelete="CASCADE"), primary_key=True),
     Column("contributor_id", Integer, ForeignKey("bibframe_contributors.id", ondelete="CASCADE"), primary_key=True),
-    Column("role", SQLEnum(ContributorRole, name="contributorrole", create_type=False), default=ContributorRole.author),
+    Column("role", SQLEnum(ContributorRole, name="contributorrole", create_type=False, values_callable=lambda x: [e.value for e in x]), default=ContributorRole.author),
     Column("is_primary", Boolean, default=False),
 )
 
@@ -180,7 +180,7 @@ instance_contributors = Table(
     Base.metadata,
     Column("instance_id", Integer, ForeignKey("bibframe_instances.id", ondelete="CASCADE"), primary_key=True),
     Column("contributor_id", Integer, ForeignKey("bibframe_contributors.id", ondelete="CASCADE"), primary_key=True),
-    Column("role", SQLEnum(ContributorRole, name="contributorrole", create_type=False), default=ContributorRole.contributor),
+    Column("role", SQLEnum(ContributorRole, name="contributorrole", create_type=False, values_callable=lambda x: [e.value for e in x]), default=ContributorRole.contributor),
 )
 
 
@@ -215,7 +215,7 @@ class BibframeWork(Base):
 
     # Work type (bf:content)
     work_type = Column(
-        SQLEnum(WorkType, name="worktype", create_type=False),
+        SQLEnum(WorkType, name="worktype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=WorkType.text,
         nullable=False,
     )
@@ -316,19 +316,19 @@ class BibframeInstance(Base):
 
     # Instance type
     instance_type = Column(
-        SQLEnum(InstanceType, name="instancetype", create_type=False),
+        SQLEnum(InstanceType, name="instancetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=InstanceType.print,
         nullable=False,
     )
 
     # Carrier and media types (RDA)
     carrier_type = Column(
-        SQLEnum(CarrierType, name="carriertype", create_type=False),
+        SQLEnum(CarrierType, name="carriertype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CarrierType.volume,
         nullable=False,
     )
     media_type = Column(
-        SQLEnum(MediaType, name="mediatype", create_type=False),
+        SQLEnum(MediaType, name="mediatype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MediaType.unmediated,
         nullable=False,
     )
@@ -585,7 +585,7 @@ class BibframeSubject(Base):
 
     # Authority source
     source = Column(
-        SQLEnum(AuthoritySource, name="authoritysource", create_type=False),
+        SQLEnum(AuthoritySource, name="authoritysource", create_type=False, values_callable=lambda x: [e.value for e in x]),
     )
     source_id = Column(String(100), nullable=True)  # ID in the authority source
 
@@ -635,7 +635,7 @@ class AuthorityLink(Base):
 
     # Authority source and identifier
     source = Column(
-        SQLEnum(AuthoritySource, name="authoritysource", create_type=False),
+        SQLEnum(AuthoritySource, name="authoritysource", create_type=False, values_callable=lambda x: [e.value for e in x]),
     )
     authority_id = Column(String(100), nullable=False)
     authority_uri = Column(String(500), nullable=True)

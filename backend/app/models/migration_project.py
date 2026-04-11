@@ -66,12 +66,12 @@ class MigrationProject(Base, TimestampMixin):
     # Project metadata
     name = Column(String(255), nullable=False)
     status = Column(
-        SQLEnum(MigrationProjectStatus, name="migrationprojectstatus", create_type=False),
+        SQLEnum(MigrationProjectStatus, name="migrationprojectstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MigrationProjectStatus.CREATED,
         index=True,
     )
     cutover_strategy = Column(
-        SQLEnum(CutoverStrategy, name="cutoverstrategy", create_type=False),
+        SQLEnum(CutoverStrategy, name="cutoverstrategy", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
     )
 
@@ -120,11 +120,11 @@ class MigrationProjectPhase(Base, TimestampMixin):
         nullable=False, index=True,
     )
     phase = Column(
-        SQLEnum(MigrationPhase, name="migrationphase", create_type=False),
+        SQLEnum(MigrationPhase, name="migrationphase", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     status = Column(
-        SQLEnum(MigrationPhaseStatus, name="migrationphasestatus", create_type=False),
+        SQLEnum(MigrationPhaseStatus, name="migrationphasestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MigrationPhaseStatus.LOCKED,
     )
 

@@ -111,14 +111,14 @@ class WorkRelationship(Base):
 
     # Relationship type
     relationship_type = Column(
-        SQLEnum(RelationshipType, name="relationshiptype", create_type=False),
+        SQLEnum(RelationshipType, name="relationshiptype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
 
     # Direction
     direction = Column(
-        SQLEnum(RelationshipDirection, name="relationshipdirection", create_type=False),
+        SQLEnum(RelationshipDirection, name="relationshipdirection", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=RelationshipDirection.forward,
         nullable=False
     )

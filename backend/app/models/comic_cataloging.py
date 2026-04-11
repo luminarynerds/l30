@@ -118,7 +118,7 @@ class ComicSeries(Base):
 
     # Series characteristics
     comic_format = Column(
-        SQLEnum(ComicFormat, name="comicformat", create_type=False),
+        SQLEnum(ComicFormat, name="comicformat", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ComicFormat.single_issue,
         nullable=False,
     )
@@ -243,7 +243,7 @@ class VariantCover(Base):
 
     # Variant identification
     variant_type = Column(
-        SQLEnum(VariantCoverType, name="variantcovertype", create_type=False),
+        SQLEnum(VariantCoverType, name="variantcovertype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     variant_name = Column(String(255), nullable=True)  # e.g., "1:25 Variant", "Virgin Cover"

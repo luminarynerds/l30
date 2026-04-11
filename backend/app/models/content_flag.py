@@ -51,7 +51,7 @@ class ContentFlag(Base):
 
     # Flag information
     flag_type = Column(
-        SQLEnum(FlagType, name="flagtype", create_type=False),
+        SQLEnum(FlagType, name="flagtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
@@ -69,7 +69,7 @@ class ContentFlag(Base):
 
     # Staff review and resolution
     status = Column(
-        SQLEnum(FlagStatus, name="flagstatus", create_type=False),
+        SQLEnum(FlagStatus, name="flagstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=FlagStatus.PENDING,
         nullable=False,
         index=True
@@ -131,7 +131,7 @@ class FlagAnalysisResult(Base):
 
     # Category information
     flag_category = Column(
-        SQLEnum(FlagType, name="flagtype", create_type=False),
+        SQLEnum(FlagType, name="flagtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )

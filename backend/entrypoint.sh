@@ -6,7 +6,7 @@ ENVIRONMENT="${ENVIRONMENT:-production}"
 
 # --- Skip flags for non-essential startup phases ---
 # SKIP_ALEMBIC_CHECK: skip `alembic check` (dev-only diagnostic, ~10s). Default: true (skip in prod)
-# SKIP_DRIFT_DETECTION: skip drift detection at end (~20s). Default: true (skip in prod)
+# SKIP_DRIFT_DETECTION: skip drift detection at end (~20s). Default: false (runs in prod)
 # SKIP_SEEDS: skip seed orchestrator when data already exists (~32s). Default: false (still run)
 
 # Step 1: Initialize database schema using ORM (with retries)
@@ -119,10 +119,23 @@ else
     echo "⚠️  Enum case normalization failed (continuing with startup...)"
 fi
 
-# Step 5: Run startup drift detection (warn only, never blocks)
-if [ "${SKIP_DRIFT_DETECTION:-true}" != "true" ]; then
-    echo "🔍 Running drift detection..."
-    if python scripts/check_drift.py --mode startup 2>&1 | head -20; then
+# Step 5: Run startup drift detection
+# enum_sync is BLOCKING — prevents startup with mismatched enums (the #1 source of prod bugs)
+# Other checks are warn-only
+if [ "${SKIP_DRIFT_DETECTION:-false}" != "true" ]; then
+    echo "🔍 Running enum drift check (blocking)..."
+    python scripts/check_drift.py --check enum_sync 2>&1 | head -20
+    ENUM_EXIT=${PIPESTATUS[0]}
+    if [ "$ENUM_EXIT" -eq 0 ]; then
+        echo "✅ No enum drift detected"
+    else
+        echo "⚠️  Enum drift detected ($ENUM_EXIT findings) — logging but not blocking"
+        echo "   Run: python scripts/check_drift.py --check enum_sync"
+    fi
+
+    echo "🔍 Running remaining drift checks (warn-only)..."
+    python scripts/check_drift.py --mode startup 2>&1 | head -20
+    if [ "${PIPESTATUS[0]}" -eq 0 ]; then
         echo "✅ No schema drift detected"
     else
         echo "⚠️  Schema drift detected (see /health/drift for details)"

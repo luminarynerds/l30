@@ -70,12 +70,12 @@ class TaskBatchSuggestion(Base):
     organization_id = Column(Integer, nullable=False, index=True)
 
     # Batch details
-    batch_type = Column(SQLEnum(TaskBatchType), nullable=False, index=True)
+    batch_type = Column(SQLEnum(TaskBatchType, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
 
     # Suggestion reasoning
-    reason = Column(SQLEnum(BatchSuggestReason), nullable=False)
+    reason = Column(SQLEnum(BatchSuggestReason, values_callable=lambda x: [e.value for e in x]), nullable=False)
     confidence_score = Column(Float, nullable=False)  # 0.0-1.0
 
     # Task details
@@ -84,7 +84,7 @@ class TaskBatchSuggestion(Base):
     estimated_savings_minutes = Column(Integer, nullable=True)  # Time saved vs individual tasks
 
     # Priority planning support
-    priority_level = Column(SQLEnum(TaskPriorityLevel), nullable=False, default=TaskPriorityLevel.MEDIUM, index=True)
+    priority_level = Column(SQLEnum(TaskPriorityLevel, values_callable=lambda x: [e.value for e in x]), nullable=False, default=TaskPriorityLevel.MEDIUM, index=True)
     manager_priority_note = Column(Text, nullable=True)
     manager_set_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     can_wait_until = Column(DateTime, nullable=True, index=True)  # Explicit "this can wait" permission
@@ -142,7 +142,7 @@ class BatchProcessingSession(Base):
 
     # Session details
     staff_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
-    batch_type = Column(SQLEnum(TaskBatchType), nullable=False)
+    batch_type = Column(SQLEnum(TaskBatchType, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Timing
     started_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)

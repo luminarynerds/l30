@@ -32,7 +32,7 @@ class LegalServiceProvider(Base):
 
     # Type
     provider_type = Column(
-        SQLEnum(ProviderType, name="providertype", create_type=False),
+        SQLEnum(ProviderType, name="providertype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -157,7 +157,7 @@ class LegalClinic(Base):
 
     # Status
     status = Column(
-        SQLEnum(ClinicStatus, name="clinicstatus", create_type=False),
+        SQLEnum(ClinicStatus, name="clinicstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ClinicStatus.scheduled,
         nullable=False,
         index=True
@@ -229,7 +229,7 @@ class LegalClinicRegistration(Base):
 
     # Registration details
     status = Column(
-        SQLEnum(RegistrationStatus, name="registrationstatus", create_type=False),
+        SQLEnum(RegistrationStatus, name="registrationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=RegistrationStatus.pending,
         nullable=False
     )
@@ -292,7 +292,7 @@ class CourtLocation(Base):
 
     # Type
     court_type = Column(
-        SQLEnum(CourtType, name="courttype", create_type=False),
+        SQLEnum(CourtType, name="courttype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 

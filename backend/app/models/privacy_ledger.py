@@ -115,17 +115,17 @@ class ConsentRecord(Base):
     )
 
     consent_type = Column(
-        SQLEnum(ConsentType, name="consenttype", create_type=False),
+        SQLEnum(ConsentType, name="consenttype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
 
     status = Column(
-        SQLEnum(ConsentStatus, name="consentstatus", create_type=False),
+        SQLEnum(ConsentStatus, name="consentstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
 
     method = Column(
-        SQLEnum(ConsentMethod, name="consentmethod", create_type=False),
+        SQLEnum(ConsentMethod, name="consentmethod", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
 
@@ -197,7 +197,7 @@ class DataSharingLog(Base):
     recipient_type = Column(String(100), nullable=True)  # e.g., "law_enforcement", "vendor", "consortium"
 
     purpose = Column(
-        SQLEnum(DataSharingPurpose, name="datasharingpurpose", create_type=False),
+        SQLEnum(DataSharingPurpose, name="datasharingpurpose", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
 
@@ -273,7 +273,7 @@ class DataCorrectionLog(Base):
     reason = Column(Text, nullable=False)
 
     status = Column(
-        SQLEnum(CorrectionStatus, name="correctionstatus", create_type=False),
+        SQLEnum(CorrectionStatus, name="correctionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=CorrectionStatus.PENDING,
     )

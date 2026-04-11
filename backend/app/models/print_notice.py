@@ -70,11 +70,11 @@ class PrintNotice(Base):
 
     # Notice type and status
     notice_type = Column(
-        SQLEnum(PrintNoticeType, name="printnoticetype", create_type=False),
+        SQLEnum(PrintNoticeType, name="printnoticetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
     status = Column(
-        SQLEnum(PrintNoticeStatus, name="printnoticestatus", create_type=False),
+        SQLEnum(PrintNoticeStatus, name="printnoticestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PrintNoticeStatus.PENDING,
         nullable=False, index=True
     )
@@ -188,7 +188,7 @@ class PrintNoticeBatch(Base):
     name = Column(String(200), nullable=True)  # Optional friendly name
 
     status = Column(
-        SQLEnum(PrintNoticeBatchStatus, name="printnoticebatchstatus", create_type=False),
+        SQLEnum(PrintNoticeBatchStatus, name="printnoticebatchstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PrintNoticeBatchStatus.OPEN,
         nullable=False, index=True
     )
@@ -306,7 +306,7 @@ class PrintNoticeHistory(Base):
 
     # Notice details
     notice_type = Column(
-        SQLEnum(PrintNoticeType, name="printnoticetype", create_type=False),
+        SQLEnum(PrintNoticeType, name="printnoticetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
     subject = Column(String(255), nullable=False)

@@ -65,7 +65,7 @@ class LegalForm(Base):
 
     # Difficulty and requirements
     difficulty_level = Column(
-        SQLEnum(FormDifficulty, name="formdifficulty", create_type=False),
+        SQLEnum(FormDifficulty, name="formdifficulty", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=FormDifficulty.moderate
     )
     estimated_completion_time = Column(Integer)  # Minutes
@@ -88,7 +88,7 @@ class LegalForm(Base):
 
     # Status
     status = Column(
-        SQLEnum(FormStatus, name="formstatus", create_type=False),
+        SQLEnum(FormStatus, name="formstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=FormStatus.active,
         nullable=False
     )
@@ -284,7 +284,7 @@ class FormCompletionSession(Base):
 
     # Status
     status = Column(
-        SQLEnum(FormCompletionStatus, name="formcompletionstatus", create_type=False),
+        SQLEnum(FormCompletionStatus, name="formcompletionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=FormCompletionStatus.in_progress,
         nullable=False
     )
@@ -335,7 +335,7 @@ class FormFinderWizardSession(Base):
 
     # Status
     status = Column(
-        SQLEnum(WizardSessionStatus, name="wizardsessionstatus", create_type=False),
+        SQLEnum(WizardSessionStatus, name="wizardsessionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=WizardSessionStatus.in_progress,
         nullable=False
     )

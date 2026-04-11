@@ -82,8 +82,8 @@ class SystemStatusLog(Base):
     organization_id = Column(Integer, nullable=False, index=True)
 
     # Status details
-    status = Column(SQLEnum(SystemStatus), nullable=False, index=True)
-    component = Column(SQLEnum(IssueComponent), nullable=True, index=True)
+    status = Column(SQLEnum(SystemStatus, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
+    component = Column(SQLEnum(IssueComponent, values_callable=lambda x: [e.value for e in x]), nullable=True, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
 
@@ -186,7 +186,7 @@ class StaffStatusNotification(Base):
     issue_id = Column(Integer, ForeignKey("system_status_logs.id", ondelete="CASCADE"), nullable=True)
 
     # Notification details
-    notification_type = Column(SQLEnum(StaffNotificationType), nullable=False)
+    notification_type = Column(SQLEnum(StaffNotificationType, values_callable=lambda x: [e.value for e in x]), nullable=False)
     title = Column(String(255), nullable=False)
     message = Column(Text, nullable=False)
 
@@ -218,7 +218,7 @@ class PaperBackupProcedure(Base):
     organization_id = Column(Integer, nullable=False, index=True)
 
     # Procedure details
-    backup_type = Column(SQLEnum(PaperBackupType), nullable=False, index=True)
+    backup_type = Column(SQLEnum(PaperBackupType, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
 

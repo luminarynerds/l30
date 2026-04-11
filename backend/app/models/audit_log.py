@@ -230,7 +230,7 @@ class AuditLog(Base):
 
     # What action was performed
     action = Column(
-        SQLEnum(AuditAction, name="auditaction", create_type=False),
+        SQLEnum(AuditAction, name="auditaction", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
         comment="Type of action performed"

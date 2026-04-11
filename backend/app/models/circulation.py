@@ -51,7 +51,7 @@ class Checkout(Base):
     )
 
     status = Column(
-        SQLEnum(CheckoutStatus, name="checkoutstatus", create_type=False),
+        SQLEnum(CheckoutStatus, name="checkoutstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CheckoutStatus.active,
         nullable=False,
     )
@@ -130,7 +130,7 @@ class Hold(Base, TimestampMixin):
     )
 
     status = Column(
-        SQLEnum(HoldStatus, name="holdstatus", create_type=False),
+        SQLEnum(HoldStatus, name="holdstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=HoldStatus.pending,
         nullable=False,
     )

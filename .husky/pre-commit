@@ -46,6 +46,29 @@ if git diff --cached --name-only | grep -q "backend/app/"; then
 fi
 
 # =============================================================================
+# Backend Enum Drift Check
+# =============================================================================
+echo ""
+echo "🔍 Checking enum column definitions..."
+
+if git diff --cached --name-only | grep -q "backend/app/models/"; then
+  if [ -f "backend/scripts/check_enum_columns.py" ]; then
+    python3 backend/scripts/check_enum_columns.py 2>&1
+
+    ENUM_CHECK_EXIT=$?
+
+    if [ $ENUM_CHECK_EXIT -ne 0 ]; then
+      echo "⚠️  Enum column check found issues (non-blocking)"
+      echo "    Run: python3 backend/scripts/check_enum_columns.py --fix-hint"
+    else
+      echo "✅ Enum column check passed!"
+    fi
+  fi
+else
+  echo "⏭️  Skipping enum check (no model changes detected)"
+fi
+
+# =============================================================================
 # Frontend Accessibility Tests
 # =============================================================================
 echo ""

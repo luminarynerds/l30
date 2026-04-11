@@ -261,7 +261,7 @@ class EquipmentCheckout(Base):
                 "lost": "lost",
             }),
             name="equipment_checkout_status_enum",
-            
+            values_callable=lambda x: [e.value for e in x],
         ),
         default="active",
         nullable=False,
@@ -609,7 +609,7 @@ class EquipmentAlert(Base):
                 "damaged_item": "damaged_item",
             }),
             name="equipment_alert_type_enum",
-            
+            values_callable=lambda x: [e.value for e in x],
         ),
         nullable=False,
     )
@@ -624,7 +624,7 @@ class EquipmentAlert(Base):
                 "urgent": "urgent",
             }),
             name="alert_priority_enum",
-            
+            values_callable=lambda x: [e.value for e in x],
         ),
         default="medium",
         nullable=False,
@@ -640,7 +640,7 @@ class EquipmentAlert(Base):
                 "dismissed": "dismissed",
             }),
             name="alert_status_enum",
-            
+            values_callable=lambda x: [e.value for e in x],
         ),
         default="active",
         nullable=False,

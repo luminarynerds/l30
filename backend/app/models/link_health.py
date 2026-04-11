@@ -66,7 +66,7 @@ class LinkHealthCheck(Base):
 
     # Source identification
     source = Column(
-        SQLEnum(LinkSource, name="linksource", create_type=False),
+        SQLEnum(LinkSource, name="linksource", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=LinkSource.other,
         nullable=False,
         index=True,
@@ -76,7 +76,7 @@ class LinkHealthCheck(Base):
 
     # Check results
     status = Column(
-        SQLEnum(LinkStatus, name="linkstatus", create_type=False),
+        SQLEnum(LinkStatus, name="linkstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=LinkStatus.unknown,
         nullable=False,
         index=True,
@@ -128,7 +128,7 @@ class LinkHealthSummary(Base):
 
     # Source identification
     source = Column(
-        SQLEnum(LinkSource, name="linksource", create_type=False),
+        SQLEnum(LinkSource, name="linksource", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=LinkSource.other,
         nullable=False,
         index=True,
@@ -138,7 +138,7 @@ class LinkHealthSummary(Base):
 
     # Current status
     current_status = Column(
-        SQLEnum(LinkStatus, name="linkstatus", create_type=False),
+        SQLEnum(LinkStatus, name="linkstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=LinkStatus.unknown,
         nullable=False,
         index=True,
@@ -235,7 +235,7 @@ class LinkHealthAlert(TimestampMixin, Base):
     url_hash = Column(String(64), nullable=False, index=True)
     url = Column(String(2000), nullable=False)
     source = Column(
-        SQLEnum(LinkSource, name="linksource", create_type=False),
+        SQLEnum(LinkSource, name="linksource", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
 

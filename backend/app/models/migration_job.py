@@ -48,12 +48,12 @@ class MigrationJob(Base, TimestampMixin):
 
     # Job configuration
     status = Column(
-        SQLEnum(MigrationJobStatus, name="migrationjobstatus", create_type=False),
+        SQLEnum(MigrationJobStatus, name="migrationjobstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MigrationJobStatus.PENDING,
         index=True,
     )
     source_system = Column(
-        SQLEnum(MigrationSourceSystem, name="migrationsourcesystem", create_type=False),
+        SQLEnum(MigrationSourceSystem, name="migrationsourcesystem", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
 

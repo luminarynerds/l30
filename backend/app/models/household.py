@@ -59,7 +59,7 @@ class HouseholdLink(Base):
 
     # Status of the link (pending approval, approved, or declined)
     status = Column(
-        SQLEnum(HouseholdLinkStatus, name="householdlinkstatus", create_type=False),
+        SQLEnum(HouseholdLinkStatus, name="householdlinkstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=HouseholdLinkStatus.PENDING,
         nullable=False,
         index=True

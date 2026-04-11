@@ -156,12 +156,12 @@ class PublicRecordsRequest(Base):
 
     # Request classification
     request_type = Column(
-        SQLEnum(PublicRecordsRequestType),
+        SQLEnum(PublicRecordsRequestType, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
     jurisdiction = Column(
-        SQLEnum(JurisdictionType),
+        SQLEnum(JurisdictionType, values_callable=lambda x: [e.value for e in x]),
         default=JurisdictionType.OTHER,
         nullable=False
     )
@@ -191,7 +191,7 @@ class PublicRecordsRequest(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(PublicRecordsRequestStatus),
+        SQLEnum(PublicRecordsRequestStatus, values_callable=lambda x: [e.value for e in x]),
         default=PublicRecordsRequestStatus.RECEIVED,
         nullable=False,
         index=True
@@ -311,7 +311,7 @@ class PublicRecordsAuditLog(Base):
         nullable=False
     )
 
-    action = Column(SQLEnum(PublicRecordsAuditAction), nullable=False)
+    action = Column(SQLEnum(PublicRecordsAuditAction, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     performed_by_id = Column(
         Integer,
@@ -366,7 +366,7 @@ class PublicRecordsRedaction(Base):
     section_reference = Column(String(255), nullable=True)  # e.g., "Paragraph 3", "Row 5"
 
     # Redaction details
-    exemption_type = Column(SQLEnum(ExemptionType), nullable=False)
+    exemption_type = Column(SQLEnum(ExemptionType, values_callable=lambda x: [e.value for e in x]), nullable=False)
     exemption_description = Column(Text, nullable=True)  # Specific reason
     redaction_description = Column(Text, nullable=True)  # What was redacted (in general terms)
 

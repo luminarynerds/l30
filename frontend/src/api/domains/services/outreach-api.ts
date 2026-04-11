@@ -1,17 +1,17 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import type { components } from '@/api/generated/schema';
 
 // ==================== Enums ====================
 
-export type PartnerType = 'school' | 'daycare' | 'senior_center' | 'community_org' | 'business' | 'government' | 'other'
-export type PartnerStatus = 'active' | 'inactive' | 'pending' | 'terminated'
-export type SchoolLevel = 'elementary' | 'middle' | 'high' | 'mixed' | 'preschool'
-export type DepositType = 'classroom_checkout' | 'institutional_card' | 'equipment' | 'other'
-export type DepositStatus = 'held' | 'partially_applied' | 'fully_applied' | 'refunded'
-export type VisitType = 'classroom_visit' | 'storytime' | 'book_delivery' | 'pickup' | 'card_signup' | 'tour' | 'special_event' | 'other'
-export type VisitStatus = 'scheduled' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'rescheduled'
-export type InstitutionalCardStatus = 'active' | 'suspended' | 'expired' | 'revoked'
-export type BulkCheckoutStatus = 'active' | 'partially_returned' | 'returned' | 'overdue' | 'lost'
-
+export type PartnerType = components['schemas']['PartnerType'];
+export type PartnerStatus = components['schemas']['PartnerStatus'];
+export type SchoolLevel = components['schemas']['SchoolLevel'];
+export type DepositType = components['schemas']['DepositType'];
+export type DepositStatus = components['schemas']['DepositStatus'];
+export type VisitType = components['schemas']['VisitType'];
+export type VisitStatus = components['schemas']['VisitStatus'];
+export type InstitutionalCardStatus = components['schemas']['InstitutionalCardStatus'];
+export type BulkCheckoutStatus = components['schemas']['BulkCheckoutStatus'];
 // ==================== Partner Types ====================
 
 export interface OutreachPartnerContact {

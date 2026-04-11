@@ -47,13 +47,13 @@ class BanReport(TimestampMixin, Base):
     district = Column(String(500), nullable=True)
     institution = Column(String(500), nullable=True)
     ban_type = Column(
-        SQLEnum(BanType),
+        SQLEnum(BanType, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=BanType.CHALLENGED,
     )
     reason = Column(Text, nullable=True)
     reason_category = Column(String(100), nullable=True)
-    source = Column(SQLEnum(BanSource), nullable=False)
+    source = Column(SQLEnum(BanSource, values_callable=lambda x: [e.value for e in x]), nullable=False)
     source_url = Column(String(1000), nullable=True)
     date_reported = Column(Date, nullable=True)
     date_enacted = Column(Date, nullable=True)

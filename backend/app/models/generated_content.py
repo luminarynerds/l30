@@ -50,7 +50,7 @@ class GeneratedContent(Base):
 
     # Content
     content_type = Column(
-        SQLEnum(ContentType, name="marketing_content_type", create_type=True),
+        SQLEnum(ContentType, name="marketing_content_type", create_type=True, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
     )

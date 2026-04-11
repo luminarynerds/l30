@@ -25,7 +25,7 @@ class CollectibleCard(Base):
     owner_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     order_id = Column(Integer, ForeignKey("digital_access_orders.id", ondelete="SET NULL"), nullable=True)
     serial_number = Column(String(50), unique=True, nullable=False, index=True)
-    edition = Column(SQLEnum(CardEdition, name="card_edition"), default=CardEdition.STANDARD, nullable=False)
+    edition = Column(SQLEnum(CardEdition, name="card_edition", values_callable=lambda x: [e.value for e in x]), default=CardEdition.STANDARD, nullable=False)
     is_signed = Column(Boolean, default=False, nullable=False)
     signed_at = Column(DateTime(timezone=True), nullable=True)
     print_count = Column(Integer, default=0, nullable=False)

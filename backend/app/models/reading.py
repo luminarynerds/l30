@@ -38,7 +38,7 @@ class ReadingLog(Base, TimestampMixin):
 
     # Status
     status = Column(
-        SQLEnum(ReadingLogStatus, name="readinglogstatus", create_type=False),
+        SQLEnum(ReadingLogStatus, name="readinglogstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ReadingLogStatus.pending,
         nullable=False,
     )
@@ -162,7 +162,7 @@ class ReadingProgram(Base, TimestampMixin):
 
     # Program type
     program_type = Column(
-        SQLEnum(ReadingProgramType, name="readingprogramtype", create_type=False),
+        SQLEnum(ReadingProgramType, name="readingprogramtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ReadingProgramType.year_round,
         nullable=False,
     )

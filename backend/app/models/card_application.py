@@ -56,7 +56,7 @@ class LibraryCardApplication(Base):
 
     # Application status
     status = Column(
-        SQLEnum(CardApplicationStatus, name="cardapplicationstatus", create_type=False),
+        SQLEnum(CardApplicationStatus, name="cardapplicationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CardApplicationStatus.pending,
         nullable=False
     )

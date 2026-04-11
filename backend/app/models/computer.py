@@ -76,7 +76,7 @@ class Computer(Base):
 
     # Computer characteristics
     computer_type = Column(
-        SQLEnum(ComputerType, name="computertype", create_type=False),
+        SQLEnum(ComputerType, name="computertype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ComputerType.adult,
         nullable=False,
         index=True
@@ -115,7 +115,7 @@ class Computer(Base):
 
     # Status and availability
     status = Column(
-        SQLEnum(ComputerStatus, name="computerstatus", create_type=False),
+        SQLEnum(ComputerStatus, name="computerstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ComputerStatus.available,
         nullable=False,
         index=True
@@ -177,7 +177,7 @@ class ComputerReservation(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(ReservationStatus, name="computationreservationstatus", create_type=False),
+        SQLEnum(ReservationStatus, name="computationreservationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ReservationStatus.pending,
         nullable=False,
         index=True
@@ -273,7 +273,7 @@ class ComputerWaitlist(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(WaitlistStatus, name="computerwaitliststatus", create_type=False),
+        SQLEnum(WaitlistStatus, name="computerwaitliststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=WaitlistStatus.pending,
         nullable=False,
         index=True
@@ -379,7 +379,7 @@ class SessionExtensionRequest(Base):
     # Extension details
     extension_minutes = Column(Integer, nullable=False)
     status = Column(
-        SQLEnum(ExtensionStatus, name="extensionstatus", create_type=False),
+        SQLEnum(ExtensionStatus, name="extensionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ExtensionStatus.pending,
         nullable=False
     )

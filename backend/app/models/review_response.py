@@ -50,7 +50,7 @@ class EventReviewResponse(Base):
 
     # Moderation fields
     moderation_status = Column(
-        SQLEnum(ResponseModerationStatus, name="responsemoderationstatus", create_type=False),
+        SQLEnum(ResponseModerationStatus, name="responsemoderationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ResponseModerationStatus.PENDING,
         nullable=False,
         index=True
@@ -93,7 +93,7 @@ class IndieEbookReviewResponse(Base):
 
     # Moderation fields
     moderation_status = Column(
-        SQLEnum(ResponseModerationStatus, name="responsemoderationstatus", create_type=False),
+        SQLEnum(ResponseModerationStatus, name="responsemoderationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ResponseModerationStatus.PENDING,
         nullable=False,
         index=True

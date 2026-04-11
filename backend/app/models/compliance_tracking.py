@@ -152,7 +152,7 @@ class ADACompliance(Base):
 
     # Overall status
     status = Column(
-        SQLEnum(ADAStatus, name="adastatus", create_type=False),
+        SQLEnum(ADAStatus, name="adastatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ADAStatus.partial,
         nullable=False
     )
@@ -207,7 +207,7 @@ class CIPACompliance(Base):
 
     # Overall status
     status = Column(
-        SQLEnum(CIPAStatus, name="cipastatus", create_type=False),
+        SQLEnum(CIPAStatus, name="cipastatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CIPAStatus.compliant,
         nullable=False
     )
@@ -263,7 +263,7 @@ class COPPACompliance(Base):
 
     # Overall status
     status = Column(
-        SQLEnum(COPPAStatus, name="coppastatus", create_type=False),
+        SQLEnum(COPPAStatus, name="coppastatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=COPPAStatus.compliant,
         nullable=False
     )
@@ -320,7 +320,7 @@ class PCICompliance(Base):
 
     # Overall status
     status = Column(
-        SQLEnum(PCIStatus, name="pcistatus", create_type=False),
+        SQLEnum(PCIStatus, name="pcistatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PCIStatus.not_applicable,
         nullable=False
     )
@@ -386,7 +386,7 @@ class StateLibraryRequirement(Base):
 
     # Compliance status
     status = Column(
-        SQLEnum(StateComplianceStatus, name="statecompliancestatus", create_type=False),
+        SQLEnum(StateComplianceStatus, name="statecompliancestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=StateComplianceStatus.under_review,
         nullable=False
     )
@@ -431,7 +431,7 @@ class InsurancePolicy(Base):
 
     # Policy details
     policy_type = Column(
-        SQLEnum(InsuranceType, name="insurancetype", create_type=False),
+        SQLEnum(InsuranceType, name="insurancetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     policy_name = Column(String(200), nullable=False)
@@ -559,7 +559,7 @@ class SafetyInspection(Base):
 
     # Inspection details
     inspection_type = Column(
-        SQLEnum(SafetyInspectionType, name="safetyinspectiontype", create_type=False),
+        SQLEnum(SafetyInspectionType, name="safetyinspectiontype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     location = Column(String(200), nullable=False)
@@ -618,7 +618,7 @@ class StaffCertification(Base):
 
     # Certification details
     certification_type = Column(
-        SQLEnum(CertificationType, name="certificationtype", create_type=False),
+        SQLEnum(CertificationType, name="certificationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     certification_name = Column(String(200), nullable=False)
@@ -685,7 +685,7 @@ class PolicyReview(Base):
 
     # Review schedule
     status = Column(
-        SQLEnum(PolicyReviewStatus, name="policyreviewstatus", create_type=False),
+        SQLEnum(PolicyReviewStatus, name="policyreviewstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PolicyReviewStatus.current,
         nullable=False
     )

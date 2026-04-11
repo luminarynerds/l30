@@ -1,5 +1,6 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
+import type { components } from '@/api/generated/schema';
 
 // ==================== Panic Alert Types ====================
 
@@ -9,8 +10,7 @@ export type PanicAlertSource =
   | 'mobile_gesture'
   | 'hidden_ui_button'
 
-export type PanicAlertStatus = 'active' | 'acknowledged' | 'resolved' | 'cancelled'
-
+export type PanicAlertStatus = components['schemas']['PanicAlertStatus'];
 export interface PanicAlertCreate {
   activation_source: PanicAlertSource
   situation_notes?: string

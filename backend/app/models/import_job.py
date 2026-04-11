@@ -67,13 +67,13 @@ class ImportJob(Base, TimestampMixin):
 
     # Job configuration
     job_type = Column(
-        SQLEnum(ImportJobType, name="importjobtype", create_type=False),
+        SQLEnum(ImportJobType, name="importjobtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
     )
     file_format = Column(
-        SQLEnum(ImportFileFormat, name="importfileformat", create_type=False),
+        SQLEnum(ImportFileFormat, name="importfileformat", create_type=False, values_callable=lambda x: [e.value for e in x]),
     )
     status = Column(
-        SQLEnum(ImportJobStatus, name="importjobstatus", create_type=False),
+        SQLEnum(ImportJobStatus, name="importjobstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ImportJobStatus.PENDING,
     )
 
@@ -101,7 +101,7 @@ class ImportJob(Base, TimestampMixin):
 
     # Duplicate handling preference
     duplicate_action = Column(
-        SQLEnum(DuplicateAction, name="duplicateaction", create_type=False),
+        SQLEnum(DuplicateAction, name="duplicateaction", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=DuplicateAction.SKIP,
     )
 
@@ -180,7 +180,7 @@ class ImportRecord(Base, TimestampMixin):
     row_number = Column(Integer, nullable=False)
 
     status = Column(
-        SQLEnum(ImportRecordStatus, name="importrecordstatus", create_type=False),
+        SQLEnum(ImportRecordStatus, name="importrecordstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ImportRecordStatus.PENDING,
     )
 

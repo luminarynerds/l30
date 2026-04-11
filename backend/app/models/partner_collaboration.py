@@ -152,7 +152,7 @@ class SharedEvent(Base):
     title = Column(String(300), nullable=False)
     description = Column(Text)
     event_type = Column(
-        SQLEnum(SharedEventType, name="sharedeventtype", create_type=False),
+        SQLEnum(SharedEventType, name="sharedeventtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -163,7 +163,7 @@ class SharedEvent(Base):
 
     # Status and visibility
     status = Column(
-        SQLEnum(SharedEventStatus, name="sharedeventstatus", create_type=False),
+        SQLEnum(SharedEventStatus, name="sharedeventstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=SharedEventStatus.planned,
         nullable=False, index=True
     )
@@ -225,7 +225,7 @@ class ResourceSharingRequest(Base):
     title = Column(String(300), nullable=False)
     description = Column(Text, nullable=False)
     resource_type = Column(
-        SQLEnum(ResourceRequestType, name="resourcerequesttype", create_type=False),
+        SQLEnum(ResourceRequestType, name="resourcerequesttype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -240,7 +240,7 @@ class ResourceSharingRequest(Base):
 
     # Status
     status = Column(
-        SQLEnum(ResourceRequestStatus, name="resourcerequeststatus", create_type=False),
+        SQLEnum(ResourceRequestStatus, name="resourcerequeststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ResourceRequestStatus.pending,
         nullable=False, index=True
     )
@@ -312,7 +312,7 @@ class CoSponsoredProgram(Base):
 
     # Status
     status = Column(
-        SQLEnum(CoSponsoredProgramStatus, name="cosponsoredprogramstatus", create_type=False),
+        SQLEnum(CoSponsoredProgramStatus, name="cosponsoredprogramstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CoSponsoredProgramStatus.in_development,
         nullable=False, index=True
     )
@@ -486,7 +486,7 @@ class PartnershipMeeting(Base):
         nullable=False
     )
     meeting_type = Column(
-        SQLEnum(MeetingType, name="meetingtype", create_type=False),
+        SQLEnum(MeetingType, name="meetingtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     title = Column(String(300), nullable=False)
@@ -555,7 +555,7 @@ class PartnershipAgreement(Base):
 
     # Status
     status = Column(
-        SQLEnum(MOUStatus, name="moustatus", create_type=False),
+        SQLEnum(MOUStatus, name="moustatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MOUStatus.draft,
         nullable=False, index=True
     )
@@ -656,7 +656,7 @@ class JointGrantOpportunity(Base):
 
     # Status
     status = Column(
-        SQLEnum(GrantOpportunityStatus, name="grantopportunitystatus", create_type=False),
+        SQLEnum(GrantOpportunityStatus, name="grantopportunitystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=GrantOpportunityStatus.identified,
         nullable=False, index=True
     )
@@ -787,7 +787,7 @@ class ImpactMetric(Base):
 
     # Metric details
     metric_type = Column(
-        SQLEnum(ImpactMetricType, name="impactmetrictype", create_type=False),
+        SQLEnum(ImpactMetricType, name="impactmetrictype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     metric_name = Column(String(200), nullable=False)
@@ -821,7 +821,7 @@ class PartnerRecognition(Base):
         nullable=False
     )
     recognition_type = Column(
-        SQLEnum(RecognitionType, name="recognitiontype", create_type=False),
+        SQLEnum(RecognitionType, name="recognitiontype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     title = Column(String(300), nullable=False)

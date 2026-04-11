@@ -1,4 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import type { components } from '@/api/generated/schema';
 
 // ==================== Types ====================
 
@@ -17,8 +18,7 @@ export type ResourceType =
   | 'vr_station'
   | 'other'
 
-export type ResourceStatus = 'available' | 'in_use' | 'maintenance' | 'out_of_order' | 'reserved' | 'retired'
-
+export type ResourceStatus = components['schemas']['ResourceStatus'];
 export type ReservationStatus = 'pending' | 'confirmed' | 'checked_in' | 'completed' | 'cancelled' | 'no_show' | 'expired'
 
 export type JobStatus =
@@ -35,16 +35,12 @@ export type JobStatus =
   | 'picked_up'
   | 'cancelled'
 
-export type CertificationStatus = 'pending' | 'active' | 'expired' | 'suspended' | 'revoked'
-
-export type PaymentStatus = 'pending' | 'paid' | 'waived' | 'refunded' | 'failed'
-
+export type CertificationStatus = components['schemas']['CertificationStatus'];
+export type PaymentStatus = components['schemas']['PaymentStatus'];
 export type WaitlistStatus = 'waiting' | 'notified' | 'expired' | 'cancelled' | 'fulfilled'
 
-export type WorkshopStatus = 'draft' | 'published' | 'cancelled' | 'completed'
-
-export type WorkshopLevel = 'beginner' | 'intermediate' | 'advanced' | 'all_levels'
-
+export type WorkshopStatus = components['schemas']['WorkshopStatus'];
+export type WorkshopLevel = components['schemas']['WorkshopLevel'];
 export type RegistrationStatus = 'registered' | 'waitlisted' | 'confirmed' | 'attended' | 'no_show' | 'cancelled'
 
 export interface MakerspaceResource {
@@ -1089,8 +1085,7 @@ export interface ConsumableUsageCreate {
 
 // ==================== Staff Job Types ====================
 
-export type JobPriority = 'low' | 'normal' | 'high' | 'urgent'
-
+export type JobPriority = components['schemas']['JobPriority'];
 export interface JobReview {
   approved: boolean
   notes?: string
@@ -1114,8 +1109,7 @@ export interface JobPickup {
 
 // ==================== Staff Consumable Types ====================
 
-export type ConsumableUnit = 'grams' | 'meters' | 'milliliters' | 'sheets' | 'pieces' | 'hours'
-
+export type ConsumableUnit = components['schemas']['ConsumableUnit'];
 export interface Consumable {
   id: number
   name: string
@@ -1166,8 +1160,7 @@ export interface ConsumableStockAdjustment {
 
 // ==================== Staff Incident Types ====================
 
-export type IncidentSeverity = 'minor' | 'moderate' | 'major' | 'critical'
-
+export type IncidentSeverity = components['schemas']['IncidentSeverity'];
 export interface SafetyIncident {
   id: number
   incident_number: string

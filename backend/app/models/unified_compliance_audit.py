@@ -205,7 +205,7 @@ class UnifiedComplianceRequirement(Base):
 
     # Regulation source
     regulation_type = Column(
-        SQLEnum(RegulationType, name="regulationtype", create_type=False),
+        SQLEnum(RegulationType, name="regulationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     regulation_citation = Column(String(300), nullable=True)
@@ -219,7 +219,7 @@ class UnifiedComplianceRequirement(Base):
 
     # Implementation
     status = Column(
-        SQLEnum(RequirementStatus, name="requirementstatus", create_type=False),
+        SQLEnum(RequirementStatus, name="requirementstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=RequirementStatus.not_implemented,
         nullable=False,
     )
@@ -233,7 +233,7 @@ class UnifiedComplianceRequirement(Base):
 
     # Verification
     verification_method = Column(
-        SQLEnum(VerificationMethod, name="verificationmethod", create_type=False),
+        SQLEnum(VerificationMethod, name="verificationmethod", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
     )
     last_verified_date = Column(Date, nullable=True)
@@ -343,7 +343,7 @@ class ImmutableAuditEntry(Base):
 
     # Classification
     data_category = Column(
-        SQLEnum(DataCategory, name="datacategory", create_type=False),
+        SQLEnum(DataCategory, name="datacategory", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
     )
     involves_minor = Column(Boolean, default=False)
@@ -409,11 +409,11 @@ class ComplianceViolation(Base):
     title = Column(String(500), nullable=False)
     description = Column(Text, nullable=False)
     severity = Column(
-        SQLEnum(ViolationSeverity, name="violationseverity", create_type=False),
+        SQLEnum(ViolationSeverity, name="violationseverity", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     status = Column(
-        SQLEnum(ViolationStatus, name="violationstatus", create_type=False),
+        SQLEnum(ViolationStatus, name="violationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ViolationStatus.detected,
         nullable=False,
     )
@@ -488,7 +488,7 @@ class RetentionPolicyRule(Base):
 
     # What data this rule applies to
     data_category = Column(
-        SQLEnum(DataCategory, name="datacategory_retention", create_type=False),
+        SQLEnum(DataCategory, name="datacategory_retention", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     target_table = Column(String(100), nullable=False)
@@ -500,13 +500,13 @@ class RetentionPolicyRule(Base):
 
     # What happens when retention period expires
     expiry_action = Column(
-        SQLEnum(RetentionAction, name="retentionaction", create_type=False),
+        SQLEnum(RetentionAction, name="retentionaction", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
 
     # Regulatory basis
     regulation_type = Column(
-        SQLEnum(RegulationType, name="regulationtype_retention", create_type=False),
+        SQLEnum(RegulationType, name="regulationtype_retention", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
     )
     regulation_citation = Column(String(300), nullable=True)
@@ -567,15 +567,15 @@ class ComplianceIncident(Base):
 
     # Classification
     category = Column(
-        SQLEnum(IncidentCategory, name="incidentcategory", create_type=False),
+        SQLEnum(IncidentCategory, name="incidentcategory", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     severity = Column(
-        SQLEnum(IncidentSeverity, name="incidentseverity_comp", create_type=False),
+        SQLEnum(IncidentSeverity, name="incidentseverity_comp", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     status = Column(
-        SQLEnum(IncidentStatus, name="incidentstatus_comp", create_type=False),
+        SQLEnum(IncidentStatus, name="incidentstatus_comp", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=IncidentStatus.reported,
         nullable=False,
     )
@@ -683,13 +683,13 @@ class StaffAccessLog(Base):
 
     # What type of access
     access_type = Column(
-        SQLEnum(AccessType, name="accesstype", create_type=False),
+        SQLEnum(AccessType, name="accesstype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
 
     # What data was accessed
     data_category = Column(
-        SQLEnum(DataCategory, name="datacategory_access", create_type=False),
+        SQLEnum(DataCategory, name="datacategory_access", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     resource_type = Column(String(100), nullable=False)
@@ -756,7 +756,7 @@ class ComplianceReport(Base):
 
     # Report identification
     report_type = Column(
-        SQLEnum(ReportType, name="comp_reporttype", create_type=False),
+        SQLEnum(ReportType, name="comp_reporttype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     title = Column(String(500), nullable=False)
@@ -767,7 +767,7 @@ class ComplianceReport(Base):
 
     # Status
     status = Column(
-        SQLEnum(ReportStatus, name="comp_reportstatus", create_type=False),
+        SQLEnum(ReportStatus, name="comp_reportstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ReportStatus.generating,
         nullable=False,
     )

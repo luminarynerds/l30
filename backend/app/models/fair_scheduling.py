@@ -117,7 +117,7 @@ class ScheduleGeneration(Base):
     period_end = Column(Date, nullable=False)
 
     # Solver configuration
-    status = Column(SQLEnum(ScheduleGenerationStatus), default=ScheduleGenerationStatus.PENDING, nullable=False)
+    status = Column(SQLEnum(ScheduleGenerationStatus, values_callable=lambda x: [e.value for e in x]), default=ScheduleGenerationStatus.PENDING, nullable=False)
     solver_config = Column(JSON, nullable=False, server_default="{}")
     # Example config:
     # {
@@ -184,7 +184,7 @@ class ScheduleExplanation(Base):
     staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Explanation
-    explanation_type = Column(SQLEnum(ScheduleExplanationType), nullable=False)
+    explanation_type = Column(SQLEnum(ScheduleExplanationType, values_callable=lambda x: [e.value for e in x]), nullable=False)
     explanation_text = Column(Text, nullable=False)
 
     # Factors that contributed to this assignment (JSON)
@@ -290,7 +290,7 @@ class StaffFatigueRecord(Base):
     record_date = Column(Date, nullable=False, index=True)
 
     # Fatigue assessment
-    fatigue_level = Column(SQLEnum(FatigueLevel), nullable=False)
+    fatigue_level = Column(SQLEnum(FatigueLevel, values_callable=lambda x: [e.value for e in x]), nullable=False)
     fatigue_score = Column(Float, nullable=False)  # 0-100, higher = more fatigued
 
     # Contributing metrics
@@ -346,8 +346,8 @@ class CalloutCoverageRequest(Base):
     shift_end = Column(Time, nullable=False)
 
     # Status and urgency
-    status = Column(SQLEnum(CalloutStatus), default=CalloutStatus.OPEN, nullable=False)
-    urgency = Column(SQLEnum(CalloutUrgency), nullable=False)
+    status = Column(SQLEnum(CalloutStatus, values_callable=lambda x: [e.value for e in x]), default=CalloutStatus.OPEN, nullable=False)
+    urgency = Column(SQLEnum(CalloutUrgency, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Coverage search
     staff_contacted = Column(JSON, nullable=False, server_default="[]")
@@ -415,7 +415,7 @@ class PayrollRecord(Base):
     evening_differential = Column(Float, default=1.15, nullable=False)
 
     # Export tracking
-    export_status = Column(SQLEnum(PayrollExportStatus), default=PayrollExportStatus.PENDING, nullable=False)
+    export_status = Column(SQLEnum(PayrollExportStatus, values_callable=lambda x: [e.value for e in x]), default=PayrollExportStatus.PENDING, nullable=False)
     exported_at = Column(DateTime(timezone=True), nullable=True)
     export_batch_id = Column(String(100), nullable=True)
     payroll_system_ref = Column(String(200), nullable=True)
@@ -458,7 +458,7 @@ class PayrollExportBatch(Base):
     total_overtime_hours = Column(Float, default=0.0, nullable=False)
     total_holiday_hours = Column(Float, default=0.0, nullable=False)
 
-    export_status = Column(SQLEnum(PayrollExportStatus), default=PayrollExportStatus.PENDING, nullable=False)
+    export_status = Column(SQLEnum(PayrollExportStatus, values_callable=lambda x: [e.value for e in x]), default=PayrollExportStatus.PENDING, nullable=False)
     export_format = Column(String(50), default="csv", nullable=False)  # csv, json, adp, paychex
     exported_at = Column(DateTime(timezone=True), nullable=True)
     exported_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
@@ -492,7 +492,7 @@ class StaffSchedulingProfile(Base):
     branch_id = Column(Integer, nullable=True)
 
     # Employment classification
-    employment_type = Column(SQLEnum(EmploymentType), nullable=False)
+    employment_type = Column(SQLEnum(EmploymentType, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Contracted hours
     contracted_hours_per_week = Column(Float, nullable=False)

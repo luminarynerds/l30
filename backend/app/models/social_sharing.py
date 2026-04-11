@@ -42,7 +42,7 @@ class ShareEvent(Base):
 
     # Resource being shared
     resource_type = Column(
-        SQLEnum(ShareableResourceType, name="shareable_resource_type", create_type=False),
+        SQLEnum(ShareableResourceType, name="shareable_resource_type", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
@@ -50,7 +50,7 @@ class ShareEvent(Base):
 
     # Platform shared to
     platform = Column(
-        SQLEnum(SharePlatform, name="shareplatform", create_type=False),
+        SQLEnum(SharePlatform, name="shareplatform", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
@@ -74,7 +74,7 @@ class ShareStatistics(Base):
 
     # Resource identification
     resource_type = Column(
-        SQLEnum(ShareableResourceType, name="shareable_resource_type", create_type=False),
+        SQLEnum(ShareableResourceType, name="shareable_resource_type", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )

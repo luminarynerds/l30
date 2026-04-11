@@ -50,9 +50,9 @@ class PrivacyAlert(Base):
     user = relationship("User", foreign_keys=[user_id])
 
     # Alert metadata
-    alert_type = Column(SQLEnum(PrivacyChangeType), nullable=False, index=True)
+    alert_type = Column(SQLEnum(PrivacyChangeType, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     severity = Column(
-        SQLEnum(AlertSeverity),
+        SQLEnum(AlertSeverity, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
         default=AlertSeverity.MEDIUM
@@ -106,7 +106,7 @@ class ModerationAlert(Base):
     # Alert type
     alert_type = Column(String(50), nullable=False, index=True)  # queue_backlog, overdue_item, etc.
     severity = Column(
-        SQLEnum(AlertSeverity),
+        SQLEnum(AlertSeverity, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
         default=AlertSeverity.MEDIUM

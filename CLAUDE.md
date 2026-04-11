@@ -52,6 +52,26 @@ Host nginx config: `/etc/nginx/sites-available/l30` → proxies to `127.0.0.1:80
 - API directory reorg (see `API_REORGANIZATION.md`)
 - Pokemon exception handling (bare except clauses)
 
+## Enum Rules (MANDATORY)
+
+Enum drift has caused repeated production issues. These rules are non-negotiable:
+
+1. **Enum VALUES must be lowercase**: `ACTIVE = "active"`, not `ACTIVE = "ACTIVE"`
+2. **All new SQLEnum columns** must use `EnumColumn()` from `app.core.enum_helpers`:
+   ```python
+   from app.core.enum_helpers import EnumColumn
+   status = EnumColumn(MyStatus, nullable=False, index=True)
+   ```
+3. **If editing existing SQLEnum columns**, add `values_callable=lambda x: [e.value for e in x]`
+4. **Never use string literals for enum values** in seeds or services:
+   ```python
+   # BAD:  status="active"
+   # GOOD: status=MyStatus.ACTIVE.value
+   ```
+5. **Unique enum names**: grep first — if your name exists in another model, prefix with domain
+6. **After adding/changing enums**: run `python scripts/check_drift.py --check enum_sync`
+7. **After changing Pydantic schemas**: run `cd frontend && npm run api:generate`
+
 ## Tech Debt (non-blocking backlog)
 
 - ~99 `any` TypeScript types remaining

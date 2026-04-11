@@ -103,7 +103,7 @@ class ShiftSwapListing(Base):
 
     # Listing type: are they giving away or looking for a shift?
     listing_type = Column(
-        SQLEnum(ShiftSwapListingType, name="shiftswaplistingtype", create_type=False),
+        SQLEnum(ShiftSwapListingType, name="shiftswaplistingtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
 
@@ -112,7 +112,7 @@ class ShiftSwapListing(Base):
     shift_start_time = Column(Time, nullable=False)
     shift_end_time = Column(Time, nullable=False)
     shift_type = Column(
-        SQLEnum(ShiftType, name="shifttype", create_type=False),
+        SQLEnum(ShiftType, name="shifttype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -122,7 +122,7 @@ class ShiftSwapListing(Base):
 
     # Status
     status = Column(
-        SQLEnum(ShiftSwapListingStatus, name="shiftswaplistingstatus", create_type=False),
+        SQLEnum(ShiftSwapListingStatus, name="shiftswaplistingstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ShiftSwapListingStatus.open,
         nullable=False, index=True
     )
@@ -175,7 +175,7 @@ class ShiftSwapClaim(Base):
 
     # Status of the claim
     status = Column(
-        SQLEnum(ShiftSwapClaimStatus, name="shiftswapclaimstatus", create_type=False),
+        SQLEnum(ShiftSwapClaimStatus, name="shiftswapclaimstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ShiftSwapClaimStatus.pending,
         nullable=False, index=True
     )
@@ -333,7 +333,7 @@ class ShiftSwapMatch(Base):
 
     # Match status
     status = Column(
-        SQLEnum(SwapMatchStatus, name="swapmatchstatus", create_type=False),
+        SQLEnum(SwapMatchStatus, name="swapmatchstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=SwapMatchStatus.pending_notification,
         nullable=False, index=True
     )
@@ -385,7 +385,7 @@ class ShiftSwapNotification(Base):
 
     # What triggered the notification
     notification_type = Column(
-        SQLEnum(NotificationType, name="notificationtype", create_type=False),
+        SQLEnum(NotificationType, name="notificationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
 

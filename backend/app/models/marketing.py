@@ -112,7 +112,7 @@ class NewsletterSubscription(Base):
 
     # Subscription status
     status = Column(
-        SQLEnum(SubscriptionStatus, name="subscriptionstatus", create_type=False),
+        SQLEnum(SubscriptionStatus, name="subscriptionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=SubscriptionStatus.ACTIVE,
         nullable=False,
         index=True,
@@ -120,7 +120,7 @@ class NewsletterSubscription(Base):
 
     # Frequency preference
     frequency = Column(
-        SQLEnum(NewsletterFrequency, name="newsletterfrequency", create_type=False),
+        SQLEnum(NewsletterFrequency, name="newsletterfrequency", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=NewsletterFrequency.WEEKLY,
         nullable=False,
     )
@@ -129,7 +129,7 @@ class NewsletterSubscription(Base):
     consent_given = Column(Boolean, default=False, nullable=False)
     consent_date = Column(DateTime(timezone=True), nullable=True)
     consent_source = Column(
-        SQLEnum(MarketingConsentSource, name="marketingconsentsource", create_type=False),
+        SQLEnum(MarketingConsentSource, name="marketingconsentsource", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
     )
     consent_ip_address = Column(String(45), nullable=True)  # IPv6 compatible
@@ -143,7 +143,7 @@ class NewsletterSubscription(Base):
     unsubscribe_token = Column(String(64), nullable=False, unique=True, index=True)
     unsubscribed_at = Column(DateTime(timezone=True), nullable=True)
     unsubscribe_reason = Column(
-        SQLEnum(UnsubscribeReason, name="unsubscribereason", create_type=False),
+        SQLEnum(UnsubscribeReason, name="unsubscribereason", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
     )
     unsubscribe_feedback = Column(Text, nullable=True)
@@ -151,7 +151,7 @@ class NewsletterSubscription(Base):
     # Mailchimp integration
     mailchimp_member_id = Column(String(100), nullable=True, index=True)
     mailchimp_sync_status = Column(
-        SQLEnum(MailchimpSyncStatus, name="mailchimpsyncstatus", create_type=False),
+        SQLEnum(MailchimpSyncStatus, name="mailchimpsyncstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MailchimpSyncStatus.PENDING,
         nullable=False,
     )
@@ -307,7 +307,7 @@ class NewArrivalAlert(Base):
     # Delivery preferences
     delivery_method = Column(String(20), default="email", nullable=False)  # email, sms, both
     frequency = Column(
-        SQLEnum(NewsletterFrequency, name="newsletterfrequency", create_type=False),
+        SQLEnum(NewsletterFrequency, name="newsletterfrequency", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=NewsletterFrequency.WEEKLY,
         nullable=False,
     )

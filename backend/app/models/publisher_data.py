@@ -100,7 +100,7 @@ class Publisher(Base):
 
     # Publisher info
     publisher_type = Column(
-        SQLEnum(PublisherType, name="publishertype", create_type=False),
+        SQLEnum(PublisherType, name="publishertype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PublisherType.publisher,
         nullable=False,
     )
@@ -120,7 +120,7 @@ class Publisher(Base):
     # Contact and location info
     headquarters_location = Column(String(500), nullable=True)
     primary_region = Column(
-        SQLEnum(PublisherRegion, name="publisherregion", create_type=False),
+        SQLEnum(PublisherRegion, name="publisherregion", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PublisherRegion.north_america,
         nullable=True,
     )
@@ -134,7 +134,7 @@ class Publisher(Base):
 
     # Content rating info (publisher-specific)
     default_rating_system = Column(
-        SQLEnum(ContentRatingSystem, name="contentratingsystem", create_type=False),
+        SQLEnum(ContentRatingSystem, name="contentratingsystem", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
     )
     content_ratings_info = Column(Text, nullable=True)  # Description of rating scale

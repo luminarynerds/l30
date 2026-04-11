@@ -1,13 +1,13 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import type { components } from '@/api/generated/schema';
 
 // ==================== Fine Management Types ====================
 
-export type FineType = 'overdue' | 'lost_item' | 'damaged_item' | 'other'
-export type FineStatus = 'unpaid' | 'paid' | 'waived' | 'partial'
-export type PaymentMethod = 'cash' | 'card' | 'check' | 'online' | 'other'
-export type PaymentPlanFrequency = 'weekly' | 'biweekly' | 'monthly'
-export type PaymentPlanStatus = 'active' | 'completed' | 'cancelled' | 'defaulted'
-
+export type FineType = components['schemas']['FineType'];
+export type FineStatus = components['schemas']['FineStatus'];
+export type PaymentMethod = components['schemas']['PaymentMethod'];
+export type PaymentPlanFrequency = components['schemas']['PaymentPlanFrequency'];
+export type PaymentPlanStatus = components['schemas']['PaymentPlanStatus'];
 export interface Fine {
   id: number
   user_id: number

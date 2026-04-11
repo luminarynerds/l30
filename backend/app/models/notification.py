@@ -114,13 +114,13 @@ class Notification(Base):
     )
 
     notification_type = Column(
-        SQLEnum(NotificationType, name="notificationtype", create_type=False),
+        SQLEnum(NotificationType, name="notificationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
     )
 
     status = Column(
-        SQLEnum(NotificationStatus, name="notificationstatus", create_type=False),
+        SQLEnum(NotificationStatus, name="notificationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=NotificationStatus.PENDING,
         nullable=False,
         index=True,
@@ -153,7 +153,7 @@ class PatronNotification(Base):
     )
 
     category = Column(
-        SQLEnum(PatronNotificationCategory, name="patronnotificationcategory", create_type=False),
+        SQLEnum(PatronNotificationCategory, name="patronnotificationcategory", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
     )
@@ -299,12 +299,12 @@ class NotificationQueue(Base):
     )
 
     notification_type = Column(
-        SQLEnum(NotificationType, name="notificationtype", create_type=False),
+        SQLEnum(NotificationType, name="notificationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         index=True,
     )
 
     status = Column(
-        SQLEnum(NotificationStatus, name="notificationstatus", create_type=False),
+        SQLEnum(NotificationStatus, name="notificationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=NotificationStatus.PENDING,
         nullable=False,
         index=True,
@@ -342,7 +342,7 @@ class NotificationHistory(Base):
     )
 
     notification_type = Column(
-        SQLEnum(NotificationType, name="notificationtype", create_type=False),
+        SQLEnum(NotificationType, name="notificationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         index=True,
     )
 

@@ -34,7 +34,7 @@ class ReadingStatus(Base, TimestampMixin):
         index=True,
     )
     status = Column(
-        SQLEnum(ShelfStatus, name="shelfstatus", create_type=True),
+        SQLEnum(ShelfStatus, name="shelfstatus", create_type=True, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     started_at = Column(DateTime(timezone=True), nullable=True)

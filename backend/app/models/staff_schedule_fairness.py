@@ -94,8 +94,8 @@ class StaffShift(Base):
 
     # Shift details
     shift_date = Column(Date, nullable=False, index=True)
-    shift_type = Column(SQLEnum(ShiftType), nullable=False)
-    status = Column(SQLEnum(ShiftStatus), default=ShiftStatus.UNSCHEDULED, nullable=False)
+    shift_type = Column(SQLEnum(ShiftType, values_callable=lambda x: [e.value for e in x]), nullable=False)
+    status = Column(SQLEnum(ShiftStatus, values_callable=lambda x: [e.value for e in x]), default=ShiftStatus.UNSCHEDULED, nullable=False)
 
     # Time tracking
     scheduled_start = Column(Time, nullable=False)
@@ -143,8 +143,8 @@ class ShiftPreference(Base):
 
     # Preference details
     day_of_week = Column(String(20), nullable=True)  # monday-sunday, null = all days
-    shift_type = Column(SQLEnum(ShiftType), nullable=True)  # null = all shifts
-    preference_type = Column(SQLEnum(PreferenceType), nullable=False)
+    shift_type = Column(SQLEnum(ShiftType, values_callable=lambda x: [e.value for e in x]), nullable=True)  # null = all shifts
+    preference_type = Column(SQLEnum(PreferenceType, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Time preferences
     preferred_start_time = Column(Time, nullable=True)
@@ -179,7 +179,7 @@ class FairnessPolicy(Base):
     branch_id = Column(Integer, nullable=True, index=True)  # Null = system-wide
 
     # Policy details
-    policy_type = Column(SQLEnum(FairnessPolicyType), nullable=False, index=True)
+    policy_type = Column(SQLEnum(FairnessPolicyType, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
 
@@ -192,7 +192,7 @@ class FairnessPolicy(Base):
 
     # Enforcement
     is_active = Column(Boolean, default=True, nullable=False)
-    violation_type = Column(SQLEnum(ViolationType), nullable=False)
+    violation_type = Column(SQLEnum(ViolationType, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Dates
     effective_date = Column(Date, nullable=False)
@@ -269,7 +269,7 @@ class ShiftConstraintViolation(Base):
     policy_id = Column(Integer, ForeignKey("fairness_policies.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Violation details
-    violation_type = Column(SQLEnum(ViolationType), nullable=False)
+    violation_type = Column(SQLEnum(ViolationType, values_callable=lambda x: [e.value for e in x]), nullable=False)
     description = Column(Text, nullable=False)
 
     # Affected shift(s)

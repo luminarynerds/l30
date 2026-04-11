@@ -89,7 +89,7 @@ class BuildingStatusLog(Base):
 
     # Status information
     status = Column(
-        SQLEnum(BuildingStatus),
+        SQLEnum(BuildingStatus, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
         default=BuildingStatus.OPEN
@@ -134,19 +134,19 @@ class EmergencyIncident(Base):
 
     # Incident classification
     incident_type = Column(
-        SQLEnum(IncidentType),
+        SQLEnum(IncidentType, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
     severity = Column(
-        SQLEnum(IncidentSeverity),
+        SQLEnum(IncidentSeverity, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
 
     # Response protocol
     response_type = Column(
-        SQLEnum(ResponseType),
+        SQLEnum(ResponseType, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
@@ -154,7 +154,7 @@ class EmergencyIncident(Base):
     # Location and context
     location_description = Column(String(255))
     building_status_at_incident = Column(
-        SQLEnum(BuildingStatus),
+        SQLEnum(BuildingStatus, values_callable=lambda x: [e.value for e in x]),
         default=BuildingStatus.CLOSED
     )
 
@@ -226,7 +226,7 @@ class EmergencyContact(Base):
 
     # Contact type
     contact_type = Column(
-        SQLEnum(ContactType),
+        SQLEnum(ContactType, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
@@ -396,7 +396,7 @@ class IncidentFollowUp(Base):
 
     # Status
     status = Column(
-        SQLEnum(FollowUpStatus),
+        SQLEnum(FollowUpStatus, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=FollowUpStatus.PENDING,
         index=True

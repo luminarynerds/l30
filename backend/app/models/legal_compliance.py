@@ -190,7 +190,7 @@ class LegalDocument(Base):
         index=True
     )
     category = Column(
-        SQLEnum(DocumentCategory, name="documentcategory", create_type=False),
+        SQLEnum(DocumentCategory, name="documentcategory", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
@@ -202,7 +202,7 @@ class LegalDocument(Base):
 
     # Status
     status = Column(
-        SQLEnum(DocumentStatus, name="documentstatus", create_type=False),
+        SQLEnum(DocumentStatus, name="documentstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=DocumentStatus.draft,
         nullable=False,
         index=True
@@ -346,7 +346,7 @@ class LegalComplianceRequirement(Base):
     title = Column(String(500), nullable=False, index=True)
     requirement_code = Column(String(100), unique=True, index=True)
     requirement_type = Column(
-        SQLEnum(RequirementType, name="requirementtype", create_type=False),
+        SQLEnum(RequirementType, name="requirementtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
@@ -358,7 +358,7 @@ class LegalComplianceRequirement(Base):
 
     # Compliance details
     compliance_status = Column(
-        SQLEnum(ComplianceStatus, name="compliancestatus", create_type=False),
+        SQLEnum(ComplianceStatus, name="compliancestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ComplianceStatus.under_review,
         nullable=False,
         index=True
@@ -519,7 +519,7 @@ class DocumentAuditLog(Base):
 
     # Event details
     event_type = Column(
-        SQLEnum(AuditEventType, name="auditeventtype", create_type=False),
+        SQLEnum(AuditEventType, name="auditeventtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
@@ -571,7 +571,7 @@ class DocumentReviewCycle(Base):
 
     # Review cycle info
     review_frequency = Column(
-        SQLEnum(ReviewFrequency, name="reviewfrequency", create_type=False),
+        SQLEnum(ReviewFrequency, name="reviewfrequency", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -583,7 +583,7 @@ class DocumentReviewCycle(Base):
 
     # Status
     status = Column(
-        SQLEnum(ReviewStatus, name="doc_reviewstatus", create_type=False),
+        SQLEnum(ReviewStatus, name="doc_reviewstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ReviewStatus.pending,
         nullable=False,
         index=True
@@ -652,7 +652,7 @@ class DocumentReview(Base):
     # Review details
     review_date = Column(Date, nullable=False)
     status = Column(
-        SQLEnum(ReviewStatus, name="reviewstatus", create_type=False),
+        SQLEnum(ReviewStatus, name="reviewstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -746,14 +746,14 @@ class ComplianceAlert(Base):
     title = Column(String(500), nullable=False)
     message = Column(Text, nullable=False)
     severity = Column(
-        SQLEnum(AlertSeverity, name="alertseverity", create_type=False),
+        SQLEnum(AlertSeverity, name="alertseverity", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
 
     # Status
     status = Column(
-        SQLEnum(AlertStatus, name="alertstatus", create_type=False),
+        SQLEnum(AlertStatus, name="alertstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=AlertStatus.active,
         nullable=False,
         index=True
@@ -835,7 +835,7 @@ class RegulatoryChange(Base):
     # Change identification
     title = Column(String(500), nullable=False, index=True)
     change_type = Column(
-        SQLEnum(ChangeType, name="changetype", create_type=False),
+        SQLEnum(ChangeType, name="changetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )
@@ -924,7 +924,7 @@ class PolicyEnforcementTracking(Base):
 
     # Enforcement action
     action_taken = Column(
-        SQLEnum(EnforcementAction, name="enforcementaction", create_type=False),
+        SQLEnum(EnforcementAction, name="enforcementaction", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     action_date = Column(Date, nullable=False)

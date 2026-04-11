@@ -73,7 +73,13 @@ async def extract_sql_from_models():
                 ename = col.type.name
                 if ename not in seen_enums and col.type.enums:
                     seen_enums.add(ename)
-                    vals = ", ".join(f"'{v}'" for v in col.type.enums)
+                    # col.type.enums returns enum NAMES (uppercase), not VALUES.
+                    # Use the Python enum class's .value to get correct lowercase values.
+                    enum_class = getattr(col.type, 'enum_class', None)
+                    if enum_class is not None:
+                        vals = ", ".join(f"'{m.value}'" for m in enum_class)
+                    else:
+                        vals = ", ".join(f"'{v}'" for v in col.type.enums)
                     enum_stmts.append(f"DO $$ BEGIN\n    CREATE TYPE {ename} AS ENUM ({vals});\nEXCEPTION WHEN duplicate_object THEN null;\nEND $$;")
         # Table DDL
         try:

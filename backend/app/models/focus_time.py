@@ -76,11 +76,11 @@ class FocusTimeBlock(Base, TimestampMixin):
     # Schedule details
     start_time = Column(DateTime, nullable=False, index=True)
     end_time = Column(DateTime, nullable=False, index=True)
-    work_type = Column(SQLEnum(FocusWorkType), nullable=False)
+    work_type = Column(SQLEnum(FocusWorkType, values_callable=lambda x: [e.value for e in x]), nullable=False)
     description = Column(Text, nullable=True)
 
     # Status tracking
-    status = Column(SQLEnum(FocusTimeStatus), nullable=False, default=FocusTimeStatus.PENDING_APPROVAL, index=True)
+    status = Column(SQLEnum(FocusTimeStatus, values_callable=lambda x: [e.value for e in x]), nullable=False, default=FocusTimeStatus.PENDING_APPROVAL, index=True)
     requires_approval = Column(Boolean, default=True)
 
     # Recurring support
@@ -130,7 +130,7 @@ class FocusTimeApproval(Base):
     manager_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Approval details
-    status = Column(SQLEnum(ApprovalStatus), nullable=False, default=ApprovalStatus.PENDING, index=True)
+    status = Column(SQLEnum(ApprovalStatus, values_callable=lambda x: [e.value for e in x]), nullable=False, default=ApprovalStatus.PENDING, index=True)
     decision_comment = Column(Text, nullable=True)
     conditions = Column(JSON, nullable=True)  # Optional conditions attached to approval
 
@@ -158,7 +158,7 @@ class FocusTimeOverride(Base):
     overridden_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Override details
-    reason = Column(SQLEnum(OverrideReason), nullable=False, index=True)
+    reason = Column(SQLEnum(OverrideReason, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     description = Column(Text, nullable=False)
     urgency_level = Column(Integer, nullable=True)  # 1-5 scale
 

@@ -127,11 +127,11 @@ class TechAssistanceBooking(Base):
 
     # Topic and skill level
     topic = Column(
-        SQLEnum(TechTopic, name="techtopic", create_type=False),
+        SQLEnum(TechTopic, name="techtopic", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     skill_level = Column(
-        SQLEnum(SkillLevel, name="skilllevel", create_type=False),
+        SQLEnum(SkillLevel, name="skilllevel", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=SkillLevel.beginner,
         nullable=False
     )
@@ -147,7 +147,7 @@ class TechAssistanceBooking(Base):
 
     # Status
     status = Column(
-        SQLEnum(BookingStatus, name="bookingstatus", create_type=False),
+        SQLEnum(BookingStatus, name="bookingstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=BookingStatus.pending,
         nullable=False
     )
@@ -259,7 +259,7 @@ class TechFollowUpBooking(Base):
 
     # Status of follow-up planning
     status = Column(
-        SQLEnum(FollowUpStatus, name="followupstatus", create_type=False),
+        SQLEnum(FollowUpStatus, name="followupstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=FollowUpStatus.not_needed,
         nullable=False
     )

@@ -48,13 +48,13 @@ class ThreatAlert(Base):
 
     # Alert metadata
     threat_type = Column(
-        SQLEnum(ThreatType),
+        SQLEnum(ThreatType, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
         default=ThreatType.OTHER
     )
     threat_level = Column(
-        SQLEnum(ThreatLevel),
+        SQLEnum(ThreatLevel, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
         default=ThreatLevel.SHELTER_IN_PLACE
