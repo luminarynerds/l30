@@ -414,15 +414,15 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className={`w-5 h-5 ${reduceMotion ? '' : 'animate-spin'}`} aria-hidden="true" />
-                      Signing you in...
+                      <Loader2 className="w-5 h-5 animate-spin text-white" aria-hidden="true" />
+                      <span className="text-white">Signing you in...</span>
                     </>
                   ) : (
-                    'Sign In'
+                    <span style={{ color: '#fff' }}>Sign In</span>
                   )}
                 </button>
 
@@ -595,15 +595,15 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className={`w-5 h-5 ${reduceMotion ? '' : 'animate-spin'}`} aria-hidden="true" />
-                      Creating your account...
+                      <Loader2 className="w-5 h-5 animate-spin text-white" aria-hidden="true" />
+                      <span className="text-white">Creating your account...</span>
                     </>
                   ) : (
-                    'Create Account'
+                    <span style={{ color: '#fff' }}>Create Account</span>
                   )}
                 </button>
 
