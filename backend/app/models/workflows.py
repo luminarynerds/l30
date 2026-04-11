@@ -98,7 +98,7 @@ class Workflow(Base, TimestampMixin):
     )
 
     # Trigger configuration
-    trigger = Column(SQLEnum(TriggerType), nullable=False, default=TriggerType.manual)
+    trigger = Column(SQLEnum(TriggerType, values_callable=lambda x: [e.value for e in x]), nullable=False, default=TriggerType.manual)
     trigger_config = Column(JSON, nullable=True)  # event_type, cron_expression, etc.
 
     # State
@@ -152,8 +152,8 @@ class WorkflowStep(Base, TimestampMixin):
     name = Column(String(255), nullable=True)
 
     # Step type and sub-type
-    step_type = Column(SQLEnum(StepType), nullable=False)
-    action_type = Column(SQLEnum(ActionType), nullable=True)
+    step_type = Column(SQLEnum(StepType, values_callable=lambda x: [e.value for e in x]), nullable=False)
+    action_type = Column(SQLEnum(ActionType, values_callable=lambda x: [e.value for e in x]), nullable=True)
 
     # Condition expression (for condition steps)
     condition = Column(Text, nullable=True)
@@ -211,7 +211,7 @@ class WorkflowExecution(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(ExecutionStatus),
+        SQLEnum(ExecutionStatus, values_callable=lambda x: [e.value for e in x]),
         default=ExecutionStatus.running,
     )
     current_step = Column(Integer, nullable=True)

@@ -76,13 +76,13 @@ class BookChallenge(TimestampMixin, Base):
 
     # Challenge details
     status = Column(
-        SQLEnum(ChallengeStatus),
+        SQLEnum(ChallengeStatus, values_callable=lambda x: [e.value for e in x]),
         default=ChallengeStatus.RECEIVED,
         nullable=False,
         index=True
     )
     primary_reason = Column(
-        SQLEnum(ChallengeReason),
+        SQLEnum(ChallengeReason, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     additional_reasons = Column(Text, nullable=True)  # JSON array of additional reasons
@@ -97,7 +97,7 @@ class BookChallenge(TimestampMixin, Base):
     date_received = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     date_resolved = Column(DateTime(timezone=True), nullable=True)
     outcome = Column(
-        SQLEnum(ChallengeOutcome),
+        SQLEnum(ChallengeOutcome, values_callable=lambda x: [e.value for e in x]),
         default=ChallengeOutcome.PENDING,
         nullable=False
     )

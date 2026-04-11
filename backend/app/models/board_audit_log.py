@@ -137,7 +137,7 @@ class BoardAuditLog(Base):
     )
 
     # What action was performed
-    action = Column(SQLEnum(BoardAuditAction), nullable=False, index=True)
+    action = Column(SQLEnum(BoardAuditAction, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
 
     # What entity type was affected (e.g., "Meeting", "Motion", "Vote")
     entity_type = Column(String(50), nullable=False, index=True)

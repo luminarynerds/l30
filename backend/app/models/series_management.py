@@ -98,7 +98,7 @@ class SeriesReadingOrder(Base):
     # Series identification
     series_title = Column(String(500), nullable=False, index=True)
     series_type = Column(
-        SQLEnum(SeriesType, name="seriestype", create_type=False),
+        SQLEnum(SeriesType, name="seriestype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=SeriesType.main_series,
         nullable=False
     )
@@ -283,7 +283,7 @@ class SeriesWaitlist(Base):
 
     # Waitlist status
     status = Column(
-        SQLEnum(WaitlistStatus, name="waitliststatus", create_type=False),
+        SQLEnum(WaitlistStatus, name="waitliststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=WaitlistStatus.active,
         nullable=False
     )
@@ -349,7 +349,7 @@ class SeriesRecommendation(Base, TimestampMixin):
 
     # Recommendation metadata
     reason = Column(
-        SQLEnum(RecommendationReason, name="recommendationreason", create_type=False),
+        SQLEnum(RecommendationReason, name="recommendationreason", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     confidence_score = Column(Float, default=0.5, nullable=False)  # 0.0-1.0
@@ -401,7 +401,7 @@ class SeriesNotificationRule(Base):
 
     # Notification trigger
     trigger_type = Column(
-        SQLEnum(NotificationTrigger, name="notificationtrigger", create_type=False),
+        SQLEnum(NotificationTrigger, name="notificationtrigger", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     trigger_metadata = Column(JSONB, nullable=True)  # Additional trigger details

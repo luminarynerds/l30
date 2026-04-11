@@ -156,7 +156,7 @@ class MakerspaceResource(Base):
     name = Column(String(200), nullable=False, index=True)
     description = Column(Text, nullable=True)
     resource_type = Column(
-        SQLEnum(ResourceType, name="resourcetype", create_type=False),
+        SQLEnum(ResourceType, name="resourcetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -169,7 +169,7 @@ class MakerspaceResource(Base):
 
     # Status
     status = Column(
-        SQLEnum(ResourceStatus, name="resourcestatus", create_type=False),
+        SQLEnum(ResourceStatus, name="resourcestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ResourceStatus.available,
         nullable=False
     )
@@ -308,7 +308,7 @@ class MakerspaceCertification(Base, TimestampMixin):
     )
 
     status = Column(
-        SQLEnum(CertificationStatus, name="certificationstatus", create_type=False),
+        SQLEnum(CertificationStatus, name="certificationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CertificationStatus.pending,
         nullable=False
     )
@@ -377,7 +377,7 @@ class MakerspaceReservation(Base):
     )
 
     status = Column(
-        SQLEnum(ReservationStatus, name="reservationstatus", create_type=False),
+        SQLEnum(ReservationStatus, name="reservationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ReservationStatus.pending,
         nullable=False
     )
@@ -401,7 +401,7 @@ class MakerspaceReservation(Base):
 
     # Payment
     payment_status = Column(
-        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False),
+        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PaymentStatus.pending,
         nullable=False
     )
@@ -465,12 +465,12 @@ class MakerspaceJob(Base):
     )
 
     status = Column(
-        SQLEnum(JobStatus, name="jobstatus", create_type=False),
+        SQLEnum(JobStatus, name="jobstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=JobStatus.submitted,
         nullable=False
     )
     priority = Column(
-        SQLEnum(JobPriority, name="jobpriority", create_type=False),
+        SQLEnum(JobPriority, name="jobpriority", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=JobPriority.normal,
         nullable=False
     )
@@ -511,7 +511,7 @@ class MakerspaceJob(Base):
 
     # Payment
     payment_status = Column(
-        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False),
+        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PaymentStatus.pending,
         nullable=False
     )
@@ -585,7 +585,7 @@ class MakerspacePayment(Base):
     payment_method = Column(String(50), nullable=False)  # cash, card, account_credit
 
     status = Column(
-        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False),
+        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PaymentStatus.pending,
         nullable=False
     )
@@ -642,7 +642,7 @@ class ConsumableItem(Base):
 
     # Inventory
     unit = Column(
-        SQLEnum(ConsumableUnit, name="consumableunit", create_type=False),
+        SQLEnum(ConsumableUnit, name="consumableunit", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ConsumableUnit.grams,
         nullable=False
     )
@@ -743,7 +743,7 @@ class SafetyIncident(Base):
     # Incident details
     incident_date = Column(DateTime(timezone=True), nullable=False)
     severity = Column(
-        SQLEnum(IncidentSeverity, name="incidentseverity", create_type=False),
+        SQLEnum(IncidentSeverity, name="incidentseverity", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=IncidentSeverity.minor,
         nullable=False
     )
@@ -837,7 +837,7 @@ class MakerspaceWaitlist(Base):
     flexible_dates = Column(Boolean, default=False, nullable=False)  # Willing to take alternate dates
 
     status = Column(
-        SQLEnum(WaitlistStatus, name="waitliststatus", create_type=False),
+        SQLEnum(WaitlistStatus, name="waitliststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=WaitlistStatus.waiting,
         nullable=False
     )
@@ -934,7 +934,7 @@ class MakerspaceWorkshop(Base):
 
     # Requirements
     skill_level = Column(
-        SQLEnum(WorkshopLevel, name="workshoplevel", create_type=False),
+        SQLEnum(WorkshopLevel, name="workshoplevel", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=WorkshopLevel.beginner,
         nullable=False
     )
@@ -955,7 +955,7 @@ class MakerspaceWorkshop(Base):
 
     # Status
     status = Column(
-        SQLEnum(WorkshopStatus, name="workshopstatus", create_type=False),
+        SQLEnum(WorkshopStatus, name="workshopstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=WorkshopStatus.draft,
         nullable=False
     )
@@ -1035,7 +1035,7 @@ class WorkshopRegistration(Base, TimestampMixin):
     )
 
     status = Column(
-        SQLEnum(RegistrationStatus, name="workshopregistrationstatus", create_type=False),
+        SQLEnum(RegistrationStatus, name="workshopregistrationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=RegistrationStatus.registered,
         nullable=False
     )
@@ -1049,7 +1049,7 @@ class WorkshopRegistration(Base, TimestampMixin):
 
     # Payment (if fee required)
     payment_status = Column(
-        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False),
+        SQLEnum(PaymentStatus, name="makerspacepaystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PaymentStatus.pending,
         nullable=False
     )
@@ -1110,12 +1110,12 @@ class MakerspaceEquipmentMaintenance(Base):
     )
 
     maintenance_type = Column(
-        SQLEnum(MaintenanceType, name="maintenancetype", create_type=False),
+        SQLEnum(MaintenanceType, name="maintenancetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MaintenanceType.preventive,
         nullable=False
     )
     status = Column(
-        SQLEnum(MaintenanceStatus, name="maintenancestatus", create_type=False),
+        SQLEnum(MaintenanceStatus, name="maintenancestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MaintenanceStatus.scheduled,
         nullable=False
     )

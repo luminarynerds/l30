@@ -63,11 +63,11 @@ class VersionHistory(Base, TimestampMixin):
     id = Column(Integer, primary_key=True, index=True)
 
     # Entity identification
-    entity_type = Column(SQLEnum(EntityType), nullable=False, index=True)
+    entity_type = Column(SQLEnum(EntityType, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     entity_id = Column(Integer, nullable=False, index=True)
 
     # Change tracking
-    change_type = Column(SQLEnum(ChangeType), nullable=False)
+    change_type = Column(SQLEnum(ChangeType, values_callable=lambda x: [e.value for e in x]), nullable=False)
     version_number = Column(Integer, nullable=False)  # 1, 2, 3, etc.
 
     # Who made the change and context

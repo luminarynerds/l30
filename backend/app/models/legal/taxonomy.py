@@ -115,7 +115,7 @@ class LegalGuide(Base):
 
     # Reading level
     reading_level = Column(
-        SQLEnum(GuideReadingLevel, name="guidereadinglevel", create_type=False),
+        SQLEnum(GuideReadingLevel, name="guidereadinglevel", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=GuideReadingLevel.middle_school
     )
 
@@ -203,7 +203,7 @@ class DeadlineRule(Base):
 
     # Deadline type
     deadline_type = Column(
-        SQLEnum(DeadlineType, name="deadlinetype", create_type=False),
+        SQLEnum(DeadlineType, name="deadlinetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -385,7 +385,7 @@ class LegalContentFeedback(Base):
 
     # Feedback type
     feedback_type = Column(
-        SQLEnum(FeedbackType, name="feedbacktype", create_type=False),
+        SQLEnum(FeedbackType, name="feedbacktype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 

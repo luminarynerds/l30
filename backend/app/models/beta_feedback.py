@@ -42,9 +42,9 @@ class BetaFeedback(Base):
     __tablename__ = "beta_feedback"
 
     id = Column(Integer, primary_key=True, index=True)
-    type = Column(SQLEnum(FeedbackType, name="beta_feedbacktype", create_type=False), nullable=False, index=True)
-    status = Column(SQLEnum(FeedbackStatus, name="feedbackstatus", create_type=False), default=FeedbackStatus.NEW, nullable=False)
-    priority = Column(SQLEnum(FeedbackPriority, name="feedbackpriority", create_type=False), default=FeedbackPriority.MEDIUM, nullable=False)
+    type = Column(SQLEnum(FeedbackType, name="beta_feedbacktype", create_type=False, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
+    status = Column(SQLEnum(FeedbackStatus, name="feedbackstatus", create_type=False, values_callable=lambda x: [e.value for e in x]), default=FeedbackStatus.NEW, nullable=False)
+    priority = Column(SQLEnum(FeedbackPriority, name="feedbackpriority", create_type=False, values_callable=lambda x: [e.value for e in x]), default=FeedbackPriority.MEDIUM, nullable=False)
 
     # Content
     subject = Column(String(200), nullable=False)

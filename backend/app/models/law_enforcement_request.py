@@ -120,7 +120,7 @@ class LawEnforcementRequest(Base):
 
     # Request details
     request_type = Column(
-        SQLEnum(RequestType),
+        SQLEnum(RequestType, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     date_received = Column(DateTime(timezone=True), nullable=False)
@@ -142,7 +142,7 @@ class LawEnforcementRequest(Base):
 
     # Legal review
     legal_review_status = Column(
-        SQLEnum(LegalReviewStatus),
+        SQLEnum(LegalReviewStatus, values_callable=lambda x: [e.value for e in x]),
         default=LegalReviewStatus.PENDING_REVIEW,
         nullable=False,
         index=True
@@ -157,7 +157,7 @@ class LawEnforcementRequest(Base):
 
     # Workflow status
     workflow_status = Column(
-        SQLEnum(WorkflowStatus),
+        SQLEnum(WorkflowStatus, values_callable=lambda x: [e.value for e in x]),
         default=WorkflowStatus.RECEIVED,
         nullable=False
     )
@@ -245,7 +245,7 @@ class LawEnforcementAuditLog(Base):
     )
 
     # What action was taken
-    action = Column(SQLEnum(AuditActionType), nullable=False)
+    action = Column(SQLEnum(AuditActionType, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Who performed the action
     performed_by_id = Column(
@@ -305,7 +305,7 @@ class LawEnforcementChecklist(Base):
         nullable=False
     )
 
-    item_type = Column(SQLEnum(ChecklistItemType), nullable=False)
+    item_type = Column(SQLEnum(ChecklistItemType, values_callable=lambda x: [e.value for e in x]), nullable=False)
     item_description = Column(String(500), nullable=False)
 
     # Completion tracking

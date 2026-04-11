@@ -163,14 +163,14 @@ class Volunteer(Base):
 
     # Volunteer status
     status = Column(
-        SQLEnum(VolunteerStatus, name="volunteerstatus", create_type=False),
+        SQLEnum(VolunteerStatus, name="volunteerstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=VolunteerStatus.pending_background,
         nullable=False
     )
 
     # Volunteer roles and categories
     primary_role_category = Column(
-        SQLEnum(VolunteerRoleCategory, name="volunteerrolecategory", create_type=False),
+        SQLEnum(VolunteerRoleCategory, name="volunteerrolecategory", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     secondary_role_categories = Column(ARRAY(String), default=[], nullable=False)
@@ -228,7 +228,7 @@ class VolunteerApplication(Base):
 
     # Application status
     status = Column(
-        SQLEnum(VolunteerApplicationStatus, name="volunteerapplicationstatus", create_type=False),
+        SQLEnum(VolunteerApplicationStatus, name="volunteerapplicationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=VolunteerApplicationStatus.draft,
         nullable=False
     )
@@ -318,7 +318,7 @@ class BackgroundCheck(Base):
 
     # Check status
     status = Column(
-        SQLEnum(BackgroundCheckStatus, name="backgroundcheckstatus", create_type=False),
+        SQLEnum(BackgroundCheckStatus, name="backgroundcheckstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=BackgroundCheckStatus.not_started,
         nullable=False, index=True
     )
@@ -392,7 +392,7 @@ class TrainingRecord(Base):
 
     # Training status
     status = Column(
-        SQLEnum(TrainingStatus, name="trainingstatus", create_type=False),
+        SQLEnum(TrainingStatus, name="trainingstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=TrainingStatus.not_started,
         nullable=False
     )
@@ -443,7 +443,7 @@ class AvailabilityPreference(Base):
 
     # Availability type
     availability_type = Column(
-        SQLEnum(AvailabilityType, name="availabilitytype", create_type=False),
+        SQLEnum(AvailabilityType, name="availabilitytype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=AvailabilityType.specific_days,
         nullable=False
     )
@@ -483,7 +483,7 @@ class VolunteerShift(Base):
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
     role_category = Column(
-        SQLEnum(VolunteerRoleCategory, name="volunteerrolecategory", create_type=False),
+        SQLEnum(VolunteerRoleCategory, name="volunteerrolecategory", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -544,7 +544,7 @@ class ShiftSignup(Base):
 
     # Signup status
     status = Column(
-        SQLEnum(ShiftSignupStatus, name="shiftsignupstatus", create_type=False),
+        SQLEnum(ShiftSignupStatus, name="shiftsignupstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ShiftSignupStatus.pending,
         nullable=False
     )
@@ -611,7 +611,7 @@ class SkillOpportunity(Base):
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
     role_category = Column(
-        SQLEnum(VolunteerRoleCategory, name="volunteerrolecategory", create_type=False),
+        SQLEnum(VolunteerRoleCategory, name="volunteerrolecategory", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -688,7 +688,7 @@ class GeneralVolunteerHourLog(Base):
 
     # Status
     status = Column(
-        SQLEnum(HourLogStatus, name="hourlogstatus", create_type=False),
+        SQLEnum(HourLogStatus, name="hourlogstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=HourLogStatus.pending,
         nullable=False
     )
@@ -733,7 +733,7 @@ class VolunteerMilestone(Base):
 
     # Milestone type
     milestone_type = Column(
-        SQLEnum(MilestoneType, name="milestonetype", create_type=False),
+        SQLEnum(MilestoneType, name="milestonetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -768,7 +768,7 @@ class RecognitionAward(Base):
     # Award details
     award_name = Column(String(255), nullable=False)
     award_type = Column(
-        SQLEnum(AppreciationType, name="appreciationtype", create_type=False),
+        SQLEnum(AppreciationType, name="appreciationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     description = Column(Text, nullable=True)
@@ -806,7 +806,7 @@ class VolunteerCommunication(Base):
     subject = Column(String(500), nullable=False)
     message_body = Column(Text, nullable=False)
     communication_type = Column(
-        SQLEnum(CommunicationType, name="communicationtype", create_type=False),
+        SQLEnum(CommunicationType, name="communicationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -906,7 +906,7 @@ class AppreciationRecord(Base):
 
     # Appreciation details
     appreciation_type = Column(
-        SQLEnum(AppreciationType, name="appreciationtype", create_type=False),
+        SQLEnum(AppreciationType, name="appreciationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     description = Column(Text, nullable=False)

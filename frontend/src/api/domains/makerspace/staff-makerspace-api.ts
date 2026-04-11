@@ -1,4 +1,5 @@
 import { fetchApi } from '@/lib/api-client'
+import type { components } from '@/api/generated/schema';
 import type {
   ResourceType,
   ResourceStatus,
@@ -12,16 +13,13 @@ import type {
 
 // ==================== Enums ====================
 
-export type IncidentSeverity = 'minor' | 'moderate' | 'serious' | 'critical'
-
+export type IncidentSeverity = components['schemas']['IncidentSeverity'];
 export type MaintenanceType = 'preventive' | 'corrective' | 'emergency' | 'calibration' | 'inspection'
 
 export type MaintenanceStatus = 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'overdue'
 
-export type ConsumableUnit = 'grams' | 'meters' | 'units' | 'milliliters' | 'sheets' | 'rolls'
-
-export type JobPriority = 'low' | 'normal' | 'high' | 'urgent'
-
+export type ConsumableUnit = components['schemas']['ConsumableUnit'];
+export type JobPriority = components['schemas']['JobPriority'];
 // ==================== Resource Types ====================
 
 export interface ResourceCreate {

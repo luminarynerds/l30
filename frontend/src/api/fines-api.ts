@@ -1,4 +1,5 @@
 import { API_BASE as API_ROOT } from '@/api/types'
+import type { components } from '@/api/generated/schema';
 /**
  * Fine Management API client.
  *
@@ -10,13 +11,12 @@ const API_BASE = `${API_ROOT}/staff/fines`
 
 // ============ Types ============
 
-export type FineStatus = 'unpaid' | 'paid' | 'waived' | 'partial'
-export type FineType = 'overdue' | 'lost_item' | 'damaged_item' | 'other'
-export type PaymentMethod = 'cash' | 'card' | 'check' | 'online' | 'waiver' | 'reading_minutes' | 'other'
+export type FineStatus = components['schemas']['FineStatus'];
+export type FineType = components['schemas']['FineType'];
+export type PaymentMethod = components['schemas']['PaymentMethod'];
 export type CheckClearanceStatus = 'pending' | 'cleared' | 'bounced'
-export type PaymentPlanStatus = 'active' | 'completed' | 'cancelled' | 'defaulted'
-export type PaymentPlanFrequency = 'weekly' | 'biweekly' | 'monthly'
-
+export type PaymentPlanStatus = components['schemas']['PaymentPlanStatus'];
+export type PaymentPlanFrequency = components['schemas']['PaymentPlanFrequency'];
 export interface Fine {
   id: number
   user_id: number

@@ -128,11 +128,11 @@ class SignageDisplay(Base, TimestampMixin):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
-    display_type = Column(SQLEnum(SignageDisplayType), default=SignageDisplayType.wall_mounted)
+    display_type = Column(SQLEnum(SignageDisplayType, values_callable=lambda x: [e.value for e in x]), default=SignageDisplayType.wall_mounted)
     location_description = Column(String(500), nullable=False)
     location_lat = Column(Float, nullable=True)
     location_lon = Column(Float, nullable=True)
-    status = Column(SQLEnum(SignageDisplayStatus), default=SignageDisplayStatus.active)
+    status = Column(SQLEnum(SignageDisplayStatus, values_callable=lambda x: [e.value for e in x]), default=SignageDisplayStatus.active)
 
     # Display configuration
     width_pixels = Column(Integer, default=1920)
@@ -225,7 +225,7 @@ class SignageContent(Base, TimestampMixin):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
-    content_type = Column(SQLEnum(SignageContentType), default=SignageContentType.announcement)
+    content_type = Column(SQLEnum(SignageContentType, values_callable=lambda x: [e.value for e in x]), default=SignageContentType.announcement)
 
     # Content data
     html_content = Column(Text, nullable=True)
@@ -247,7 +247,7 @@ class SignageContent(Base, TimestampMixin):
 
     # Approval workflow
     approval_status = Column(
-        SQLEnum(SignageApprovalStatus), default=SignageApprovalStatus.draft
+        SQLEnum(SignageApprovalStatus, values_callable=lambda x: [e.value for e in x]), default=SignageApprovalStatus.draft
     )
     rejection_reason = Column(Text, nullable=True)
     reviewed_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
@@ -291,7 +291,7 @@ class SignageSchedule(Base):
 
     # Schedule type
     schedule_type = Column(
-        SQLEnum(SignageScheduleType), default=SignageScheduleType.one_time
+        SQLEnum(SignageScheduleType, values_callable=lambda x: [e.value for e in x]), default=SignageScheduleType.one_time
     )
 
     # Timing

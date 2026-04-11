@@ -104,7 +104,7 @@ class PartnerLibrary(Base, TimestampMixin):
 
     # Reciprocal lending terms
     status = Column(
-        SQLEnum(PartnerLibraryStatus, name="partnerlibrarystatus", create_type=False),
+        SQLEnum(PartnerLibraryStatus, name="partnerlibrarystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PartnerLibraryStatus.active,
         nullable=False,
     )
@@ -145,7 +145,7 @@ class ILLRequest(Base, TimestampMixin):
 
     # What type (borrow from / lend to partner)
     request_type = Column(
-        SQLEnum(ILLRequestType, name="illrequesttype", create_type=False),
+        SQLEnum(ILLRequestType, name="illrequesttype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
 
@@ -173,7 +173,7 @@ class ILLRequest(Base, TimestampMixin):
 
     # Status tracking
     status = Column(
-        SQLEnum(ILLRequestStatus, name="illrequeststatus", create_type=False),
+        SQLEnum(ILLRequestStatus, name="illrequeststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ILLRequestStatus.pending,
         nullable=False,
     )
@@ -194,7 +194,7 @@ class ILLRequest(Base, TimestampMixin):
 
     # Shipping
     shipping_method = Column(
-        SQLEnum(ShippingMethod, name="illshippingmethod", create_type=False),
+        SQLEnum(ShippingMethod, name="illshippingmethod", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
     )
     outbound_tracking = Column(String(255), nullable=True)
@@ -241,7 +241,7 @@ class ILLTrackingUpdate(Base, TimestampMixin):
         Integer, ForeignKey("ill_requests.id", ondelete="CASCADE"), nullable=False
     )
     status = Column(
-        SQLEnum(ILLRequestStatus, name="illrequeststatus", create_type=False),
+        SQLEnum(ILLRequestStatus, name="illrequeststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     message = Column(Text, nullable=False)
@@ -272,7 +272,7 @@ class ILLCostRecord(Base, TimestampMixin):
         Integer, ForeignKey("ill_requests.id", ondelete="CASCADE"), nullable=False
     )
     category = Column(
-        SQLEnum(ILLCostCategory, name="illcostcategory", create_type=False),
+        SQLEnum(ILLCostCategory, name="illcostcategory", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     description = Column(String(500), nullable=True)

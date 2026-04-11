@@ -118,7 +118,7 @@ class TeenVolunteer(TimestampMixin, Base):
 
     # Enrollment status
     status = Column(
-        SQLEnum(TeenVolunteerStatus, name="teenvolunteerstatus", create_type=False),
+        SQLEnum(TeenVolunteerStatus, name="teenvolunteerstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=TeenVolunteerStatus.pending_approval,
         nullable=False
     )
@@ -270,7 +270,7 @@ class ParentGuardianConsent(Base):
 
     # Consent status
     status = Column(
-        SQLEnum(ConsentStatus, name="consentstatus", create_type=False),
+        SQLEnum(ConsentStatus, name="consentstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ConsentStatus.pending,
         nullable=False
     )
@@ -333,7 +333,7 @@ class TeenVolunteerHourLog(Base):
         nullable=True
     )
     task_type = Column(
-        SQLEnum(TaskType, name="tasktype", create_type=False),
+        SQLEnum(TaskType, name="tasktype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     task_description = Column(Text, nullable=True)
@@ -401,11 +401,11 @@ class TeenVolunteerTask(Base):
     title = Column(String(200), nullable=False)
     description = Column(Text, nullable=False)
     task_type = Column(
-        SQLEnum(TaskType, name="tasktype", create_type=False),
+        SQLEnum(TaskType, name="tasktype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     difficulty = Column(
-        SQLEnum(TaskDifficulty, name="taskdifficulty", create_type=False),
+        SQLEnum(TaskDifficulty, name="taskdifficulty", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=TaskDifficulty.beginner,
         nullable=False
     )
@@ -481,7 +481,7 @@ class SchoolVerificationLetter(Base):
 
     # Status
     status = Column(
-        SQLEnum(SchoolVerificationLetterStatus, name="schoolverificationletterstatus", create_type=False),
+        SQLEnum(SchoolVerificationLetterStatus, name="schoolverificationletterstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=SchoolVerificationLetterStatus.pending,
         nullable=False
     )
@@ -547,7 +547,7 @@ class MentorshipPairing(Base):
 
     # Status
     status = Column(
-        SQLEnum(MentorshipStatus, name="mentorshipstatus", create_type=False),
+        SQLEnum(MentorshipStatus, name="mentorshipstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MentorshipStatus.pending_match,
         nullable=False
     )
@@ -728,7 +728,7 @@ class TeenAchievement(Base):
 
     # Achievement details
     achievement_type = Column(
-        SQLEnum(AchievementType, name="achievementtype", create_type=False),
+        SQLEnum(AchievementType, name="achievementtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     title = Column(String(200), nullable=False)

@@ -54,10 +54,10 @@ class SupportTicket(Base):
     issue_description = Column(Text, nullable=False)
 
     # Contact preference
-    contact_method = Column(SQLEnum(SupportTicketContactMethod), nullable=False)
+    contact_method = Column(SQLEnum(SupportTicketContactMethod, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Status tracking
-    status = Column(SQLEnum(SupportTicketStatus), default=SupportTicketStatus.OPEN, index=True)
+    status = Column(SQLEnum(SupportTicketStatus, values_callable=lambda x: [e.value for e in x]), default=SupportTicketStatus.OPEN, index=True)
 
     # Timestamps
     submitted_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)

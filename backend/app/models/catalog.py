@@ -105,13 +105,13 @@ class CatalogItem(Base, TimestampMixin):
     author = Column(String(255), nullable=True, index=True)
 
     item_type = Column(
-        SQLEnum(ItemType, name="itemtype", create_type=False),
+        SQLEnum(ItemType, name="itemtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ItemType.book,
         nullable=False,
         index=True,
     )
     status = Column(
-        SQLEnum(ItemStatus, name="itemstatus", create_type=False),
+        SQLEnum(ItemStatus, name="itemstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ItemStatus.available,
         nullable=False,
         index=True,
@@ -137,11 +137,11 @@ class CatalogItem(Base, TimestampMixin):
     actors = Column(String(1000), nullable=True)  # Comma-separated list
     runtime_minutes = Column(Integer, nullable=True)  # Duration in minutes
     media_format = Column(
-        SQLEnum(MediaFormat, name="mediaformat", create_type=False),
+        SQLEnum(MediaFormat, name="mediaformat", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
     )
     content_rating = Column(
-        SQLEnum(ContentRating, name="contentrating", create_type=False),
+        SQLEnum(ContentRating, name="contentrating", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
     )
     disc_count = Column(Integer, nullable=True)
@@ -175,7 +175,7 @@ class CatalogItem(Base, TimestampMixin):
     )  # Library of Congress classification
 
     cataloging_status = Column(
-        SQLEnum(CatalogingStatus, name="catalogingstatus", create_type=False),
+        SQLEnum(CatalogingStatus, name="catalogingstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CatalogingStatus.UNCATALOGED,
         nullable=False,
         index=True,
@@ -191,7 +191,7 @@ class CatalogItem(Base, TimestampMixin):
 
     # Privacy settings
     sensitivity_level = Column(
-        SQLEnum(SensitivityLevel, name="sensitivitylevel", create_type=False),
+        SQLEnum(SensitivityLevel, name="sensitivitylevel", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=SensitivityLevel.PUBLIC,
         nullable=False
     )

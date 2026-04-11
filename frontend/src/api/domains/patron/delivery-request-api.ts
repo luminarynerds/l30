@@ -9,11 +9,11 @@
  */
 
 import { fetchApi, isApiError } from '@/lib/api-client'
+import type { components } from '@/api/generated/schema';
 
 // ==================== Delivery Request Types ====================
 
-export type DeliveryFrequency = 'once' | 'weekly' | 'biweekly' | 'monthly' | 'on_demand'
-
+export type DeliveryFrequency = components['schemas']['DeliveryFrequency'];
 export type DeliveryRequestStatus =
   | 'pending'
   | 'approved'

@@ -102,19 +102,19 @@ class PrintJob(Base):
 
     # Print specifications
     status = Column(
-        SQLEnum(PrintJobStatus, name="printjobstatus", create_type=False),
+        SQLEnum(PrintJobStatus, name="printjobstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PrintJobStatus.submitted,
         nullable=False, index=True
     )
     color_mode = Column(
-        SQLEnum(ColorMode, name="colormode", create_type=False),
+        SQLEnum(ColorMode, name="colormode", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ColorMode.blackwhite,
         nullable=False
     )
     pages = Column(Integer, nullable=False)
     copies = Column(Integer, default=1, nullable=False)
     paper_size = Column(
-        SQLEnum(PaperSize, name="papersize", create_type=False),
+        SQLEnum(PaperSize, name="papersize", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PaperSize.letter,
         nullable=False
     )
@@ -219,7 +219,7 @@ class Printer(Base):
 
     # Status and location
     status = Column(
-        SQLEnum(PrinterStatus, name="printerstatus", create_type=False),
+        SQLEnum(PrinterStatus, name="printerstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PrinterStatus.online,
         nullable=False, index=True
     )
@@ -417,7 +417,7 @@ class PrintRefund(Base):
 
     # Refund details
     status = Column(
-        SQLEnum(PrintRefundStatus, name="printrefundstatus", create_type=False),
+        SQLEnum(PrintRefundStatus, name="printrefundstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PrintRefundStatus.pending,
         nullable=False, index=True
     )
@@ -469,7 +469,7 @@ class ScanToEmail(Base):
     # Job details
     job_name = Column(String(255), nullable=False)
     status = Column(
-        SQLEnum(ScanToEmailStatus, name="scantoemailstatus", create_type=False),
+        SQLEnum(ScanToEmailStatus, name="scantoemailstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ScanToEmailStatus.pending,
         nullable=False, index=True
     )

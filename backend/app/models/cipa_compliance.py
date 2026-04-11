@@ -73,7 +73,7 @@ class InternetPolicyAcceptance(Base):
 
     # Policy details
     policy_type = Column(
-        SQLEnum(PolicyType, name="policytype", create_type=False),
+        SQLEnum(PolicyType, name="policytype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
     policy_version = Column(String(50), nullable=False)
@@ -138,14 +138,14 @@ class FilterBypassRequest(Base):
 
     # Bypass details
     reason = Column(
-        SQLEnum(BypassReason, name="bypassreason", create_type=False),
+        SQLEnum(BypassReason, name="bypassreason", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     reason_details = Column(String(500), nullable=True)  # Additional context
 
     # Status tracking
     status = Column(
-        SQLEnum(BypassStatus, name="bypassstatus", create_type=False),
+        SQLEnum(BypassStatus, name="bypassstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=BypassStatus.ACTIVE,
         nullable=False, index=True
     )
@@ -224,7 +224,7 @@ class ComputerSession(Base):
 
     # Status
     status = Column(
-        SQLEnum(ComputerSessionStatus, name="computersessionstatus", create_type=False),
+        SQLEnum(ComputerSessionStatus, name="computersessionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ComputerSessionStatus.ACTIVE,
         nullable=False, index=True
     )

@@ -55,7 +55,7 @@ class Room(TimestampMixin, Base):
 
     # Room characteristics
     room_type = Column(
-        SQLEnum(RoomType, name="roomtype", create_type=False),
+        SQLEnum(RoomType, name="roomtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=RoomType.study_room,
         nullable=False,
     )
@@ -132,7 +132,7 @@ class RoomReservation(TimestampMixin, Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(ReservationStatus, name="reservationstatus", create_type=False),
+        SQLEnum(ReservationStatus, name="reservationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ReservationStatus.pending,
         nullable=False,
     )
@@ -153,7 +153,7 @@ class RoomReservation(TimestampMixin, Base):
     # Recurring reservation support
     is_recurring = Column(Boolean, default=False)
     recurrence_pattern = Column(
-        SQLEnum(RecurrencePattern, name="recurrencepattern", create_type=False),
+        SQLEnum(RecurrencePattern, name="recurrencepattern", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
     )
     recurrence_end_date = Column(DateTime(timezone=True), nullable=True)
@@ -287,7 +287,7 @@ class RoomWaitlist(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(RoomWaitlistStatus, name="roomwaitliststatus", create_type=False),
+        SQLEnum(RoomWaitlistStatus, name="roomwaitliststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=RoomWaitlistStatus.pending,
         nullable=False,
     )

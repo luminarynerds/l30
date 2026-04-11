@@ -54,7 +54,7 @@ class PanicAlert(Base, TimestampMixin):
 
     # How was the alert triggered
     activation_source = Column(
-        SQLEnum(PanicAlertSource, name="panicalertsource", create_type=False),
+        SQLEnum(PanicAlertSource, name="panicalertsource", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=PanicAlertSource.KEYBOARD_SHORTCUT,
         index=True,
@@ -62,7 +62,7 @@ class PanicAlert(Base, TimestampMixin):
 
     # Current status
     status = Column(
-        SQLEnum(PanicAlertStatus, name="panicalertstatus", create_type=False),
+        SQLEnum(PanicAlertStatus, name="panicalertstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=PanicAlertStatus.ACTIVE,
         index=True,

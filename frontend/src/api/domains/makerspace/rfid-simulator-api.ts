@@ -8,6 +8,7 @@
 
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../../../utils/tokenStore'
+import type { components } from '@/api/generated/schema';
 
 // ==================== Types ====================
 
@@ -19,8 +20,7 @@ export type RFIDReaderType =
   | 'shelf_reader'
   | 'book_drop'
 
-export type RFIDReaderStatus = 'online' | 'offline' | 'error' | 'maintenance'
-
+export type RFIDReaderStatus = components['schemas']['RFIDReaderStatus'];
 export interface SimulatedReader {
   id: number
   name: string
@@ -361,8 +361,7 @@ export async function createTestTags(
 
 // ==================== Main RFID API Types ====================
 
-export type RFIDProtocol = 'sip2' | 'ncip' | 'proprietary'
-
+export type RFIDProtocol = components['schemas']['RFIDProtocol'];
 export type RFIDSessionType =
   | 'checkout'
   | 'checkin'

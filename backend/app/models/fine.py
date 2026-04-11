@@ -49,12 +49,12 @@ class Fine(Base, TimestampMixin):
     )
 
     fine_type = Column(
-        SQLEnum(FineType, name="finetype", create_type=False),
+        SQLEnum(FineType, name="finetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=FineType.overdue,
         nullable=False,
     )
     status = Column(
-        SQLEnum(FineStatus, name="finestatus", create_type=False),
+        SQLEnum(FineStatus, name="finestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=FineStatus.unpaid,
         nullable=False,
         index=True,
@@ -135,7 +135,7 @@ class FinePaymentHistory(Base, TimestampMixin):
     )
     amount = Column(Numeric(10, 2), nullable=False)
     payment_method = Column(
-        SQLEnum(PaymentMethod, name="paymentmethod", create_type=False),
+        SQLEnum(PaymentMethod, name="paymentmethod", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PaymentMethod.cash,
         nullable=False,
     )
@@ -150,7 +150,7 @@ class FinePaymentHistory(Base, TimestampMixin):
 
     # Check clearance tracking — only relevant when payment_method == check
     check_clearance_status = Column(
-        SQLEnum(CheckClearanceStatus, name="checkclearancestatus", create_type=False),
+        SQLEnum(CheckClearanceStatus, name="checkclearancestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True,
         index=True,
     )
@@ -179,13 +179,13 @@ class PaymentPlan(Base, TimestampMixin):
     total_amount = Column(Numeric(10, 2), nullable=False)
     installment_amount = Column(Numeric(10, 2), nullable=False)
     frequency = Column(
-        SQLEnum(PaymentPlanFrequency, name="paymentplanfrequency", create_type=False),
+        SQLEnum(PaymentPlanFrequency, name="paymentplanfrequency", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PaymentPlanFrequency.monthly,
         nullable=False,
     )
 
     status = Column(
-        SQLEnum(PaymentPlanStatus, name="paymentplanstatus", create_type=False),
+        SQLEnum(PaymentPlanStatus, name="paymentplanstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PaymentPlanStatus.active,
         nullable=False,
         index=True,
@@ -245,7 +245,7 @@ class FinePolicy(Base, TimestampMixin):
 
     # Policy type determines how to calculate the fine amount
     policy_type = Column(
-        SQLEnum(FinePolicyType, name="finepolicytype", create_type=False),
+        SQLEnum(FinePolicyType, name="finepolicytype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=FinePolicyType.daily_rate,
         nullable=False,
     )

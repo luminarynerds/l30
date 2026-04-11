@@ -62,7 +62,7 @@ class StateComplianceConfig(Base):
     # Reference to state law
     confidentiality_statute = Column(String(255), nullable=True)  # e.g., "Cal. Gov. Code § 6267"
     confidentiality_strength = Column(
-        SQLEnum(ConfidentialityStrength, name="confidentialitystrength", create_type=False),
+        SQLEnum(ConfidentialityStrength, name="confidentialitystrength", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ConfidentialityStrength.STANDARD,
         nullable=False
     )
@@ -440,7 +440,7 @@ class RegulationMonitor(Base):
 
     # Source and tracking
     source = Column(
-        SQLEnum(RegulationMonitoringSource, name="regulationmonitoringsource", create_type=False),
+        SQLEnum(RegulationMonitoringSource, name="regulationmonitoringsource", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     source_url = Column(String(500), nullable=True)
@@ -448,7 +448,7 @@ class RegulationMonitor(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(RegulationChangeStatus, name="regulationchangestatus", create_type=False),
+        SQLEnum(RegulationChangeStatus, name="regulationchangestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=RegulationChangeStatus.PROPOSED
     )
@@ -572,7 +572,7 @@ class VPATReport(Base):
 
     # Overall conformance
     overall_conformance = Column(
-        SQLEnum(VPATConformanceLevel, name="vpatconformancelevel", create_type=False),
+        SQLEnum(VPATConformanceLevel, name="vpatconformancelevel", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=VPATConformanceLevel.PARTIALLY_SUPPORTS
     )
@@ -607,7 +607,7 @@ class VPATCriterion(Base):
 
     # Evaluation
     conformance_level = Column(
-        SQLEnum(VPATConformanceLevel, name="vpatconformancelevel", create_type=False),
+        SQLEnum(VPATConformanceLevel, name="vpatconformancelevel", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     remarks = Column(Text, nullable=True)  # Explanation of conformance level

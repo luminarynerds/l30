@@ -75,7 +75,7 @@ class PatronNote(Base, TimestampMixin):
     )
 
     category = Column(
-        SQLEnum(NoteCategory, name="notecategory", create_type=False),
+        SQLEnum(NoteCategory, name="notecategory", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=NoteCategory.GENERAL,
         nullable=False,
         index=True,
@@ -85,7 +85,7 @@ class PatronNote(Base, TimestampMixin):
 
     # Priority level for the note (helps staff identify urgent issues)
     priority = Column(
-        SQLEnum(NotePriority, name="notepriority", create_type=False),
+        SQLEnum(NotePriority, name="notepriority", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=NotePriority.NORMAL,
         nullable=False,
         index=True,
@@ -142,14 +142,14 @@ class PatronMessage(Base):
     )
 
     message_type = Column(
-        SQLEnum(MessageType, name="messagetype", create_type=False),
+        SQLEnum(MessageType, name="messagetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MessageType.CUSTOM,
         nullable=False,
         index=True,
     )
 
     channel = Column(
-        SQLEnum(MessageChannel, name="messagechannel", create_type=False),
+        SQLEnum(MessageChannel, name="messagechannel", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MessageChannel.EMAIL,
         nullable=False,
     )
@@ -223,13 +223,13 @@ class NoteTemplate(Base):
 
     # Template organization
     category = Column(
-        SQLEnum(NoteCategory, name="notecategory", create_type=False),
+        SQLEnum(NoteCategory, name="notecategory", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=NoteCategory.GENERAL,
         nullable=False,
         index=True,
     )
     priority = Column(
-        SQLEnum(NotePriority, name="notepriority", create_type=False),
+        SQLEnum(NotePriority, name="notepriority", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=NotePriority.NORMAL,
         nullable=False,
     )

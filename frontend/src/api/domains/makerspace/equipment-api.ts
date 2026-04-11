@@ -3,6 +3,7 @@
  * Handles equipment CRUD, checkouts, reservations, agreements, maintenance, and alerts
  */
 import { fetchApi, isApiError } from '@/lib/api-client'
+import type { components } from '@/api/generated/schema';
 
 // ==================== Types ====================
 
@@ -66,8 +67,7 @@ export type MaintenanceStatus =
   | 'completed'
   | 'cancelled'
 
-export type CheckoutStatus = 'active' | 'returned' | 'overdue' | 'lost'
-
+export type CheckoutStatus = components['schemas']['CheckoutStatus'];
 export type ReservationStatus =
   | 'pending'
   | 'confirmed'
@@ -76,8 +76,7 @@ export type ReservationStatus =
   | 'cancelled'
   | 'expired'
 
-export type AgreementStatus = 'pending' | 'signed' | 'expired' | 'revoked'
-
+export type AgreementStatus = components['schemas']['AgreementStatus'];
 // ==================== Core Interfaces ====================
 
 export interface Equipment {

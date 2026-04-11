@@ -75,13 +75,13 @@ class FailedJobRecord(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(FailedJobStatus),
+        SQLEnum(FailedJobStatus, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=FailedJobStatus.PENDING,
         index=True
     )
     severity = Column(
-        SQLEnum(JobSeverity),
+        SQLEnum(JobSeverity, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=JobSeverity.MEDIUM,
         index=True

@@ -135,14 +135,14 @@ class StorytimeSeries(Base):
     title = Column(String(255), nullable=False, index=True)
     description = Column(Text, nullable=True)
     series_type = Column(
-        SQLEnum(StorytimeSeriesType, name="storytimeseriestype", create_type=False),
+        SQLEnum(StorytimeSeriesType, name="storytimeseriestype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=StorytimeSeriesType.weekly,
         nullable=False
     )
 
     # Age targeting
     primary_age_group = Column(
-        SQLEnum(AgeGroup, name="agegroup", create_type=False),
+        SQLEnum(AgeGroup, name="agegroup", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     secondary_age_groups = Column(ARRAY(String), default=[], nullable=False)
@@ -206,7 +206,7 @@ class StorytimeSession(Base):
 
     # Status
     status = Column(
-        SQLEnum(StorytimeSessionStatus, name="storytimesessionstatus", create_type=False),
+        SQLEnum(StorytimeSessionStatus, name="storytimesessionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=StorytimeSessionStatus.scheduled,
         nullable=False, index=True
     )
@@ -279,13 +279,13 @@ class StorytimeAttendance(Base):
     child_name = Column(String(255), nullable=True)
     caregiver_name = Column(String(255), nullable=True)
     age_group = Column(
-        SQLEnum(AgeGroup, name="agegroup", create_type=False),
+        SQLEnum(AgeGroup, name="agegroup", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True
     )
 
     # Attendance type
     attendee_type = Column(
-        SQLEnum(AttendeeType, name="attendeetype", create_type=False),
+        SQLEnum(AttendeeType, name="attendeetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -337,7 +337,7 @@ class RepeatAttendee(Base):
 
     # Recognition
     recognition_status = Column(
-        SQLEnum(RepeatAttendeeStatus, name="repeatattendeestatus", create_type=False),
+        SQLEnum(RepeatAttendeeStatus, name="repeatattendeestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=RepeatAttendeeStatus.regular,
         nullable=False, index=True
     )
@@ -527,7 +527,7 @@ class StorytimeCraft(Base):
     age_groups = Column(ARRAY(String), default=[], nullable=False)
     themes = Column(ARRAY(String), default=[], nullable=False)
     complexity = Column(
-        SQLEnum(CraftComplexity, name="craftcomplexity", create_type=False),
+        SQLEnum(CraftComplexity, name="craftcomplexity", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CraftComplexity.simple,
         nullable=False
     )
@@ -609,13 +609,13 @@ class CaregiverContact(Base):
     # Child info
     child_name = Column(String(255), nullable=True)
     child_age_group = Column(
-        SQLEnum(AgeGroup, name="agegroup", create_type=False),
+        SQLEnum(AgeGroup, name="agegroup", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True
     )
 
     # Communication preferences
     preferred_contact_method = Column(
-        SQLEnum(CommunicationType, name="communicationtype", create_type=False),
+        SQLEnum(CommunicationType, name="communicationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CommunicationType.email,
         nullable=False
     )
@@ -656,11 +656,11 @@ class CaregiverCommunication(Base):
 
     # Content
     communication_type = Column(
-        SQLEnum(CommunicationTemplate, name="communicationtemplate", create_type=False),
+        SQLEnum(CommunicationTemplate, name="communicationtemplate", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
     contact_method = Column(
-        SQLEnum(CommunicationType, name="communicationtype", create_type=False),
+        SQLEnum(CommunicationType, name="communicationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -710,7 +710,7 @@ class StorytimeSubLeader(Base):
 
     # Availability
     status = Column(
-        SQLEnum(SubLeaderStatus, name="subleaderstatus", create_type=False),
+        SQLEnum(SubLeaderStatus, name="subleaderstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=SubLeaderStatus.available,
         nullable=False, index=True
     )
@@ -732,7 +732,7 @@ class StorytimeSubLeader(Base):
 
     # Contact preferences
     prefers_contact_method = Column(
-        SQLEnum(CommunicationType, name="communicationtype", create_type=False),
+        SQLEnum(CommunicationType, name="communicationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CommunicationType.email,
         nullable=False
     )

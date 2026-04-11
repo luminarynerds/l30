@@ -9,11 +9,11 @@
 
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '../../../utils/tokenStore'
+import type { components } from '@/api/generated/schema';
 
 // ==================== Types ====================
 
-export type TrendDirection = 'up' | 'down' | 'stable'
-
+export type TrendDirection = components['schemas']['TrendDirection'];
 export interface TrendData {
   direction: TrendDirection
   change_percentage: number

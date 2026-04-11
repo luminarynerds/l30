@@ -77,11 +77,11 @@ class PatronTransaction(Base):
     account_id = Column(Integer, ForeignKey("patron_accounts.id", ondelete="CASCADE"), nullable=False, index=True)
 
     transaction_type = Column(
-        SQLEnum(TransactionType, name="transactiontype", create_type=False),
+        SQLEnum(TransactionType, name="transactiontype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
     status = Column(
-        SQLEnum(TransactionStatus, name="transactionstatus", create_type=False),
+        SQLEnum(TransactionStatus, name="transactionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=TransactionStatus.COMPLETED, nullable=False
     )
 
@@ -90,7 +90,7 @@ class PatronTransaction(Base):
     balance_after = Column(Numeric(10, 2), nullable=False)
 
     payment_method = Column(
-        SQLEnum(AccountPaymentMethod, name="accountpaymentmethod", create_type=False),
+        SQLEnum(AccountPaymentMethod, name="accountpaymentmethod", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True
     )
 

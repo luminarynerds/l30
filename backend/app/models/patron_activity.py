@@ -57,7 +57,7 @@ class PatronActivity(TimestampMixin, Base):
 
     # Activity type
     activity_type = Column(
-        SQLEnum(PatronActivityType, name="patronactivitytype", create_type=False),
+        SQLEnum(PatronActivityType, name="patronactivitytype", create_type=False, values_callable=lambda x: [e.value for e in x]),
     )
 
     # Description of the activity

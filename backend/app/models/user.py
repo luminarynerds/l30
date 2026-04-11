@@ -69,13 +69,13 @@ class User(Base):
     first_name = Column(String(100), nullable=False)
     last_name = Column(String(100), nullable=False)
 
-    role = Column(SQLEnum(UserRole), default=UserRole.PATRON, nullable=False, index=True)
+    role = Column(SQLEnum(UserRole, values_callable=lambda x: [e.value for e in x]), default=UserRole.PATRON, nullable=False, index=True)
     staff_role = Column(String(50), nullable=True)  # 'front_desk', 'cataloger', 'youth_services', 'manager'
     is_active = Column(Boolean, default=True, nullable=False, index=True)
 
     # Patron status for lifecycle management (keeps is_active for backwards compatibility)
     patron_status = Column(
-        SQLEnum(PatronStatus, name="patronstatus", create_type=False),
+        SQLEnum(PatronStatus, name="patronstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PatronStatus.ACTIVE,
         nullable=False,
         index=True,
@@ -121,7 +121,7 @@ class User(Base):
 
     # Notice delivery preference
     notice_preference = Column(
-        SQLEnum(NoticePreference, name="noticepreference", create_type=False),
+        SQLEnum(NoticePreference, name="noticepreference", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=NoticePreference.EMAIL,
         nullable=False
     )
@@ -136,7 +136,7 @@ class User(Base):
 
     # Address verification status
     address_status = Column(
-        SQLEnum(AddressStatus, name="addressstatus", create_type=False),
+        SQLEnum(AddressStatus, name="addressstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=AddressStatus.UNVERIFIED,
         nullable=False
     )

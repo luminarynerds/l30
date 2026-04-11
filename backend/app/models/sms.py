@@ -68,12 +68,12 @@ class SMSQueue(Base, TimestampMixin):
     )
 
     notification_type = Column(
-        SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False),
+        SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
     status = Column(
-        SQLEnum(SMSDeliveryStatus, name="smsdeliverystatus", create_type=False),
+        SQLEnum(SMSDeliveryStatus, name="smsdeliverystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=SMSDeliveryStatus.PENDING,
         nullable=False
     )
@@ -171,7 +171,7 @@ class SMSCostRecord(Base):
     month = Column(Integer, nullable=False)
 
     notification_type = Column(
-        SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False),
+        SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
@@ -202,7 +202,7 @@ class SMSTemplate(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     notification_type = Column(
-        SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False),
+        SQLEnum(SMSNotificationType, name="smsnotificationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         unique=True
     )

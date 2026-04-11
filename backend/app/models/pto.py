@@ -51,11 +51,11 @@ class PTORequest(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     start_date = Column(Date, nullable=False, index=True)
     end_date = Column(Date, nullable=False, index=True)
-    pto_type = Column(SQLEnum(PTOType), default=PTOType.VACATION, nullable=False)
-    status = Column(SQLEnum(PTORequestStatus), default=PTORequestStatus.DRAFT, nullable=False, index=True)
+    pto_type = Column(SQLEnum(PTOType, values_callable=lambda x: [e.value for e in x]), default=PTOType.VACATION, nullable=False)
+    status = Column(SQLEnum(PTORequestStatus, values_callable=lambda x: [e.value for e in x]), default=PTORequestStatus.DRAFT, nullable=False, index=True)
 
     # Partial day support
-    partial_day_type = Column(SQLEnum(PartialDayType), default=PartialDayType.FULL_DAY, nullable=False)
+    partial_day_type = Column(SQLEnum(PartialDayType, values_callable=lambda x: [e.value for e in x]), default=PartialDayType.FULL_DAY, nullable=False)
 
     # Reason for PTO (optional but encouraged for planning)
     reason = Column(Text, nullable=True)
@@ -119,7 +119,7 @@ class PTOApproval(Base):
     id = Column(Integer, primary_key=True, index=True)
     pto_request_id = Column(Integer, ForeignKey("pto_requests.id", ondelete="CASCADE"), nullable=False)
     approver_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    status = Column(SQLEnum(PTORequestStatus), nullable=False)
+    status = Column(SQLEnum(PTORequestStatus, values_callable=lambda x: [e.value for e in x]), nullable=False)
     notes = Column(Text, nullable=True)
     coverage_assessment = Column(Text, nullable=True)
 
@@ -137,7 +137,7 @@ class PTOBalance(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False, index=True)
-    pto_type = Column(SQLEnum(PTOType), nullable=False)
+    pto_type = Column(SQLEnum(PTOType, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Accrual tracking
     annual_allotment = Column(Float, default=0.0)  # Days per year
@@ -165,7 +165,7 @@ class PTOReminder(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    pto_type = Column(SQLEnum(PTOType), nullable=False)
+    pto_type = Column(SQLEnum(PTOType, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Reminder details
     days_available = Column(Float, nullable=False)

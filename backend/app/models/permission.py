@@ -31,7 +31,7 @@ class RolePermission(Base):
     __tablename__ = "role_permissions"
 
     id = Column(Integer, primary_key=True, index=True)
-    role = Column(SQLEnum(UserRole), nullable=False, index=True)
+    role = Column(SQLEnum(UserRole, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     permission_id = Column(
         Integer, ForeignKey("permissions.id", ondelete="CASCADE"), nullable=False
     )
@@ -47,7 +47,7 @@ class RoleSettings(Base):
     __tablename__ = "role_settings"
 
     id = Column(Integer, primary_key=True, index=True)
-    role = Column(SQLEnum(UserRole), unique=True, nullable=False, index=True)
+    role = Column(SQLEnum(UserRole, values_callable=lambda x: [e.value for e in x]), unique=True, nullable=False, index=True)
 
     # Circulation limits
     max_checkouts = Column(Integer, default=10, nullable=False)

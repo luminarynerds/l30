@@ -120,7 +120,7 @@ class HomeDeliveryApplication(Base):
 
     # Application details
     status = Column(
-        SQLEnum(HomeDeliveryApplicationStatus, name="homeboundapplicationstatus", create_type=False),
+        SQLEnum(HomeDeliveryApplicationStatus, name="homeboundapplicationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=HomeDeliveryApplicationStatus.pending,
         nullable=False
     )
@@ -140,7 +140,7 @@ class HomeDeliveryApplication(Base):
 
     # Preferred delivery options
     preferred_frequency = Column(
-        SQLEnum(DeliveryFrequency, name="deliveryfrequency", create_type=False),
+        SQLEnum(DeliveryFrequency, name="deliveryfrequency", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=DeliveryFrequency.biweekly,
         nullable=False
     )
@@ -180,7 +180,7 @@ class HomeDeliveryEnrollment(Base):
 
     # Enrollment status
     status = Column(
-        SQLEnum(HomeDeliveryEnrollmentStatus, name="homeboundenrollmentstatus", create_type=False),
+        SQLEnum(HomeDeliveryEnrollmentStatus, name="homeboundenrollmentstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=HomeDeliveryEnrollmentStatus.active,
         nullable=False
     )
@@ -194,7 +194,7 @@ class HomeDeliveryEnrollment(Base):
 
     # Delivery schedule
     delivery_frequency = Column(
-        SQLEnum(DeliveryFrequency, name="deliveryfrequency", create_type=False),
+        SQLEnum(DeliveryFrequency, name="deliveryfrequency", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=DeliveryFrequency.biweekly,
         nullable=False
     )
@@ -307,7 +307,7 @@ class DeliveryVolunteer(Base):
 
     # Volunteer status
     status = Column(
-        SQLEnum(VolunteerStatus, name="volunteerstatus", create_type=False),
+        SQLEnum(VolunteerStatus, name="volunteerstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=VolunteerStatus.pending_approval,
         nullable=False
     )
@@ -451,7 +451,7 @@ class DeliveryRoute(Base):
 
     # Route status
     status = Column(
-        SQLEnum(RouteStatus, name="routestatus", create_type=False),
+        SQLEnum(RouteStatus, name="routestatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=RouteStatus.draft,
         nullable=False
     )
@@ -523,7 +523,7 @@ class Delivery(Base):
 
     # Delivery status
     status = Column(
-        SQLEnum(DeliveryStatus, name="deliverystatus", create_type=False),
+        SQLEnum(DeliveryStatus, name="deliverystatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=DeliveryStatus.scheduled,
         nullable=False
     )
@@ -612,7 +612,7 @@ class DeliveryItem(Base):
 
     # Item status within delivery
     status = Column(
-        SQLEnum(DeliveryItemStatus, name="deliveryitemstatus", create_type=False),
+        SQLEnum(DeliveryItemStatus, name="deliveryitemstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=DeliveryItemStatus.pending,
         nullable=False
     )
@@ -789,7 +789,7 @@ class DeliveryRequest(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(DeliveryRequestStatus, name="deliveryrequeststatus", create_type=False),
+        SQLEnum(DeliveryRequestStatus, name="deliveryrequeststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=DeliveryRequestStatus.pending,
         nullable=False,
         index=True,
@@ -797,7 +797,7 @@ class DeliveryRequest(Base):
 
     # Delivery options
     frequency = Column(
-        SQLEnum(DeliveryFrequency, name="deliveryfrequency", create_type=False),
+        SQLEnum(DeliveryFrequency, name="deliveryfrequency", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=DeliveryFrequency.on_demand,
         nullable=False,
     )

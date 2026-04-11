@@ -102,7 +102,7 @@ class AuthorDashboard(Base, TimestampMixin):
     author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, unique=True)
 
     # Dashboard preferences
-    default_period = Column(SQLEnum(MetricPeriod), default=MetricPeriod.MONTHLY, nullable=False)
+    default_period = Column(SQLEnum(MetricPeriod, values_callable=lambda x: [e.value for e in x]), default=MetricPeriod.MONTHLY, nullable=False)
     show_revenue = Column(Boolean, default=True, nullable=False)
     show_readership = Column(Boolean, default=True, nullable=False)
     show_engagement = Column(Boolean, default=True, nullable=False)
@@ -136,7 +136,7 @@ class AuthorMetrics(Base, TimestampMixin):
     author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False)
 
     # Time period
-    period = Column(SQLEnum(MetricPeriod), nullable=False, index=True)
+    period = Column(SQLEnum(MetricPeriod, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     start_date = Column(Date, nullable=False, index=True)
     end_date = Column(Date, nullable=False, index=True)
 
@@ -161,7 +161,7 @@ class AuthorMetrics(Base, TimestampMixin):
     reader_growth_rate = Column(Float, default=0.0, nullable=False)  # Percentage
 
     # Trend analysis
-    trend = Column(SQLEnum(PerformanceTrend), default=PerformanceTrend.STABLE, nullable=False)
+    trend = Column(SQLEnum(PerformanceTrend, values_callable=lambda x: [e.value for e in x]), default=PerformanceTrend.STABLE, nullable=False)
 
     # Relationships
     dashboard = relationship("AuthorDashboard", back_populates="metrics")
@@ -180,7 +180,7 @@ class BookAnalytics(Base, TimestampMixin):
     author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False)
 
     # Time period
-    period = Column(SQLEnum(MetricPeriod), nullable=False, index=True)
+    period = Column(SQLEnum(MetricPeriod, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     start_date = Column(Date, nullable=False, index=True)
     end_date = Column(Date, nullable=False, index=True)
 
@@ -283,10 +283,10 @@ class AudienceDemographics(Base, TimestampMixin):
 
     # Time period
     analysis_date = Column(Date, nullable=False, index=True)
-    period = Column(SQLEnum(MetricPeriod), default=MetricPeriod.MONTHLY, nullable=False)
+    period = Column(SQLEnum(MetricPeriod, values_callable=lambda x: [e.value for e in x]), default=MetricPeriod.MONTHLY, nullable=False)
 
     # Demographic type
-    demographic_type = Column(SQLEnum(DemographicType), nullable=False, index=True)
+    demographic_type = Column(SQLEnum(DemographicType, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
 
     # Demographic data (JSON: flexible structure based on type)
     # Examples:
@@ -321,7 +321,7 @@ class GenreAnalysis(Base, TimestampMixin):
 
     # Time period
     analysis_date = Column(Date, nullable=False, index=True)
-    period = Column(SQLEnum(MetricPeriod), default=MetricPeriod.MONTHLY, nullable=False)
+    period = Column(SQLEnum(MetricPeriod, values_callable=lambda x: [e.value for e in x]), default=MetricPeriod.MONTHLY, nullable=False)
 
     # Author's performance in genre
     author_books_in_genre = Column(Integer, default=0, nullable=False)
@@ -368,8 +368,8 @@ class AnalyticsReport(Base, TimestampMixin):
     # Report details
     report_name = Column(String(200), nullable=False)
     report_type = Column(String(50), nullable=False)  # "summary", "detailed", "custom"
-    format = Column(SQLEnum(ReportFormat), nullable=False)
-    status = Column(SQLEnum(ReportStatus), default=ReportStatus.PENDING, nullable=False)
+    format = Column(SQLEnum(ReportFormat, values_callable=lambda x: [e.value for e in x]), nullable=False)
+    status = Column(SQLEnum(ReportStatus, values_callable=lambda x: [e.value for e in x]), default=ReportStatus.PENDING, nullable=False)
 
     # Time period covered
     start_date = Column(Date, nullable=False)
@@ -408,7 +408,7 @@ class RecommendationEngine(Base, TimestampMixin):
     ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=True)  # Null = general
 
     # Recommendation details
-    recommendation_type = Column(SQLEnum(RecommendationType), nullable=False, index=True)
+    recommendation_type = Column(SQLEnum(RecommendationType, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     priority = Column(Integer, default=1, nullable=False)  # 1=high, 5=low
 
     # Recommendation content
@@ -456,7 +456,7 @@ class ExportJob(Base, TimestampMixin):
 
     # Job details
     job_type = Column(String(50), nullable=False)  # "report", "data_dump", "custom"
-    status = Column(SQLEnum(ReportStatus), default=ReportStatus.PENDING, nullable=False)
+    status = Column(SQLEnum(ReportStatus, values_callable=lambda x: [e.value for e in x]), default=ReportStatus.PENDING, nullable=False)
 
     # Progress tracking
     progress_percentage = Column(Integer, default=0, nullable=False)

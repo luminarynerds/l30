@@ -55,10 +55,10 @@ class CohortMember(Base):
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     role = Column(
-        SQLEnum(CohortMemberRole), default=CohortMemberRole.MEMBER, nullable=False
+        SQLEnum(CohortMemberRole, values_callable=lambda x: [e.value for e in x]), default=CohortMemberRole.MEMBER, nullable=False
     )
     status = Column(
-        SQLEnum(CohortMemberStatus), default=CohortMemberStatus.ACTIVE, nullable=False
+        SQLEnum(CohortMemberStatus, values_callable=lambda x: [e.value for e in x]), default=CohortMemberStatus.ACTIVE, nullable=False
     )
     joined_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 

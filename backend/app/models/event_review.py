@@ -34,7 +34,7 @@ class EventReview(Base, TimestampMixin):
 
     # Moderation fields
     moderation_status = Column(
-        SQLEnum(ReviewModerationStatus, name="reviewmoderationstatus", create_type=False),
+        SQLEnum(ReviewModerationStatus, name="reviewmoderationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ReviewModerationStatus.PENDING,
         nullable=False,
         index=True

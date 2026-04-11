@@ -1,9 +1,9 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import type { components } from '@/api/generated/schema';
 
 // ==================== Streaming Types ====================
 
-export type StreamingService = 'palace'
-
+export type StreamingService = components['schemas']['StreamingService'];
 export type StreamingContentType =
   | 'movie'
   | 'tv_series'
@@ -14,8 +14,7 @@ export type StreamingContentType =
   | 'comic'
   | 'documentary'
 
-export type StreamingCheckoutStatus = 'active' | 'expired' | 'returned'
-
+export type StreamingCheckoutStatus = components['schemas']['StreamingCheckoutStatus'];
 export interface StreamingServiceConfig {
   id: number
   service: StreamingService

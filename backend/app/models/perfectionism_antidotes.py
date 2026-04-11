@@ -48,7 +48,7 @@ class PerfectionismAntidote(Base):
     __tablename__ = "perfectionism_antidotes"
 
     id = Column(Integer, primary_key=True)
-    antidote_type = Column(SQLEnum(AntidoteType), nullable=False, unique=True)
+    antidote_type = Column(SQLEnum(AntidoteType, values_callable=lambda x: [e.value for e in x]), nullable=False, unique=True)
     title = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
     reminder_text = Column(String(500), nullable=False)
@@ -79,7 +79,7 @@ class UserAntidote(Base):
 
     # Progress tracking
     reminder_count = Column(Integer, default=0)  # Times user received reminder
-    adoption_status = Column(SQLEnum(AdoptionStatus), default=AdoptionStatus.DISCOVERING)
+    adoption_status = Column(SQLEnum(AdoptionStatus, values_callable=lambda x: [e.value for e in x]), default=AdoptionStatus.DISCOVERING)
     confidence_level = Column(Float, default=0.0)  # 0-1: how confident they are
     last_reminder_at = Column(DateTime, nullable=True)
 
@@ -112,7 +112,7 @@ class CoachingSession(Base):
     action_plan = Column(Text, nullable=True)
 
     # Progress
-    session_status = Column(SQLEnum(SessionStatus), default=SessionStatus.SCHEDULED)
+    session_status = Column(SQLEnum(SessionStatus, values_callable=lambda x: [e.value for e in x]), default=SessionStatus.SCHEDULED)
     progress_made = Column(String(500), nullable=True)
     confidence_increase = Column(Float, default=0.0)  # Change in confidence 0-1
 

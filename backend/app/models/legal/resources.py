@@ -84,7 +84,7 @@ class EmergencyResource(Base):
 
     # Type
     resource_type = Column(
-        SQLEnum(EmergencyResourceType, name="emergencyresourcetype", create_type=False),
+        SQLEnum(EmergencyResourceType, name="emergencyresourcetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 

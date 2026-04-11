@@ -38,10 +38,10 @@ class ChecklistItem(Base):
     __tablename__ = "checklist_items"
     id = Column(Integer, primary_key=True, index=True)
     session_id = Column(Integer, ForeignKey("shift_checklist_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
-    category = Column(SQLEnum(ChecklistCategory), nullable=False, index=True)
+    category = Column(SQLEnum(ChecklistCategory, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)  # Helpful guidance for this item
-    status = Column(SQLEnum(ChecklistItemStatus), default=ChecklistItemStatus.PENDING, nullable=False)
+    status = Column(SQLEnum(ChecklistItemStatus, values_callable=lambda x: [e.value for e in x]), default=ChecklistItemStatus.PENDING, nullable=False)
     order = Column(Integer, default=0)  # Display order within category
     required = Column(Boolean, default=False)  # Must complete to finish shift
     completed_at = Column(DateTime(timezone=True), nullable=True)

@@ -26,7 +26,7 @@ class BetaInvite(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     code = Column(String(32), unique=True, nullable=False, index=True)
-    status = Column(SQLEnum(InviteStatus), default=InviteStatus.ACTIVE, nullable=False)
+    status = Column(SQLEnum(InviteStatus, values_callable=lambda x: [e.value for e in x]), default=InviteStatus.ACTIVE, nullable=False)
 
     # Who created it
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)

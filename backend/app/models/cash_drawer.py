@@ -49,7 +49,7 @@ class CashDrawer(Base, TimestampMixin):
     name = Column(String(100), nullable=False)
     default_float = Column(Numeric(10, 2), nullable=False, default=Decimal("100.00"))
     mode = Column(
-        SQLEnum(DrawerMode, name="cash_drawer_mode", create_type=False),
+        SQLEnum(DrawerMode, name="cash_drawer_mode", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=DrawerMode.day_based,
     )
@@ -68,7 +68,7 @@ class CashDrawerSession(Base, TimestampMixin):
     closed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approved_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     status = Column(
-        SQLEnum(SessionStatus, name="cash_session_status", create_type=False),
+        SQLEnum(SessionStatus, name="cash_session_status", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=SessionStatus.open,
     )
@@ -95,11 +95,11 @@ class CashTransaction(Base):
     session_id = Column(Integer, ForeignKey("cash_drawer_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
     staff_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
     direction = Column(
-        SQLEnum(TransactionDirection, name="cash_transaction_direction", create_type=False),
+        SQLEnum(TransactionDirection, name="cash_transaction_direction", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     category = Column(
-        SQLEnum(TransactionCategory, name="cash_transaction_category", create_type=False),
+        SQLEnum(TransactionCategory, name="cash_transaction_category", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     amount = Column(Numeric(10, 2), nullable=False)

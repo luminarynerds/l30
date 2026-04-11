@@ -55,7 +55,7 @@ class FailedNotificationRecord(Base):
 
     # Channel and template identification
     channel = Column(
-        SQLEnum(NotificationChannel),
+        SQLEnum(NotificationChannel, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
     )
@@ -76,7 +76,7 @@ class FailedNotificationRecord(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(NotificationFailureStatus),
+        SQLEnum(NotificationFailureStatus, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         default=NotificationFailureStatus.PENDING,
         index=True,
@@ -122,7 +122,7 @@ class NotificationMetrics(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Dimensions
-    channel = Column(SQLEnum(NotificationChannel), nullable=False)
+    channel = Column(SQLEnum(NotificationChannel, values_callable=lambda x: [e.value for e in x]), nullable=False)
     template_name = Column(String(255), nullable=False)
     window_start = Column(DateTime(timezone=True), nullable=False)  # Start of aggregation window
 

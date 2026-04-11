@@ -3,18 +3,24 @@
 Fixes the Python 3.12 str(StrEnum) bug where String(50) columns
 get uppercase enum names instead of lowercase values. Runs on
 every container start after seeds to catch any case mismatches.
+
+Auto-discovers String(50) columns from SQLAlchemy metadata so the
+list never goes stale. Falls back to a hardcoded list if model
+import fails.
 """
 import asyncio
 import logging
+import sys
+from pathlib import Path
+from enum import Enum
 
-from sqlalchemy import text
+from sqlalchemy import text, String as SAString
 from app.core.database import AsyncSessionLocal
 
 logger = logging.getLogger(__name__)
 
-# All known varchar columns that store enum values.
-# Format: (table, column)
-ENUM_VARCHAR_COLUMNS = [
+# Hardcoded fallback — only used if auto-discovery fails.
+_FALLBACK_ENUM_VARCHAR_COLUMNS = [
     ("branches", "status"),
     ("branches", "branch_type"),
     ("branch_hours", "day_of_week"),
@@ -33,6 +39,43 @@ ENUM_VARCHAR_COLUMNS = [
     ("donation_records", "material_type"),
     ("weeding_candidates", "crew_category"),
 ]
+
+
+def _discover_enum_varchar_columns() -> list[tuple[str, str]]:
+    """Auto-discover String(50) columns that store enum values.
+
+    Inspects SQLAlchemy model metadata and returns (table, column) pairs
+    for all String columns whose corresponding model attribute uses an
+    Enum type, or whose column length is 50 (the conventional enum width).
+    """
+    try:
+        from app.core.database import Base
+        import app.models  # noqa: F401 — triggers model registration
+
+        columns = []
+        for table_name, table in Base.metadata.tables.items():
+            for col in table.columns:
+                if not isinstance(col.type, SAString):
+                    continue
+                # String(50) is the conventional enum column width in L30
+                if getattr(col.type, 'length', None) == 50:
+                    columns.append((table_name, col.name))
+
+        if columns:
+            logger.info(
+                "Auto-discovered %d enum varchar columns from metadata",
+                len(columns),
+            )
+            return columns
+    except Exception as e:
+        logger.warning("Enum column auto-discovery failed: %s", e)
+
+    logger.info("Using fallback enum varchar column list (%d columns)",
+                len(_FALLBACK_ENUM_VARCHAR_COLUMNS))
+    return _FALLBACK_ENUM_VARCHAR_COLUMNS
+
+
+ENUM_VARCHAR_COLUMNS = _discover_enum_varchar_columns()
 
 
 # Old→new enum value renames for indie ebook pipeline.

@@ -180,17 +180,17 @@ class PolicyOverride(TimestampMixin, Base):
 
     # Classification
     category = Column(
-        SQLEnum(OverrideCategory, name="override_category", create_type=False),
+        SQLEnum(OverrideCategory, name="override_category", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
     status = Column(
-        SQLEnum(OverrideStatus, name="override_status", create_type=False),
+        SQLEnum(OverrideStatus, name="override_status", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=OverrideStatus.active, nullable=False, index=True
     )
 
     # Outcome tracking
     outcome = Column(
-        SQLEnum(ExceptionOutcome, name="exception_outcome", create_type=False),
+        SQLEnum(ExceptionOutcome, name="exception_outcome", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=True
     )
     outcome_notes = Column(Text, nullable=True)
@@ -243,7 +243,7 @@ class StaffCommittee(Base):
 
     # Status
     status = Column(
-        SQLEnum(CommitteeStatus, name="committee_status", create_type=False),
+        SQLEnum(CommitteeStatus, name="committee_status", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CommitteeStatus.active, nullable=False, index=True
     )
     is_standing = Column(Boolean, default=True)  # Standing vs ad-hoc
@@ -284,11 +284,11 @@ class StaffCommitteeMember(Base):
 
     # Role and status
     role = Column(
-        SQLEnum(CommitteeMemberRole, name="committee_member_role", create_type=False),
+        SQLEnum(CommitteeMemberRole, name="committee_member_role", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=CommitteeMemberRole.member, nullable=False
     )
     status = Column(
-        SQLEnum(MembershipStatus, name="membership_status", create_type=False),
+        SQLEnum(MembershipStatus, name="membership_status", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=MembershipStatus.active, nullable=False, index=True
     )
 
@@ -339,7 +339,7 @@ class StaffProject(Base):
 
     # Status
     status = Column(
-        SQLEnum(ProjectStatus, name="project_status", create_type=False),
+        SQLEnum(ProjectStatus, name="project_status", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ProjectStatus.proposed, nullable=False, index=True
     )
 
@@ -406,7 +406,7 @@ class PolicyFeedback(Base):
 
     # Feedback details
     feedback_type = Column(
-        SQLEnum(PolicyFeedbackType, name="policy_feedback_type", create_type=False),
+        SQLEnum(PolicyFeedbackType, name="policy_feedback_type", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
     title = Column(String(300), nullable=False)
@@ -416,7 +416,7 @@ class PolicyFeedback(Base):
 
     # Status
     status = Column(
-        SQLEnum(PolicyFeedbackStatus, name="policy_feedback_status", create_type=False),
+        SQLEnum(PolicyFeedbackStatus, name="policy_feedback_status", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=PolicyFeedbackStatus.submitted, nullable=False, index=True
     )
 
@@ -463,7 +463,7 @@ class StaffExpertise(Base):
     domain = Column(String(200), nullable=False, index=True)  # e.g., "youth services", "cataloging", "digital media"
     description = Column(Text, nullable=True)
     level = Column(
-        SQLEnum(ExpertiseLevel, name="expertise_level", create_type=False),
+        SQLEnum(ExpertiseLevel, name="expertise_level", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=ExpertiseLevel.proficient, nullable=False
     )
 
@@ -509,7 +509,7 @@ class ExpertiseRecognition(Base):
 
     # Recognition details
     recognition_type = Column(
-        SQLEnum(RecognitionType, name="recognition_type", create_type=False),
+        SQLEnum(RecognitionType, name="recognition_type", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
     title = Column(String(300), nullable=False)
@@ -604,11 +604,11 @@ class ProfessionalDevelopmentActivity(Base):
     title = Column(String(300), nullable=False)
     description = Column(Text, nullable=True)
     activity_type = Column(
-        SQLEnum(DevelopmentActivityType, name="dev_activity_type", create_type=False),
+        SQLEnum(DevelopmentActivityType, name="dev_activity_type", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
     category = Column(
-        SQLEnum(DevelopmentCategory, name="dev_category", create_type=False),
+        SQLEnum(DevelopmentCategory, name="dev_category", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 

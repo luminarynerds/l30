@@ -3,7 +3,7 @@ import type { components } from '@/api/generated/schema'
 
 // ==================== Branch Types ====================
 
-export type BranchType = 'main' | 'branch' | 'bookmobile' | 'kiosk' | 'digital_only' | 'outreach'
+export type BranchType = components['schemas']['BranchType'];
 // Source of truth: backend/app/models/multi_branch.py :: BranchStatus
 // Re-exported from auto-generated OpenAPI schema — do NOT edit manually.
 // To update: run `npm run api:generate` and this picks up changes automatically.
@@ -414,8 +414,7 @@ export interface BranchUpdate {
 
 // ==================== Branch Hours Types ====================
 
-export type DayOfWeek = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
-
+export type DayOfWeek = components['schemas']['DayOfWeek'];
 export interface BranchHoursUpdate {
   is_closed?: boolean | null
   open_time?: string | null
@@ -474,8 +473,7 @@ export interface BranchClosureCreate {
 
 // ==================== Branch Settings Types ====================
 
-export type FloatingCollectionType = 'no_float' | 'system_float' | 'region_float' | 'consortium_float'
-
+export type FloatingCollectionType = components['schemas']['FloatingCollectionType'];
 export interface BranchSettings {
   id: number
   branch_id: number
@@ -519,10 +517,9 @@ export interface BranchSettingsUpdate {
 
 // ==================== Transit Types ====================
 
-export type TransitStatus = 'requested' | 'approved' | 'picked_up' | 'in_transit' | 'received' | 'cancelled' | 'lost_in_transit'
-export type TransitPriority = 'low' | 'normal' | 'high' | 'urgent'
-export type TransitReason = 'hold_fulfillment' | 'rebalancing' | 'return_to_home' | 'collection_transfer' | 'repair' | 'weeding' | 'special_request'
-
+export type TransitStatus = components['schemas']['TransitStatus'];
+export type TransitPriority = components['schemas']['TransitPriority'];
+export type TransitReason = components['schemas']['TransitReason'];
 export interface TransitRequest {
   id: number
   item_copy_id: number

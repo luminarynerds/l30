@@ -70,13 +70,13 @@ class PatronBoundary(TimestampMixin, Base):
     patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Boundary details
-    boundary_type = Column(SQLEnum(BoundaryType), nullable=False, index=True)
+    boundary_type = Column(SQLEnum(BoundaryType, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
     specific_restrictions = Column(JSON, nullable=True)  # Detailed restrictions
 
     # Status tracking
-    status = Column(SQLEnum(BoundaryStatus), nullable=False, default=BoundaryStatus.PENDING_APPROVAL, index=True)
+    status = Column(SQLEnum(BoundaryStatus, values_callable=lambda x: [e.value for e in x]), nullable=False, default=BoundaryStatus.PENDING_APPROVAL, index=True)
     requires_approval = Column(Boolean, default=True)
     approved_by_director = Column(Boolean, default=False)
 
@@ -169,7 +169,7 @@ class BoundaryTemplate(Base):
 
     # Template details
     name = Column(String(255), nullable=False)
-    boundary_type = Column(SQLEnum(BoundaryType), nullable=False, index=True)
+    boundary_type = Column(SQLEnum(BoundaryType, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     script_content = Column(Text, nullable=False)
 
     # Usage guidance
@@ -265,8 +265,8 @@ class BoundaryEscalation(Base):
     organization_id = Column(Integer, nullable=False, index=True)
 
     # Escalation details
-    from_level = Column(SQLEnum(EscalationLevel), nullable=False)
-    to_level = Column(SQLEnum(EscalationLevel), nullable=False, index=True)
+    from_level = Column(SQLEnum(EscalationLevel, values_callable=lambda x: [e.value for e in x]), nullable=False)
+    to_level = Column(SQLEnum(EscalationLevel, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     reason = Column(Text, nullable=False)
 
     # Decision tracking

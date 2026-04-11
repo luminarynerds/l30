@@ -140,7 +140,7 @@ class SignageOccupancySensor(Base):
     # Occupancy data
     current_occupancy_percent = Column(Integer, nullable=True)  # 0-100%
     current_occupancy_count = Column(Integer, nullable=True)  # Actual count
-    occupancy_level = Column(SQLEnum(OccupancyLevel), nullable=True)
+    occupancy_level = Column(SQLEnum(OccupancyLevel, values_callable=lambda x: [e.value for e in x]), nullable=True)
     capacity = Column(Integer, nullable=True)
 
     # Thresholds
@@ -176,7 +176,7 @@ class SignageOccupancyTrigger(Base):
     )
 
     # Occupancy conditions
-    trigger_level = Column(SQLEnum(OccupancyLevel), nullable=False)  # What level triggers this
+    trigger_level = Column(SQLEnum(OccupancyLevel, values_callable=lambda x: [e.value for e in x]), nullable=False)  # What level triggers this
     comparison = Column(String(20), default="equals")  # equals, above, below
 
     # Display configuration

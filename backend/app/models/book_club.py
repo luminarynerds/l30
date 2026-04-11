@@ -50,7 +50,7 @@ class BookClub(Base):
     )
 
     status = Column(
-        SQLEnum(BookClubStatus, name="bookclubstatus", create_type=False),
+        SQLEnum(BookClubStatus, name="bookclubstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=BookClubStatus.active,
         nullable=False,
     )
@@ -90,7 +90,7 @@ class BookClubMember(Base):
     )
 
     role = Column(
-        SQLEnum(BookClubRole, name="bookclubmemberrole", create_type=False),
+        SQLEnum(BookClubRole, name="bookclubmemberrole", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=BookClubRole.member,
         nullable=False,
     )
@@ -126,7 +126,7 @@ class BookClubMeeting(Base):
     )
 
     status = Column(
-        SQLEnum(DiscussionStatus, name="discussionstatus", create_type=False),
+        SQLEnum(DiscussionStatus, name="discussionstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=DiscussionStatus.planned,
         nullable=False,
     )

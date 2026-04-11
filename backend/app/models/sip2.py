@@ -71,7 +71,7 @@ class SIP2Transaction(Base):
 
     # Request details
     request_id = Column(String(32), nullable=True, index=True)
-    command = Column(SQLEnum(SIP2CommandType), nullable=False)
+    command = Column(SQLEnum(SIP2CommandType, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Transaction participants
     patron_id = Column(String(100), nullable=True)

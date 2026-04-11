@@ -1,6 +1,7 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import type { Checkout, Hold } from '../circulation-api'
+import type { components } from '@/api/generated/schema';
 
 // ==================== Patron Types ====================
 
@@ -46,10 +47,9 @@ export interface PatronSearchResult {
 }
 
 // Advanced filter types
-export type PatronSortField = 'name' | 'member_date' | 'fines_balance' | 'checkout_count'
-export type SortDirection = 'asc' | 'desc'
-export type OverdueFilter = 'all' | 'has_overdue' | 'no_overdue'
-
+export type PatronSortField = components['schemas']['PatronSortField'];
+export type SortDirection = components['schemas']['SortDirection'];
+export type OverdueFilter = components['schemas']['OverdueFilter'];
 export interface PatronAdvancedFilters {
   memberSinceFrom?: string  // ISO date string
   memberSinceTo?: string    // ISO date string
