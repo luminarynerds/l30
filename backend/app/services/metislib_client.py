@@ -50,6 +50,10 @@ class MetisLibClient:
             self._http_client = httpx.AsyncClient(
                 base_url=self._base_url,
                 timeout=httpx.Timeout(self._timeout),
+                limits=httpx.Limits(
+                    max_keepalive_connections=5,
+                    keepalive_expiry=30,
+                ),
                 headers={
                     "Authorization": f"Bearer {self._api_key}",
                     "X-Library-Id": self._library_id,
@@ -119,10 +123,17 @@ class MetisLibClient:
                 return response.json()
 
             except httpx.ConnectError:
+                self._http_client = None
                 if attempt < MAX_RETRIES:
                     await asyncio.sleep(RETRY_DELAY)
                     continue
                 raise MetisLibUnavailable("MetisLib is unreachable")
+            except (httpx.RemoteProtocolError, httpx.ReadError, httpx.WriteError):
+                self._http_client = None
+                if attempt < MAX_RETRIES:
+                    await asyncio.sleep(RETRY_DELAY)
+                    continue
+                raise MetisLibUnavailable("Connection lost to MetisLib")
             except httpx.TimeoutException:
                 if attempt < MAX_RETRIES:
                     await asyncio.sleep(RETRY_DELAY)
@@ -148,8 +159,9 @@ class MetisLibClient:
 
         try:
             data = await self._request("GET", path, params=params)
-        except MetisLibUnavailable:
+        except (MetisLibUnavailable, MetisLibTimeout, MetisLibError):
             if cached:
+                logger.warning("MetisLib error, serving stale cache for %s", cache_key)
                 return json.loads(cached)
             raise
 
