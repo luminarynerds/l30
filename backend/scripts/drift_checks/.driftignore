@@ -6,45 +6,23 @@
 # New drift should NOT be added here without review.
 
 # ============================================================================
-# ENUM SYNC: Uppercase-value enums (Python value = "ADMIN", DB label = "admin")
-# DB labels were lowercased by migration 20260411_reconcile_enum_case.
-# Python enum values remain uppercase (e.g., UserRole.ADMIN = "ADMIN").
-# The _coerce_enum_values hook in database.py handles the case conversion
-# at INSERT/UPDATE time. These suppressions are safe to keep.
-# TODO: Standardize these enum values to lowercase to eliminate drift.
+# ENUM SYNC: 13 enums with genuinely UPPERCASE Python values
+# (e.g., UserRole.ADMIN = "ADMIN"). PG has both upper and lower labels;
+# DB data uses uppercase to match Python. Suppressed because drift check
+# sees lowercase PG labels that don't match uppercase data.
 # ============================================================================
 enum_sync:ignore_type:addressstatus
-enum_sync:ignore_type:alertseverity
-enum_sync:ignore_type:announcementpriority
 enum_sync:ignore_type:auditaction
 enum_sync:ignore_type:bansource
 enum_sync:ignore_type:bantype
-enum_sync:ignore_type:bookingstatus
 enum_sync:ignore_type:challengeoutcome
 enum_sync:ignore_type:challengereason
 enum_sync:ignore_type:challengestatus
-enum_sync:ignore_type:documentstatus
-enum_sync:ignore_type:documenttype
-enum_sync:ignore_type:ebooksubmissionstatus
-enum_sync:ignore_type:maintenancestatus
-enum_sync:ignore_type:maintenancetype
-enum_sync:ignore_type:milestonetype
 enum_sync:ignore_type:noticepreference
-enum_sync:ignore_type:notificationtype
-enum_sync:ignore_type:packettype
 enum_sync:ignore_type:patronstatus
-enum_sync:ignore_type:registrationstatus
-enum_sync:ignore_type:reservationstatus
-enum_sync:ignore_type:resourcetype
-enum_sync:ignore_type:reviewdecision
 enum_sync:ignore_type:reviewmoderationstatus
-enum_sync:ignore_type:reviewstatus
-enum_sync:ignore_type:royaltytransactionstatus
-enum_sync:ignore_type:sessionstatus
 enum_sync:ignore_type:sip2commandtype
-enum_sync:ignore_type:transactiontype
 enum_sync:ignore_type:userrole
-enum_sync:ignore_type:volunteerstatus
 
 # ============================================================================
 # SCHEMA DIFF: Pre-existing column differences
