@@ -25,7 +25,7 @@ export default function BoardManagementPage(): React.ReactElement {
   const [isLoading] = useState(false)
 
   // Check admin access
-  if (!user || !['ADMIN', 'SUPER_ADMIN', 'BOARD_MEMBER'].includes(user.role)) {
+  if (!user || !['admin', 'super_admin', 'board_member'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

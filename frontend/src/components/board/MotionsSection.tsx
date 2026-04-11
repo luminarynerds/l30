@@ -81,8 +81,8 @@ export default function MotionsSection({
     motion: BoardMotion
   } | null>(null)
 
-  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
-  const isBoardMember = ['ADMIN', 'SUPER_ADMIN', 'BOARD_MEMBER'].includes(userRole)
+  const isAdmin = ['admin', 'super_admin'].includes(userRole)
+  const isBoardMember = ['admin', 'super_admin', 'board_member'].includes(userRole)
 
   const fetchMotions = useCallback(async () => {
     if (!token) return

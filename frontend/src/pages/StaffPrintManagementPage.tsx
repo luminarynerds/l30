@@ -55,7 +55,7 @@ export default function StaffPrintManagementPage() {
   const [activeTab, setActiveTab] = useState<TabId>('printers')
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === 'PATRON')) {
+    if (!authLoading && (!user || user.role === 'patron')) {
       toast.error('Staff access required')
       navigate('/account')
     }
@@ -80,7 +80,7 @@ export default function StaffPrintManagementPage() {
   }
 
   useEffect(() => {
-    if (user && user.role !== 'PATRON') {
+    if (user && user.role !== 'patron') {
       fetchData()
       const interval = setInterval(fetchData, 30000)
       return () => clearInterval(interval)
@@ -110,7 +110,7 @@ export default function StaffPrintManagementPage() {
     )
   }
 
-  if (!user || user.role === 'PATRON') return <></>
+  if (!user || user.role === 'patron') return <></>
 
   const onlinePrinters = printers.filter((p) => p.status === 'online').length
 

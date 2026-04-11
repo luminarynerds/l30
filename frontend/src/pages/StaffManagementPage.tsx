@@ -7,7 +7,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { useTranslation } from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
-const ROLES = ['STAFF', 'ADMIN', 'LIBRARIAN', 'CIRCULATION', 'CATALOGING', 'REFERENCE']
+const ROLES = ['staff', 'admin', 'LIBRARIAN', 'CIRCULATION', 'CATALOGING', 'REFERENCE']
 
 export default function StaffManagementPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -22,14 +22,14 @@ export default function StaffManagementPage(): React.ReactElement {
     first_name: '',
     last_name: '',
     email: '',
-    role: 'STAFF',
+    role: 'staff',
     department: '',
     is_active: true,
   })
   const [deleteStaffConfirm, setDeleteStaffConfirm] = useState<{ id: number; name: string } | null>(null)
 
   useEffect(() => {
-    if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+    if (!user || !['admin', 'super_admin'].includes(user.role)) {
       toast.error('Admin access required')
       return
     }
@@ -52,7 +52,7 @@ export default function StaffManagementPage(): React.ReactElement {
   const handleSearch = () => loadStaff()
 
   const openAddForm = () => {
-    setFormData({ first_name: '', last_name: '', email: '', role: 'STAFF', department: '', is_active: true })
+    setFormData({ first_name: '', last_name: '', email: '', role: 'staff', department: '', is_active: true })
     setEditingId(null)
     setShowForm(true)
   }
@@ -105,7 +105,7 @@ export default function StaffManagementPage(): React.ReactElement {
     }
   }
 
-  if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+  if (!user || !['admin', 'super_admin'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

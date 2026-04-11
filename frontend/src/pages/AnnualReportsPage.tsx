@@ -41,7 +41,7 @@ export default function AnnualReportsPage(): React.ReactElement {
       return
     }
 
-    if (!['ADMIN', 'SUPER_ADMIN', 'STAFF', 'DIRECTOR'].includes(user.role)) {
+    if (!['admin', 'super_admin', 'staff', 'director'].includes(user.role)) {
       toast.error('Staff access required')
       return
     }

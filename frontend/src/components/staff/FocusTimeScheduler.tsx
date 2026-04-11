@@ -175,7 +175,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
   const settings = settingsData?.settings
   const blocks = blocksData?.blocks || []
   const upcomingBlocks = blocks.filter(
-    (b) => new Date(b.start_time) > new Date() && b.status !== 'CANCELLED'
+    (b) => new Date(b.start_time) > new Date() && b.status !== 'cancelled'
   )
 
   return (
@@ -348,7 +348,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
                       <div className="flex items-center gap-2 mb-1">
                         <Badge
                           variant={
-                            block.status === 'APPROVED'
+                            block.status === 'approved'
                               ? 'default'
                               : block.status === 'PENDING_APPROVAL'
                                 ? 'secondary'
@@ -376,7 +376,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
                       </div>
                     </div>
                     <div className="ml-4">
-                      {block.status === 'APPROVED' ? (
+                      {block.status === 'approved' ? (
                         <CheckCircle2 className="w-6 h-6 text-green-600" />
                       ) : block.status === 'PENDING_APPROVAL' ? (
                         <AlertCircle className="w-6 h-6 text-yellow-600" />

@@ -615,7 +615,7 @@ type Tab = 'my-requests' | 'staff-requests' | 'partners' | 'reports'
 export default function InterlibraryLoanPage() {
   const { token, user } = useAuth()
   const [searchParams] = useSearchParams()
-  const isStaff = user && ['STAFF', 'ADMIN', 'SUPER_ADMIN', 'DIRECTOR'].includes(user.role)
+  const isStaff = user && ['staff', 'admin', 'super_admin', 'director'].includes(user.role)
   const [activeTab, setActiveTab] = useState<Tab>(isStaff ? 'staff-requests' : 'my-requests')
 
   // Auto-open form if pre-filled from federated search

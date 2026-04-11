@@ -48,7 +48,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
   const [autoReturnedPage, _setAutoReturnedPage] = useState(1)
 
   // Check staff role
-  const isStaff = user?.role === 'STAFF' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
+  const isStaff = user?.role === 'staff' || user?.role === 'admin' || user?.role === 'super_admin'
 
   // Fetch review queue
   const { data: queueData, isLoading: queueLoading } = useQuery({

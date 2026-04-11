@@ -31,7 +31,7 @@ export default function FinancialReportsPage(): React.ReactElement {
   const [totalExpenses, setTotalExpenses] = useState(0)
 
   useEffect(() => {
-    if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+    if (!user || !['admin', 'super_admin'].includes(user.role)) {
       toast.error('Admin access required')
       return
     }
@@ -112,7 +112,7 @@ export default function FinancialReportsPage(): React.ReactElement {
     a.click()
   }
 
-  if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+  if (!user || !['admin', 'super_admin'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

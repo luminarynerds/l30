@@ -6,23 +6,10 @@
 # New drift should NOT be added here without review.
 
 # ============================================================================
-# ENUM SYNC: 13 enums with genuinely UPPERCASE Python values
-# (e.g., UserRole.ADMIN = "ADMIN"). PG has both upper and lower labels;
-# DB data uses uppercase to match Python. Suppressed because drift check
-# sees lowercase PG labels that don't match uppercase data.
+# ENUM SYNC: SIP2CommandType uses numeric values ("23", "11") — not
+# uppercase/lowercase, but drift check flags them. Safe to suppress.
 # ============================================================================
-enum_sync:ignore_type:addressstatus
-enum_sync:ignore_type:auditaction
-enum_sync:ignore_type:bansource
-enum_sync:ignore_type:bantype
-enum_sync:ignore_type:challengeoutcome
-enum_sync:ignore_type:challengereason
-enum_sync:ignore_type:challengestatus
-enum_sync:ignore_type:noticepreference
-enum_sync:ignore_type:patronstatus
-enum_sync:ignore_type:reviewmoderationstatus
 enum_sync:ignore_type:sip2commandtype
-enum_sync:ignore_type:userrole
 
 # ============================================================================
 # SCHEMA DIFF: Pre-existing column differences

@@ -15,7 +15,7 @@ export default function MeetingDetailModal({
   onEdit,
   userRole,
 }: MeetingDetailModalProps): React.ReactElement {
-  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
+  const isAdmin = ['admin', 'super_admin'].includes(userRole)
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
@@ -171,7 +171,7 @@ function getStatusColor(status: string) {
       return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
     case 'SCHEDULED':
       return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-    case 'CANCELLED':
+    case 'cancelled':
       return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
     default:
       return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'

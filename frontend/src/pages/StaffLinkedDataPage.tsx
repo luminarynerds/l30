@@ -71,7 +71,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
   const [page, setPage] = useState(1)
 
   useEffect(() => {
-    if (!authLoading && (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role))) {
+    if (!authLoading && (!user || !["staff", "admin", "super_admin"].includes(user.role))) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -199,7 +199,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
     )
   }
 
-  if (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!user || !["staff", "admin", "super_admin"].includes(user.role)) {
     return <></>
   }
 

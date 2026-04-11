@@ -29,18 +29,18 @@ import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 const STATUS_OPTIONS: ChallengeStatus[] = [
-  'RECEIVED', 'UNDER_REVIEW', 'COMMITTEE_REVIEW', 'BOARD_REVIEW',
-  'RESOLVED_RETAINED', 'RESOLVED_RESTRICTED', 'RESOLVED_REMOVED', 'WITHDRAWN'
+  'received', 'under_review', 'committee_review', 'board_review',
+  'resolved_retained', 'resolved_restricted', 'resolved_removed', 'withdrawn'
 ]
 
 const OUTCOME_OPTIONS: ChallengeOutcome[] = [
-  'PENDING', 'RETAINED', 'RETAINED_WITH_CHANGES', 'RESTRICTED', 'REMOVED', 'WITHDRAWN'
+  'pending', 'retained', 'retained_with_changes', 'restricted', 'removed', 'withdrawn'
 ]
 
 const REASON_OPTIONS: ChallengeReason[] = [
-  'SEXUAL_CONTENT', 'LGBTQ_CONTENT', 'VIOLENCE', 'LANGUAGE',
-  'RELIGIOUS_VIEWPOINT', 'POLITICAL_VIEWPOINT', 'AGE_INAPPROPRIATE',
-  'RACISM', 'DRUGS_ALCOHOL', 'ANTI_FAMILY', 'OCCULT_SUPERNATURAL', 'OTHER'
+  'sexual_content', 'lgbtq_content', 'violence', 'language',
+  'religious_viewpoint', 'political_viewpoint', 'age_inappropriate',
+  'racism', 'drugs_alcohol', 'anti_family', 'occult_supernatural', 'other'
 ]
 
 export default function StaffBookChallengesPage() {
@@ -124,9 +124,9 @@ export default function StaffBookChallengesPage() {
 
   const getStatusColor = (status: ChallengeStatus) => {
     if (status.startsWith('RESOLVED')) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-    if (status === 'WITHDRAWN') return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
-    if (status === 'BOARD_REVIEW') return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
-    if (status === 'COMMITTEE_REVIEW') return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
+    if (status === 'withdrawn') return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
+    if (status === 'board_review') return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+    if (status === 'committee_review') return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
     return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
   }
 
@@ -365,7 +365,7 @@ function CreateChallengeModal({
     title: '',
     author: '',
     isbn: '',
-    primary_reason: 'OTHER',
+    primary_reason: 'other',
     challenger_complaint: '',
     challenger_name: '',
     challenger_is_patron: true,

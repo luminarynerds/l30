@@ -3,9 +3,9 @@ import { fetchApi } from '@/lib/api-client'
 // ==================== Enums ====================
 
 export type ConsortiumMemberType = 'FULL' | 'ASSOCIATE' | 'AFFILIATE' | 'FOUNDING'
-export type ConsortiumMemberStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'WITHDRAWN' | 'EXPELLED'
-export type BillingStatus = 'PENDING' | 'INVOICED' | 'PAID' | 'OVERDUE' | 'DISPUTED' | 'CANCELLED'
-export type BillingItemType = 'ILL_LOAN' | 'TRANSIT' | 'MEMBERSHIP_FEE' | 'LOST_ITEM' | 'OTHER'
+export type ConsortiumMemberStatus = 'pending' | 'active' | 'suspended' | 'withdrawn' | 'expelled'
+export type BillingStatus = 'pending' | 'invoiced' | 'paid' | 'overdue' | 'disputed' | 'cancelled'
+export type BillingItemType = 'ILL_LOAN' | 'TRANSIT' | 'MEMBERSHIP_FEE' | 'LOST_ITEM' | 'other'
 export type BillingCycleType = 'MONTHLY' | 'QUARTERLY' | 'ANNUALLY'
 
 // ==================== Consortium Types ====================

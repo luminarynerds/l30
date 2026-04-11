@@ -30,8 +30,8 @@ async def seed_batch_learning(session: AsyncSession) -> bool:
     # ── Grab reusable IDs ──────────────────────────────────────────
     users_r = await session.execute(text("SELECT id, role FROM users"))
     users = users_r.fetchall()
-    staff_ids = [u[0] for u in users if u[1] not in ("PATRON", "CHILD")]
-    patron_ids = [u[0] for u in users if u[1] in ("PATRON", "CHILD")]
+    staff_ids = [u[0] for u in users if u[1] not in ("patron", "child")]
+    patron_ids = [u[0] for u in users if u[1] in ("patron", "child")]
     all_ids = [u[0] for u in users]
 
     items_r = await session.execute(text("SELECT id FROM catalog_items"))
@@ -1783,19 +1783,19 @@ async def seed_batch_learning(session: AsyncSession) -> bool:
              json.dumps(["session_notes", "attendance"]),
              json.dumps([]),
              False, False, True, False, False),
-            ("Staff Access Policy", "Full access for literacy program staff", "STAFF",
+            ("Staff Access Policy", "Full access for literacy program staff", "staff",
              json.dumps(["name", "current_level", "goals", "demographics", "contact"]),
              json.dumps(["scores", "level", "assessment_date", "recommendations"]),
              json.dumps(["session_notes", "attendance", "behavioral_notes"]),
              json.dumps(["income_level", "barriers_to_literacy"]),
              True, False, True, False, False),
-            ("Admin Full Access Policy", "Complete data access for administrators", "ADMIN",
+            ("Admin Full Access Policy", "Complete data access for administrators", "admin",
              json.dumps(["*"]),
              json.dumps(["*"]),
              json.dumps(["*"]),
              json.dumps(["*"]),
              False, False, True, True, True),
-            ("Director Oversight Policy", "Director-level oversight access", "DIRECTOR",
+            ("Director Oversight Policy", "Director-level oversight access", "director",
              json.dumps(["*"]),
              json.dumps(["*"]),
              json.dumps(["*"]),

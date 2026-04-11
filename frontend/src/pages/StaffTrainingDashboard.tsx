@@ -210,7 +210,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
     }
   }, [allCourses, courses]);
   useEffect(() => {
-    if (!authLoading && (!user || user.role === 'PATRON')) {
+    if (!authLoading && (!user || user.role === 'patron')) {
       toast.error('Staff access required');
       navigate('/account');
     }
@@ -390,7 +390,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
     );
   }
 
-  if (!user || user.role === 'PATRON') {
+  if (!user || user.role === 'patron') {
     return <></>;
   }
 

@@ -776,7 +776,7 @@ export default function StaffWeedingPage(): React.ReactElement {
   const [summary, setSummary] = useState<WeedingSummary | null>(null)
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }

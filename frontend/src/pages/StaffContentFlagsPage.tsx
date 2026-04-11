@@ -95,7 +95,7 @@ const getFlagTypeConfig = (flagType: string): { label: string; color: string } =
 // Status options for filtering
 const STATUS_OPTIONS = [
   { value: "", label: "All Statuses" },
-  { value: "PENDING", label: "Pending" },
+  { value: "pending", label: "Pending" },
   { value: "RESOLVED", label: "Resolved" },
   { value: "FALSE_POSITIVE", label: "False Positive" },
   { value: "FALSE_NEGATIVE", label: "False Negative" },
@@ -431,7 +431,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
           )}
 
           {/* Resolution Form */}
-          {flag.status === "PENDING" && (
+          {flag.status === "pending" && (
             <form onSubmit={handleSubmit} className="space-y-4 pt-4 border-t border-lsc-border dark:border-earth-700">
               <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 Resolve this Flag
@@ -584,7 +584,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
   const [selectedFlag, setSelectedFlag] = useState<ContentFlag | null>(null)
 
   useEffect(() => {
-    if (!authLoading && (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role))) {
+    if (!authLoading && (!user || !["staff", "admin", "super_admin"].includes(user.role))) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -697,7 +697,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
     )
   }
 
-  if (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!user || !["staff", "admin", "super_admin"].includes(user.role)) {
     return <></>
   }
 

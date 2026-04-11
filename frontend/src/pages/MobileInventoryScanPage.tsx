@@ -281,7 +281,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
 
   // Redirect non-staff
   useEffect(() => {
-    if (!authLoading && (!user || user.role === 'PATRON')) {
+    if (!authLoading && (!user || user.role === 'patron')) {
       toast.error('Staff access required')
       navigate('/account')
     }
@@ -401,7 +401,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
     )
   }
 
-  if (!user || user.role === 'PATRON') return <></>
+  if (!user || user.role === 'patron') return <></>
 
   return (
 

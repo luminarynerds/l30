@@ -288,7 +288,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
     );
   }
 
-  if (!user || user.role === 'PATRON') return <></>;
+  if (!user || user.role === 'patron') return <></>;
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'schedule', label: 'Day Schedule', icon: <Calendar className="w-4 h-4" /> },

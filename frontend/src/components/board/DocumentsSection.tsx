@@ -81,8 +81,8 @@ export default function DocumentsSection({
   const [submitting, setSubmitting] = useState(false)
   const [showForm, setShowForm] = useState(false)
 
-  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
-  const canCreate = ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(userRole)
+  const isAdmin = ['admin', 'super_admin'].includes(userRole)
+  const canCreate = ['staff', 'admin', 'super_admin'].includes(userRole)
 
   const fetchDocuments = useCallback(async () => {
     if (!token) return

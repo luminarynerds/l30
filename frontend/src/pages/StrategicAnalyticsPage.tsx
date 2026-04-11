@@ -553,7 +553,7 @@ function RecentActivityFeed({ updates }: { updates: ProgressUpdate[] }) {
 export default function StrategicAnalyticsPage() {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const isAdmin = user && ["ADMIN", "SUPER_ADMIN", "DIRECTOR", "STAFF"].includes(user.role);
+  const isAdmin = user && ["admin", "super_admin", "director", "staff"].includes(user.role);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

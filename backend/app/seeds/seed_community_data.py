@@ -25,8 +25,8 @@ async def seed_phases_2_4():
 
         users_r = await session.execute(text("SELECT id, role FROM users"))
         users = users_r.fetchall()
-        patron_ids = [u[0] for u in users if u[1] in ("PATRON","CHILD")]
-        staff_ids = [u[0] for u in users if u[1] not in ("PATRON","CHILD")]
+        patron_ids = [u[0] for u in users if u[1] in ("patron","child")]
+        staff_ids = [u[0] for u in users if u[1] not in ("patron","child")]
         all_ids = [u[0] for u in users]
 
         items_r = await session.execute(text("SELECT id FROM catalog_items WHERE item_type = 'book' LIMIT 50"))

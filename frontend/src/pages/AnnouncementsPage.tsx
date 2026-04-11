@@ -37,7 +37,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
-  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
+  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
 
   const [page, setPage] = useState(1)
   const [priorityFilter, setPriorityFilter] = useState('')

@@ -19,7 +19,7 @@ export default function EventManagementPage(): React.ReactElement {
   const [filterMode, setFilterMode] = useState<'all' | 'upcoming' | 'past'>('all')
   const [searchQuery, setSearchQuery] = useState('')
 
-  if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
+  if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

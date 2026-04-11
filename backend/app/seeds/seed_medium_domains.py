@@ -26,8 +26,8 @@ async def seed_medium_domains(session: AsyncSession) -> bool:
 
     users_r = await session.execute(text("SELECT id, role FROM users"))
     users = users_r.fetchall()
-    staff_ids = [u[0] for u in users if u[1] not in ("PATRON", "CHILD")]
-    patron_ids = [u[0] for u in users if u[1] in ("PATRON", "CHILD")]
+    staff_ids = [u[0] for u in users if u[1] not in ("patron", "child")]
+    patron_ids = [u[0] for u in users if u[1] in ("patron", "child")]
     all_ids = [u[0] for u in users]
     admin_id = staff_ids[0]
 

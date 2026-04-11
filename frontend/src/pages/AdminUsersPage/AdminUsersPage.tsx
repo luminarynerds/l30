@@ -30,7 +30,7 @@ export default function AdminUsersPage(): React.ReactElement {
   const rolesPermissions = useRolesPermissions(activeTab)
 
   // Check admin access
-  if (!currentUser || !['ADMIN', 'SUPER_ADMIN'].includes(currentUser.role)) {
+  if (!currentUser || !['admin', 'super_admin'].includes(currentUser.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">

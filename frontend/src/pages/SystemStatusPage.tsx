@@ -53,7 +53,7 @@ const STATUS_POLL_INTERVAL = 30_000
 
 export default function SystemStatusPage() {
   const { user, token } = useAuth()
-  const isStaff = user && ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(user.role)
+  const isStaff = user && ['staff', 'admin', 'super_admin'].includes(user.role)
 
   // Public data
   const { data: status, isLoading } = useQuery({

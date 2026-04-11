@@ -393,7 +393,7 @@ export default function AdminSemanticSearchPage() {
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   useEffect(() => {
-    if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+    if (!user || !['admin', 'super_admin'].includes(user.role)) {
       navigate('/')
     }
   }, [user, navigate])

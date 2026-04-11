@@ -55,9 +55,9 @@ const REVIEW_TYPE_ICONS: Record<ReviewType, React.ReactNode> = {
 }
 
 const STATUS_COLORS: Record<ModerationStatus, string> = {
-  'PENDING': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-  'APPROVED': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-  'REJECTED': 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  'pending': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  'approved': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  'rejected': 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
 }
 
 // Stats Card Component
@@ -608,7 +608,7 @@ function ResponseDetailModal({
             Delete
           </button>
           <div className="flex-1" />
-          {response.moderation_status === 'PENDING' && (
+          {response.moderation_status === 'pending' && (
             <>
               <button
                 onClick={onReject}
@@ -632,7 +632,7 @@ function ResponseDetailModal({
               </button>
             </>
           )}
-          {response.moderation_status !== 'PENDING' && (
+          {response.moderation_status !== 'pending' && (
             <button
               onClick={onClose}
               className="px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
@@ -665,7 +665,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
   const perPage = 20
 
   // Check staff role
-  const isStaff = user?.role === 'STAFF' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
+  const isStaff = user?.role === 'staff' || user?.role === 'admin' || user?.role === 'super_admin'
 
   // Fetch stats
   const { data: stats } = useQuery({

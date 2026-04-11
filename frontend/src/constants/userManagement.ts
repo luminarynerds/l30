@@ -3,7 +3,7 @@
  * Centralized constants for user-related operations
  */
 
-export const USER_ROLES = ['PATRON', 'STAFF', 'ADMIN', 'SUPER_ADMIN'] as const
+export const USER_ROLES = ['patron', 'staff', 'admin', 'super_admin'] as const
 export type UserRole = typeof USER_ROLES[number]
 
 export const USER_STATUS_OPTIONS = [

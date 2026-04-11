@@ -62,7 +62,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
 
   // Auth check
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -148,7 +148,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
     )
   }
 
-  if (!user || user.role === "PATRON") {
+  if (!user || user.role === "patron") {
     return <></>
   }
 

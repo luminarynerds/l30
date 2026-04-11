@@ -27,7 +27,7 @@ export interface BoardMeeting {
   location?: string
   agenda?: string
   attendees?: number
-  status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
+  status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'cancelled'
   meeting_minutes_id?: number
 }
 
@@ -50,7 +50,7 @@ export default function MeetingsSection({
   const [submitting, setSubmitting] = useState(false)
   const [filterStatus, setFilterStatus] = useState<BoardMeeting['status'] | 'ALL'>('ALL')
 
-  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
+  const isAdmin = ['admin', 'super_admin'].includes(userRole)
 
   const fetchMeetings = useCallback(async () => {
     if (!token) return
@@ -141,7 +141,7 @@ export default function MeetingsSection({
         return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
       case 'SCHEDULED':
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-      case 'CANCELLED':
+      case 'cancelled':
         return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
       default:
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
@@ -188,7 +188,7 @@ export default function MeetingsSection({
 
       {/* Status Filter */}
       <div className="flex flex-wrap gap-2">
-        {(['ALL', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const).map(
+        {(['ALL', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'cancelled'] as const).map(
           (status) => (
             <button
               key={status}

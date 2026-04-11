@@ -271,7 +271,7 @@ async def seed_board_data(session: AsyncSession) -> bool:
         print("  No users found — cannot seed board data")
         return False
 
-    staff_ids = [u[0] for u in users if u[1] not in ("PATRON", "CHILD")]
+    staff_ids = [u[0] for u in users if u[1] not in ("patron", "child")]
     if not staff_ids:
         staff_ids = [u[0] for u in users]
     admin_id = staff_ids[0]

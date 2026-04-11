@@ -28,13 +28,10 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     conn = op.get_bind()
 
-    # These 13 enum types have genuinely UPPERCASE Python values
-    # (e.g., UserRole.ADMIN = "ADMIN"). Do NOT lowercase their PG labels.
+    # SIP2CommandType uses numeric values ("23", "11") — not case-sensitive.
+    # Skip it to avoid spurious renames.
     UPPERCASE_VALUE_TYPES = {
-        'addressstatus', 'auditaction', 'bansource', 'bantype',
-        'challengeoutcome', 'challengereason', 'challengestatus',
-        'noticepreference', 'patronstatus', 'reviewmoderationstatus',
-        'sip2commandtype', 'userrole',
+        'sip2commandtype',
     }
 
     # Find all enum labels that contain at least one uppercase letter

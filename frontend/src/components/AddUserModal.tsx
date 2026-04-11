@@ -28,7 +28,7 @@ export default function AddUserModal({
       password: '',
       first_name: '',
       last_name: '',
-      role: 'PATRON',
+      role: 'patron',
     },
     onValidate: (data) => {
       const errors: Record<string, string> = {}

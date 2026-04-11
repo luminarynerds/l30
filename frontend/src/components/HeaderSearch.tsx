@@ -98,7 +98,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const isStaffUser = Boolean(user && ['STAFF', 'ADMIN', 'SUPER_ADMIN', 'DIRECTOR'].includes(user.role))
+  const isStaffUser = Boolean(user && ['staff', 'admin', 'super_admin', 'director'].includes(user.role))
   const [isExpanded, setIsExpanded] = useState(false)
   const [query, setQuery] = useState('')
   const [recentSearches, setRecentSearches] = useState<string[]>(getRecentSearches)

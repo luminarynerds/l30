@@ -24,7 +24,7 @@ async def seed_batch_staff(session: AsyncSession) -> bool:
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))
     users = users_r.fetchall()
-    staff_ids = [u[0] for u in users if u[1] not in ("PATRON", "CHILD")]
+    staff_ids = [u[0] for u in users if u[1] not in ("patron", "child")]
     all_ids = [u[0] for u in users]
 
     branches_r = await session.execute(text("SELECT id, name FROM branches"))

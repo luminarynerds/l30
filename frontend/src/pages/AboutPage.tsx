@@ -134,9 +134,9 @@ export default function AboutPage(): React.ReactElement {
 
   const totalChallenges = challengeStats?.total_challenges ?? null;
   const booksRetained = challengeStats?.outcomes
-    ? (challengeStats.outcomes['RETAINED'] ?? 0) + (challengeStats.outcomes['RETAINED_WITH_CHANGES'] ?? 0)
+    ? (challengeStats.outcomes['retained'] ?? 0) + (challengeStats.outcomes['retained_with_changes'] ?? 0)
     : null;
-  const booksRemoved = challengeStats?.outcomes?.['REMOVED'] ?? null;
+  const booksRemoved = challengeStats?.outcomes?.['removed'] ?? null;
 
   return (
     <StandardPageLayout

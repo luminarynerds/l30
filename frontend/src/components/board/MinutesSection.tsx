@@ -87,10 +87,10 @@ export default function MinutesSection({
   const [approveConfirm, setApproveConfirm] = useState<{ id: number; meeting_id: number; title: string } | null>(null)
   const [voteResult, setVoteResult] = useState('Approved unanimously')
   const [submitting, setSubmitting] = useState(false)
-  const [filterStatus, setFilterStatus] = useState<'ALL' | 'DRAFT' | 'APPROVED'>('ALL')
+  const [filterStatus, setFilterStatus] = useState<'ALL' | 'draft' | 'approved'>('ALL')
 
-  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
-  const canEdit = ['STAFF', 'ADMIN', 'SUPER_ADMIN'].includes(userRole)
+  const isAdmin = ['admin', 'super_admin'].includes(userRole)
+  const canEdit = ['staff', 'admin', 'super_admin'].includes(userRole)
 
   const fetchMinutes = useCallback(async () => {
     if (!token) return
@@ -241,15 +241,15 @@ export default function MinutesSection({
   }
 
   const getStatusLabel = (item: MeetingMinutes) => {
-    if (item.approved) return 'APPROVED'
-    return 'DRAFT'
+    if (item.approved) return 'approved'
+    return 'draft'
   }
 
   const filteredMinutes = filterStatus === 'ALL'
     ? minutes
     : minutes.filter((m) => {
-        if (filterStatus === 'APPROVED') return m.approved
-        if (filterStatus === 'DRAFT') return !m.approved
+        if (filterStatus === 'approved') return m.approved
+        if (filterStatus === 'draft') return !m.approved
         return true
       })
 
@@ -290,7 +290,7 @@ export default function MinutesSection({
 
       {/* Status Filter */}
       <div className="flex flex-wrap gap-2">
-        {(['ALL', 'DRAFT', 'APPROVED'] as const).map((status) => (
+        {(['ALL', 'draft', 'approved'] as const).map((status) => (
           <button
             key={status}
             onClick={() => setFilterStatus(status)}

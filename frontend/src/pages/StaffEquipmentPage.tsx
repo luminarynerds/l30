@@ -126,7 +126,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
   const [depositCollected, setDepositCollected] = useState(false)
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -388,7 +388,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
     )
   }
 
-  if (!user || user.role === "PATRON") return <></>
+  if (!user || user.role === "patron") return <></>
 
   return (
     <StaffLayout title="Equipment Management">

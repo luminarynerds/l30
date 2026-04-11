@@ -218,7 +218,7 @@ function BillingTab({
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
-                        {record.status === 'INVOICED' && (
+                        {record.status === 'invoiced' && (
                           <button
                             onClick={() => handleRecordPayment(record.id)}
                             className="px-3 py-1 text-xs font-medium text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/30 rounded-lg transition-colors"

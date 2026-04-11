@@ -26,7 +26,7 @@ export default function BoardRoutes(): React.ReactElement {
         <Route path="members" element={<BoardMembersPage />} />
         <Route path="meetings" element={<BoardMeetingsPage />} />
         <Route path="meetings/:meetingId" element={<MeetingDetailPage />} />
-        <Route path="meetings/:meetingId/prep" element={<RequireAuth requiredRoles={['ADMIN', 'BOARD_MEMBER']}><MeetingPrepPage /></RequireAuth>} />
+        <Route path="meetings/:meetingId/prep" element={<RequireAuth requiredRoles={['admin', 'board_member']}><MeetingPrepPage /></RequireAuth>} />
         <Route path="documents" element={<BoardDocumentsPage />} />
         <Route path="minutes" element={<BoardMinutesPage />} />
         <Route path="motions" element={<BoardMotionsPage />} />
@@ -34,9 +34,9 @@ export default function BoardRoutes(): React.ReactElement {
         <Route path="committees" element={<BoardCommittees />} />
         <Route path="committees/:committeeId" element={<BoardCommitteeDetail />} />
         <Route path="public-comments" element={<PublicCommentsPage />} />
-        <Route path="reports" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportsPage /></RequireAuth>} />
-        <Route path="reports/templates" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportTemplatesPage /></RequireAuth>} />
-        <Route path="reports/schedules" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><BoardReportSchedulesPage /></RequireAuth>} />
+        <Route path="reports" element={<RequireAuth requiredRoles={['admin', 'staff']}><BoardReportsPage /></RequireAuth>} />
+        <Route path="reports/templates" element={<RequireAuth requiredRoles={['admin', 'staff']}><BoardReportTemplatesPage /></RequireAuth>} />
+        <Route path="reports/schedules" element={<RequireAuth requiredRoles={['admin', 'staff']}><BoardReportSchedulesPage /></RequireAuth>} />
       </Routes>
     </RequireFeature>
   )

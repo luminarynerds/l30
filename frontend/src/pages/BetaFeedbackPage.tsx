@@ -13,7 +13,7 @@ export default function BetaFeedbackPage() {
     { value: 'SUGGESTION', label: 'Suggestion', icon: Lightbulb, description: t('betaFeedback.anIdeaToMakeThings') },
     { value: 'CONFUSION', label: 'Confusing', icon: HelpCircle, description: t('betaFeedback.somethingWasHardToUnderstand') },
     { value: 'PRAISE', label: 'Something Great', icon: Heart, description: t('betaFeedback.somethingYouReallyLiked') },
-    { value: 'OTHER', label: 'Other', icon: MessageSquare, description: t('betaFeedback.anythingElseOnYourMind') },
+    { value: 'other', label: 'Other', icon: MessageSquare, description: t('betaFeedback.anythingElseOnYourMind') },
   ], [t])
   const [type, setType] = useState('')
   const [subject, setSubject] = useState('')

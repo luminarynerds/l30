@@ -245,7 +245,7 @@ export default function StaffRFIDPage(): React.ReactElement {
   const [resolveNotes, setResolveNotes] = useState("")
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -368,7 +368,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     lastError: wsError,
   } = useReconnectingWebSocket({
     url: getWebSocketUrl(),
-    enabled: isAuthenticated && user?.role !== "PATRON",
+    enabled: isAuthenticated && user?.role !== "patron",
     subscriptions: ["all"],
     onMessage: handleWebSocketMessage,
     onStateChange: () => {
@@ -381,7 +381,7 @@ export default function StaffRFIDPage(): React.ReactElement {
   })
 
   useEffect(() => {
-    if (token && isAuthenticated && user?.role !== "PATRON") {
+    if (token && isAuthenticated && user?.role !== "patron") {
       if (activeTab === "dashboard") loadDashboard()
       else if (activeTab === "readers") loadReaders()
       else if (activeTab === "tags") loadTags()
@@ -508,7 +508,7 @@ export default function StaffRFIDPage(): React.ReactElement {
   }
 
   if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
-  if (!user || user.role === "PATRON") return <></>
+  if (!user || user.role === "patron") return <></>
 
   return (
     <StaffLayout title="RFID Operations">

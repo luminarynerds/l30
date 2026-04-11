@@ -26,7 +26,7 @@ interface RequireAuthProps {
  *
  * // With role requirements
  * <Route path="/staff" element={
- *   <RequireAuth requiredRoles={['STAFF', 'ADMIN']}>
+ *   <RequireAuth requiredRoles={['staff', 'admin']}>
  *     <StaffDashboard />
  *   </RequireAuth>
  * } />
@@ -56,15 +56,15 @@ export default function RequireAuth({ children, requiredRoles }: RequireAuthProp
 
   // Check role requirements if specified
   if (requiredRoles && requiredRoles.length > 0 && user) {
-    const userRole = (user.role || 'PATRON').toUpperCase()
+    const userRole = (user.role || 'patron').toLowerCase()
 
-    // SUPER_ADMIN has access to everything
-    if (userRole === 'SUPER_ADMIN') {
+    // super_admin has access to everything
+    if (userRole === 'super_admin') {
       return <>{children}</>
     }
 
     const hasRequiredRole = requiredRoles.some(role =>
-      userRole === role.toUpperCase()
+      userRole === role.toLowerCase()
     )
 
     if (!hasRequiredRole) {

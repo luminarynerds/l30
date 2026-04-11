@@ -199,7 +199,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
     );
   }
 
-  if (!user || user.role === 'PATRON') return <></>;
+  if (!user || user.role === 'patron') return <></>;
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'overview', label: 'Overview', icon: <BarChart3 className="w-4 h-4" /> },

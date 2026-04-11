@@ -186,7 +186,7 @@ export default function StaffPatronsPage(): React.ReactElement {
   } = usePatronAccountSettings()
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error(t('staffPatrons.staffAccessRequired'))
       navigate("/account")
     }

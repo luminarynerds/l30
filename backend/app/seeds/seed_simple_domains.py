@@ -31,8 +31,8 @@ async def seed_simple_domains(session: AsyncSession) -> bool:
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))
     users = users_r.fetchall()
-    staff_ids = [u[0] for u in users if u[1] not in ("PATRON", "CHILD")]
-    patron_ids = [u[0] for u in users if u[1] in ("PATRON", "CHILD")]
+    staff_ids = [u[0] for u in users if u[1] not in ("patron", "child")]
+    patron_ids = [u[0] for u in users if u[1] in ("patron", "child")]
     all_ids = [u[0] for u in users]
 
     items_r = await session.execute(text("SELECT id FROM catalog_items"))
@@ -371,18 +371,18 @@ async def seed_simple_domains(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding training_types...")
         types = [
-            ("Safety & Emergency Procedures", "Annual safety training covering fire evacuation, active threat response, medical emergencies, and AED usage.", ["STAFF", "ADMIN", "DIRECTOR"], 2.0, 12),
-            ("Customer Service Excellence", "Core customer service skills including communication, de-escalation, and accessibility awareness.", ["STAFF", "ADMIN"], 1.5, 24),
-            ("Circulation System Training", "ILS operations: check-in/out, holds, fines, patron records, and interlibrary loan processing.", ["STAFF"], 3.0, None),
-            ("Reference Interview Techniques", "Conducting effective reference interviews and search strategies across print and digital resources.", ["STAFF"], 2.0, 24),
-            ("Children's Services Fundamentals", "Age-appropriate programming, early literacy practices, and child safety protocols.", ["STAFF"], 2.5, 12),
-            ("Digital Literacy Instruction", "Teaching patrons to use computers, internet, email, and common software applications.", ["STAFF"], 2.0, 12),
-            ("Collection Development & Weeding", "Selection criteria, weeding methodologies, and collection assessment techniques.", ["STAFF", "ADMIN"], 1.5, 24),
-            ("Privacy & Confidentiality", "Patron privacy rights, CIPA compliance, law enforcement request handling, and data protection.", ["STAFF", "ADMIN", "DIRECTOR"], 1.0, 12),
-            ("Diversity, Equity & Inclusion", "Cultural competency, inclusive services, and equitable access for all community members.", ["STAFF", "ADMIN", "DIRECTOR"], 2.0, 12),
-            ("New Employee Orientation", "Overview of library mission, policies, building layout, technology, and staff expectations.", ["STAFF"], 4.0, None),
-            ("Makerspace Equipment Certification", "Safe operation of 3D printers, laser cutters, and other makerspace tools.", ["STAFF"], 3.0, 12),
-            ("Supervisory Skills", "Managing staff, conducting evaluations, scheduling, and handling personnel issues.", ["ADMIN", "DIRECTOR"], 3.0, 24),
+            ("Safety & Emergency Procedures", "Annual safety training covering fire evacuation, active threat response, medical emergencies, and AED usage.", ["staff", "admin", "director"], 2.0, 12),
+            ("Customer Service Excellence", "Core customer service skills including communication, de-escalation, and accessibility awareness.", ["staff", "admin"], 1.5, 24),
+            ("Circulation System Training", "ILS operations: check-in/out, holds, fines, patron records, and interlibrary loan processing.", ["staff"], 3.0, None),
+            ("Reference Interview Techniques", "Conducting effective reference interviews and search strategies across print and digital resources.", ["staff"], 2.0, 24),
+            ("Children's Services Fundamentals", "Age-appropriate programming, early literacy practices, and child safety protocols.", ["staff"], 2.5, 12),
+            ("Digital Literacy Instruction", "Teaching patrons to use computers, internet, email, and common software applications.", ["staff"], 2.0, 12),
+            ("Collection Development & Weeding", "Selection criteria, weeding methodologies, and collection assessment techniques.", ["staff", "admin"], 1.5, 24),
+            ("Privacy & Confidentiality", "Patron privacy rights, CIPA compliance, law enforcement request handling, and data protection.", ["staff", "admin", "director"], 1.0, 12),
+            ("Diversity, Equity & Inclusion", "Cultural competency, inclusive services, and equitable access for all community members.", ["staff", "admin", "director"], 2.0, 12),
+            ("New Employee Orientation", "Overview of library mission, policies, building layout, technology, and staff expectations.", ["staff"], 4.0, None),
+            ("Makerspace Equipment Certification", "Safe operation of 3D printers, laser cutters, and other makerspace tools.", ["staff"], 3.0, 12),
+            ("Supervisory Skills", "Managing staff, conducting evaluations, scheduling, and handling personnel issues.", ["admin", "director"], 3.0, 24),
         ]
         for name, desc, roles, hours, recurrence in types:
             roles_literal = "'{" + ",".join(roles) + "}'"
@@ -584,12 +584,12 @@ async def seed_simple_domains(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding kpi_dashboards...")
         dashboards = [
-            ("Director's Overview", "High-level library performance metrics", "director", True, '["ADMIN","DIRECTOR"]'),
-            ("Circulation Dashboard", "Daily circulation stats, hold fill rates, and overdue tracking", "staff", True, '["STAFF","ADMIN","DIRECTOR"]'),
-            ("Program Impact", "Event attendance, program registrations, and community reach", "staff", True, '["STAFF","ADMIN","DIRECTOR"]'),
-            ("Collection Health", "Turnover rates, age analysis, and format distribution", "staff", False, '["ADMIN","DIRECTOR"]'),
-            ("Digital Services", "Ebook usage, database access, and digital card adoption", "staff", False, '["ADMIN","DIRECTOR"]'),
-            ("Budget Tracker", "Revenue, expenditures, and budget utilization by category", "director", False, '["DIRECTOR"]'),
+            ("Director's Overview", "High-level library performance metrics", "director", True, '["admin","director"]'),
+            ("Circulation Dashboard", "Daily circulation stats, hold fill rates, and overdue tracking", "staff", True, '["staff","admin","director"]'),
+            ("Program Impact", "Event attendance, program registrations, and community reach", "staff", True, '["staff","admin","director"]'),
+            ("Collection Health", "Turnover rates, age analysis, and format distribution", "staff", False, '["admin","director"]'),
+            ("Digital Services", "Ebook usage, database access, and digital card adoption", "staff", False, '["admin","director"]'),
+            ("Budget Tracker", "Revenue, expenditures, and budget utilization by category", "director", False, '["director"]'),
         ]
         for name, desc, audience, public, roles in dashboards:
             await session.execute(text("""

@@ -51,7 +51,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
   const [suspendReason, setSuspendReason] = useState("")
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -274,7 +274,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
     )
   }
 
-  if (!user || user.role === "PATRON") return <></>
+  if (!user || user.role === "patron") return <></>
 
   return (
     <StaffLayout title="Makerspace Management">

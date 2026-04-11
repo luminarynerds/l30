@@ -26,8 +26,8 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
     # ── Grab reusable IDs ──────────────────────────────────────────
     users_r = await session.execute(text("SELECT id, role FROM users"))
     users = users_r.fetchall()
-    staff_ids = [u[0] for u in users if u[1] not in ("PATRON", "CHILD")]
-    patron_ids = [u[0] for u in users if u[1] in ("PATRON", "CHILD")]
+    staff_ids = [u[0] for u in users if u[1] not in ("patron", "child")]
+    patron_ids = [u[0] for u in users if u[1] in ("patron", "child")]
     all_ids = [u[0] for u in users]
 
     items_r = await session.execute(text("SELECT id FROM catalog_items"))
@@ -1058,7 +1058,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 "term": f"SC-KIOSK-{random.randint(1,2):03d}",
                 "inst": "MAIN-LIB",
                 "cmd": cmd,
-                "patron_str": f"P{random.choice(all_ids):06d}" if "PATRON" in cmd or "CHECKOUT" in cmd else None,
+                "patron_str": f"P{random.choice(all_ids):06d}" if "patron" in cmd or "CHECKOUT" in cmd else None,
                 "item_str": f"L30-{random.randint(1,370):03d}-001" if "ITEM" in cmd or "CHECK" in cmd else None,
                 "user_id": random.choice(patron_ids) if "CHECKOUT" in cmd else None,
                 "cat_id": random.choice(catalog_ids) if "CHECK" in cmd else None,

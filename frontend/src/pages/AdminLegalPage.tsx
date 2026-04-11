@@ -402,7 +402,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const [showGuideModal, setShowGuideModal] = useState(false)
 
   // Auth check — must use useEffect to avoid calling hooks conditionally
-  const isAuthorized = !user || ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'DIRECTOR'].includes(user.role)
+  const isAuthorized = !user || ['admin', 'super_admin', 'staff', 'director'].includes(user.role)
   useEffect(() => {
     if (user && !isAuthorized) {
       navigate('/account')

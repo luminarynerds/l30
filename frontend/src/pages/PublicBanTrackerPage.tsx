@@ -38,7 +38,7 @@ interface BanReport {
   title: string
   author: string
   state: string
-  ban_type: 'CHALLENGED' | 'RESTRICTED' | 'BANNED' | 'PENDING'
+  ban_type: 'challenged' | 'restricted' | 'banned' | 'pending'
   reason_category: string
   source?: string
   district?: string
@@ -132,22 +132,22 @@ const US_STATES: Record<string, string> = {
 
 function getBanTypeBadge(banType: string): { label: string; className: string } {
   switch (banType) {
-    case 'BANNED':
+    case 'banned':
       return {
         label: 'Banned',
         className: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
       }
-    case 'RESTRICTED':
+    case 'restricted':
       return {
         label: 'Restricted',
         className: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
       }
-    case 'CHALLENGED':
+    case 'challenged':
       return {
         label: 'Challenged',
         className: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300',
       }
-    case 'PENDING':
+    case 'pending':
       return {
         label: 'Pending',
         className: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
@@ -162,13 +162,13 @@ function getBanTypeBadge(banType: string): { label: string; className: string } 
 
 function getBanTypeIcon(banType: string): React.ReactElement {
   switch (banType) {
-    case 'BANNED':
+    case 'banned':
       return <Ban className="w-4 h-4" aria-hidden="true" />
-    case 'RESTRICTED':
+    case 'restricted':
       return <Lock className="w-4 h-4" aria-hidden="true" />
-    case 'CHALLENGED':
+    case 'challenged':
       return <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-    case 'PENDING':
+    case 'pending':
       return <Clock className="w-4 h-4" aria-hidden="true" />
     default:
       return <AlertTriangle className="w-4 h-4" aria-hidden="true" />
@@ -191,7 +191,7 @@ const REASON_LABELS: Record<string, string> = {
 
 const SOURCE_LABELS: Record<string, string> = {
   PEN_AMERICA: 'PEN America',
-  ALA: 'ALA',
+  ALA: 'ala',
   STAFF_ENTRY: 'Staff Entry',
   NEWS: 'News Report',
 }

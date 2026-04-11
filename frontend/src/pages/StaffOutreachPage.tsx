@@ -92,7 +92,7 @@ export default function StaffOutreachPage(): React.ReactElement {
   const [reportEndDate, setReportEndDate] = useState("")
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }
@@ -363,7 +363,7 @@ export default function StaffOutreachPage(): React.ReactElement {
     )
   }
 
-  if (!user || user.role === "PATRON") return <></>
+  if (!user || user.role === "patron") return <></>
 
   return (
     <StaffLayout title="Outreach Management">

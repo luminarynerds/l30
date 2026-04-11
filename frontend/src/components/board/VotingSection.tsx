@@ -19,7 +19,7 @@ export interface VoteItem {
   id: number
   title: string
   description?: string
-  status: 'OPEN' | 'CLOSED' | 'PENDING'
+  status: 'open' | 'closed' | 'pending'
   created_date: string
   due_date?: string
   votes_for?: number
@@ -48,7 +48,7 @@ export default function VotingSection({
   const [submitting, setSubmitting] = useState(false)
   const [filterStatus, setFilterStatus] = useState<VoteItem['status'] | 'ALL'>('ALL')
 
-  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole)
+  const isAdmin = ['admin', 'super_admin'].includes(userRole)
 
   const fetchVotes = useCallback(async () => {
     if (!token) return
@@ -125,11 +125,11 @@ export default function VotingSection({
 
   const getStatusColor = (status: VoteItem['status']) => {
     switch (status) {
-      case 'OPEN':
+      case 'open':
         return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
-      case 'CLOSED':
+      case 'closed':
         return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-      case 'PENDING':
+      case 'pending':
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
       default:
         return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
@@ -175,7 +175,7 @@ export default function VotingSection({
 
       {/* Status Filter */}
       <div className="flex flex-wrap gap-2">
-        {(['ALL', 'OPEN', 'CLOSED', 'PENDING'] as const).map((status) => (
+        {(['ALL', 'open', 'closed', 'pending'] as const).map((status) => (
           <button
             key={status}
             onClick={() => setFilterStatus(status)}
@@ -321,7 +321,7 @@ export default function VotingSection({
                 </div>
 
                 {/* Vote Buttons */}
-                {vote.status === 'OPEN' && !vote.user_vote && (
+                {vote.status === 'open' && !vote.user_vote && (
                   <div className="flex gap-2 pt-4 border-t border-earth-200 dark:border-earth-700">
                     <button
                       onClick={() => handleCastVote(vote.id, 'yes')}

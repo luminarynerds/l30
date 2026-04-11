@@ -256,7 +256,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
     );
   }
 
-  if (!user || user.role === 'PATRON') return <></>;
+  if (!user || user.role === 'patron') return <></>;
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'roster', label: 'Volunteer Roster', icon: <Users className="w-4 h-4" /> },

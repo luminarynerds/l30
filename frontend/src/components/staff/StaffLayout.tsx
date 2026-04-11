@@ -37,7 +37,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
     )
   }
 
-  if (!user || user.role === 'PATRON') {
+  if (!user || user.role === 'patron') {
     return null
   }
 

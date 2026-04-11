@@ -167,9 +167,9 @@ function getStatusColor(status: string) {
   switch (status) {
     case 'PUBLISHED':
       return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-    case 'APPROVED':
+    case 'approved':
       return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
-    case 'DRAFT':
+    case 'draft':
       return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
     default:
       return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'

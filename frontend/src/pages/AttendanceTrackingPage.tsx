@@ -74,7 +74,7 @@ export default function AttendanceTrackingPage() {
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null)
 
-  if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
+  if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
         <h1 className="text-2xl font-bold text-earth-700 dark:text-earth-300">Staff-Only Area</h1>

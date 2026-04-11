@@ -142,14 +142,14 @@ export default function StaffHoldShelfPage(): React.ReactElement {
   const [batchAssigning, setBatchAssigning] = useState(false)
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
 
   useEffect(() => {
-    if (isAuthenticated && token && user && user.role !== "PATRON") {
+    if (isAuthenticated && token && user && user.role !== "patron") {
       loadPullList()
     }
   }, [isAuthenticated, token, user])

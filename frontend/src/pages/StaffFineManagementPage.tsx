@@ -801,7 +801,7 @@ export default function StaffFineManagementPage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState("fines")
 
   useEffect(() => {
-    if (!authLoading && (!user || user.role === "PATRON")) {
+    if (!authLoading && (!user || user.role === "patron")) {
       toast.error("Staff access required")
       navigate("/account")
     }

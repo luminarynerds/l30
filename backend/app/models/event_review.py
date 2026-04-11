@@ -12,9 +12,9 @@ from ..core.database import Base
 
 class ReviewModerationStatus(str, Enum):
     """Status of event review moderation."""
-    PENDING = "PENDING"
-    APPROVED = "APPROVED"
-    REJECTED = "REJECTED"
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
 
 
 class EventReview(Base, TimestampMixin):

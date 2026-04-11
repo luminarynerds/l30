@@ -179,7 +179,7 @@ export function useNavigation() {
     // Helpers
     canAccessStaff: navigation?.canAccessStaff ?? false,
     canAccessAdmin: navigation?.canAccessAdmin ?? false,
-    userRole: navigation?.role ?? 'PATRON',
+    userRole: navigation?.role ?? 'patron',
   }
 }
 
@@ -213,7 +213,7 @@ export function useRouteProtection() {
       // Check if user's role is in the allowed roles
       if (item.roles.length === 0) {
         // No role restriction
-        return !item.requiresAuth || nav.navigation?.role !== 'PATRON'
+        return !item.requiresAuth || nav.navigation?.role !== 'patron'
       }
 
       return item.roles.includes(nav.userRole)

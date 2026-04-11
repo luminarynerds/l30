@@ -38,7 +38,7 @@ async def seed_learning_content(session: AsyncSession) -> bool:
     # Get reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users LIMIT 200"))
     users = users_r.fetchall()
-    staff_ids = [u[0] for u in users if u[1] not in ("PATRON", "CHILD")]
+    staff_ids = [u[0] for u in users if u[1] not in ("patron", "child")]
     all_user_ids = [u[0] for u in users]
 
     if not staff_ids:

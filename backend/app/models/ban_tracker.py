@@ -20,17 +20,17 @@ from .mixins import TimestampMixin
 
 
 class BanType(str, Enum):
-    CHALLENGED = "CHALLENGED"
-    RESTRICTED = "RESTRICTED"
-    BANNED = "BANNED"
-    PENDING = "PENDING"
+    CHALLENGED = "challenged"
+    RESTRICTED = "restricted"
+    BANNED = "banned"
+    PENDING = "pending"
 
 
 class BanSource(str, Enum):
-    PEN_AMERICA = "PEN_AMERICA"
-    ALA = "ALA"
-    STAFF_ENTRY = "STAFF_ENTRY"
-    NEWS = "NEWS"
+    PEN_AMERICA = "pen_america"
+    ALA = "ala"
+    STAFF_ENTRY = "staff_entry"
+    NEWS = "news"
 
 
 class BanReport(TimestampMixin, Base):
