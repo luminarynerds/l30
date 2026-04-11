@@ -659,6 +659,23 @@ export async function borrowEbook(ebookId: number): Promise<BorrowResponse> {
   }
 }
 
+/** Borrow an indie ebook via its catalog_item_id (used from the general catalog page). */
+export async function borrowEbookByCatalogItem(catalogItemId: number): Promise<BorrowResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<BorrowResponse>('/indie/lending/borrow', {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: { catalog_item_id: catalogItemId },
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to borrow ebook')
+    }
+    throw error
+  }
+}
+
 export async function getActiveBorrows(): Promise<EbookBorrow[]> {
   const token = getAccessToken()
   try {
