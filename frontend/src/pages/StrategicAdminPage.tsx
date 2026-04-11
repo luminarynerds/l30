@@ -228,10 +228,10 @@ export default function StrategicAdminPage() {
   const fetchPlans = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/api/v1/strategic/plans") as Plan[];
-      setPlans(res);
-      if (res.length > 0) {
-        const active = res.find((p: Plan) => p.status === "active") || res[0];
+      const res = await api.get("/api/v1/strategic/plans") as { items: Plan[] };
+      setPlans(res.items);
+      if (res.items.length > 0) {
+        const active = res.items.find((p: Plan) => p.status === "active") || res.items[0];
         if (active?.id) {
           setSelectedPlanId(active.id);
         }
