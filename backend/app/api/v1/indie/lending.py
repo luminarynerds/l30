@@ -70,15 +70,36 @@ async def borrow_ebook(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """Borrow an ebook from the indie catalog."""
-    result = await db.execute(
-        select(IndieEbook)
-        .options(selectinload(IndieEbook.author))
-        .where(
-            IndieEbook.id == borrow_request.ebook_id,
-            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED
+    """Borrow an ebook from the indie catalog.
+
+    Accepts either ``ebook_id`` (direct indie ebook PK) **or**
+    ``catalog_item_id`` (the general-catalog PK linked to an indie ebook).
+    At least one must be provided.
+    """
+    if not borrow_request.ebook_id and not borrow_request.catalog_item_id:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Either ebook_id or catalog_item_id is required",
         )
-    )
+
+    if borrow_request.ebook_id:
+        result = await db.execute(
+            select(IndieEbook)
+            .options(selectinload(IndieEbook.author))
+            .where(
+                IndieEbook.id == borrow_request.ebook_id,
+                IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+            )
+        )
+    else:
+        result = await db.execute(
+            select(IndieEbook)
+            .options(selectinload(IndieEbook.author))
+            .where(
+                IndieEbook.catalog_item_id == borrow_request.catalog_item_id,
+                IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+            )
+        )
     ebook = result.scalar_one_or_none()
     if not ebook:
         raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))

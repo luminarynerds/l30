@@ -15,6 +15,7 @@ interface FormatTabsProps {
   formats: FormatVariant[]
   holdPosition: HoldPositionInfo
   onPlaceHold: () => void
+  onBorrowEbook: () => void
   onOpenWayfinding: () => void
   reduceMotion: boolean
   isLoggedIn: boolean
@@ -50,6 +51,7 @@ export function FormatTabs({
   formats,
   holdPosition,
   onPlaceHold,
+  onBorrowEbook,
   onOpenWayfinding,
   reduceMotion,
   isLoggedIn,
@@ -87,6 +89,14 @@ export function FormatTabs({
     }
     onPlaceHold()
   }, [isLoggedIn, onPlaceHold])
+
+  const handleBorrowEbook = useCallback(() => {
+    if (!isLoggedIn) {
+      toast.error('Sign in to borrow this ebook')
+      return
+    }
+    onBorrowEbook()
+  }, [isLoggedIn, onBorrowEbook])
 
   const activeFormat = formats[activeTab] ?? formats[0]
   if (!activeFormat) return <></>
@@ -173,7 +183,7 @@ export function FormatTabs({
             <Button
               variant={action.variant}
               size="lg"
-              onClick={handlePlaceHoldOrWaitlist}
+              onClick={activeFormat.item_type === 'ebook' && activeFormat.status === 'available' ? handleBorrowEbook : handlePlaceHoldOrWaitlist}
             >
               {action.label}
             </Button>

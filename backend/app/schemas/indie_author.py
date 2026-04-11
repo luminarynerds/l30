@@ -806,8 +806,10 @@ class StaffReviewQueueResponse(BaseModel):
 # ============================================================================
 
 class BorrowRequest(BaseModel):
-    """Request to borrow an ebook"""
-    ebook_id: int
+    """Request to borrow an ebook.  Accepts either ebook_id (indie ebook PK)
+    or catalog_item_id (general catalog PK linked to an indie ebook)."""
+    ebook_id: int | None = None
+    catalog_item_id: int | None = None
 
 
 class BorrowResponse(BaseModel):

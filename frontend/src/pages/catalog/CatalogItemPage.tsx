@@ -2,9 +2,11 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, AlertCircle, Keyboard, BookMarked, Loader2, Volume2, VolumeX, CircleCheck, BookOpen, Star, ChevronDown } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
+import { borrowEbookByCatalogItem } from '@/api/domains/content/indie-api'
 
 import { useReadingStatus } from '@/hooks/useReadingStatus'
 import { useReviews } from '@/hooks/useReviews'
@@ -204,6 +206,25 @@ export default function CatalogItemPage(): React.ReactElement {
     }
   }, [item, announceToScreenReader])
 
+  // Ebook borrow handler — routes to indie lending instead of physical holds
+  const [isBorrowing, setIsBorrowing] = useState(false)
+  const handleBorrowEbook = useCallback(async () => {
+    if (!token || !item) return
+    setIsBorrowing(true)
+    try {
+      const result = await borrowEbookByCatalogItem(item.id)
+      toast.success(`Borrowed "${result.ebook_title}" — check My Books to download`)
+      announceToScreenReader(`Ebook borrowed successfully`)
+      refetch()
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Failed to borrow ebook'
+      toast.error(message)
+      announceToScreenReader(message)
+    } finally {
+      setIsBorrowing(false)
+    }
+  }, [token, item, announceToScreenReader, refetch])
+
   // Handle dropdown keyboard navigation
   const handleListMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
     if (event.key === 'Escape') {
@@ -351,6 +372,7 @@ export default function CatalogItemPage(): React.ReactElement {
             formats={formats}
             holdPosition={holdPosition}
             onPlaceHold={() => itemActions.setShowHoldModal(true)}
+            onBorrowEbook={handleBorrowEbook}
             onOpenWayfinding={() => setShowWayfinding(true)}
             reduceMotion={reduceMotion}
             isLoggedIn={!!user && !!token}
@@ -607,8 +629,8 @@ export default function CatalogItemPage(): React.ReactElement {
             </div>
             <div className="flex items-center gap-2 flex-shrink-0">
               <button
-                onClick={() => itemActions.setShowHoldModal(true)}
-                disabled={!user || !token}
+                onClick={item.item_type === 'ebook' && item.status === 'available' ? handleBorrowEbook : () => itemActions.setShowHoldModal(true)}
+                disabled={!user || !token || isBorrowing}
                 className="px-4 py-2 bg-lsc-orange text-white rounded-xl text-sm font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
               >
                 {item.item_type === 'ebook' && item.status === 'available' ? 'Borrow eBook' : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
