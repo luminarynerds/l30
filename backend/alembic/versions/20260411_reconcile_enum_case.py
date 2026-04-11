@@ -28,6 +28,20 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     conn = op.get_bind()
 
+    # These 32 enum types have intentionally UPPERCASE Python values
+    # (e.g., UserRole.ADMIN = "ADMIN"). Do NOT lowercase their PG labels.
+    UPPERCASE_VALUE_TYPES = {
+        'addressstatus', 'alertseverity', 'announcementpriority', 'auditaction',
+        'bansource', 'bantype', 'bookingstatus', 'challengeoutcome',
+        'challengereason', 'challengestatus', 'documentstatus', 'documenttype',
+        'ebooksubmissionstatus', 'maintenancestatus', 'maintenancetype',
+        'milestonetype', 'noticepreference', 'notificationtype', 'packettype',
+        'patronstatus', 'registrationstatus', 'reservationstatus', 'resourcetype',
+        'reviewdecision', 'reviewmoderationstatus', 'reviewstatus',
+        'royaltytransactionstatus', 'sessionstatus', 'sip2commandtype',
+        'transactiontype', 'userrole', 'volunteerstatus',
+    }
+
     # Find all enum labels that contain at least one uppercase letter
     rows = conn.execute(text(
         "SELECT t.typname, e.enumlabel "
@@ -41,9 +55,11 @@ def upgrade() -> None:
         print("  No uppercase enum labels found — nothing to do.")
         return
 
-    # Group by type
+    # Group by type, skipping types with intentionally uppercase values
     renames = {}
     for typname, label in rows:
+        if typname in UPPERCASE_VALUE_TYPES:
+            continue  # These types use uppercase values by design
         lower = label.lower()
         if lower == label:
             continue  # Already lowercase (shouldn't happen given WHERE, but safe)
