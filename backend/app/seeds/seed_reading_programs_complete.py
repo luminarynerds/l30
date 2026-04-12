@@ -33,6 +33,12 @@ async def seed_reading_programs_complete(session: AsyncSession):
             logger.error("❌ No users found. Run bootstrap seed first.")
             return False
 
+        # Check if already seeded
+        programs_count = await session.execute(text("SELECT COUNT(*) FROM reading_programs"))
+        if programs_count.scalar() > 0:
+            logger.info("  → Reading programs already seeded. Skipping.")
+            return True
+
         logger.info("🌱 Starting comprehensive reading program seeding...")
 
         # ===== 1. READING PROGRAMS =====
