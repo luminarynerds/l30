@@ -464,11 +464,15 @@ async def delete_event(
     current_user: User = Depends(require_staff),
 ):
     """Delete an event. Requires staff or admin role."""
-    event = await get_or_404(db, Event, event_id, "Event not found")
+    result = await db.execute(
+        select(Event).where(Event.id == event_id).with_for_update()
+    )
+    event = result.scalar_one_or_none()
+    if not event:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
     await db.delete(event)
     await db.commit()
-    return {"message": "Event deleted successfully"}
 
 
 @router.post("/{event_id}/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)

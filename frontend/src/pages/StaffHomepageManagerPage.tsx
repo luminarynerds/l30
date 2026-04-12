@@ -163,12 +163,28 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
 
   const qlDeleteMut = useMutation({
     mutationFn: (id: number) => deleteQuickLink(id),
+    onMutate: async (deletedId) => {
+      await qc.cancelQueries({ queryKey: ['staff-quick-links'] })
+      const queryKey = ['staff-quick-links']
+      const previous = qc.getQueryData<QuickLink[]>(queryKey)
+      if (previous) {
+        qc.setQueryData(queryKey, previous.filter(link => link.id !== deletedId))
+      }
+      return { previous, queryKey }
+    },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['staff-quick-links'] })
       setQlDeleteId(null)
       showToast('Quick link deleted', 'success')
     },
-    onError: () => showToast('Failed to delete quick link', 'error'),
+    onError: (_err, _id, context) => {
+      if (context?.previous) {
+        qc.setQueryData(context.queryKey, context.previous)
+      }
+      showToast('Failed to delete quick link', 'error')
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['staff-quick-links'] })
+    },
   })
 
   const qlReorderMut = useMutation({
@@ -220,12 +236,31 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
 
   const overrideDeleteMut = useMutation({
     mutationFn: (id: number) => deleteHoursOverride(id),
+    onMutate: async (deletedId) => {
+      await qc.cancelQueries({ queryKey: ['staff-library-hours'] })
+      const queryKey = ['staff-library-hours']
+      const previous = qc.getQueryData<LibraryHoursResponse>(queryKey)
+      if (previous) {
+        qc.setQueryData(queryKey, {
+          ...previous,
+          overrides: previous.overrides.filter(override => override.id !== deletedId),
+        })
+      }
+      return { previous, queryKey }
+    },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['staff-library-hours'] })
       setOverrideDeleteId(null)
       showToast('Override deleted', 'success')
     },
-    onError: () => showToast('Failed to delete override', 'error'),
+    onError: (_err, _id, context) => {
+      if (context?.previous) {
+        qc.setQueryData(context.queryKey, context.previous)
+      }
+      showToast('Failed to delete override', 'error')
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['staff-library-hours'] })
+    },
   })
 
   // ─── Quick Links handlers ────────────────────────────────────
@@ -421,7 +456,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                         </td>
                         <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{link.label}</td>
                         <td className="px-4 py-3 text-lsc-dark/60 dark:text-lsc-cream/60">
-                          <span className="line-clamp-1 max-w-xs">{link.url}</span>
+                          <span className="line-clamp-1 max-w-xs" title={link.url}>{link.url}</span>
                         </td>
                         <td className="px-4 py-3">
                           <span className={clsx(
@@ -738,7 +773,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                         )}
                       >
                         <IconPreview name={name} className={qlForm.icon === name ? 'text-white' : 'text-lsc-dark/60 dark:text-lsc-cream/60'} />
-                        <span className="truncate w-full text-center leading-tight">{name}</span>
+                        <span className="truncate w-full text-center leading-tight" title={name}>{name}</span>
                       </button>
                     ))}
                   </div>

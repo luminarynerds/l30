@@ -81,13 +81,27 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   // Delete mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => deleteReadingProgram(token!, id),
+    onMutate: async (deletedId) => {
+      await queryClient.cancelQueries({ queryKey: ['admin-reading-programs'] })
+      const queryKey = ['admin-reading-programs']
+      const previous = queryClient.getQueryData<ReadingProgram[]>(queryKey)
+      if (previous) {
+        queryClient.setQueryData(queryKey, previous.filter(prog => prog.id !== deletedId))
+      }
+      return { previous, queryKey }
+    },
     onSuccess: () => {
       toast.success('Program deleted successfully')
-      queryClient.invalidateQueries({ queryKey: ['admin-reading-programs'] })
       setDeleteConfirm(null)
     },
-    onError: (error: Error) => {
-      toast.error(error.message)
+    onError: (_err, _id, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(context.queryKey, context.previous)
+      }
+      toast.error('Failed to delete program')
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-reading-programs'] })
     },
   })
 

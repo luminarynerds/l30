@@ -476,8 +476,27 @@ export default function StaffWorkflowsPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => apiFetch(`${API}/${id}`, { method: 'DELETE' }),
+    onMutate: async (deletedId) => {
+      await queryClient.cancelQueries({ queryKey: ['workflows'] })
+      const queryKey = ['workflows']
+      const previous = queryClient.getQueryData<{ workflows: Workflow[] }>(queryKey)
+      if (previous) {
+        queryClient.setQueryData(queryKey, {
+          ...previous,
+          workflows: previous.workflows.filter(w => w.id !== deletedId),
+        })
+      }
+      return { previous, queryKey }
+    },
     onSuccess: () => {
       setSelectedId(null)
+    },
+    onError: (_err, _id, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(context.queryKey, context.previous)
+      }
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['workflows'] })
     },
   })
@@ -563,7 +582,7 @@ export default function StaffWorkflowsPage() {
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm font-semibold text-earth-800 dark:text-earth-200 truncate">
+                  <span className="text-sm font-semibold text-earth-800 dark:text-earth-200 truncate" title={w.name}>
                     {w.name}
                   </span>
                   <span className={`w-2 h-2 rounded-full ${w.active ? 'bg-green-500' : 'bg-earth-400'}`} />

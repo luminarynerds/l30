@@ -99,7 +99,29 @@ export default function StaffAmasPage(): React.ReactElement {
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteAmaSession(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff-ama-sessions'] }),
+    onMutate: async (deletedId) => {
+      await queryClient.cancelQueries({ queryKey: ['staff-ama-sessions'] })
+      const queryKey = ['staff-ama-sessions', statusFilter]
+      const previous = queryClient.getQueryData<{ items: AmaSession[] }>(queryKey)
+      if (previous) {
+        queryClient.setQueryData(queryKey, {
+          ...previous,
+          items: previous.items.filter(s => s.id !== deletedId),
+        })
+      }
+      return { previous, queryKey }
+    },
+    onSuccess: () => {
+      // toast or UI cleanup can go here
+    },
+    onError: (_err, _id, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(context.queryKey, context.previous)
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['staff-ama-sessions'] })
+    },
   })
 
   const transitionMutation = useMutation({
