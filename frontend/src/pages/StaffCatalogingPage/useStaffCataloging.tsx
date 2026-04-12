@@ -121,6 +121,7 @@ export function useStaffCataloging() {
   // Initial search
   useEffect(() => {
     if (token && isAuthenticated && user?.role !== "patron") handleSearch(1)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isAuthenticated, user])
 
   // Duplicate check with debounce

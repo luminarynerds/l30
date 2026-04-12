@@ -173,7 +173,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
         {/* Search & Filters */}
         <div className="flex flex-wrap gap-4 mb-6">
           <div className="relative flex-1 min-w-full sm:min-w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-300" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-600 dark:text-earth-300" />
             <input
               type="text"
               value={searchQuery}
@@ -478,7 +478,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Zap className="w-4 h-4 text-earth-500" />
+                      <Zap className="w-4 h-4 text-earth-600" />
                       <span className="text-sm font-medium text-earth-700 dark:text-earth-300">EDI Integration</span>
                     </div>
                     {vendorEDIStatus[selectedVendor.id] ? (

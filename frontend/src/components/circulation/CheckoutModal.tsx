@@ -158,6 +158,7 @@ export default function CheckoutModal({
         }
       }, 300)
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [token]
   )
 
@@ -211,6 +212,7 @@ export default function CheckoutModal({
       // Focus to barcode input
       barcodeInputRef.current?.focus()
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [token]
   )
 

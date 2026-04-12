@@ -99,7 +99,7 @@ export default function IndieAuthorBrowsePage() {
       ) : (
         <div className="space-y-8">
           {lists.map((list) => (
-            <section key={list.id} className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-6">
+            <section key={list.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-6">
               <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{list.title}</h2>
               {list.description && (
                 <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{list.description}</p>

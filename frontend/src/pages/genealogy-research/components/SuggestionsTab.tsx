@@ -20,6 +20,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
 
   useEffect(() => {
     loadSuggestions()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
   async function loadSuggestions() {
@@ -96,7 +97,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
 
       {suggestions.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <Lightbulb className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
+          <Lightbulb className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noActiveSuggestionsClickQuot')}</p>
         </div>
       ) : (
@@ -115,7 +116,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
                     </div>
                     <p className="text-sm text-earth-600 dark:text-earth-300">{s.description}</p>
                     {s.rationale && (
-                      <p className="text-xs text-earth-500 dark:text-earth-300 mt-2 italic">{s.rationale}</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-300 mt-2 italic">{s.rationale}</p>
                     )}
                     <div className="flex gap-3 mt-3 text-xs">
                       {s.suggested_database && (
@@ -142,7 +143,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
                     <Check className="w-4 h-4" />
                   </button>
                   <button onClick={() => handleDismiss(s.id)}
-                    className="p-1.5 text-earth-500 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 rounded" title="Dismiss">
+                    className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 rounded" title="Dismiss">
                     <X className="w-4 h-4" />
                   </button>
                 </div>

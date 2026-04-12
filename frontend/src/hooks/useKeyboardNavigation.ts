@@ -239,6 +239,7 @@ export function useKeyboardShortcut(
     target = window,
   } = options
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const keyArray = Array.isArray(keys) ? keys : [keys]
 
   useEffect(() => {

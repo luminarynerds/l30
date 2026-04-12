@@ -117,7 +117,7 @@ export const RubricViewer: React.FC<Props> = ({
                           ))}
                         </ul>
                       ) : (
-                        <span className="text-earth-500 dark:text-earth-300 italic">Not specified</span>
+                        <span className="text-earth-600 dark:text-earth-300 italic">Not specified</span>
                       )}
                     </td>
                   );
@@ -132,7 +132,7 @@ export const RubricViewer: React.FC<Props> = ({
       {showAttribution && rubric.source_attribution && (
         <div className="mt-6 p-4 bg-earth-50 dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
           <div className="flex items-start gap-3">
-            <Info className="h-5 w-5 text-earth-500 flex-shrink-0 mt-0.5" />
+            <Info className="h-5 w-5 text-earth-600 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-sm text-earth-600 dark:text-earth-300">
                 {rubric.source_attribution}

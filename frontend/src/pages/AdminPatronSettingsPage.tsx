@@ -260,7 +260,7 @@ export default function AdminPatronSettingsPage() {
                             </button>
                             <button
                               onClick={handleCancelEdit}
-                              className="p-1.5 text-earth-500 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg"
+                              className="p-1.5 text-earth-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg"
                               title="Cancel"
                             >
                               <X className="w-4 h-4" />

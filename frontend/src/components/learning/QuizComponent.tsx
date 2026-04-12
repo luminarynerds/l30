@@ -23,6 +23,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
 
   useEffect(() => {
     loadQuestions();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonId]);
 
   const loadQuestions = async () => {

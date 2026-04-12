@@ -317,7 +317,7 @@ export default function CatalogItemPage(): React.ReactElement {
       </div>
 
       {/* Main content card */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm overflow-hidden border border-lsc-border/60 dark:border-earth-700/80">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden border border-lsc-border/60 dark:border-earth-700/80">
         {/* Header section */}
         <div className="p-6 md:p-8">
           <ItemHeader
@@ -329,7 +329,7 @@ export default function CatalogItemPage(): React.ReactElement {
           {/* Also available as */}
           {formats.filter(f => !f.isCurrent).length > 0 && (
             <div className="flex items-center gap-2 mt-3">
-              <span className="text-xs font-medium text-earth-500 dark:text-earth-400">Also available as:</span>
+              <span className="text-xs font-medium text-earth-600 dark:text-earth-400">Also available as:</span>
               {formats.filter(f => !f.isCurrent).map(alt => (
                 <Link
                   key={alt.id}

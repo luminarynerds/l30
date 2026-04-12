@@ -59,6 +59,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
     }
 
     loadDashboardData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
 
   const loadDashboardData = useCallback(async () => {
@@ -88,6 +89,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   if (authLoading || isLoading) {

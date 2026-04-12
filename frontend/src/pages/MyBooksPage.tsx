@@ -83,21 +83,21 @@ function RatingDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl p-6 max-w-sm mx-4 w-full">
+      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 max-w-sm mx-4 w-full">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             Return Book
           </h3>
-          <button onClick={onCancel} className="text-earth-400 hover:text-earth-600">
+          <button onClick={onCancel} className="text-earth-600 hover:text-earth-600">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
+        <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
           Returning <strong className="text-lsc-dark dark:text-lsc-cream">{title}</strong>
         </p>
 
-        <p className="text-sm text-earth-500 dark:text-earth-400 mb-2">
+        <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
           Rate this book (optional):
         </p>
         <div className="flex gap-1 mb-6">
@@ -120,7 +120,7 @@ function RatingDialog({
             </button>
           ))}
           {rating > 0 && (
-            <span className="ml-2 text-sm text-earth-500 self-center">{rating}/5</span>
+            <span className="ml-2 text-sm text-earth-600 self-center">{rating}/5</span>
           )}
         </div>
 
@@ -190,7 +190,7 @@ function BookCard({
             {title}
           </h3>
         </Link>
-        <p className="text-sm text-earth-500 dark:text-earth-400 truncate" title={author}>{author}</p>
+        <p className="text-sm text-earth-600 dark:text-earth-400 truncate" title={author}>{author}</p>
 
         <div className="flex items-center gap-3 mt-2 flex-wrap">
           <span className={clsx(
@@ -213,7 +213,7 @@ function BookCard({
               'flex items-center gap-1 text-xs',
               overdue ? 'text-red-600 dark:text-red-400 font-medium'
                 : urgent ? 'text-amber-600 dark:text-amber-400 font-medium'
-                : 'text-earth-500 dark:text-earth-400'
+                : 'text-earth-600 dark:text-earth-400'
             )}>
               <Clock className="w-3 h-3" />
               {overdue
@@ -224,7 +224,7 @@ function BookCard({
           )}
 
           {book.source === 'indie' && (
-            <span className="text-xs text-earth-400">
+            <span className="text-xs text-earth-600">
               {book.data.download_count}/{book.data.max_downloads} downloads
             </span>
           )}
@@ -273,7 +273,7 @@ function VaultCardRow({ card }: { card: VaultCard }) {
         <Link to={`/indie/book/${card.ebook_id}`} className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange truncate block" title={card.ebook_title}>
           {card.ebook_title}
         </Link>
-        <p className="text-xs text-earth-500 dark:text-earth-400">
+        <p className="text-xs text-earth-600 dark:text-earth-400">
           Purchased {new Date(card.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
           {card.access_count > 0 && ` · ${card.access_count} download${card.access_count !== 1 ? 's' : ''}`}
         </p>
@@ -359,7 +359,7 @@ export default function MyBooksPage(): React.ReactElement {
         <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           My Books
         </h1>
-        <p className="text-earth-500 dark:text-earth-400 mb-4">
+        <p className="text-earth-600 dark:text-earth-400 mb-4">
           Sign in to view your borrowed eBooks.
         </p>
         <Link to="/login" className="text-lsc-orange hover:underline">Sign in</Link>
@@ -420,7 +420,7 @@ export default function MyBooksPage(): React.ReactElement {
               My Books
             </h1>
             {!isLoading && (
-              <p className="text-sm text-earth-500 dark:text-earth-400">
+              <p className="text-sm text-earth-600 dark:text-earth-400">
                 {totalCount} active borrow{totalCount !== 1 ? 's' : ''}
                 {vaultCards.length > 0 && ` · ${vaultCards.length} owned`}
               </p>
@@ -468,7 +468,7 @@ export default function MyBooksPage(): React.ReactElement {
       {/* Error */}
       {!isLoading && (metislib.error || indie.error) && (
         <div className="text-center py-8 mb-4">
-          <p className="text-earth-500 dark:text-earth-400 text-sm">
+          <p className="text-earth-600 dark:text-earth-400 text-sm">
             {metislib.error && indie.error
               ? 'Unable to load your books. Please try again later.'
               : metislib.error
@@ -499,7 +499,7 @@ export default function MyBooksPage(): React.ReactElement {
           <h3 className="font-serif text-lg text-lsc-dark dark:text-lsc-cream mb-1">
             No books checked out
           </h3>
-          <p className="text-earth-500 dark:text-earth-400 mb-6">
+          <p className="text-earth-600 dark:text-earth-400 mb-6">
             Browse our collections and borrow something to read.
           </p>
           <div className="flex items-center justify-center gap-4">

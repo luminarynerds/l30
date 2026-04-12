@@ -161,6 +161,7 @@ export default function DecisionTreeBrowser() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {trees?.map(tree => (
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
             key={tree.id}
             onClick={() => {

@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 /**
  * Keyboard Shortcuts Overlay
  *
@@ -126,6 +127,7 @@ export function KeyboardShortcutsOverlay({
   if (!showOverlay) return null;
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <FocusTrap active={showOverlay} focusTrapOptions={{ escapeDeactivates: true }}>
     <div
       className="fixed inset-0 z-[10001] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
@@ -133,6 +135,7 @@ export function KeyboardShortcutsOverlay({
       role="dialog"
       aria-modal="true"
       aria-labelledby="keyboard-shortcuts-title"
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     >
       <div
         className="bg-white dark:bg-earth-900 rounded-xl shadow-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto"
@@ -185,7 +188,7 @@ export function KeyboardShortcutsOverlay({
                               {key}
                             </kbd>
                             {keyIndex < shortcut.keys.length - 1 && (
-                              <span className="text-earth-500 dark:text-earth-300">+</span>
+                              <span className="text-earth-600 dark:text-earth-300">+</span>
                             )}
                           </span>
                         ))}

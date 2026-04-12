@@ -28,6 +28,7 @@ export default function AdminLearningPathFormPage() {
     if (isEdit) {
       fetchPath();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const fetchPath = async () => {

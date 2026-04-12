@@ -101,6 +101,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
     }
 
     loadHubs()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
 
   const loadHubs = useCallback(async () => {
@@ -114,6 +115,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleCreateHub = async () => {

@@ -74,18 +74,18 @@ export default function AdminIndieCurationPage() {
           <img src={item.cover_url} alt="" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <BookOpen className="w-4 h-4 text-earth-400" />
+            <BookOpen className="w-4 h-4 text-earth-600" />
           </div>
         )}
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={item.title}>{item.title}</p>
-        <p className="text-xs text-earth-500 dark:text-earth-400">{item.author_pen_name}</p>
+        <p className="text-xs text-earth-600 dark:text-earth-400">{item.author_pen_name}</p>
         <div className="flex gap-3 mt-0.5">
           {item.average_rating != null && (
-            <span className="text-xs text-earth-400">{item.average_rating.toFixed(1)} rating</span>
+            <span className="text-xs text-earth-600">{item.average_rating.toFixed(1)} rating</span>
           )}
-          <span className="text-xs text-earth-400">{item.total_borrows} borrows</span>
+          <span className="text-xs text-earth-600">{item.total_borrows} borrows</span>
         </div>
       </div>
       {showActions && (
@@ -96,7 +96,7 @@ export default function AdminIndieCurationPage() {
             className={`p-2 rounded-lg transition-colors ${
               item.is_featured
                 ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400'
-                : 'bg-earth-100 dark:bg-earth-700 text-earth-400 hover:text-amber-500'
+                : 'bg-earth-100 dark:bg-earth-700 text-earth-600 hover:text-amber-500'
             }`}
             title={item.is_featured ? 'Remove from Featured' : 'Add to Featured'}
           >
@@ -108,7 +108,7 @@ export default function AdminIndieCurationPage() {
             className={`p-2 rounded-lg transition-colors ${
               item.is_staff_pick
                 ? 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400'
-                : 'bg-earth-100 dark:bg-earth-700 text-earth-400 hover:text-rose-500'
+                : 'bg-earth-100 dark:bg-earth-700 text-earth-600 hover:text-rose-500'
             }`}
             title={item.is_staff_pick ? 'Remove from Staff Picks' : 'Add to Staff Picks'}
           >
@@ -127,13 +127,13 @@ export default function AdminIndieCurationPage() {
             <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-100">
               Catalog Curation
             </h1>
-            <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
+            <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
               Manage featured books and staff picks on the indie catalog page
             </p>
           </div>
           <button
             onClick={() => queryClient.invalidateQueries({ queryKey: ['indie-admin-curation'] })}
-            className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800 text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 transition-colors"
+            className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800 text-earth-600 hover:text-earth-700 dark:hover:text-earth-300 transition-colors"
             title="Refresh"
           >
             <RefreshCw className="w-4 h-4" />
@@ -142,7 +142,7 @@ export default function AdminIndieCurationPage() {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-6 h-6 text-earth-400 animate-spin" />
+            <Loader2 className="w-6 h-6 text-earth-600 animate-spin" />
           </div>
         ) : (
           <div className="space-y-8">
@@ -158,7 +158,7 @@ export default function AdminIndieCurationPage() {
                 </span>
               </div>
               {featured.length === 0 ? (
-                <p className="text-sm text-earth-400 italic py-4">
+                <p className="text-sm text-earth-600 italic py-4">
                   No featured books selected. Use the star button below to feature books.
                 </p>
               ) : (
@@ -180,7 +180,7 @@ export default function AdminIndieCurationPage() {
                 </span>
               </div>
               {staffPicks.length === 0 ? (
-                <p className="text-sm text-earth-400 italic py-4">
+                <p className="text-sm text-earth-600 italic py-4">
                   No staff picks selected. Use the heart button below to add staff picks.
                 </p>
               ) : (
@@ -197,7 +197,7 @@ export default function AdminIndieCurationPage() {
             <section>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-earth-500" />
+                  <BookOpen className="w-5 h-5 text-earth-600" />
                   <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
                     All Approved eBooks
                   </h2>
@@ -206,7 +206,7 @@ export default function AdminIndieCurationPage() {
                   </span>
                 </div>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600" />
                   <input
                     type="text"
                     placeholder="Search titles or authors..."
@@ -219,7 +219,7 @@ export default function AdminIndieCurationPage() {
               <div className="space-y-2 max-h-[600px] overflow-y-auto">
                 {allEbooks.map((item) => <BookRow key={item.id} item={item} />)}
                 {allEbooks.length === 0 && (
-                  <p className="text-sm text-earth-400 italic py-4 text-center">
+                  <p className="text-sm text-earth-600 italic py-4 text-center">
                     {search ? 'No matching eBooks found.' : 'No approved eBooks yet.'}
                   </p>
                 )}

@@ -101,6 +101,7 @@ export default function AdminLessonEditorPage() {
     if (!isNew && lessonId) {
       fetchLesson();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonId]);
 
   const fetchLesson = async () => {

@@ -212,6 +212,7 @@ export default function NotificationsPage(): React.ReactElement {
     } finally {
       setLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, typeFilter, readFilter])
 
   useEffect(() => {
@@ -399,6 +400,7 @@ export default function NotificationsPage(): React.ReactElement {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewMode, focusIndex, notifications, deletedNotification])
 
   // Reset focus index when notifications change

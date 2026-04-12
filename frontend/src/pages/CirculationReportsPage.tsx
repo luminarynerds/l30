@@ -156,6 +156,7 @@ export default function CirculationReportsPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, trendDays, appliedFilters])
 
   const handleApplyFilters = () => {

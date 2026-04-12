@@ -126,7 +126,7 @@ export function UndoNotification({
               disabled={isLoading || isExpired}
               className={`px-3 py-1 text-sm font-medium rounded ${
                 isLoading || isExpired
-                  ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-400 cursor-not-allowed'
+                  ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-600 cursor-not-allowed'
                   : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
               }`}
             >

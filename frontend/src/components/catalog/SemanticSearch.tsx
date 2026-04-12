@@ -191,7 +191,7 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
             {(gem.gem_score * 100).toFixed(0)}
           </div>
           <div className="text-xs text-earth-600 dark:text-earth-300">gem score</div>
-          <div className="text-xs text-earth-500 dark:text-earth-300 mt-1">
+          <div className="text-xs text-earth-600 dark:text-earth-300 mt-1">
             {gem.circulation_count} checkouts
           </div>
         </div>
@@ -215,7 +215,7 @@ function SimilarAuthorCard({ author }: { author: SimilarAuthor }) {
           </p>
           {author.shared_subjects.length > 0 && (
             <div className="mt-2">
-              <span className="text-xs text-earth-500 dark:text-earth-300">Shared topics: </span>
+              <span className="text-xs text-earth-600 dark:text-earth-300">Shared topics: </span>
               <span className="text-xs text-indigo-600">
                 {author.shared_subjects.slice(0, 4).join(', ')}
               </span>
@@ -259,7 +259,7 @@ function AutocompleteDropdown({
             {s.cover_url ? (
               <img src={s.cover_url} alt="" className="w-full h-full object-cover rounded" />
             ) : (
-              <BookOpen className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+              <BookOpen className="w-4 h-4 text-earth-600 dark:text-earth-300" />
             )}
           </div>
           <div className="flex-1 min-w-0">
@@ -486,7 +486,7 @@ export function SemanticSearch() {
       {/* Search Input */}
       <div className="relative" ref={searchInputRef}>
         <div className="relative flex items-center">
-          <div className="absolute left-3 text-earth-500 dark:text-earth-300">
+          <div className="absolute left-3 text-earth-600 dark:text-earth-300">
             {loading ? <Loader className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
           </div>
           {(mode === 'semantic' || mode === 'hybrid') && (
@@ -500,6 +500,7 @@ export function SemanticSearch() {
                   ? 'Try: "books about time travel and philosophy"'
                   : 'Search by title, author, or topic...'
               }
+              aria-label={mode === 'semantic' ? 'AI semantic search' : 'Hybrid search'}
               className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-500 dark:text-white text-sm"
             />
           )}
@@ -510,6 +511,7 @@ export function SemanticSearch() {
               onChange={(e) => setAuthorQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder='Author name, e.g. "Isaac Asimov"'
+              aria-label="Author name search"
               className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-500 dark:text-white text-sm"
             />
           )}
@@ -520,6 +522,7 @@ export function SemanticSearch() {
               onChange={(e) => setGemSubject(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder='Filter by subject, e.g. "science fiction" (or leave blank for all)'
+              aria-label="Hidden gems subject filter"
               className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-500 dark:text-white text-sm"
             />
           )}

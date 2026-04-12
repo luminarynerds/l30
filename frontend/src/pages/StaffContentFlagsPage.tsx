@@ -611,6 +611,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, currentPage, perPage, statusFilter, reviewTypeFilter, minScoreFilter])
 
   const fetchStats = useCallback(async () => {

@@ -802,7 +802,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     </span>
                   </td>
                   <td className="py-3 px-3 text-right">
-                    <button className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <button className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/80" aria-label="Edit form">
                       <Edit className="w-4 h-4" />
                     </button>
                   </td>
@@ -871,7 +871,7 @@ export default function AdminLegalPage(): React.ReactElement {
                       Publish
                     </button>
                   )}
-                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80" aria-label="Edit guide">
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -928,7 +928,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     {court.e_filing_available && <span className="text-green-600 dark:text-green-400">E-Filing</span>}
                   </div>
                 </div>
-                <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+                <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80" aria-label="Edit court">
                   <Edit className="w-4 h-4" />
                 </button>
               </div>

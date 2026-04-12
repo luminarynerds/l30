@@ -252,7 +252,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
               <StatCard
                 label="Volunteer Hours (MTD)"
                 value={`${summary.total_volunteer_hours_this_month}h`}
-                icon={<Clock className="w-5 h-5 text-earth-500" />}
+                icon={<Clock className="w-5 h-5 text-earth-600" />}
               />
               <StatCard
                 label="Avg Rating"
@@ -838,7 +838,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {[
                       { label: 'Overall Rating', value: satisfactionData.overall_ratings.overall, icon: <Star className="w-5 h-5 text-yellow-500" /> },
-                      { label: 'Item Satisfaction', value: satisfactionData.overall_ratings.item_satisfaction, icon: <Package className="w-5 h-5 text-earth-500" /> },
+                      { label: 'Item Satisfaction', value: satisfactionData.overall_ratings.item_satisfaction, icon: <Package className="w-5 h-5 text-earth-600" /> },
                       { label: 'Volunteer Rating', value: satisfactionData.overall_ratings.volunteer_rating, icon: <Heart className="w-5 h-5 text-red-500" /> },
                       { label: 'Timeliness', value: satisfactionData.overall_ratings.timeliness_rating, icon: <Clock className="w-5 h-5 text-green-500" /> },
                     ].map((metric) => (

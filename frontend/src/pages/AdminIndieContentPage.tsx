@@ -201,7 +201,7 @@ export default function AdminIndieContentPage() {
               className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab
                   ? 'border-lsc-orange text-lsc-orange'
-                  : 'border-transparent text-earth-500 hover:text-earth-700 dark:hover:text-earth-300'
+                  : 'border-transparent text-earth-600 hover:text-earth-700 dark:hover:text-earth-300'
               }`}
             >
               {tab === 'review' ? 'Content Review' : tab === 'acquire' ? 'Acquire Titles' : 'Purchase History'}
@@ -216,23 +216,23 @@ export default function AdminIndieContentPage() {
               {statCards.map((s) => (
                 <div key={s.label} className="bg-white dark:bg-earth-800 rounded-lg p-3 border border-earth-200 dark:border-earth-700 text-center">
                   <div className={`text-2xl font-bold ${s.color}`}>{s.value}</div>
-                  <div className="text-xs text-earth-500">{s.label}</div>
+                  <div className="text-xs text-earth-600">{s.label}</div>
                 </div>
               ))}
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-600" />
                 <input
                   type="text" placeholder="Search titles..."
                   value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-                  className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
                 />
               </div>
               <select
                 value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
-                className="rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
+                className="rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
               >
                 <option value="">All statuses</option>
                 <option value="submitted">Submitted</option>
@@ -245,9 +245,9 @@ export default function AdminIndieContentPage() {
             </div>
 
             {isLoading ? (
-              <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
+              <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-600" /></div>
             ) : !data?.items.length ? (
-              <div className="text-center py-12 text-earth-500">No submissions found</div>
+              <div className="text-center py-12 text-earth-600">No submissions found</div>
             ) : (
               <div className="space-y-3">
                 {data.items.map((item) => (
@@ -255,7 +255,7 @@ export default function AdminIndieContentPage() {
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <h3 className="font-medium text-lsc-header dark:text-earth-100">{item.title}</h3>
-                        <p className="text-sm text-earth-500">by {item.author_pen_name}</p>
+                        <p className="text-sm text-earth-600">by {item.author_pen_name}</p>
                         <div className="flex items-center gap-2 mt-2">
                           {statusBadge(item.status)}
                           {item.content_rating && (
@@ -320,7 +320,7 @@ export default function AdminIndieContentPage() {
                   <div className="flex justify-between items-center pt-2">
                     <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
                       className="px-3 py-1 text-sm rounded border border-earth-300 dark:border-earth-600 disabled:opacity-50">Previous</button>
-                    <span className="text-sm text-earth-500">Page {page} of {totalPages}</span>
+                    <span className="text-sm text-earth-600">Page {page} of {totalPages}</span>
                     <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
                       className="px-3 py-1 text-sm rounded border border-earth-300 dark:border-earth-600 disabled:opacity-50">Next</button>
                   </div>
@@ -334,20 +334,20 @@ export default function AdminIndieContentPage() {
         {activeTab === 'acquire' && (
           <>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-600" />
               <input
                 type="text"
                 placeholder="Search indie catalog..."
                 value={catalogSearch}
                 onChange={(e) => { setCatalogSearch(e.target.value); setCatalogPage(1) }}
-                className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
+                className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
               />
             </div>
 
             {catalogLoading ? (
-              <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
+              <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-600" /></div>
             ) : !catalogData?.items.length ? (
-              <div className="text-center py-12 text-earth-500">
+              <div className="text-center py-12 text-earth-600">
                 <ShoppingCart className="h-8 w-8 mx-auto mb-2 text-earth-300" />
                 No titles found
               </div>
@@ -361,12 +361,12 @@ export default function AdminIndieContentPage() {
                         {ebook.cover_url ? (
                           <img src={ebook.cover_url} alt="" className="w-full h-full object-cover" />
                         ) : (
-                          <BookOpen className="h-6 w-6 text-earth-400" />
+                          <BookOpen className="h-6 w-6 text-earth-600" />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium text-lsc-header dark:text-earth-100 truncate">{ebook.title}</h3>
-                        <p className="text-sm text-earth-500">{ebook.author_name}</p>
+                        <p className="text-sm text-earth-600">{ebook.author_name}</p>
                         <div className="flex items-center gap-2 mt-1">
                           <span className="text-sm font-medium text-sage-600">${ebook.price_per_copy?.toFixed(2) ?? '10.00'}</span>
                           {ebook.copies_owned > 0 && (
@@ -398,7 +398,7 @@ export default function AdminIndieContentPage() {
                   <div className="flex justify-between items-center pt-2">
                     <button onClick={() => setCatalogPage((p) => Math.max(1, p - 1))} disabled={catalogPage === 1}
                       className="px-3 py-1 text-sm rounded border border-earth-300 dark:border-earth-600 disabled:opacity-50">Previous</button>
-                    <span className="text-sm text-earth-500">Page {catalogPage} of {catalogTotalPages}</span>
+                    <span className="text-sm text-earth-600">Page {catalogPage} of {catalogTotalPages}</span>
                     <button onClick={() => setCatalogPage((p) => Math.min(catalogTotalPages, p + 1))} disabled={catalogPage === catalogTotalPages}
                       className="px-3 py-1 text-sm rounded border border-earth-300 dark:border-earth-600 disabled:opacity-50">Next</button>
                   </div>
@@ -412,35 +412,35 @@ export default function AdminIndieContentPage() {
         {activeTab === 'history' && (
           <>
             {historyLoading ? (
-              <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
+              <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-600" /></div>
             ) : !historyData?.items.length ? (
-              <div className="text-center py-12 text-earth-500">No purchase history yet</div>
+              <div className="text-center py-12 text-earth-600">No purchase history yet</div>
             ) : (
               <div className="space-y-3">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-earth-200 dark:border-earth-700 text-left">
-                        <th className="pb-2 font-medium text-earth-500">Date</th>
-                        <th className="pb-2 font-medium text-earth-500">Order #</th>
-                        <th className="pb-2 font-medium text-earth-500">Title</th>
-                        <th className="pb-2 font-medium text-earth-500 text-right">Qty</th>
-                        <th className="pb-2 font-medium text-earth-500 text-right">Amount</th>
-                        <th className="pb-2 font-medium text-earth-500">PO #</th>
-                        <th className="pb-2 font-medium text-earth-500">Status</th>
+                        <th className="pb-2 font-medium text-earth-600">Date</th>
+                        <th className="pb-2 font-medium text-earth-600">Order #</th>
+                        <th className="pb-2 font-medium text-earth-600">Title</th>
+                        <th className="pb-2 font-medium text-earth-600 text-right">Qty</th>
+                        <th className="pb-2 font-medium text-earth-600 text-right">Amount</th>
+                        <th className="pb-2 font-medium text-earth-600">PO #</th>
+                        <th className="pb-2 font-medium text-earth-600">Status</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-earth-100 dark:divide-earth-700">
                       {historyData.items.map((order) => (
                         <tr key={order.id} className="text-lsc-header dark:text-earth-100">
-                          <td className="py-2 pr-3 whitespace-nowrap text-earth-500 text-xs">
+                          <td className="py-2 pr-3 whitespace-nowrap text-earth-600 text-xs">
                             {order.created_at ? new Date(order.created_at).toLocaleDateString() : '-'}
                           </td>
                           <td className="py-2 pr-3 whitespace-nowrap font-mono text-xs">{order.order_number}</td>
                           <td className="py-2 pr-3 truncate max-w-[12.5rem]" title={order.title}>{order.title}</td>
                           <td className="py-2 pr-3 text-right">{order.copies_purchased}</td>
                           <td className="py-2 pr-3 text-right font-medium">${order.amount.toFixed(2)}</td>
-                          <td className="py-2 pr-3 text-earth-500 text-xs">{order.po_number || '-'}</td>
+                          <td className="py-2 pr-3 text-earth-600 text-xs">{order.po_number || '-'}</td>
                           <td className="py-2">{statusBadge(order.status)}</td>
                         </tr>
                       ))}
@@ -451,7 +451,7 @@ export default function AdminIndieContentPage() {
                   <div className="flex justify-between items-center pt-2">
                     <button onClick={() => setHistoryPage((p) => Math.max(1, p - 1))} disabled={historyPage === 1}
                       className="px-3 py-1 text-sm rounded border border-earth-300 dark:border-earth-600 disabled:opacity-50">Previous</button>
-                    <span className="text-sm text-earth-500">Page {historyPage} of {historyTotalPages}</span>
+                    <span className="text-sm text-earth-600">Page {historyPage} of {historyTotalPages}</span>
                     <button onClick={() => setHistoryPage((p) => Math.min(historyTotalPages, p + 1))} disabled={historyPage === historyTotalPages}
                       className="px-3 py-1 text-sm rounded border border-earth-300 dark:border-earth-600 disabled:opacity-50">Next</button>
                   </div>
@@ -465,19 +465,19 @@ export default function AdminIndieContentPage() {
       {/* ==================== Purchase Confirmation Modal ==================== */}
       {purchaseTarget && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full mx-4 shadow-xl">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full mx-4 shadow-lg">
             <h3 className="text-lg font-semibold text-lsc-header dark:text-earth-100 mb-4">Confirm Purchase</h3>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-earth-500">Title</span>
+                <span className="text-earth-600">Title</span>
                 <span className="text-lsc-header dark:text-earth-100 font-medium text-right max-w-[60%] truncate">{purchaseTarget.title}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-earth-500">Copies</span>
+                <span className="text-earth-600">Copies</span>
                 <span className="text-lsc-header dark:text-earth-100">{purchaseTarget.copies}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-earth-500">Price per copy</span>
+                <span className="text-earth-600">Price per copy</span>
                 <span className="text-lsc-header dark:text-earth-100">${purchaseTarget.price.toFixed(2)}</span>
               </div>
               <div className="border-t border-earth-200 dark:border-earth-700 pt-2 flex justify-between font-semibold">
@@ -485,7 +485,7 @@ export default function AdminIndieContentPage() {
                 <span className="text-sage-600">${(purchaseTarget.copies * purchaseTarget.price).toFixed(2)}</span>
               </div>
               <div>
-                <label className="block text-earth-500 mb-1">PO Number (optional)</label>
+                <label className="block text-earth-600 mb-1">PO Number (optional)</label>
                 <input
                   type="text"
                   value={poNumber}

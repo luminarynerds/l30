@@ -69,6 +69,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
       return
     }
     loadData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, activeTab])
 
   const loadData = async () => {
@@ -335,7 +336,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                 <div className="flex justify-between items-start mb-4">
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{f.name}</h3>
                   <div className="flex gap-2">
-                    <button onClick={() => openFundForm(f)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded-xl">
+                    <button onClick={() => openFundForm(f)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit fund ${f.name}`}>
                       <Edit2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -366,7 +367,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {activeTab === 'vendors' ? `${editingVendor ? 'Edit' : 'Add'} Vendor` : activeTab === 'orders' ? `${editingOrder ? 'Edit' : 'Create'} Order` : `${editingFund ? 'Edit' : 'Create'} Fund`}
               </h2>
-              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full">
+              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full" aria-label="Close">
                 <X className="w-5 h-5" />
               </button>
             </div>

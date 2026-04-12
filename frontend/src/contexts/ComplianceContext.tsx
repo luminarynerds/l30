@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 /**
  * Compliance Context
  * Provides shared state for compliance tracking system

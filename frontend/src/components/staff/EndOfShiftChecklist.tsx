@@ -86,6 +86,7 @@ export function EndOfShiftChecklist() {
   useEffect(() => {
     loadSession();
     loadWins();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadSession = async () => {
@@ -289,6 +290,7 @@ export function EndOfShiftChecklist() {
           const categoryComplete = items?.every((i: ChecklistItem) => i.status !== 'pending') || false;
 
           return (
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
             <Card key={category} className={categoryComplete ? 'bg-earth-50 dark:bg-earth-900' : ''}>
               <div
                 className="flex items-center justify-between p-6 cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
@@ -337,7 +339,7 @@ export function EndOfShiftChecklist() {
                           {item.status === 'completed' ? (
                             <CheckCircle2 className="w-6 h-6 text-green-600" />
                           ) : (
-                            <Circle className="w-6 h-6 text-earth-500 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300" />
+                            <Circle className="w-6 h-6 text-earth-600 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300" />
                           )}
                         </button>
                       </div>

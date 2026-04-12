@@ -69,7 +69,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
     <Link
       to={catalogItemLink(item.id, item.title, source)}
       className={clsx(
-        'block rounded-2xl transition-all duration-150',
+        'block rounded-xl transition-all duration-150',
         'hover:-translate-y-0.5 hover:shadow-lg',
         'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
         'dark:focus:ring-offset-lsc-dark',
@@ -79,7 +79,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
       aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${statusLabel(item.status)}${shelfLabel ? `, ${shelfLabel}` : ''}`}
     >
       {/* Cover image with frosted-glass status badge */}
-      <div className="relative w-full aspect-[2/3] rounded-2xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
+      <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
         {hasCover ? (
           <img
             src={coverSrc!}
@@ -97,7 +97,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
         <span
           className={clsx(
             'absolute bottom-2 left-2 flex items-center gap-1 px-2 py-[3px]',
-            'rounded-md text-xs font-bold text-white backdrop-blur-sm',
+            'rounded-lg text-xs font-bold text-white backdrop-blur-sm',
             color === 'green' && 'bg-green-800/85',
             color === 'amber' && 'bg-amber-700/85',
             color === 'blue' && 'bg-blue-800/85',
@@ -111,7 +111,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
         {source && source !== 'local' && (
           <span
             className={clsx(
-              'absolute top-2 right-2 px-2 py-[2px] rounded-md text-[10px] font-bold backdrop-blur-sm',
+              'absolute top-2 right-2 px-2 py-[2px] rounded-lg text-[10px] font-bold backdrop-blur-sm',
               SOURCE_BADGE_COLORS[source] || 'bg-gray-100 text-gray-800 dark:bg-gray-800/40 dark:text-gray-300',
             )}
           >

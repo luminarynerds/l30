@@ -15,6 +15,7 @@ export default function DNATab({ projectId }: { projectId: number }) {
 
   useEffect(() => {
     loadProfiles()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
   async function loadProfiles() {
@@ -46,7 +47,7 @@ export default function DNATab({ projectId }: { projectId: number }) {
       </div>
       {profiles.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <Dna className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
+          <Dna className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noDnaProfilesYetAdd')}</p>
         </div>
       ) : (

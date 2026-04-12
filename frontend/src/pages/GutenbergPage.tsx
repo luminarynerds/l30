@@ -183,6 +183,7 @@ export default function GutenbergPage(): React.ReactElement {
       description: 'Classic children\'s books, fairy tales, and adventures for young readers.',
       sampleTitles: ['Alice\'s Adventures in Wonderland', 'Peter Pan', 'The Wonderful Wizard of Oz'],
     },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [t])
   const [searchQuery, setSearchQuery] = useState('')
 

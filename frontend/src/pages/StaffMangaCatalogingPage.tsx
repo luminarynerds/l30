@@ -687,7 +687,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                           <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                             Series: {t.series_title} | Author: {t.author || "N/A"} | Publisher: {t.publisher || "N/A"}
                           </p>
-                          <div className="flex gap-3 mt-2 text-xs text-earth-500 dark:text-earth-300">
+                          <div className="flex gap-3 mt-2 text-xs text-earth-600 dark:text-earth-300">
                             <span>Genre: {formatGenre(t.genre)}</span>
                             <span>Format: {t.format}</span>
                             <span>Language: {t.original_language}</span>
@@ -811,7 +811,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                             {v.cover_image_url ? (
                               <img src={v.cover_image_url} alt="" className="w-8 h-12 object-cover rounded" />
                             ) : (
-                              <span className="text-earth-500 dark:text-earth-300">-</span>
+                              <span className="text-earth-600 dark:text-earth-300">-</span>
                             )}
                           </td>
                           <td className="px-4 py-2 text-earth-600 dark:text-earth-300 text-xs">
@@ -854,7 +854,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 </>
               ) : (
                 <div className="col-span-full bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center">
-                  <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-earth-500 dark:text-earth-300" />
+                  <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-earth-600 dark:text-earth-300" />
                   <p className="text-earth-600 dark:text-earth-300">Loading statistics...</p>
                 </div>
               )}

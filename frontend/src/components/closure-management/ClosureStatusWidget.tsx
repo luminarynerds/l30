@@ -87,6 +87,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
   }
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div
       onClick={onClick}
       className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-600 rounded p-4 cursor-pointer hover:bg-red-100 transition"

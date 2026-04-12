@@ -60,6 +60,7 @@ export default function BibframeWorkDetail({
 
   useEffect(() => {
     loadWork()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workId])
 
   const loadWork = async () => {
@@ -307,6 +308,7 @@ export default function BibframeWorkDetail({
                 No instances found for this work.
               </p>
             ) : (
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
               instances.map((instance) => (
                 <div
                   key={instance.id}

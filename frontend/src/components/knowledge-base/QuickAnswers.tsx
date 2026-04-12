@@ -94,7 +94,7 @@ export default function QuickAnswers() {
               </p>
             ))}
           </div>
-          <div className="flex items-center gap-4 mt-6 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm text-earth-500 dark:text-earth-300">
+          <div className="flex items-center gap-4 mt-6 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-300">
             <span className="flex items-center gap-1">
               <ThumbsUp className="w-4 h-4" /> {selectedAnswer.helpful_count} found helpful
             </span>
@@ -170,7 +170,7 @@ export default function QuickAnswers() {
           {isLoading && (
             <div className="text-center py-8">
               <div className="inline-block motion-safe:animate-spin rounded-full h-6 w-6 border-b-2 border-amber-500"></div>
-              <p className="mt-2 text-earth-500 dark:text-earth-300 text-sm">Searching...</p>
+              <p className="mt-2 text-earth-600 dark:text-earth-300 text-sm">Searching...</p>
             </div>
           )}
 
@@ -196,7 +196,7 @@ export default function QuickAnswers() {
                         <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs font-medium rounded">
                           {result.content_type.replace('_', ' ')}
                         </span>
-                        <span className="text-xs text-earth-500 dark:text-earth-300">{result.category}</span>
+                        <span className="text-xs text-earth-600 dark:text-earth-300">{result.category}</span>
                       </div>
                       <h4 className="font-semibold text-earth-900 dark:text-earth-50 truncate" title={result.title}>
                         {result.title}
@@ -207,7 +207,7 @@ export default function QuickAnswers() {
                         </p>
                       )}
                     </div>
-                    <ChevronRight className="w-5 h-5 text-earth-400 flex-shrink-0 mt-1" />
+                    <ChevronRight className="w-5 h-5 text-earth-600 flex-shrink-0 mt-1" />
                   </div>
                 </button>
               ))}

@@ -66,7 +66,7 @@ export default function IndieMyBorrowsPage() {
       ) : !borrows?.length ? (
         <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <BookOpen className="h-12 w-12 mx-auto text-earth-300 dark:text-earth-600 mb-4" />
-          <p className="text-earth-500 dark:text-earth-400 mb-2">{t('indieMyBorrows.noBorrowedIndieBooks')}</p>
+          <p className="text-earth-600 dark:text-earth-400 mb-2">{t('indieMyBorrows.noBorrowedIndieBooks')}</p>
           <Link to="/indie" className="text-lsc-blue hover:underline text-sm">
             Discover indie books to borrow
           </Link>
@@ -88,7 +88,7 @@ export default function IndieMyBorrowsPage() {
                   />
                 ) : (
                   <div className="w-16 h-24 bg-earth-100 dark:bg-earth-700 rounded-lg shrink-0 flex items-center justify-center">
-                    <BookOpen className="h-6 w-6 text-earth-400" />
+                    <BookOpen className="h-6 w-6 text-earth-600" />
                   </div>
                 )}
 
@@ -100,10 +100,10 @@ export default function IndieMyBorrowsPage() {
                   >
                     {b.ebook_title}
                   </Link>
-                  <p className="text-sm text-earth-500 dark:text-earth-400">{b.author_pen_name}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-400">{b.author_pen_name}</p>
 
                   <div className="flex items-center gap-4 mt-2 text-xs">
-                    <span className="flex items-center gap-1 text-earth-500">
+                    <span className="flex items-center gap-1 text-earth-600">
                       <Clock className="h-3 w-3" />
                       {overdue ? (
                         <span className="text-red-600 dark:text-red-400 font-medium">Overdue by {Math.abs(days)} day{Math.abs(days) !== 1 ? 's' : ''}</span>
@@ -113,7 +113,7 @@ export default function IndieMyBorrowsPage() {
                         <span>{days} day{days !== 1 ? 's' : ''} left</span>
                       )}
                     </span>
-                    <span className="text-earth-400">
+                    <span className="text-earth-600">
                       {b.download_count}/{b.max_downloads} downloads
                     </span>
                   </div>
@@ -205,7 +205,7 @@ export function IndieBorrowsTab() {
     return (
       <div className="text-center py-12">
         <BookOpen className="h-10 w-10 mx-auto text-earth-300 dark:text-earth-600 mb-3" />
-        <p className="text-earth-500 dark:text-earth-400 mb-2">{t('indieMyBorrows.noBorrowedIndieBooks2')}</p>
+        <p className="text-earth-600 dark:text-earth-400 mb-2">{t('indieMyBorrows.noBorrowedIndieBooks2')}</p>
         <Link to="/indie" className="text-lsc-blue hover:underline text-sm">Browse indie catalog</Link>
       </div>
     )
@@ -228,15 +228,15 @@ export function IndieBorrowsTab() {
                 <img src={b.ebook_cover_url} alt={`Cover of ${b.ebook_title}`} className="w-10 h-14 object-cover rounded shrink-0" />
               ) : (
                 <div className="w-10 h-14 bg-earth-100 dark:bg-earth-700 rounded shrink-0 flex items-center justify-center">
-                  <BookOpen className="h-4 w-4 text-earth-400" />
+                  <BookOpen className="h-4 w-4 text-earth-600" />
                 </div>
               )}
               <div className="flex-1 min-w-0">
                 <Link to={`/indie/book/${generateSlug(b.ebook_title, b.ebook_id)}`} className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-blue truncate block" title={b.ebook_title}>
                   {b.ebook_title}
                 </Link>
-                <p className="text-xs text-earth-500">{b.author_pen_name}</p>
-                <p className={`text-xs mt-0.5 ${overdue ? 'text-red-600 dark:text-red-400' : 'text-earth-400'}`}>
+                <p className="text-xs text-earth-600">{b.author_pen_name}</p>
+                <p className={`text-xs mt-0.5 ${overdue ? 'text-red-600 dark:text-red-400' : 'text-earth-600'}`}>
                   {overdue ? `Overdue by ${Math.abs(days)}d` : `${days}d left`}
                 </p>
               </div>

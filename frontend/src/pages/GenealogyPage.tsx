@@ -42,7 +42,7 @@ interface ServiceCardProps {
 
 function ServiceCard({ title, description, icon, href, cta, highlights, color }: ServiceCardProps) {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-shadow group">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-shadow group">
       {/* Header */}
       <div className={`${color} p-6`}>
         <div className="w-12 h-12 rounded-xl bg-white dark:bg-earth-800/20 flex items-center justify-center mb-3">
@@ -321,7 +321,7 @@ export default function GenealogyPage(): React.ReactElement {
       )}
 
       {/* Getting Started Guide */}
-      <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-2xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
           New to Genealogy Research?
         </h2>
@@ -364,7 +364,7 @@ export default function GenealogyPage(): React.ReactElement {
       </div>
 
       {/* Meet Patricia */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-6 flex items-start gap-5">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 flex items-start gap-5">
         <div className="w-16 h-16 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light font-serif font-bold text-2xl">
           P
         </div>

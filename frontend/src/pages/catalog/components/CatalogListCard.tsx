@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useState, memo } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -130,7 +131,7 @@ export default memo(function CatalogListCard({
     <Link
       to={catalogItemLink(item.id, item.title, source)}
       className={clsx(
-        'block bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
+        'block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
         'border-l-[3px]',
         shelfBorderClass,
       )}
@@ -192,7 +193,7 @@ export default memo(function CatalogListCard({
             {source && source !== 'local' && (
               <span
                 className={clsx(
-                  'inline-flex items-center px-2 py-[2px] rounded-md text-xs font-semibold',
+                  'inline-flex items-center px-2 py-[2px] rounded-lg text-xs font-semibold',
                   SOURCE_BADGE_COLORS[source] || 'bg-gray-100 text-gray-800 dark:bg-gray-800/40 dark:text-gray-300',
                 )}
               >

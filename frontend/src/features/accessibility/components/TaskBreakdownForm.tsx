@@ -185,6 +185,7 @@ export function TaskBreakdownForm({
       // Announce step change to screen readers
       announceStepChange(currentStepIndex + 1);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [validateCurrentStep, currentStepData, currentStepIndex, isLastStep, setCurrentStepIndex]);
 
   /**
@@ -195,6 +196,7 @@ export function TaskBreakdownForm({
       setCurrentStepIndex(currentStepIndex - 1);
       announceStepChange(currentStepIndex - 1);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isFirstStep, currentStepIndex, setCurrentStepIndex]);
 
   /**
@@ -208,6 +210,7 @@ export function TaskBreakdownForm({
       setCurrentStepIndex(stepIndex);
       announceStepChange(stepIndex);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allowStepJumping, currentStepIndex, completedSteps, setCurrentStepIndex]);
 
   /**

@@ -150,10 +150,10 @@ export default function PublicReadingListDetailPage() {
 
               {/* Creator */}
               <div className="flex items-center gap-2 mb-4">
-                <User className="w-4 h-4 text-earth-500" aria-hidden="true" />
+                <User className="w-4 h-4 text-earth-600" aria-hidden="true" />
                 <span className={clsx(
                   'text-sm',
-                  isDark ? 'text-earth-400' : 'text-earth-600 dark:text-earth-200'
+                  isDark ? 'text-earth-600' : 'text-earth-600 dark:text-earth-200'
                 )}>
                   Created by <span className="font-semibold">{list.creator.name}</span>
                 </span>
@@ -163,7 +163,7 @@ export default function PublicReadingListDetailPage() {
               {list.description && (
                 <p className={clsx(
                   'text-sm leading-relaxed mb-4',
-                  isDark ? 'text-earth-400' : 'text-earth-600 dark:text-earth-200'
+                  isDark ? 'text-earth-600' : 'text-earth-600 dark:text-earth-200'
                 )}>
                   {list.description}
                 </p>
@@ -172,7 +172,7 @@ export default function PublicReadingListDetailPage() {
               {/* Metadata */}
               <div className={clsx(
                 'flex flex-wrap items-center gap-4 text-xs',
-                isDark ? 'text-earth-500' : 'text-earth-500'
+                isDark ? 'text-earth-600' : 'text-earth-600'
               )}>
                 <div className="flex items-center gap-1">
                   <BookOpen className="w-4 h-4" aria-hidden="true" />
@@ -201,10 +201,10 @@ export default function PublicReadingListDetailPage() {
                   'rounded-lg border-2 p-8 text-center',
                   isDark ? 'bg-earth-800 border-earth-600' : 'bg-white border-earth-200'
                 )}>
-                  <BookOpen className="w-10 h-10 mx-auto mb-3 text-earth-400" aria-hidden="true" />
+                  <BookOpen className="w-10 h-10 mx-auto mb-3 text-earth-600" aria-hidden="true" />
                   <p className={clsx(
                     'text-sm',
-                    isDark ? 'text-earth-500' : 'text-earth-500'
+                    isDark ? 'text-earth-600' : 'text-earth-600'
                   )}>
                     This reading list is empty.
                   </p>
@@ -234,7 +234,7 @@ export default function PublicReadingListDetailPage() {
                           'w-16 h-24 rounded flex-shrink-0 flex items-center justify-center',
                           isDark ? 'bg-earth-700' : 'bg-earth-100'
                         )}>
-                          <BookOpen className="w-6 h-6 text-earth-400" aria-hidden="true" />
+                          <BookOpen className="w-6 h-6 text-earth-600" aria-hidden="true" />
                         </div>
                       )}
 
@@ -249,7 +249,7 @@ export default function PublicReadingListDetailPage() {
                         {item.author && (
                           <p className={clsx(
                             'text-sm mt-0.5',
-                            isDark ? 'text-earth-400' : 'text-earth-600 dark:text-earth-200'
+                            isDark ? 'text-earth-600' : 'text-earth-600 dark:text-earth-200'
                           )}>
                             {item.author}
                           </p>
@@ -257,7 +257,7 @@ export default function PublicReadingListDetailPage() {
                         {item.isbn && (
                           <p className={clsx(
                             'text-xs mt-1',
-                            isDark ? 'text-earth-600 dark:text-earth-200' : 'text-earth-400'
+                            isDark ? 'text-earth-600 dark:text-earth-200' : 'text-earth-600'
                           )}>
                             ISBN: {item.isbn}
                           </p>
@@ -265,7 +265,7 @@ export default function PublicReadingListDetailPage() {
                         {item.added_at && (
                           <p className={clsx(
                             'text-xs mt-1',
-                            isDark ? 'text-earth-600 dark:text-earth-200' : 'text-earth-400'
+                            isDark ? 'text-earth-600 dark:text-earth-200' : 'text-earth-600'
                           )}>
                             Added {formatDate(item.added_at)}
                           </p>

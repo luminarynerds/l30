@@ -221,7 +221,7 @@ export default function PublicCommentsPage() {
 
             {/* Form temporarily disabled */}
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-8 text-center">
-              <CheckCircle className="h-16 w-16 text-earth-500 mx-auto mb-4" />
+              <CheckCircle className="h-16 w-16 text-earth-600 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-earth-800 dark:text-lsc-orange-light/80 mb-2">
                 Thank You for Your Interest
               </h3>

@@ -101,25 +101,25 @@ export default function AdminIndieAuthorsPage() {
           <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
             <Users className="h-6 w-6" /> Indie Author Management
           </h1>
-          <span className="text-sm text-earth-500">{data?.total ?? 0} authors</span>
+          <span className="text-sm text-earth-600">{data?.total ?? 0} authors</span>
         </div>
 
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-600" />
             <input
               type="text"
               placeholder={t('admin.adminIndieAuthors.searchByPenName')}
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-              className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
-            className="rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
+            className="rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
           >
             <option value="">All statuses</option>
             <option value="pending">Pending</option>
@@ -136,9 +136,9 @@ export default function AdminIndieAuthorsPage() {
         )}
 
         {isLoading ? (
-          <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
+          <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-600" /></div>
         ) : !data?.authors.length ? (
-          <div className="text-center py-12 text-earth-500">No authors found</div>
+          <div className="text-center py-12 text-earth-600">No authors found</div>
         ) : (
           <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
             <div className="overflow-x-auto">
@@ -203,19 +203,19 @@ export default function AdminIndieAuthorsPage() {
                       <tr key={`${a.id}-ebooks`} className="bg-earth-50/50 dark:bg-earth-750/50">
                         <td colSpan={6} className="px-4 py-3">
                           {ebooksQuery.isLoading ? (
-                            <div className="flex items-center gap-2 text-earth-500 text-sm py-2">
+                            <div className="flex items-center gap-2 text-earth-600 text-sm py-2">
                               <Loader2 className="h-4 w-4 animate-spin" /> Loading ebooks...
                             </div>
                           ) : !ebooksQuery.data?.length ? (
-                            <div className="text-sm text-earth-500 py-2">No ebooks found</div>
+                            <div className="text-sm text-earth-600 py-2">No ebooks found</div>
                           ) : (
                             <div className="space-y-1.5">
-                              <div className="text-xs font-medium text-earth-500 uppercase tracking-wide mb-2">
+                              <div className="text-xs font-medium text-earth-600 uppercase tracking-wide mb-2">
                                 eBooks by {a.pen_name}
                               </div>
                               {ebooksQuery.data.map((ebook) => (
-                                <div key={ebook.id} className="flex items-center gap-3 py-1.5 px-3 rounded-md bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700">
-                                  <Book className="h-4 w-4 text-earth-400 shrink-0" />
+                                <div key={ebook.id} className="flex items-center gap-3 py-1.5 px-3 rounded-lg bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700">
+                                  <Book className="h-4 w-4 text-earth-600 shrink-0" />
                                   <span className="text-sm font-medium text-lsc-header dark:text-earth-100 flex-1 truncate" title={ebook.title}>{ebook.title}</span>
                                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                                     ebook.submission_status === 'approved' ? 'bg-sage-100 text-sage-700 dark:bg-sage-900/30 dark:text-sage-300' :
@@ -248,7 +248,7 @@ export default function AdminIndieAuthorsPage() {
                   disabled={page === 1}
                   className="px-3 py-1 text-sm rounded border border-earth-300 dark:border-earth-600 disabled:opacity-50"
                 >Previous</button>
-                <span className="text-sm text-earth-500">Page {page} of {totalPages}</span>
+                <span className="text-sm text-earth-600">Page {page} of {totalPages}</span>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}

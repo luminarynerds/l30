@@ -207,6 +207,7 @@ export default function StrategicAdminPage() {
     }
 
     setDraggedGoalId(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draggedGoalId, goals, plan?.id]);
 
   const handleDragEnd = useCallback(() => {

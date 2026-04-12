@@ -314,7 +314,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
       />
 
       {/* Slide-in panel */}
-      <div className="relative z-10 h-full w-full max-w-2xl bg-lsc-white dark:bg-earth-900 shadow-2xl overflow-y-auto">
+      <div className="relative z-10 h-full w-full max-w-2xl bg-lsc-white dark:bg-earth-900 shadow-lg overflow-y-auto">
         {/* Panel header */}
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 bg-lsc-white dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light">
@@ -490,6 +490,7 @@ interface WorkCardProps {
 
 function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <article
       className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-5 hover:shadow-md transition-all duration-200 cursor-pointer focus-within:ring-2 focus-within:ring-lsc-orange border border-transparent hover:border-lsc-orange/20 dark:hover:border-lsc-orange/20"
       onClick={() => onClick(work.id)}

@@ -37,11 +37,11 @@ function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'n
     <Link
       to={ebook.entry_type === 'indie_ebook' ? `/ebooks/${ebook.id}?entry_type=indie_ebook` : `/ebooks/${ebook.id}`}
       className={clsx(
-        'flex-shrink-0 rounded-2xl overflow-hidden group relative',
+        'flex-shrink-0 rounded-xl overflow-hidden group relative',
         'bg-gradient-to-b from-white/5 to-white/[0.02] dark:from-white/10 dark:to-white/[0.03]',
         'border border-white/10 dark:border-white/5',
         'backdrop-blur-sm hover:border-white/20 dark:hover:border-white/15 transition-all duration-300',
-        'hover:shadow-xl hover:shadow-black/20 hover:-translate-y-1',
+        'hover:shadow-lg hover:shadow-black/20 hover:-translate-y-1',
         isLarge ? 'w-48 md:w-56' : 'w-36 md:w-44'
       )}
     >
@@ -64,16 +64,16 @@ function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'n
         <h3 className="font-medium text-sm text-lsc-dark dark:text-white/90 line-clamp-2 leading-tight" title={ebook.title}>
           {ebook.title}
         </h3>
-        <p className="text-xs text-earth-500 dark:text-white/50 mt-1 truncate" title={ebook.author_name}>
+        <p className="text-xs text-earth-600 dark:text-white/50 mt-1 truncate" title={ebook.author_name}>
           {ebook.author_name}
         </p>
         <div className="flex items-center gap-1.5 mt-2">
           {ebook.source_type === 'open_access' ? (
-            <Globe className="w-3 h-3 text-earth-400" />
+            <Globe className="w-3 h-3 text-earth-600" />
           ) : (
             <Feather className="w-3 h-3 text-purple-400" />
           )}
-          <span className="text-[10px] text-earth-400 dark:text-white/40 uppercase tracking-wider">
+          <span className="text-[10px] text-earth-600 dark:text-white/40 uppercase tracking-wider">
             {ebook.format}
           </span>
         </div>
@@ -98,7 +98,7 @@ function HorizontalScroll({ children, title, icon: Icon, subtitle, viewAllHref }
           </div>
           <div>
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-white">{title}</h2>
-            {subtitle && <p className="text-xs text-earth-400 dark:text-white/40">{subtitle}</p>}
+            {subtitle && <p className="text-xs text-earth-600 dark:text-white/40">{subtitle}</p>}
           </div>
         </div>
         {viewAllHref && (
@@ -173,7 +173,7 @@ export default function EbooksPage(): React.ReactElement {
         <h1 className="font-serif text-4xl md:text-5xl font-bold text-lsc-dark dark:text-white mb-3">
           Digital Library
         </h1>
-        <p className="text-earth-500 dark:text-white/50 max-w-lg mx-auto text-lg">
+        <p className="text-earth-600 dark:text-white/50 max-w-lg mx-auto text-lg">
           Public domain classics and indie works. Free to read.
         </p>
       </div>
@@ -181,14 +181,14 @@ export default function EbooksPage(): React.ReactElement {
       {/* Search */}
       <div className="max-w-2xl mx-auto mb-10">
         <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400 dark:text-white/30" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-600 dark:text-white/30" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder="Search titles, authors..."
             className={clsx(
-              'w-full pl-12 pr-4 py-3.5 rounded-2xl text-lg',
+              'w-full pl-12 pr-4 py-3.5 rounded-xl text-lg',
               'bg-white/80 dark:bg-white/5 backdrop-blur-sm',
               'border border-earth-200 dark:border-white/10',
               'text-lsc-dark dark:text-white placeholder-earth-400 dark:placeholder-white/30',
@@ -202,7 +202,7 @@ export default function EbooksPage(): React.ReactElement {
       {/* Filter Bar */}
       <div className="max-w-2xl mx-auto mb-10 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-earth-400 dark:text-white/40 flex-shrink-0" />
+          <Filter className="w-4 h-4 text-earth-600 dark:text-white/40 flex-shrink-0" />
           {([
             { label: 'All', value: undefined },
             { label: 'Public Domain', value: 'open_access' as const },
@@ -215,7 +215,7 @@ export default function EbooksPage(): React.ReactElement {
                 'px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
                 sourceType === opt.value
                   ? 'bg-lsc-orange/20 border border-lsc-orange text-lsc-orange'
-                  : 'bg-white/5 border border-white/10 text-earth-500 dark:text-white/50 hover:bg-white/10 hover:border-white/20'
+                  : 'bg-white/5 border border-white/10 text-earth-600 dark:text-white/50 hover:bg-white/10 hover:border-white/20'
               )}
             >
               {opt.label}
@@ -268,7 +268,7 @@ export default function EbooksPage(): React.ReactElement {
               {debouncedQuery ? `Results for "${debouncedQuery}"` : 'All eBooks'}
             </h2>
             {catalog && (
-              <p className="text-xs text-earth-400 dark:text-white/40">
+              <p className="text-xs text-earth-600 dark:text-white/40">
                 {catalog.total} title{catalog.total !== 1 ? 's' : ''}
               </p>
             )}
@@ -293,7 +293,7 @@ export default function EbooksPage(): React.ReactElement {
           <div className="text-center py-20">
             <BookOpen className="w-12 h-12 text-earth-300 dark:text-white/10 mx-auto mb-4" />
             <h3 className="font-serif text-lg text-lsc-dark dark:text-white/80 mb-1">No results</h3>
-            <p className="text-earth-500 dark:text-white/40">{t('ebooks.tryADifferentSearchTerm')}</p>
+            <p className="text-earth-600 dark:text-white/40">{t('ebooks.tryADifferentSearchTerm')}</p>
           </div>
         )}
 
@@ -308,7 +308,7 @@ export default function EbooksPage(): React.ReactElement {
               <ChevronLeft className="w-4 h-4" />
               Prev
             </button>
-            <span className="text-sm text-earth-500 dark:text-white/40 tabular-nums">
+            <span className="text-sm text-earth-600 dark:text-white/40 tabular-nums">
               {page} / {totalPages}
             </span>
             <button

@@ -82,6 +82,7 @@ export function useBookDrops() {
     } finally {
       setIsSaving(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEditing, selectedItem, bookDropForm, fetchBookDrops])
 
   // Delete book drop
@@ -105,6 +106,7 @@ export function useBookDrops() {
     setBookDropForm(defaultFormState)
     setIsEditing(false)
     setSelectedItem(null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Open edit mode

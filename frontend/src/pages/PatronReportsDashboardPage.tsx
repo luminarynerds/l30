@@ -36,6 +36,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
   useEffect(() => {
     if (!user || !token) return
     loadData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, token])
 
   const loadData = async () => {
@@ -169,7 +170,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
             <div key={card.label} className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
               <div className="flex items-center gap-2 mb-2">
                 <Icon className={`w-5 h-5 ${card.color}`} />
-                <span className="text-xs font-medium text-earth-500 dark:text-earth-400">{card.label}</span>
+                <span className="text-xs font-medium text-earth-600 dark:text-earth-400">{card.label}</span>
               </div>
               <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{card.value}</p>
             </div>
@@ -185,19 +186,19 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div>
-              <p className="text-sm text-earth-500 dark:text-earth-400">All-Time Books</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">All-Time Books</p>
               <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{readingSummary.books_read_all_time}</p>
             </div>
             <div>
-              <p className="text-sm text-earth-500 dark:text-earth-400">Favorite Genre</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Favorite Genre</p>
               <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{readingSummary.favorite_genre || 'Exploring...'}</p>
             </div>
             <div>
-              <p className="text-sm text-earth-500 dark:text-earth-400">Reading Streak</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Reading Streak</p>
               <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{readingSummary.reading_streak_days} days</p>
             </div>
             <div>
-              <p className="text-sm text-earth-500 dark:text-earth-400">Avg Books/Month</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400">Avg Books/Month</p>
               <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{readingSummary.avg_books_per_month != null ? readingSummary.avg_books_per_month.toFixed(1) : '—'}</p>
             </div>
           </div>
@@ -231,10 +232,10 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
                 <Icon className="w-5 h-5 text-library-600" />
                 <div>
                   <p className="font-medium text-earth-900 dark:text-earth-100">{link.label}</p>
-                  <p className="text-xs text-earth-500 dark:text-earth-400">{link.description}</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-400">{link.description}</p>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-earth-400 group-hover:text-library-600 transition-colors" />
+              <ArrowRight className="w-4 h-4 text-earth-600 group-hover:text-library-600 transition-colors" />
             </Link>
           )
         })}

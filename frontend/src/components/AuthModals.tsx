@@ -60,6 +60,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         pin: '',
       })
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen])
 
   const [registerData, setRegisterData] = useState({

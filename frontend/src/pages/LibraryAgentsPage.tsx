@@ -252,7 +252,7 @@ function ZoneCard({
     <button
       onClick={onSelect}
       className={clsx(
-        'group w-full text-left rounded-2xl border-2 transition-all duration-200 p-5',
+        'group w-full text-left rounded-xl border-2 transition-all duration-200 p-5',
         zone.gridClass,
         isSelected
           ? clsx(zone.colors.accent, zone.colors.bg, 'shadow-soft-lg')
@@ -268,7 +268,7 @@ function ZoneCard({
         <ChevronDown
           className={clsx(
             'w-4 h-4 transition-transform duration-200',
-            isSelected ? 'rotate-180 text-lsc-orange' : 'text-earth-400 dark:text-earth-500'
+            isSelected ? 'rotate-180 text-lsc-orange' : 'text-earth-600 dark:text-earth-500'
           )}
           aria-hidden="true"
         />
@@ -277,7 +277,7 @@ function ZoneCard({
       <h3 className="font-bold text-earth-700 dark:text-lsc-cream mb-1">
         {zone.name}
       </h3>
-      <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
+      <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
         {zone.description}
       </p>
 
@@ -315,7 +315,7 @@ function AgentDetailPanel({
 }) {
   return (
     <div className={clsx(
-      'rounded-2xl border-2 p-6 motion-safe:animate-scale-in',
+      'rounded-xl border-2 p-6 motion-safe:animate-scale-in',
       zone.colors.accent, zone.colors.bg
     )}>
       <div className={clsx('text-xs font-semibold uppercase tracking-wider mb-4', zone.colors.text)}>
@@ -360,7 +360,7 @@ function AgentDetailPanel({
             {/* Can help with */}
             {agent.can_help_with.length > 0 && (
               <div className="mb-4">
-                <p className="text-xs font-semibold text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-2">
+                <p className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase tracking-wider mb-2">
                   Can help with
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -421,7 +421,7 @@ function ChatModal({
         aria-hidden="true"
       />
       {/* Modal container */}
-      <div className="relative w-full max-w-2xl h-[min(85vh,700px)] bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-soft-xl overflow-hidden motion-safe:animate-scale-in flex flex-col">
+      <div className="relative w-full max-w-2xl h-[min(85vh,700px)] bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-xl overflow-hidden motion-safe:animate-scale-in flex flex-col">
         <button
           onClick={onClose}
           className="absolute right-3 top-3 z-10 p-2 rounded-full bg-earth-100/80 dark:bg-earth-700/80 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
@@ -511,7 +511,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
         </div>
         <div className="ml-auto flex items-center gap-1.5 mr-8">
           <span className="w-2 h-2 rounded-full bg-green-500" aria-hidden="true" />
-          <span className="text-xs text-earth-500 dark:text-earth-400">Online</span>
+          <span className="text-xs text-earth-600 dark:text-earth-400">Online</span>
         </div>
       </div>
 
@@ -534,7 +534,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
             )}
             <div className={clsx('max-w-[80%] flex flex-col gap-1', msg.role === 'user' ? 'items-end' : 'items-start')}>
               <div className={clsx(
-                'px-4 py-3 rounded-2xl text-sm leading-relaxed',
+                'px-4 py-3 rounded-xl text-sm leading-relaxed',
                 msg.role === 'user'
                   ? 'bg-lsc-orange text-white rounded-br-sm'
                   : 'bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-lsc-cream rounded-bl-sm shadow-soft-sm'
@@ -542,7 +542,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                 {msg.content}
               </div>
               <div className="flex items-center gap-2 px-1">
-                <span className="text-xs text-earth-400 dark:text-earth-500">
+                <span className="text-xs text-earth-600 dark:text-earth-500">
                   {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
                 {msg.role === 'agent' && msg.conversationId && !msg.feedbackGiven && (
@@ -568,7 +568,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                 {msg.feedbackGiven && (
                   <span className={clsx(
                     'text-xs font-medium',
-                    msg.feedbackGiven === 'helpful' ? 'text-green-600' : 'text-earth-500'
+                    msg.feedbackGiven === 'helpful' ? 'text-green-600' : 'text-earth-600'
                   )}>
                     {msg.feedbackGiven === 'helpful' ? 'Thanks!' : 'Noted'}
                   </span>
@@ -600,9 +600,9 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
             )}>
               {agent.emoji || agent.initials || safeInitial(agent.name)}
             </div>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl rounded-bl-sm px-4 py-3 shadow-soft-sm flex items-center gap-2">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl rounded-bl-sm px-4 py-3 shadow-soft-sm flex items-center gap-2">
               <Loader className="w-4 h-4 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
-              <span className="text-sm text-earth-500 dark:text-earth-400">
+              <span className="text-sm text-earth-600 dark:text-earth-400">
                 {agent.name} is typing...
               </span>
             </div>
@@ -679,14 +679,14 @@ function KnowledgeBaseSection() {
   }
 
   return (
-    <section className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-6">
+    <section className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
       <div className="flex items-center gap-3 mb-2">
         <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
           <Search className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
         </div>
         <div>
           <h2 className="font-bold text-earth-700 dark:text-lsc-cream">Quick Answers</h2>
-          <p className="text-sm text-earth-500 dark:text-earth-400">
+          <p className="text-sm text-earth-600 dark:text-earth-400">
             Search our knowledge base for instant answers
           </p>
         </div>
@@ -718,7 +718,7 @@ function KnowledgeBaseSection() {
       {error && <p className="text-sm text-red-600 dark:text-red-400 mb-3">{error}</p>}
 
       {hasSearched && results.length === 0 && !isSearching && !error && (
-        <p className="text-sm text-earth-500 dark:text-earth-400 text-center py-4">
+        <p className="text-sm text-earth-600 dark:text-earth-400 text-center py-4">
           No results found. Try a different search or ask an agent directly.
         </p>
       )}
@@ -738,10 +738,10 @@ function KnowledgeBaseSection() {
                   <p className="text-sm font-medium text-earth-700 dark:text-lsc-cream">
                     {entry.question}
                   </p>
-                  <p className="text-sm text-earth-500 dark:text-earth-400 mt-1 line-clamp-3" title={entry.answer}>
+                  <p className="text-sm text-earth-600 dark:text-earth-400 mt-1 line-clamp-3" title={entry.answer}>
                     {entry.answer}
                   </p>
-                  <span className="inline-block text-xs px-1.5 py-0.5 rounded bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-400 mt-2">
+                  <span className="inline-block text-xs px-1.5 py-0.5 rounded bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 mt-2">
                     {entry.category}
                   </span>
                 </div>
@@ -812,7 +812,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
       <div className="space-y-10">
 
         {/* ===== HERO ===== */}
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-earth-700 via-lsc-brown to-earth-800 dark:from-earth-900 dark:via-earth-800 dark:to-earth-950 px-6 py-12 md:px-12 md:py-16">
+        <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-earth-700 via-lsc-brown to-earth-800 dark:from-earth-900 dark:via-earth-800 dark:to-earth-950 px-6 py-12 md:px-12 md:py-16">
           {/* Subtle dot pattern */}
           <div
             className="absolute inset-0 opacity-[0.04]"
@@ -879,7 +879,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
               </h2>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-6 md:p-8 shadow-soft-sm">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 md:p-8 shadow-soft-sm">
               <div className="flex flex-col md:flex-row gap-6 items-start">
                 <div className="flex items-center gap-4 flex-shrink-0">
                   <AgentAvatar agent={spotlightAgent} size="xl" />
@@ -969,7 +969,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                 <div
                   key={i}
                   className={clsx(
-                    'h-48 bg-earth-100 dark:bg-earth-800 rounded-2xl motion-safe:animate-pulse',
+                    'h-48 bg-earth-100 dark:bg-earth-800 rounded-xl motion-safe:animate-pulse',
                     (i === 2 || i === 6) && 'md:col-span-2'
                   )}
                   aria-hidden="true"
@@ -979,7 +979,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
           )}
 
           {loadError && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-5 text-sm text-red-600 dark:text-red-400">
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-5 text-sm text-red-600 dark:text-red-400">
               {loadError}
             </div>
           )}
@@ -1015,7 +1015,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
         </section>
 
         {/* ===== HOW IT WORKS ===== */}
-        <section className="bg-earth-50 dark:bg-earth-800/50 rounded-2xl border border-lsc-border dark:border-earth-700 p-6 md:p-8">
+        <section className="bg-earth-50 dark:bg-earth-800/50 rounded-xl border border-lsc-border dark:border-earth-700 p-6 md:p-8">
           <h2 className="text-xl font-bold text-earth-700 dark:text-lsc-cream mb-6">
             How It Works
           </h2>
@@ -1043,7 +1043,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                 </div>
                 <div>
                   <h3 className="font-bold text-earth-700 dark:text-lsc-cream mb-1">{item.title}</h3>
-                  <p className="text-sm text-earth-500 dark:text-earth-400 leading-relaxed">{item.desc}</p>
+                  <p className="text-sm text-earth-600 dark:text-earth-400 leading-relaxed">{item.desc}</p>
                 </div>
               </div>
             ))}

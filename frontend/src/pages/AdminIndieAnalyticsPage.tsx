@@ -60,17 +60,17 @@ export default function AdminIndieAnalyticsPage() {
         </h1>
 
         {isLoading ? (
-          <div className="text-center py-16"><Loader2 className="h-8 w-8 animate-spin mx-auto text-earth-400" /></div>
+          <div className="text-center py-16"><Loader2 className="h-8 w-8 animate-spin mx-auto text-earth-600" /></div>
         ) : (
           <>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {stats.map((s) => (
                 <div key={s.label} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
-                  <div className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
+                  <div className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
                     <s.icon className="h-4 w-4" /> {s.label}
                   </div>
                   <div className="text-2xl font-bold text-lsc-header dark:text-earth-50 mt-1">{s.value}</div>
-                  <div className="text-xs text-earth-400 mt-0.5">{s.sub}</div>
+                  <div className="text-xs text-earth-600 mt-0.5">{s.sub}</div>
                 </div>
               ))}
             </div>
@@ -84,16 +84,16 @@ export default function AdminIndieAnalyticsPage() {
                   </h2>
                 </div>
                 {!data?.top_books.length ? (
-                  <div className="text-center py-8 text-earth-500 text-sm">No data yet</div>
+                  <div className="text-center py-8 text-earth-600 text-sm">No data yet</div>
                 ) : (
                   <div className="divide-y divide-earth-200 dark:divide-earth-700">
                     {data.top_books.map((b, i) => (
                       <div key={b.id} className="flex items-center justify-between px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <span className="text-sm font-bold text-earth-400 w-6">{i + 1}</span>
+                          <span className="text-sm font-bold text-earth-600 w-6">{i + 1}</span>
                           <div>
                             <div className="text-sm font-medium text-lsc-header dark:text-earth-100">{b.title}</div>
-                            <div className="text-xs text-earth-500">{b.author_pen_name}</div>
+                            <div className="text-xs text-earth-600">{b.author_pen_name}</div>
                           </div>
                         </div>
                         <span className="text-sm font-medium text-lsc-blue">{b.borrow_count} borrows</span>
@@ -111,16 +111,16 @@ export default function AdminIndieAnalyticsPage() {
                   </h2>
                 </div>
                 {!data?.top_authors.length ? (
-                  <div className="text-center py-8 text-earth-500 text-sm">No data yet</div>
+                  <div className="text-center py-8 text-earth-600 text-sm">No data yet</div>
                 ) : (
                   <div className="divide-y divide-earth-200 dark:divide-earth-700">
                     {data.top_authors.map((a, i) => (
                       <div key={a.id} className="flex items-center justify-between px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <span className="text-sm font-bold text-earth-400 w-6">{i + 1}</span>
+                          <span className="text-sm font-bold text-earth-600 w-6">{i + 1}</span>
                           <div>
                             <div className="text-sm font-medium text-lsc-header dark:text-earth-100">{a.pen_name}</div>
-                            <div className="text-xs text-earth-500">{a.ebook_count} books · {a.total_borrows} borrows</div>
+                            <div className="text-xs text-earth-600">{a.ebook_count} books · {a.total_borrows} borrows</div>
                           </div>
                         </div>
                         <span className="text-sm font-medium text-sage-600">{fmt(a.total_earnings)}</span>

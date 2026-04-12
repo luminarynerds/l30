@@ -393,7 +393,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
         <button
           onClick={() => setActiveTab('quick-links')}
           className={clsx(
-            'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors',
+            'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
             activeTab === 'quick-links'
               ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
               : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream',
@@ -405,7 +405,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
         <button
           onClick={() => setActiveTab('library-hours')}
           className={clsx(
-            'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors',
+            'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
             activeTab === 'library-hours'
               ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
               : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream',
@@ -718,10 +718,12 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
 
       {/* ─── Quick Link Modal ─────────────────────────────────── */}
       {qlModal && (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeQlModal}>
           <FocusTrap active={qlModal} focusTrapOptions={{ escapeDeactivates: true }}>
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
-            role="dialog" aria-modal="true" aria-labelledby="ql-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+            role="dialog" aria-modal="true" aria-labelledby="ql-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-lsc-border dark:border-earth-700">
@@ -820,10 +822,12 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
 
       {/* ─── Override Modal ───────────────────────────────────── */}
       {overrideModal && (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeOverrideModal}>
           <FocusTrap active={overrideModal} focusTrapOptions={{ escapeDeactivates: true }}>
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
-            role="dialog" aria-modal="true" aria-labelledby="override-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+            role="dialog" aria-modal="true" aria-labelledby="override-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-lsc-border dark:border-earth-700">

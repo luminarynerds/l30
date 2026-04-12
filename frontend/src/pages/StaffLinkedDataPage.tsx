@@ -112,6 +112,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, page, searchQuery])
 
   const fetchInstances = useCallback(async (workId?: number) => {
@@ -129,6 +130,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
     } catch (error: unknown) {
       toast.error(t('staffLinkedData.failedToLoadInstances'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   useEffect(() => {

@@ -379,6 +379,7 @@ export default function CashDrawerPage() {
         toast.error(t('cashDrawer.failedToDownloadPdf'))
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   )
 
@@ -466,15 +467,15 @@ export default function CashDrawerPage() {
 
         {/* Loading / No drawers */}
         {drawersQuery.isLoading && (
-          <div className="text-center py-12 text-earth-500">Loading drawers...</div>
+          <div className="text-center py-12 text-earth-600">Loading drawers...</div>
         )}
         {drawersQuery.data?.length === 0 && (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
-            <Banknote size={48} className="mx-auto text-earth-400 mb-4" />
+            <Banknote size={48} className="mx-auto text-earth-600 mb-4" />
             <p className="text-earth-600 dark:text-earth-300 mb-2">
               No cash drawers configured.
             </p>
-            <p className="text-sm text-earth-500">
+            <p className="text-sm text-earth-600">
               Contact your administrator to set up a cash drawer.
             </p>
           </div>
@@ -486,7 +487,7 @@ export default function CashDrawerPage() {
             {/* No Active Session - Open Drawer */}
             {noSession && (
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6 max-w-md mx-auto text-center">
-                <Banknote size={48} className="mx-auto text-earth-400 mb-4" />
+                <Banknote size={48} className="mx-auto text-earth-600 mb-4" />
                 <h2 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-2">
                   Open Cash Drawer
                 </h2>
@@ -562,7 +563,7 @@ export default function CashDrawerPage() {
                 {/* Summary Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
-                    <div className="text-xs font-medium text-earth-500 dark:text-earth-400 uppercase tracking-wider">
+                    <div className="text-xs font-medium text-earth-600 dark:text-earth-400 uppercase tracking-wider">
                       Opening Float
                     </div>
                     <div className="text-xl font-bold text-earth-900 dark:text-earth-50 mt-1">
@@ -586,7 +587,7 @@ export default function CashDrawerPage() {
                     </div>
                   </div>
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
-                    <div className="text-xs font-medium text-earth-500 dark:text-earth-400 uppercase tracking-wider">
+                    <div className="text-xs font-medium text-earth-600 dark:text-earth-400 uppercase tracking-wider">
                       Current Balance
                     </div>
                     <div className="text-xl font-bold text-earth-900 dark:text-earth-50 mt-1">
@@ -649,7 +650,7 @@ export default function CashDrawerPage() {
                     </h3>
                     <button
                       onClick={refreshAll}
-                      className="text-earth-500 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 transition"
+                      className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 transition"
                     >
                       <RotateCcw size={16} />
                     </button>
@@ -673,7 +674,7 @@ export default function CashDrawerPage() {
                               {CATEGORY_LABELS[txn.category] || txn.category}
                             </div>
                             {txn.description && (
-                              <div className="text-xs text-earth-500">{txn.description}</div>
+                              <div className="text-xs text-earth-600">{txn.description}</div>
                             )}
                           </div>
                         </div>
@@ -696,7 +697,7 @@ export default function CashDrawerPage() {
                                   txnId: txn.id,
                                 })
                               }
-                              className="text-earth-400 hover:text-red-600 transition"
+                              className="text-earth-600 hover:text-red-600 transition"
                               title="Void transaction"
                             >
                               <X size={14} />
@@ -706,7 +707,7 @@ export default function CashDrawerPage() {
                       </div>
                     ))}
                     {(!txnQuery.data || txnQuery.data.transactions.length === 0) && (
-                      <div className="px-4 py-6 text-center text-earth-400 text-sm">
+                      <div className="px-4 py-6 text-center text-earth-600 text-sm">
                         No transactions yet
                       </div>
                     )}
@@ -732,7 +733,7 @@ export default function CashDrawerPage() {
                       </h3>
                       <button
                         onClick={() => setShowReconcile(false)}
-                        className="text-earth-400 hover:text-earth-600 dark:text-earth-200"
+                        className="text-earth-600 hover:text-earth-600 dark:text-earth-200"
                       >
                         <X size={20} />
                       </button>
@@ -746,7 +747,7 @@ export default function CashDrawerPage() {
                         <label className="block text-sm font-medium text-earth-700 dark:text-earth-300">
                           Counted Total ($)
                         </label>
-                        <label className="flex items-center gap-1 text-xs text-earth-500 cursor-pointer">
+                        <label className="flex items-center gap-1 text-xs text-earth-600 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={useDenomGrid}
@@ -812,7 +813,7 @@ export default function CashDrawerPage() {
 
             {/* Loading session */}
             {sessionQuery.isLoading && (
-              <div className="text-center py-12 text-earth-500">Loading session...</div>
+              <div className="text-center py-12 text-earth-600">Loading session...</div>
             )}
           </>
         )}
@@ -863,14 +864,14 @@ export default function CashDrawerPage() {
                         <div className="flex gap-2">
                           <button
                             onClick={() => downloadPdf("reconciliation", s.id)}
-                            className="text-earth-500 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 transition"
+                            className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 transition"
                             title="Download reconciliation report"
                           >
                             <FileText size={16} />
                           </button>
                           <button
                             onClick={() => downloadPdf("deposit", s.id)}
-                            className="text-earth-500 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 transition"
+                            className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 transition"
                             title="Download deposit slip"
                           >
                             <Download size={16} />
@@ -881,7 +882,7 @@ export default function CashDrawerPage() {
                   ))}
                   {(!historyQuery.data || historyQuery.data.sessions.length === 0) && (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-earth-400">
+                      <td colSpan={5} className="px-4 py-8 text-center text-earth-600">
                         No session history yet
                       </td>
                     </tr>

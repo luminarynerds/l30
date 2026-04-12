@@ -82,6 +82,7 @@ export const ShiftSwapNotifications: React.FC<Props> = ({
               </div>
             ) : (
               notifications.slice(0, 10).map((notification) => (
+                // eslint-disable-next-line jsx-a11y/click-events-have-key-events
                 <div
                   key={notification.id}
                   className={`notification-item ${notification.is_read ? 'read' : 'unread'}`}

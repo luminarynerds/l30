@@ -117,7 +117,7 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
         {/* Sections */}
         <div className="divide-y divide-earth-200 dark:divide-earth-700">
           {sections.length === 0 ? (
-            <p className="p-5 text-sm text-earth-500 dark:text-earth-400 italic">
+            <p className="p-5 text-sm text-earth-600 dark:text-earth-400 italic">
               {t('parentOnboarding.noResources', 'No resources available.')}
             </p>
           ) : (
@@ -140,14 +140,14 @@ export default function ParentResourceGuide({ branchId }: ParentResourceGuidePro
                       <h3 className="font-semibold text-earth-900 dark:text-earth-100">
                         {section.title}
                       </h3>
-                      <span className="text-xs text-earth-500 dark:text-earth-400 ml-1">
+                      <span className="text-xs text-earth-600 dark:text-earth-400 ml-1">
                         ({section.items.length})
                       </span>
                     </div>
                     {isExpanded ? (
-                      <ChevronDown className="w-4 h-4 text-earth-400" />
+                      <ChevronDown className="w-4 h-4 text-earth-600" />
                     ) : (
-                      <ChevronRight className="w-4 h-4 text-earth-400" />
+                      <ChevronRight className="w-4 h-4 text-earth-600" />
                     )}
                   </button>
 
@@ -196,7 +196,7 @@ function ResourceItem({ item }: { item: ResourceGuideItem }) {
         </p>
       )}
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-earth-500 dark:text-earth-400">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-earth-600 dark:text-earth-400">
         {item.phone && (
           <a
             href={`tel:${item.phone}`}
@@ -226,13 +226,13 @@ function ResourceItem({ item }: { item: ResourceGuideItem }) {
       </div>
 
       {item.eligibility && (
-        <p className="text-xs text-earth-500 dark:text-earth-400 mt-1.5">
+        <p className="text-xs text-earth-600 dark:text-earth-400 mt-1.5">
           <span className="font-medium">Eligibility:</span> {item.eligibility}
         </p>
       )}
 
       {item.notes && (
-        <p className="text-xs text-earth-500 dark:text-earth-400 mt-1 italic">
+        <p className="text-xs text-earth-600 dark:text-earth-400 mt-1 italic">
           {item.notes}
         </p>
       )}

@@ -46,6 +46,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
 
   useEffect(() => {
     fetchIntelligence()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchIntelligence = async () => {

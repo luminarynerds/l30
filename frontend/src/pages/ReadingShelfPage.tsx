@@ -49,7 +49,7 @@ export default function ReadingShelfPage() {
           <BookMarked className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Reading Shelf</h1>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-12 text-center">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-12 text-center">
           <BookOpen className="w-14 h-14 mx-auto mb-4 text-lsc-orange/40" aria-hidden="true" />
           <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
             Start your reading journey

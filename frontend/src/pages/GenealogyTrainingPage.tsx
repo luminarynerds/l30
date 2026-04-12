@@ -194,6 +194,7 @@ export default function GenealogyTrainingPage(): React.ReactElement {
     }
 
     loadCourses()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleEnroll = async (courseId: number) => {

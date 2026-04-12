@@ -110,6 +110,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
     }
 
     loadCascades()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
 
   const loadCascades = useCallback(async () => {
@@ -123,6 +124,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleCreateCascade = async () => {

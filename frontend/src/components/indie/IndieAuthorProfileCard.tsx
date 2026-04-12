@@ -39,6 +39,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
 
   useEffect(() => {
     fetchAuthorProfile();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authorId]);
 
   const fetchAuthorProfile = async () => {

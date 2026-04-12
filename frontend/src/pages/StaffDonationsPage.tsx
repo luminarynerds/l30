@@ -530,7 +530,7 @@ export default function StaffDonationsPage(): React.ReactElement {
             </div>
           ) : queueDonations.length === 0 ? (
             <div className="text-center py-12 text-earth-600 dark:text-earth-300">
-              <Gift className="w-12 h-12 mx-auto text-earth-400 dark:text-earth-500 mb-3" />
+              <Gift className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-500 mb-3" />
               <p>No donations in queue</p>
             </div>
           ) : (
@@ -656,7 +656,7 @@ export default function StaffDonationsPage(): React.ReactElement {
             </div>
           ) : historyDonations.length === 0 ? (
             <div className="text-center py-12 text-earth-600 dark:text-earth-300">
-              <History className="w-12 h-12 mx-auto text-earth-400 dark:text-earth-500 mb-3" />
+              <History className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-500 mb-3" />
               <p>No donation history yet</p>
             </div>
           ) : (
@@ -733,7 +733,7 @@ export default function StaffDonationsPage(): React.ReactElement {
       {/* ========== Decline Modal ========== */}
       {declineModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full mx-4 p-6">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Decline Donation</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               "{declineModal.title || 'Untitled Donation'}"
@@ -768,7 +768,7 @@ export default function StaffDonationsPage(): React.ReactElement {
       {/* ========== Process Modal ========== */}
       {processModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full mx-4 p-6">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg max-w-md w-full mx-4 p-6">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Process Donation into Catalog</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               "{processModal.title || 'Untitled Donation'}"

@@ -34,6 +34,7 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
     if (settings && Object.keys(localSettings).length === 0) {
       setLocalSettings(settings as Record<string, any>)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings])
 
   const saveMutation = useMutation({

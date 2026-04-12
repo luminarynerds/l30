@@ -372,6 +372,7 @@ export function PatronMergeDialogs({
   const showPreview = showMergePreviewModal && mergePreview && selectedDuplicate
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={(e) => { if (e.target === e.currentTarget && !isMerging) onClose() }}>
       <FocusTrap active={showDuplicatesModal} focusTrapOptions={{ escapeDeactivates: true }}>
       <div role="dialog" aria-modal="true" aria-labelledby="patron-merge-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">

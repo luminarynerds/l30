@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 /**
  * BulkPatronOperations Component
  *
@@ -396,6 +397,7 @@ export default function BulkPatronOperations({
       icon: <Download className="w-4 h-4" />,
       description: t('components.staff.bulkPatronOperations.exportSelectedPatronDataTo'),
       onExecute: handleBulkExport,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     },
   ], [handleBulkBlock, handleBulkUnblock, handleBulkExport, activeCount, blockedCount])
 

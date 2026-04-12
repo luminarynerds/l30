@@ -37,7 +37,7 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
         <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
           Currently Reading
         </h2>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-8 text-center">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-8 text-center">
           <BookOpen className="w-10 h-10 mx-auto mb-3 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
             Nothing on the go right now. Pick something from your shelf or browse the catalog!
@@ -85,7 +85,7 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
           return (
             <div
               key={entry.id}
-              className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-4 flex gap-3"
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-4 flex gap-3"
             >
               {/* Cover */}
               <Link to={`/catalog/${item.id}`} className="shrink-0">

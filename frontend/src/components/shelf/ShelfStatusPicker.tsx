@@ -68,7 +68,7 @@ export default function ShelfStatusPicker({
         aria-label="Choose shelf status"
         className={clsx(
           isSheet
-            ? 'fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-lsc-white dark:bg-earth-800 shadow-2xl p-4 pb-8 animate-slide-up'
+            ? 'fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-lsc-white dark:bg-earth-800 shadow-lg p-4 pb-8 animate-slide-up'
             : 'absolute left-0 top-full mt-1 z-30 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg py-1 min-w-[200px]',
         )}
       >

@@ -125,12 +125,12 @@ export default function AdminIndieFinancialsPage() {
 
         {/* Stats */}
         {statsLoading ? (
-          <div className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
+          <div className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-600" /></div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {statCards.map((s) => (
               <div key={s.label} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
-                <div className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
+                <div className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
                   <s.icon className="h-4 w-4" /> {s.label}
                 </div>
                 <div className="text-2xl font-bold text-lsc-header dark:text-earth-50 mt-1">{s.value}</div>
@@ -143,12 +143,12 @@ export default function AdminIndieFinancialsPage() {
         <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
           <div className="p-4 border-b border-earth-200 dark:border-earth-700">
             <h2 className="text-lg font-semibold text-lsc-header dark:text-earth-50">Payout Queue</h2>
-            <p className="text-sm text-earth-500 dark:text-earth-400 mt-0.5">Authors with available balance ready for payout</p>
+            <p className="text-sm text-earth-600 dark:text-earth-400 mt-0.5">Authors with available balance ready for payout</p>
           </div>
           {payoutsLoading ? (
-            <div className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
+            <div className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-600" /></div>
           ) : !payoutQueue?.queue.length ? (
-            <div className="text-center py-8 text-earth-500 dark:text-earth-400">No authors with pending balances</div>
+            <div className="text-center py-8 text-earth-600 dark:text-earth-400">No authors with pending balances</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -170,7 +170,7 @@ export default function AdminIndieFinancialsPage() {
                           {item.stripe_connected ? 'Connected' : 'Not Connected'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-earth-500 dark:text-earth-400">
+                      <td className="px-4 py-3 text-earth-600 dark:text-earth-400">
                         {item.last_payout ? new Date(item.last_payout).toLocaleDateString() : 'Never'}
                       </td>
                     </tr>
@@ -186,7 +186,7 @@ export default function AdminIndieFinancialsPage() {
           <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold text-lsc-header dark:text-earth-50">Recent Transactions</h2>
-              <p className="text-sm text-earth-500 dark:text-earth-400 mt-0.5">{txData?.total ?? 0} total transactions</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-0.5">{txData?.total ?? 0} total transactions</p>
             </div>
             {totalTxPages > 1 && (
               <div className="flex items-center gap-2 text-sm">
@@ -209,9 +209,9 @@ export default function AdminIndieFinancialsPage() {
             )}
           </div>
           {txLoading ? (
-            <div className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
+            <div className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-600" /></div>
           ) : !txData?.transactions.length ? (
-            <div className="text-center py-8 text-earth-500 dark:text-earth-400">No transactions yet</div>
+            <div className="text-center py-8 text-earth-600 dark:text-earth-400">No transactions yet</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">

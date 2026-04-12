@@ -146,8 +146,8 @@ const noBannedTokensRule = {
 // barely pass WCAG AA on light backgrounds.  Suggests earth-600 (6.0:1).
 
 const LOW_CONTRAST_TEXT = [
-  { pattern: /\btext-earth-400\b/g, ratio: '2.6:1', replacement: 'text-earth-600' },
-  { pattern: /\btext-earth-500\b/g, ratio: '4.2:1', replacement: 'text-earth-600' },
+  { pattern: /(?<!dark:|placeholder:)\btext-earth-400\b/g, ratio: '2.6:1', replacement: 'text-earth-600' },
+  { pattern: /(?<!dark:|placeholder:)\btext-earth-500\b/g, ratio: '4.2:1', replacement: 'text-earth-600' },
 ];
 
 function checkStringForLowContrastText(context, node, value) {

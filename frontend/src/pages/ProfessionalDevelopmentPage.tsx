@@ -63,6 +63,7 @@ export default function ProfessionalDevelopmentPage() {
 
   useEffect(() => {
     fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -71,6 +72,7 @@ export default function ProfessionalDevelopmentPage() {
       fetchCompletions()
       fetchCertificates()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSchoolId])
 
   const fetchSchools = async () => {
@@ -300,7 +302,7 @@ export default function ProfessionalDevelopmentPage() {
                   return (
                     <div
                       key={module.id}
-                      className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition"
+                      className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
                     >
                       <div className="flex items-start justify-between mb-4">
                         <div>
@@ -357,7 +359,7 @@ export default function ProfessionalDevelopmentPage() {
                           disabled={status === 'completed'}
                           className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
                             status === 'completed'
-                              ? 'bg-earth-200 dark:bg-earth-700 text-earth-500 dark:text-earth-300 cursor-not-allowed'
+                              ? 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 cursor-not-allowed'
                               : 'bg-earth-600 text-white hover:bg-earth-700'
                           }`}
                         >
@@ -491,7 +493,7 @@ export default function ProfessionalDevelopmentPage() {
         {/* Module Modal */}
         {showModuleModal && selectedModule && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-2xl w-full p-8 my-8">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full p-8 my-8">
               <h2 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-4">
                 {selectedModule.title}
               </h2>

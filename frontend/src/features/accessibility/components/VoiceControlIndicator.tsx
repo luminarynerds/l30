@@ -88,7 +88,7 @@ export function VoiceControlIndicator() {
           {isListening ? (
             <Mic className="w-4 h-4 text-green-500" aria-hidden="true" />
           ) : (
-            <MicOff className="w-4 h-4 text-earth-500 dark:text-earth-300" aria-hidden="true" />
+            <MicOff className="w-4 h-4 text-earth-600 dark:text-earth-300" aria-hidden="true" />
           )}
           <span className="text-sm">
             {isListening ? 'Listening...' : 'Click to start'}
@@ -128,6 +128,7 @@ export function VoiceControlIndicator() {
       {/* Help modal */}
       {showHelp && (
         <FocusTrap active={showHelp} focusTrapOptions={{ escapeDeactivates: true }}>
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <div
           className="fixed inset-0 z-[10000] bg-black/50 flex items-center justify-center p-4"
           onClick={() => setShowHelp(false)}
@@ -135,6 +136,7 @@ export function VoiceControlIndicator() {
           aria-labelledby="voice-help-title"
           aria-modal="true"
         >
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
             className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[80vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}

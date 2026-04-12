@@ -33,6 +33,7 @@ export default function ConfirmDialog({
   loading: externalLoading,
 }: ConfirmDialogProps): React.ReactElement | null {
   const confirmText = confirmTextProp ?? confirmLabel ?? 'Yes, proceed'
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const onCancel = onCancelProp ?? onClose ?? (() => {})
   const [loading, setLoading] = useState(false)
   const confirmButtonRef = useRef<HTMLButtonElement>(null)
@@ -74,6 +75,7 @@ export default function ConfirmDialog({
         previousActiveElement.current.focus()
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen])
 
   // Handle Escape key

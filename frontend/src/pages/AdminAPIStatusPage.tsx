@@ -135,7 +135,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       case "outage":
         return <XCircle className="w-4 h-4 text-red-500" />
       default:
-        return <Clock className="w-4 h-4 text-earth-500" />
+        return <Clock className="w-4 h-4 text-earth-600" />
     }
   }
 

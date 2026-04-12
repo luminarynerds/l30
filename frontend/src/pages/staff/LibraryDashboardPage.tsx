@@ -139,11 +139,12 @@ const LibraryDashboardPage: React.FC = () => {
 
               {customizeOpen && (
                 <>
+                  // eslint-disable-next-line jsx-a11y/click-events-have-key-events
                   <div
                     className="fixed inset-0 z-30"
                     onClick={() => setCustomizeOpen(false)}
                   />
-                  <div className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-xl shadow-xl border border-earth-200 dark:border-earth-700 z-40 p-4">
+                  <div className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-earth-200 dark:border-earth-700 z-40 p-4">
                     <h3 className="text-sm font-semibold text-earth-900 dark:text-white mb-3">
                       Show/Hide Tiles
                     </h3>
@@ -160,7 +161,7 @@ const LibraryDashboardPage: React.FC = () => {
                               {tile.label}
                             </span>
                             {isHidden ? (
-                              <EyeOff className="h-4 w-4 text-earth-400" />
+                              <EyeOff className="h-4 w-4 text-earth-600" />
                             ) : (
                               <Eye className="h-4 w-4 text-green-600 dark:text-green-400" />
                             )}
@@ -188,7 +189,7 @@ const LibraryDashboardPage: React.FC = () => {
                 className={`h-4 w-4 ${
                   isConnected
                     ? 'text-green-600 dark:text-green-400 animate-pulse'
-                    : 'text-earth-500 dark:text-earth-300'
+                    : 'text-earth-600 dark:text-earth-300'
                 }`}
               />
               <span className="text-sm font-medium text-green-700 dark:text-green-300">

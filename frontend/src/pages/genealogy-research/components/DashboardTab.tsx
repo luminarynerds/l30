@@ -41,6 +41,7 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
 
   useEffect(() => {
     loadDashboard()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
   async function loadDashboard() {
@@ -73,7 +74,7 @@ export default function ProjectDashboardTab({ projectId }: { projectId: number }
         {/* Recent Persons */}
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
           <h3 className="font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
-            <Users className="w-4 h-4 text-earth-500" />
+            <Users className="w-4 h-4 text-earth-600" />
             Recent People
           </h3>
           {dashboard.recent_persons.length === 0 ? (

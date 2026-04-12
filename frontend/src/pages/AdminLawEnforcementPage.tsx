@@ -141,6 +141,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       toast.error(t('admin.adminLawEnforcement.directorOrLegalAccessRequired'))
       navigate("/account")
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, isAuthenticated, user, navigate])
 
   const fetchRequests = useCallback(async () => {
@@ -165,6 +166,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, page, statusFilter])
 
   const fetchStats = useCallback(async () => {
@@ -200,6 +202,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         setDetailLoading(false)
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [token]
   )
 
@@ -217,6 +220,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         toast.error(t('admin.adminLawEnforcement.failedToLoadChecklist'))
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [token]
   )
 
@@ -234,6 +238,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         toast.error(t('admin.adminLawEnforcement.failedToLoadAuditLog'))
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [token]
   )
 
@@ -862,7 +867,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       {showDetailPanel && selectedRequest && (
         <div className="fixed inset-0 z-50 overflow-hidden" role="presentation" onKeyDown={(e) => { if (e.key === 'Escape') setShowDetailPanel(false) }}>
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowDetailPanel(false)} aria-hidden="true" />
-          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-lsc-white dark:bg-earth-800 shadow-xl overflow-y-auto flex flex-col" role="dialog" aria-modal="true" aria-labelledby="detail-panel-title">
+          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-lsc-white dark:bg-earth-800 shadow-lg overflow-y-auto flex flex-col" role="dialog" aria-modal="true" aria-labelledby="detail-panel-title">
             {/* Header */}
             <div className="sticky top-0 border-b border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 flex items-center justify-between">
               <div className="flex-1">

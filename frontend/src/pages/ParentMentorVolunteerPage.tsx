@@ -54,7 +54,7 @@ export default function ParentMentorVolunteerPage(): React.ReactElement {
             Your application is in. We&apos;ll reach out within a week with next
             steps, including training details.
           </p>
-          <p className="text-sm text-earth-500 dark:text-earth-400 italic mb-8">
+          <p className="text-sm text-earth-600 dark:text-earth-400 italic mb-8">
             What you&apos;re offering to do matters more than you know.
           </p>
           <Link

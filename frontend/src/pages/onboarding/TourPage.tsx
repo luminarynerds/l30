@@ -112,7 +112,7 @@ export default function TourPage(): React.ReactElement {
         </div>
 
         {/* Active panel content */}
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-6 space-y-4">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
               <panel.icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />

@@ -46,7 +46,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
             We&apos;ll be in touch within 48 hours to connect you with a mentor
             who gets it.
           </p>
-          <p className="text-sm text-earth-500 dark:text-earth-400 italic mb-8">
+          <p className="text-sm text-earth-600 dark:text-earth-400 italic mb-8">
             You&apos;re not alone. Someone&apos;s going to check on you.
           </p>
           <Link

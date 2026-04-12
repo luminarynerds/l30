@@ -269,7 +269,7 @@ export function FederatedSearchBox({
         <form onSubmit={(e) => { e.preventDefault(); handleSubmit() }} className="relative">
           <div className="relative flex items-center">
             {/* Search Icon */}
-            <Search className="absolute left-3 w-5 h-5 text-earth-500 dark:text-earth-300 pointer-events-none" aria-hidden="true" />
+            <Search className="absolute left-3 w-5 h-5 text-earth-600 dark:text-earth-300 pointer-events-none" aria-hidden="true" />
 
             {/* Input Field */}
             <input
@@ -305,7 +305,7 @@ export function FederatedSearchBox({
               <button
                 type="button"
                 onClick={handleClear}
-                className="absolute right-3 p-1 text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange rounded"
+                className="absolute right-3 p-1 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange rounded"
                 aria-label="Clear search query"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -341,7 +341,7 @@ export function FederatedSearchBox({
                         <Clock className="w-3 h-3 inline-block mr-1.5 -mt-0.5" aria-hidden="true" />
                         Recent Searches
                       </span>
-                      <span className="normal-case font-normal text-earth-400 dark:text-earth-500" title="Search history is stored only in your browser and never sent to our servers">
+                      <span className="normal-case font-normal text-earth-600 dark:text-earth-500" title="Search history is stored only in your browser and never sent to our servers">
                         Stored locally
                       </span>
                     </div>

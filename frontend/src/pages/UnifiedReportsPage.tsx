@@ -148,11 +148,11 @@ export default function UnifiedReportsPage(): React.ReactElement {
                   : 'border-earth-200 dark:border-earth-700 hover:border-library-300'
               }`}
             >
-              <Icon className={`w-6 h-6 mb-2 ${isSelected ? 'text-library-600' : 'text-earth-400'}`} />
+              <Icon className={`w-6 h-6 mb-2 ${isSelected ? 'text-library-600' : 'text-earth-600'}`} />
               <h2 className={`font-semibold text-sm ${isSelected ? 'text-library-700 dark:text-library-300' : 'text-earth-700 dark:text-earth-300'}`}>
                 {config.label}
               </h2>
-              <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">{config.description}</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{config.description}</p>
             </button>
   )
         })}

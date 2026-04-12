@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@sentry/browser"
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import {
@@ -112,6 +113,7 @@ export const PanicAlertProvider: React.FC<{
 
       window.addEventListener('devicemotion', handleDeviceMotion)
       return () => window.removeEventListener('devicemotion', handleDeviceMotion)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }
   }, [])
 

@@ -239,7 +239,7 @@ export function AdvancedStaffSearchModal({
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-20">
       <div
         ref={modalRef}
-        className="w-full max-w-2xl rounded-lg bg-white dark:bg-earth-800 shadow-2xl"
+        className="w-full max-w-2xl rounded-lg bg-white dark:bg-earth-800 shadow-lg"
       >
         {/* Search Input */}
         <div className="border-b border-earth-200 dark:border-earth-700 p-4">

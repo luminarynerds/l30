@@ -205,6 +205,7 @@ export function BranchFinder({
           <select
             value={selectedType}
             onChange={(e) => handleTypeFilter(e.target.value as BranchType | 'all')}
+            aria-label="Filter locations by branch type"
             className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
           >
             <option value="all">All Types</option>

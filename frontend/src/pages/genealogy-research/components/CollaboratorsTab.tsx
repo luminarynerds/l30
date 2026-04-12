@@ -21,6 +21,7 @@ export default function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
 
   useEffect(() => {
     loadCollaborators()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project.id])
 
   async function loadCollaborators() {

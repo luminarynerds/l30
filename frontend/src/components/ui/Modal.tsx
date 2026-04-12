@@ -93,7 +93,7 @@ export function Modal({
         role="presentation"
       >
         <div
-          className={`relative w-full bg-white dark:bg-earth-800 rounded-2xl shadow-xl max-h-[90vh] overflow-y-auto ${sizeClasses[size] || sizeClasses.md} ${className || ''}`}
+          className={`relative w-full bg-white dark:bg-earth-800 rounded-xl shadow-lg max-h-[90vh] overflow-y-auto ${sizeClasses[size] || sizeClasses.md} ${className || ''}`}
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? 'modal-title' : undefined}

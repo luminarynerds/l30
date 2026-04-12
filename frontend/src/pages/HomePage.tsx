@@ -199,7 +199,7 @@ export default function HomePage(): React.ReactElement {
               {t('home.parentMentors.subtext')}
             </p>
           </div>
-          <ArrowRight className="w-5 h-5 text-earth-400 group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all flex-shrink-0" aria-hidden="true" />
+          <ArrowRight className="w-5 h-5 text-earth-600 group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all flex-shrink-0" aria-hidden="true" />
         </Link>
       )}
 
@@ -323,7 +323,7 @@ export default function HomePage(): React.ReactElement {
             }}
             className="flex-1 relative"
           >
-            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-400" aria-hidden="true" />
+            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600" aria-hidden="true" />
             <input
               type="search"
               name="faqSearch"
@@ -343,7 +343,7 @@ export default function HomePage(): React.ReactElement {
       {/* Quiet lifeline — crisis resources (visually distinct from general help) */}
       <section ref={lifelineRef} className="scroll-reveal">
         <div className="flex items-center gap-4 p-5 rounded-xl bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700">
-          <Phone className="w-5 h-5 text-earth-500 dark:text-earth-400 flex-shrink-0" aria-hidden="true" />
+          <Phone className="w-5 h-5 text-earth-600 dark:text-earth-400 flex-shrink-0" aria-hidden="true" />
           <div className="text-sm">
             <p className="text-lsc-dark/80 dark:text-lsc-cream/80">
               {t('home.lifeline.text')}

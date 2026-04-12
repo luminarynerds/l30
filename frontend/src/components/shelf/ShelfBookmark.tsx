@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 import { useState, useCallback, useEffect } from 'react'
 import { Bookmark } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'

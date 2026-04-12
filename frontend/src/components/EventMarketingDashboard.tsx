@@ -42,7 +42,7 @@ const getStatusIcon = (status: string) => {
   if (status === 'posted') return <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />;
   if (status === 'failed') return <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />;
   if (status === 'scheduled') return <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />;
-  return <Clock className="w-5 h-5 text-earth-400 dark:text-earth-500" />;
+  return <Clock className="w-5 h-5 text-earth-600 dark:text-earth-500" />;
 };
 
 export const EventMarketingDashboard: React.FC = () => {
@@ -221,7 +221,7 @@ const CampaignList: React.FC<CampaignListProps> = ({
                   <button
                     title="View Details"
                     onClick={() => onSelectCampaign(campaign)}
-                    className="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange-light/10 transition-colors focus-ring"
+                    className="inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange-light/10 transition-colors focus-ring"
                   >
                     Details
                   </button>
@@ -252,6 +252,7 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
 
   useEffect(() => {
     loadDistributions();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [campaign.id]);
 
   const loadDistributions = async () => {
@@ -440,16 +441,16 @@ const DistributionStatus: React.FC<DistributionStatusProps> = ({
               </span>
             </div>
             {dist.posted_at && (
-              <span className="text-xs text-earth-500 dark:text-earth-400">
+              <span className="text-xs text-earth-600 dark:text-earth-400">
                 Posted: {new Date(dist.posted_at).toLocaleString()}
               </span>
             )}
             <div className="flex items-center gap-4 mt-1">
-              <span className="inline-flex items-center gap-1 text-xs text-earth-500 dark:text-earth-400">
+              <span className="inline-flex items-center gap-1 text-xs text-earth-600 dark:text-earth-400">
                 <Eye className="w-3.5 h-3.5" />
                 {dist.impressions}
               </span>
-              <span className="inline-flex items-center gap-1 text-xs text-earth-500 dark:text-earth-400">
+              <span className="inline-flex items-center gap-1 text-xs text-earth-600 dark:text-earth-400">
                 <MousePointer className="w-3.5 h-3.5" />
                 {dist.clicks}
               </span>
@@ -473,6 +474,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
 
   useEffect(() => {
     loadAnalytics();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [campaignId]);
 
   const loadAnalytics = async () => {
@@ -506,7 +508,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.total_impressions}
           </div>
-          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+          <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
             Total Impressions
           </div>
         </div>
@@ -514,7 +516,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.total_clicks}
           </div>
-          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+          <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
             Total Clicks
           </div>
         </div>
@@ -522,7 +524,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.total_registrations}
           </div>
-          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+          <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
             Total Registrations
           </div>
         </div>
@@ -530,7 +532,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {analytics.successful_distributions}/{analytics.total_distributions}
           </div>
-          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+          <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
             Channels Posted
           </div>
         </div>
@@ -578,6 +580,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
 
   useEffect(() => {
     loadFeedback();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [campaignId]);
 
   const loadFeedback = async () => {
@@ -612,7 +615,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {summary.total_responses}
           </div>
-          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+          <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
             Total Responses
           </div>
         </div>
@@ -620,7 +623,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {summary.average_rating?.toFixed(1) || 'N/A'} / 5
           </div>
-          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+          <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
             Average Rating
           </div>
         </div>
@@ -628,7 +631,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {summary.would_attend_again_pct || 0}%
           </div>
-          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+          <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
             Would Attend Again
           </div>
         </div>
@@ -636,7 +639,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
           <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
             {summary.would_recommend_pct || 0}%
           </div>
-          <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+          <div className="text-xs text-earth-600 dark:text-earth-400 mt-1">
             Would Recommend
           </div>
         </div>
@@ -676,12 +679,12 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
                   </span>
                 </div>
                 {comment.what_liked && (
-                  <p className="text-xs text-earth-500 dark:text-earth-400">
+                  <p className="text-xs text-earth-600 dark:text-earth-400">
                     <strong className="text-lsc-dark dark:text-lsc-cream">Liked:</strong> {comment.what_liked}
                   </p>
                 )}
                 {comment.what_improve && (
-                  <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">
+                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
                     <strong className="text-lsc-dark dark:text-lsc-cream">Improve:</strong> {comment.what_improve}
                   </p>
                 )}

@@ -237,7 +237,7 @@ export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
                     )
                     return event?.title
                   })
-                  .join(', ')}\\${cancellationMessage}\\Thank you for your understanding.\\Best regards,\Your Library Team`}
+                  .join(', ')}\\${cancellationMessage}\\Thank you for your understanding.\\Best regards,Your Library Team`}
               </p>
             </div>
           </div>

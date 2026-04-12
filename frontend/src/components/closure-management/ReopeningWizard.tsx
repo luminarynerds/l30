@@ -132,7 +132,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
                   step === s.id
                     ? 'text-lsc-orange dark:text-lsc-orange-light'
                     : s.id === 'confirm'
-                    ? 'text-earth-500 dark:text-earth-300'
+                    ? 'text-earth-600 dark:text-earth-300'
                     : 'text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100'
                 }`}
               >

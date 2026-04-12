@@ -129,7 +129,7 @@ function ActiveFinesTab({ token }: { token: string }) {
       {/* Filters */}
       <div className="flex flex-wrap gap-3 mb-4">
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-earth-400" />
+          <Filter className="h-4 w-4 text-earth-600" />
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
@@ -154,7 +154,7 @@ function ActiveFinesTab({ token }: { token: string }) {
           <option value="other">Other</option>
         </select>
         {selected.size > 0 && (
-          <span className="text-sm text-earth-500 dark:text-earth-300 self-center">
+          <span className="text-sm text-earth-600 dark:text-earth-300 self-center">
             {selected.size} selected
           </span>
         )}
@@ -166,7 +166,7 @@ function ActiveFinesTab({ token }: { token: string }) {
           <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
         </div>
       ) : fines.length === 0 ? (
-        <div className="text-center py-12 text-earth-400">
+        <div className="text-center py-12 text-earth-600">
           <DollarSign className="h-12 w-12 mx-auto mb-3 opacity-30" />
           <p>{t('staffFineManagement.noFinesFoundMatchingYour')}</p>
         </div>
@@ -175,7 +175,7 @@ function ActiveFinesTab({ token }: { token: string }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-earth-50 dark:bg-earth-900/50 text-earth-500 dark:text-earth-400 text-left">
+                <tr className="bg-earth-50 dark:bg-earth-900/50 text-earth-600 dark:text-earth-400 text-left">
                   <th className="p-3 w-10">
                     <input
                       type="checkbox"
@@ -228,7 +228,7 @@ function ActiveFinesTab({ token }: { token: string }) {
                         {fine.status}
                       </span>
                     </td>
-                    <td className="p-3 text-earth-500 dark:text-earth-400 text-xs">
+                    <td className="p-3 text-earth-600 dark:text-earth-400 text-xs">
                       {formatDate(fine.created_at)}
                     </td>
                     <td className="p-3">
@@ -243,7 +243,7 @@ function ActiveFinesTab({ token }: { token: string }) {
                           </button>
                           <button
                             onClick={() => setWaiveModal(fine)}
-                            className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-500 dark:text-earth-400"
+                            className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-600 dark:text-earth-400"
                             title="Waive Fine"
                           >
                             <Ban className="h-4 w-4" />
@@ -254,7 +254,7 @@ function ActiveFinesTab({ token }: { token: string }) {
                         <span className="text-green-500"><CheckCircle className="h-4 w-4" /></span>
                       )}
                       {fine.status === "waived" && (
-                        <span className="text-earth-400 text-xs">{fine.waive_reason ? `Waived: ${fine.waive_reason}` : "Waived"}</span>
+                        <span className="text-earth-600 text-xs">{fine.waive_reason ? `Waived: ${fine.waive_reason}` : "Waived"}</span>
                       )}
                     </td>
                   </tr>
@@ -327,9 +327,9 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-md p-6 mx-4">
+      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
         <h3 className="text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Record Payment</h3>
-        <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
+        <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
           {fine.patron_name || `Patron #${fine.user_id}`} -- Balance: {formatCurrency(fine.balance)}
         </p>
 
@@ -410,9 +410,9 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-xl w-full max-w-md p-6 mx-4">
+      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6 mx-4">
         <h3 className="text-lg font-bold text-earth-800 dark:text-earth-100 mb-1">Waive Fine</h3>
-        <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
+        <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
           {fine.patron_name || `Patron #${fine.user_id}`} -- {formatCurrency(fine.balance)} balance
         </p>
 
@@ -465,7 +465,7 @@ function PaymentPlansTab({ token }: { token: string }) {
           <Calendar className="h-5 w-5 text-lsc-green" />
           <h3 className="font-semibold text-earth-800 dark:text-earth-100">Payment Plans</h3>
         </div>
-        <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
+        <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
           Search for a patron to view or create payment plans. Payment plans allow patrons to pay off large fines in installments.
         </p>
 
@@ -520,7 +520,7 @@ function PatronPlanSearch({ token }: { token: string }) {
       </div>
 
       {notFound && (
-        <p className="text-sm text-earth-400">{t('staffFineManagement.noActivePaymentPlanFound')}</p>
+        <p className="text-sm text-earth-600">{t('staffFineManagement.noActivePaymentPlanFound')}</p>
       )}
 
       {plan && (
@@ -533,10 +533,10 @@ function PatronPlanSearch({ token }: { token: string }) {
               </span>
             </div>
             <div className="text-right">
-              <p className="text-sm text-earth-500 dark:text-earth-400">
+              <p className="text-sm text-earth-600 dark:text-earth-400">
                 {formatCurrency(plan.amount_paid)} / {formatCurrency(plan.total_amount)}
               </p>
-              <p className="text-xs text-earth-400">{plan.payments_made} payments made</p>
+              <p className="text-xs text-earth-600">{plan.payments_made} payments made</p>
             </div>
           </div>
 
@@ -550,19 +550,19 @@ function PatronPlanSearch({ token }: { token: string }) {
 
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <p className="text-earth-400 text-xs">Installment</p>
+              <p className="text-earth-600 text-xs">Installment</p>
               <p className="text-earth-700 dark:text-earth-200">{formatCurrency(plan.installment_amount)} / {plan.frequency}</p>
             </div>
             <div>
-              <p className="text-earth-400 text-xs">Next Payment</p>
+              <p className="text-earth-600 text-xs">Next Payment</p>
               <p className="text-earth-700 dark:text-earth-200">{plan.next_payment_date ? formatDate(plan.next_payment_date) : "--"}</p>
             </div>
             <div>
-              <p className="text-earth-400 text-xs">Remaining</p>
+              <p className="text-earth-600 text-xs">Remaining</p>
               <p className="font-medium text-earth-800 dark:text-earth-100">{formatCurrency(plan.remaining_balance)}</p>
             </div>
             <div>
-              <p className="text-earth-400 text-xs">Start Date</p>
+              <p className="text-earth-600 text-xs">Start Date</p>
               <p className="text-earth-700 dark:text-earth-200">{formatDate(plan.start_date)}</p>
             </div>
           </div>
@@ -623,7 +623,7 @@ function PendingChecksTab({ token }: { token: string }) {
 
   if (checks.length === 0) {
     return (
-      <div className="text-center py-12 text-earth-400">
+      <div className="text-center py-12 text-earth-600">
         <FileText className="h-12 w-12 mx-auto mb-3 opacity-30" />
         <p>{t('staffFineManagement.noPendingChecksToProcess')}</p>
       </div>
@@ -635,7 +635,7 @@ function PendingChecksTab({ token }: { token: string }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-earth-50 dark:bg-earth-900/50 text-earth-500 dark:text-earth-400 text-left">
+            <tr className="bg-earth-50 dark:bg-earth-900/50 text-earth-600 dark:text-earth-400 text-left">
               <th className="p-3">Receipt #</th>
               <th className="p-3">Patron</th>
               <th className="p-3 text-right">Amount</th>
@@ -655,7 +655,7 @@ function PendingChecksTab({ token }: { token: string }) {
                     {check.check_clearance_status}
                   </span>
                 </td>
-                <td className="p-3 text-earth-500 dark:text-earth-400 text-xs">{formatDate(check.created_at)}</td>
+                <td className="p-3 text-earth-600 dark:text-earth-400 text-xs">{formatDate(check.created_at)}</td>
                 <td className="p-3">
                   {check.check_clearance_status === "pending" && (
                     <div className="flex gap-1">
@@ -720,6 +720,7 @@ function AnalyticsTab({ token }: { token: string }) {
         setLoading(false)
       }
     })()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   if (loading) {
@@ -735,8 +736,8 @@ function AnalyticsTab({ token }: { token: string }) {
   const statCards = [
     { label: "Outstanding", value: formatCurrency(analytics.total_outstanding), icon: DollarSign, color: "text-red-500" },
     { label: "Collected", value: formatCurrency(analytics.total_collected), icon: TrendingUp, color: "text-green-500" },
-    { label: "Waived", value: formatCurrency(analytics.total_waived), icon: Ban, color: "text-earth-400" },
-    { label: "Collection Rate", value: `${analytics.collection_rate}%`, icon: BarChart3, color: "text-earth-500" },
+    { label: "Waived", value: formatCurrency(analytics.total_waived), icon: Ban, color: "text-earth-600" },
+    { label: "Collection Rate", value: `${analytics.collection_rate}%`, icon: BarChart3, color: "text-earth-600" },
   ]
 
   return (
@@ -750,7 +751,7 @@ function AnalyticsTab({ token }: { token: string }) {
                 <card.icon className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs text-earth-400">{card.label}</p>
+                <p className="text-xs text-earth-600">{card.label}</p>
                 <p className="text-xl font-bold text-earth-800 dark:text-earth-100">{card.value}</p>
               </div>
             </div>
@@ -838,7 +839,7 @@ export default function StaffFineManagementPage(): React.ReactElement {
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   isActive
                     ? "bg-lsc-green text-white shadow-sm"
-                    : "text-earth-500 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-700"
+                    : "text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-700"
                 }`}
               >
                 <Icon className="h-4 w-4" />

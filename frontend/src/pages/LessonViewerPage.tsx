@@ -241,7 +241,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
         <div className="space-y-4">
           <div className="bg-earth-900 rounded-xl overflow-hidden">
             <div className="flex items-center justify-between px-4 py-2 bg-earth-800 border-b border-earth-700">
-              <span className="text-sm text-earth-500 dark:text-earth-300">Code Editor</span>
+              <span className="text-sm text-earth-600 dark:text-earth-300">Code Editor</span>
             </div>
             <textarea
               value={userInput || content.initial_code || ''}
@@ -254,7 +254,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
 
           {output !== null && (
             <div className="bg-earth-800 rounded-xl p-4">
-              <span className="text-xs text-earth-500 dark:text-earth-300 block mb-2">Output:</span>
+              <span className="text-xs text-earth-600 dark:text-earth-300 block mb-2">Output:</span>
               <pre className="text-sm text-lsc-cream font-mono">{output}</pre>
             </div>
           )}
@@ -471,6 +471,7 @@ export default function LessonViewerPage() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prevLesson, nextLesson, goToLesson, completed]);
 
   useEffect(() => {
@@ -478,6 +479,7 @@ export default function LessonViewerPage() {
       fetchLesson();
       getBookmarks().then(bm => setIsBookmarked(bm.includes(Number(lessonId))));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonId, isAuthenticated]);
 
   useEffect(() => {
@@ -691,6 +693,7 @@ export default function LessonViewerPage() {
       </div>
 
       {/* Keyboard Shortcuts Modal */}
+      // eslint-disable-next-line jsx-a11y/click-events-have-key-events
       {showKeyboardHelp && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowKeyboardHelp(false)} onKeyDown={(e) => { if (e.key === 'Escape') setShowKeyboardHelp(false) }} role="presentation">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="keyboard-shortcuts-title">

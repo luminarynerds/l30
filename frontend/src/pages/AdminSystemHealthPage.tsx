@@ -87,7 +87,7 @@ function statusIcon(s: string) {
     case 'error':
       return <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />;
     default:
-      return <AlertCircle className="w-5 h-5 text-earth-500 dark:text-earth-300" />;
+      return <AlertCircle className="w-5 h-5 text-earth-600 dark:text-earth-300" />;
   }
 }
 
@@ -119,7 +119,7 @@ function formatUptime(seconds: number): string {
 }
 
 function latencyColor(ms: number | undefined): string {
-  if (ms === undefined) return 'text-earth-500 dark:text-earth-300';
+  if (ms === undefined) return 'text-earth-600 dark:text-earth-300';
   if (ms < 50) return 'text-green-600 dark:text-green-400';
   if (ms < 200) return 'text-yellow-600 dark:text-yellow-400';
   return 'text-red-600 dark:text-red-400';

@@ -105,6 +105,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, page, statusFilter])
 
   const fetchStats = useCallback(async () => {

@@ -262,7 +262,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   {author.pen_name}
                 </h1>
                 {author.verified && (
-                  <ShieldCheck className="w-6 h-6 text-earth-500" aria-label="Verified Author" />
+                  <ShieldCheck className="w-6 h-6 text-earth-600" aria-label="Verified Author" />
                 )}
               </div>
 
@@ -284,7 +284,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                 )}
                 {author.verified && (
                   <span className="flex items-center gap-1">
-                    <ShieldCheck className="w-4 h-4 text-earth-500" />
+                    <ShieldCheck className="w-4 h-4 text-earth-600" />
                     Verified Author
                   </span>
                 )}

@@ -36,6 +36,7 @@ export default function FinancialReportsPage(): React.ReactElement {
       return
     }
     loadFinancialData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
   const loadFinancialData = async () => {

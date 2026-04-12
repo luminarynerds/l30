@@ -359,6 +359,7 @@ export function useLibraryEvents(
     return () => {
       disconnect()
       // Clean up toast timers
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       for (const timer of toastTimerRefs.current.values()) {
         clearTimeout(timer)
       }

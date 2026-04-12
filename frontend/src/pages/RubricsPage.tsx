@@ -25,6 +25,7 @@ export default function RubricsPage() {
   useEffect(() => {
     loadRubrics();
     loadCategories();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCategory, showFeaturedOnly]);
 
   const loadRubrics = async () => {
@@ -84,7 +85,7 @@ export default function RubricsPage() {
         <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-300" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-earth-600 dark:text-earth-300" />
               <input
                 type="text"
                 value={search}
@@ -136,7 +137,7 @@ export default function RubricsPage() {
       {/* Loading State */}
       {loading && (
         <div className="text-center py-12">
-          <Loader2 className="h-12 w-12 motion-safe:animate-spin motion-reduce:animate-none text-earth-500 mx-auto mb-4" aria-hidden="true" />
+          <Loader2 className="h-12 w-12 motion-safe:animate-spin motion-reduce:animate-none text-earth-600 mx-auto mb-4" aria-hidden="true" />
           <p className="text-earth-600 dark:text-earth-300">Loading rubrics...</p>
         </div>
       )}

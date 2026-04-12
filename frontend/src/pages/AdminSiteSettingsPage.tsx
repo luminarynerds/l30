@@ -65,12 +65,14 @@ export default function AdminSiteSettingsPage() {
 
   useEffect(() => {
     loadSystems();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (selectedSystemId) {
       loadSettings(selectedSystemId);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSystemId]);
 
   const loadSystems = async () => {

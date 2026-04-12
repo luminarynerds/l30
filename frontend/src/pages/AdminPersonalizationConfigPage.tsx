@@ -227,6 +227,7 @@ export default function AdminPersonalizationConfigPage() {
         },
       ]);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [features]);
 
   const getAvailableOptionsForSection = (config: ConfigSection) => {

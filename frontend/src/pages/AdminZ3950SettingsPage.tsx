@@ -58,6 +58,7 @@ export default function AdminZ3950SettingsPage() {
     } finally {
       setLoading(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -214,7 +215,7 @@ export default function AdminZ3950SettingsPage() {
         {/* Empty state */}
         {sources.length === 0 && (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-12 text-center">
-            <Server className="w-12 h-12 text-earth-400 mx-auto mb-4" />
+            <Server className="w-12 h-12 text-earth-600 mx-auto mb-4" />
             <h2 className="text-xl font-semibold text-earth-900 dark:text-white mb-2">
               No Z39.50 Sources Configured
             </h2>
@@ -265,12 +266,12 @@ export default function AdminZ3950SettingsPage() {
                     {source.host}:{source.port}/{source.database_name}
                   </p>
                   {source.sru_url && (
-                    <p className="text-xs text-earth-500 dark:text-earth-500 mt-1 truncate max-w-lg">
+                    <p className="text-xs text-earth-600 dark:text-earth-500 mt-1 truncate max-w-lg">
                       SRU: {source.sru_url}
                     </p>
                   )}
                   {source.last_tested_at && (
-                    <p className="text-xs text-earth-400 mt-1">
+                    <p className="text-xs text-earth-600 mt-1">
                       Last tested: {new Date(source.last_tested_at).toLocaleString()}
                     </p>
                   )}
@@ -294,7 +295,7 @@ export default function AdminZ3950SettingsPage() {
                   <button
                     onClick={() => handleTest(source.id)}
                     disabled={testingId === source.id}
-                    className="p-2 text-earth-500 hover:text-yellow-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
+                    className="p-2 text-earth-600 hover:text-yellow-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
                     title="Test Connection"
                   >
                     {testingId === source.id ? (
@@ -306,7 +307,7 @@ export default function AdminZ3950SettingsPage() {
                   {/* Edit */}
                   <button
                     onClick={() => openEditModal(source)}
-                    className="p-2 text-earth-500 hover:text-yellow-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                    className="p-2 text-earth-600 hover:text-yellow-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                     title="Edit"
                   >
                     <Pencil className="w-4 h-4" />
@@ -323,7 +324,7 @@ export default function AdminZ3950SettingsPage() {
                       </button>
                       <button
                         onClick={() => setDeleteConfirmId(null)}
-                        className="p-2 text-earth-500 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                        className="p-2 text-earth-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                         title="Cancel"
                       >
                         <X className="w-4 h-4" />
@@ -332,7 +333,7 @@ export default function AdminZ3950SettingsPage() {
                   ) : (
                     <button
                       onClick={() => setDeleteConfirmId(source.id)}
-                      className="p-2 text-earth-500 hover:text-red-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                      className="p-2 text-earth-600 hover:text-red-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
                       title="Delete"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -348,7 +349,7 @@ export default function AdminZ3950SettingsPage() {
       {/* Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-earth-200 dark:border-earth-700">
               <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
                 {editingId ? 'Edit Source' : 'Add Z39.50 Source'}

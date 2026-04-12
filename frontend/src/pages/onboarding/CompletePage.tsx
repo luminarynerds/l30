@@ -83,7 +83,7 @@ export default function CompletePage(): React.ReactElement {
         </div>
 
         {/* Digital library card preview */}
-        <div className="bg-gradient-to-br from-lsc-brown to-lsc-dark rounded-2xl p-6 text-white shadow-lg">
+        <div className="bg-gradient-to-br from-lsc-brown to-lsc-dark rounded-xl p-6 text-white shadow-lg">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs text-white/60 uppercase tracking-wider">L30 Community Library</p>

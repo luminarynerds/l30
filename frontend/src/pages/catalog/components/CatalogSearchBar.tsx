@@ -187,7 +187,7 @@ export default function CatalogSearchBar({
                 )}
               </div>
               {suggestion.item_type && (
-                <span className="text-xs text-earth-500 dark:text-earth-400 flex-shrink-0">
+                <span className="text-xs text-earth-600 dark:text-earth-400 flex-shrink-0">
                   {suggestion.item_type}
                 </span>
               )}

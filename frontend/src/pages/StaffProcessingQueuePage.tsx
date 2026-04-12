@@ -68,6 +68,7 @@ export default function StaffProcessingQueuePage() {
     } finally {
       setLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   useEffect(() => {
@@ -142,7 +143,7 @@ export default function StaffProcessingQueuePage() {
               <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50">
                 Processing Queue
               </h1>
-              <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                 Track items from receiving through shelving
               </p>
             </div>
@@ -164,7 +165,7 @@ export default function StaffProcessingQueuePage() {
                 Refresh
               </button>
               <div className="flex items-center gap-2 px-3 py-2 bg-earth-100 dark:bg-earth-800 rounded-lg">
-                <BarChart3 className="w-4 h-4 text-earth-500" />
+                <BarChart3 className="w-4 h-4 text-earth-600" />
                 <span className="text-sm font-medium text-earth-700 dark:text-earth-300">
                   {totalItems} item{totalItems !== 1 ? "s" : ""} in processing
                 </span>
@@ -176,7 +177,7 @@ export default function StaffProcessingQueuePage() {
         {/* Loading state */}
         {loading && !queue && (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-earth-400" />
+            <Loader2 className="w-8 h-8 animate-spin text-earth-600" />
           </div>
         )}
 
@@ -187,7 +188,7 @@ export default function StaffProcessingQueuePage() {
             <h2 className="text-xl font-semibold text-earth-700 dark:text-earth-300 mb-2">
               All caught up!
             </h2>
-            <p className="text-earth-500 dark:text-earth-400">
+            <p className="text-earth-600 dark:text-earth-400">
               No items currently in processing. New items will appear here after cataloging.
             </p>
           </div>
@@ -223,7 +224,7 @@ export default function StaffProcessingQueuePage() {
                   {/* Column Items */}
                   <div className="p-3 flex-1 space-y-2 overflow-y-auto max-h-[600px]">
                     {items.length === 0 && (
-                      <p className="text-sm text-earth-400 dark:text-earth-500 text-center py-6">
+                      <p className="text-sm text-earth-600 dark:text-earth-500 text-center py-6">
                         No items
                       </p>
                     )}
@@ -255,14 +256,14 @@ export default function StaffProcessingQueuePage() {
                                   {item.title}
                                 </p>
                                 {item.author && (
-                                  <p className="text-xs text-earth-500 dark:text-earth-400 truncate" title={item.author}>
+                                  <p className="text-xs text-earth-600 dark:text-earth-400 truncate" title={item.author}>
                                     {item.author}
                                   </p>
                                 )}
                               </div>
                               <button
                                 onClick={() => setExpandedCard(isExpanded ? null : item.copy_id)}
-                                className="text-earth-400 hover:text-earth-600 dark:text-earth-200 dark:hover:text-earth-300"
+                                className="text-earth-600 hover:text-earth-600 dark:text-earth-200 dark:hover:text-earth-300"
                               >
                                 {isExpanded ? (
                                   <ChevronDown className="w-4 h-4" />
@@ -276,25 +277,25 @@ export default function StaffProcessingQueuePage() {
                             {isExpanded && (
                               <div className="mt-2 pt-2 border-t border-earth-100 dark:border-earth-700 space-y-1">
                                 {item.barcode && (
-                                  <div className="flex items-center gap-1.5 text-xs text-earth-500 dark:text-earth-400">
+                                  <div className="flex items-center gap-1.5 text-xs text-earth-600 dark:text-earth-400">
                                     <Barcode className="w-3 h-3" />
                                     <span>{item.barcode}</span>
                                   </div>
                                 )}
                                 {item.call_number && (
-                                  <div className="flex items-center gap-1.5 text-xs text-earth-500 dark:text-earth-400">
+                                  <div className="flex items-center gap-1.5 text-xs text-earth-600 dark:text-earth-400">
                                     <BookOpen className="w-3 h-3" />
                                     <span>{item.call_number}</span>
                                   </div>
                                 )}
                                 {item.received_at && (
-                                  <div className="flex items-center gap-1.5 text-xs text-earth-500 dark:text-earth-400">
+                                  <div className="flex items-center gap-1.5 text-xs text-earth-600 dark:text-earth-400">
                                     <Clock className="w-3 h-3" />
                                     <span>Received {new Date(item.received_at).toLocaleDateString()}</span>
                                   </div>
                                 )}
                                 {item.assigned_staff_name && (
-                                  <div className="flex items-center gap-1.5 text-xs text-earth-500 dark:text-earth-400">
+                                  <div className="flex items-center gap-1.5 text-xs text-earth-600 dark:text-earth-400">
                                     <User className="w-3 h-3" />
                                     <span>{item.assigned_staff_name}</span>
                                   </div>

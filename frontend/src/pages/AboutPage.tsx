@@ -692,7 +692,7 @@ export default function AboutPage(): React.ReactElement {
                         </p>
                       )}
                     </div>
-                    <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-300 group-hover:text-lsc-orange transition-colors" />
+                    <ChevronRight className="w-5 h-5 text-earth-600 dark:text-earth-300 group-hover:text-lsc-orange transition-colors" />
                   </div>
                 </div>
               ))}

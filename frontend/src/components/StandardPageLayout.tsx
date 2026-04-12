@@ -108,7 +108,7 @@ export default function StandardPageLayout({
             className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4"
             aria-hidden="true"
           />
-          <p className="text-earth-500 dark:text-earth-300 text-lg">
+          <p className="text-earth-600 dark:text-earth-300 text-lg">
             {emptyMessage}
           </p>
           {emptyAction && (

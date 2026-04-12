@@ -150,7 +150,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       <span title="Pending policies"><AlertCircle className="w-5 h-5 text-orange-600 mx-auto" /></span>
                     )
                   ) : (
-                    <span className="text-xs text-earth-500 dark:text-earth-300">-</span>
+                    <span className="text-xs text-earth-600 dark:text-earth-300">-</span>
                   )}
                 </TableCell>
                 <TableCell className="text-center">
@@ -161,7 +161,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                       <span title="Pending system access"><AlertCircle className="w-5 h-5 text-orange-600 mx-auto" /></span>
                     )
                   ) : (
-                    <span className="text-xs text-earth-500 dark:text-earth-300">-</span>
+                    <span className="text-xs text-earth-600 dark:text-earth-300">-</span>
                   )}
                 </TableCell>
                 <TableCell>

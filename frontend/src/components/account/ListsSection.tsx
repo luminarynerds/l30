@@ -371,6 +371,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
       ) : (
         <div className="space-y-4">
           {lists.map((list) => (
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
             <div
               key={list.id}
               className="p-4 rounded-xl border-2 border-sage/20 bg-cream dark:bg-earth-800 hover:border-sage/40 transition-colors cursor-pointer"

@@ -60,7 +60,7 @@ export default function FeaturedEventHero({
   return (
     <section
       aria-label={t('events.featuredEventLabel', { title: event.title })}
-      className="relative mb-8 overflow-hidden rounded-2xl bg-earth-800 dark:bg-earth-900"
+      className="relative mb-8 overflow-hidden rounded-xl bg-earth-800 dark:bg-earth-900"
     >
       {/* Background image with low opacity + gradient overlay */}
       {event.image_url && (

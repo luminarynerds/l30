@@ -98,10 +98,12 @@ export default function EventsPage(): React.ReactElement {
       registrationId,
       email: personalization.userEmail,
     })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cancelRegistrationMutation, personalization.userEmail])
 
   const handleDateSelect = useCallback((date: Date) => {
     setSelectedDate(date)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Get calendar view mode for EventCalendarView
@@ -410,7 +412,7 @@ export default function EventsPage(): React.ReactElement {
       )}
 
       {data && data.data.length === 0 && (
-        <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 text-center py-16 px-4 rounded-2xl bg-lsc-cream/30 dark:bg-lsc-brown/20 border-2 border-dashed border-lsc-border dark:border-earth-600/40">
+        <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 text-center py-16 px-4 rounded-xl bg-lsc-cream/30 dark:bg-lsc-brown/20 border-2 border-dashed border-lsc-border dark:border-earth-600/40">
           <Calendar aria-hidden="true" className="w-20 h-20 mx-auto mb-6 text-lsc-orange/70 dark:text-lsc-orange-light/60" />
           <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             {Object.keys(filters).length > 0 || showPastEvents
@@ -438,7 +440,7 @@ export default function EventsPage(): React.ReactElement {
       )}
 
       {!isLoading && !isFetching && !data && !error && (
-        <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 text-center py-16 px-4 rounded-2xl bg-lsc-cream/30 dark:bg-lsc-brown/20 border-2 border-dashed border-lsc-border dark:border-earth-600/40">
+        <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 text-center py-16 px-4 rounded-xl bg-lsc-cream/30 dark:bg-lsc-brown/20 border-2 border-dashed border-lsc-border dark:border-earth-600/40">
           <Calendar aria-hidden="true" className="w-20 h-20 mx-auto mb-6 text-lsc-dark/30 dark:text-lsc-cream/30" />
           <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             {t('events.unavailable', 'Events unavailable')}

@@ -64,7 +64,7 @@ export const RubricCard: React.FC<Props> = ({
             </span>
           ))}
           {rubric.tags.length > 4 && (
-            <span className="text-xs text-earth-500 dark:text-earth-300">+{rubric.tags.length - 4} more</span>
+            <span className="text-xs text-earth-600 dark:text-earth-300">+{rubric.tags.length - 4} more</span>
           )}
         </div>
       )}
@@ -87,7 +87,7 @@ export const RubricCard: React.FC<Props> = ({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-earth-500 dark:text-earth-300 hover:text-lsc-orange dark:hover:text-lsc-orange"
+              className="text-earth-600 dark:text-earth-300 hover:text-lsc-orange dark:hover:text-lsc-orange"
               title="View source"
             >
               <ExternalLink className="h-4 w-4" />

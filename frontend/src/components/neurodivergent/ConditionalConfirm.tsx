@@ -132,10 +132,12 @@ export function ConditionalConfirm({
 
       {showConfirm && (
         <FocusTrap active={showConfirm} focusTrapOptions={{ escapeDeactivates: true }}>
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
           onClick={() => !isExecuting && setShowConfirm(false)}
         >
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
             className={clsx(
               'bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6',

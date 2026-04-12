@@ -165,7 +165,7 @@ export const FocusTimeStatusIndicator: React.FC<FocusTimeStatusIndicatorProps> =
     if (variant === 'status-light') {
       return <div className="w-6 h-6 bg-earth-300 dark:bg-earth-600 rounded-full" />
     }
-    return <span className="text-xs text-earth-500 dark:text-earth-300">Loading...</span>
+    return <span className="text-xs text-earth-600 dark:text-earth-300">Loading...</span>
   }
 
   switch (variant) {

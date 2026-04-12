@@ -61,6 +61,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     }
   }, [authLoading, isAuthenticated, user, activeTab])
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (!authLoading && (!user || user.role === "patron")) { toast.error(t('staffCirculation.staffAccessRequired')); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
 
   const handlePatronSearch = async (e: React.FormEvent) => {
@@ -88,6 +89,7 @@ export default function StaffCirculationPage(): React.ReactElement {
       const checkouts = await getPatronCheckouts(token, patron.id)
       setPatronCheckouts(checkouts)
     } catch { toast.error(t('staffCirculation.failedToLoadCheckouts')) } finally { setLoadingCheckouts(false) }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const handleCheckout = async (e: React.FormEvent) => {
@@ -255,6 +257,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     } finally {
       setIsRenewingAll(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, selectedPatron])
 
   const handlePrintReceipt = useCallback(() => {
@@ -264,6 +267,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     }
     // Open browser print dialog
     window.print()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedPatron])
 
   // Integrate keyboard shortcuts

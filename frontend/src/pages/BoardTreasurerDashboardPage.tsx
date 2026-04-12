@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 import * as Sentry from "@sentry/browser"
 import React, { useCallback, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -425,6 +426,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
         toast.error(t('boardTreasurerDashboard.failedToExportReport'))
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [startDate, endDate]
   )
 

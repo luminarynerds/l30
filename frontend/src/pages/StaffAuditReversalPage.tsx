@@ -99,6 +99,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, page, entityTypeFilter])
 
   const fetchReversalRequests = useCallback(async () => {
@@ -113,6 +114,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
     } catch (error: unknown) {
       toast.error(t('staffAuditReversal.failedToLoadReversalRequests'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   useEffect(() => {
@@ -451,7 +453,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                 <Shield className="w-5 h-5" />
                 Request Reversal
               </h3>
-              <button onClick={() => setShowReversalModal(false)} className="p-1">
+              <button onClick={() => setShowReversalModal(false)} className="p-1" aria-label="Close">
                 <X className="w-5 h-5" />
               </button>
             </div>

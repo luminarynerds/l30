@@ -106,10 +106,10 @@ export default function PublicLibraryStatsPage(): React.ReactElement {
           {heroStats.map((stat) => {
             const Icon = stat.icon
             return (
-              <div key={stat.label} className="bg-white dark:bg-earth-800 rounded-2xl border border-earth-200 dark:border-earth-700 p-6 text-center">
+              <div key={stat.label} className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center">
                 <Icon className="w-8 h-8 text-library-600 mx-auto mb-3" />
                 <p className="text-3xl font-bold text-earth-900 dark:text-earth-100">{stat.value}</p>
-                <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">{stat.label}</p>
+                <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{stat.label}</p>
               </div>
             )
           })}
@@ -119,7 +119,7 @@ export default function PublicLibraryStatsPage(): React.ReactElement {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Monthly Trends */}
         {trends.length > 0 && (
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-earth-200 dark:border-earth-700 p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
             <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-100 mb-6">
               {t('publicStats.monthlyTrends', 'Monthly Checkouts')}
             </h2>
@@ -128,7 +128,7 @@ export default function PublicLibraryStatsPage(): React.ReactElement {
                 const pct = (trend.checkouts / maxCheckouts) * 100
                 return (
                   <div key={trend.month} className="flex items-center gap-3">
-                    <span className="text-xs text-earth-500 dark:text-earth-400 w-16 text-right font-mono">
+                    <span className="text-xs text-earth-600 dark:text-earth-400 w-16 text-right font-mono">
                       {trend.month}
                     </span>
                     <div className="flex-1 bg-earth-100 dark:bg-earth-700 rounded-full h-6 overflow-hidden">
@@ -149,7 +149,7 @@ export default function PublicLibraryStatsPage(): React.ReactElement {
 
         {/* Popular Items */}
         {popular.length > 0 && (
-          <div className="bg-white dark:bg-earth-800 rounded-2xl border border-earth-200 dark:border-earth-700 p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
             <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-100 mb-6">
               {t('publicStats.popularItems', 'Most Popular This Month')}
             </h2>
@@ -167,9 +167,9 @@ export default function PublicLibraryStatsPage(): React.ReactElement {
                     >
                       {item.title}
                     </Link>
-                    <p className="text-xs text-earth-500 dark:text-earth-400">{item.author}</p>
+                    <p className="text-xs text-earth-600 dark:text-earth-400">{item.author}</p>
                   </div>
-                  <span className="text-xs text-earth-500 dark:text-earth-400 flex-shrink-0">
+                  <span className="text-xs text-earth-600 dark:text-earth-400 flex-shrink-0">
                     {item.checkout_count} checkouts
                   </span>
                 </li>
@@ -180,7 +180,7 @@ export default function PublicLibraryStatsPage(): React.ReactElement {
       </div>
 
       {/* CTA */}
-      <div className="mt-12 text-center bg-library-50 dark:bg-library-900/20 rounded-2xl border border-library-200 dark:border-library-800 p-8">
+      <div className="mt-12 text-center bg-library-50 dark:bg-library-900/20 rounded-xl border border-library-200 dark:border-library-800 p-8">
         <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-100 mb-2">
           {t('publicStats.joinCta', 'Join Our Community')}
         </h2>

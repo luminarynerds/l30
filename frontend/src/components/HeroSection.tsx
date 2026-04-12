@@ -97,7 +97,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           >
             <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
             <span className="text-sm font-medium text-earth-700 dark:text-earth-200 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream">{item.label}</span>
-            <ArrowRight className="w-3 h-3 text-earth-400 dark:text-earth-500 group-hover:text-sage-600 dark:group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all duration-300" aria-hidden="true" />
+            <ArrowRight className="w-3 h-3 text-earth-600 dark:text-earth-500 group-hover:text-sage-600 dark:group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all duration-300" aria-hidden="true" />
           </Link>
         ))}
       </div>
@@ -113,12 +113,12 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-5 flex items-center pointer-events-none">
-              <Search className="h-5 w-5 text-earth-500 dark:text-earth-400" />
+              <Search className="h-5 w-5 text-earth-600 dark:text-earth-400" />
             </div>
             <input
               type="search"
               id="search"
-              className="block w-full pl-14 pr-32 py-5 rounded-2xl border border-earth-200 dark:border-earth-700/50 bg-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-500 dark:placeholder:text-earth-400 focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-orange focus:border-sage-400 dark:focus:border-lsc-orange/50 focus:outline-none transition-all duration-300"
+              className="block w-full pl-14 pr-32 py-5 rounded-xl border border-earth-200 dark:border-earth-700/50 bg-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-500 dark:placeholder:text-earth-400 focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-orange focus:border-sage-400 dark:focus:border-lsc-orange/50 focus:outline-none transition-all duration-300"
               placeholder={t('home.hero.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

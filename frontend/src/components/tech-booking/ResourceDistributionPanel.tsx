@@ -329,7 +329,7 @@ export function ResourceDistributionPanel({
             <div className="space-y-3">
               <div className="p-4 bg-earth-100 dark:bg-earth-700 rounded flex items-center justify-center min-h-64">
                 <div className="text-center">
-                  <BookOpen className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-2" />
+                  <BookOpen className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-2" />
                   <p className="text-sm text-earth-600 dark:text-earth-300">
                     Resource preview would display here
                   </p>

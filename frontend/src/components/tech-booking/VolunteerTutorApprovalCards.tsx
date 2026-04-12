@@ -106,7 +106,7 @@ export function VolunteerTutorApprovalCards({
         <div className="space-y-1 text-sm">
           {tutor.email && (
             <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
-              <Mail className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+              <Mail className="w-4 h-4 text-earth-600 dark:text-earth-300" />
               <a href={`mailto:${tutor.email}`} className="hover:underline">
                 {tutor.email}
               </a>
@@ -114,7 +114,7 @@ export function VolunteerTutorApprovalCards({
           )}
           {tutor.phone && (
             <div className="flex items-center gap-2 text-earth-700 dark:text-earth-200">
-              <Phone className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+              <Phone className="w-4 h-4 text-earth-600 dark:text-earth-300" />
               <a href={`tel:${tutor.phone}`} className="hover:underline">
                 {tutor.phone}
               </a>

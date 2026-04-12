@@ -143,14 +143,14 @@ export default function ContentFlagsReview() {
                       {REASON_LABELS[flag.reason] || flag.reason}
                     </div>
                   </div>
-                  <span className="text-xs text-earth-500 dark:text-earth-300 flex-shrink-0">
+                  <span className="text-xs text-earth-600 dark:text-earth-300 flex-shrink-0">
                     {new Date(flag.created_at).toLocaleDateString()}
                   </span>
                 </div>
 
                 <p className="text-earth-700 dark:text-earth-200 mb-3">{flag.description}</p>
 
-                <p className="text-sm text-earth-500 dark:text-earth-300 mb-4">
+                <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
                   Article ID: #{flag.article_id}
                 </p>
 
@@ -160,7 +160,7 @@ export default function ContentFlagsReview() {
                     <p className="text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Reviewer Notes:</p>
                     <p className="text-sm text-earth-600 dark:text-earth-300">{flag.reviewer_notes}</p>
                     {flag.reviewed_at && (
-                      <p className="text-xs text-earth-500 dark:text-earth-300 mt-2">
+                      <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
                         Reviewed on {new Date(flag.reviewed_at).toLocaleDateString()}
                       </p>
                     )}

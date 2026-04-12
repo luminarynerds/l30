@@ -86,6 +86,7 @@ export function useBookDropProcessing() {
         setIsSaving(false)
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [sessionForm, fetchSessions]
   )
 

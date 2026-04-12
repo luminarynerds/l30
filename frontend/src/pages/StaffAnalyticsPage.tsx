@@ -163,6 +163,7 @@ function CirculationTab({
       }
     }
     fetchData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, dateRange])
 
   if (isLoading) {
@@ -360,6 +361,7 @@ function PopularItemsTab({
       }
     }
     fetchData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, dateRange])
 
   if (isLoading) {
@@ -547,6 +549,7 @@ function FinesTab({
       }
     }
     fetchData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, dateRange])
 
   if (isLoading) {
@@ -796,6 +799,7 @@ function PatronsTab({
       }
     }
     fetchData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, dateRange])
 
   if (isLoading) {
@@ -979,6 +983,7 @@ function CollectionTab({
       }
     }
     fetchData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, dateRange])
 
   if (isLoading) {

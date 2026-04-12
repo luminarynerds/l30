@@ -132,7 +132,7 @@ export default function StaffQA() {
         </button>
 
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-2.5 w-4 h-4 text-earth-400" />
+          <Search className="absolute left-3 top-2.5 w-4 h-4 text-earth-600" />
           <input
             type="text"
             value={searchQuery}
@@ -174,7 +174,7 @@ export default function StaffQA() {
             <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Ask a Question</h3>
             <button
               onClick={() => setShowNewQuestion(false)}
-              className="text-earth-500 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300"
+              className="text-earth-600 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300"
             >
               <X className="w-5 h-5" />
             </button>
@@ -230,7 +230,7 @@ export default function StaffQA() {
       <div className="space-y-4">
         {!filteredQuestions || filteredQuestions.length === 0 ? (
           <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-            <MessageSquare className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-3" />
+            <MessageSquare className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-3" />
             <p className="text-earth-600 dark:text-earth-300">
               {searchQuery
                 ? 'No questions matching your search.'
@@ -275,7 +275,7 @@ export default function StaffQA() {
                   <h5 className="font-semibold text-earth-900 dark:text-earth-50 mb-2">Answer:</h5>
                   <p className="text-earth-700 dark:text-earth-200 mb-3 whitespace-pre-wrap">{q.answer}</p>
                   {q.answered_at && (
-                    <p className="text-xs text-earth-500 dark:text-earth-300 mb-3">
+                    <p className="text-xs text-earth-600 dark:text-earth-300 mb-3">
                       Answered on {new Date(q.answered_at).toLocaleDateString()}
                     </p>
                   )}

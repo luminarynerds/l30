@@ -72,6 +72,7 @@ export default function StaffStrategicPage() {
     if (isStaff) {
       fetchGoals();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isStaff]);
 
   const fetchGoals = async () => {

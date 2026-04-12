@@ -143,7 +143,7 @@ export default function ParentMentorsPage(): React.ReactElement {
                   <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
                     <step.icon className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                   </div>
-                  <span className="font-mono text-xs tracking-wider text-earth-500 uppercase">
+                  <span className="font-mono text-xs tracking-wider text-earth-600 uppercase">
                     Step {i + 1}
                   </span>
                 </div>
@@ -181,7 +181,7 @@ export default function ParentMentorsPage(): React.ReactElement {
                     <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                       {t.name}
                     </p>
-                    <p className="text-xs text-earth-500 dark:text-earth-400">
+                    <p className="text-xs text-earth-600 dark:text-earth-400">
                       {t.role}
                     </p>
                   </div>
@@ -217,7 +217,7 @@ export default function ParentMentorsPage(): React.ReactElement {
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
-          <p className="text-sm text-earth-500 dark:text-earth-400 mt-6 italic">
+          <p className="text-sm text-earth-600 dark:text-earth-400 mt-6 italic">
             Free. Always has been. Someone&apos;s going to check on you.
           </p>
         </section>
@@ -242,7 +242,7 @@ export default function ParentMentorsPage(): React.ReactElement {
                     {faq.question}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-earth-400 flex-shrink-0 transition-transform duration-200 ${
+                    className={`w-4 h-4 text-earth-600 flex-shrink-0 transition-transform duration-200 ${
                       openFaq === i ? 'rotate-180' : ''
                     }`}
                     aria-hidden="true"

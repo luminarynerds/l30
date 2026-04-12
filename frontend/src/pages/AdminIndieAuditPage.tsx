@@ -56,7 +56,7 @@ export default function AdminIndieAuditPage() {
           <select
             value={actionFilter}
             onChange={(e) => { setActionFilter(e.target.value); setPage(1) }}
-            className="px-3 py-2 text-sm border border-earth-300 dark:border-earth-600 rounded-md bg-white dark:bg-earth-800 text-lsc-header dark:text-earth-100"
+            className="px-3 py-2 text-sm border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-800 text-lsc-header dark:text-earth-100"
           >
             <option value="">All Actions</option>
             {ACTION_OPTIONS.map((a) => (
@@ -67,14 +67,14 @@ export default function AdminIndieAuditPage() {
 
         <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
           {isLoading ? (
-            <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
+            <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-600" /></div>
           ) : isError ? (
             <div className="text-center py-12 text-red-600 dark:text-red-400 text-sm flex flex-col items-center gap-2">
               <AlertTriangle className="h-6 w-6" />
               <p>Failed to load audit logs: {getErrorMessage(error, 'Unknown error')}</p>
             </div>
           ) : !data?.logs.length ? (
-            <div className="text-center py-12 text-earth-500 text-sm">{t('admin.adminIndieAudit.noAuditEntriesFound')}</div>
+            <div className="text-center py-12 text-earth-600 text-sm">{t('admin.adminIndieAudit.noAuditEntriesFound')}</div>
           ) : (
             <>
               <div className="overflow-x-auto">
@@ -96,7 +96,7 @@ export default function AdminIndieAuditPage() {
                         : ''
                       return (
                         <tr key={log.id} className="hover:bg-earth-50 dark:hover:bg-earth-750">
-                          <td className="px-4 py-2 text-earth-500 whitespace-nowrap">
+                          <td className="px-4 py-2 text-earth-600 whitespace-nowrap">
                             {new Date(log.created_at).toLocaleString()}
                           </td>
                           <td className="px-4 py-2 text-lsc-header dark:text-earth-100">{log.admin_username}</td>
@@ -105,10 +105,10 @@ export default function AdminIndieAuditPage() {
                               {actionInfo.label}
                             </span>
                           </td>
-                          <td className="px-4 py-2 text-earth-500">
+                          <td className="px-4 py-2 text-earth-600">
                             {log.entity_type} #{log.entity_id}
                           </td>
-                          <td className="px-4 py-2 text-earth-500 text-xs max-w-xs truncate" title={detailStr}>
+                          <td className="px-4 py-2 text-earth-600 text-xs max-w-xs truncate" title={detailStr}>
                             {detailStr || '-'}
                           </td>
                         </tr>
@@ -123,7 +123,7 @@ export default function AdminIndieAuditPage() {
                     className="flex items-center gap-1 px-3 py-1 text-sm rounded border border-earth-300 dark:border-earth-600 disabled:opacity-50">
                     <ChevronLeft className="h-4 w-4" /> Previous
                   </button>
-                  <span className="text-sm text-earth-500">Page {page} of {totalPages} ({data.total} entries)</span>
+                  <span className="text-sm text-earth-600">Page {page} of {totalPages} ({data.total} entries)</span>
                   <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
                     className="flex items-center gap-1 px-3 py-1 text-sm rounded border border-earth-300 dark:border-earth-600 disabled:opacity-50">
                     Next <ChevronRight className="h-4 w-4" />

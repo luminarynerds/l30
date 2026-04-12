@@ -77,6 +77,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const fetchStats = useCallback(async () => {
@@ -111,6 +112,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       fetchStats()
       fetchTransactions()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isAuthenticated, fetchProfiles, fetchStats, fetchTransactions])
 
   const handleSaveProfile = async () => {

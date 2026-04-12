@@ -79,6 +79,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
     if (showDeleteSection && !eligibility) {
       loadEligibility()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showDeleteSection])
 
   const loadEligibility = async () => {

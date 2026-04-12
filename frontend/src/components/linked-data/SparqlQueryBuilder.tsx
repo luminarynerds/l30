@@ -64,6 +64,7 @@ export default function SparqlQueryBuilder({
 
   useEffect(() => {
     loadPrefixesAndExamples()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const loadPrefixesAndExamples = async () => {

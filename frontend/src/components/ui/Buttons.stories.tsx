@@ -25,10 +25,10 @@ const buttonMeta: Meta<typeof Button> = {
 Button component with clear visual hierarchy and accessibility.
 
 **Variants:**
-- \primary\: Main call-to-action (orange)
-- \secondary\: Secondary actions (cream/brown)
-- \tertiary\: Subtle actions (transparent)
-- \danger\: Destructive actions (red)
+- primary: Main call-to-action (orange)
+- secondary: Secondary actions (cream/brown)
+- \tertiary: Subtle actions (transparent)
+- danger: Destructive actions (red)
 
 **Features:**
 - Touch target compliant (minimum 44px height)

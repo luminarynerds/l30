@@ -134,6 +134,7 @@ export default function HomeDeliveryManagementPage() {
     } finally {
       setLoading(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -437,7 +438,7 @@ export default function HomeDeliveryManagementPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
                 <div className="flex items-center gap-3">
-                  <Package className="w-8 h-8 text-earth-500" />
+                  <Package className="w-8 h-8 text-earth-600" />
                   <div>
                     <p className="text-sm text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.itemsDeliveredThisMonth')}</p>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">{summary.total_items_delivered_this_month}</p>
@@ -511,7 +512,7 @@ export default function HomeDeliveryManagementPage() {
                       <p className="text-xs text-earth-600 dark:text-earth-300">{t('homeDeliveryManagement.dayScheduleRoutesTracking')}</p>
                     </div>
                   </div>
-                  <ExternalLink className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+                  <ExternalLink className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                 </Link>
                 <Link
                   to="/staff/home-delivery/volunteers"
@@ -524,7 +525,7 @@ export default function HomeDeliveryManagementPage() {
                       <p className="text-xs text-earth-600 dark:text-earth-300">Roster, schedules, hours</p>
                     </div>
                   </div>
-                  <ExternalLink className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+                  <ExternalLink className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                 </Link>
                 <Link
                   to="/staff/home-delivery/reports"
@@ -537,7 +538,7 @@ export default function HomeDeliveryManagementPage() {
                       <p className="text-xs text-earth-600 dark:text-earth-300">Stats, satisfaction, exports</p>
                     </div>
                   </div>
-                  <ExternalLink className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+                  <ExternalLink className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                 </Link>
               </div>
             </div>
@@ -545,7 +546,7 @@ export default function HomeDeliveryManagementPage() {
         ) : (
           <div className="space-y-6">
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
-              <BarChart3 className="w-12 h-12 text-earth-400 mx-auto mb-4" />
+              <BarChart3 className="w-12 h-12 text-earth-600 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-2">Dashboard Unavailable</h3>
               <p className="text-earth-600 dark:text-earth-300 mb-4">Summary data could not be loaded. Other tabs are still available.</p>
               <button onClick={loadData} className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700">
@@ -561,7 +562,7 @@ export default function HomeDeliveryManagementPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-300" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 dark:text-earth-300" />
                   <input
                     type="text"
                     placeholder="Search patrons..."
@@ -650,7 +651,7 @@ export default function HomeDeliveryManagementPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-4">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-300" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 dark:text-earth-300" />
                 <input
                   type="text"
                   placeholder="Search patrons..."
@@ -774,7 +775,7 @@ export default function HomeDeliveryManagementPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-300" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 dark:text-earth-300" />
                   <input
                     type="text"
                     placeholder="Search patrons..."

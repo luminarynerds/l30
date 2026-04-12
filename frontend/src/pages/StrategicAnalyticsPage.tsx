@@ -622,6 +622,7 @@ export default function StrategicAnalyticsPage() {
     } else {
       setLoading(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdmin, dateRange]);
 
   const handleRefresh = () => {
@@ -862,7 +863,7 @@ export default function StrategicAnalyticsPage() {
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 mb-8">
           <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-earth-500" />
+              <Calendar className="w-5 h-5 text-earth-600" />
               Upcoming Deadlines (Next 30 Days)
             </h2>
           </div>

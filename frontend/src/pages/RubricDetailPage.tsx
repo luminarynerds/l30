@@ -22,6 +22,7 @@ export default function RubricDetailPage() {
       loadRubric();
       loadAssessments();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rubricId]);
 
   const loadRubric = async () => {
@@ -77,7 +78,7 @@ export default function RubricDetailPage() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 motion-safe:animate-spin text-earth-500 mx-auto mb-4" />
+          <Loader2 className="h-12 w-12 motion-safe:animate-spin text-earth-600 mx-auto mb-4" />
           <p className="text-earth-600 dark:text-earth-300">Loading rubric...</p>
         </div>
       </div>

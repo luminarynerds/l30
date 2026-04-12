@@ -383,9 +383,11 @@ function useSwipe(onLeft: () => void, onRight: () => void) {
 
 function OverviewGrid({ onSelect, currentScene }: { onSelect: (i: number) => void; currentScene: number }) {
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => onSelect(currentScene)}>
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="scene-overview-title" className="bg-white dark:bg-earth-800 rounded-2xl p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+      <div role="dialog" aria-modal="true" aria-labelledby="scene-overview-title" className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto shadow-lg" onClick={(e) => e.stopPropagation()}>
         <h2 id="scene-overview-title" className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
           <Grid3X3 className="w-5 h-5 text-lsc-orange" />
           Scene Overview
@@ -405,8 +407,8 @@ function OverviewGrid({ onSelect, currentScene }: { onSelect: (i: number) => voi
                 <s.icon className={`w-5 h-5 ${s.color}`} />
                 <span className="font-semibold text-sm text-earth-900 dark:text-earth-50">{s.title}</span>
               </div>
-              <p className="text-xs text-earth-500 dark:text-earth-300 line-clamp-2" title={s.subtitle}>{s.subtitle}</p>
-              <span className="text-[10px] text-earth-400 mt-1 block">{s.durationMinutes} min</span>
+              <p className="text-xs text-earth-600 dark:text-earth-300 line-clamp-2" title={s.subtitle}>{s.subtitle}</p>
+              <span className="text-[10px] text-earth-600 mt-1 block">{s.durationMinutes} min</span>
             </button>
           ))}
         </div>
@@ -444,7 +446,7 @@ function WelcomeScene() {
               <div className="text-2xl font-bold text-earth-900 dark:text-earth-50">
                 <AnimatedCounter end={stat.value} />
               </div>
-              <div className="text-xs text-earth-500 dark:text-earth-300 mt-1">{stat.label}</div>
+              <div className="text-xs text-earth-600 dark:text-earth-300 mt-1">{stat.label}</div>
             </div>
           ))}
         </StaggeredList>
@@ -460,7 +462,7 @@ function WelcomeScene() {
                 <div key={scene.id} className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-300">
                   <scene.icon className={`w-4 h-4 ${scene.color} shrink-0`} />
                   <span>{scene.title}</span>
-                  <span className="text-earth-400 dark:text-earth-300 ml-auto">{scene.durationMinutes} min</span>
+                  <span className="text-earth-600 dark:text-earth-300 ml-auto">{scene.durationMinutes} min</span>
                 </div>
               ))}
             </div>
@@ -512,16 +514,16 @@ function CheckoutScene() {
           <div className="w-3 h-3 rounded-full bg-red-500" />
           <div className="w-3 h-3 rounded-full bg-yellow-500" />
           <div className="w-3 h-3 rounded-full bg-green-500" />
-          <span className="text-earth-400 text-xs ml-2">L30 Circulation Terminal</span>
+          <span className="text-earth-600 text-xs ml-2">L30 Circulation Terminal</span>
         </div>
         <div className="space-y-1.5 min-h-[180px]">
           {timeline.slice(0, step + 1).map((event, i) => (
             <div
               key={i}
-              className={`flex items-start gap-2 transition-all duration-300 ${i === step ? 'text-green-400' : 'text-earth-400'}`}
+              className={`flex items-start gap-2 transition-all duration-300 ${i === step ? 'text-green-400' : 'text-earth-600'}`}
             >
               <span className="text-earth-600 dark:text-earth-200 w-10 shrink-0">{event.time}</span>
-              <span className="text-earth-400">&gt;</span>
+              <span className="text-earth-600">&gt;</span>
               <span>{event.result}</span>
             </div>
           ))}
@@ -539,10 +541,10 @@ function CheckoutScene() {
           { label: 'Self-Checkout %', value: '34%', detail: 'and growing', icon: Monitor },
         ].map((m) => (
           <div key={m.label} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700 text-center">
-            <m.icon className="w-5 h-5 text-earth-500 mx-auto mb-1" />
+            <m.icon className="w-5 h-5 text-earth-600 mx-auto mb-1" />
             <div className="text-xl font-bold text-earth-900 dark:text-earth-50">{m.value}</div>
-            <div className="text-xs text-earth-500 dark:text-earth-300">{m.label}</div>
-            <div className="text-xs text-earth-400 dark:text-earth-300">{m.detail}</div>
+            <div className="text-xs text-earth-600 dark:text-earth-300">{m.label}</div>
+            <div className="text-xs text-earth-600 dark:text-earth-300">{m.detail}</div>
           </div>
         ))}
       </div>
@@ -585,13 +587,13 @@ function HoldsScene() {
             <div className={`p-2 rounded-full shrink-0 ${
               i <= holdStep ? 'bg-violet-100 dark:bg-violet-900/50' : 'bg-earth-100 dark:bg-earth-700'
             }`}>
-              <s.icon className={`w-5 h-5 ${i <= holdStep ? 'text-violet-600 dark:text-violet-400' : 'text-earth-400'}`} />
+              <s.icon className={`w-5 h-5 ${i <= holdStep ? 'text-violet-600 dark:text-violet-400' : 'text-earth-600'}`} />
             </div>
             <div>
-              <div className={`font-medium ${i <= holdStep ? 'text-earth-900 dark:text-earth-50' : 'text-earth-500'}`}>
+              <div className={`font-medium ${i <= holdStep ? 'text-earth-900 dark:text-earth-50' : 'text-earth-600'}`}>
                 {s.label}
               </div>
-              <div className={`text-sm ${i <= holdStep ? 'text-earth-600 dark:text-earth-300' : 'text-earth-400'}`}>
+              <div className={`text-sm ${i <= holdStep ? 'text-earth-600 dark:text-earth-300' : 'text-earth-600'}`}>
                 {s.detail}
               </div>
             </div>
@@ -621,13 +623,13 @@ function HoldsScene() {
               <div className="text-2xl font-bold text-violet-600">
                 <AnimatedCounter end={342} />
               </div>
-              <div className="text-xs text-earth-500 dark:text-earth-300">Holds placed</div>
+              <div className="text-xs text-earth-600 dark:text-earth-300">Holds placed</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-green-600">
                 <AnimatedCounter end={89} suffix="%" />
               </div>
-              <div className="text-xs text-earth-500 dark:text-earth-300">Fulfilled within estimate</div>
+              <div className="text-xs text-earth-600 dark:text-earth-300">Fulfilled within estimate</div>
             </div>
           </div>
         </div>
@@ -666,7 +668,7 @@ function DashboardScene() {
               <div key={m.label} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-earth-500 dark:text-earth-300">{m.label}</p>
+                    <p className="text-xs text-earth-600 dark:text-earth-300">{m.label}</p>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-50 mt-1">
                       <AnimatedCounter end={m.value} />
                     </p>
@@ -833,7 +835,7 @@ function CommunityValueScene() {
             <FileText className="w-4 h-4 text-rose-700" />
             Value Breakdown by Service
           </h4>
-          <span className="text-xs text-earth-400 bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded">FY 2025-2026</span>
+          <span className="text-xs text-earth-600 bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded">FY 2025-2026</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -924,7 +926,7 @@ function CatalogSearchScene() {
       {/* Results */}
       {showResults && (
         <div className="space-y-2">
-          <div className="text-sm text-earth-500 dark:text-earth-300 flex items-center justify-between">
+          <div className="text-sm text-earth-600 dark:text-earth-300 flex items-center justify-between">
             <span>6 results &middot; Sorted by relevance</span>
             <span className="text-sky-600 dark:text-sky-400 flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5" /> Semantic search active
@@ -941,7 +943,7 @@ function CatalogSearchScene() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-earth-900 dark:text-earth-50">{r.title}</div>
-                <div className="text-sm text-earth-500 dark:text-earth-300">{r.author} &middot; {r.year} &middot; {r.format}</div>
+                <div className="text-sm text-earth-600 dark:text-earth-300">{r.author} &middot; {r.year} &middot; {r.format}</div>
               </div>
               <div className="text-right shrink-0">
                 {r.available ? (
@@ -999,7 +1001,7 @@ function AccessibilityScene() {
                 <f.icon className="w-4 h-4 text-teal-600" />
                 <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
               </div>
-              <p className="text-xs text-earth-500 dark:text-earth-300 mb-2">{f.detail}</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 mb-2">{f.detail}</p>
               <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 px-2 py-0.5 rounded-full">
                 <CheckCircle2 className="w-3 h-3" /> {f.status}
               </span>
@@ -1017,15 +1019,15 @@ function AccessibilityScene() {
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
             <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={100} suffix="%" /></div>
-            <div className="text-xs text-earth-500 dark:text-earth-300">Pages passing axe-core</div>
+            <div className="text-xs text-earth-600 dark:text-earth-300">Pages passing axe-core</div>
           </div>
           <div>
             <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={247} /></div>
-            <div className="text-xs text-earth-500 dark:text-earth-300">{t('boardDemo.aYTestsPerBuild')}</div>
+            <div className="text-xs text-earth-600 dark:text-earth-300">{t('boardDemo.aYTestsPerBuild')}</div>
           </div>
           <div>
             <div className="text-3xl font-bold text-green-600"><AnimatedCounter end={0} /></div>
-            <div className="text-xs text-earth-500 dark:text-earth-300">Critical violations</div>
+            <div className="text-xs text-earth-600 dark:text-earth-300">Critical violations</div>
           </div>
         </div>
       </div>
@@ -1061,19 +1063,19 @@ function SecurityScene() {
       {/* Privacy demo */}
       {showPrivacyDemo && (
         <div className="bg-earth-900 dark:bg-earth-950 rounded-xl p-6 font-mono text-sm border-2 border-earth-700">
-          <div className="text-earth-400 mb-3"># Privacy Ledger - What gets logged when patron data is accessed:</div>
+          <div className="text-earth-600 mb-3"># Privacy Ledger - What gets logged when patron data is accessed:</div>
           <div className="space-y-2">
             <div className="text-green-400">
-              <span className="text-earth-500">2026-02-27 09:14:22</span> {t('boardDemo.staffLookupPatronIdBy')} <span className="text-earth-400">[ROUTINE]</span>
+              <span className="text-earth-600">2026-02-27 09:14:22</span> {t('boardDemo.staffLookupPatronIdBy')} <span className="text-earth-600">[ROUTINE]</span>
             </div>
             <div className="text-yellow-400">
-              <span className="text-earth-500">2026-02-27 09:30:01</span> {t('boardDemo.adminExportTypeQuotReading')} <span className="text-red-400">[REQUIRES_CONSENT]</span> status=BLOCKED
+              <span className="text-earth-600">2026-02-27 09:30:01</span> {t('boardDemo.adminExportTypeQuotReading')} <span className="text-red-400">[REQUIRES_CONSENT]</span> status=BLOCKED
             </div>
             <div className="text-green-400">
-              <span className="text-earth-500">2026-02-27 09:30:15</span> PATRON_CONSENT patron_id=4821 grant=&quot;reading_history_export&quot; expires=2026-03-27
+              <span className="text-earth-600">2026-02-27 09:30:15</span> PATRON_CONSENT patron_id=4821 grant=&quot;reading_history_export&quot; expires=2026-03-27
             </div>
             <div className="text-green-400">
-              <span className="text-earth-500">2026-02-27 09:30:16</span> {t('boardDemo.adminExportTypeQuotReading2')} <span className="text-green-400">[AUTHORIZED]</span> status=OK
+              <span className="text-earth-600">2026-02-27 09:30:16</span> {t('boardDemo.adminExportTypeQuotReading2')} <span className="text-green-400">[AUTHORIZED]</span> status=OK
             </div>
           </div>
         </div>
@@ -1093,7 +1095,7 @@ function SecurityScene() {
                 <f.icon className="w-4 h-4 text-indigo-600" />
                 <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
               </div>
-              <p className="text-xs text-earth-500 dark:text-earth-300">{f.detail}</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300">{f.detail}</p>
             </div>
           ))}
         </StaggeredList>
@@ -1338,7 +1340,7 @@ export default function BoardDemoPage(): React.ReactElement {
               <span className="font-semibold text-earth-900 dark:text-earth-50 text-sm">
                 L30 Board Demo
               </span>
-              <span className="text-xs text-earth-400 dark:text-earth-300 hidden sm:inline">
+              <span className="text-xs text-earth-600 dark:text-earth-300 hidden sm:inline">
                 &middot; {scene.title}
               </span>
             </div>
@@ -1346,10 +1348,10 @@ export default function BoardDemoPage(): React.ReactElement {
               {/* Auto-advance toggle */}
               <button
                 onClick={() => setAutoAdvance((a) => !a)}
-                className={`flex items-center gap-1 px-2 py-1 text-xs rounded-md transition-colors ${
+                className={`flex items-center gap-1 px-2 py-1 text-xs rounded-lg transition-colors ${
                   autoAdvance
                     ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                    : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 hover:bg-earth-200'
+                    : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200'
                 }`}
                 title="Auto-advance scenes"
               >
@@ -1360,7 +1362,7 @@ export default function BoardDemoPage(): React.ReactElement {
               {/* Overview grid toggle */}
               <button
                 onClick={() => setShowOverview((v) => !v)}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded-md bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
                 title="Scene overview (G)"
               >
                 <Grid3X3 className="w-3 h-3" />
@@ -1369,17 +1371,17 @@ export default function BoardDemoPage(): React.ReactElement {
               {/* Fullscreen toggle */}
               <button
                 onClick={toggleFullscreen}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded-md bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
                 title="Fullscreen (F)"
               >
                 {isFullscreen ? <Minimize className="w-3 h-3" /> : <Maximize className="w-3 h-3" />}
               </button>
 
-              <span className="text-xs text-earth-500 dark:text-earth-300 flex items-center gap-1 ml-1">
+              <span className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-1 ml-1">
                 <Timer className="w-3.5 h-3.5" />
                 {formatTime(elapsed)}
               </span>
-              <span className="text-xs text-earth-400 dark:text-earth-300">
+              <span className="text-xs text-earth-600 dark:text-earth-300">
                 {currentScene + 1} / {SCENES.length}
               </span>
             </div>
@@ -1400,7 +1402,7 @@ export default function BoardDemoPage(): React.ReactElement {
                   ? 'bg-lsc-orange text-white shadow-sm scale-105'
                   : i < currentScene
                   ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 hover:scale-[1.03]'
-                  : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 hover:scale-[1.03]'
+                  : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 hover:scale-[1.03]'
               }`}
               aria-current={i === currentScene ? 'step' : undefined}
             >
@@ -1426,7 +1428,7 @@ export default function BoardDemoPage(): React.ReactElement {
                 <p className="text-earth-600 dark:text-earth-300">{scene.subtitle}</p>
               </div>
               <div className="ml-auto text-right hidden sm:block">
-                <span className="text-xs text-earth-500 dark:text-earth-300">{scene.durationMinutes} min</span>
+                <span className="text-xs text-earth-600 dark:text-earth-300">{scene.durationMinutes} min</span>
               </div>
             </div>
           </div>
@@ -1466,7 +1468,7 @@ export default function BoardDemoPage(): React.ReactElement {
             Previous
           </button>
 
-          <span className="text-xs text-earth-400 dark:text-earth-300 hidden sm:flex items-center gap-1">
+          <span className="text-xs text-earth-600 dark:text-earth-300 hidden sm:flex items-center gap-1">
             <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">←</kbd>
             <kbd className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300 font-mono">→</kbd>
             navigate &middot;

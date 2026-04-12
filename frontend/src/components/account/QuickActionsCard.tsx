@@ -121,7 +121,7 @@ function QuickAction({
             className={`
               inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium text-sm transition-all
               ${disabled
-                ? 'bg-earth-100 dark:bg-earth-800 text-earth-500 dark:text-earth-300 cursor-not-allowed'
+                ? 'bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-300 cursor-not-allowed'
                 : status === 'success'
                 ? 'bg-green-500 text-white'
                 : status === 'error'

@@ -83,6 +83,7 @@ export function FinePaymentModal({
         setIsProcessing(false)
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [paymentAmount, balance, paymentMethod, notes, fineId, onPaymentSuccess, onClose]
   )
 

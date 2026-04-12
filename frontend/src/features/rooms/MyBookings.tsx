@@ -31,7 +31,7 @@ export function MyBookings() {
                     <div className="text-sm text-earth-600 dark:text-earth-300">
                       {new Date(booking.start_time).toLocaleString()} - {new Date(booking.end_time).toLocaleTimeString()}
                     </div>
-                    {booking.purpose && <div className="text-sm text-earth-500 dark:text-earth-400">{booking.purpose}</div>}
+                    {booking.purpose && <div className="text-sm text-earth-600 dark:text-earth-400">{booking.purpose}</div>}
                     {booking.rejection_reason && <div className="text-sm text-red-500">Reason: {booking.rejection_reason}</div>}
                   </div>
                   <div className="flex items-center gap-2">

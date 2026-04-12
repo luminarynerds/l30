@@ -29,7 +29,7 @@ export function StationList() {
               <div>
                 <div className="font-medium text-earth-900 dark:text-earth-50">{station.name}</div>
                 <div className="text-sm text-earth-600 dark:text-earth-300">{station.location} | {station.computer_type}</div>
-                <div className="text-xs text-earth-500 dark:text-earth-400">Max: {station.max_session_minutes}min</div>
+                <div className="text-xs text-earth-600 dark:text-earth-400">Max: {station.max_session_minutes}min</div>
               </div>
               <div className="flex items-center gap-3">
                 <span className={`px-2 py-1 rounded text-xs font-medium ${STATUS_COLORS[station.status] || 'bg-earth-100 dark:bg-earth-700'}`}>

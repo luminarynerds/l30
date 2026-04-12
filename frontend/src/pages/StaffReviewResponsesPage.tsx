@@ -380,7 +380,7 @@ function ComposeResponseModal({
 
           {/* Info Box */}
           <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-4 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-earth-500 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-earth-600 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">
               <p className="font-medium mb-1">Staff Response Guidelines</p>
               <ul className="list-disc list-inside text-xs space-y-1 text-lsc-orange dark:text-lsc-orange-light">
@@ -869,7 +869,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             icon={<Calendar className="w-5 h-5" />}
             label="Event Responses"
             value={stats.responses_by_type.event}
-            color="text-earth-500"
+            color="text-earth-600"
           />
           <StatsCard
             icon={<Leaf className="w-5 h-5" />}

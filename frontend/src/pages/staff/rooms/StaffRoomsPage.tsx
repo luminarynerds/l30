@@ -253,6 +253,7 @@ export default function StaffRoomsPage(): React.ReactElement {
     } finally {
       setIsSavingSettings(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings])
 
   const updateOperatingHours = useCallback((day: string, field: string, value: string | boolean) => {

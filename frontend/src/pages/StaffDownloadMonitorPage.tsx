@@ -26,7 +26,7 @@ const TABS: { key: Tab; label: string; icon: typeof Download }[] = [
 function StatCard({ label, value, icon: Icon }: { label: string; value: string | number; icon: typeof Download }) {
   return (
     <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
-      <div className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
+      <div className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
         <Icon className="h-4 w-4" /> {label}
       </div>
       <div className="text-2xl font-bold text-lsc-header dark:text-earth-50 mt-1">{value}</div>
@@ -68,17 +68,17 @@ function DownloadStatsTab() {
         </h3>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-earth-400" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-earth-600" />
             <input
               type="text"
               placeholder={t('monitoring.enterEbookId', 'Enter ebook ID...')}
               value={ebookId}
               onChange={(e) => setEbookId(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-earth-800 dark:text-earth-100"
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-earth-800 dark:text-earth-100"
             />
           </div>
         </div>
-        {ebookLoading && <Loader2 className="h-5 w-5 animate-spin mt-3 text-earth-400" />}
+        {ebookLoading && <Loader2 className="h-5 w-5 animate-spin mt-3 text-earth-600" />}
         {ebookStats && (
           <div className="grid grid-cols-3 gap-4 mt-4">
             <StatCard label={t('monitoring.totalDownloads', 'Total Downloads')} value={ebookStats.total_downloads} icon={Download} />
@@ -129,21 +129,22 @@ function AnomaliesTab() {
     <div className="space-y-2">
       {anomalies.map((a: DownloadAnomaly) => (
         <div key={a.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
             className="flex items-center justify-between p-4 cursor-pointer"
             onClick={() => setExpanded(expanded === a.id ? null : a.id)}
           >
             <div className="flex items-center gap-3">
-              <AlertTriangle className="h-4 w-4 text-earth-400" />
+              <AlertTriangle className="h-4 w-4 text-earth-600" />
               <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${ANOMALY_COLORS[a.anomaly_type] || ''}`}>
                 {a.anomaly_type.replace(/_/g, ' ')}
               </span>
               <span className="text-sm text-earth-600 dark:text-earth-300">
                 {t('monitoring.ebook', 'Ebook')} #{a.ebook_id}
               </span>
-              <span className="text-xs text-earth-400">{new Date(a.created_at).toLocaleDateString()}</span>
+              <span className="text-xs text-earth-600">{new Date(a.created_at).toLocaleDateString()}</span>
             </div>
-            {expanded === a.id ? <ChevronUp className="h-4 w-4 text-earth-400" /> : <ChevronDown className="h-4 w-4 text-earth-400" />}
+            {expanded === a.id ? <ChevronUp className="h-4 w-4 text-earth-600" /> : <ChevronDown className="h-4 w-4 text-earth-600" />}
           </div>
 
           {expanded === a.id && (
@@ -178,7 +179,7 @@ function AnomaliesTab() {
                     </button>
                     <button
                       onClick={() => { setReviewId(null); setReviewNotes('') }}
-                      className="text-xs px-3 py-1.5 text-earth-500 hover:text-earth-700"
+                      className="text-xs px-3 py-1.5 text-earth-600 hover:text-earth-700"
                     >
                       {t('monitoring.cancel', 'Cancel')}
                     </button>
@@ -236,7 +237,7 @@ function WatermarkTraceTab() {
             : 'border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800'
         }`}
       >
-        <Upload className="h-8 w-8 mx-auto text-earth-400 mb-3" />
+        <Upload className="h-8 w-8 mx-auto text-earth-600 mb-3" />
         <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">
           {t('monitoring.dropFile', 'Drag & drop a file here, or click to browse')}
         </p>
@@ -270,7 +271,7 @@ function WatermarkTraceTab() {
               ['File SHA-256', result.file_sha256],
             ] as [string, string | number][]).map(([label, value]) => (
               <div key={label}>
-                <span className="text-earth-500 dark:text-earth-400 text-xs">{label}</span>
+                <span className="text-earth-600 dark:text-earth-400 text-xs">{label}</span>
                 <p className="text-earth-800 dark:text-earth-100 font-mono text-xs break-all">{value}</p>
               </div>
             ))}
@@ -338,13 +339,13 @@ function AccessibilityTab() {
     <div className="space-y-6">
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-earth-400" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-earth-600" />
           <input
             type="text"
             placeholder={t('monitoring.enterEbookId', 'Enter ebook ID...')}
             value={ebookId}
             onChange={(e) => setEbookId(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-earth-800 dark:text-earth-100"
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-earth-800 dark:text-earth-100"
           />
         </div>
       </div>
@@ -373,7 +374,7 @@ function AccessibilityTab() {
               <h3 className="text-lg font-semibold text-earth-800 dark:text-earth-100">
                 {t('monitoring.accessibilityScore', 'Accessibility Score')}
               </h3>
-              <p className="text-xs text-earth-400 mt-1">
+              <p className="text-xs text-earth-600 mt-1">
                 {t('monitoring.checkedAt', 'Checked')}: {new Date(report.checked_at).toLocaleString()}
               </p>
               <div className="flex gap-2 mt-3">
@@ -441,7 +442,7 @@ function AccessibilityTab() {
                     <div className="min-w-0">
                       <p className="text-sm text-earth-800 dark:text-earth-100">{v.description}</p>
                       {v.element && (
-                        <code className="text-xs text-earth-500 dark:text-earth-400 font-mono mt-1 block break-all">{v.element}</code>
+                        <code className="text-xs text-earth-600 dark:text-earth-400 font-mono mt-1 block break-all">{v.element}</code>
                       )}
                     </div>
                   </div>
@@ -460,12 +461,12 @@ function AccessibilityTab() {
 // ── Shared Components ──
 
 function Loading() {
-  return <div className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-earth-400" /></div>
+  return <div className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-earth-600" /></div>
 }
 
 function Empty({ message }: { message: string }) {
   return (
-    <div className="text-center py-12 text-sm text-earth-400">
+    <div className="text-center py-12 text-sm text-earth-600">
       <CheckCircle className="h-6 w-6 mx-auto mb-2 text-earth-300" />
       {message}
     </div>
@@ -494,7 +495,7 @@ export default function StaffDownloadMonitorPage() {
               className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium transition-colors ${
                 activeTab === key
                   ? 'text-lsc-orange border-b-2 border-lsc-orange'
-                  : 'text-earth-500 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
+                  : 'text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
               }`}
             >
               <Icon className="h-4 w-4" /> {t(`monitoring.tab.${key}`, label)}

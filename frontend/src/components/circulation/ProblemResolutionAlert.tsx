@@ -297,7 +297,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
             <ul className="space-y-1">
               {problem.solutions.map((solution, idx) => (
                 <li key={idx} className="text-sm text-earth-700 dark:text-earth-200 flex gap-2">
-                  <span className="text-earth-500 font-bold">•</span>
+                  <span className="text-earth-600 font-bold">•</span>
                   <span>{solution}</span>
                 </li>
               ))}

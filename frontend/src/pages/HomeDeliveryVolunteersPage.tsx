@@ -310,7 +310,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                 label: 'Pending Approval',
                 count: volunteers.filter((v) => v.status === 'pending_approval').length,
                 color: 'text-lsc-orange dark:text-lsc-orange-light',
-                icon: <AlertTriangle className="w-6 h-6 text-earth-500" />,
+                icon: <AlertTriangle className="w-6 h-6 text-earth-600" />,
               },
               {
                 label: 'On Leave',
@@ -793,7 +793,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
       {/* Volunteer Detail Modal */}
       {showVolunteerDetail && selectedVolunteer && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Volunteer Profile</h2>
@@ -926,7 +926,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
       {/* Status Update Modal */}
       {showStatusModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Update Volunteer Status</h2>
@@ -1032,7 +1032,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
       {/* Schedule Modal */}
       {showScheduleModal && scheduleVolunteerId && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Manage Schedule</h2>
@@ -1164,7 +1164,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
       {/* Hours Log Modal (when opened from volunteer card) */}
       {showHoursModal && hoursVolunteerId && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">

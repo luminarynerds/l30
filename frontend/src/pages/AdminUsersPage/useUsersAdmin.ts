@@ -121,6 +121,7 @@ export function useUsersAdmin() {
         setLoading(false)
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [token, pageSize, sortField, sortDirection]
   )
 

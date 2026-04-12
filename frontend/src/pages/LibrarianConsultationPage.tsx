@@ -181,7 +181,7 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition border-l-4 border-earth-600 dark:border-earth-400">
+    <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition border-l-4 border-earth-600 dark:border-earth-400">
       <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-3">{slot.title}</h3>
 
       <p className="text-sm text-earth-600 dark:text-earth-300 mb-4 line-clamp-2" title={slot.description}>{slot.description}</p>
@@ -319,7 +319,7 @@ function RegistrationRow({ registration, onCancel }: RegistrationRowProps) {
 
       {showConfirmation && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
             <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">Cancel Booking?</h3>
 
             <p className="text-earth-600 dark:text-earth-300 mb-6">
@@ -401,7 +401,7 @@ function BookingConfirmationModal({ slot, isOpen, onConfirm, onClose, isLoading 
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8">
+      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
         <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">Confirm Booking</h2>
 
         <div className="space-y-4 mb-6 bg-earth-50 dark:bg-earth-700/50 p-4 rounded-lg">
@@ -487,6 +487,7 @@ export default function LibrarianConsultationPage() {
   useEffect(() => {
     fetchSchools()
     checkAuth()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // When school changes, fetch slots and registrations
@@ -495,6 +496,7 @@ export default function LibrarianConsultationPage() {
       fetchSlots()
       fetchUserRegistrations()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSchool])
 
   // API Functions

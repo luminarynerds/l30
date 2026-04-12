@@ -199,7 +199,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
           Select a series and issue above to manage creators.
         </div>
       ) : isLoadingCreators ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-300" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-600 dark:text-earth-300" /></div>
       ) : creators.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           No creators added to this issue yet.

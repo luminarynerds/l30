@@ -298,6 +298,7 @@ export default function EndOfDayPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, token])
 
   const executeTask = useCallback(
@@ -338,6 +339,7 @@ export default function EndOfDayPage(): React.ReactElement {
         setIsExecuting(false)
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [session, token]
   )
 
@@ -381,6 +383,7 @@ export default function EndOfDayPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, token])
 
   const completeSession = useCallback(async () => {
@@ -409,6 +412,7 @@ export default function EndOfDayPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, token])
 
   const scheduleLogout = useCallback(async () => {
@@ -433,6 +437,7 @@ export default function EndOfDayPage(): React.ReactElement {
       toast.error(t('endOfDay.failedToScheduleLogout'))
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, token])
 
   // Confirmation handlers

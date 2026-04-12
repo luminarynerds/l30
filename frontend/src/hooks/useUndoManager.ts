@@ -169,6 +169,7 @@ export function useUndoManager(options: UndoManagerOptions = {}) {
         performUndo(action);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [checkCanUndo]
   );
 

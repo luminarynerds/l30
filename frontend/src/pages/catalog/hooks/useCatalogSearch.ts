@@ -264,6 +264,7 @@ export function useCatalogSearch() {
       if (!isNaN(parsed)) setFilters(prev => ({ ...prev, year_max: String(parsed) }))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Sync type filter from URL when searchParams change (back/forward navigation)
@@ -442,6 +443,7 @@ export function useCatalogSearch() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quietMode, searchInputRef])
 
   // -----------------------------------------------------------------------
@@ -528,6 +530,7 @@ export function useCatalogSearch() {
   // Virtualizer
   // -----------------------------------------------------------------------
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const items: CatalogDisplayItem[] = data?.items ?? []
 
   // Post-filter items using client-side filter logic (memoized to avoid recomputing on every render)

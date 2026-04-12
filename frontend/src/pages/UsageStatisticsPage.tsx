@@ -71,6 +71,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, periodStart, periodEnd, periodType, branchLocation, selectedMetric])
 
   useEffect(() => {

@@ -139,6 +139,7 @@ export default function AccountPage(): React.ReactElement {
     } finally {
       setCheckoutsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchIndieBorrows = useCallback(async () => {
@@ -164,6 +165,7 @@ export default function AccountPage(): React.ReactElement {
     } finally {
       setHoldsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchHistory = useCallback(async () => {
@@ -177,6 +179,7 @@ export default function AccountPage(): React.ReactElement {
     } finally {
       setHistoryLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchFavorites = useCallback(async () => {
@@ -190,6 +193,7 @@ export default function AccountPage(): React.ReactElement {
     } finally {
       setFavoritesLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchLists = useCallback(async () => {
@@ -203,6 +207,7 @@ export default function AccountPage(): React.ReactElement {
     } finally {
       setListsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchFines = useCallback(async () => {
@@ -226,6 +231,7 @@ export default function AccountPage(): React.ReactElement {
     } finally {
       setEventsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const loadNotificationPrefs = useCallback(async () => {
@@ -476,7 +482,7 @@ export default function AccountPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-cream dark:bg-lsc-dark py-12 px-4">
         <div className="max-w-md mx-auto">
-          <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-8">
+          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md p-8">
             <div className="flex items-center justify-center mb-6">
               <User className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70" />
             </div>
@@ -493,7 +499,7 @@ export default function AccountPage(): React.ReactElement {
                     placeholder={t('account.yourFirstName')}
                     value={formData.first_name}
                     onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                    className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-2xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     required
                   />
                 </div>
@@ -506,7 +512,7 @@ export default function AccountPage(): React.ReactElement {
                   placeholder={t('account.yourEmail')}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-2xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   required
                 />
               </div>
@@ -519,7 +525,7 @@ export default function AccountPage(): React.ReactElement {
                     placeholder="••••••••"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-2xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     required
                   />
                   <button
@@ -536,7 +542,7 @@ export default function AccountPage(): React.ReactElement {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-lsc-orange text-white py-2 rounded-2xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -601,7 +607,7 @@ export default function AccountPage(): React.ReactElement {
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-4">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md p-4">
               <nav className="space-y-1">
                 {tabs.map((tab) => {
                   const Icon = tab.icon
@@ -609,7 +615,7 @@ export default function AccountPage(): React.ReactElement {
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors ${
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
                         activeTab === tab.id
                           ? 'bg-lsc-orange text-white'
                           : 'text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-sage/10'
@@ -626,7 +632,7 @@ export default function AccountPage(): React.ReactElement {
           </div>
 
           <div className="lg:col-span-3">
-            <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-6">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md p-6">
               {activeTab === 'overview' && (
                 <div>
                   {/* Personalized welcome + account quick actions */}
@@ -688,7 +694,7 @@ export default function AccountPage(): React.ReactElement {
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountOverview')}</h2>
                   
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                    <div className="bg-sage/10 dark:bg-sage/20 rounded-2xl p-4">
+                    <div className="bg-sage/10 dark:bg-sage/20 rounded-xl p-4">
                       <div className="flex items-center gap-3 mb-2">
                         <Book className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
                         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.activeCheckouts')}</span>
@@ -698,7 +704,7 @@ export default function AccountPage(): React.ReactElement {
                       </p>
                     </div>
 
-                    <div className="bg-amber/10 dark:bg-amber-900/20 rounded-2xl p-4">
+                    <div className="bg-amber/10 dark:bg-amber-900/20 rounded-xl p-4">
                       <div className="flex items-center gap-3 mb-2">
                         <Clock className="w-6 h-6 text-amber" />
                         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.activeHolds')}</span>
@@ -708,7 +714,7 @@ export default function AccountPage(): React.ReactElement {
                       </p>
                     </div>
 
-                    <div className="bg-red-50 dark:bg-red-900/20 rounded-2xl p-4">
+                    <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4">
                       <div className="flex items-center gap-3 mb-2">
                         <DollarSign className="w-6 h-6 text-red-600 dark:text-red-400" />
                         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.outstandingFines')}</span>
@@ -721,7 +727,7 @@ export default function AccountPage(): React.ReactElement {
                   <div className="mb-8">
                     <button
                       onClick={() => setActiveTab('ebooks')}
-                      className="flex items-center gap-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-2xl border border-lsc-orange/20 hover:border-lsc-orange/40 transition-colors text-left w-full"
+                      className="flex items-center gap-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-xl border border-lsc-orange/20 hover:border-lsc-orange/40 transition-colors text-left w-full"
                     >
                       <BookMarked className="w-8 h-8 text-lsc-orange flex-shrink-0" />
                       <div>
@@ -746,7 +752,7 @@ export default function AccountPage(): React.ReactElement {
                             const title = item.type === 'library' ? item.data.item_title : item.data.ebook_title
                             const dueDate = item.type === 'library' ? item.data.due_date : item.data.due_at
                             return (
-                              <div key={key} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl">
+                              <div key={key} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-xl">
                                 <div className="flex items-center gap-2">
                                   <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full ${
                                     item.type === 'library'
@@ -779,7 +785,7 @@ export default function AccountPage(): React.ReactElement {
                       ) : (
                         <div className="space-y-2">
                           {holds.slice(0, 3).map(hold => (
-                            <div key={hold.id} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl">
+                            <div key={hold.id} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-xl">
                               <div>
                                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{hold.item_title}</p>
                                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -912,7 +918,7 @@ export default function AccountPage(): React.ReactElement {
                         return (
                           <div
                             key={key}
-                            className={`p-4 rounded-2xl border-2 ${
+                            className={`p-4 rounded-xl border-2 ${
                               overdue ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/10' : 'border-sage/20 bg-cream dark:bg-earth-800'
                             }`}
                           >
@@ -949,7 +955,7 @@ export default function AccountPage(): React.ReactElement {
                                 <button
                                   onClick={() => handleRenew(item.data.id)}
                                   disabled={renewingId === item.data.id}
-                                  className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+                                  className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                                 >
                                   {renewingId === item.data.id ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -962,7 +968,7 @@ export default function AccountPage(): React.ReactElement {
                                 <button
                                   onClick={() => handleReturnBorrow(item.data.id)}
                                   disabled={returningBorrowId === item.data.id}
-                                  className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-2xl hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                                  className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                                 >
                                   {returningBorrowId === item.data.id ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -1018,7 +1024,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : (
                     <div className="space-y-4">
                       {holds.map(hold => (
-                        <div key={hold.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
+                        <div key={hold.id} className="p-4 rounded-xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
                               <div className="flex items-start gap-3">
@@ -1056,7 +1062,7 @@ export default function AccountPage(): React.ReactElement {
                               <button
                                 onClick={() => handleCancelHold(hold.id)}
                                 disabled={cancellingId === hold.id}
-                                className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                                className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                               >
                                 {cancellingId === hold.id ? (
                                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -1100,7 +1106,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : (
                     <div className="space-y-4">
                       {favorites.map(favorite => (
-                        <div key={favorite.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
+                        <div key={favorite.id} className="p-4 rounded-xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
                               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{favorite.catalog_item.title}</h3>
@@ -1118,7 +1124,7 @@ export default function AccountPage(): React.ReactElement {
                             <button
                               onClick={() => handleRemoveFavorite(favorite.catalog_item_id)}
                               disabled={removingFavId === favorite.catalog_item_id}
-                              className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                              className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                             >
                               {removingFavId === favorite.catalog_item_id ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -1183,7 +1189,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : (
                     <div className="space-y-3">
                       {history.map(item => (
-                        <div key={item.id} className="p-4 rounded-2xl bg-cream dark:bg-earth-800">
+                        <div key={item.id} className="p-4 rounded-xl bg-cream dark:bg-earth-800">
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.item_title}</h3>
                           {item.item_author && (
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream mt-1">{t('account.byAuthor')} {item.item_author}</p>
@@ -1203,7 +1209,7 @@ export default function AccountPage(): React.ReactElement {
                 <div>
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountSettings')}</h2>
                   <div className="space-y-4">
-                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.profileInformation')}</h3>
                       <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{t('account.updateYourAccountDetailsAnd')}</p>
                       <div className="space-y-3">
@@ -1213,7 +1219,7 @@ export default function AccountPage(): React.ReactElement {
                             type="text"
                             value={user?.first_name || ''}
                             disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
+                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
                           />
                         </div>
                         <div>
@@ -1222,12 +1228,12 @@ export default function AccountPage(): React.ReactElement {
                             type="email"
                             value={user?.email || ''}
                             disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
+                            className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
+                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.privacy')}</h3>
                       <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{t('account.controlYourReadingHistoryAnd')}</p>
                       <label className={`flex items-center space-x-3 ${isSavingPrivacy ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>

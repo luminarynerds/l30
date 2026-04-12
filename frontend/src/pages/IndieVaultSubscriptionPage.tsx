@@ -225,9 +225,9 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
                   : 'border-earth-200 dark:border-earth-700 bg-white/50 dark:bg-earth-800/30 hover:border-earth-300 dark:hover:border-earth-600'
               }`}
             >
-              <lane.icon className={`w-6 h-6 mb-3 ${activeLane === lane.id ? 'text-lsc-orange' : 'text-earth-400 dark:text-earth-500'}`} />
+              <lane.icon className={`w-6 h-6 mb-3 ${activeLane === lane.id ? 'text-lsc-orange' : 'text-earth-600 dark:text-earth-500'}`} />
               <p className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">{lane.label}</p>
-              <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">{lane.sublabel}</p>
+              <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{lane.sublabel}</p>
             </button>
           ))}
         </div>
@@ -259,7 +259,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
                   <p className="text-sm text-earth-600 dark:text-earth-300">Card revenue alone funds new title purchases each month</p>
                 </div>
               </div>
-              <p className="text-sm text-earth-500 dark:text-earth-400 border-t border-blue-200 dark:border-blue-900/50 pt-4">
+              <p className="text-sm text-earth-600 dark:text-earth-400 border-t border-blue-200 dark:border-blue-900/50 pt-4">
                 These numbers assume 2 card sales per title per month across a 20-title collection.
                 Actual results depend on your patron base and how actively you promote the collection.
               </p>
@@ -304,7 +304,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
                     Cards print once 24 people preorder through the catalog,
                     so you know there is real interest before anything goes to press.
                   </p>
-                  <p className="text-sm text-earth-500 dark:text-earth-400">
+                  <p className="text-sm text-earth-600 dark:text-earth-400">
                     Not near this library? The Out-of-County Access pass ($49/year) gives you full
                     catalog access, hold queues, and card presale eligibility from anywhere.
                   </p>
@@ -312,7 +312,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
                 <img
                   src="/images/indie/vault/card-hero-margaux.webp"
                   alt="L30 Collector Series card, front and back"
-                  className="rounded-xl shadow-2xl w-full md:w-64 lg:w-80 flex-shrink-0"
+                  className="rounded-xl shadow-lg w-full md:w-64 lg:w-80 flex-shrink-0"
                 />
               </div>
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -365,15 +365,15 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
               </div>
               <div className="grid md:grid-cols-3 gap-4 text-center">
                 <div className="p-4 rounded-lg bg-white dark:bg-earth-800 border border-emerald-200 dark:border-emerald-900/30">
-                  <p className="text-xs text-earth-500 dark:text-earth-400 mb-1">1 library, Year 1</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">1 library, Year 1</p>
                   <p className="font-mono text-xl font-bold text-emerald-600 dark:text-emerald-400">~$100</p>
                 </div>
                 <div className="p-4 rounded-lg bg-white dark:bg-earth-800 border border-emerald-200 dark:border-emerald-900/30">
-                  <p className="text-xs text-earth-500 dark:text-earth-400 mb-1">10 libraries</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">10 libraries</p>
                   <p className="font-mono text-xl font-bold text-emerald-600 dark:text-emerald-400">$1,000+</p>
                 </div>
                 <div className="p-4 rounded-lg bg-white dark:bg-earth-800 border border-emerald-200 dark:border-emerald-900/30">
-                  <p className="text-xs text-earth-500 dark:text-earth-400 mb-1">50 libraries</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">50 libraries</p>
                   <p className="font-mono text-xl font-bold text-emerald-600 dark:text-emerald-400">$5,000+</p>
                 </div>
               </div>
@@ -442,7 +442,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
           <h2 className="font-serif text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
             Where every dollar goes
           </h2>
-          <p className="text-earth-500 dark:text-earth-400 max-w-xl mx-auto">
+          <p className="text-earth-600 dark:text-earth-400 max-w-xl mx-auto">
             Five products. Every cost broken down by recipient. No hidden fees, no fine print.
           </p>
         </div>
@@ -464,14 +464,14 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
                       <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {tier.name}
                       </h3>
-                      <p className="text-sm text-earth-500 dark:text-earth-400 mt-0.5">
+                      <p className="text-sm text-earth-600 dark:text-earth-400 mt-0.5">
                         {tier.tagline}
                       </p>
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">
                     <span className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">${tier.price}</span>
-                    {tier.perYear && <span className="text-sm text-earth-500 dark:text-earth-400">/yr</span>}
+                    {tier.perYear && <span className="text-sm text-earth-600 dark:text-earth-400">/yr</span>}
                   </div>
                 </div>
 
@@ -495,8 +495,8 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
 
                 {/* Platform cut callout */}
                 <div className="flex items-center gap-2 pt-2 border-t border-earth-100 dark:border-earth-700">
-                  <DollarSign className="w-4 h-4 text-earth-400" />
-                  <span className="text-xs text-earth-500 dark:text-earth-400">
+                  <DollarSign className="w-4 h-4 text-earth-600" />
+                  <span className="text-xs text-earth-600 dark:text-earth-400">
                     Platform keeps{' '}
                     <strong className="text-earth-700 dark:text-earth-200">
                       ${tier.platformCut.toFixed(2)}

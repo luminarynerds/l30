@@ -972,6 +972,37 @@ html.leading-loose dd, html.leading-loose blockquote, html.leading-loose article
 }
 
 /* ============================================================================
+   Accessibility: Text Reflow
+   When font scaling or dyslexia mode is active, allow truncated text to reflow
+   instead of being clipped. This ensures WCAG 1.4.4 (Resize Text) compliance.
+   Use .truncate-always / .clamp-always to opt out for specific elements.
+   ============================================================================ */
+
+html.font-size-large .truncate:not(.truncate-always),
+html.font-size-xlarge .truncate:not(.truncate-always),
+html[data-dyslexia-mode="true"] .truncate:not(.truncate-always) {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+}
+
+html.font-size-large [class*="line-clamp"]:not(.clamp-always),
+html.font-size-xlarge [class*="line-clamp"]:not(.clamp-always),
+html[data-dyslexia-mode="true"] [class*="line-clamp"]:not(.clamp-always) {
+  -webkit-line-clamp: unset !important;
+  display: block !important;
+  overflow: visible !important;
+}
+
+/* Escape hatch: preserve truncation even under accessibility scaling */
+.truncate-always {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* ============================================================================
    Readability: cap content width on text-heavy areas
    ============================================================================ */
 

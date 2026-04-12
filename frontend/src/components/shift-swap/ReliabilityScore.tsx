@@ -27,6 +27,7 @@ export const ReliabilityScore: React.FC<Props> = ({ userId }) => {
 
   useEffect(() => {
     loadScore()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId])
 
   const loadScore = async () => {

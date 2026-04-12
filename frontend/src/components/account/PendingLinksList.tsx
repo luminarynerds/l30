@@ -152,7 +152,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
   return (
     <div className="space-y-4">
       {error && (
-        <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
+        <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
           <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
           <div className="text-sm text-red-800 dark:text-red-300">{error}</div>
         </div>
@@ -187,7 +187,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
                 placeholder={t('components.account.pendingLinksList.brieflyExplainWhyYouRe')}
                 maxLength={500}
                 rows={3}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md text-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
               />
               <div className="flex gap-2">
                 <button

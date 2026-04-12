@@ -31,7 +31,7 @@ export function PrintQueue() {
                   <div className="text-sm text-earth-600 dark:text-earth-300">
                     {job.pages} pages - {job.color_mode} - ${job.cost.toFixed(2)}
                   </div>
-                  <div className="text-xs text-earth-500 dark:text-earth-400">
+                  <div className="text-xs text-earth-600 dark:text-earth-400">
                     Status: {job.status} | {new Date(job.submitted_at).toLocaleString()}
                   </div>
                 </div>

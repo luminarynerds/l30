@@ -43,7 +43,7 @@ export default function WelcomePage(): React.ReactElement {
       <div className="flex-1 flex flex-col items-center justify-center px-4 py-12">
         <div className="max-w-lg w-full text-center space-y-8">
           {/* Library icon */}
-          <div className="mx-auto w-20 h-20 rounded-2xl bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
+          <div className="mx-auto w-20 h-20 rounded-xl bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
             <BookOpen className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
           </div>
 

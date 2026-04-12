@@ -152,6 +152,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     if (isAuthenticated && token && user && user.role !== "patron") {
       loadPullList()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, token, user])
 
   const loadPullList = async () => {
@@ -629,7 +630,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           {/* Main Content */}
           {isLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-earth-500 dark:text-earth-300" />
+              <Loader2 className="h-8 w-8 motion-safe:animate-spin text-earth-600 dark:text-earth-300" />
             </div>
           ) : viewMode === "expiring" && expiringHolds ? (
             /* Expiring Holds View */
@@ -686,7 +687,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                 {hold.shelf_slot}
                               </span>
                             ) : (
-                              <span className="text-earth-400 text-sm">-</span>
+                              <span className="text-earth-600 text-sm">-</span>
                             )}
                           </td>
                           <td className="px-6 py-4">
@@ -837,7 +838,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
                                   {item.shelf_slot}
                                 </span>
                               ) : (
-                                <span className="text-earth-400 text-sm">-</span>
+                                <span className="text-earth-600 text-sm">-</span>
                               )}
                             </td>
                             <td className="px-4 py-4">

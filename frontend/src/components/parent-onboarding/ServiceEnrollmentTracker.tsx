@@ -39,7 +39,7 @@ const TERMINAL_STATUSES: Record<string, { label: string; icon: typeof XCircle; c
   withdrawn: {
     label: 'Withdrawn',
     icon: LogOut,
-    color: 'text-earth-500 dark:text-earth-400',
+    color: 'text-earth-600 dark:text-earth-400',
   },
 }
 
@@ -68,7 +68,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
           {enrollment.service_name}
         </h3>
         {enrollment.service_provider && (
-          <p className="text-sm text-earth-500 dark:text-earth-400 mt-0.5">
+          <p className="text-sm text-earth-600 dark:text-earth-400 mt-0.5">
             {enrollment.service_provider}
           </p>
         )}
@@ -105,12 +105,12 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                       className={`w-8 h-8 rounded-full flex items-center justify-center ${
                         isReached
                           ? 'bg-earth-300 dark:bg-earth-600 text-earth-600 dark:text-earth-300'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-400 dark:text-earth-500'
+                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-500'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="text-xs text-earth-500 dark:text-earth-400 mt-1 text-center">
+                    <span className="text-xs text-earth-600 dark:text-earth-400 mt-1 text-center">
                       {stage.label}
                     </span>
                   </div>
@@ -158,7 +158,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                         ? 'bg-green-500 text-white'
                         : isCurrent
                           ? 'bg-lsc-orange text-white ring-2 ring-lsc-orange/30'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-400 dark:text-earth-500'
+                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-500'
                     }`}
                   >
                     {isCompleted ? (
@@ -171,7 +171,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                     className={`text-xs mt-1 text-center ${
                       isCurrent
                         ? 'text-lsc-orange font-semibold'
-                        : 'text-earth-500 dark:text-earth-400'
+                        : 'text-earth-600 dark:text-earth-400'
                     }`}
                   >
                     {stage.label}
@@ -193,7 +193,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
       )}
 
       {/* Date details */}
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-earth-500 dark:text-earth-400">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-earth-600 dark:text-earth-400">
         <span>Identified: {formatDate(enrollment.identified_date)}</span>
         {enrollment.contacted_date && (
           <span>Contacted: {formatDate(enrollment.contacted_date)}</span>
@@ -208,7 +208,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
 
       {/* Coordinator & notes */}
       {enrollment.coordinator_name && (
-        <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">
+        <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
           Coordinator: {enrollment.coordinator_name}
         </p>
       )}

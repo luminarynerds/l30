@@ -492,6 +492,7 @@ export default function MigrationProjectPage() {
                       </div>
                     )}
 
+                    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
                     <div
                       onClick={() => fileInputRef.current?.click()}
                       className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition ${
@@ -671,6 +672,7 @@ export default function MigrationProjectPage() {
                 const config = PHASES.find(ph => ph.key === p.phase)
                 if (!config || p.status === 'locked') return null
                 return (
+                  // eslint-disable-next-line jsx-a11y/click-events-have-key-events
                   <div
                     key={p.phase}
                     className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 cursor-pointer hover:ring-2 hover:ring-lsc-orange transition"

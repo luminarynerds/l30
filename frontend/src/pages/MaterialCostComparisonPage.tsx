@@ -113,9 +113,9 @@ function FormatCard({ format }: { format: MaterialFormatCosts }) {
               </div>
             </div>
             {expanded ? (
-              <ChevronUp className="w-5 h-5 text-earth-500 dark:text-earth-300" />
+              <ChevronUp className="w-5 h-5 text-earth-600 dark:text-earth-300" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-earth-500 dark:text-earth-300" />
+              <ChevronDown className="w-5 h-5 text-earth-600 dark:text-earth-300" />
             )}
           </div>
         </div>
@@ -362,7 +362,7 @@ export default function MaterialCostComparisonPage(): React.ReactElement {
                   ))}
                 </ul>
               </div>
-              <p className="text-xs text-earth-500 dark:text-lsc-orange-light mt-2">
+              <p className="text-xs text-earth-600 dark:text-lsc-orange-light mt-2">
                 Last updated: {data.last_updated}
               </p>
             </div>

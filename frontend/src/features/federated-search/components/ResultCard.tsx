@@ -95,7 +95,7 @@ export function ResultCard({
 
         {/* Title and Basic Info */}
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg font-semibold text-earth-900 dark:text-white line-clamp-2">
+          <h3 className="text-lg font-semibold text-earth-900 dark:text-white line-clamp-2" title={result.title}>
             {result.title}
           </h3>
 
@@ -165,7 +165,7 @@ export function ResultCard({
                 {result.rating.toFixed(1)}/5
               </div>
               {result.ratingCount && (
-                <div className="text-xs text-earth-500 dark:text-earth-300">
+                <div className="text-xs text-earth-600 dark:text-earth-300">
                   ({result.ratingCount.toLocaleString()})
                 </div>
               )}
@@ -176,7 +176,7 @@ export function ResultCard({
 
       {/* Description */}
       {result.description && (
-        <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-2 mb-3">
+        <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-2 mb-3" title={result.description}>
           {result.description}
         </p>
       )}

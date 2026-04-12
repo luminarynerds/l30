@@ -24,7 +24,7 @@ export default function ActivityFeed() {
           <Activity className="w-5 h-5" aria-hidden="true" />
           Activity
         </h2>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-6 text-center">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-6 text-center">
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
             Your reading activity will appear here as you track your progress.
           </p>
@@ -70,7 +70,7 @@ export default function ActivityFeed() {
 
           {/* Activity timeline */}
           {activities.length > 0 && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 divide-y divide-lsc-border/30 dark:divide-earth-700/50">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 divide-y divide-lsc-border/30 dark:divide-earth-700/50">
               {activities.map((a) => (
                 <div key={a.id} className="px-4 py-2.5 flex items-center justify-between">
                   <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">

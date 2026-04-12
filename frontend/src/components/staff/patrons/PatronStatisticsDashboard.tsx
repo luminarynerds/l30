@@ -335,7 +335,7 @@ export function PatronStatisticsDashboard({
                             <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${patron.first_name} ${patron.last_name}${patron.last_activity_date ? ` - Last active ${formatDate(patron.last_activity_date)}` : ''}`}>
                               {patron.first_name} {patron.last_name}
                               {patron.last_activity_date && (
-                                <span className="ml-1 text-earth-500 dark:text-earth-300">
+                                <span className="ml-1 text-earth-600 dark:text-earth-300">
                                   - Last active {formatDate(patron.last_activity_date)}
                                 </span>
                               )}

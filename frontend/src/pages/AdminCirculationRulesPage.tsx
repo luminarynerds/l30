@@ -346,7 +346,7 @@ export default function AdminCirculationRulesPage() {
                       className="text-center py-3 px-3 font-medium text-earth-700 dark:text-earth-300 min-w-[120px]"
                     >
                       {patron}
-                      <div className="text-xs font-normal text-earth-500 dark:text-earth-400">Loan / Renewals</div>
+                      <div className="text-xs font-normal text-earth-600 dark:text-earth-400">Loan / Renewals</div>
                     </th>
                   ))}
                 </tr>
@@ -384,7 +384,7 @@ export default function AdminCirculationRulesPage() {
                                   className="w-14 px-1 py-1 text-center border border-earth-300 dark:border-earth-500 rounded bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-xs"
                                   autoFocus
                                 />
-                                <span className="text-xs text-earth-500">d</span>
+                                <span className="text-xs text-earth-600">d</span>
                                 <input
                                   type="number"
                                   min="0"
@@ -395,7 +395,7 @@ export default function AdminCirculationRulesPage() {
                                   }
                                   className="w-14 px-1 py-1 text-center border border-earth-300 dark:border-earth-500 rounded bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-xs"
                                 />
-                                <span className="text-xs text-earth-500">r</span>
+                                <span className="text-xs text-earth-600">r</span>
                               </div>
                               <div className="flex gap-1">
                                 <button
@@ -480,7 +480,7 @@ export default function AdminCirculationRulesPage() {
                     className={`text-sm ${
                       rule.active
                         ? 'text-earth-900 dark:text-white'
-                        : 'text-earth-500 dark:text-earth-400'
+                        : 'text-earth-600 dark:text-earth-400'
                     }`}
                   >
                     {rule.description}
@@ -489,13 +489,13 @@ export default function AdminCirculationRulesPage() {
                 <div className="flex items-center gap-2 ml-3">
                   <button
                     onClick={() => toast('Coming soon')}
-                    className="p-1.5 text-earth-500 hover:text-yellow-600 dark:text-earth-400 dark:hover:text-yellow-500 transition-colors"
+                    className="p-1.5 text-earth-600 hover:text-yellow-600 dark:text-earth-400 dark:hover:text-yellow-500 transition-colors"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => deleteSpecialRule(rule.id)}
-                    className="p-1.5 text-earth-500 hover:text-red-600 dark:text-earth-400 dark:hover:text-red-500 transition-colors"
+                    className="p-1.5 text-earth-600 hover:text-red-600 dark:text-earth-400 dark:hover:text-red-500 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

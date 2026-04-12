@@ -309,7 +309,7 @@ export default function NavDropdown({
             ref={menuRef}
             style={getMenuStyle()}
             className={clsx(
-              'bg-white/95 backdrop-blur-[16px] dark:bg-[#4a4845] dark:backdrop-blur-none rounded-2xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-lsc-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
+              'bg-white/95 backdrop-blur-[16px] dark:bg-[#4a4845] dark:backdrop-blur-none rounded-xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-lsc-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
               'min-w-[200px] max-w-[calc(100vw-2rem)] sm:max-w-[360px]',
               'motion-safe:animate-menu-enter'
             )}
@@ -326,7 +326,7 @@ export default function NavDropdown({
             aria-label={label}
             style={getMenuStyle()}
             className={clsx(
-              'bg-white/95 backdrop-blur-[16px] dark:bg-[#4a4845] dark:backdrop-blur-none rounded-2xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-lsc-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
+              'bg-white/95 backdrop-blur-[16px] dark:bg-[#4a4845] dark:backdrop-blur-none rounded-xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-lsc-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
               isMegaMenu
                 ? 'min-w-[280px] max-w-[calc(100vw-2rem)] sm:max-w-[420px] py-1'
                 : 'min-w-[200px] max-w-[calc(100vw-2rem)] sm:max-w-[320px] py-1',
