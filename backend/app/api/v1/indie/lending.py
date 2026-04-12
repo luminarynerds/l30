@@ -106,12 +106,20 @@ async def borrow_ebook(
 
     lending_service = get_lending_service()
 
+    # Capture values before borrow (service may leave session dirty on post-commit side effects)
+    ebook_title = ebook.title
+    author_pen_name = ebook.author.pen_name
+    user_id = current_user.id
+
     try:
-        borrow = await lending_service.borrow_ebook(ebook, current_user.id, db)
+        borrow = await lending_service.borrow_ebook(ebook, user_id, db)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    await log_ebook_event(db, current_user.id, "indie", "borrow", ebook.title, ebook.author.pen_name, source_ref_id=borrow.id)
+    try:
+        await log_ebook_event(db, user_id, "indie", "borrow", ebook_title, author_pen_name, source_ref_id=borrow.id)
+    except Exception:
+        logger.warning("Failed to log ebook borrow event for user %s", user_id)
 
     # Auto-add to reading shelf as "currently_reading" (only if shelf feature enabled)
     if ebook.catalog_item_id:
