@@ -134,6 +134,53 @@ class RoyaltyCalculationService:
         return transaction
 
     @staticmethod
+    async def create_royalty_transaction_by_ids(
+        borrow_id: int,
+        ebook_id: int,
+        author_id: int,
+        db: "AsyncSession",
+        rate: float | None = None,
+        notes: str | None = None,
+    ) -> "RoyaltyTransaction":
+        """Create a royalty transaction using IDs only (safe for separate sessions)."""
+        if rate is None:
+            rate = await get_royalty_rate(db)
+        amount = round(rate, 2)
+
+        transaction = RoyaltyTransaction(
+            author_id=author_id,
+            ebook_id=ebook_id,
+            borrow_id=borrow_id,
+            amount=amount,
+            royalty_rate=rate,
+            status=RoyaltyTransactionStatus.PENDING,
+            notes=notes or f"Checkout royalty for borrow #{borrow_id}",
+        )
+        db.add(transaction)
+
+        balance = await db.execute(
+            select(AuthorBalance).where(AuthorBalance.author_id == author_id)
+        )
+        author_balance = balance.scalar_one_or_none()
+        if not author_balance:
+            author_balance = AuthorBalance(author_id=author_id)
+            db.add(author_balance)
+
+        author_balance.available_balance += amount
+        author_balance.total_transactions += 1
+        author_balance.total_checkouts += 1
+        author_balance.updated_at = datetime.now(timezone.utc)
+
+        await db.flush()
+        await db.refresh(transaction)
+
+        logger.info(
+            "Created royalty transaction: author_id=%s, ebook_id=%s, amount=$%s",
+            author_id, ebook_id, amount,
+        )
+        return transaction
+
+    @staticmethod
     async def create_royalty_transaction_audiobook(
         borrow,
         audiobook,

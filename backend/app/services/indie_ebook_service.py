@@ -1101,33 +1101,44 @@ class IndieLendingService:
 
         await self._invalidate_indie_caches(ebook.id)
 
-        # --- MetisLib sync (fire-and-forget) ---
-        if ebook.metislib_ebook_id:
+        # Capture IDs before any post-commit operations that might corrupt the session
+        borrow_id = borrow.id
+        ebook_id = ebook.id
+        metislib_ebook_id = ebook.metislib_ebook_id
+
+        # --- Post-commit side effects (non-fatal) ---
+        # These run after the borrow is committed. Failures must not
+        # affect the borrow response or corrupt the request session.
+
+        # MetisLib sync
+        if metislib_ebook_id:
             try:
                 from app.utils.patron_hash import generate_patron_hash
                 from .metislib_client import get_metislib_client
                 client = get_metislib_client()
                 result = await client.borrow_indie(
-                    ebook.metislib_ebook_id,
+                    metislib_ebook_id,
                     generate_patron_hash(user_id),
                 )
                 if result and result.get("borrow_id"):
                     borrow.metislib_borrow_id = result["borrow_id"]
-                    await db.commit()
             except Exception:
-                logger.warning(
-                    "MetisLib borrow sync failed",
-                    extra={"ebook_id": ebook.id, "metislib_ebook_id": ebook.metislib_ebook_id},
-                )
+                logger.warning("MetisLib borrow sync failed for ebook %s", ebook_id)
 
-        # Record royalty for the author
+        # Record royalty for the author (separate session to avoid poisoned state)
         if author:
             try:
-                await RoyaltyCalculationService.create_royalty_transaction(
-                    borrow=borrow, ebook=ebook, author=author, db=db
-                )
+                from ..core.database import AsyncSessionLocal
+                async with AsyncSessionLocal() as royalty_db:
+                    await RoyaltyCalculationService.create_royalty_transaction_by_ids(
+                        borrow_id=borrow_id,
+                        ebook_id=ebook_id,
+                        author_id=author.id,
+                        db=royalty_db,
+                    )
+                    await royalty_db.commit()
             except Exception as e:
-                logger.error("Failed to create royalty transaction for borrow %s: %s", borrow.id, e)
+                logger.error("Failed to create royalty transaction for borrow %s: %s", borrow_id, e)
 
         return borrow
 
