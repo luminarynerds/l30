@@ -18,6 +18,7 @@ from ...core.config import get_settings
 from ...core.database import engine
 from ...core.logging import get_logger
 from ..unified_scheduler import (
+    ScheduleConfig,
     ScheduleType,
     SchedulingService,
     get_scheduling_service,
@@ -173,16 +174,16 @@ def init_scheduler() -> None:
             replace_existing=True,
             misfire_grace_time=misfire_grace_time,
         )
-        # Also register with unified scheduler for metrics and management
+        # Register with unified scheduler for metrics and management (metadata only)
         try:
-            unified_scheduling_service.add_job(
-                func,
-                trigger,
-                job_id,
-                job_type,
-                name,
+            unified_scheduling_service.register_job(ScheduleConfig(
+                job_id=job_id,
+                job_type=job_type,
+                name=name,
+                handler=func,
+                trigger=trigger,
                 misfire_grace_time=misfire_grace_time,
-            )
+            ))
         except Exception as e:
             logger.warning(f"Failed to register job {job_id} with unified scheduler: {e}")
 
