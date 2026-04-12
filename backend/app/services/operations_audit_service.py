@@ -494,6 +494,140 @@ async def log_item_created(
 
 
 # ---------------------------------------------------------------------------
+# Account / financial audit logging
+# ---------------------------------------------------------------------------
+
+async def log_account_deposit(
+    db: AsyncSession,
+    *,
+    patron_id: int,
+    amount_cents: int,
+    payment_method: str,
+    receipt_number: Optional[str] = None,
+    balance_before_cents: int = 0,
+    balance_after_cents: int = 0,
+    processed_by_id: Optional[int] = None,
+    ip_address: Optional[str] = None,
+) -> bool:
+    """Log a patron account deposit."""
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.ACCOUNT.value,
+        operation_type=OperationType.ACCOUNT_DEPOSIT.value,
+        patron_id=patron_id,
+        patron_identifier=f"id:{patron_id}",
+        staff_id=processed_by_id,
+        amount_cents=amount_cents,
+        before_state={"balance_cents": balance_before_cents},
+        after_state={
+            "balance_cents": balance_after_cents,
+            "payment_method": payment_method,
+            "receipt_number": receipt_number,
+        },
+        ip_address=ip_address,
+    ))
+
+
+async def log_account_charge(
+    db: AsyncSession,
+    *,
+    patron_id: int,
+    amount_cents: int,
+    description: str,
+    receipt_number: Optional[str] = None,
+    balance_before_cents: int = 0,
+    balance_after_cents: int = 0,
+    reference_type: Optional[str] = None,
+    reference_id: Optional[int] = None,
+    ip_address: Optional[str] = None,
+) -> bool:
+    """Log a patron account charge."""
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.ACCOUNT.value,
+        operation_type=OperationType.ACCOUNT_CHARGE.value,
+        patron_id=patron_id,
+        patron_identifier=f"id:{patron_id}",
+        amount_cents=amount_cents,
+        before_state={"balance_cents": balance_before_cents},
+        after_state={
+            "balance_cents": balance_after_cents,
+            "description": description,
+            "receipt_number": receipt_number,
+            "reference_type": reference_type,
+            "reference_id": reference_id,
+        },
+        ip_address=ip_address,
+    ))
+
+
+async def log_account_refund(
+    db: AsyncSession,
+    *,
+    patron_id: int,
+    amount_cents: int,
+    reason: str,
+    receipt_number: Optional[str] = None,
+    balance_before_cents: int = 0,
+    balance_after_cents: int = 0,
+    processed_by_id: Optional[int] = None,
+    ip_address: Optional[str] = None,
+) -> bool:
+    """Log a patron account refund."""
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.ACCOUNT.value,
+        operation_type=OperationType.ACCOUNT_REFUND.value,
+        patron_id=patron_id,
+        patron_identifier=f"id:{patron_id}",
+        staff_id=processed_by_id,
+        amount_cents=amount_cents,
+        before_state={"balance_cents": balance_before_cents},
+        after_state={
+            "balance_cents": balance_after_cents,
+            "reason": reason,
+            "receipt_number": receipt_number,
+        },
+        ip_address=ip_address,
+    ))
+
+
+# ---------------------------------------------------------------------------
+# Content moderation audit logging
+# ---------------------------------------------------------------------------
+
+async def log_ebook_review_decision(
+    db: AsyncSession,
+    *,
+    ebook_id: int,
+    ebook_title: str,
+    author_id: int,
+    author_name: str,
+    decision: str,
+    staff: User,
+    notes: Optional[str] = None,
+    ip_address: Optional[str] = None,
+) -> bool:
+    """Log an indie ebook approval or decline decision."""
+    op_type = (
+        OperationType.EBOOK_APPROVED if decision == "approve"
+        else OperationType.EBOOK_DECLINED
+    )
+    return await _safe_add(db, OperationsAuditLog(
+        category=OperationCategory.MODERATION.value,
+        operation_type=op_type.value,
+        staff_id=staff.id,
+        staff_identifier=_user_identifier(staff),
+        item_id=ebook_id,
+        item_identifier=f"title:{ebook_title[:100]}|author:{author_name}",
+        after_state={
+            "ebook_id": ebook_id,
+            "author_id": author_id,
+            "decision": decision,
+        },
+        reason=notes,
+        ip_address=ip_address,
+    ))
+
+
+# ---------------------------------------------------------------------------
 # Policy change logging
 # ---------------------------------------------------------------------------
 
