@@ -6280,7 +6280,48 @@
   "knowledgeBase": {
     "thanksForYourFeedback": "Thanks for your feedback!",
     "couldNotRecordFeedback": "Could not record feedback",
-    "findAnswersGuidesAndRecommendations": "Find answers, guides, and recommendations"
+    "findAnswersGuidesAndRecommendations": "Find answers, guides, and recommendations",
+    "title": "Base de connaissances",
+    "allCategories": "Toutes les catégories",
+    "allTypes": "Tous les types",
+    "noArticlesFound": "Aucun article trouvé.",
+    "noFaqsFound": "Aucune FAQ trouvée.",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {page} sur {total}",
+    "foundHelpful": "{count} l'ont trouvé utile",
+    "helpfulCount": "Utile ({count})",
+    "viewsCount": "{count} consultations",
+    "findSimilarBooks": "Trouver des livres similaires",
+    "lovedABook": "Vous avez aimé un livre ? Saisissez son titre ou son auteur pour trouver des lectures similaires.",
+    "ifYouLiked": "Si vous avez aimé « {title} » de {author}",
+    "byAuthor": "de {author}",
+    "noRecommendationsFound": "Aucune recommandation trouvée. Essayez une autre recherche.",
+    "tabs": {
+      "allArticles": "Tous les articles",
+      "faqs": "FAQ",
+      "readAlikes": "Lectures similaires"
+    },
+    "entryType": {
+      "faq": "FAQ",
+      "guide": "Guide",
+      "policy": "Politique",
+      "howTo": "Comment faire",
+      "readAlike": "Lecture similaire"
+    },
+    "category": {
+      "accountMembership": "Compte et adhésion",
+      "borrowingReturns": "Emprunts et retours",
+      "digitalResources": "Ressources numériques",
+      "eventsPrograms": "Événements et programmes",
+      "services": "Services",
+      "policies": "Politiques",
+      "technologyHelp": "Aide technique",
+      "readingPrograms": "Programmes de lecture",
+      "aiTools": "Outils IA",
+      "learningCourses": "Apprentissage et cours",
+      "indieCatalog": "Catalogue indépendant"
+    }
   },
   "labs": {
     "canYouSpotAiGenerated": "Can you spot AI-generated images? Test your eye against the machines.",

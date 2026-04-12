@@ -23,15 +23,24 @@ import {
 } from '@/api/knowledge-base-api'
 import { useTranslation} from '@/i18n'
 
-const ENTRY_TYPES = [
-  { value: 'faq', label: 'FAQ', icon: HelpCircle },
-  { value: 'guide', label: 'Guide', icon: BookOpen },
-  { value: 'policy', label: 'Policy', icon: FileText },
-  { value: 'how-to', label: 'How-To', icon: Lightbulb },
-  { value: 'read-alike', label: 'Read-Alike', icon: BookOpen },
+const ENTRY_TYPE_KEYS = [
+  { value: 'faq', labelKey: 'knowledgeBase.entryType.faq', icon: HelpCircle },
+  { value: 'guide', labelKey: 'knowledgeBase.entryType.guide', icon: BookOpen },
+  { value: 'policy', labelKey: 'knowledgeBase.entryType.policy', icon: FileText },
+  { value: 'how-to', labelKey: 'knowledgeBase.entryType.howTo', icon: Lightbulb },
+  { value: 'read-alike', labelKey: 'knowledgeBase.entryType.readAlike', icon: BookOpen },
 ] as const
 
-const CATEGORIES = [
+// Maps backend entry_type values to translation keys for rendering localized labels
+const ENTRY_TYPE_LABEL_KEYS: Record<string, string> = {
+  'faq': 'knowledgeBase.entryType.faq',
+  'guide': 'knowledgeBase.entryType.guide',
+  'policy': 'knowledgeBase.entryType.policy',
+  'how-to': 'knowledgeBase.entryType.howTo',
+  'read-alike': 'knowledgeBase.entryType.readAlike',
+}
+
+const CATEGORY_VALUES = [
   'Account & Membership',
   'Borrowing & Returns',
   'Digital Resources',
@@ -43,7 +52,22 @@ const CATEGORIES = [
   'AI Tools',
   'Learning & Courses',
   'Indie Catalog',
-]
+] as const
+
+// Maps backend category values to translation keys for rendering localized labels
+const CATEGORY_LABEL_KEYS: Record<string, string> = {
+  'Account & Membership': 'knowledgeBase.category.accountMembership',
+  'Borrowing & Returns': 'knowledgeBase.category.borrowingReturns',
+  'Digital Resources': 'knowledgeBase.category.digitalResources',
+  'Events & Programs': 'knowledgeBase.category.eventsPrograms',
+  'Services': 'knowledgeBase.category.services',
+  'Policies': 'knowledgeBase.category.policies',
+  'Technology Help': 'knowledgeBase.category.technologyHelp',
+  'Reading Programs': 'knowledgeBase.category.readingPrograms',
+  'AI Tools': 'knowledgeBase.category.aiTools',
+  'Learning & Courses': 'knowledgeBase.category.learningCourses',
+  'Indie Catalog': 'knowledgeBase.category.indieCatalog',
+}
 
 export default function KnowledgeBasePage(): React.ReactElement {
   const { t } = useTranslation()
@@ -111,7 +135,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center justify-center gap-3">
             <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange" />
-            Knowledge Base
+            {t('knowledgeBase.title')}
           </h1>
           <p className="text-earth-600 dark:text-earth-300 mt-2">{t('knowledgeBase.findAnswersGuidesAndRecommendations')}</p>
         </div>
@@ -136,9 +160,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
         {/* Tabs */}
         <div className="flex justify-center gap-2 mb-6">
           {[
-            { id: 'all' as const, label: 'All Articles', icon: FileText },
-            { id: 'faqs' as const, label: 'FAQs', icon: HelpCircle },
-            { id: 'read-alikes' as const, label: 'Read-Alikes', icon: BookOpen },
+            { id: 'all' as const, label: t('knowledgeBase.tabs.allArticles'), icon: FileText },
+            { id: 'faqs' as const, label: t('knowledgeBase.tabs.faqs'), icon: HelpCircle },
+            { id: 'read-alikes' as const, label: t('knowledgeBase.tabs.readAlikes'), icon: BookOpen },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -165,9 +189,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 onChange={(e) => { setCategoryFilter(e.target.value); setPage(1) }}
                 className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               >
-                <option value="">All Categories</option>
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
+                <option value="">{t('knowledgeBase.allCategories')}</option>
+                {CATEGORY_VALUES.map((cat) => (
+                  <option key={cat} value={cat}>{t(CATEGORY_LABEL_KEYS[cat] ?? cat)}</option>
                 ))}
               </select>
               <select
@@ -175,9 +199,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 onChange={(e) => { setTypeFilter(e.target.value); setPage(1) }}
                 className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               >
-                <option value="">All Types</option>
-                {ENTRY_TYPES.map((type) => (
-                  <option key={type.value} value={type.value}>{type.label}</option>
+                <option value="">{t('knowledgeBase.allTypes')}</option>
+                {ENTRY_TYPE_KEYS.map((type) => (
+                  <option key={type.value} value={type.value}>{t(type.labelKey)}</option>
                 ))}
               </select>
             </div>
@@ -197,9 +221,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
                   >
                     <div className="flex items-center gap-2 mb-3">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeBadge(entry.entry_type ?? 'guide')}`}>
-                        {entry.entry_type}
+                        {ENTRY_TYPE_LABEL_KEYS[entry.entry_type ?? 'guide'] ? t(ENTRY_TYPE_LABEL_KEYS[entry.entry_type ?? 'guide']!) : entry.entry_type}
                       </span>
-                      <span className="text-xs text-earth-600 dark:text-earth-300">{entry.category}</span>
+                      <span className="text-xs text-earth-600 dark:text-earth-300">{CATEGORY_LABEL_KEYS[entry.category] ? t(CATEGORY_LABEL_KEYS[entry.category]!) : entry.category}</span>
                     </div>
                     <h3 className="font-semibold text-earth-900 dark:text-earth-100 mb-2 line-clamp-2" title={entry.title}>{entry.title}</h3>
                     {entry.summary && (
@@ -208,7 +232,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                     <div className="mt-3 flex items-center justify-between text-xs text-earth-600 dark:text-earth-300">
                       <div className="flex items-center gap-1">
                         <ThumbsUp aria-hidden="true" className="w-3 h-3" />
-                        {entry.helpful_count} found helpful
+                        {t('knowledgeBase.foundHelpful', { count: entry.helpful_count })}
                       </div>
                       <ChevronRight aria-hidden="true" className="w-4 h-4" />
                     </div>
@@ -220,7 +244,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
             {entriesData?.items.length === 0 && (
               <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
                 <FileText aria-hidden="true" className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
-                <p className="text-earth-600 dark:text-earth-300">No articles found.</p>
+                <p className="text-earth-600 dark:text-earth-300">{t('knowledgeBase.noArticlesFound')}</p>
               </div>
             )}
 
@@ -232,17 +256,17 @@ export default function KnowledgeBasePage(): React.ReactElement {
                   disabled={page === 1}
                   className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 disabled:opacity-50"
                 >
-                  Previous
+                  {t('knowledgeBase.previous')}
                 </button>
                 <span className="px-3 py-1 text-earth-600 dark:text-earth-300">
-                  Page {page} of {Math.ceil(entriesData.total / 12)}
+                  {t('knowledgeBase.pageOf', { page, total: Math.ceil(entriesData.total / 12) })}
                 </span>
                 <button
                   onClick={() => setPage(page + 1)}
                   disabled={page * 12 >= entriesData.total}
                   className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 disabled:opacity-50"
                 >
-                  Next
+                  {t('knowledgeBase.next')}
                 </button>
               </div>
             )}
@@ -258,9 +282,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               >
-                <option value="">All Categories</option>
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
+                <option value="">{t('knowledgeBase.allCategories')}</option>
+                {CATEGORY_VALUES.map((cat) => (
+                  <option key={cat} value={cat}>{t(CATEGORY_LABEL_KEYS[cat] ?? cat)}</option>
                 ))}
               </select>
             </div>
@@ -291,7 +315,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                         className="mt-3 flex items-center gap-1 text-sm text-earth-600 dark:text-earth-300 hover:text-lsc-orange"
                       >
                         <ThumbsUp className="w-4 h-4" />
-                        Helpful ({faq.helpful_count})
+                        {t('knowledgeBase.helpfulCount', { count: faq.helpful_count })}
                       </button>
                     </div>
                   </details>
@@ -302,7 +326,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
             {faqsData?.length === 0 && (
               <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
                 <HelpCircle className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
-                <p className="text-earth-600 dark:text-earth-300">No FAQs found.</p>
+                <p className="text-earth-600 dark:text-earth-300">{t('knowledgeBase.noFaqsFound')}</p>
               </div>
             )}
           </>
@@ -312,9 +336,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
         {activeTab === 'read-alikes' && (
           <>
             <div className="max-w-xl mx-auto mb-8 bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6">
-              <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">Find Similar Books</h3>
+              <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">{t('knowledgeBase.findSimilarBooks')}</h3>
               <p className="text-earth-600 dark:text-earth-300 mb-4">
-                Loved a book? Enter its title or author to find similar reads.
+                {t('knowledgeBase.lovedABook')}
               </p>
               <div className="space-y-3">
                 <input
@@ -351,10 +375,10 @@ export default function KnowledgeBasePage(): React.ReactElement {
                       </div>
                       <div>
                         <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">
-                          If you liked "{rec.if_you_liked}" by {rec.if_you_liked_author}
+                          {t('knowledgeBase.ifYouLiked', { title: rec.if_you_liked, author: rec.if_you_liked_author })}
                         </p>
                         <h4 className="font-semibold text-earth-900 dark:text-earth-100">{rec.then_try}</h4>
-                        <p className="text-sm text-earth-600 dark:text-earth-300">by {rec.then_try_author}</p>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">{t('knowledgeBase.byAuthor', { author: rec.then_try_author })}</p>
                         <p className="text-sm text-earth-600 dark:text-earth-300 mt-2">{rec.reason}</p>
                       </div>
                     </div>
@@ -363,7 +387,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </div>
             ) : (readAlikeSearch.title || readAlikeSearch.author) && !loadingReadAlikes ? (
               <div className="text-center py-8 text-earth-600 dark:text-earth-300">
-                No recommendations found. Try a different search.
+                {t('knowledgeBase.noRecommendationsFound')}
               </div>
             ) : null}
           </>
@@ -376,9 +400,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeBadge(selectedEntry.entry_type ?? 'guide')}`}>
-                    {selectedEntry.entry_type}
+                    {ENTRY_TYPE_LABEL_KEYS[selectedEntry.entry_type ?? 'guide'] ? t(ENTRY_TYPE_LABEL_KEYS[selectedEntry.entry_type ?? 'guide']!) : selectedEntry.entry_type}
                   </span>
-                  <span className="text-sm text-earth-600 dark:text-earth-300">{selectedEntry.category}</span>
+                  <span className="text-sm text-earth-600 dark:text-earth-300">{CATEGORY_LABEL_KEYS[selectedEntry.category] ? t(CATEGORY_LABEL_KEYS[selectedEntry.category]!) : selectedEntry.category}</span>
                 </div>
                 <button onClick={() => setSelectedEntry(null)} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200" aria-label={t('aria.responseComposerDialog.closeDialog')}>
                   <X aria-hidden="true" className="w-5 h-5" />
@@ -408,10 +432,10 @@ export default function KnowledgeBasePage(): React.ReactElement {
                     className="flex items-center gap-2 px-4 py-2 rounded-lg bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600"
                   >
                     <ThumbsUp aria-hidden="true" className="w-4 h-4" />
-                    Helpful ({entryDetail?.helpful_count ?? selectedEntry.helpful_count})
+                    {t('knowledgeBase.helpfulCount', { count: entryDetail?.helpful_count ?? selectedEntry.helpful_count })}
                   </button>
                   <span className="text-sm text-earth-600 dark:text-earth-300">
-                    {selectedEntry.view_count} views
+                    {t('knowledgeBase.viewsCount', { count: selectedEntry.view_count })}
                   </span>
                 </div>
               </div>
