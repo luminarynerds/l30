@@ -28,6 +28,7 @@ from ....schemas.indie_author import (
     StaffReviewRequest, StaffReviewQueueItem, StaffReviewQueueResponse
 )
 from ....services.indie_ebook_service import get_file_service, get_ai_review_service
+from ....services import operations_audit_service as ops_audit
 from ....core.email import (
     send_indie_review_notification,
     send_indie_author_verification_notification,
@@ -342,6 +343,16 @@ async def submit_staff_review(
     logger.info(
         "Staff review: ebook=%s, decision=%s, reviewer=%s", ebook_id, review.decision, staff_user.id
     )
+
+    # Audit: log moderation decision
+    if review.decision in (ReviewDecision.APPROVE, ReviewDecision.DECLINE):
+        await ops_audit.log_ebook_review_decision(
+            db, ebook_id=ebook.id, ebook_title=ebook.title or "",
+            author_id=ebook.author.id if ebook.author else 0,
+            author_name=ebook.author.pen_name or "" if ebook.author else "",
+            decision="approve" if review.decision == ReviewDecision.APPROVE else "decline",
+            staff=staff_user, notes=review.notes,
+        )
 
     author_user = ebook.author.user if ebook.author else None
     if author_user and author_user.email:

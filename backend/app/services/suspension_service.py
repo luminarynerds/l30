@@ -28,6 +28,8 @@ from ..models.fine import (
 )
 from ..models.user import PatronStatus, User
 from app.core.datetime_utils import utc_now
+from app.services import operations_audit_service as ops_audit
+from app.models.operations_audit_log import OperationType
 
 logger = logging.getLogger(__name__)
 
@@ -240,6 +242,8 @@ async def suspend_patron(
 
     now = utc_now()
 
+    old_status = str(patron.patron_status.value) if patron.patron_status else "active"
+
     patron.patron_status = PatronStatus.SUSPENDED
     patron.suspension_reason = reason
     patron.suspended_at = now
@@ -256,6 +260,12 @@ async def suspend_patron(
             "auto": suspended_by_id is None,
             "until": suspended_until.isoformat() if suspended_until else None,
         }
+    )
+
+    await ops_audit.log_patron_status_change(
+        db, patron=patron, old_status=old_status, new_status="suspended",
+        operation_type=OperationType.PATRON_SUSPENDED,
+        staff=None, reason=reason,
     )
 
     return patron
@@ -301,6 +311,12 @@ async def lift_suspension(
         }
     )
 
+    await ops_audit.log_patron_status_change(
+        db, patron=patron, old_status="suspended", new_status="active",
+        operation_type=OperationType.PATRON_UNSUSPENDED,
+        reason="Auto-lifted" if auto else None,
+    )
+
     return patron
 
 
@@ -330,6 +346,8 @@ async def block_patron(
 
     now = utc_now()
 
+    old_status = str(patron.patron_status.value) if patron.patron_status else "active"
+
     patron.patron_status = PatronStatus.BLOCKED
     patron.block_reason = reason
     patron.blocked_at = now
@@ -349,6 +367,12 @@ async def block_patron(
             "reason": reason,
             "blocked_by": blocked_by_id,
         }
+    )
+
+    await ops_audit.log_patron_status_change(
+        db, patron=patron, old_status=old_status, new_status="blocked",
+        operation_type=OperationType.PATRON_BLOCKED,
+        reason=reason,
     )
 
     return patron
@@ -376,6 +400,8 @@ async def unblock_patron(
             message="Patron is not currently blocked or suspended"
         )
 
+    old_status = str(patron.patron_status.value) if patron.patron_status else "blocked"
+
     patron.patron_status = PatronStatus.ACTIVE
     patron.block_reason = None
     patron.blocked_at = None
@@ -392,6 +418,11 @@ async def unblock_patron(
             "patron_id": patron.id,
             "unblocked_by": unblocked_by_id,
         }
+    )
+
+    await ops_audit.log_patron_status_change(
+        db, patron=patron, old_status=old_status, new_status="active",
+        operation_type=OperationType.PATRON_UNBLOCKED,
     )
 
     return patron

@@ -32,8 +32,10 @@ class OperationCategory(str, Enum):
     """High-level categories of operations being audited."""
     CIRCULATION = "CIRCULATION"
     FINE = "FINE"
+    ACCOUNT = "ACCOUNT"
     PATRON = "PATRON"
     CATALOG = "CATALOG"
+    MODERATION = "MODERATION"
     POLICY = "POLICY"
     SYSTEM = "SYSTEM"
 
@@ -90,6 +92,15 @@ class OperationType(str, Enum):
     POLICY_RENEWAL_LIMIT_CHANGED = "POLICY_RENEWAL_LIMIT_CHANGED"
     POLICY_ROLE_SETTINGS_CHANGED = "POLICY_ROLE_SETTINGS_CHANGED"
     POLICY_FINE_POLICY_CHANGED = "POLICY_FINE_POLICY_CHANGED"
+
+    # Account / financial operations
+    ACCOUNT_DEPOSIT = "ACCOUNT_DEPOSIT"
+    ACCOUNT_CHARGE = "ACCOUNT_CHARGE"
+    ACCOUNT_REFUND = "ACCOUNT_REFUND"
+
+    # Content moderation operations
+    EBOOK_APPROVED = "EBOOK_APPROVED"
+    EBOOK_DECLINED = "EBOOK_DECLINED"
 
     # System operations
     SYSTEM_DATA_RETENTION_RUN = "SYSTEM_DATA_RETENTION_RUN"

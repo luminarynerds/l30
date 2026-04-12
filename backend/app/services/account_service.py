@@ -14,6 +14,8 @@ from app.models.patron_account import (
     TransactionType, TransactionStatus, AccountPaymentMethod
 )
 from app.models.user import User
+from app.core.audit_log import audit_log_event
+from app.services import operations_audit_service as ops_audit
 
 logger = logging.getLogger(__name__)
 
@@ -111,6 +113,23 @@ async def add_funds(
     await db.refresh(transaction)
 
     logger.info(f"Deposit of ${amount} for patron {patron_id}. New balance: ${account.balance}")
+
+    # Audit: DB-queryable trail
+    await ops_audit.log_account_deposit(
+        db, patron_id=patron_id, amount_cents=int(amount * 100),
+        payment_method=payment_method.value,
+        receipt_number=transaction.receipt_number,
+        balance_before_cents=int(balance_before * 100),
+        balance_after_cents=int(account.balance * 100),
+        processed_by_id=processed_by_id,
+    )
+    # Audit: tamper-evident trail
+    audit_log_event(
+        event_type="PAYMENT_PROCESSED", user_id=patron_id, severity="INFO",
+        details={"amount": str(amount), "method": payment_method.value,
+                 "receipt": transaction.receipt_number},
+    )
+
     return transaction
 
 
@@ -166,6 +185,16 @@ async def charge(
     await db.refresh(transaction)
 
     logger.info(f"Charge of ${amount} for patron {patron_id}: {description}")
+
+    # Audit: DB-queryable trail
+    await ops_audit.log_account_charge(
+        db, patron_id=patron_id, amount_cents=int(amount * 100),
+        description=description, receipt_number=transaction.receipt_number,
+        balance_before_cents=int(balance_before * 100),
+        balance_after_cents=int(account.balance * 100),
+        reference_type=reference_type, reference_id=reference_id,
+    )
+
     await _check_low_balance(account)
     return transaction
 
@@ -201,6 +230,23 @@ async def refund(
     await db.refresh(transaction)
 
     logger.info(f"Refund of ${amount} for patron {patron_id}: {reason}")
+
+    # Audit: DB-queryable trail
+    await ops_audit.log_account_refund(
+        db, patron_id=patron_id, amount_cents=int(amount * 100),
+        reason=reason, receipt_number=transaction.receipt_number,
+        balance_before_cents=int(balance_before * 100),
+        balance_after_cents=int(account.balance * 100),
+        processed_by_id=processed_by_id,
+    )
+    # Audit: tamper-evident trail
+    audit_log_event(
+        event_type="REFUND_PROCESSED", user_id=patron_id, severity="INFO",
+        details={"amount": str(amount), "reason": reason,
+                 "receipt": transaction.receipt_number,
+                 "processed_by": processed_by_id},
+    )
+
     return transaction
 
 
