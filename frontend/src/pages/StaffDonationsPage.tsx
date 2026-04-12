@@ -694,7 +694,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                       <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
                         {don.reviewed_by_name || '--'}
                         {don.decline_reason && (
-                          <p className="text-xs text-red-500 mt-0.5 truncate max-w-[200px]" title={don.decline_reason}>
+                          <p className="text-xs text-red-500 mt-0.5 truncate max-w-[12.5rem]" title={don.decline_reason}>
                             {don.decline_reason}
                           </p>
                         )}

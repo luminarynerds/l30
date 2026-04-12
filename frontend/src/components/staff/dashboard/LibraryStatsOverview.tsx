@@ -279,11 +279,11 @@ const LibraryStatsOverview: React.FC = () => {
                 key={item.item_id}
                 className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg border border-lsc-orange/20 dark:border-lsc-orange/30"
               >
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2">
+                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={item.title}>
                   {item.title}
                 </p>
                 {item.author && (
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-1">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-1" title={item.author ? `by ${item.author}` : undefined}>
                     by {item.author}
                   </p>
                 )}

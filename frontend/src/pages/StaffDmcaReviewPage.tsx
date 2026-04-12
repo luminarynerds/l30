@@ -144,7 +144,7 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-medium text-earth-900 dark:text-earth-100 truncate">
+            <span className="font-medium text-earth-900 dark:text-earth-100 truncate" title={`#${notice.id} — ${notice.original_work_title}`}>
               #{notice.id} &mdash; {notice.original_work_title}
             </span>
             <StatusBadge status={notice.status} />

@@ -11,14 +11,13 @@
  */
 
 import { fetchApi, isApiError } from '@/lib/api-client'
-import type { components } from '@/api/generated/schema';
 
 // ==================== Types ====================
 
 export type LinkStatus = 'healthy' | 'degraded' | 'broken' | 'unknown' | 'unchecked'
 export type LinkSource = 'external_resource' | 'lesson_resource' | 'digital_platform' | 'catalog' | 'other'
-export type AlertSeverity = components['schemas']['AlertSeverity'];
-export type AlertStatus = components['schemas']['AlertStatus'];
+export type AlertSeverity = 'low' | 'medium' | 'high' | 'critical';
+export type AlertStatus = 'active' | 'dismissed' | 'resolved';
 export interface LinkHealthCheck {
   id: number
   url: string

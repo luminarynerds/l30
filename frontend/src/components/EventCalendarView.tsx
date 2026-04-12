@@ -334,7 +334,7 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
         className="w-full text-left p-1.5 rounded text-xs bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange border border-earth-300 dark:border-earth-500 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
         aria-label={`View event: ${event.title} at ${time}`}
       >
-        <div className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+        <div className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={event.title}>
           {event.title}
         </div>
         <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
@@ -351,7 +351,7 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
       className="w-full text-left p-2 rounded-lg bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange/80 border border-lsc-border dark:border-earth-500 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
       aria-label={`View event: ${event.title} at ${time}`}
     >
-      <div className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate">
+      <div className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate" title={event.title}>
         {event.title}
       </div>
       <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1 text-xs mt-1">
@@ -359,7 +359,7 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
         {time}
       </div>
       {event.location && (
-        <div className="text-lsc-dark/70 dark:text-lsc-cream/70 text-xs truncate mt-0.5">
+        <div className="text-lsc-dark/70 dark:text-lsc-cream/70 text-xs truncate mt-0.5" title={event.location}>
           {event.location}
         </div>
       )}

@@ -180,7 +180,7 @@ export default function AuthorUpdateCard({
             )}
           </div>
           <div className="min-w-0">
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate block">
+            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate block" title={update.linked_ebook.title}>
               {update.linked_ebook.title}
             </span>
             <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
@@ -195,7 +195,7 @@ export default function AuthorUpdateCard({
         <div className="flex items-center gap-3 p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
           <Calendar className="w-5 h-5 text-lsc-orange flex-shrink-0" />
           <div className="min-w-0">
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate block">
+            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate block" title={update.linked_event.title}>
               {update.linked_event.title}
             </span>
             {update.linked_event.start_time && (

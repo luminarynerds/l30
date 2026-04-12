@@ -379,7 +379,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                               {program.name}
                             </h3>
                             {program.description && (
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5 line-clamp-2">
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5 line-clamp-2" title={program.description}>
                                 {program.description}
                               </p>
                             )}

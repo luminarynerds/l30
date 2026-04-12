@@ -182,7 +182,7 @@ export function ReservationList({
                     <td className="py-3 px-4 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
                       {formatDateTime(reservation.start_time, locale)}
                     </td>
-                    <td className="py-3 px-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 max-w-[200px] truncate">
+                    <td className="py-3 px-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 max-w-[12.5rem] truncate" title={reservation.purpose || "-"}>
                       {reservation.purpose || "-"}
                     </td>
                     <td className="py-3 px-4">

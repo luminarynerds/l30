@@ -125,7 +125,7 @@ export default function StaffAuthorUpdatesQueuePage(): React.ReactElement {
                   {update.title}
                 </h3>
               )}
-              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 line-clamp-3">
+              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 line-clamp-3" title={update.body}>
                 {update.body}
               </p>
 

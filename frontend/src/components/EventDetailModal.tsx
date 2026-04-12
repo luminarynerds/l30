@@ -265,7 +265,7 @@ function RelatedEventsSection({
 
             {/* Event info */}
             <div className="flex-1 min-w-0">
-              <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
+              <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors" title={relatedEvent.title}>
                 {relatedEvent.title}
               </h4>
               <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

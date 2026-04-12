@@ -150,7 +150,7 @@ function PendingResponseCard({
                 </span>
               )}
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mt-1 truncate">
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mt-1 truncate" title={response.item_title}>
               {response.item_title}
             </h3>
           </div>
@@ -167,7 +167,7 @@ function PendingResponseCard({
             </span>
             <StarRating rating={response.review_rating} />
           </div>
-          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 line-clamp-2">
+          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 line-clamp-2" title={response.review_content}>
             {response.review_content}
           </p>
         </div>

@@ -178,9 +178,9 @@ export default function CatalogSearchBar({
               aria-selected={index === selectedSuggestionIndex}
             >
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{suggestion.title}</p>
+                <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={suggestion.title ?? undefined}>{suggestion.title}</p>
                 {suggestion.suggestion_type === 'title' && suggestion.author && (
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">{suggestion.author}</p>
+                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={suggestion.author ?? undefined}>{suggestion.author}</p>
                 )}
                 {suggestion.suggestion_type === 'author' && suggestion.book_count && (
                   <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{suggestion.book_count} items</p>

@@ -79,7 +79,7 @@ function StaffPickCard({
         {/* Card content */}
         <div className="p-3">
           {/* Title */}
-          <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-1">
+          <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-1" title={book.title}>
             {book.title}
           </h3>
 

@@ -213,7 +213,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
                     {arc.crossover_event_name && ` | Event: ${arc.crossover_event_name}`}
                   </p>
                   {arc.description && (
-                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 line-clamp-2">{arc.description}</p>
+                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 line-clamp-2" title={arc.description}>{arc.description}</p>
                   )}
                   {arc.skip_notes && (
                     <p className="text-xs text-amber-600 mt-1 italic">Skip note: {arc.skip_notes}</p>

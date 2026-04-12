@@ -95,11 +95,11 @@ export default function BookmarkedArticles() {
                   {article.category}
                 </span>
               </div>
-              <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 hover:text-lsc-orange truncate">
+              <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 hover:text-lsc-orange truncate" title={article.title}>
                 {article.title}
               </h3>
               {article.description && (
-                <p className="text-earth-600 dark:text-earth-300 text-sm line-clamp-2">
+                <p className="text-earth-600 dark:text-earth-300 text-sm line-clamp-2" title={article.description}>
                   {article.description}
                 </p>
               )}

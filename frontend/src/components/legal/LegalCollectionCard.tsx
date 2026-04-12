@@ -85,7 +85,7 @@ export default function LegalCollectionCard({
                 </p>
               </div>
             </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2" title={collection.description}>
               {collection.description}
             </p>
 

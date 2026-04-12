@@ -126,16 +126,16 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
       </div>
 
       {/* Title & author */}
-      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug mb-[1px] line-clamp-2">
+      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug mb-[1px] line-clamp-2" title={item.title}>
         {item.title}
       </h3>
       {item.author && (
-        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate">
+        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate" title={item.author}>
           {item.author}
         </p>
       )}
       {moods.length > 0 && (
-        <p className="text-[10px] text-purple-500 dark:text-purple-400 truncate mt-0.5">
+        <p className="text-[10px] text-purple-500 dark:text-purple-400 truncate mt-0.5" title={moods.join(' · ')}>
           {moods.join(' · ')}
         </p>
       )}

@@ -739,7 +739,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                             title={t('staffLostDamaged.holdShiftToSelectRange')}
                           />
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.item_title || `Item #${item.item_copy_id}`}</p>
+                            <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.item_title || `Item #${item.item_copy_id}`}>{item.item_title || `Item #${item.item_copy_id}`}</p>
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{formatCurrency(item.replacement_cost)}</p>
                           </div>
                         </label>
@@ -815,7 +815,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                             title={t('staffLostDamaged.holdShiftToSelectRange2')}
                           />
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{entry.item_title || `Item #${entry.item_copy_id}`}</p>
+                            <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={entry.item_title || `Item #${entry.item_copy_id}`}>{entry.item_title || `Item #${entry.item_copy_id}`}</p>
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Priority: P{entry.priority}</p>
                           </div>
                         </label>

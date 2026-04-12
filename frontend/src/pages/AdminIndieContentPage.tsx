@@ -437,7 +437,7 @@ export default function AdminIndieContentPage() {
                             {order.created_at ? new Date(order.created_at).toLocaleDateString() : '-'}
                           </td>
                           <td className="py-2 pr-3 whitespace-nowrap font-mono text-xs">{order.order_number}</td>
-                          <td className="py-2 pr-3 truncate max-w-[200px]">{order.title}</td>
+                          <td className="py-2 pr-3 truncate max-w-[12.5rem]" title={order.title}>{order.title}</td>
                           <td className="py-2 pr-3 text-right">{order.copies_purchased}</td>
                           <td className="py-2 pr-3 text-right font-medium">${order.amount.toFixed(2)}</td>
                           <td className="py-2 pr-3 text-earth-500 text-xs">{order.po_number || '-'}</td>

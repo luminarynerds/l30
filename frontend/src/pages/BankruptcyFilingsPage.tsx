@@ -186,7 +186,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
               >
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-lsc-dark dark:text-earth-50 truncate">
+                    <h3 className="font-semibold text-lsc-dark dark:text-earth-50 truncate" title={filing.case_name}>
                       {filing.case_name}
                     </h3>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">

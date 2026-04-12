@@ -161,12 +161,12 @@ const UserTable: React.FC<UserTableProps> = ({
                     <div className="flex items-center gap-3">
                       <UserAvatar user={user} />
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={user.first_name || user.last_name ? `${user.first_name || ''} ${user.last_name || ''}`.trim() : user.email}>
                           {user.first_name || user.last_name
                             ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
                             : user.email}
                         </p>
-                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={user.email}>
                           {user.email}
                         </p>
                       </div>
@@ -292,12 +292,12 @@ const UserTable: React.FC<UserTableProps> = ({
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-start gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={user.first_name || user.last_name ? `${user.first_name || ''} ${user.last_name || ''}`.trim() : user.email}>
                         {user.first_name || user.last_name
                           ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
                           : user.email}
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={user.email}>
                         {user.email}
                       </p>
                     </div>

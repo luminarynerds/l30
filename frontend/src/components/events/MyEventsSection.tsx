@@ -131,6 +131,7 @@ export default function MyEventsSection({
                       <button
                         onClick={() => event && onViewEvent(event)}
                         className="text-left font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors line-clamp-1"
+                        title={registration.eventTitle}
                       >
                         {registration.eventTitle}
                       </button>
@@ -151,7 +152,7 @@ export default function MyEventsSection({
                         {registration.eventLocation && (
                           <span className="flex items-center gap-1 truncate max-w-[150px]">
                             <MapPin aria-hidden="true" className="w-3 h-3 flex-shrink-0" />
-                            <span className="truncate">{registration.eventLocation}</span>
+                            <span className="truncate" title={registration.eventLocation}>{registration.eventLocation}</span>
                           </span>
                         )}
                       </div>

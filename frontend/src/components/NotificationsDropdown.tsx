@@ -343,6 +343,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
                                     ? 'text-lsc-dark/80 dark:text-lsc-cream/80'
                                     : 'text-lsc-dark dark:text-lsc-cream'
                                 )}
+                                title={notification.title}
                               >
                                 {notification.title}
                               </p>
@@ -350,7 +351,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
                                 <span className="w-2 h-2 rounded-full bg-lsc-orange flex-shrink-0 mt-1.5" />
                               )}
                             </div>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mt-0.5">
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mt-0.5" title={notification.message}>
                               {notification.message}
                             </p>
                             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">

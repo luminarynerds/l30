@@ -426,11 +426,11 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
                       <div className="flex-1 min-w-0">
                         <p className={`text-sm font-medium truncate ${
                           isSelected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'
-                        }`}>
+                        }`} title={cmd.label}>
                           {cmd.label}
                         </p>
                         {cmd.description && (
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 truncate">
+                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 truncate" title={cmd.description}>
                             {cmd.description}
                           </p>
                         )}

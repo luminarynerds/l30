@@ -105,7 +105,7 @@ export function AudiobookCard({
       <div className="p-4 flex-1 flex flex-col space-y-3">
         {/* Title */}
         <div>
-          <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2 hover:line-clamp-none">
+          <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2 hover:line-clamp-none" title={title}>
             {title}
           </h3>
           {narrator_name && (

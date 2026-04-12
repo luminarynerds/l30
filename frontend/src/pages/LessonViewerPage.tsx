@@ -1013,7 +1013,7 @@ export default function LessonViewerPage() {
               <ChevronLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange" />
               <div className="flex-1 min-w-0">
                 <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Previous</span>
-                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">{prevLesson.title}</p>
+                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange" title={prevLesson.title}>{prevLesson.title}</p>
               </div>
             </Link>
           ) : (
@@ -1037,7 +1037,7 @@ export default function LessonViewerPage() {
             >
               <div className="flex-1 min-w-0 text-right">
                 <span className="text-xs text-white/70">Next</span>
-                <p className="text-sm font-medium truncate">{nextLesson.title}</p>
+                <p className="text-sm font-medium truncate" title={nextLesson.title}>{nextLesson.title}</p>
               </div>
               <ChevronRight aria-hidden="true" className="w-5 h-5" />
             </Link>

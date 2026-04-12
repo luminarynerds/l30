@@ -40,11 +40,11 @@ export function CatalogList({ items, isLoading, onSelectItem, selectedId }: Cata
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
-              <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+              <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>
                 {item.title}
               </h4>
               {item.author && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`by ${item.author}`}>
                   by {item.author}
                 </p>
               )}

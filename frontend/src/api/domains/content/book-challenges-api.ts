@@ -157,38 +157,38 @@ export type ChallengeReason =
 
 // Human-readable labels
 export const CHALLENGE_STATUS_LABELS: Record<ChallengeStatus, string> = {
-  RECEIVED: 'Received',
-  UNDER_REVIEW: 'Under Review',
-  COMMITTEE_REVIEW: 'Committee Review',
-  BOARD_REVIEW: 'Board Review',
-  RESOLVED_RETAINED: 'Resolved - Retained',
-  RESOLVED_RESTRICTED: 'Resolved - Restricted',
-  RESOLVED_REMOVED: 'Resolved - Removed',
-  WITHDRAWN: 'Withdrawn',
+  received: 'Received',
+  under_review: 'Under Review',
+  committee_review: 'Committee Review',
+  board_review: 'Board Review',
+  resolved_retained: 'Resolved - Retained',
+  resolved_restricted: 'Resolved - Restricted',
+  resolved_removed: 'Resolved - Removed',
+  withdrawn: 'Withdrawn',
 }
 
 export const CHALLENGE_OUTCOME_LABELS: Record<ChallengeOutcome, string> = {
-  RETAINED: 'Retained',
-  RETAINED_WITH_CHANGES: 'Retained with Changes',
-  RESTRICTED: 'Restricted',
-  REMOVED: 'Removed',
-  WITHDRAWN: 'Withdrawn',
-  PENDING: 'Pending',
+  retained: 'Retained',
+  retained_with_changes: 'Retained with Changes',
+  restricted: 'Restricted',
+  removed: 'Removed',
+  withdrawn: 'Withdrawn',
+  pending: 'Pending',
 }
 
 export const CHALLENGE_REASON_LABELS: Record<ChallengeReason, string> = {
-  SEXUAL_CONTENT: 'Sexual Content',
-  LGBTQ_CONTENT: 'LGBTQ+ Content',
-  VIOLENCE: 'Violence',
-  LANGUAGE: 'Language',
-  RELIGIOUS_VIEWPOINT: 'Religious Viewpoint',
-  POLITICAL_VIEWPOINT: 'Political Viewpoint',
-  AGE_INAPPROPRIATE: 'Age Inappropriate',
-  RACISM: 'Racism',
-  DRUGS_ALCOHOL: 'Drugs/Alcohol',
-  ANTI_FAMILY: 'Anti-Family',
-  OCCULT_SUPERNATURAL: 'Occult/Supernatural',
-  OTHER: 'Other',
+  sexual_content: 'Sexual Content',
+  lgbtq_content: 'LGBTQ+ Content',
+  violence: 'Violence',
+  language: 'Language',
+  religious_viewpoint: 'Religious Viewpoint',
+  political_viewpoint: 'Political Viewpoint',
+  age_inappropriate: 'Age Inappropriate',
+  racism: 'Racism',
+  drugs_alcohol: 'Drugs/Alcohol',
+  anti_family: 'Anti-Family',
+  occult_supernatural: 'Occult/Supernatural',
+  other: 'Other',
 }
 
 // ==================== Public Reconsideration Request ====================

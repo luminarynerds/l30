@@ -219,7 +219,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                         {copies.map((copy) => (
                           <tr key={copy.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown">
                             <td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{copy.barcode}</td>
-                            <td className="px-4 py-3"><p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">{copy.catalog_title || "-"}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{copy.catalog_author}</p></td>
+                            <td className="px-4 py-3"><p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs" title={copy.catalog_title || "-"}>{copy.catalog_title || "-"}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{copy.catalog_author}</p></td>
                             <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{copy.copy_number}</td>
                             <td className="px-4 py-3"><span className={"px-2 py-0.5 text-xs font-medium rounded " + (CONDITION_COLORS[copy.condition] || "")}>{copy.condition}</span></td>
                             <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{copy.location || "-"}</td>

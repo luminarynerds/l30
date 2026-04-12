@@ -497,7 +497,7 @@ function StaffRequestRow({
   return (
     <tr className="border-b border-earth-100 dark:border-earth-700 hover:bg-earth-50 dark:hover:bg-earth-750">
       <td className="px-4 py-3 text-sm">
-        <div className="font-medium text-earth-900 dark:text-earth-100 truncate max-w-[200px]">
+        <div className="font-medium text-earth-900 dark:text-earth-100 truncate max-w-[12.5rem]" title={request.title}>
           {request.title}
         </div>
         {request.author && (

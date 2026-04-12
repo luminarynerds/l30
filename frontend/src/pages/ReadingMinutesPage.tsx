@@ -598,7 +598,7 @@ function LeaderboardView({
             >
               2
             </div>
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-[80px]">
+            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-[5rem]" title={leaderboard[1]!.name}>
               {leaderboard[1]!.name}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -615,7 +615,7 @@ function LeaderboardView({
             >
               <Trophy className="w-8 h-8" />
             </div>
-            <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate max-w-[100px]">
+            <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate max-w-[6.25rem]" title={leaderboard[0]!.name}>
               {leaderboard[0]!.name}
             </p>
             <p className="text-xs text-lsc-orange font-medium">
@@ -632,7 +632,7 @@ function LeaderboardView({
             >
               3
             </div>
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-[80px]">
+            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-[5rem]" title={leaderboard[2]!.name}>
               {leaderboard[2]!.name}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

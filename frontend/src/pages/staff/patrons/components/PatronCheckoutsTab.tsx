@@ -114,11 +114,11 @@ export function PatronCheckoutsTab({ checkouts }: PatronCheckoutsTabProps) {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   {/* Title and author */}
-                  <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                  <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={checkout.item_title || "Unknown Title"}>
                     {checkout.item_title || "Unknown Title"}
                   </h4>
                   {checkout.item_author && (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 truncate">
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 truncate" title={checkout.item_author}>
                       {checkout.item_author}
                     </p>
                   )}

@@ -80,11 +80,11 @@ function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibC
       {/* Info */}
       <div className="flex-1 min-w-0">
         <Link to={`/ebooks/${checkout.ebook_id}`} className="hover:text-lsc-orange transition-colors">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={checkout.title}>
             {checkout.title}
           </h3>
         </Link>
-        <p className="text-sm text-earth-500 dark:text-earth-400 truncate">
+        <p className="text-sm text-earth-500 dark:text-earth-400 truncate" title={checkout.author_name}>
           {checkout.author_name}
         </p>
 

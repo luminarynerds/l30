@@ -35,7 +35,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
   onError,
   compact = false,
 }) => {
-  const [frequency, setFrequency] = useState<DeliveryFrequency>('once')
+  const [frequency, setFrequency] = useState<DeliveryFrequency>('on_demand')
   const [deliveryNotes, setDeliveryNotes] = useState('')
   const [preferredWindow, setPreferredWindow] = useState<string>('')
   const [loading, setLoading] = useState(false)
@@ -56,7 +56,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
       }))
 
       setSuccess(true)
-      setFrequency('once')
+      setFrequency('on_demand')
       setDeliveryNotes('')
       setPreferredWindow('')
 

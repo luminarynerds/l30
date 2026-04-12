@@ -241,15 +241,16 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                       <Link
                         to={`/catalog/${item.id}`}
                         className="text-base font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light line-clamp-1"
+                        title={item.title}
                       >
                         {item.title}
                       </Link>
                       {item.author && (
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-1 mt-0.5">{item.author}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-1 mt-0.5" title={item.author}>{item.author}</p>
                       )}
 
                       {entry.private_notes && !isExpanded && (
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 line-clamp-1 italic">{entry.private_notes}</p>
+                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 line-clamp-1 italic" title={entry.private_notes}>{entry.private_notes}</p>
                       )}
 
                       {/* Inline tag editor */}

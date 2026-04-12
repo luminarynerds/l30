@@ -38,32 +38,32 @@ interface PaymentModalState {
 
 // Status badge styles
 const STATUS_STYLES: Record<BillingStatus, { bg: string; text: string; icon: React.ReactNode }> = {
-  PENDING: {
+  pending: {
     bg: 'bg-yellow-100 dark:bg-yellow-900/30',
     text: 'text-yellow-700 dark:text-yellow-400',
     icon: <Clock className="w-4 h-4" />,
   },
-  INVOICED: {
+  invoiced: {
     bg: 'bg-earth-100 dark:bg-earth-800/30',
     text: 'text-lsc-orange dark:text-lsc-orange-light',
     icon: <FileText className="w-4 h-4" />,
   },
-  PAID: {
+  paid: {
     bg: 'bg-green-100 dark:bg-green-900/30',
     text: 'text-green-700 dark:text-green-400',
     icon: <CheckCircle className="w-4 h-4" />,
   },
-  OVERDUE: {
+  overdue: {
     bg: 'bg-red-100 dark:bg-red-900/30',
     text: 'text-red-700 dark:text-red-400',
     icon: <AlertCircle className="w-4 h-4" />,
   },
-  DISPUTED: {
+  disputed: {
     bg: 'bg-orange-100 dark:bg-orange-900/30',
     text: 'text-orange-700 dark:text-orange-400',
     icon: <AlertCircle className="w-4 h-4" />,
   },
-  CANCELLED: {
+  cancelled: {
     bg: 'bg-earth-100 dark:bg-earth-900/30',
     text: 'text-earth-700 dark:text-earth-300',
     icon: <CheckCircle className="w-4 h-4" />,

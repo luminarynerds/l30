@@ -133,7 +133,7 @@ export default function FeaturedEventHero({
 
         {/* Description */}
         {event.description && (
-          <p className="max-w-2xl text-sm leading-relaxed text-cream-300 line-clamp-2">
+          <p className="max-w-2xl text-sm leading-relaxed text-cream-300 line-clamp-2" title={event.description}>
             {event.description}
           </p>
         )}

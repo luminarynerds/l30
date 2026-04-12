@@ -469,7 +469,7 @@ export default function StaffPicksPage(): React.ReactElement {
                             )}
                           </div>
                           {list.description && (
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 line-clamp-2">
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 line-clamp-2" title={list.description}>
                               {list.description}
                             </p>
                           )}

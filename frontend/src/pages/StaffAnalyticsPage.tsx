@@ -420,10 +420,10 @@ function PopularItemsTab({
                   {idx + 1}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>
                     {item.title}
                   </p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={item.author}>
                     {item.author}
                   </p>
                 </div>
@@ -487,10 +487,10 @@ function PopularItemsTab({
               key={item.itemId}
               className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-xl"
             >
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate mb-1">
+              <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate mb-1" title={item.title}>
                 {item.title}
               </p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate mb-2">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate mb-2" title={item.author}>
                 {item.author}
               </p>
               <div className="flex items-center justify-between">
@@ -756,7 +756,7 @@ function FinesTab({
                       key={idx}
                       className="flex justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
                     >
-                      <span className="truncate flex-1">{reason.reason}</span>
+                      <span className="truncate flex-1" title={reason.reason}>{reason.reason}</span>
                       <span className="ml-2 font-medium">{reason.count}</span>
                     </div>
                   ))}
@@ -937,7 +937,7 @@ function PatronsTab({
                   {idx + 1}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={patron.name}>
                     {patron.name}
                   </p>
                 </div>

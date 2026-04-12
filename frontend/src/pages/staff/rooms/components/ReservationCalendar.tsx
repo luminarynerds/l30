@@ -165,6 +165,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
                         <div
                           key={res.id}
                           className={`text-[10px] px-1 py-0.5 rounded truncate ${getStatusColor(res.status)}`}
+                          title={res.room_name || `Room #${res.room_id}`}
                         >
                           {res.room_name || `Room #${res.room_id}`}
                         </div>

@@ -530,7 +530,7 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
             {searchResults.map((r, idx) => (
               <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50 border border-earth-200 dark:border-earth-600">
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">{r.title}</p>
+                  <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={r.title}>{r.title}</p>
                   <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
                     {r.author ?? 'Unknown'} {r.isbn ? `· ${r.isbn}` : ''} {r.price != null ? `· ${formatCurrency(r.price)}` : ''}
                   </p>
@@ -598,8 +598,8 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
                     {items.map((item, i) => (
                       <div key={i} className="flex items-center justify-between px-4 py-2.5 hover:bg-earth-50 dark:hover:bg-earth-700/20">
                         <div className="min-w-0 flex-1 mr-3">
-                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">{item.author ?? ''} — {item.reason}</p>
+                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>{item.title}</p>
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={`${item.author ?? ''} — ${item.reason}`}>{item.author ?? ''} — {item.reason}</p>
                         </div>
                         <Button
                           size="sm"

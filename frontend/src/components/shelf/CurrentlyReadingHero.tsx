@@ -108,11 +108,12 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
                 <Link
                   to={`/catalog/${item.id}`}
                   className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light line-clamp-1"
+                  title={item.title}
                 >
                   {item.title}
                 </Link>
                 {item.author && (
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-1">
+                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-1" title={item.author}>
                     {item.author}
                   </p>
                 )}

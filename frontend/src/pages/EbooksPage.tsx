@@ -61,10 +61,10 @@ function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'n
         )}
       </div>
       <div className="p-3">
-        <h3 className="font-medium text-sm text-lsc-dark dark:text-white/90 line-clamp-2 leading-tight">
+        <h3 className="font-medium text-sm text-lsc-dark dark:text-white/90 line-clamp-2 leading-tight" title={ebook.title}>
           {ebook.title}
         </h3>
-        <p className="text-xs text-earth-500 dark:text-white/50 mt-1 truncate">
+        <p className="text-xs text-earth-500 dark:text-white/50 mt-1 truncate" title={ebook.author_name}>
           {ebook.author_name}
         </p>
         <div className="flex items-center gap-1.5 mt-2">

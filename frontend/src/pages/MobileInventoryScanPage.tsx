@@ -197,7 +197,7 @@ function ScanFeed({
             [...records].reverse().map((record, i) => (
               <div key={`${record.barcode}-${i}`} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate">
+                  <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={record.title || record.barcode}>
                     {record.title || record.barcode}
                   </p>
                   <p className="text-xs text-earth-500 dark:text-earth-300 font-mono">{record.barcode}</p>
@@ -570,7 +570,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                   }`}>
                     <div className="flex items-center justify-between">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate">
+                        <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={scanner.lastScanResult.title || scanner.lastScanResult.barcode}>
                           {scanner.lastScanResult.title || scanner.lastScanResult.barcode}
                         </p>
                         <p className="text-xs text-earth-500 dark:text-earth-300 font-mono">

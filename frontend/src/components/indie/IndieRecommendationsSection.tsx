@@ -186,12 +186,12 @@ const IndieBookCard: React.FC<IndieBookCardProps> = ({ book }) => {
       </div>
 
       <CardContent className="p-3 space-y-2">
-        <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate">
+        <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
           {book.title}
         </h3>
 
         {book.genre && (
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate" title={book.genre}>
             {book.genre}
           </p>
         )}

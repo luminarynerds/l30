@@ -511,8 +511,8 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.equipment_name}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.equipment_name}>{item.equipment_name}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={`${item.checkout_count} checkouts • ${item.total_hours.toFixed(1)} hours`}>
                           {item.checkout_count} checkouts • {item.total_hours.toFixed(1)} hours
                         </p>
                       </div>
@@ -541,7 +541,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                     <div key={incident.incident_id} className="p-3 bg-lsc-cream dark:bg-earth-900 rounded-lg">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={incident.description}>
                             {incident.description}
                           </p>
                           <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

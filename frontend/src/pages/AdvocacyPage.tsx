@@ -277,7 +277,7 @@ function RepCard({
                 aria-label={`Email ${rep.name}`}
               >
                 <Mail className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-                <span className="truncate">{email}</span>
+                <span className="truncate" title={email}>{email}</span>
               </a>
             )}
             {website && (
@@ -651,7 +651,7 @@ export default function AdvocacyPage(): React.ReactElement {
                     <span className="w-8 text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 text-right flex-shrink-0">
                       {entry.count}
                     </span>
-                    <span className="hidden sm:inline text-xs text-lsc-dark/40 dark:text-lsc-cream/60 w-28 truncate">
+                    <span className="hidden sm:inline text-xs text-lsc-dark/40 dark:text-lsc-cream/60 w-28 truncate" title={US_STATE_NAMES[entry.state] ?? entry.state}>
                       {US_STATE_NAMES[entry.state] ?? entry.state}
                     </span>
                   </div>

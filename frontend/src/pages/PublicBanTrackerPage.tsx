@@ -592,7 +592,7 @@ function ReportCard({ report }: { report: BanReport }): React.ReactElement {
     <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h4 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight truncate">
+          <h4 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight truncate" title={report.title}>
             {report.title}
           </h4>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
@@ -811,7 +811,7 @@ function CatalogMatchesSection({
                 <BookOpen className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-bold text-sm text-lsc-dark dark:text-lsc-cream leading-tight truncate">
+                <h4 className="font-bold text-sm text-lsc-dark dark:text-lsc-cream leading-tight truncate" title={book.title}>
                   {book.title}
                 </h4>
                 <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
@@ -900,7 +900,7 @@ function MostChallengedSection({
                 {/* Book info */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-1.5 flex-wrap">
-                    <span className="font-bold text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                    <span className="font-bold text-sm text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
                       {book.title}
                     </span>
                     <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">

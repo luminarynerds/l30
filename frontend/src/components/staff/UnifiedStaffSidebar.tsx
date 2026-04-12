@@ -1,14 +1,14 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  Shield, Briefcase, LayoutDashboard, ArrowRightLeft, Zap, Users, DoorOpen,
+  Shield, LayoutDashboard, ArrowRightLeft, Zap, Users, DoorOpen,
   Library, BookPlus, ShoppingCart, Package, History,
-  Heart, BookOpen, Home, ListChecks, PenTool, ClipboardCheck,
+  Heart, BookOpen, Home, ListChecks, ClipboardCheck,
   GraduationCap, Target, ScrollText, Sparkles, BarChart3, FileText,
   Settings, ToggleRight, ShieldCheck, Monitor, Activity, Server, Database, HardDrive, Upload,
-  ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, X, Calendar, CreditCard, Brain, Bot,
-  Palette, Lock, Mail, MessageSquare, Wallet, Search, Truck, Clock, Plug,
-  Scale, Leaf, BookMarked, Handshake, Award, Globe, Building2, Star,
+  ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, X, Calendar, CreditCard,
+  Palette, Lock, Mail, MessageSquare, Wallet, Search, Clock, Plug,
+  Scale, Leaf, BookMarked, Handshake, Award, Building2, Star,
   UserCog, UserCheck, BadgeCheck, Send, Megaphone, Share2, Tag, Eye,
   Gauge, Wifi, ScanLine, AlertTriangle, CloudOff, LifeBuoy, FileCheck, Gavel,
   Ban, FolderInput, RefreshCw,

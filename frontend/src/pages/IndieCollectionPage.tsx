@@ -67,10 +67,10 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
             {book.title}
           </h3>
-          <p className="text-sm text-lsc-orange truncate">by {book.author_pen_name}</p>
+          <p className="text-sm text-lsc-orange truncate" title={`by ${book.author_pen_name}`}>by {book.author_pen_name}</p>
 
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {book.genre && (
@@ -107,7 +107,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
             </span>
           </div>
 
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={book.description}>
             {book.description}
           </p>
         </div>

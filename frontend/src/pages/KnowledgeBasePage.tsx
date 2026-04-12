@@ -201,9 +201,9 @@ export default function KnowledgeBasePage(): React.ReactElement {
                       </span>
                       <span className="text-xs text-earth-600 dark:text-earth-300">{entry.category}</span>
                     </div>
-                    <h3 className="font-semibold text-earth-900 dark:text-earth-100 mb-2 line-clamp-2">{entry.title}</h3>
+                    <h3 className="font-semibold text-earth-900 dark:text-earth-100 mb-2 line-clamp-2" title={entry.title}>{entry.title}</h3>
                     {entry.summary && (
-                      <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-2">{entry.summary}</p>
+                      <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-2" title={entry.summary}>{entry.summary}</p>
                     )}
                     <div className="mt-3 flex items-center justify-between text-xs text-earth-600 dark:text-earth-300">
                       <div className="flex items-center gap-1">

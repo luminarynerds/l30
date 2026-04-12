@@ -282,7 +282,7 @@ export function PatronListTable({
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={`${patron.first_name} ${patron.last_name}`}>
                           {patron.first_name} {patron.last_name}
                         </p>
                         {!patron.is_active && (
@@ -292,7 +292,7 @@ export function PatronListTable({
                           />
                         )}
                       </div>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">{patron.email}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={patron.email}>{patron.email}</p>
                     </div>
                     <div className="text-right flex-shrink-0">
                       <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -374,14 +374,14 @@ export function PatronListTable({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={`${patron.first_name} ${patron.last_name}`}>
                       {patron.first_name} {patron.last_name}
                     </p>
                     {!patron.is_active && (
                       <Ban aria-hidden="true" className="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0" />
                     )}
                   </div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">{patron.email}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={patron.email}>{patron.email}</p>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

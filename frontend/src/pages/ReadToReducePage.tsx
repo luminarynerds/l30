@@ -371,7 +371,7 @@ export default function ReadToReducePage(): React.ReactElement {
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream">{log.minutes} min</p>
-                        {log.book_title && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">{log.book_title}</p>}
+                        {log.book_title && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={log.book_title}>{log.book_title}</p>}
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{new Date(log.reading_date).toLocaleDateString()}</p>
                       </div>
                       {getStatusBadge(log.status)}

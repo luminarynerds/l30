@@ -416,10 +416,10 @@ export default function BoardMotionsPage() {
                             {motionTypeLabels[motion.motion_type] || motion.motion_type}
                           </span>
                         </div>
-                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-1">
+                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-1" title={motion.title}>
                           {motion.title}
                         </h3>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3" title={motion.motion_text}>
                           {motion.motion_text}
                         </p>
                         <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 flex-wrap">

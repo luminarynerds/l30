@@ -56,7 +56,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
         </h3>
 
         {group.description && (
-          <p className="text-sm text-earth-600 dark:text-earth-400 line-clamp-2">
+          <p className="text-sm text-earth-600 dark:text-earth-400 line-clamp-2" title={group.description}>
             {group.description}
           </p>
         )}
@@ -101,7 +101,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
         {group.topics && group.topics.length > 0 && (
           <div className="flex items-center gap-1.5 text-sm text-earth-500 dark:text-earth-400">
             <Globe className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
-            <span className="line-clamp-1">{group.topics.join(', ')}</span>
+            <span className="line-clamp-1" title={group.topics.join(', ')}>{group.topics.join(', ')}</span>
           </div>
         )}
 

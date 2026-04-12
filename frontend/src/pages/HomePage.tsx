@@ -242,7 +242,7 @@ export default function HomePage(): React.ReactElement {
                   </div>
                   {/* Event info */}
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 group-hover:text-lsc-orange transition-colors">
+                    <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 group-hover:text-lsc-orange transition-colors" title={event.title}>
                       {event.title}
                     </p>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
@@ -253,7 +253,7 @@ export default function HomePage(): React.ReactElement {
                       {event.location && (
                         <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                           <MapPin className="w-3 h-3" aria-hidden="true" />
-                          <span className="truncate max-w-[120px]">{event.location}</span>
+                          <span className="truncate max-w-[7.5rem]" title={event.location}>{event.location}</span>
                         </span>
                       )}
                     </div>

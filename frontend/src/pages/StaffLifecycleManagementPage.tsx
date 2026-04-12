@@ -310,8 +310,8 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                     className="w-full text-left p-3 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 transition-colors flex items-center gap-4"
                   >
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{result.title}</p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">{result.author}</p>
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={result.title}>{result.title}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={result.author ?? undefined}>{result.author}</p>
                     </div>
                     <div className="flex items-center gap-3 shrink-0 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
                       {result.barcode && <span className="font-mono">{result.barcode}</span>}
@@ -565,7 +565,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
                                   </span>
                                 </div>
                                 {event.description && (
-                                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 truncate">
+                                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 truncate" title={event.description}>
                                     {event.description}
                                   </p>
                                 )}

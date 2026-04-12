@@ -204,7 +204,7 @@ export default function AchievementsPage() {
                             <Icon className="w-5 h-5" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{achievement.name}</h3>
+                            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={achievement.name}>{achievement.name}</h3>
                             <p className="text-xs text-lsc-orange">+{achievement.xp_value} XP</p>
                           </div>
                           <button
@@ -270,10 +270,10 @@ export default function AchievementsPage() {
                               <h3 className={clsx(
                                 'font-medium truncate',
                                 earned ? 'text-lsc-dark dark:text-lsc-cream' : 'text-lsc-dark/70 dark:text-lsc-cream/80'
-                              )}>
+                              )} title={achievement.name}>
                                 {achievement.name}
                               </h3>
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2">
+                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2" title={achievement.description}>
                                 {achievement.description}
                               </p>
                               

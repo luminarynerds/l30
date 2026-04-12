@@ -387,7 +387,7 @@ export default function MotionsSection({
                         </span>
                       </div>
 
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3 line-clamp-2">
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3 line-clamp-2" title={motion.motion_text}>
                         {motion.motion_text}
                       </p>
 
@@ -500,7 +500,7 @@ export default function MotionsSection({
                       </p>
                     )}
 
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3 line-clamp-2">
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3 line-clamp-2" title={resolution.resolution_text}>
                       {resolution.resolution_text}
                     </p>
 

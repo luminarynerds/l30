@@ -163,6 +163,7 @@ export default function PublicLibraryStatsPage(): React.ReactElement {
                     <Link
                       to={`/catalog/${item.id}`}
                       className="text-sm font-medium text-earth-900 dark:text-earth-100 hover:text-library-600 transition-colors truncate block"
+                      title={item.title}
                     >
                       {item.title}
                     </Link>

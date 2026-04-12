@@ -324,7 +324,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 >
                   <div className="flex items-center gap-2 mb-3">
                     <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-                    <h3 className="font-medium text-lsc-dark dark:text-earth-50 truncate">{provider.name}</h3>
+                    <h3 className="font-medium text-lsc-dark dark:text-earth-50 truncate" title={provider.name}>{provider.name}</h3>
                   </div>
                   <div className="space-y-2 text-sm">
                     {provider.phone && (

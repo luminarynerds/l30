@@ -246,14 +246,14 @@ export default function AdminCourseFeedbackPage() {
                       <TypeBadge type={fb.feedback_type} />
                       <StatusBadge status={fb.status} />
                     </div>
-                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={`${fb.course_title || `Course #${fb.course_id}`}${fb.lesson_title ? ` \u2192 ${fb.lesson_title}` : ''}`}>
                       {fb.course_title || `Course #${fb.course_id}`}
                       {fb.lesson_title && (
                         <span className="text-lsc-dark/50 dark:text-lsc-cream/50"> &rarr; {fb.lesson_title}</span>
                       )}
                     </p>
                     {fb.comment && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate mt-1">{fb.comment}</p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate mt-1" title={fb.comment}>{fb.comment}</p>
                     )}
                   </div>
                   <div className="flex-shrink-0 text-right">

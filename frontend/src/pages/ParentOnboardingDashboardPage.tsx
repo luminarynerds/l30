@@ -200,7 +200,7 @@ export default function ParentOnboardingDashboardPage() {
                   className="flex items-center justify-between p-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700/50 transition-colors group"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={session.patron_name ?? `Patron #${session.patron_id}`}>
                       {session.patron_name ?? `Patron #${session.patron_id}`}
                     </p>
                     <div className="flex items-center gap-2 mt-1">
@@ -237,7 +237,7 @@ export default function ParentOnboardingDashboardPage() {
                   className="flex items-center justify-between p-3 rounded-lg bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={assignment.patron_name ?? `Patron #${assignment.patron_id}`}>
                       {assignment.patron_name ?? `Patron #${assignment.patron_id}`}
                     </p>
                     <div className="flex items-center gap-2 mt-1">

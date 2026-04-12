@@ -223,7 +223,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
               <div className="min-w-0">
                 <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                   <Package aria-hidden="true" className="w-5 h-5 text-lsc-orange flex-shrink-0" />
-                  <span className="truncate">{selectedShipment.shipment_number || "Shipment"}</span>
+                  <span className="truncate" title={selectedShipment.shipment_number || "Shipment"}>{selectedShipment.shipment_number || "Shipment"}</span>
                 </h2>
                 {selectedShipment.vendor_name && (
                   <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 ml-7">

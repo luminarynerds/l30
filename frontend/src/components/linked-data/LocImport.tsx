@@ -263,7 +263,7 @@ export default function LocImport({
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={result.title}>
                       {result.title}
                     </h3>
 

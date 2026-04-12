@@ -680,7 +680,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                 {availableCourses.map((course: CourseListItem) => (
                   <div key={course.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 hover:border-earth-400 dark:hover:border-lsc-orange transition-colors">
                     <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{course.title}</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3">{course.description || "No description"}</p>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3" title={course.description || "No description"}>{course.description || "No description"}</p>
                     <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                       <span>{course.lesson_count} lessons</span>
                       <span>{course.estimated_minutes || 0} min</span>

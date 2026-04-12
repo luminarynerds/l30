@@ -329,7 +329,7 @@ export default function LearningAnalyticsPage() {
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">
+                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange" title={enrolled.course.title}>
                           {enrolled.course.title}
                         </h3>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

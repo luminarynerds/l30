@@ -147,7 +147,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-start gap-2">
-                  <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2 min-w-0">
+                  <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2 min-w-0" title={event.title}>
                     {event.title}
                   </h3>
                   {/* New This Week Badge */}
@@ -188,7 +188,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   {event.location && (
                     <span className="flex items-center gap-1">
                       <MapPin aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span className="truncate max-w-[180px] sm:max-w-none">{event.location}</span>
+                      <span className="truncate max-w-[180px] sm:max-w-none" title={event.location}>{event.location}</span>
                     </span>
                   )}
                   {event.audience && (
@@ -199,7 +199,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   )}
                 </div>
                 {event.description && (
-                  <p className="text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                  <p className="text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={event.description}>
                     {event.description}
                   </p>
                 )}

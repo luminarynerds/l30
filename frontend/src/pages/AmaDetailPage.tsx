@@ -722,7 +722,7 @@ export default function AmaDetailPage(): React.ReactElement {
               {authorName}
             </p>
             {authorBio && (
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-1">
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-1" title={authorBio}>
                 {authorBio}
               </p>
             )}

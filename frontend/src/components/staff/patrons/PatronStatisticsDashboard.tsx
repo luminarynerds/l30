@@ -262,7 +262,7 @@ export function PatronStatisticsDashboard({
                       {statistics.patrons_with_many_overdue.length > 0 && (
                         <div className="space-y-1 mt-2">
                           {statistics.patrons_with_many_overdue.slice(0, 3).map((patron) => (
-                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${patron.first_name} ${patron.last_name} - ${patron.overdue_count} items`}>
                               {patron.first_name} {patron.last_name} - {patron.overdue_count} items
                             </div>
                           ))}
@@ -297,7 +297,7 @@ export function PatronStatisticsDashboard({
                       {statistics.patrons_with_high_fines.length > 0 && (
                         <div className="space-y-1 mt-2">
                           {statistics.patrons_with_high_fines.slice(0, 3).map((patron) => (
-                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${patron.first_name} ${patron.last_name} - $${Number(patron.fines_balance).toFixed(2)}`}>
                               {patron.first_name} {patron.last_name} - ${Number(patron.fines_balance).toFixed(2)}
                             </div>
                           ))}
@@ -332,7 +332,7 @@ export function PatronStatisticsDashboard({
                       {statistics.inactive_patrons.length > 0 && (
                         <div className="space-y-1 mt-2">
                           {statistics.inactive_patrons.slice(0, 3).map((patron) => (
-                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${patron.first_name} ${patron.last_name}${patron.last_activity_date ? ` - Last active ${formatDate(patron.last_activity_date)}` : ''}`}>
                               {patron.first_name} {patron.last_name}
                               {patron.last_activity_date && (
                                 <span className="ml-1 text-earth-500 dark:text-earth-300">

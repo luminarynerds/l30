@@ -700,7 +700,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                             {i + 1}
                           </span>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{v.name}</p>
+                            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={v.name}>{v.name}</p>
                             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">{v.recognition_level}</p>
                           </div>
                           <span className="text-sm font-bold text-lsc-orange">{v.hours}h</span>
@@ -722,7 +722,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
                             {i + 1}
                           </span>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{v.name}</p>
+                            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={v.name}>{v.name}</p>
                             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">{v.recognition_level}</p>
                           </div>
                           <span className="text-sm font-bold text-lsc-orange">{v.deliveries}</span>

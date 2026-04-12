@@ -216,7 +216,7 @@ export default function AdminIndieAuthorsPage() {
                               {ebooksQuery.data.map((ebook) => (
                                 <div key={ebook.id} className="flex items-center gap-3 py-1.5 px-3 rounded-md bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700">
                                   <Book className="h-4 w-4 text-earth-400 shrink-0" />
-                                  <span className="text-sm font-medium text-lsc-header dark:text-earth-100 flex-1 truncate">{ebook.title}</span>
+                                  <span className="text-sm font-medium text-lsc-header dark:text-earth-100 flex-1 truncate" title={ebook.title}>{ebook.title}</span>
                                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                                     ebook.submission_status === 'approved' ? 'bg-sage-100 text-sage-700 dark:bg-sage-900/30 dark:text-sage-300' :
                                     ebook.submission_status === 'submitted' || ebook.submission_status === 'staff_review' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' :

@@ -779,7 +779,7 @@ export default function AdminCourseFormPage() {
 
                         {/* Course info */}
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={course.title}>
                             {course.title}
                           </p>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">

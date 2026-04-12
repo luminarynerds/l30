@@ -79,7 +79,7 @@ export default function AdminIndieCurationPage() {
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate">{item.title}</p>
+        <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={item.title}>{item.title}</p>
         <p className="text-xs text-earth-500 dark:text-earth-400">{item.author_pen_name}</p>
         <div className="flex gap-3 mt-0.5">
           {item.average_rating != null && (

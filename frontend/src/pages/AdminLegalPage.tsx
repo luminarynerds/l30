@@ -859,7 +859,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     {guide.topic_name && <span>{guide.topic_name}</span>}
                     <span>Level: {guide.reading_level}</span>
                   </div>
-                  {guide.summary && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-2">{guide.summary}</p>}
+                  {guide.summary && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-2" title={guide.summary}>{guide.summary}</p>}
                 </div>
                 <div className="flex items-center gap-2">
                   {!guide.is_published && (
@@ -1097,7 +1097,7 @@ export default function AdminLegalPage(): React.ReactElement {
               <div key={term.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-3 border border-lsc-border dark:border-earth-700 flex items-start justify-between gap-2">
                 <div>
                   <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{term.term}</p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-1">{term.definition_standard}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-1" title={term.definition_standard}>{term.definition_standard}</p>
                 </div>
                 <span className={`px-1.5 py-0.5 rounded text-xs ${term.is_active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
                   {term.is_active ? 'Active' : 'Inactive'}

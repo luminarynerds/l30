@@ -337,7 +337,7 @@ function TemplateCard({
       </h3>
 
       {template.description && (
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-3 line-clamp-2">
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-3 line-clamp-2" title={template.description}>
           {template.description}
         </p>
       )}

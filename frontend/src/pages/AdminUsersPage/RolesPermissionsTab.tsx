@@ -109,10 +109,10 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={role.name}>
                             {role.name}
                           </p>
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${role.permissions.length} permissions`}>
                             {role.permissions.length} permissions
                           </p>
                         </div>
@@ -187,7 +187,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                             <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">
                               {template.name}
                             </p>
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={template.description}>
                               {template.description}
                             </p>
                           </div>

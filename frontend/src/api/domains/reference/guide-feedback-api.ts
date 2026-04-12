@@ -1,9 +1,8 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
-import type { components } from '@/api/generated/schema';
 
 // Types for guide feedback
-export type FeedbackType = components['schemas']['FeedbackType'];
+export type FeedbackType = 'helpful' | 'not_helpful' | 'outdated' | 'broken_link' | 'suggestion' | 'content_request';
 export interface GuideFeedbackSubmit {
   content_type: string
   content_id: number

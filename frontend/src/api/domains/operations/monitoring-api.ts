@@ -11,12 +11,11 @@
  */
 
 import { fetchApi, isApiError } from '@/lib/api-client'
-import type { components } from '@/api/generated/schema';
 
 // ==================== Types ====================
 
 /** Alert severity levels */
-export type AlertSeverity = components['schemas']['AlertSeverity'];
+export type AlertSeverity = 'low' | 'medium' | 'high' | 'critical';
 /** Base alert response */
 export interface AlertResponse {
   id: number

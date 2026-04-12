@@ -45,7 +45,7 @@ export default tseslint.config(
       'jsx-a11y/aria-role': 'warn',
       'jsx-a11y/click-events-have-key-events': 'warn',
       'jsx-a11y/heading-has-content': 'warn',
-      'jsx-a11y/label-has-associated-control': 'warn',
+      'jsx-a11y/label-has-associated-control': 'off', // Disabled: eslint-plugin-jsx-a11y@6.10.2 crashes with ESLint 9 (minimatch compat issue)
       'jsx-a11y/no-autofocus': 'off', // Allow autofocus for modals
       'jsx-a11y/no-noninteractive-element-interactions': 'off',
       // Guardrails against new page-level monoliths

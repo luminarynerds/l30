@@ -149,7 +149,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
                       <h3 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
                         {arc.name}
                       </h3>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={arc.description}>
                         {arc.description}
                       </p>
                     </div>

@@ -91,12 +91,12 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
                       <img src={item.cover_url} alt={`Cover of ${item.title}`} className="w-8 h-10 object-cover rounded shadow-sm" />
                     )}
                     <div>
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">{item.title}</p>
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs" title={item.title}>{item.title}</p>
                       {item.publication_year && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{item.publication_year}</p>}
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80 truncate max-w-xs">{item.author || "-"}</td>
+                <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80 truncate max-w-xs" title={item.author || "-"}>{item.author || "-"}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
                     {getTypeIcon(item.item_type)}

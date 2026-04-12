@@ -213,7 +213,7 @@ export default function AdminAudiobooksPage() {
               <tbody>
                 {audiobooks.map((audiobook: AdminAudiobook) => (
                   <tr key={audiobook.id} className="border-b border-lsc-border dark:border-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-800/50 transition-colors">
-                    <td className="py-4 px-4 text-lsc-dark dark:text-lsc-cream font-medium truncate">
+                    <td className="py-4 px-4 text-lsc-dark dark:text-lsc-cream font-medium truncate" title={audiobook.title}>
                       {audiobook.title}
                     </td>
                     <td className="py-4 px-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">

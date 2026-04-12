@@ -171,7 +171,7 @@ function SummaryCard({
           <Icon className="w-6 h-6" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">{title}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={title}>{title}</p>
           <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
           {subtitle && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{subtitle}</p>}
         </div>
@@ -200,7 +200,7 @@ function HorizontalBarChart({ data, maxValue }: { data: Record<string, number>; 
       {entries.map(([label, value], index) => (
         <div key={label}>
           <div className="flex justify-between text-sm mb-1">
-            <span className="text-lsc-dark dark:text-lsc-cream truncate pr-2">{label || "Unassigned"}</span>
+            <span className="text-lsc-dark dark:text-lsc-cream truncate pr-2" title={label || "Unassigned"}>{label || "Unassigned"}</span>
             <span className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">{value}</span>
           </div>
           <div className="h-3 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">

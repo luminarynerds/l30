@@ -258,8 +258,8 @@ export default function AdminIndieCardsPage() {
                         </div>
                       </td>
                       <td className="py-2 pr-3 max-w-xs">
-                        <div className="font-medium truncate">{card.cached_title ?? '\u2014'}</div>
-                        <div className="text-xs text-earth-500 truncate">{card.cached_author_name ?? ''}</div>
+                        <div className="font-medium truncate" title={card.cached_title ?? '\u2014'}>{card.cached_title ?? '\u2014'}</div>
+                        <div className="text-xs text-earth-500 truncate" title={card.cached_author_name ?? ''}>{card.cached_author_name ?? ''}</div>
                       </td>
                       <td className="py-2 pr-3 font-mono text-xs whitespace-nowrap">{card.serial_number}</td>
                       <td className="py-2 pr-3">

@@ -444,10 +444,10 @@ function SearchResultItem({ result, index, isSelected }: SearchResultItemProps) 
       <div className="flex-1 min-w-0">
         <p className="font-medium text-earth-900 dark:text-earth-50">{result.title}</p>
         {result.subtitle && (
-          <p className="text-sm text-earth-600 dark:text-earth-300 truncate">{result.subtitle}</p>
+          <p className="text-sm text-earth-600 dark:text-earth-300 truncate" title={result.subtitle}>{result.subtitle}</p>
         )}
         {result.snippet && (
-          <p className="text-xs text-earth-600 dark:text-earth-300 truncate mt-0.5">{result.snippet}</p>
+          <p className="text-xs text-earth-600 dark:text-earth-300 truncate mt-0.5" title={result.snippet}>{result.snippet}</p>
         )}
       </div>
       <span className="text-xs px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded">

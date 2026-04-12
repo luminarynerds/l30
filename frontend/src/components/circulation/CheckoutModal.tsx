@@ -550,7 +550,7 @@ export default function CheckoutModal({
                         <XCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
                       )}
                       <div className="flex-1">
-                        <p className="truncate font-medium">{result.itemTitle}</p>
+                        <p className="truncate font-medium" title={result.itemTitle}>{result.itemTitle}</p>
                         {result.error && (
                           <p className="text-xs opacity-75">{result.error}</p>
                         )}
@@ -589,7 +589,7 @@ export default function CheckoutModal({
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={checkout.item_title || 'Unknown Item'}>
                             {checkout.item_title || 'Unknown Item'}
                           </p>
                           <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
@@ -657,11 +657,11 @@ export default function CheckoutModal({
                       className="flex items-center justify-between p-2 bg-white/50 dark:bg-earth-800/50 rounded text-sm"
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={fine.reason}>
                           {fine.reason}
                         </p>
                         {fine.description && (
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
+                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate" title={fine.description}>
                             {fine.description}
                           </p>
                         )}

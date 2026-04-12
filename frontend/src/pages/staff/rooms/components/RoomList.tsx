@@ -114,7 +114,7 @@ export function RoomList({
               </div>
 
               {room.description && (
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-2 line-clamp-2">
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-2 line-clamp-2" title={room.description}>
                   {room.description}
                 </p>
               )}

@@ -226,7 +226,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                               {index + 1}
                             </span>
                             <div>
-                              <p className="text-sm font-medium text-earth-900 dark:text-earth-100 line-clamp-1">{item.title}</p>
+                              <p className="text-sm font-medium text-earth-900 dark:text-earth-100 line-clamp-1" title={item.title}>{item.title}</p>
                               <p className="text-xs text-earth-600 dark:text-earth-300">{item.author ?? 'Unknown'}</p>
                             </div>
                           </div>

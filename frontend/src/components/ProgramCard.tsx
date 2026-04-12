@@ -77,7 +77,7 @@ export default function ProgramCard({
               <ProgramTypeIcon className="w-3 h-3" aria-hidden="true" />
               {programTypeInfo.label}
             </div>
-            <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2">
+            <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2" title={program.name}>
               {program.name}
             </h3>
           </div>
@@ -93,7 +93,7 @@ export default function ProgramCard({
 
         {/* Description */}
         {program.description && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2" title={program.description}>
             {program.description}
           </p>
         )}

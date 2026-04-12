@@ -163,7 +163,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
             {event.location && (
               <span className="flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="truncate max-w-[150px]">{event.location}</span>
+                <span className="truncate max-w-[9.375rem]" title={event.location}>{event.location}</span>
               </span>
             )}
             {event.audience && (
@@ -176,7 +176,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
 
           {/* Description preview */}
           {event.description && (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={event.description}>
               {event.description}
             </p>
           )}

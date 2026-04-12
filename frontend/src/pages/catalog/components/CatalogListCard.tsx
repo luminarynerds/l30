@@ -169,7 +169,7 @@ export default memo(function CatalogListCard({
 
           {/* Description - hidden in quiet mode */}
           {!quietMode && item.description && (
-            <p className="text-[13px] text-lsc-dark/75 dark:text-lsc-cream/75 line-clamp-2 mb-3">
+            <p className="text-[13px] text-lsc-dark/75 dark:text-lsc-cream/75 line-clamp-2 mb-3" title={item.description}>
               {item.description}
             </p>
           )}

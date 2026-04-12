@@ -441,7 +441,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                         )}
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={dl.title}>
                             {dl.title}
                           </p>
                           <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">

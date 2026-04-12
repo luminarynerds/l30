@@ -225,7 +225,7 @@ export function AnalyticsDashboard({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-sm font-bold text-purple-600 truncate">
+            <div className="text-sm font-bold text-purple-600 truncate" title={stats.topicsData[0]?.name || '-'}>
               {stats.topicsData[0]?.name || '-'}
             </div>
             <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">

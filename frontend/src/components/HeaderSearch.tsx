@@ -586,7 +586,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                         <li key={search} className="w-full flex items-center gap-2 px-2 py-1.5 bg-[#2A2A28] rounded-lg text-[#E2E2DE] hover:bg-[#333] transition-colors group">
                           <button type="button" onClick={() => handleRecentSearchClick(search)} className="flex-1 flex items-center gap-3 text-left">
                             <Clock aria-hidden="true" className="w-4 h-4 text-[#666]" />
-                            <span className="flex-1 truncate">{search}</span>
+                            <span className="flex-1 truncate" title={search}>{search}</span>
                           </button>
                           <button
                             type="button"
@@ -687,9 +687,9 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                                 <BookOpen aria-hidden="true" className="w-4 h-4 text-[#888] shrink-0" />
                               )}
                               <div className="flex-1 min-w-0">
-                                <p className="text-[#F5F5F0] font-medium truncate">{suggestion.title}</p>
+                                <p className="text-[#F5F5F0] font-medium truncate" title={suggestion.title ?? ''}>{suggestion.title}</p>
                                 {suggestion.suggestion_type === 'title' && suggestion.author && (
-                                  <p className="text-xs text-[#888] truncate">{suggestion.author}</p>
+                                  <p className="text-xs text-[#888] truncate" title={suggestion.author ?? ''}>{suggestion.author}</p>
                                 )}
                                 {suggestion.suggestion_type === 'author' && suggestion.book_count && (
                                   <p className="text-xs text-[#888]">{suggestion.book_count} items</p>

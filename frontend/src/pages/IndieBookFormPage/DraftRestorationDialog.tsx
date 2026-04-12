@@ -41,11 +41,11 @@ export default function DraftRestorationDialog({
         </div>
 
         <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3 mb-4">
-          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={draft.title || t('indieBookForm.untitled')}>
             {draft.title || t('indieBookForm.untitled')}
           </p>
           {draft.description && (
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={draft.description}>
               {draft.description}
             </p>
           )}

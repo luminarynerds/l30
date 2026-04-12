@@ -247,7 +247,7 @@ export default function GettingStartedChecklist({
                       >
                         {item.title}
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={item.description}>
                         {item.description}
                       </p>
                     </div>

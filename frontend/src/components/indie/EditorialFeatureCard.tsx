@@ -59,11 +59,11 @@ export default function EditorialFeatureCard({
         </span>
         {/* Title overlay at bottom */}
         <div className="absolute bottom-0 left-0 right-0 p-4">
-          <h3 className="font-serif font-bold text-white text-lg leading-snug line-clamp-2">
+          <h3 className="font-serif font-bold text-white text-lg leading-snug line-clamp-2" title={feature.title}>
             {feature.title}
           </h3>
           {feature.subtitle && (
-            <p className="text-white/80 text-sm mt-1 line-clamp-1">
+            <p className="text-white/80 text-sm mt-1 line-clamp-1" title={feature.subtitle}>
               {feature.subtitle}
             </p>
           )}

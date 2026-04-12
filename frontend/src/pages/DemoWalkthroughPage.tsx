@@ -138,7 +138,7 @@ export default function DemoWalkthroughPage(): React.ReactElement {
     }
   }
 
-  const step = STEPS[currentStep]
+  const step = STEPS[currentStep]!
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12">
@@ -347,7 +347,7 @@ function SearchMockup(): React.ReactElement {
             <div className="w-12 h-16 bg-gradient-to-br from-amber-200 to-amber-400 rounded flex-shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2 mb-1">
-                <p className="font-semibold text-sm text-earth-900 dark:text-earth-100 truncate">
+                <p className="font-semibold text-sm text-earth-900 dark:text-earth-100 truncate" title={book.title}>
                   {book.title}
                 </p>
                 {book.local && (

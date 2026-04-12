@@ -235,7 +235,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   {vendor.email && (
                     <div className="flex items-center gap-2">
                       <Mail className="w-4 h-4" />
-                      <span className="truncate">{vendor.email}</span>
+                      <span className="truncate" title={vendor.email}>{vendor.email}</span>
                     </div>
                   )}
                   {vendor.phone && (

@@ -92,7 +92,7 @@ export default function EventCard({
             </div>
           </div>
           <div className="flex-1 min-w-0 pr-8">
-            <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2">
+            <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2" title={event.title}>
               {event.title}
             </h3>
             <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -114,7 +114,7 @@ export default function EventCard({
               )}
             </div>
             {event.description && (
-              <p className="text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+              <p className="text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={event.description}>
                 {event.description}
               </p>
             )}

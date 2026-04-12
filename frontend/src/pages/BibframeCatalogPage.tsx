@@ -206,7 +206,7 @@ function InstancePanel({ instance, index }: InstancePanelProps): React.ReactElem
       >
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+            <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={instance.title ?? `Edition ${index + 1}`}>
               {instance.title ?? `Edition ${index + 1}`}
             </span>
             {instance.instance_type && (
@@ -506,7 +506,7 @@ function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
               {work.title}
             </h3>
             {work.subtitle && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5 truncate">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5 truncate" title={work.subtitle}>
                 {work.subtitle}
               </p>
             )}
@@ -566,7 +566,7 @@ function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
         </div>
 
         {work.summary && (
-          <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 leading-relaxed">
+          <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 leading-relaxed" title={work.summary}>
             {work.summary}
           </p>
         )}

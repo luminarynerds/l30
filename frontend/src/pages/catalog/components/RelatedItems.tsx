@@ -46,7 +46,7 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
                   {formatItemType(candidate.item_type)}
                 </span>
               </div>
-              <p className="text-base font-medium text-lsc-dark dark:text-lsc-cream line-clamp-2 mb-1">
+              <p className="text-base font-medium text-lsc-dark dark:text-lsc-cream line-clamp-2 mb-1" title={candidate.title}>
                 {candidate.title}
               </p>
               {candidate.author && (

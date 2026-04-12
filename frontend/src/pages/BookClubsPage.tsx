@@ -127,7 +127,7 @@ export default function BookClubsPage(): React.ReactElement {
                 {club.name}
               </h3>
               {club.description && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={club.description}>
                   {club.description}
                 </p>
               )}

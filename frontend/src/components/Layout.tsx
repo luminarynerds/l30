@@ -398,7 +398,7 @@ export default function Layout(): React.ReactElement {
                             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                               {user?.first_name} {user?.last_name}
                             </p>
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={user?.email}>
                               {user?.email}
                             </p>
                           </div>

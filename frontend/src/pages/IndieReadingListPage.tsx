@@ -282,11 +282,12 @@ export default function IndieReadingListPage(): React.ReactElement {
                   <Link
                     to={`/indie/book/${item.slug || item.ebook_id}`}
                     className="font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange truncate block"
+                    title={item.title}
                   >
                     {item.title}
                   </Link>
                   {item.author_name && (
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={`by ${item.author_name}`}>
                       by {item.author_name}
                     </p>
                   )}

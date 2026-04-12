@@ -91,7 +91,7 @@ function EarningsByBookCard({ ebook }: { ebook: EarningsByEbook }): React.ReactE
   return (
     <div className="p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors">
       <div className="flex items-start justify-between mb-3">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2">{ebook.title}</h3>
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={ebook.title}>{ebook.title}</h3>
         <span className="text-2xl font-bold text-lsc-orange ml-2 flex-shrink-0">${ebook.total_earnings.toFixed(2)}</span>
       </div>
 

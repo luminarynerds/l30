@@ -12,10 +12,10 @@ export const USER_STATUS_OPTIONS = [
 ] as const
 
 export const USER_ROLE_DESCRIPTIONS: Record<UserRole, string> = {
-  PATRON: 'Library patron with basic account privileges',
-  STAFF: 'Library staff member with operational access',
-  ADMIN: 'Administrator with elevated permissions',
-  SUPER_ADMIN: 'Super administrator with full system access',
+  patron: 'Library patron with basic account privileges',
+  staff: 'Library staff member with operational access',
+  admin: 'Administrator with elevated permissions',
+  super_admin: 'Super administrator with full system access',
 } as const
 
 export const USER_PASSWORD_CONSTRAINTS = {

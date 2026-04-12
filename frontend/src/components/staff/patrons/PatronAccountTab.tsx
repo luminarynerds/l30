@@ -301,7 +301,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate mt-0.5">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate mt-0.5" title={tx.description}>
                     {tx.description}
                   </p>
                   {tx.reference_type === "print_job" && (
