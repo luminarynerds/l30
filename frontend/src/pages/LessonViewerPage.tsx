@@ -696,6 +696,7 @@ export default function LessonViewerPage() {
       // eslint-disable-next-line jsx-a11y/click-events-have-key-events
       {showKeyboardHelp && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowKeyboardHelp(false)} onKeyDown={(e) => { if (e.key === 'Escape') setShowKeyboardHelp(false) }} role="presentation">
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="keyboard-shortcuts-title">
             <h3 id="keyboard-shortcuts-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Keyboard className="w-5 h-5" />

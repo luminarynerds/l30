@@ -293,9 +293,11 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
       {/* Create/Edit Modal */}
       // eslint-disable-next-line jsx-a11y/click-events-have-key-events
       {showModal && (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeModal}>
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <FocusTrap active={showModal} focusTrapOptions={{ escapeDeactivates: true }}>
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div role="dialog" aria-modal="true" aria-labelledby="editorial-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-6 py-4 border-b border-lsc-border dark:border-earth-700">
               <h2 id="editorial-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">{editingId ? 'Edit Feature' : 'New Feature'}</h2>

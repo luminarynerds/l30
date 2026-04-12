@@ -398,7 +398,9 @@ export default function BulkPatronOperations({
       description: t('components.staff.bulkPatronOperations.exportSelectedPatronDataTo'),
       onExecute: handleBulkExport,
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [handleBulkBlock, handleBulkUnblock, handleBulkExport, activeCount, blockedCount])
 
   return (

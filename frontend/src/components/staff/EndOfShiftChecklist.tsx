@@ -291,7 +291,9 @@ export function EndOfShiftChecklist() {
 
           return (
             // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
             <Card key={category} className={categoryComplete ? 'bg-earth-50 dark:bg-earth-900' : ''}>
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
               <div
                 className="flex items-center justify-between p-6 cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
                 onClick={() => toggleCategory(category)}

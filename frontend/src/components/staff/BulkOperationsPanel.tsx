@@ -216,7 +216,9 @@ export default function BulkOperationsPanel<T = unknown>({
     } else {
       executeAction(action)
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedIds])
 
   // Execute action

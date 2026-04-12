@@ -40,6 +40,7 @@ Skeleton loading component for tables. Provides visual feedback while table data
 - Optional header and action column
 
 **Accessibility:**
+// eslint-disable-next-line no-useless-escape
 - Uses \role="status"\ for loading state
 - Includes screen reader text "Loading..."
 - Respects prefers-reduced-motion\

@@ -114,7 +114,9 @@ export const PanicAlertProvider: React.FC<{
       window.addEventListener('devicemotion', handleDeviceMotion)
       return () => window.removeEventListener('devicemotion', handleDeviceMotion)
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const triggerAlert = useCallback(

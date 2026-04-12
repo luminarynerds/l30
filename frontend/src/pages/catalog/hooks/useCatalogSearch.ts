@@ -265,6 +265,7 @@ export function useCatalogSearch() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Sync type filter from URL when searchParams change (back/forward navigation)

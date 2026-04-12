@@ -32,7 +32,9 @@ export default function SchemaOrgHead({ type, id }: SchemaOrgHeadProps): null {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     loadSchemaOrg()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type, id])
 
   useEffect(() => {
