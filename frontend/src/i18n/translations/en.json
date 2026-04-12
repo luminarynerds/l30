@@ -164,8 +164,8 @@
     "branchInformationComingSoon": "Visit our branches page for locations and hours.",
     "aboutTheLibrary": "About the Library",
     "directorNote": "A Note From the Director",
-    "directorNoteParagraph1": "I started this library because I believe the tools we build should belong to the communities that use them. When we looked at how digital lending works today \u2014 the licensing fees, the restrictions, the corporate gatekeeping \u2014 we decided to build our own path. Every piece of software that runs this library is ours. Every ebook in our indie collection goes directly to the author. Every dollar stays in the community.",
-    "directorNoteParagraph2": "We're small. We're scrappy. And we're proving that a library can own its digital future without a six-figure vendor contract. If you're a librarian, an author, or just someone who believes public knowledge matters \u2014 we'd love to hear from you.",
+    "directorNoteParagraph1": "I started this library because I believe the tools we build should belong to the communities that use them. When we looked at how digital lending works today — the licensing fees, the restrictions, the corporate gatekeeping — we decided to build our own path. Every piece of software that runs this library is ours. Every ebook in our indie collection goes directly to the author. Every dollar stays in the community.",
+    "directorNoteParagraph2": "We're small. We're scrappy. And we're proving that a library can own its digital future without a six-figure vendor contract. If you're a librarian, an author, or just someone who believes public knowledge matters — we'd love to hear from you.",
     "whatsNext": "What's Next",
     "roadmapQ2": "5 pilot libraries using MetisLib",
     "roadmapQ3": "First author payout report published",
@@ -2198,7 +2198,8 @@
     "quickAnswers": {
       "searchPlaceholder": "Search for help...",
       "seeAll": "Help Center",
-      "title": "Quick Answers"
+      "title": "Quick Answers",
+      "helpCenterLink": "Help Center"
     },
     "welcome": {
       "customize": "Customize",
@@ -2213,6 +2214,10 @@
       "opensAt": "Opens at {time}",
       "checkedOutToday": "items checked out today",
       "hoursAndLocation": "Hours & Locations"
+    },
+    "whatsHappening": {
+      "title": "What's Happening This Week",
+      "viewAll": "View all events"
     }
   },
   "getStarted": {
@@ -10967,5 +10972,104 @@
       "egTueThuSat": "e.g., Tue, Thu, Sat 2-5 PM",
       "suggested1020hour": "Suggested: $10-20/hour"
     }
+  },
+  "faqData": {
+    "libraryCards": {
+      "title": "Library Cards & Accounts",
+      "description": "Getting started with your library membership",
+      "items": {
+        "0": {
+          "question": "How do I get a library card?",
+          "quickAnswer": "Bring ID + proof of address. Free for residents. Options available if no fixed address."
+        },
+        "1": {
+          "question": "What if I don't have a permanent address?",
+          "quickAnswer": "You can still get a card! Use a shelter, agency letter, or the library address."
+        },
+        "2": {
+          "question": "Can I get a library card if I don't live in the service area?",
+          "quickAnswer": "Yes! $50/year, or free if you live in Elmdale or Thornbury."
+        },
+        "3": {
+          "question": "How do I replace a lost library card?",
+          "quickAnswer": "$2 fee. Bring photo ID to the desk."
+        },
+        "4": {
+          "question": "Can children get their own library card?",
+          "quickAnswer": "Yes, any age! Under 14 needs parent signature. Parents can see checkouts and holds."
+        },
+        "5": {
+          "question": "What happens when my card expires?",
+          "quickAnswer": "Renewing is free and easy. Your holds and account data are never lost."
+        },
+        "6": {
+          "question": "What's the difference between a library card and an online account?",
+          "quickAnswer": "The card gives you borrowing privileges. The account lets you manage holds, renewals, and digital resources online."
+        },
+        "7": {
+          "question": "Do I need to wait for my card to be approved before creating an account?",
+          "quickAnswer": "No! Create your account anytime. Link your card later when it's approved."
+        },
+        "8": {
+          "question": "How do I update my contact information?",
+          "quickAnswer": "Email/phone: update online. Address: visit in person."
+        }
+      }
+    },
+    "borrowing": {
+      "title": "Borrowing & Returns",
+      "description": "Loan periods, renewals, and returning items",
+      "items": {
+        "0": {
+          "question": "What are the loan periods?",
+          "quickAnswer": "Books: 3 weeks. DVDs: 1 week. Magazines: 2 weeks."
+        },
+        "1": {
+          "question": "How do I renew items?",
+          "quickAnswer": "Online, by phone, app, or in person. Up to 2 renewals."
+        },
+        "2": {
+          "question": "What happens if I return items late?",
+          "quickAnswer": "No daily fines! But 30+ days late = replacement charge."
+        },
+        "3": {
+          "question": "Do you offer interlibrary loan?",
+          "quickAnswer": "Yes! Free for books, 1-2 weeks to arrive."
+        },
+        "4": {
+          "question": "Can I return items to any branch?",
+          "quickAnswer": "Yes! Return anywhere, we handle the rest."
+        },
+        "5": {
+          "question": "How do I place a hold on an item?",
+          "quickAnswer": "Search catalog, click 'Place Hold', we'll notify you."
+        },
+        "6": {
+          "question": "What is the Book Drop?",
+          "quickAnswer": "24/7 return slot outside both branches."
+        },
+        "7": {
+          "question": "Will I lose my place in the hold queue?",
+          "quickAnswer": "No! Your spot is saved automatically until the item is available."
+        },
+        "8": {
+          "question": "How do fines work and how much can they be?",
+          "quickAnswer": "Late fees are capped at $0.25/day per item (max $10). Fines under $10 don't affect borrowing."
+        }
+      }
+    }
+  },
+  "notificationsDropdown": {
+    "notifications": "Notifications",
+    "markAllRead": "Mark all read",
+    "noNotificationsYet": "No notifications yet",
+    "allCaughtUp": "You're all caught up",
+    "viewAllNotifications": "View all notifications",
+    "ariaLabel": "Notifications",
+    "ariaLabelWithCount": "Notifications, {count} unread",
+    "justNow": "Just now",
+    "minutesAgo": "{count}m ago",
+    "hoursAgo": "{count}h ago",
+    "daysAgo": "{count}d ago"
   }
 }

@@ -60,10 +60,10 @@ function formatTimeAgo(dateString: string): string {
   const now = new Date()
   const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000)
 
-  if (diffInSeconds < 60) return 'Just now'
-  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`
-  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`
-  if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`
+  if (diffInSeconds < 60) return t('notificationsDropdown.justNow')
+  if (diffInSeconds < 3600) return t('notificationsDropdown.minutesAgo', { count: Math.floor(diffInSeconds / 60) })
+  if (diffInSeconds < 86400) return t('notificationsDropdown.hoursAgo', { count: Math.floor(diffInSeconds / 3600) })
+  if (diffInSeconds < 604800) return t('notificationsDropdown.daysAgo', { count: Math.floor(diffInSeconds / 86400) })
   return date.toLocaleDateString()
 }
 
@@ -252,7 +252,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
         className="relative p-2 rounded-full text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 hover:text-[#111111] dark:hover:text-[#F5F5F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
         aria-expanded={isOpen}
         aria-haspopup="menu"
-        aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
+        aria-label={unreadCount > 0 ? t('notificationsDropdown.ariaLabelWithCount', { count: unreadCount }) : t('notificationsDropdown.ariaLabel')}
       >
         <Bell aria-hidden className="w-6 h-6" />
         {unreadCount > 0 && (
@@ -278,7 +278,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-800">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Notifications</h2>
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('notificationsDropdown.notifications')}</h2>
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
@@ -290,7 +290,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
                 ) : (
                   <CheckCheck className="w-4 h-4" />
                 )}
-                Mark all read
+                {t('notificationsDropdown.markAllRead')}
               </button>
             )}
           </div>
@@ -304,9 +304,9 @@ export default function NotificationsDropdown({ className, variant }: Notificati
             ) : notifications.length === 0 ? (
               <div className="py-8 text-center">
                 <Bell className="w-10 h-10 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-2" />
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No notifications yet</p>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('notificationsDropdown.noNotificationsYet')}</p>
                 <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
-                  You're all caught up
+                  {t('notificationsDropdown.allCaughtUp')}
                 </p>
               </div>
             ) : (
@@ -375,7 +375,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
               onClick={() => setIsOpen(false)}
               className="flex items-center justify-center gap-2 w-full py-2 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 transition-colors rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-earth-700"
             >
-              View all notifications
+              {t('notificationsDropdown.viewAllNotifications')}
               <ExternalLink className="w-4 h-4" />
             </Link>
           </div>

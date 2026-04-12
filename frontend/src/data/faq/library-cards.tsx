@@ -3,17 +3,23 @@
  */
 import { Link } from 'react-router-dom'
 import { CreditCard } from 'lucide-react'
+import { t } from '@/i18n'
 import type { FAQCategory } from './types'
 
+/**
+ * Returns the Library Cards FAQ category with translated question/title/description/quickAnswer.
+ * Uses a getter-based object so values are re-read on each access (and thus update on
+ * language change, as long as the consuming React component re-renders).
+ */
 export const libraryCardsCategory: FAQCategory = {
   id: 'library-cards',
-  title: 'Library Cards & Accounts',
+  get title() { return t('faqData.libraryCards.title') },
   icon: <CreditCard className="w-5 h-5" aria-hidden="true" />,
-  description: 'Getting started with your library membership',
+  get description() { return t('faqData.libraryCards.description') },
   items: [
     {
-      question: 'How do I get a library card?',
-      quickAnswer: 'Bring ID + proof of address. Free for residents. Options available if no fixed address.',
+      get question() { return t('faqData.libraryCards.items.0.question') },
+      get quickAnswer() { return t('faqData.libraryCards.items.0.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="font-medium">What to bring:</p>
@@ -34,8 +40,8 @@ export const libraryCardsCategory: FAQCategory = {
       ),
     },
     {
-      question: "What if I don't have a permanent address?",
-      quickAnswer: 'You can still get a card! Use a shelter, agency letter, or the library address.',
+      get question() { return t('faqData.libraryCards.items.1.question') },
+      get quickAnswer() { return t('faqData.libraryCards.items.1.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
@@ -67,8 +73,8 @@ export const libraryCardsCategory: FAQCategory = {
       ),
     },
     {
-      question: "Can I get a library card if I don't live in the service area?",
-      quickAnswer: 'Yes! $50/year, or free if you live in Elmdale or Thornbury.',
+      get question() { return t('faqData.libraryCards.items.2.question') },
+      get quickAnswer() { return t('faqData.libraryCards.items.2.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p><strong>Yes!</strong> Non-residents have two options:</p>
@@ -80,8 +86,8 @@ export const libraryCardsCategory: FAQCategory = {
       ),
     },
     {
-      question: 'How do I replace a lost library card?',
-      quickAnswer: '$2 fee. Bring photo ID to the desk.',
+      get question() { return t('faqData.libraryCards.items.3.question') },
+      get quickAnswer() { return t('faqData.libraryCards.items.3.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="font-medium">Steps:</p>
@@ -97,8 +103,8 @@ export const libraryCardsCategory: FAQCategory = {
       ),
     },
     {
-      question: 'Can children get their own library card?',
-      quickAnswer: 'Yes, any age! Under 14 needs parent signature. Parents can see checkouts and holds.',
+      get question() { return t('faqData.libraryCards.items.4.question') },
+      get quickAnswer() { return t('faqData.libraryCards.items.4.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p><strong>Yes!</strong> Children of any age can have their own card.</p>
@@ -115,8 +121,8 @@ export const libraryCardsCategory: FAQCategory = {
       ),
     },
     {
-      question: 'What happens when my card expires?',
-      quickAnswer: 'Renewing is free and easy. Your holds and account data are never lost.',
+      get question() { return t('faqData.libraryCards.items.5.question') },
+      get quickAnswer() { return t('faqData.libraryCards.items.5.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80">
@@ -135,8 +141,8 @@ export const libraryCardsCategory: FAQCategory = {
       ),
     },
     {
-      question: "What's the difference between a library card and an online account?",
-      quickAnswer: 'The card gives you borrowing privileges. The account lets you manage holds, renewals, and digital resources online.',
+      get question() { return t('faqData.libraryCards.items.6.question') },
+      get quickAnswer() { return t('faqData.libraryCards.items.6.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="font-medium">They serve different purposes:</p>
@@ -154,8 +160,8 @@ export const libraryCardsCategory: FAQCategory = {
       ),
     },
     {
-      question: 'Do I need to wait for my card to be approved before creating an account?',
-      quickAnswer: "No! Create your account anytime. Link your card later when it's approved.",
+      get question() { return t('faqData.libraryCards.items.7.question') },
+      get quickAnswer() { return t('faqData.libraryCards.items.7.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
@@ -175,8 +181,8 @@ export const libraryCardsCategory: FAQCategory = {
       ),
     },
     {
-      question: 'How do I update my contact information?',
-      quickAnswer: 'Email/phone: update online. Address: visit in person.',
+      get question() { return t('faqData.libraryCards.items.8.question') },
+      get quickAnswer() { return t('faqData.libraryCards.items.8.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="font-medium">What you can update online:</p>
