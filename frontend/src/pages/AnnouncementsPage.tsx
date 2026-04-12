@@ -92,12 +92,32 @@ export default function AnnouncementsPage(): React.ReactElement {
 
   const deleteMutation = useMutation({
     mutationFn: deleteAnnouncement,
+    onMutate: async (deletedId) => {
+      await queryClient.cancelQueries({ queryKey: ['announcements'] })
+      const queryKey = ['announcements', page, priorityFilter, isAdmin]
+      const previous = queryClient.getQueryData<{ items: Announcement[]; total: number; page: number }>(queryKey)
+      if (previous) {
+        queryClient.setQueryData(queryKey, {
+          ...previous,
+          items: previous.items.filter(a => a.id !== deletedId),
+          total: previous.total - 1,
+        })
+      }
+      return { previous, queryKey }
+    },
     onSuccess: () => {
       toast.success('Announcement deleted')
-      queryClient.invalidateQueries({ queryKey: ['announcements'] })
       setDeleteConfirm(null)
     },
-    onError: () => toast.error(t('announcements.failedToDeleteAnnouncement')),
+    onError: (_err, _id, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(context.queryKey, context.previous)
+      }
+      toast.error(t('announcements.failedToDeleteAnnouncement'))
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['announcements'] })
+    },
   })
 
   const toggleMutation = useMutation({
