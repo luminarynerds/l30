@@ -72,9 +72,42 @@ Enum drift has caused repeated production issues. These rules are non-negotiable
 6. **After adding/changing enums**: run `python scripts/check_drift.py --check enum_sync`
 7. **After changing Pydantic schemas**: run `cd frontend && npm run api:generate`
 
+## Database Conventions (MANDATORY)
+
+### Transaction Boundaries
+- **Services use `flush()`, not `commit()`** — let `get_db()` control the transaction lifecycle
+- **Only background tasks** (using `get_async_session()`) should commit explicitly
+- `get_async_session()` auto-commits on clean exit, matching `get_db()` behavior
+
+### Audit Logging
+- **Two audit systems exist** — use both where appropriate:
+  - `operations_audit_service` (`ops_audit`): DB-queryable trail, use for all operational events
+  - `audit_log_event()`: Tamper-evident file log (HMAC-signed), use for financial + auth events
+- Financial operations (deposit/charge/refund) must write to BOTH systems
+- Patron status changes and content moderation must write to `ops_audit`
+- Auth events already covered via `auth/helpers.py`
+
+### Seeds
+- All seed files must be idempotent — use `SELECT COUNT(*)` guard or `ON CONFLICT`
+- Seeds run on every startup; assume they will be called repeatedly
+
+### Migrations
+- One concern per migration (don't mix schema + data changes)
+- Data migrations separate from schema migrations
+- Never DROP TABLE without a backup plan
+
+### Relationships
+- `cascade="all, delete-orphan"` only for true composites (cart→items, form→sections)
+- Use `ondelete="SET NULL"` for entities with independent lifecycle
+- Use `ondelete="RESTRICT"` to prevent deletion when children exist
+
 ## Tech Debt (non-blocking backlog)
 
 - ~99 `any` TypeScript types remaining
+- 318 cascade="all, delete-orphan" definitions need review (Flag 7 from DB review)
+- SoftDeleteMixin exists but only 1 model uses it — needs design decision
+- Raw SQL schema init diverges from Alembic — consider retiring
+- Multi-tenancy partial (library_system_id only on 2 of 220 models)
 
 ## Deploy / Rebuild
 
