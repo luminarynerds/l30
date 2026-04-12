@@ -12,7 +12,7 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from app.models.mixins import TimestampMixin
+from app.models.mixins import TimestampMixin, SoftDeleteMixin
 
 from ..core.database import Base
 
@@ -55,7 +55,7 @@ class MessageChannel(str, Enum):
     SMS = "sms"
 
 
-class PatronNote(Base, TimestampMixin):
+class PatronNote(Base, TimestampMixin, SoftDeleteMixin):
     """
     Staff-only notes on patron accounts.
 
@@ -104,17 +104,9 @@ class PatronNote(Base, TimestampMixin):
         comment="Comma-separated list of branch IDs that can see this note"
     )
 
-    # Soft delete support
-    is_deleted = Column(Boolean, default=False, nullable=False)
-    deleted_at = Column(DateTime(timezone=True), nullable=True)
-    deleted_by_id = Column(
-        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
-
     # Relationships
     patron = relationship("User", foreign_keys=[patron_id], backref="patron_notes")
     author = relationship("User", foreign_keys=[author_id])
-    deleted_by = relationship("User", foreign_keys=[deleted_by_id])
     note_audits = relationship(
         "NoteAudit",
         back_populates="note",
