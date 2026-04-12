@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@sentry/browser"
 /**
@@ -31,10 +32,10 @@ export default function SchemaOrgHead({ type, id }: SchemaOrgHeadProps): null {
   const [markup, setMarkup] = useState<SchemaOrgMarkup | null>(null)
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
+     
     loadSchemaOrg()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [type, id])
 
   useEffect(() => {

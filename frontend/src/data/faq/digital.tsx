@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const digitalCategory: FAQCategory = {
   id: 'digital',
   title: 'Digital Resources',
-  icon: <Smartphone className="w-5 h-5" />,
+  icon: <Smartphone className="w-5 h-5" aria-hidden="true" />,
   description: 'eBooks, audiobooks, streaming, and online databases',
   items: [
     {

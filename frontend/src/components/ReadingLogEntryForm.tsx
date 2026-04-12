@@ -259,7 +259,7 @@ export default function ReadingLogEntryForm({
             >
               {mutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                   Logging...
                 </>
               ) : (
@@ -419,7 +419,7 @@ export default function ReadingLogEntryForm({
             >
               {mutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                   Logging...
                 </>
               ) : (

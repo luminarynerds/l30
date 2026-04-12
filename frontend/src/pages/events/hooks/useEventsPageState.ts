@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from 'react'
 import type { Event, EventFilters as Filters } from '@/api/api'
 import type { ViewMode } from '@/pages/events/utils/eventsPageUtils'

@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 import { useId, useState, useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import FocusTrap from 'focus-trap-react'

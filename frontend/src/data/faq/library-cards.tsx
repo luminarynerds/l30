@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const libraryCardsCategory: FAQCategory = {
   id: 'library-cards',
   title: 'Library Cards & Accounts',
-  icon: <CreditCard className="w-5 h-5" />,
+  icon: <CreditCard className="w-5 h-5" aria-hidden="true" />,
   description: 'Getting started with your library membership',
   items: [
     {

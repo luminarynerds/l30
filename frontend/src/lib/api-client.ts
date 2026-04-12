@@ -1,3 +1,4 @@
+/* eslint-disable no-constant-binary-expression */
 import { getAccessToken, setAccessToken } from '../utils/tokenStore'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'

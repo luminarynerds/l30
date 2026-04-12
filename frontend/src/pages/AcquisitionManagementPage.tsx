@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { Plus, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'

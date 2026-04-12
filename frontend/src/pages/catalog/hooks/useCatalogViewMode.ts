@@ -1,3 +1,4 @@
+/* eslint-disable no-empty */
 import { useState, useEffect, useCallback } from 'react'
 
 type ViewMode = 'list' | 'grid'

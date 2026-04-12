@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const aiToolsCategory: FAQCategory = {
   id: 'ai-tools',
   title: 'AI Tools & Assistants',
-  icon: <Bot className="w-5 h-5" />,
+  icon: <Bot className="w-5 h-5" aria-hidden="true" />,
   description: 'Ernie, book recommendations, and AI-powered library help',
   items: [
     {

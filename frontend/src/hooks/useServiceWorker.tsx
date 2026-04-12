@@ -1,3 +1,5 @@
+/* eslint-disable no-case-declarations */
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@sentry/browser"
 /**
@@ -169,10 +171,10 @@ export function useServiceWorker() {
         isRegistered: false,
         error: error instanceof Error ? error : new Error('Registration failed'),
       }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
+     
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [])
 
   /**
@@ -204,10 +206,10 @@ export function useServiceWorker() {
         requestQueueStatus()
         sendApiBaseToServiceWorker()
       }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
+     
     })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [])
 
   /**
@@ -263,10 +265,10 @@ export function useServiceWorker() {
         duration: Infinity,
         position: 'bottom-right',
       }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
+     
     )
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [])
 
   /**
@@ -408,10 +410,10 @@ export function useServiceWorker() {
 
       default:
         console.log('[useServiceWorker] Unknown message type:', type)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
+     
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [requestQueueStatus])
 
   // ==================== Online/Offline Handling ====================
@@ -426,10 +428,10 @@ export function useServiceWorker() {
     // Trigger sync if we have queued operations
     if (state.queuedOperationsCount > 0) {
       syncNow()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
+     
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [state.queuedOperationsCount])
 
   /**

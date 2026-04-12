@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const welcomeCategory: FAQCategory = {
   id: 'welcome',
   title: 'Welcome & Inclusion',
-  icon: <Heart className="w-5 h-5" />,
+  icon: <Heart className="w-5 h-5" aria-hidden="true" />,
   description: 'Language services, newcomer resources, safety, and privacy',
   items: [
     {

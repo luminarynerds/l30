@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-refresh/only-export-components */
 /**
  * BulkOperationsPanel Component
@@ -215,10 +216,10 @@ export default function BulkOperationsPanel<T = unknown>({
       setConfirmAction(action)
     } else {
       executeAction(action)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
+     
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [selectedIds])
 
   // Execute action

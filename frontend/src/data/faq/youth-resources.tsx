@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const youthResourcesCategory: FAQCategory = {
   id: 'youth-resources',
   title: 'Youth & Homework Help',
-  icon: <Users className="w-5 h-5" />,
+  icon: <Users className="w-5 h-5" aria-hidden="true" />,
   description: 'Homework resources, live tutoring, and coding programs for young people',
   items: [
     {

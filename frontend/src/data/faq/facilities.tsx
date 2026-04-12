@@ -9,7 +9,7 @@ import { PRINT_EMAIL, MAKERSPACE_EMAIL } from '@/constants/contact'
 export const facilitiesCategory: FAQCategory = {
   id: 'facilities',
   title: 'Facilities & Services',
-  icon: <Building className="w-5 h-5" />,
+  icon: <Building className="w-5 h-5" aria-hidden="true" />,
   description: 'Meeting rooms, study spaces, and equipment',
   items: [
     {

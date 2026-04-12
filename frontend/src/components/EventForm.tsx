@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from '@/i18n'

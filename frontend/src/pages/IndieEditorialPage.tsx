@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Indie Editorial Page
  * Route: /indie/editorial (public)

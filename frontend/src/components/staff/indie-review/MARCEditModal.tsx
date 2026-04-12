@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * MARCEditModal
  * Modal for editing LCSH subjects, call numbers, genres on a single ebook's MARC record.

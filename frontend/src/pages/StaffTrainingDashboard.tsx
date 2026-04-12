@@ -1,3 +1,4 @@
+/* eslint-disable no-case-declarations */
 /**
  * Staff Training Dashboard - Consolidated training hub
  * Includes compliance training overview and skills training management

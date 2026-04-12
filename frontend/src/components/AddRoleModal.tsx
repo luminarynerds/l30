@@ -163,7 +163,7 @@ export default function AddRoleModal({
                 disabled={form.loading}
                 className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
               >
-                {form.loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                {form.loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 Create Role
               </button>
             </div>

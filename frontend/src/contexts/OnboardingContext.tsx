@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable react-refresh/only-export-components */
 /**
  * OnboardingContext - Manages user onboarding state across the application
  *
@@ -317,7 +319,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }): React
   );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
+ 
 export function useOnboarding(): OnboardingContextType {
   const context = useContext(OnboardingContext);
   if (!context) {

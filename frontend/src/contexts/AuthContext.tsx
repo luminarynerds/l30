@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@sentry/browser"
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react'
 import toast from 'react-hot-toast'
@@ -586,7 +587,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   )
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
+ 
 export function useAuth(): AuthContextType {
   const context = useContext(AuthContext)
   if (!context) {

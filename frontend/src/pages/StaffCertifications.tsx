@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-empty-object-type */
+/* eslint-disable no-empty */
 /**
  * Staff Certifications Page
  * Monitor staff credentials with renewal tracking

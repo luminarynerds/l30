@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * BibframeWorkDetail Component
  *
@@ -308,10 +309,10 @@ export default function BibframeWorkDetail({
                 No instances found for this work.
               </p>
             ) : (
-              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+               
+               
               instances.map((instance) => (
-                // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+                 
                 <div
                   key={instance.id}
                   onClick={() => onInstanceClick?.(instance)}

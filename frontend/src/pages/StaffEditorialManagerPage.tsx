@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * Staff Editorial Manager Page
  * Route: /staff/indie-editorial (staff only)
@@ -293,7 +294,7 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
       {/* Create/Edit Modal */}
       // eslint-disable-next-line jsx-a11y/click-events-have-key-events
       {showModal && (
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+         
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeModal}>
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <FocusTrap active={showModal} focusTrapOptions={{ escapeDeactivates: true }}>

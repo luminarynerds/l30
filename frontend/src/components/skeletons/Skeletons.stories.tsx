@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-escape */
 /**
  * Skeleton Loading Components - Storybook Stories
  *

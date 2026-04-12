@@ -9,7 +9,7 @@ import { INDIE_EMAIL } from '@/constants/contact'
 export const indieCatalogCategory: FAQCategory = {
   id: 'indie-catalog',
   title: 'Indie Authors & eBooks',
-  icon: <Feather className="w-5 h-5" />,
+  icon: <Feather className="w-5 h-5" aria-hidden="true" />,
   description: 'Discover and support independent authors',
   items: [
     {

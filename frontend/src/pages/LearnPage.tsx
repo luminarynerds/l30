@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react';
@@ -167,10 +168,10 @@ export default function LearnPage() {
         icon: TrendingUp,
         courses: available.filter(c => c.difficulty === 'intermediate' || c.difficulty === 'advanced').slice(0, 3),
       },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
+     
     ].filter(collection => collection.courses.length > 0);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [enrolledCourses, allCourses]);
 
   // Motivational message

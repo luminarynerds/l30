@@ -181,12 +181,12 @@ export default function CatalogImageUpload({
         />
         {uploading ? (
           <div className="flex items-center justify-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
             <span className="text-sm">Uploading...</span>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-1 text-lsc-dark/60 dark:text-lsc-cream/60">
-            <Upload className="w-6 h-6" />
+            <Upload className="w-6 h-6" aria-hidden="true" />
             <span className="text-sm font-medium">
               Drop image here or click to browse
             </span>

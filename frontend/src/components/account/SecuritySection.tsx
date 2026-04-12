@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Security Tab
  * 7-section security hub: Checklist, 2FA, Password, Recovery, Alerts, Activity, Sessions

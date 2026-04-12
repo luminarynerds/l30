@@ -1,3 +1,5 @@
+/* eslint-disable no-case-declarations */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';

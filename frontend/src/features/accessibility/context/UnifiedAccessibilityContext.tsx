@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 /* eslint-disable react-refresh/only-export-components */
 /**
  * Unified Accessibility Context

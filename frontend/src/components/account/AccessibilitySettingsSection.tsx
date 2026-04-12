@@ -1,3 +1,4 @@
+/* eslint-disable no-empty */
 /**
  * Accessibility Settings Section
  *

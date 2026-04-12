@@ -113,7 +113,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-5 flex items-center pointer-events-none">
-              <Search className="h-5 w-5 text-earth-600 dark:text-earth-400" />
+              <Search className="h-5 w-5 text-earth-600 dark:text-earth-400" aria-hidden="true" />
             </div>
             <input
               type="search"
