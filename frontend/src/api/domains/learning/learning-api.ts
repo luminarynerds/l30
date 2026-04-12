@@ -25,7 +25,7 @@ export interface Lesson {
   module_id: number
   title: string
   lesson_type: 'article' | 'video' | 'quiz' | 'sandbox' | 'lab'
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   content: Record<string, unknown>
   estimated_minutes?: number
   xp_reward: number
