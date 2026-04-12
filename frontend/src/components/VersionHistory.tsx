@@ -165,7 +165,7 @@ export function VersionHistory({
                       Changes
                     </p>
                     <div className="mt-2 space-y-2">
-                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                       {Object.entries(entry.changes).map(([field, change]: [string, any]) => (
                         <div
                           key={field}

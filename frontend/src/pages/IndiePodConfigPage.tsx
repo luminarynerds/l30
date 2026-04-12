@@ -222,7 +222,7 @@ function NewConfigForm({ onSuccess }: { onSuccess: () => void }): React.ReactEle
       {mutation.isError && (
         <p className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1">
           <AlertCircle className="w-4 h-4" />
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
           {(mutation.error as any)?.detail || t('pod.createError', 'Failed to create POD config')}
         </p>
       )}
