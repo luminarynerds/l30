@@ -52,7 +52,7 @@ export async function browseMetisLibEbooks(params: {
   per_page?: number
 }): Promise<MetisLibCatalogResponse> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return apiClient<MetisLibCatalogResponse>('/ebooks', { params: params as any })
+  return apiClient<MetisLibCatalogResponse>('/ebooks', { params: params as Record<string, string | number | boolean | undefined> })
 }
 
 export async function getMetisLibEbook(id: number, entryType?: 'ebook' | 'indie_ebook'): Promise<MetisLibEbook> {

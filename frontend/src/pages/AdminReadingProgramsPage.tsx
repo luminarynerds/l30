@@ -55,7 +55,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   const createMutation = useMutation({
     mutationFn: async (data: ReadingProgramCreateData) => createReadingProgram(token!, data),
     onSuccess: () => {
-      toast.success('Program created successfully')
+      toast.success(t('admin.adminReadingPrograms.toast.created'))
       queryClient.invalidateQueries({ queryKey: ['admin-reading-programs'] })
       setShowForm(false)
     },
@@ -69,7 +69,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
     mutationFn: async ({ id, data }: { id: number; data: ReadingProgramCreateData }) =>
       updateReadingProgram(token!, id, data),
     onSuccess: () => {
-      toast.success('Program updated successfully')
+      toast.success(t('admin.adminReadingPrograms.toast.updated'))
       queryClient.invalidateQueries({ queryKey: ['admin-reading-programs'] })
       setEditingProgram(null)
       setShowForm(false)
@@ -92,14 +92,14 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
       return { previous, queryKey }
     },
     onSuccess: () => {
-      toast.success('Program deleted successfully')
+      toast.success(t('admin.adminReadingPrograms.toast.deleted'))
       setDeleteConfirm(null)
     },
     onError: (_err, _id, context) => {
       if (context?.previous) {
         queryClient.setQueryData(context.queryKey, context.previous)
       }
-      toast.error('Failed to delete program')
+      toast.error(t('admin.adminReadingPrograms.toast.deleteFailed'))
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-reading-programs'] })

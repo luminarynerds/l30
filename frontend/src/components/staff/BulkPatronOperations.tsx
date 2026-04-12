@@ -195,7 +195,7 @@ export default function BulkPatronOperations({
       }
 
       if (result.success) {
-        toast.success(`Waived ${result.fines_waived} fines totaling $${result.total_amount_waived.toFixed(2)}`)
+        toast.success(t('toast.finesWaivedBulk', { count: result.fines_waived, amount: `$${result.total_amount_waived.toFixed(2)}` }))
         onOperationComplete?.()
       }
 
@@ -296,7 +296,7 @@ export default function BulkPatronOperations({
         message: `Exported ${ids.length} patrons to CSV`,
       }
 
-      toast.success(`Exported ${ids.length} patrons`)
+      toast.success(t('toast.patronsExported', { count: ids.length }))
       setLastResult(opResult)
       return opResult
     } catch (error: unknown) {

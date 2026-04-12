@@ -238,7 +238,7 @@ export default function CheckoutModal({
         }
         setRecentCheckouts(prev => [result, ...prev].slice(0, 5))
         setBarcode('')
-        toast.success(`Checked out: ${result.itemTitle}`)
+        toast.success(t('toast.checkoutSuccess', { itemTitle: result.itemTitle }))
 
         // Reload checkouts
         const checkouts = await getPatronCheckouts(token, patronState.patron.id)
@@ -285,7 +285,7 @@ export default function CheckoutModal({
       setIsPlacingHold(true)
       try {
         await placeHold(token, itemId)
-        toast.success('Hold placed successfully')
+        toast.success(t('toast.holdPlacedSuccess'))
         setHoldItemId(null)
       } catch (error: unknown) {
         const errorMessage = error instanceof Error ? error.message : 'Failed to place hold'
@@ -515,7 +515,7 @@ export default function CheckoutModal({
                   problem={currentProblem}
                   patronId={patronState.patron.id}
                   onResolutionComplete={(_result) => {
-                    toast.success('Resolution action completed')
+                    toast.success(t('toast.resolutionActionCompleted'))
                     setCurrentProblem(null)
                     // Reload patron checkouts/fines
                     setPatronState(prev => ({

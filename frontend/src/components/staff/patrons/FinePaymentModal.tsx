@@ -56,7 +56,7 @@ export function FinePaymentModal({
       }
 
       if (amount > Number(balance)) {
-        toast.error(`Payment amount cannot exceed balance of $${Number(balance).toFixed(2)}`)
+        toast.error(t('toast.paymentExceedsBalance', { balance: `$${Number(balance).toFixed(2)}` }))
         return
       }
 
@@ -74,11 +74,11 @@ export function FinePaymentModal({
           notes: notes || undefined,
         }))
 
-        toast.success(`Payment of $${amount.toFixed(2)} recorded successfully`)
+        toast.success(t('toast.paymentRecorded', { amount: `$${amount.toFixed(2)}` }))
         onPaymentSuccess?.()
         onClose()
       } catch (error: unknown) {
-        toast.error(error instanceof Error ? error.message : 'Failed to process payment')
+        toast.error(error instanceof Error ? error.message : t('toast.paymentFailed'))
       } finally {
         setIsProcessing(false)
       }

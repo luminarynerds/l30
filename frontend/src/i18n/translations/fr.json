@@ -1381,7 +1381,37 @@
     "time": "Heure",
     "actions": "Actions",
     "details": "Détails",
-    "noResults": "Aucun résultat"
+    "noResults": "Aucun résultat",
+    "toast": {
+      "staffAccessRequired": "Accès au personnel requis",
+      "adminAccessRequired": "Accès administrateur requis",
+      "authenticationRequired": "Authentification requise",
+      "notAuthenticated": "Utilisateur non authentifié",
+      "operationSuccess": "Opération réussie",
+      "operationFailed": "Échec de l'opération",
+      "saved": "Enregistré avec succès",
+      "deleted": "Supprimé avec succès",
+      "created": "Créé avec succès",
+      "updated": "Mis à jour avec succès",
+      "loadingFailed": "Impossible de charger. Veuillez réessayer.",
+      "searchFailed": "La recherche a échoué",
+      "filtersApplied": "Filtres appliqués",
+      "filtersReset": "Filtres réinitialisés",
+      "titleRequired": "Le titre est requis",
+      "statusUpdated": "Statut mis à jour",
+      "configurationSaved": "Configuration enregistrée",
+      "settingsSaved": "Paramètres enregistrés avec succès",
+      "bookReturned": "Livre retourné",
+      "ebookReturned": "Ebook retourné",
+      "requestCancelled": "Demande annulée",
+      "templateCreated": "Modèle créé",
+      "templateDeleted": "Modèle supprimé",
+      "templateUpdated": "Modèle mis à jour",
+      "alertResolved": "Alerte résolue",
+      "alertAcknowledged": "Alerte reconnaissable",
+      "comingSoon": "Ce programme arrive bientôt! Revenez plus tard.",
+      "requestCreated": "Demande créée avec succès"
+    }
   },
   "contact": {
     "address": "Address",
@@ -2593,6 +2623,72 @@
     "toggleReadStatusFocusMode": "Toggle read status (focus mode)",
     "viewDetailsFocusMode": "View details (focus mode)"
   },
+  "toast": {
+    "commentAdded": "Commentaire ajouté avec succès",
+    "commentDeleted": "Commentaire supprimé avec succès",
+    "commentUpdated": "Commentaire mis à jour avec succès",
+    "replyAdded": "Réponse ajoutée avec succès",
+    "committeeCreated": "Comité créé avec succès",
+    "committeeUpdated": "Comité mis à jour avec succès",
+    "committeeDeleted": "Comité supprimé avec succès",
+    "committeeDissolved": "Comité dissous avec succès",
+    "motionSubmitted": "Motion présentée avec succès",
+    "motionUpdated": "Motion mise à jour avec succès",
+    "motionSeconded": "Motion secondée avec succès",
+    "motionWithdrawn": "Motion retirée",
+    "motionTabled": "Motion ajournée",
+    "documentCreated": "Document créé avec succès",
+    "documentUpdated": "Document mis à jour avec succès",
+    "documentDeleted": "Document supprimé avec succès",
+    "documentPublished": "Document publié avec succès",
+    "documentArchived": "Document archivé avec succès",
+    "meetingScheduled": "Réunion planifiée avec succès",
+    "meetingUpdated": "Réunion mise à jour avec succès",
+    "meetingDeleted": "Réunion supprimée avec succès",
+    "invoiceApproved": "Facture approuvée",
+    "invoiceDisputed": "Facture contestée",
+    "invoiceReconciled": "Facture rapprochée",
+    "invoiceBatchReconciled": "Rapproché {total} factures : {matched} correspondantes, {partial} partielles, {disputed} contestées",
+    "invoiceAutoApproved": "Approuvé automatiquement {approved} sur {processed} factures",
+    "invoiceDetailLoadFailed": "Échec du chargement des détails de la facture",
+    "invoiceLoadFailed": "Échec du chargement des factures",
+    "itemsReceived": "Articles reçus avec succès",
+    "holdPlaced": "Réservation effectuée avec succès",
+    "holdFailed": "Échec du placement de la réservation",
+    "checkoutSuccess": "Prêt effectué : {itemTitle}",
+    "checkoutFailed": "Échec du prêt",
+    "holdPlacedSuccess": "Réservation effectuée avec succès",
+    "resolutionActionCompleted": "Action de résolution terminée",
+    "paymentRecorded": "Paiement de {amount} enregistré avec succès",
+    "paymentExceedsBalance": "Le montant du paiement ne peut pas dépasser le solde de {balance}",
+    "paymentFailed": "Échec du traitement du paiement",
+    "fineWaived": "Amende supprimée avec succès",
+    "fineWaiveFailed": "Échec de la suppression de l'amende",
+    "depositRecorded": "{amount} déposé avec succès",
+    "depositFailed": "Échec de l'enregistrement du dépôt",
+    "refundProcessed": "{amount} remboursé avec succès",
+    "refundFailed": "Échec du traitement du remboursement",
+    "operationFailed": "Opération échouée",
+    "operationSuccess": "Opération complétée avec succès",
+    "finesWaivedBulk": "Supprimé {count} amendes totalisant {amount}",
+    "patronsExported": "Exporté {count} clients",
+    "authenticationRequired": "Authentification requise",
+    "reasonRequired": "Une raison est requise",
+    "reasonTooShort": "La raison doit comporter au moins 3 caractères",
+    "confirmationRequired": "Veuillez taper \"{amount}\" pour confirmer ce dégagement de haute valeur",
+    "copiedToClipboard": "Copié dans le presse-papiers",
+    "failedToCopy": "Impossible de copier dans le presse-papiers",
+    "failedToUpdate": "Échec de la mise à jour",
+    "failedToLoad": "Échec du chargement",
+    "saveFailed": "Échec de la sauvegarde",
+    "deleteFailed": "Échec de la suppression",
+    "deletionRequestFailed": "Échec de la demande de suppression",
+    "deletionCancelFailed": "Échec de l'annulation de la suppression",
+    "settingsUpdated": "Paramètres mis à jour",
+    "settingsReset": "Restaurer les paramètres standard",
+    "presetApplied": "Paramètres \"{presetName}\" appliqués",
+    "fineWaivedAmount": "L'amende de {amount} a été supprimée"
+  },
   "ourStory": {
     "achievements": "Celebrating Our Achievements",
     "achievementsSub": "Every milestone is made possible by our community. Here are some moments we're proud of.",
@@ -3733,7 +3829,13 @@
     "adminReadingPrograms": {
       "staffOrAdminAccessRequired": "Staff or admin access required",
       "createEditAndManageLibrary": "Create, edit, and manage library reading programs",
-      "failedToLoadProgramsPlease": "Failed to load programs. Please try again."
+      "failedToLoadProgramsPlease": "Failed to load programs. Please try again.",
+      "toast": {
+        "created": "Programme créé avec succès",
+        "updated": "Programme mis à jour avec succès",
+        "deleted": "Programme supprimé avec succès",
+        "deleteFailed": "Impossible de supprimer le programme"
+      }
     },
     "adminRecommendations": {
       "matchesItemsWithSimilarSubjects": "Matches items with similar subjects, topics, and categories",
@@ -5691,7 +5793,28 @@
   },
   "staffPatronSegmentation": {
     "subjectAndMessageAreRequired": "Subject and message are required",
-    "leaveEmptyForUnlimited": "Leave empty for unlimited"
+    "leaveEmptyForUnlimited": "Leave empty for unlimited",
+    "toast": {
+      "staffAccessRequired": "Accès au personnel requis",
+      "loadTagsFailed": "Impossible de charger les étiquettes",
+      "loadGroupsFailed": "Impossible de charger les groupes",
+      "nameRequired": "Le nom est requis",
+      "tagUpdated": "Étiquette mise à jour avec succès",
+      "tagCreated": "Étiquette créée avec succès",
+      "saveTagFailed": "Impossible de enregistrer l'étiquette",
+      "tagDeleted": "Étiquette supprimée avec succès",
+      "deleteTagFailed": "Impossible de supprimer l'étiquette",
+      "groupUpdated": "Groupe mis à jour avec succès",
+      "groupCreated": "Groupe créé avec succès",
+      "saveGroupFailed": "Impossible de enregistrer le groupe",
+      "groupDeleted": "Groupe supprimé avec succès",
+      "deleteGroupFailed": "Impossible de supprimer le groupe",
+      "loadGroupDetailsFailed": "Impossible de charger les détails du groupe",
+      "messageSent": "Message envoyé à {count} membres",
+      "sendMessageFailed": "Impossible d'envoyer le message",
+      "membersExported": "Membres exportés avec succès",
+      "exportMembersFailed": "Impossible d'exporter les membres"
+    }
   },
   "staffPatrons": {
     "searchAndManageLibraryPatrons": "Search and manage library patrons",
@@ -5763,7 +5886,22 @@
     "noDeclineTemplatesYetCreate": "No decline templates yet. Create one above.",
     "reasonShownToPatron": "Reason (shown to patron)...",
     "reasonForAllSelectedShown": "Reason for all selected (shown to patrons)...",
-    "linkToPurchaseOrder": "Link to Purchase Order"
+    "linkToPurchaseOrder": "Link to Purchase Order",
+    "toast": {
+      "requestApproved": "Demande approuvée",
+      "approveFailed": "Impossible d'approuver",
+      "requestDeclined": "Demande refusée",
+      "declineFailed": "Impossible de refuser",
+      "bulkApproved": "Approuvé {succeeded} sur {total} demandes",
+      "bulkApproveFailed": "Échec de l'approbation en masse",
+      "bulkDeclined": "Refusé {succeeded} sur {total} demandes",
+      "bulkDeclineFailed": "Échec du refus en masse",
+      "addedToSelectionList": "Ajouté à la liste de sélection",
+      "addToSelectionListFailed": "Impossible d'ajouter à la liste de sélection",
+      "templateCreated": "Modèle créé",
+      "templateDeleted": "Modèle supprimé",
+      "deleteTemplateFailed": "Impossible de supprimer"
+    }
   },
   "staffRFID": {
     "pleaseSelectAReaderEnter": "Please select a reader, enter patron ID, and scan at least one tag",
@@ -5872,7 +6010,21 @@
     "failedToUpdateStatus": "Failed to update status",
     "failedToDeleteGoal": "Failed to delete goal",
     "noActiveStrategicPlanHas": "No active strategic plan has been published yet.",
-    "noGoalsDefinedYet": "No goals defined yet."
+    "noGoalsDefinedYet": "No goals defined yet.",
+    "toast": {
+      "goalsReordered": "Objectifs réorganisés",
+      "planUpdated": "Plan mis à jour",
+      "planCreated": "Plan créé",
+      "goalUpdated": "Objectif mis à jour",
+      "goalCreated": "Objectif créé",
+      "goalDeleted": "Objectif supprimé",
+      "milestoneUpdated": "Jalon mis à jour",
+      "milestoneCreated": "Jalon créé",
+      "milestoneDeleted": "Jalon supprimé",
+      "planExported": "Plan exporté",
+      "exportFailed": "Impossible d'exporter",
+      "planImported": "Plan importé"
+    }
   },
   "streaming": {
     "failedToLoadStreamingData": "Failed to load streaming data",
@@ -7828,6 +7980,21 @@
       "previous": "Previous",
       "submit": "Complete Session",
       "cancel": "Cancel"
+    }
+  },
+  "adminAISettings": {
+    "toast": {
+      "configurationSaved": "Configuration enregistrée",
+      "modelPullStarted": "Téléchargement du modèle {model} démarré",
+      "guardrailUpdated": "Garde-fou mis à jour",
+      "guardrailCreated": "Garde-fou créé",
+      "guardrailDeleted": "Garde-fou supprimé",
+      "modelUpdated": "Modèle mis à jour",
+      "usageLimitUpdated": "Limite d'utilisation mise à jour",
+      "usageLimitCreated": "Limite d'utilisation créée",
+      "usageLimitDeleted": "Limite d'utilisation supprimée",
+      "toolToggled": "Outil {action}",
+      "toolUpdated": "Outil mis à jour"
     }
   }
 }

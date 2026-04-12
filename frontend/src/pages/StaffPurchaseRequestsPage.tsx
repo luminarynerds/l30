@@ -142,10 +142,10 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
     if (!token) return
     try {
       await approveRequest(id, token)
-      toast.success('Request approved')
+      toast.success(t('staffPurchaseRequests.toast.requestApproved'))
       loadQueue()
     } catch {
-      toast.error('Failed to approve')
+      toast.error(t('staffPurchaseRequests.toast.approveFailed'))
     }
   }
 
@@ -153,12 +153,12 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
     if (!token || !declineModal || !declineReason.trim()) return
     try {
       await declineRequest(declineModal.id, token, declineReason)
-      toast.success('Request declined')
+      toast.success(t('staffPurchaseRequests.toast.requestDeclined'))
       setDeclineModal(null)
       setDeclineReason('')
       loadQueue()
     } catch {
-      toast.error('Failed to decline')
+      toast.error(t('staffPurchaseRequests.toast.declineFailed'))
     }
   }
 
@@ -166,11 +166,11 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
     if (!token || actionableSelected.length === 0) return
     try {
       const result = await bulkApprove(actionableSelected.map(r => r.id), token)
-      toast.success(`Approved ${result.succeeded} of ${result.total_requested} requests`)
+      toast.success(t('staffPurchaseRequests.toast.bulkApproved', { succeeded: result.succeeded, total: result.total_requested }))
       setSelected(new Set())
       loadQueue()
     } catch {
-      toast.error('Bulk approve failed')
+      toast.error(t('staffPurchaseRequests.toast.bulkApproveFailed'))
     }
   }
 
@@ -178,13 +178,13 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
     if (!token || actionableSelected.length === 0 || !bulkDeclineReason.trim()) return
     try {
       const result = await bulkDecline(actionableSelected.map(r => r.id), token, bulkDeclineReason)
-      toast.success(`Declined ${result.succeeded} of ${result.total_requested} requests`)
+      toast.success(t('staffPurchaseRequests.toast.bulkDeclined', { succeeded: result.succeeded, total: result.total_requested }))
       setSelected(new Set())
       setShowBulkDecline(false)
       setBulkDeclineReason('')
       loadQueue()
     } catch {
-      toast.error('Bulk decline failed')
+      toast.error(t('staffPurchaseRequests.toast.bulkDeclineFailed'))
     }
   }
 
@@ -216,10 +216,10 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
     if (!token) return
     try {
       await addPurchaseRequestToSelection(requestId, token)
-      toast.success('Added to selection list')
+      toast.success(t('staffPurchaseRequests.toast.addedToSelectionList'))
       loadQueue()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Failed to add to selection list')
+      toast.error(error instanceof Error ? error.message : t('staffPurchaseRequests.toast.addToSelectionListFailed'))
     }
   }
 
@@ -228,7 +228,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
     if (!token || !newTemplateLabel.trim() || !newTemplateMessage.trim()) return
     try {
       await createDeclineTemplate(newTemplateLabel, newTemplateMessage, token)
-      toast.success('Template created')
+      toast.success(t('staffPurchaseRequests.toast.templateCreated'))
       setNewTemplateLabel('')
       setNewTemplateMessage('')
       const updated = await getDeclineTemplates(token)
@@ -243,9 +243,9 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
     try {
       await deleteDeclineTemplate(id, token)
       setTemplates(templates.filter(t => t.id !== id))
-      toast.success('Template deleted')
+      toast.success(t('staffPurchaseRequests.toast.templateDeleted'))
     } catch {
-      toast.error('Failed to delete')
+      toast.error(t('staffPurchaseRequests.toast.deleteTemplateFailed'))
     }
   }
 

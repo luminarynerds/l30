@@ -25,5 +25,5 @@ export async function performSiteSearch(params: {
   per_page?: number
 }): Promise<SiteSearchResponse> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return apiClient<SiteSearchResponse>('/search', { params: params as any })
+  return apiClient<SiteSearchResponse>('/search', { params: params as Record<string, string | number | undefined> })
 }

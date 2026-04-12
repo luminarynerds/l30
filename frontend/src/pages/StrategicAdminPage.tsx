@@ -199,7 +199,7 @@ export default function StrategicAdminPage() {
     try {
       const goalIds = newGoals.map(g => g.id!);
       await api.put(`/api/v1/strategic/plans/${plan.id}/goals/reorder`, { goal_ids: goalIds });
-      toast.success("Goals reordered");
+      toast.success(t('strategicPlan.toast.goalsReordered'));
     } catch (_err) {
       // Revert on error
       fetchPlanDetails(plan.id);
@@ -270,13 +270,13 @@ export default function StrategicAdminPage() {
     try {
       if (plan?.id) {
         await api.put(`/api/v1/strategic/plans/${plan.id}`, planForm);
-        toast.success("Plan updated");
+        toast.success(t('strategicPlan.toast.planUpdated'));
       } else {
         const res = await api.post<Plan>("/api/v1/strategic/plans", planForm);
         if (res.id) {
           setSelectedPlanId(res.id);
         }
-        toast.success("Plan created");
+        toast.success(t('strategicPlan.toast.planCreated'));
       }
       fetchPlans();
     } catch (_err) {
@@ -345,10 +345,10 @@ export default function StrategicAdminPage() {
     try {
       if (editingGoal.id) {
         await api.put(`/api/v1/strategic/goals/${editingGoal.id}`, editingGoal);
-        toast.success("Goal updated");
+        toast.success(t('strategicPlan.toast.goalUpdated'));
       } else {
         await api.post(`/api/v1/strategic/plans/${plan.id}/goals`, editingGoal);
-        toast.success("Goal created");
+        toast.success(t('strategicPlan.toast.goalCreated'));
       }
       setShowGoalModal(false);
       fetchPlanDetails(plan.id);
@@ -360,7 +360,7 @@ export default function StrategicAdminPage() {
   const deleteGoal = async (goalId: number) => {
     try {
       await api.delete(`/api/v1/strategic/goals/${goalId}`);
-      toast.success("Goal deleted");
+      toast.success(t('strategicPlan.toast.goalDeleted'));
       setDeleteGoalConfirm(null);
       if (plan?.id) fetchPlanDetails(plan.id);
     } catch (_err) {
@@ -390,10 +390,10 @@ export default function StrategicAdminPage() {
     try {
       if (editingMilestone.id) {
         await api.put(`/api/v1/strategic/milestones/${editingMilestone.id}`, editingMilestone);
-        toast.success("Milestone updated");
+        toast.success(t('strategicPlan.toast.milestoneUpdated'));
       } else {
         await api.post(`/api/v1/strategic/plans/${plan.id}/milestones`, editingMilestone);
-        toast.success("Milestone created");
+        toast.success(t('strategicPlan.toast.milestoneCreated'));
       }
       setShowMilestoneModal(false);
       fetchPlanDetails(plan.id);
@@ -405,7 +405,7 @@ export default function StrategicAdminPage() {
   const deleteMilestone = async (milestoneId: number) => {
     try {
       await api.delete(`/api/v1/strategic/milestones/${milestoneId}`);
-      toast.success("Milestone deleted");
+      toast.success(t('strategicPlan.toast.milestoneDeleted'));
       setDeleteMilestoneConfirm(null);
       if (plan?.id) fetchPlanDetails(plan.id);
     } catch (_err) {
@@ -460,9 +460,9 @@ export default function StrategicAdminPage() {
       a.download = `strategic-plan-${plan.id}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success("Plan exported");
+      toast.success(t('strategicPlan.toast.planExported'));
     } catch (_err) {
-      toast.error("Failed to export");
+      toast.error(t('strategicPlan.toast.exportFailed'));
     }
   };
 
@@ -470,7 +470,7 @@ export default function StrategicAdminPage() {
     try {
       const data = JSON.parse(importJson);
       await api.post("/api/v1/strategic/import", data);
-      toast.success("Plan imported");
+      toast.success(t('strategicPlan.toast.planImported'));
       setImportJson("");
       fetchPlans();
     } catch (_err) {

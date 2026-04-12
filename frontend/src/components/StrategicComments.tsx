@@ -77,7 +77,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       await api.post(`${API_BASE}/strategic/goals/${goalId}/comments`, {
         content: newComment.trim(),
       });
-      toast.success("Comment added successfully");
+      toast.success(t('toast.commentAdded'));
       setNewComment("");
       fetchComments();
     } catch {
@@ -96,7 +96,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
         content: replyContent.trim(),
         parent_id: parentId,
       });
-      toast.success("Reply added successfully");
+      toast.success(t('toast.replyAdded'));
       setReplyContent("");
       setReplyingTo(null);
       // Expand replies for the parent comment
@@ -117,7 +117,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       await api.put(`${API_BASE}/strategic/comments/${commentId}`, {
         content: editContent.trim(),
       });
-      toast.success("Comment updated successfully");
+      toast.success(t('toast.commentUpdated'));
       setEditingComment(null);
       setEditContent("");
       fetchComments();
@@ -131,7 +131,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
   const handleDeleteComment = async (commentId: number) => {
     try {
       await api.delete(`${API_BASE}/strategic/comments/${commentId}`);
-      toast.success("Comment deleted successfully");
+      toast.success(t('toast.commentDeleted'));
       setDeleteConfirm(null);
       fetchComments();
     } catch {

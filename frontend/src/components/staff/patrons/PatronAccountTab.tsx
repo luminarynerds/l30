@@ -136,13 +136,13 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
         payment_method: depositMethod,
         notes: depositNotes || undefined,
       }))
-      toast.success(`$${amount.toFixed(2)} deposited successfully`)
+      toast.success(t('toast.depositRecorded', { amount: amount.toFixed(2) }))
       setShowDepositModal(false)
       setDepositAmount("")
       setDepositNotes("")
       loadAll()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Deposit failed")
+      toast.error(err instanceof Error ? err.message : t('toast.depositFailed'))
     } finally {
       setIsDepositing(false)
     }
@@ -157,7 +157,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
       return
     }
     if (refundReason.length < 1) {
-      toast.error("Reason is required")
+      toast.error(t('toast.reasonRequired'))
       return
     }
     setIsRefunding(true)
@@ -167,14 +167,14 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
         reason: refundReason,
         notes: refundNotes || undefined,
       }))
-      toast.success(`$${amount.toFixed(2)} refunded successfully`)
+      toast.success(t('toast.refundProcessed', { amount: amount.toFixed(2) }))
       setShowRefundModal(false)
       setRefundAmount("")
       setRefundReason("")
       setRefundNotes("")
       loadAll()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Refund failed")
+      toast.error(err instanceof Error ? err.message : t('toast.refundFailed'))
     } finally {
       setIsRefunding(false)
     }

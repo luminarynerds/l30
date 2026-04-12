@@ -280,7 +280,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
     setSaving(true)
     try {
       await updatePreferences({ [key]: value })
-      toast.success('Settings updated')
+      toast.success(t('toast.settingsUpdated'))
       announceToScreenReader(`${key} setting updated`)
     } catch {
       toast.error(t('components.account.accessibilitySettingsSection.couldNotSaveSettingsPlease'))
@@ -292,13 +292,13 @@ export const AccessibilitySettingsSection: React.FC = () => {
   const handlePresetSelect = (presetId: SettingsPreset) => {
     if (presetId === 'standard') {
       resetSettings()
-      toast.success('Reset to standard settings')
+      toast.success(t('toast.settingsReset'))
       announceToScreenReader('All settings reset to standard defaults')
       return
     }
     applyLegacyPreset(presetId)
     const presetName = PRESETS.find(p => p.id === presetId)?.name
-    toast.success(`Applied "${presetName}" settings`)
+    toast.success(t('toast.presetApplied', { presetName }))
     announceToScreenReader(`Applied ${presetName} preset`)
   }
 
