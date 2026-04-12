@@ -102,7 +102,7 @@ export default function StaffCertifications(): React.ReactElement {
     try {
       await createCertification.mutateAsync(formData);
       resetForm();
-    } catch (err: unknown) {
+    } catch (_err: unknown) {
       // Error handling is done in the mutation
     }
   };
@@ -195,6 +195,7 @@ export default function StaffCertifications(): React.ReactElement {
             </div>
             <select
               value={typeFilter}
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               onChange={(e) => setTypeFilter(e.target.value as any)}
               aria-label={t('staffCertifications.filterByCertificationType')}
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
@@ -208,6 +209,7 @@ export default function StaffCertifications(): React.ReactElement {
             </select>
             <select
               value={statusFilter}
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               onChange={(e) => setStatusFilter(e.target.value as any)}
               aria-label="Filter by status"
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"

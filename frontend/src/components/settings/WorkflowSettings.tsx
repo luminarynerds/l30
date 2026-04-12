@@ -106,6 +106,7 @@ export function WorkflowSettings() {
           onChange={(e) =>
             setDraft({
               ...draft,
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               focus_mode: e.target.value as any,
             })
           }

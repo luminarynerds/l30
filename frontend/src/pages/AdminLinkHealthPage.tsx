@@ -229,7 +229,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       const result = await checkSingleUrl(token, { url: urlToCheck })
       setCheckResult(result)
       toast.success("URL check completed")
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminLinkHealth.failedToCheckUrl'))
     } finally {
       setIsRunningCheck(false)
@@ -257,7 +257,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
           break
       }
       fetchAllData()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminLinkHealth.failedToRunBulkCheck'))
     } finally {
       setIsRunningCheck(false)
@@ -274,7 +274,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       setAlertNotes("")
       fetchAlerts()
       fetchStats()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminLinkHealth.failedToAcknowledgeAlert'))
     }
   }
@@ -289,7 +289,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       setAlertNotes("")
       fetchAlerts()
       fetchStats()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminLinkHealth.failedToResolveAlert'))
     }
   }
@@ -301,7 +301,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       setConfig(result.config)
       toast.success("Configuration updated")
       setShowConfigModal(false)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminLinkHealth.failedToUpdateConfiguration'))
     }
   }
@@ -311,7 +311,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     try {
       const result = await cleanupOldData(token)
       toast.success(`Cleaned up ${result.deleted_checks} checks and ${result.deleted_summaries} summaries`)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminLinkHealth.failedToCleanupOldData'))
     }
   }

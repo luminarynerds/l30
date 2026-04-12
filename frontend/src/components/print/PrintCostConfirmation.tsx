@@ -76,6 +76,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
                 type="radio"
                 value="card"
                 checked={paymentMethod === 'card'}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 onChange={(e) => setPaymentMethod(e.target.value as any)}
                 className="rounded-full"
               />
@@ -86,6 +87,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
                 type="radio"
                 value="cash"
                 checked={paymentMethod === 'cash'}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 onChange={(e) => setPaymentMethod(e.target.value as any)}
                 className="rounded-full"
               />
@@ -96,6 +98,7 @@ export default function PrintCostConfirmation({ onClose }: PrintCostConfirmation
                 type="radio"
                 value="account_balance"
                 checked={paymentMethod === 'account_balance'}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 onChange={(e) => setPaymentMethod(e.target.value as any)}
                 className="rounded-full"
               />

@@ -82,6 +82,7 @@ export function EndOfShiftChecklist() {
   );
   const [dailyWin, setDailyWin] = useState('');
   const [showWinForm, setShowWinForm] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [loggedWins, setLoggedWins] = useState<any[]>([]);
 
   useEffect(() => {

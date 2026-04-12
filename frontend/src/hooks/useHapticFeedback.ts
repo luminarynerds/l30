@@ -49,7 +49,7 @@ export function useHapticFeedback() {
     try {
       navigator.vibrate(pattern)
       return true
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       Sentry.captureMessage('Haptic feedback failed:', 'warning')
       return false
     }

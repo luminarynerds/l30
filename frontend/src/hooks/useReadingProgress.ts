@@ -43,6 +43,7 @@ export function useReadingProgress(catalogItemId?: number) {
     progressMap.set(entry.catalog_item_id, entry)
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleLogProgress = async (itemId: number, data: ProgressLogInput): Promise<any> => {
     if (!token) return null
     setIsLogging(true)

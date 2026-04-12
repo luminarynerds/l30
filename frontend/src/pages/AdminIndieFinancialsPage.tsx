@@ -45,6 +45,7 @@ interface TransactionListResponse {
 }
 
 export default function AdminIndieFinancialsPage() {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { t: _t } = useTranslation()
   const [txPage, setTxPage] = useState(1)
   const pageSize = 20

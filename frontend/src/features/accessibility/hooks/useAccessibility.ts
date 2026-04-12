@@ -81,7 +81,7 @@ export function useAccessibility(): AccessibilityContextType &
         }
 
         localStorage.setItem('lsc-accessibility-analytics', JSON.stringify(analyticsData));
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         // Silently fail analytics - don't break the app
         Sentry.captureMessage('Accessibility analytics tracking failed:', 'warning');
       }

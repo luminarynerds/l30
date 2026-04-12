@@ -98,7 +98,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch meta tags")
       const data = await response.json()
       setMetaTags(data.tags || [])
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminMetaTags.failedToLoadMetaTags'))
     } finally {
       setIsLoading(false)
@@ -172,7 +172,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
       toast.success(editingTag ? "Meta tag updated" : "Meta tag created")
       setShowEditModal(false)
       fetchMetaTags()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminMetaTags.failedToSaveMetaTag'))
     } finally {
       setIsSaving(false)
@@ -190,7 +190,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to delete meta tag")
       toast.success("Meta tag deleted")
       fetchMetaTags()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminMetaTags.failedToDeleteMetaTag'))
     } finally {
       setIsDeleting(false)

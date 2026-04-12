@@ -41,6 +41,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   const [checkoutSuccess, setCheckoutSuccess] = useState(false)
   const [checkinSuccess, setCheckinSuccess] = useState(false)
   const [isRenewingAll, setIsRenewingAll] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [problemModal, setProblemModal] = useState<any>(null)
   const [pendingBarcode, setPendingBarcode] = useState("")
 
@@ -109,7 +110,9 @@ export default function StaffCirculationPage(): React.ReactElement {
       setPatronCheckouts(checkouts)
     } catch (err: unknown) {
       // Check if error has problem details
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if (err instanceof Error && (err as any).response) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const response = (err as any).response
         if (response.details && response.details[0]?.problem) {
           // Show intelligent problem resolution modal

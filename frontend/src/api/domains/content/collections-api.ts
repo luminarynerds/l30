@@ -52,6 +52,7 @@ export async function addFavorite(token: string, catalogItemId: number): Promise
   } catch (error: unknown) {
     if (isApiError(error)) {
       // Provide specific error messages based on status code
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const apiError = error as any
       let message = error.detail || 'Failed to add favorite'
 
@@ -80,6 +81,7 @@ export async function removeFavorite(token: string, catalogItemId: number): Prom
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const apiError = error as any
       let message = error.detail || 'Failed to remove favorite'
 

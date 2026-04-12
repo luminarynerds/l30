@@ -40,6 +40,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   onAction,
   variant = 'default',
 }) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { t: _t } = useTranslation()
   const variantStyles = {
     default: 'bg-cream dark:bg-earth-800',

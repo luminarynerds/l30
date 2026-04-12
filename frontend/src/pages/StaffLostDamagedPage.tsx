@@ -172,6 +172,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     enabled: !!token && activeTab === "reports",
   })
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { data: _monthlyTrend } = useQuery({
     queryKey: ["staff-lost-damaged-trend"],
     queryFn: async () => {

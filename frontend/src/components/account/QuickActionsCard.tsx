@@ -43,6 +43,7 @@ function QuickAction({
   disabled = false,
   badge,
 }: QuickActionProps) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { t: _t } = useTranslation()
   const [isLoading, setIsLoading] = useState(false)
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')

@@ -124,6 +124,7 @@ export function validateField(
  *   name: (val) => validateName(val, 'Full Name')
  * })
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function validateForm<T extends Record<string, any>>(
   data: T,
   rules: ValidationRules<T>

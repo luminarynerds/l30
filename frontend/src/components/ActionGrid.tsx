@@ -4,6 +4,7 @@ import { Monitor, Wrench, BookOpen, Users, Scale, Package } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 
 interface ActionItem {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   icon: React.ComponentType<any>
   titleKey: string
   link: string

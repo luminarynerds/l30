@@ -14,6 +14,7 @@ interface BranchDetailModalProps {
 export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModalProps) {
   const { t } = useTranslation()
   const modalId = useId()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [hours, setHours] = useState<any[] | null>(null)
   const [hoursLoading, setHoursLoading] = useState(false)
   const [isCurrentlyOpen, setIsCurrentlyOpen] = useState(false)

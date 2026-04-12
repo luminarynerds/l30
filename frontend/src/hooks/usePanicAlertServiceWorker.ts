@@ -28,6 +28,7 @@ export const usePanicAlertServiceWorker = () => {
       try {
         const registration = await navigator.serviceWorker.ready
         if ('periodicSync' in registration) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           await (registration as any).periodicSync.register('sync-panic-alerts', {
             minInterval: 24 * 60 * 60 * 1000, // 24 hours
           })

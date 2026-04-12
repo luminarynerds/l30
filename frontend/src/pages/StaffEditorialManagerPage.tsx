@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * Staff Editorial Manager Page
  * Route: /staff/indie-editorial (staff only)
@@ -45,7 +44,7 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
     queryFn: () => getEditorialFeatures(1),
   })
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const features: EditorialFeatureResponse[] = Array.isArray(featuresRaw) ? featuresRaw : (featuresRaw as any)?.items ?? []
 
   const { data: types } = useQuery<EditorialFeatureTypeResponse[]>({
@@ -70,6 +69,7 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
       if (editingId) {
         return updateEditorialFeature(editingId, payload)
       }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return createEditorialFeature(payload as any)
     },
     onSuccess: () => {
@@ -86,6 +86,7 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
       const previous = qc.getQueryData<EditorialFeatureResponse[] | { items: EditorialFeatureResponse[] }>(queryKey)
       if (previous) {
         const isArray = Array.isArray(previous)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const items = isArray ? previous : (previous as any)?.items ?? []
         const filtered = items.filter((f: { id: number }) => f.id !== deletedId)
         const newData = isArray ? filtered : { ...previous, items: filtered }
@@ -292,14 +293,10 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
       </div>
 
       {/* Create/Edit Modal */}
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events
       {showModal && (
-         
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeModal}>
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <FocusTrap active={showModal} focusTrapOptions={{ escapeDeactivates: true }}>
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-          <div role="dialog" aria-modal="true" aria-labelledby="editorial-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-labelledby="editorial-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-6 py-4 border-b border-lsc-border dark:border-earth-700">
               <h2 id="editorial-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">{editingId ? 'Edit Feature' : 'New Feature'}</h2>
               <button onClick={closeModal} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label="Close"><X className="w-5 h-5" /></button>

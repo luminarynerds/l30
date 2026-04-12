@@ -161,7 +161,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       const data = await response.json()
       setRequests(data.items || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminLawEnforcement.failedToLoadLawEnforcement'))
     } finally {
       setIsLoading(false)
@@ -196,7 +196,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         if (!response.ok) throw new Error("Failed to fetch request details")
         const data = await response.json()
         setSelectedRequest(data)
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error(t('admin.adminLawEnforcement.failedToLoadRequestDetails'))
       } finally {
         setDetailLoading(false)
@@ -216,7 +216,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         if (!response.ok) throw new Error("Failed to fetch checklist")
         const data = await response.json()
         setChecklist(Array.isArray(data) ? data : data.items || [])
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error(t('admin.adminLawEnforcement.failedToLoadChecklist'))
       }
     },
@@ -234,7 +234,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         if (!response.ok) throw new Error("Failed to fetch audit log")
         const data = await response.json()
         setAuditLog(Array.isArray(data) ? data : data.items || [])
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error(t('admin.adminLawEnforcement.failedToLoadAuditLog'))
       }
     },
@@ -289,7 +289,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       })
       fetchRequests()
       fetchStats()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminLawEnforcement.failedToCreateRequest'))
     }
   }
@@ -327,7 +327,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       await fetchAuditLog(selectedRequest.id)
       fetchRequests()
       fetchStats()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminLawEnforcement.failedToPerformWorkflowAction'))
     }
   }
@@ -351,7 +351,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       setChecklist(checklist.map((item) => (item.id === itemId ? updatedItem : item)))
       toast.success(completed ? "Item completed" : "Item marked incomplete")
       await fetchAuditLog(selectedRequest.id)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminLawEnforcement.failedToUpdateChecklistItem'))
     }
   }
@@ -377,7 +377,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       toast.success("Note added successfully")
       setNoteText("")
       await fetchAuditLog(selectedRequest.id)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminLawEnforcement.failedToAddNote'))
     }
   }

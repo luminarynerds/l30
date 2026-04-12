@@ -19,7 +19,8 @@ export function useEventsPageState(seriesSlug?: string) {
       setFilters(prev => ({ ...prev, series_id: seriesSlug }))
     } else {
       setFilters(prev => {
-        const { series_id, ...rest } = prev
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { series_id: _series_id, ...rest } = prev
         return rest
       })
     }

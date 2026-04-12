@@ -100,7 +100,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch dashboard")
       const data = await response.json()
       setStats(data)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToLoadCipaDashboard'))
     } finally {
       setIsLoading(false)
@@ -117,7 +117,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch sessions")
       const data = await response.json()
       setSessions(data.sessions || [])
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToLoadActiveSessions'))
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -132,7 +132,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch bypasses")
       const data = await response.json()
       setBypasses(data.bypasses || [])
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToLoadBypassRequests'))
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -161,7 +161,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       toast.success("Bypass revoked successfully")
       fetchBypasses()
       fetchDashboard()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToRevokeBypass'))
     }
   }
@@ -186,7 +186,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to generate report")
       const data = await response.json()
       toast.success(data.message || "Report generated successfully")
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToGenerateReport'))
     }
   }

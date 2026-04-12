@@ -42,6 +42,7 @@ type TabType = 'browse' | 'checkouts' | 'limits'
 
 export default function StreamingPage() {
   const { t } = useTranslation()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { token, user: _user, isAuthenticated } = useAuth()
   const [activeTab, setActiveTab] = useState<TabType>('browse')
   const [loading, setLoading] = useState(true)

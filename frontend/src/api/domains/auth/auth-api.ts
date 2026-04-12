@@ -341,7 +341,7 @@ export async function getAddressSuggestions(partial: string): Promise<{ suggesti
     return await fetchApi<{ suggestions: AddressSuggestion[] }>(`/auth/address-suggestions?${params.toString()}`, {
       method: 'GET',
     })
-  } catch (error: unknown) {
+  } catch (_error: unknown) {
     // Silently fail for address suggestions - not critical
     return { suggestions: [] }
   }

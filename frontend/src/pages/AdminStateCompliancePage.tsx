@@ -80,7 +80,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch states")
       const data = await response.json()
       setStates(data)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToLoadStateConfigurations'))
     } finally {
       setIsLoading(false)
@@ -97,7 +97,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch deadlines")
       const data = await response.json()
       setDeadlines(data)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToLoadDeadlines'))
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -112,7 +112,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch alerts")
       const data = await response.json()
       setAlerts(data)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToLoadAlerts'))
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -127,7 +127,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch state details")
       const data = await response.json()
       setStateDetails(data)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToLoadStateDetails'))
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -161,7 +161,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to resolve alert")
       toast.success("Alert resolved")
       fetchAlerts()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToResolveAlert'))
     }
   }

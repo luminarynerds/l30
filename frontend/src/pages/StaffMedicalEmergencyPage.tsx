@@ -824,6 +824,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: MedicalEmergencyAler
 
 export default function StaffMedicalEmergencyPage() {
   const { t } = useTranslation()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { user: _user, isLoading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<'emergencies' | 'resources' | 'guides'>('emergencies');
 

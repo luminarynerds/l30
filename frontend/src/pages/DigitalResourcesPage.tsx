@@ -655,6 +655,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
                   <>
                     {' '}
                     <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
                       {(faq as any).linkText || 'Learn more'} &rarr;
                     </Link>
                   </>

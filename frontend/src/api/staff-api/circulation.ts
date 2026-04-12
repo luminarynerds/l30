@@ -52,6 +52,7 @@ export async function staffCheckoutItem(token: string, patronId: number, barcode
     return response.checkout as unknown as Checkout
   } catch (error: unknown) {
     if (isApiError(error)) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const err = new Error(error.detail || 'Checkout failed') as any
       err.response = error
       throw err

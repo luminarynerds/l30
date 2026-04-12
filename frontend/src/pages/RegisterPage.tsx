@@ -164,6 +164,7 @@ export default function RegisterPage(): React.ReactElement {
       if (error) {
         return { ...prev, [fieldName]: error }
       } else {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { [fieldName]: _, ...rest } = prev
         return rest
       }
@@ -195,6 +196,7 @@ export default function RegisterPage(): React.ReactElement {
         if (error) {
           return { ...prev, [fieldName]: error }
         } else {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
           const { [fieldName]: _, ...rest } = prev
           return rest
         }
@@ -246,7 +248,7 @@ export default function RegisterPage(): React.ReactElement {
     const timer = setTimeout(async () => {
       try {
         await checkDuplicate(undefined, formData.phone)
-      } catch (err) {
+      } catch (_err) {
         // Phone duplicates are less critical, don't show error
       }
     }, 1000)
@@ -267,7 +269,7 @@ export default function RegisterPage(): React.ReactElement {
         const result = await getAddressSuggestions(formData.address)
         setAddressSuggestions(result.suggestions)
         setShowAddressSuggestions(result.suggestions.length > 0)
-      } catch (err) {
+      } catch (_err) {
         setAddressSuggestions([])
       }
     }, 500)
@@ -404,7 +406,7 @@ export default function RegisterPage(): React.ReactElement {
       if (token) {
         await saveRegistrationPreferences(token, cardDelivery || 'print', true)
       }
-    } catch (err) {
+    } catch (_err) {
       // Silently fail - preferences are nice to have but not critical
       console.debug('Failed to save registration preferences')
     }

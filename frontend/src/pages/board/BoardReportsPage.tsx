@@ -713,6 +713,7 @@ function CollectionPieChart({ data }: { data: ReportStats }) {
             outerRadius={100}
             paddingAngle={5}
             dataKey="value"
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             label={({ name, percent }: Record<string, any>) => `${name} ${(percent * 100).toFixed(0)}%`}
           >
             {chartData.map((_entry, index) => (

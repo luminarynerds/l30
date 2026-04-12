@@ -56,6 +56,7 @@ type Tab = 'dashboard' | 'applications' | 'enrollments' | 'volunteers' | 'delive
 
 export default function HomeDeliveryManagementPage() {
   const { t } = useTranslation()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { user: _user } = useAuth();
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [loading, setLoading] = useState(true);

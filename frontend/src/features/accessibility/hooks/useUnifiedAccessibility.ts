@@ -112,7 +112,7 @@ export function useUnifiedAccessibility(): UseUnifiedAccessibilityReturn {
         }
 
         localStorage.setItem('lsc-accessibility-analytics', JSON.stringify(analyticsData));
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         Sentry.captureMessage('Accessibility analytics tracking failed:', 'warning');
       }
     }

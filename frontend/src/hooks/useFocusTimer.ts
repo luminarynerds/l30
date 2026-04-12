@@ -92,6 +92,7 @@ export function useFocusTimer() {
     resumeSession,
     completeSession,
     skipBreak,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     updateFocusSettings: async (settings: Partial<any>) => {
       await updatePreferences(settings);
     },

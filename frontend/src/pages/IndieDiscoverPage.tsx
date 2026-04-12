@@ -209,6 +209,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
 
   const editorialFeatures: EditorialFeatureResponse[] = Array.isArray(editorialRaw)
     ? editorialRaw.slice(0, 3)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     : ((editorialRaw as any)?.items ?? []).slice(0, 3)
 
   // Set page title

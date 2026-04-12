@@ -12,6 +12,7 @@ import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
   const qc = useQueryClient()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [localSettings, setLocalSettings] = useState<Record<string, any>>({})
   const [dirty, setDirty] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -32,6 +33,7 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
 
   useEffect(() => {
     if (settings && Object.keys(localSettings).length === 0) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       setLocalSettings(settings as Record<string, any>)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -40,6 +42,7 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
   const saveMutation = useMutation({
     mutationFn: async () => {
       const changedKeys = Object.keys(localSettings).filter((k) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         return JSON.stringify(localSettings[k]) !== JSON.stringify((settings as Record<string, any>)?.[k])
       })
       if (changedKeys.length === 0) return

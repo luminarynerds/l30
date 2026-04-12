@@ -262,6 +262,7 @@ export function ResourceDistributionPanel({
                   <Button
                     size="sm"
                     variant="ghost"
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     onClick={() => setPreviewResource(resource as any)}
                   >
                     <Eye className="w-4 h-4" />

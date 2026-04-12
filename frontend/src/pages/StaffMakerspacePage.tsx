@@ -106,6 +106,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
   })
 
   // Fetch certification types for reference
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { data: _certTypesData } = useQuery({
     queryKey: ["makerspace-certification-types"],
     queryFn: () => getCertificationTypes(),

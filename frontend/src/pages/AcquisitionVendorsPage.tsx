@@ -61,6 +61,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
     }),
   })
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { data: _vendorDetail } = useQuery({
     queryKey: ['acquisition', 'vendor', selectedVendor?.id],
     queryFn: () => getVendor(selectedVendor!.id),

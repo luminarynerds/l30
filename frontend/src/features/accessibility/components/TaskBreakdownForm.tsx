@@ -155,7 +155,7 @@ export function TaskBreakdownForm({
         }));
         return false;
       }
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       setValidationErrors(prev => ({
         ...prev,
         [currentStepIndex]: 'Validation error occurred',

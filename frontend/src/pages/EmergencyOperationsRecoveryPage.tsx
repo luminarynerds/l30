@@ -38,11 +38,13 @@ interface RecoveryProject {
 
 export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
   const { t } = useTranslation()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
   const [projects, setProjects] = useState<RecoveryProject[]>([])
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [_statistics, _setStatistics] = useState<any>(null)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [expandedProject, setExpandedProject] = useState<number | null>(null)

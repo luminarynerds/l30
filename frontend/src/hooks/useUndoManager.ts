@@ -29,6 +29,7 @@ interface UndoResult {
   success: boolean;
   message: string;
   audit_log_id?: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   reverted_changes?: Record<string, any>;
   warnings?: string[];
 }

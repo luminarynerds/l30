@@ -77,7 +77,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch config")
       const data = await response.json()
       setConfig(data)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminSocialSharing.failedToLoadSocialSharing'))
     } finally {
       setIsLoading(false)
@@ -120,7 +120,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
       })
       if (!response.ok) throw new Error("Failed to save config")
       toast.success("Configuration saved")
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminSocialSharing.failedToSaveConfiguration'))
     } finally {
       setIsSaving(false)

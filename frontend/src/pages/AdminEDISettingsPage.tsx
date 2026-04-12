@@ -72,7 +72,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
     try {
       const data = await ediApi.getEDIProfiles()
       setProfiles(data)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminEDISettings.failedToLoadEdiProfiles'))
     } finally {
       setIsLoading(false)
@@ -148,7 +148,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
         is_test_mode: true,
       })
       fetchProfiles()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminEDISettings.failedToSaveProfile'))
     }
   }
@@ -159,7 +159,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       await ediApi.deleteEDIProfile(profileId)
       toast.success("Profile deleted")
       fetchProfiles()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminEDISettings.failedToDeleteProfile'))
     } finally {
       setIsDeleting(false)
@@ -176,7 +176,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       } else {
         toast.error(result.message)
       }
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error("Connection test failed")
     } finally {
       setIsTesting(null)
@@ -189,7 +189,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       toast.success(`Processed ${result.files_processed} files, created ${result.transactions_created} transactions`)
       fetchTransactions()
       fetchStats()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminEDISettings.failedToProcessInboundMessages'))
     }
   }
@@ -203,7 +203,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       } else {
         toast.error(result.message)
       }
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminEDISettings.failedToRetryTransaction'))
     }
   }

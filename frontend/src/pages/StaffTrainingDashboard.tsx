@@ -192,6 +192,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   });
 
   const enrollMutation = useMutation({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mutationFn: (courseId: number) => (learningApi as Record<string, any>).enrollInCourse(courseId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["my-courses"] });

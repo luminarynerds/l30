@@ -250,6 +250,7 @@ export function useCatalogSearch() {
   // View mode (list / grid) -- forced to list when quiet mode is on
   const { viewMode, setViewMode, isGridDisabled } = useCatalogViewMode(effectiveQuietMode)
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { activeQuery, debouncedFilters, debouncedSearchQuery } = useCatalogDebouncedFilters(searchQuery, submittedQuery, filters as any)
 
   // URL params for year filters (not common enough to warrant useState initializers)

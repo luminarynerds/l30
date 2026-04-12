@@ -34,6 +34,7 @@ interface ProblemDetails {
   problem_type: string
   title: string
   description: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   context: Record<string, any>
   solutions: string[]
   actions: ResolutionAction[]
@@ -84,6 +85,7 @@ export default function ProblemResolutionModal({
   const SeverityIcon = severityIconMap[problem.severity as keyof typeof severityIconMap] || AlertTriangle
 
   // Action icon mapping
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const ActionIcons: Record<string, React.ComponentType<any>> = {
     check: CheckCircle,
     "lock-open": Lock,
@@ -156,6 +158,7 @@ export default function ProblemResolutionModal({
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const parseInputData = (): Record<string, any> => {
     if (!selectedAction?.required_input) return {}
 

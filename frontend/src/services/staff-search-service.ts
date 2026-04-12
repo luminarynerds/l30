@@ -120,7 +120,7 @@ export class StaffSearchService {
       searches = searches.slice(0, MAX_RECENT_SEARCHES);
 
       localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(searches));
-    } catch (error) {
+    } catch (_error) {
       Sentry.captureMessage('Failed to save recent search:', 'warning');
     }
   }
@@ -131,7 +131,7 @@ export class StaffSearchService {
   clearRecentSearches(): void {
     try {
       localStorage.removeItem(RECENT_SEARCHES_KEY);
-    } catch (error) {
+    } catch (_error) {
       Sentry.captureMessage('Failed to clear recent searches:', 'warning');
     }
   }
@@ -144,7 +144,7 @@ export class StaffSearchService {
       let searches = this.getLocalRecentSearches();
       searches = searches.filter(s => s !== query);
       localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(searches));
-    } catch (error) {
+    } catch (_error) {
       Sentry.captureMessage('Failed to remove recent search:', 'warning');
     }
   }

@@ -64,7 +64,7 @@ export default function StaffLCSHPage(): React.ReactElement {
       if (data.results?.length === 0) {
         toast("No results found", { icon: "🔍" })
       }
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error("Search failed")
     } finally {
       setIsSearching(false)
@@ -84,7 +84,7 @@ export default function StaffLCSHPage(): React.ReactElement {
         // Fallback to basic info
         setSelectedSubject(subject)
       }
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       setSelectedSubject(subject)
     } finally {
       setIsLoadingDetails(false)

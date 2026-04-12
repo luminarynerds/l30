@@ -333,6 +333,7 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
                 />
                 <Tooltip
                   contentStyle={{ backgroundColor: 'var(--tw-bg-opacity, #fff)', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '0.75rem' }}
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   formatter={((value: number) => [`$${value.toFixed(2)}`, 'Earnings']) as any}
                   labelFormatter={(d) => new Date(d).toLocaleDateString()}
                 />

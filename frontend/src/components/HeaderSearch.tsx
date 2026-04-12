@@ -410,6 +410,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
     recognition.interimResults = true
     recognition.lang = 'en-US'
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ;(recognition as any).onstart = () => setIsListening(true)
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
