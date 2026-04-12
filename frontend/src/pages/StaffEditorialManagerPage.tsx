@@ -78,9 +78,29 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteEditorialFeature(id),
+    onMutate: async (deletedId) => {
+      await qc.cancelQueries({ queryKey: ['staff-editorial-features'] })
+      const queryKey = ['staff-editorial-features']
+      const previous = qc.getQueryData<EditorialFeatureResponse[] | { items: EditorialFeatureResponse[] }>(queryKey)
+      if (previous) {
+        const isArray = Array.isArray(previous)
+        const items = isArray ? previous : (previous as any)?.items ?? []
+        const filtered = items.filter((f: { id: number }) => f.id !== deletedId)
+        const newData = isArray ? filtered : { ...previous, items: filtered }
+        qc.setQueryData(queryKey, newData)
+      }
+      return { previous, queryKey }
+    },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['staff-editorial-features'] })
       setDeleteConfirmId(null)
+    },
+    onError: (_err, _id, context) => {
+      if (context?.previous) {
+        qc.setQueryData(context.queryKey, context.previous)
+      }
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['staff-editorial-features'] })
     },
   })
 
@@ -199,8 +219,8 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
                 features.sort((a, b) => a.display_priority - b.display_priority).map((f) => (
                   <tr key={f.id} className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-lsc-dark dark:text-lsc-cream line-clamp-1">{f.title}</div>
-                      {f.subtitle && <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 line-clamp-1">{f.subtitle}</div>}
+                      <div className="font-medium text-lsc-dark dark:text-lsc-cream line-clamp-1" title={f.title}>{f.title}</div>
+                      {f.subtitle && <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 line-clamp-1" title={f.subtitle}>{f.subtitle}</div>}
                     </td>
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{f.feature_type?.label || '-'}</td>
                     <td className="px-4 py-3">
