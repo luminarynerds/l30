@@ -578,9 +578,7 @@ async def delete_patron_note(
         )
 
     # Soft delete
-    note.is_deleted = True
-    note.deleted_at = datetime.now(timezone.utc)
-    note.deleted_by_id = staff_user.id
+    note.soft_delete(user_id=staff_user.id)
 
     await db.commit()
 

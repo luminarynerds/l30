@@ -788,12 +788,10 @@ class TestSensitiveStaffNotes:
         await test_db.flush()
 
         # Soft delete
-        note.is_deleted = True
-        note.deleted_at = datetime.now(timezone.utc)
-        note.deleted_by_id = staff.id
+        note.soft_delete(user_id=staff.id)
 
         assert note.is_deleted is True
-        assert note.deleted_by_id is not None
+        assert note.deleted_by_user_id is not None
         # Content is still in the DB for audit but won't display
 
     @pytest.mark.integration
