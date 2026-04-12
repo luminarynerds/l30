@@ -164,6 +164,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
       { to: '/help-guide', label: 'Life Situations & Community Help', icon: Heart },
       ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/parent-mentors', label: 'Parent Mentors', icon: Heart }] : []),
     ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [t, isFeatureEnabled]
   )
 

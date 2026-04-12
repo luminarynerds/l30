@@ -134,7 +134,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
       {/* Expand details button */}
       <button
         onClick={() => setShowDetails(!showDetails)}
-        className="absolute top-4 right-4 p-1 text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 rounded"
+        className="absolute top-4 right-4 p-1 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 rounded"
         aria-expanded={showDetails}
         aria-label={showDetails ? 'Hide details' : 'Show details'}
       >

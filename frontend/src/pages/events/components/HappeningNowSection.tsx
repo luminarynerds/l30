@@ -89,7 +89,7 @@ export default function HappeningNowSection({
       {thisWeekEvents.length > 0 && (
         <div className={`rounded-xl p-4 border ${settings.quietMode ? "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700" : "bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-900/20 dark:via-indigo-900/20 dark:to-purple-900/20 border-earth-200 dark:border-earth-700/50"}`}>
           <div className="flex items-center gap-2 mb-3">
-            <Calendar className="w-5 h-5 text-earth-500 dark:text-lsc-orange-light" aria-hidden="true" />
+            <Calendar className="w-5 h-5 text-earth-600 dark:text-lsc-orange-light" aria-hidden="true" />
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               {t('events.thisWeek')}
             </h2>

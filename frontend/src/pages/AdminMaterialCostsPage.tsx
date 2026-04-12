@@ -361,7 +361,7 @@ function CostEntriesTab({
       {/* Toolbar */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-300" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-600 dark:text-earth-300" />
           <input
             type="text"
             placeholder="Search cost entries..."
@@ -438,7 +438,7 @@ function CostEntriesTab({
                   <tr key={cost.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50">
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
-                        <DollarSign className="h-5 w-5 text-earth-500 dark:text-earth-300" />
+                        <DollarSign className="h-5 w-5 text-earth-600 dark:text-earth-300" />
                         <div>
                           <p className="font-medium text-earth-900 dark:text-white">
                             {cost.format_name}
@@ -484,7 +484,7 @@ function CostEntriesTab({
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => setEditingEntry(cost)}
-                          className="p-2 text-earth-500 dark:text-earth-300 hover:text-lsc-orange"
+                          className="p-2 text-earth-600 dark:text-earth-300 hover:text-lsc-orange"
                           title="Edit"
                         >
                           <Edit className="h-4 w-4" />
@@ -496,7 +496,7 @@ function CostEntriesTab({
                                 deleteMutation.mutate(cost.id)
                               }
                             }}
-                            className="p-2 text-earth-500 dark:text-earth-300 hover:text-red-600"
+                            className="p-2 text-earth-600 dark:text-earth-300 hover:text-red-600"
                             title="Delete"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -614,7 +614,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
           <h2 className="text-xl font-bold text-earth-900 dark:text-white">
             {entry ? 'Edit Cost Entry' : 'Create Cost Entry'}
           </h2>
-          <button onClick={onClose} className="text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
+          <button onClick={onClose} className="text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
             <X className="h-6 w-6" />
           </button>
         </div>
@@ -1020,7 +1020,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
                   <div className="flex gap-1">
                     <button
                       onClick={() => setEditingCategory(category)}
-                      className="p-1 text-earth-500 dark:text-earth-300 hover:text-lsc-orange"
+                      className="p-1 text-earth-600 dark:text-earth-300 hover:text-lsc-orange"
                     >
                       <Edit className="h-4 w-4" />
                     </button>
@@ -1031,7 +1031,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
                             deleteMutation.mutate(category.id)
                           }
                         }}
-                        className="p-1 text-earth-500 dark:text-earth-300 hover:text-red-600"
+                        className="p-1 text-earth-600 dark:text-earth-300 hover:text-red-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

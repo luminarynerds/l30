@@ -71,6 +71,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, startDate, endDate, location])
 
   useEffect(() => {

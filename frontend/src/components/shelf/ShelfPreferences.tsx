@@ -8,7 +8,7 @@ export default function ShelfPreferences() {
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-4 mb-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-4 mb-6">
       <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
         Display Preferences
       </h3>

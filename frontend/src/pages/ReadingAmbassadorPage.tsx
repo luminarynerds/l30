@@ -36,12 +36,14 @@ export default function ReadingAmbassadorPage() {
 
   useEffect(() => {
     fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
     if (selectedSchoolId) {
       fetchCertifications()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSchoolId])
 
   const fetchSchools = async () => {
@@ -235,7 +237,7 @@ export default function ReadingAmbassadorPage() {
             {filteredCerts.map((cert) => (
               <div
                 key={cert.id}
-                className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition"
+                className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
               >
                 <div className="flex justify-between items-start mb-4">
                   <div>
@@ -311,7 +313,7 @@ export default function ReadingAmbassadorPage() {
         {/* Certificate Detail Modal */}
         {showCertModal && selectedCert && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-2xl w-full p-8 my-8">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full p-8 my-8">
               <h2 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
                 Reading Ambassador Certificate
               </h2>

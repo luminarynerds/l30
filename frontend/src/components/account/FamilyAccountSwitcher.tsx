@@ -88,7 +88,7 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-md transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-earth-700 dark:text-earth-200 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
         title="Family Accounts"
       >
         <Users className="w-4 h-4" />
@@ -121,7 +121,7 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
                       {getRelationshipLabel(account.relationship)}
                     </span>
                   </div>
-                  <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                     Additional accounts can be managed from the Family tab.
                   </p>
                 </div>
@@ -132,6 +132,7 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
       )}
 
       {isOpen && (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <div
           className="fixed inset-0 z-40"
           onClick={() => setIsOpen(false)}

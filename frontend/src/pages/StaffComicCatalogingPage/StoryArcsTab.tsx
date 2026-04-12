@@ -179,7 +179,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
 
       {/* Arc List */}
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-300" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-600 dark:text-earth-300" /></div>
       ) : !selectedSeriesId ? (
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           Select a series to view its story arcs.
@@ -213,7 +213,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
                     {arc.crossover_event_name && ` | Event: ${arc.crossover_event_name}`}
                   </p>
                   {arc.description && (
-                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 line-clamp-2" title={arc.description}>{arc.description}</p>
+                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 line-clamp-2" title={arc.description}>{arc.description}</p>
                   )}
                   {arc.skip_notes && (
                     <p className="text-xs text-amber-600 mt-1 italic">Skip note: {arc.skip_notes}</p>

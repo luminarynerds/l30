@@ -143,6 +143,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
         'You understand it will be publicly accessible',
       ],
     },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [t])
 
   useEffect(() => {
@@ -174,6 +175,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
     }
 
     loadData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const faqs = [

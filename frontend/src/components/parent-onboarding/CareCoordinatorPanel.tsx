@@ -101,7 +101,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
             <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
               Care Assignment
             </h3>
-            <p className="text-sm text-earth-500 dark:text-earth-400 mt-0.5">
+            <p className="text-sm text-earth-600 dark:text-earth-400 mt-0.5">
               {assignment.patron_name}
             </p>
           </div>
@@ -166,7 +166,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
         </h4>
 
         {checkIns.length === 0 ? (
-          <p className="text-sm text-earth-500 dark:text-earth-400 italic">
+          <p className="text-sm text-earth-600 dark:text-earth-400 italic">
             No check-ins recorded yet.
           </p>
         ) : (
@@ -185,11 +185,11 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
 
                     <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs text-earth-500 dark:text-earth-400">
+                        <span className="text-xs text-earth-600 dark:text-earth-400">
                           {formatDate(ci.check_in_date)}
                         </span>
                         <div className="flex items-center gap-2">
-                          <span className="flex items-center gap-1 text-xs text-earth-500 dark:text-earth-400 capitalize">
+                          <span className="flex items-center gap-1 text-xs text-earth-600 dark:text-earth-400 capitalize">
                             <MethodIcon className="w-3 h-3" />
                             {ci.method.replace('_', ' ')}
                           </span>
@@ -260,11 +260,11 @@ function DetailItem({
     <div className="flex items-start gap-2">
       <Icon
         className={`w-4 h-4 mt-0.5 flex-shrink-0 ${
-          highlight ? 'text-red-500' : 'text-earth-400 dark:text-earth-500'
+          highlight ? 'text-red-500' : 'text-earth-600 dark:text-earth-500'
         }`}
       />
       <div>
-        <p className="text-xs text-earth-500 dark:text-earth-400">{label}</p>
+        <p className="text-xs text-earth-600 dark:text-earth-400">{label}</p>
         <p
           className={`text-sm font-medium ${
             highlight

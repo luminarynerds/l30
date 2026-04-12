@@ -79,6 +79,7 @@ export function AudiobookPlayerComponent({
       })
     }
     setIsPlaying(!isPlaying)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPlaying])
 
   const skip = useCallback((seconds: number) => {

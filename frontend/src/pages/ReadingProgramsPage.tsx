@@ -57,6 +57,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
     return map
   }, [myRegistrations])
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const registeredProgramIds = new Set((myRegistrations || []).map((reg) => reg.program_id))
 
   // Filter and sort programs

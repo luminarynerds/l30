@@ -120,7 +120,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
         {activeTab === 'all' && (
           <div className="max-w-2xl mx-auto mb-8">
             <div className="relative">
-              <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-300" />
+              <Search aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-600 dark:text-earth-300" />
               <input
                 type="text"
                 value={searchQuery}
@@ -281,7 +281,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                         <HelpCircle className="w-5 h-5 text-lsc-orange flex-shrink-0" />
                         <span className="font-medium text-earth-900 dark:text-earth-100">{faq.title}</span>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-300 transition-transform group-open:rotate-90" />
+                      <ChevronRight className="w-5 h-5 text-earth-600 dark:text-earth-300 transition-transform group-open:rotate-90" />
                     </summary>
                     <div className="px-4 pb-4 pl-12">
                       <p className="text-earth-600 dark:text-earth-300 whitespace-pre-wrap">{faq.content}</p>
@@ -393,7 +393,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 </div>
                 {selectedEntry.tags && (Array.isArray(selectedEntry.tags) ? selectedEntry.tags : [selectedEntry.tags]).length > 0 && (
                   <div className="mt-6 flex items-center gap-2 flex-wrap">
-                    <Tag aria-hidden="true" className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+                    <Tag aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                     {(Array.isArray(selectedEntry.tags) ? selectedEntry.tags : [selectedEntry.tags]).map((tag: string) => (
                       <span key={tag} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-sm text-earth-600 dark:text-earth-300">
                         {tag}

@@ -32,6 +32,7 @@ export default function BoardReportTemplatesPage() {
 
   useEffect(() => {
     fetchTemplates();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchTemplates = async () => {
@@ -251,6 +252,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
     if (templateId) {
       fetchTemplate();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templateId]);
 
   const fetchTemplate = async () => {

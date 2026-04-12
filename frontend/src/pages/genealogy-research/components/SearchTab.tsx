@@ -45,7 +45,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
     note: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
   }
   const typeIcons: Record<string, React.ReactNode> = {
-    person: <Users className="w-4 h-4 text-earth-500" />,
+    person: <Users className="w-4 h-4 text-earth-600" />,
     document: <FileText className="w-4 h-4 text-amber-500" />,
     note: <MessageSquare className="w-4 h-4 text-purple-500" />,
   }
@@ -63,7 +63,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
       <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
         <div className="flex gap-3 mb-4">
           <div className="flex-1 relative">
-            <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-earth-500 dark:text-earth-300" />
+            <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-earth-600 dark:text-earth-300" />
             <input
               type="text"
               value={query}
@@ -110,7 +110,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <Search className="w-12 h-12 mx-auto text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300">No results found for "{query}"</p>
-          <p className="text-earth-500 dark:text-earth-300 text-sm mt-1">{t('genealogyResearchPageContent.tryDifferentSearchTermsOr')}</p>
+          <p className="text-earth-600 dark:text-earth-300 text-sm mt-1">{t('genealogyResearchPageContent.tryDifferentSearchTermsOr')}</p>
         </div>
       ) : results.length > 0 ? (
         <div className="space-y-3">
@@ -120,7 +120,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
               className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 mt-0.5">
-                  {typeIcons[result.result_type] || <FileText className="w-4 h-4 text-earth-500 dark:text-earth-300" />}
+                  {typeIcons[result.result_type] || <FileText className="w-4 h-4 text-earth-600 dark:text-earth-300" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
@@ -129,7 +129,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
                       {result.result_type}
                     </span>
                     {result.relevance_score > 0 && (
-                      <span className="text-xs text-earth-500 dark:text-earth-300">
+                      <span className="text-xs text-earth-600 dark:text-earth-300">
                         {Math.round(result.relevance_score * 100)}% relevance
                       </span>
                     )}

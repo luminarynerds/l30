@@ -134,7 +134,7 @@ export function ReadingOrderTab() {
 
       {/* Events List */}
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-300" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-600 dark:text-earth-300" /></div>
       ) : events.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           No reading order events yet. Create one to track crossover storylines.
@@ -153,7 +153,7 @@ export function ReadingOrderTab() {
                       </span>
                     )}
                   </div>
-                  <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-300 mt-1">
+                  <div className="flex gap-3 text-xs text-earth-600 dark:text-earth-300 mt-1">
                     {event.total_issues && <span>{event.total_issues} issues</span>}
                     {event.start_date && <span>Start: {new Date(event.start_date).toLocaleDateString()}</span>}
                     {event.end_date && <span>End: {new Date(event.end_date).toLocaleDateString()}</span>}
@@ -162,12 +162,12 @@ export function ReadingOrderTab() {
                     <p className="text-sm text-earth-600 dark:text-earth-300 mt-2 line-clamp-2" title={event.description}>{event.description}</p>
                   )}
                   {event.primary_series && event.primary_series.length > 0 && (
-                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
+                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                       Primary series: {event.primary_series.join(", ")}
                     </p>
                   )}
                   {event.crossover_series && event.crossover_series.length > 0 && (
-                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
+                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                       Also includes: {event.crossover_series.join(", ")}
                     </p>
                   )}

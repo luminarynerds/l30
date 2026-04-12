@@ -42,6 +42,7 @@ export function PatronSearchBar({
             <select
               value={statusFilter}
               onChange={(e) => onStatusFilterChange(e.target.value as StatusFilter)}
+              aria-label="Filter patrons by status"
               className="pl-9 pr-8 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer"
             >
               <option value="all">All Patrons</option>

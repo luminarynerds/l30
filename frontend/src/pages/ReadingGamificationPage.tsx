@@ -345,19 +345,19 @@ export default function ReadingGamificationPage(): React.ReactElement {
                       <div className={`w-14 h-14 rounded-full flex items-center justify-center ${
                         achievement?.earned ? 'bg-lsc-orange text-white' : 'bg-earth-200 dark:bg-earth-700'
                       }`}>
-                        <Medal className={`w-7 h-7 ${achievement?.earned ? '' : 'text-earth-500 dark:text-earth-300'}`} />
+                        <Medal className={`w-7 h-7 ${achievement?.earned ? '' : 'text-earth-600 dark:text-earth-300'}`} />
                       </div>
                       <div className="flex-1">
                         <h4 className="font-semibold text-earth-900 dark:text-earth-100">{achievement?.name}</h4>
                         <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{achievement?.description}</p>
-                        <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">{achievement?.xp ?? 0} XP</p>
+                        <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{achievement?.xp ?? 0} XP</p>
                         {achievement?.earned && achievement?.earned_at ? (
                           <p className="text-xs text-green-600 dark:text-green-400 mt-2 flex items-center gap-1">
                             <Star className="w-3 h-3" />
                             Earned {new Date(achievement.earned_at).toLocaleDateString()}
                           </p>
                         ) : !achievement?.earned ? (
-                          <p className="text-xs text-earth-500 dark:text-earth-400 mt-2">Not yet earned</p>
+                          <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">Not yet earned</p>
                         ) : null}
                       </div>
                     </div>

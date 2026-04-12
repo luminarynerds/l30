@@ -128,7 +128,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
 
           <time
             dateTime={session.scheduled_start}
-            className="text-xs text-earth-500 dark:text-earth-400 whitespace-nowrap"
+            className="text-xs text-earth-600 dark:text-earth-400 whitespace-nowrap"
           >
             {formatSessionDate(session.scheduled_start)}
           </time>
@@ -163,14 +163,14 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
 
         {/* Description */}
         {session.description && (
-          <p className="text-sm text-earth-500 dark:text-earth-400 line-clamp-2 mb-4" title={session.description}>
+          <p className="text-sm text-earth-600 dark:text-earth-400 line-clamp-2 mb-4" title={session.description}>
             {session.description}
           </p>
         )}
 
         {/* Footer: time + question stats */}
         <div className="flex items-center justify-between gap-4 pt-3 border-t border-earth-100 dark:border-earth-700">
-          <div className="flex items-center gap-1.5 text-xs text-earth-500 dark:text-earth-400">
+          <div className="flex items-center gap-1.5 text-xs text-earth-600 dark:text-earth-400">
             <Clock className="w-3.5 h-3.5" aria-hidden="true" />
             <span>
               {formatSessionTime(session.scheduled_start)} &ndash;{' '}
@@ -178,7 +178,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-earth-500 dark:text-earth-400">
+          <div className="flex items-center gap-3 text-xs text-earth-600 dark:text-earth-400">
             <span className="flex items-center gap-1">
               <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
               {session.total_questions} {session.total_questions === 1 ? 'question' : 'questions'}
@@ -245,6 +245,7 @@ function AmasPageContent() {
     staleTime: 30_000, // 30s — sessions can go live at any time
   })
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const sessions = data?.items ?? []
 
   // Sort: live first, then upcoming (by date asc), then grace_period, then archived (by date desc)
@@ -337,7 +338,7 @@ function AmasPageContent() {
           <p className="text-earth-600 dark:text-earth-300 text-lg mb-1">
             Unable to load AMA sessions
           </p>
-          <p className="text-sm text-earth-500 dark:text-earth-400">
+          <p className="text-sm text-earth-600 dark:text-earth-400">
             Please try again later. If this continues, contact the library.
           </p>
         </div>
@@ -368,7 +369,7 @@ function AmasPageContent() {
                   ? 'No upcoming sessions scheduled'
                   : 'No past sessions to show'}
           </h3>
-          <p className="text-sm text-earth-500 dark:text-earth-400 max-w-md mx-auto">
+          <p className="text-sm text-earth-600 dark:text-earth-400 max-w-md mx-auto">
             {filter === 'all' || filter === 'upcoming'
               ? 'Author Q&A sessions will appear here once scheduled by our team. Check back soon!'
               : filter === 'live'

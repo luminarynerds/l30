@@ -81,6 +81,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
         })
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [confirmActions, undoEnabled, undoWindowSeconds, shouldConfirm]
   )
 
@@ -169,6 +170,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
         setIsLoading(false)
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [undoWindowSeconds]
   )
 

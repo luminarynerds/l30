@@ -85,6 +85,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchDeadlines = useCallback(async () => {
@@ -99,6 +100,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
     } catch (error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToLoadDeadlines'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchAlerts = useCallback(async () => {
@@ -113,6 +115,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
     } catch (error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToLoadAlerts'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchStateDetails = useCallback(async (stateCode: string) => {
@@ -127,6 +130,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
     } catch (error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToLoadStateDetails'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   useEffect(() => {

@@ -181,7 +181,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                   {new Date().toLocaleTimeString()}
                 </p>
               </div>
-              <Clock className="w-10 h-10 text-earth-500 opacity-20" />
+              <Clock className="w-10 h-10 text-earth-600 opacity-20" />
             </div>
           </div>
         </div>
@@ -190,7 +190,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
         <div className="space-y-4">
           {activeAlertsLoading && activeAlerts.length === 0 ? (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-earth-500 dark:text-earth-300 mx-auto mb-4" />
+              <Loader2 className="w-8 h-8 animate-spin text-earth-600 dark:text-earth-300 mx-auto mb-4" />
               <p className="text-earth-600 dark:text-earth-300">Loading active alerts...</p>
             </div>
           ) : activeAlerts.length === 0 ? (
@@ -266,7 +266,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                     </div>
 
                     {/* Expand Indicator */}
-                    <div className="text-earth-500 dark:text-earth-300">
+                    <div className="text-earth-600 dark:text-earth-300">
                       {expandedAlert === alert.id ? '▼' : '▶'}
                     </div>
                   </div>

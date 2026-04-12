@@ -154,7 +154,7 @@ export default function AdminIndieCardsPage() {
             <h2 className="font-semibold text-lsc-header dark:text-earth-100">Issue New Card</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-earth-500 mb-1">Ebook ID *</label>
+                <label className="block text-xs text-earth-600 mb-1">Ebook ID *</label>
                 <input
                   type="number"
                   value={ebookId}
@@ -164,7 +164,7 @@ export default function AdminIndieCardsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs text-earth-500 mb-1">Owner ID (optional)</label>
+                <label className="block text-xs text-earth-600 mb-1">Owner ID (optional)</label>
                 <input
                   type="number"
                   value={ownerId}
@@ -174,7 +174,7 @@ export default function AdminIndieCardsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs text-earth-500 mb-1">Edition</label>
+                <label className="block text-xs text-earth-600 mb-1">Edition</label>
                 <select
                   value={edition}
                   onChange={(e) => setEdition(e.target.value as typeof edition)}
@@ -212,37 +212,37 @@ export default function AdminIndieCardsPage() {
 
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-600" />
           <input
             type="text"
             placeholder="Search by title, author, or serial..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-            className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
           />
         </div>
 
         {/* Cards table */}
         {isLoading ? (
           <div className="text-center py-12">
-            <Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" />
+            <Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-600" />
           </div>
         ) : !data?.cards.length ? (
-          <div className="text-center py-12 text-earth-500">No cards found</div>
+          <div className="text-center py-12 text-earth-600">No cards found</div>
         ) : (
           <div className="space-y-3">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-earth-200 dark:border-earth-700 text-left">
-                    <th className="pb-2 font-medium text-earth-500 w-12"></th>
-                    <th className="pb-2 font-medium text-earth-500">Title / Author</th>
-                    <th className="pb-2 font-medium text-earth-500">Serial</th>
-                    <th className="pb-2 font-medium text-earth-500">Edition</th>
-                    <th className="pb-2 font-medium text-earth-500 text-right">Print #</th>
-                    <th className="pb-2 font-medium text-earth-500">Owner ID</th>
-                    <th className="pb-2 font-medium text-earth-500">Issued</th>
-                    <th className="pb-2 font-medium text-earth-500 text-right">Actions</th>
+                    <th className="pb-2 font-medium text-earth-600 w-12"></th>
+                    <th className="pb-2 font-medium text-earth-600">Title / Author</th>
+                    <th className="pb-2 font-medium text-earth-600">Serial</th>
+                    <th className="pb-2 font-medium text-earth-600">Edition</th>
+                    <th className="pb-2 font-medium text-earth-600 text-right">Print #</th>
+                    <th className="pb-2 font-medium text-earth-600">Owner ID</th>
+                    <th className="pb-2 font-medium text-earth-600">Issued</th>
+                    <th className="pb-2 font-medium text-earth-600 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-earth-100 dark:divide-earth-700">
@@ -253,13 +253,13 @@ export default function AdminIndieCardsPage() {
                           {card.cached_cover_url ? (
                             <img src={card.cached_cover_url} alt="" className="w-full h-full object-cover" />
                           ) : (
-                            <CreditCard className="h-4 w-4 text-earth-400" />
+                            <CreditCard className="h-4 w-4 text-earth-600" />
                           )}
                         </div>
                       </td>
                       <td className="py-2 pr-3 max-w-xs">
                         <div className="font-medium truncate" title={card.cached_title ?? '\u2014'}>{card.cached_title ?? '\u2014'}</div>
-                        <div className="text-xs text-earth-500 truncate" title={card.cached_author_name ?? ''}>{card.cached_author_name ?? ''}</div>
+                        <div className="text-xs text-earth-600 truncate" title={card.cached_author_name ?? ''}>{card.cached_author_name ?? ''}</div>
                       </td>
                       <td className="py-2 pr-3 font-mono text-xs whitespace-nowrap">{card.serial_number}</td>
                       <td className="py-2 pr-3">
@@ -272,9 +272,9 @@ export default function AdminIndieCardsPage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-2 pr-3 text-right text-earth-500">{card.print_count}</td>
-                      <td className="py-2 pr-3 text-earth-500">{card.owner_id ?? '\u2014'}</td>
-                      <td className="py-2 pr-3 text-xs text-earth-500 whitespace-nowrap">
+                      <td className="py-2 pr-3 text-right text-earth-600">{card.print_count}</td>
+                      <td className="py-2 pr-3 text-earth-600">{card.owner_id ?? '\u2014'}</td>
+                      <td className="py-2 pr-3 text-xs text-earth-600 whitespace-nowrap">
                         {card.issued_at ? new Date(card.issued_at).toLocaleDateString() : '\u2014'}
                       </td>
                       <td className="py-2">
@@ -294,7 +294,7 @@ export default function AdminIndieCardsPage() {
                             onClick={() => fileInputRefs.current[card.id]?.click()}
                             disabled={uploadingCardId === card.id}
                             title="Upload art"
-                            className="p-1.5 rounded text-earth-500 hover:bg-earth-100 dark:hover:bg-earth-700 disabled:opacity-50"
+                            className="p-1.5 rounded text-earth-600 hover:bg-earth-100 dark:hover:bg-earth-700 disabled:opacity-50"
                           >
                             {uploadingCardId === card.id ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -326,7 +326,7 @@ export default function AdminIndieCardsPage() {
                 >
                   Previous
                 </button>
-                <span className="text-sm text-earth-500">Page {page} of {totalPages}</span>
+                <span className="text-sm text-earth-600">Page {page} of {totalPages}</span>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
@@ -343,9 +343,9 @@ export default function AdminIndieCardsPage() {
       {/* Delete confirmation modal */}
       {confirmDeleteId !== null && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-sm w-full mx-4 shadow-xl">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-sm w-full mx-4 shadow-lg">
             <h3 className="text-lg font-semibold text-lsc-header dark:text-earth-100 mb-2">Delete Card?</h3>
-            <p className="text-sm text-earth-500 mb-6">
+            <p className="text-sm text-earth-600 mb-6">
               This will permanently delete card #{confirmDeleteId}. This action cannot be undone.
             </p>
             <div className="flex gap-3">

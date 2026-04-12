@@ -45,7 +45,7 @@ const DOC_TYPE_ICONS: Record<string, React.ReactNode> = {
 }
 
 function getDocIcon(docType: string) {
-  return DOC_TYPE_ICONS[docType] || <FileText className="w-5 h-5 text-earth-500" />
+  return DOC_TYPE_ICONS[docType] || <FileText className="w-5 h-5 text-earth-600" />
 }
 
 export default function GenealogyDocumentsPage({ projectId }: GenealogyDocumentsPageProps) {
@@ -80,6 +80,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
     } finally {
       setLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, typeFilter, search])
 
   const loadPendingLinks = useCallback(async () => {
@@ -92,6 +93,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
     } finally {
       setLinksLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
   useEffect(() => {
@@ -201,7 +203,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
           <div className="flex gap-3 flex-wrap">
             <div className="flex-1 min-w-[200px]">
               <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-500 dark:text-earth-300" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-600 dark:text-earth-300" />
                 <input
                   type="text"
                   value={search}
@@ -336,7 +338,7 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
       </div>
 
       {doc.document_date && (
-        <p className="text-xs text-earth-500 dark:text-earth-300 mb-2 flex items-center gap-1">
+        <p className="text-xs text-earth-600 dark:text-earth-300 mb-2 flex items-center gap-1">
           <Clock className="w-3 h-3" /> {doc.document_date}
         </p>
       )}
@@ -354,7 +356,7 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
             <button
               onClick={onOCR}
               disabled={ocrLoading}
-              className="p-1.5 text-earth-500 hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded text-xs flex items-center gap-1 disabled:opacity-50"
+              className="p-1.5 text-earth-600 hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded text-xs flex items-center gap-1 disabled:opacity-50"
               title="Run OCR"
             >
               {ocrLoading ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
@@ -379,7 +381,7 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
                 style={{ width: `${doc.ocr_confidence * 100}%` }}
               />
             </div>
-            <span className="text-[10px] text-earth-500 dark:text-earth-300">{Math.round(doc.ocr_confidence * 100)}% OCR</span>
+            <span className="text-[10px] text-earth-600 dark:text-earth-300">{Math.round(doc.ocr_confidence * 100)}% OCR</span>
           </div>
         </div>
       )}
@@ -417,7 +419,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
 
       {processing.length > 0 && (
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
-          <Loader className="w-4 h-4 animate-spin text-earth-500 flex-shrink-0" />
+          <Loader className="w-4 h-4 animate-spin text-earth-600 flex-shrink-0" />
           <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
             {processing.length} document{processing.length !== 1 ? 's are' : ' is'} currently being processed by OCR. Results will appear shortly.
           </p>
@@ -441,7 +443,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => onViewDoc(doc)} className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded">
+                  <button onClick={() => onViewDoc(doc)} className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" aria-label="View document">
                     <Eye className="w-4 h-4" />
                   </button>
                   <button
@@ -544,7 +546,7 @@ function RecordLinkingTab({ projectId: _projectId, links, persons, documents, lo
   }
 
   function getEntityIcon(personId: number | null, docId: number | null) {
-    if (personId) return <Users className="w-4 h-4 text-earth-500" />
+    if (personId) return <Users className="w-4 h-4 text-earth-600" />
     if (docId) return <FileText className="w-4 h-4 text-amber-500" />
     return null
   }
@@ -620,7 +622,7 @@ function RecordLinkingTab({ projectId: _projectId, links, persons, documents, lo
                         {getEntityIcon(link.source_person_id, link.source_document_id)}
                         {getEntityName(link.source_person_id, link.source_document_id)}
                       </div>
-                      <span className="text-earth-500 dark:text-earth-300">matches</span>
+                      <span className="text-earth-600 dark:text-earth-300">matches</span>
                       <div className="flex items-center gap-1.5 font-medium text-earth-900 dark:text-white">
                         {getEntityIcon(link.target_person_id, link.target_document_id)}
                         {getEntityName(link.target_person_id, link.target_document_id)}
@@ -628,7 +630,7 @@ function RecordLinkingTab({ projectId: _projectId, links, persons, documents, lo
                     </div>
                     {matchReasons.length > 0 && (
                       <div className="flex gap-1.5 mt-2 flex-wrap">
-                        <span className="text-xs text-earth-500 dark:text-earth-300">Matched on:</span>
+                        <span className="text-xs text-earth-600 dark:text-earth-300">Matched on:</span>
                         {matchReasons.map((reason, i) => (
                           <span key={i} className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded">
                             {reason}
@@ -832,7 +834,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
               <p className="text-sm text-earth-600 dark:text-earth-300 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 text-earth-500 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded">
+          <button onClick={onClose} className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" aria-label="Close">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -900,7 +902,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
         <div className="border-t border-earth-200 dark:border-earth-700 pt-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-medium text-earth-900 dark:text-white flex items-center gap-2">
-              <Link2 className="w-4 h-4 text-earth-500" />
+              <Link2 className="w-4 h-4 text-earth-600" />
               Link People to Document
             </h3>
             <button onClick={() => setShowLinkPerson(!showLinkPerson)}
@@ -948,7 +950,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wide">{label}</p>
+      <p className="text-[10px] font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wide">{label}</p>
       <p className="text-sm text-earth-800 dark:text-earth-200">{value}</p>
     </div>
   )

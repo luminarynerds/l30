@@ -26,7 +26,7 @@ export function QuickActionCard({
       to={to}
       className={`flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors relative ${className}`}
     >
-      <div className={`w-12 h-12 ${iconBgColor} rounded-2xl flex items-center justify-center flex-shrink-0`}>
+      <div className={`w-12 h-12 ${iconBgColor} rounded-xl flex items-center justify-center flex-shrink-0`}>
         <Icon className="w-6 h-6 text-white" />
       </div>
       <div className="flex-1 min-w-0">

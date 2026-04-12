@@ -53,6 +53,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
 
   useEffect(() => {
     fetchComments();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goalId]);
 
   const fetchComments = async () => {

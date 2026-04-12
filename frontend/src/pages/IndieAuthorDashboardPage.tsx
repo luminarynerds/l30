@@ -314,7 +314,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
             : 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800'
         )}>
           {isPending ? (
-            <Clock className="w-5 h-5 text-earth-500 flex-shrink-0 mt-0.5" />
+            <Clock className="w-5 h-5 text-earth-600 flex-shrink-0 mt-0.5" />
           ) : (
             <AlertCircle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
           )}

@@ -129,6 +129,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
 
   useEffect(() => {
     loadNotes()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, typeFilter, unresolvedOnly])
 
   async function loadNotes() {
@@ -169,7 +170,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
   }
 
   const noteTypeIcons: Record<string, React.ReactNode> = {
-    observation: <Eye className="w-4 h-4 text-earth-500" />,
+    observation: <Eye className="w-4 h-4 text-earth-600" />,
     hypothesis: <Lightbulb className="w-4 h-4 text-amber-500" />,
     brick_wall: <AlertTriangle className="w-4 h-4 text-red-500" />,
     breakthrough: <Star className="w-4 h-4 text-green-500" />,
@@ -222,7 +223,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
       {/* Filters */}
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[180px]">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-500 dark:text-earth-300" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-earth-600 dark:text-earth-300" />
           <input
             type="text"
             value={searchQuery}
@@ -247,7 +248,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
 
       {filteredNotes.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <MessageSquare className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
+          <MessageSquare className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300 mb-4">
             {notes.length === 0
               ? 'No research notes yet. Document your findings, hypotheses, and brick walls.'
@@ -267,7 +268,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
             } ${note.is_resolved ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 mt-0.5">
-                  {noteTypeIcons[note.note_type] || <MessageSquare className="w-4 h-4 text-earth-500 dark:text-earth-300" />}
+                  {noteTypeIcons[note.note_type] || <MessageSquare className="w-4 h-4 text-earth-600 dark:text-earth-300" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -286,7 +287,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
                     )}
                   </div>
                   <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 line-clamp-2" title={note.content}>{note.content}</p>
-                  <div className="flex items-center gap-3 mt-2 text-xs text-earth-500 dark:text-earth-300">
+                  <div className="flex items-center gap-3 mt-2 text-xs text-earth-600 dark:text-earth-300">
                     <span className="capitalize">{note.note_type.replace(/_/g, ' ')}</span>
                     <span>{new Date(note.created_at).toLocaleDateString()}</span>
                   </div>
@@ -294,14 +295,14 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
                 <div className="flex gap-1 flex-shrink-0">
                   <button
                     onClick={() => handleToggleResolved(note)}
-                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_resolved ? 'text-green-500' : 'text-earth-500 dark:text-earth-300'}`}
+                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_resolved ? 'text-green-500' : 'text-earth-600 dark:text-earth-300'}`}
                     title={note.is_resolved ? 'Mark unresolved' : 'Mark resolved'}
                   >
                     {note.is_resolved ? <CheckCircle className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
                   </button>
                   <button
                     onClick={() => handleTogglePinned(note)}
-                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_pinned ? 'text-amber-500' : 'text-earth-500 dark:text-earth-300'}`}
+                    className={`p-1.5 rounded hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 ${note.is_pinned ? 'text-amber-500' : 'text-earth-600 dark:text-earth-300'}`}
                     title={note.is_pinned ? 'Unpin' : 'Pin note'}
                   >
                     <Star className="w-4 h-4" />

@@ -59,6 +59,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
     }
 
     loadSyncData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
 
   useEffect(() => {
@@ -69,6 +70,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
     }, 5000)
 
     return () => clearInterval(interval)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRefresh])
 
   const loadSyncData = useCallback(async () => {
@@ -87,6 +89,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
         toast.error(t('emergencyOperationsDataSync.failedToLoadSyncData'))
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterEntityType, statistics])
 
   const handleCompleteSyncItem = async (itemId: number) => {
@@ -417,7 +420,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
               ))
             ) : (
               <div className="p-8 text-center text-earth-600 dark:text-earth-300">
-                <RefreshCw className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-3" />
+                <RefreshCw className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-3" />
                 <p className="font-semibold">{t('emergencyOperationsDataSync.noSyncItemsToDisplay')}</p>
                 <p className="text-sm mt-1">{t('emergencyOperationsDataSync.allPendingItemsHaveBeen')}</p>
               </div>

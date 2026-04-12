@@ -808,7 +808,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
       {/* Schedule Delivery Modal */}
       {showCreateDeliveryModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Schedule Delivery</h2>
@@ -923,7 +923,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
       {/* Create Route Modal */}
       {showCreateRouteModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Create Delivery Route</h2>
@@ -1035,7 +1035,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
       {/* Delivery Detail Modal */}
       {showDeliveryDetailModal && selectedDelivery && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Delivery Details</h2>

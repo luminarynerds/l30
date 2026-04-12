@@ -219,7 +219,7 @@ function StatCard({
     <div className={`${bg} rounded-xl p-4 text-center`}>
       <p className={`text-2xl font-bold tabular-nums ${color}`}>{value}</p>
       <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{label}</p>
-      {subValue && <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">{subValue}</p>}
+      {subValue && <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{subValue}</p>}
     </div>
   )
 }
@@ -329,7 +329,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
           </div>
           <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{entityType.description}</p>
         </div>
-        <div className="flex-shrink-0 ml-3">{isLoading ? <Loader2 className="w-4 h-4 animate-spin text-earth-500 dark:text-earth-300" /> : statusBadge()}</div>
+        <div className="flex-shrink-0 ml-3">{isLoading ? <Loader2 className="w-4 h-4 animate-spin text-earth-600 dark:text-earth-300" /> : statusBadge()}</div>
       </div>
 
       {progress?.progress && (
@@ -350,7 +350,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
             </p>
           )}
           {progress.progress.completed_at && (
-            <p className="text-xs text-earth-500 dark:text-earth-300">
+            <p className="text-xs text-earth-600 dark:text-earth-300">
               Completed: {new Date(progress.progress.completed_at).toLocaleString()}
             </p>
           )}
@@ -358,7 +358,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
       )}
 
       {!progress?.progress && !isLoading && (
-        <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
+        <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
           No embedding data yet. Run generation to get started.
         </p>
       )}
@@ -400,6 +400,7 @@ export default function AdminSemanticSearchPage() {
 
   useEffect(() => {
     return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       if (pollIntervalRef.current) clearInterval(pollIntervalRef.current)
     }
   }, [])
@@ -660,7 +661,7 @@ export default function AdminSemanticSearchPage() {
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs ${
                         ready
                           ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
-                          : 'bg-earth-50 dark:bg-earth-700/50 text-earth-500 dark:text-earth-300'
+                          : 'bg-earth-50 dark:bg-earth-700/50 text-earth-600 dark:text-earth-300'
                       }`}
                     >
                       {ready ? (
@@ -681,7 +682,7 @@ export default function AdminSemanticSearchPage() {
         <AccordionSection
           id="stats"
           title="Embedding Statistics"
-          icon={<BarChart3 className="h-5 w-5 text-earth-500" />}
+          icon={<BarChart3 className="h-5 w-5 text-earth-600" />}
           expanded={expandedSections.includes('stats')}
           onToggle={() => toggleSection('stats')}
         >
@@ -801,7 +802,7 @@ export default function AdminSemanticSearchPage() {
                         )}
                       </div>
                       <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{et.description}</p>
-                      <p className="text-xs font-mono text-earth-500 dark:text-earth-300 mt-1">{et.id}</p>
+                      <p className="text-xs font-mono text-earth-600 dark:text-earth-300 mt-1">{et.id}</p>
                     </div>
                   </label>
                 ))}
@@ -822,7 +823,7 @@ export default function AdminSemanticSearchPage() {
                   max={500}
                   className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 />
-                <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">{t('admin.adminSemanticSearch.embeddingsProcessedPerApiCall')}</p>
+                <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSemanticSearch.embeddingsProcessedPerApiCall')}</p>
               </div>
 
               <div>
@@ -838,7 +839,7 @@ export default function AdminSemanticSearchPage() {
                   />
                   <span className="text-sm text-earth-700 dark:text-earth-200">Skip already-embedded items</span>
                 </label>
-                <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 ml-6">
+                <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 ml-6">
                   Recommended — only generates embeddings for new items
                 </p>
               </div>
@@ -1063,7 +1064,7 @@ export default function AdminSemanticSearchPage() {
                             {doc.document_type.replace(/_/g, ' ')}
                           </span>
                         </div>
-                        <div className="text-xs text-earth-500 dark:text-earth-300 mt-0.5 flex items-center gap-3">
+                        <div className="text-xs text-earth-600 dark:text-earth-300 mt-0.5 flex items-center gap-3">
                           <span>{doc.chunk_count} chunks</span>
                           {doc.page_count && <span>{doc.page_count} pages</span>}
                           {doc.publish_date && <span>{new Date(doc.publish_date).toLocaleDateString()}</span>}
@@ -1111,7 +1112,7 @@ export default function AdminSemanticSearchPage() {
                     Updates gem scores based on semantic similarity to popular books and current checkout counts.
                     Run weekly or after new items are cataloged.
                   </p>
-                  <p className="text-xs font-mono text-earth-500 dark:text-earth-300 mt-1">
+                  <p className="text-xs font-mono text-earth-600 dark:text-earth-300 mt-1">
                     gem_score = avg_similarity / (1 + log(circulation + 1))
                   </p>
                 </div>
@@ -1201,7 +1202,7 @@ export default function AdminSemanticSearchPage() {
         </AccordionSection>
 
         {/* Footer: link to search UI */}
-        <div className="pt-4 border-t border-earth-100 dark:border-earth-800 flex items-center justify-between text-xs text-earth-500 dark:text-earth-300">
+        <div className="pt-4 border-t border-earth-100 dark:border-earth-800 flex items-center justify-between text-xs text-earth-600 dark:text-earth-300">
           <span>{t('admin.adminSemanticSearch.poweredByPgvectorHnswIndex')}</span>
           <Link to="/catalog/search" className="inline-flex items-center gap-1 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
             <ArrowRight className="w-3 h-3" />

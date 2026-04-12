@@ -410,7 +410,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
                 </button>
               )}
             </div>
-            <p className="text-xs text-earth-500 dark:text-earth-300 mt-2">
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
               {n.created_at && new Date(n.created_at).toLocaleString()}
             </p>
           </div>
@@ -560,7 +560,7 @@ function WebSocketHealthSection() {
           ))}
         </div>
       )}
-      <p className="text-xs text-earth-500 dark:text-earth-300 mt-2">
+      <p className="text-xs text-earth-600 dark:text-earth-300 mt-2">
         Total messages sent: {(data.total_messages_sent ?? 0).toLocaleString()} |
         Total connections accepted: {(data.total_connections_accepted ?? 0).toLocaleString()}
       </p>

@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import type { CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { formatItemType } from './ItemOverview'

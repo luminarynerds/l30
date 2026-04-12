@@ -44,7 +44,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {success ? 'Registration Confirmed' : 'Register for Event'}
@@ -71,14 +71,14 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
               </p>
               <button
                 onClick={onClose}
-                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors"
+                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl transition-colors"
               >
                 Done
               </button>
             </div>
           ) : (
             <>
-              <div className="mb-4 p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl">
+              <div className="mb-4 p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
                   {event.title}
                 </h3>
@@ -115,7 +115,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     required
                     value={formData.patron_name}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     placeholder="John Smith"
                   />
                 </div>
@@ -134,7 +134,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     required
                     value={formData.patron_email}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     placeholder="john@example.com"
                   />
                 </div>
@@ -152,13 +152,13 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     name="patron_phone"
                     value={formData.patron_phone}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                     placeholder="(555) 123-4567"
                   />
                 </div>
 
                 {mutation.isError && (
-                  <div className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-2xl text-sm">
+                  <div className="p-3 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-xl text-sm">
                     {mutation.error.message}
                   </div>
                 )}
@@ -167,14 +167,14 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={mutation.isPending}
-                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-xl transition-colors flex items-center justify-center gap-2"
                   >
                     {mutation.isPending ? (
                       <>

@@ -28,6 +28,7 @@ export default function StaffCatalogPage() {
 
   useEffect(() => {
     loadCatalog(1)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery])
 
   const handleSearch = () => {

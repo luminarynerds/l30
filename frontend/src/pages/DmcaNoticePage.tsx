@@ -79,7 +79,7 @@ export default function DmcaNoticePage() {
           <p className="text-earth-600 dark:text-earth-400 mb-4">
             {t('dmca.submittedDesc', 'Your DMCA takedown notice has been received and will be reviewed by our staff.')}
           </p>
-          <p className="text-sm text-earth-500 dark:text-earth-500">
+          <p className="text-sm text-earth-600 dark:text-earth-500">
             {t('dmca.referenceId', 'Reference ID')}: <span className="font-mono font-bold">{submitted.id}</span>
           </p>
           <button

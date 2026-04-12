@@ -49,6 +49,7 @@ export default function FamilyReadingChallengesPage() {
 
   useEffect(() => {
     fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -56,6 +57,7 @@ export default function FamilyReadingChallengesPage() {
       fetchChallenges()
       fetchRegistrations()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSchoolId])
 
   const fetchSchools = async () => {
@@ -220,7 +222,7 @@ export default function FamilyReadingChallengesPage() {
                   return (
                     <div
                       key={challenge.id}
-                      className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition"
+                      className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
                     >
                       <div className="flex justify-between items-start mb-4">
                         <div>
@@ -397,7 +399,7 @@ export default function FamilyReadingChallengesPage() {
         {/* Registration Modal */}
         {showRegistrationModal && selectedChallenge && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
               <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
                 Join Challenge
               </h2>

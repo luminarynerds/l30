@@ -96,7 +96,7 @@ export default function DemoLandingPage(): React.ReactElement {
           <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-lsc-cream mb-6 motion-safe:animate-hero-fade-up-0">
             Your library, running in 60 seconds.
           </h1>
-          <p className="text-xl md:text-2xl text-earth-400 max-w-2xl mx-auto mb-12 motion-safe:animate-hero-fade-up-1">
+          <p className="text-xl md:text-2xl text-earth-600 max-w-2xl mx-auto mb-12 motion-safe:animate-hero-fade-up-1">
             No sales calls. No contracts. See it for yourself.
           </p>
 
@@ -112,22 +112,22 @@ export default function DemoLandingPage(): React.ReactElement {
                     <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {result.library_name} is ready!
                     </h2>
-                    <p className="text-sm text-earth-500">Your 7-day demo has started</p>
+                    <p className="text-sm text-earth-600">Your 7-day demo has started</p>
                   </div>
                 </div>
 
                 <div className="space-y-3 mb-6">
                   <div className="bg-earth-50 dark:bg-earth-900 rounded-lg p-3">
-                    <span className="text-xs text-earth-500 uppercase tracking-wide">Login Email</span>
+                    <span className="text-xs text-earth-600 uppercase tracking-wide">Login Email</span>
                     <p className="font-mono text-sm text-lsc-dark dark:text-lsc-cream mt-1">{result.admin_email}</p>
                   </div>
                   {result.demo_password && (
                     <div className="bg-earth-50 dark:bg-earth-900 rounded-lg p-3">
-                      <span className="text-xs text-earth-500 uppercase tracking-wide">Password</span>
+                      <span className="text-xs text-earth-600 uppercase tracking-wide">Password</span>
                       <p className="font-mono text-sm text-lsc-dark dark:text-lsc-cream mt-1">{result.demo_password}</p>
                     </div>
                   )}
-                  <p className="text-xs text-earth-400 italic">
+                  <p className="text-xs text-earth-600 italic">
                     You're already logged in as a Library Director. Save these credentials to log back in later.
                   </p>
                 </div>
@@ -279,7 +279,7 @@ export default function DemoLandingPage(): React.ReactElement {
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Toggle On, Toggle Off
               </h3>
-              <p className="text-earth-500 dark:text-earth-400 text-sm leading-relaxed">
+              <p className="text-earth-600 dark:text-earth-400 text-sm leading-relaxed">
                 Every feature is a switch. Events? Toggle on. Seed library? Toggle on.
                 No interest in genealogy? Leave it off. Your library, your way.
               </p>
@@ -292,7 +292,7 @@ export default function DemoLandingPage(): React.ReactElement {
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Your Server, Your Data
               </h3>
-              <p className="text-earth-500 dark:text-earth-400 text-sm leading-relaxed">
+              <p className="text-earth-600 dark:text-earth-400 text-sm leading-relaxed">
                 Runs on your own server. No cloud dependency. No vendor lock-in.
                 Patron data never leaves your building. Unplug anytime.
               </p>
@@ -305,7 +305,7 @@ export default function DemoLandingPage(): React.ReactElement {
               <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
                 Accessibility First
               </h3>
-              <p className="text-earth-500 dark:text-earth-400 text-sm leading-relaxed">
+              <p className="text-earth-600 dark:text-earth-400 text-sm leading-relaxed">
                 WCAG AA compliant. Neurodiversity-friendly. Dyslexia fonts.
                 High contrast mode. Reduced motion. Because everyone deserves access.
               </p>
@@ -320,19 +320,19 @@ export default function DemoLandingPage(): React.ReactElement {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>
               <div className="text-3xl font-bold text-[#C88080]">38+</div>
-              <div className="text-sm text-earth-500 mt-1">Features</div>
+              <div className="text-sm text-earth-600 mt-1">Features</div>
             </div>
             <div>
               <div className="text-3xl font-bold text-[#7BA098]">250+</div>
-              <div className="text-sm text-earth-500 mt-1">Pages</div>
+              <div className="text-sm text-earth-600 mt-1">Pages</div>
             </div>
             <div>
               <div className="text-3xl font-bold text-[#C88080]">i18n</div>
-              <div className="text-sm text-earth-500 mt-1">Multi-language</div>
+              <div className="text-sm text-earth-600 mt-1">Multi-language</div>
             </div>
             <div>
               <div className="text-3xl font-bold text-[#7BA098]">A11y</div>
-              <div className="text-sm text-earth-500 mt-1">WCAG AA</div>
+              <div className="text-sm text-earth-600 mt-1">WCAG AA</div>
             </div>
           </div>
         </div>

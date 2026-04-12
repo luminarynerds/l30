@@ -101,7 +101,7 @@ export default function ChildcareSessionCard({ session, onRegister }: ChildcareS
           className={`w-full py-2 rounded-lg text-sm font-medium transition-colors ${
             isAvailable
               ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
-              : 'bg-earth-200 dark:bg-earth-700 text-earth-400 dark:text-earth-500 cursor-not-allowed'
+              : 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-500 cursor-not-allowed'
           }`}
         >
           {isFull

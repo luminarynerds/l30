@@ -91,7 +91,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
           </span>
 
           {group.facilitator_name && (
-            <span className="text-earth-500 dark:text-earth-400">
+            <span className="text-earth-600 dark:text-earth-400">
               Led by {group.facilitator_name}
             </span>
           )}
@@ -99,7 +99,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
 
         {/* Topics / languages */}
         {group.topics && group.topics.length > 0 && (
-          <div className="flex items-center gap-1.5 text-sm text-earth-500 dark:text-earth-400">
+          <div className="flex items-center gap-1.5 text-sm text-earth-600 dark:text-earth-400">
             <Globe className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
             <span className="line-clamp-1" title={group.topics.join(', ')}>{group.topics.join(', ')}</span>
           </div>
@@ -107,7 +107,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
 
         {/* Next meeting */}
         {group.next_meeting_date && (
-          <p className="text-xs text-earth-500 dark:text-earth-400">
+          <p className="text-xs text-earth-600 dark:text-earth-400">
             Next meeting:{' '}
             {new Date(group.next_meeting_date).toLocaleDateString('en-US', {
               weekday: 'short',
@@ -124,7 +124,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
           onClick={() => onJoin(group.id)}
           className={`w-full py-2 rounded-lg text-sm font-medium transition-colors ${
             isFull || !group.is_active
-              ? 'bg-earth-200 dark:bg-earth-700 text-earth-400 dark:text-earth-500 cursor-not-allowed'
+              ? 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-500 cursor-not-allowed'
               : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
           }`}
         >

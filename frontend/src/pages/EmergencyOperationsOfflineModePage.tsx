@@ -67,6 +67,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
     }
 
     loadOfflineModeData()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
 
   const loadOfflineModeData = useCallback(async () => {
@@ -85,6 +86,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleActivateOfflineMode = async () => {

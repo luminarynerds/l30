@@ -47,6 +47,7 @@ export default function AnnualReportsPage(): React.ReactElement {
     }
 
     loadReports()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
   const loadReports = async () => {
@@ -214,7 +215,7 @@ export default function AnnualReportsPage(): React.ReactElement {
           <ReportsList reports={reports} onRefresh={loadReports} />
         ) : (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
-            <FileText className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-4" />
+            <FileText className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-4" />
             <p className="text-earth-600 dark:text-earth-300 mb-4">{t('annualReports.noAnnualReportsFound')}</p>
             <button
               onClick={() => setShowGenerateModal(true)}

@@ -132,6 +132,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
       toast.error(t('rFIDSimulator.adminAccessRequiredForRfid'))
       navigate("/staff/rfid")
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, isAuthenticated, user, navigate])
 
   // Load readers and sessions
@@ -399,7 +400,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                   </div>
                   <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-earth-500/10 rounded-lg"><Tag className="w-5 h-5 text-earth-500" /></div>
+                      <div className="p-2 bg-earth-500/10 rounded-lg"><Tag className="w-5 h-5 text-earth-600" /></div>
                       <div>
                         <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{scanResults.length}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Test Scans</p>
@@ -432,7 +433,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                       onClick={() => setActiveTab("tags")}
                       className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
                     >
-                      <Zap className="w-5 h-5 text-earth-500" />
+                      <Zap className="w-5 h-5 text-earth-600" />
                       <span className="font-medium text-lsc-dark dark:text-lsc-cream">Simulate Tag Scan</span>
                     </button>
                     <button
@@ -478,7 +479,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                       <div key={reader.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
                         <div className="flex items-start justify-between">
                           <div className="flex items-start gap-3">
-                            {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-earth-500 dark:text-earth-300" />}
+                            {reader.status === "online" ? <Wifi className="w-5 h-5 text-green-500" /> : <WifiOff className="w-5 h-5 text-earth-600 dark:text-earth-300" />}
                             <div>
                               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{reader.name}</h3>
                               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{reader.location || "No location set"}</p>

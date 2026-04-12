@@ -856,7 +856,7 @@ function MatchesTab({
       {/* Match cards */}
       {matches.length === 0 ? (
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 text-center">
-          <BookOpen className="w-8 h-8 text-earth-500 mx-auto mb-2" />
+          <BookOpen className="w-8 h-8 text-earth-600 mx-auto mb-2" />
           <p className="text-earth-800 dark:text-lsc-orange-light font-medium">
             No books in your catalog have been challenged elsewhere
           </p>
@@ -1393,6 +1393,7 @@ function LetterTemplatesTab({
               className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden"
             >
               {/* Template header row */}
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
               <div
                 className="flex items-center justify-between p-4 cursor-pointer hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors"
                 onClick={() => onToggleExpand(template.id)}

@@ -84,7 +84,7 @@ function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibC
             {checkout.title}
           </h3>
         </Link>
-        <p className="text-sm text-earth-500 dark:text-earth-400 truncate" title={checkout.author_name}>
+        <p className="text-sm text-earth-600 dark:text-earth-400 truncate" title={checkout.author_name}>
           {checkout.author_name}
         </p>
 
@@ -95,7 +95,7 @@ function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibC
           {daysLeft !== null && (
             <span className={clsx(
               'flex items-center gap-1 text-xs',
-              daysLeft <= 3 ? 'text-red-600 dark:text-red-400' : 'text-earth-500 dark:text-earth-400'
+              daysLeft <= 3 ? 'text-red-600 dark:text-red-400' : 'text-earth-600 dark:text-earth-400'
             )}>
               <Clock className="w-3 h-3" />
               {daysLeft === 0 ? 'Expires today' : `${daysLeft} day${daysLeft !== 1 ? 's' : ''} left`}
@@ -147,7 +147,7 @@ export default function MyEbooksPage(): React.ReactElement {
         <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           My eBooks
         </h1>
-        <p className="text-earth-500 dark:text-earth-400 mb-4">
+        <p className="text-earth-600 dark:text-earth-400 mb-4">
           Sign in to view your borrowed eBooks.
         </p>
         <Link to="/login" className="text-lsc-orange hover:underline">
@@ -162,7 +162,7 @@ export default function MyEbooksPage(): React.ReactElement {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <nav className="text-sm text-earth-500 dark:text-earth-400 mb-2">
+          <nav className="text-sm text-earth-600 dark:text-earth-400 mb-2">
             <Link to="/ebooks" className="flex items-center gap-1 hover:text-lsc-orange transition-colors">
               <ArrowLeft className="w-4 h-4" />
               eBooks
@@ -193,7 +193,7 @@ export default function MyEbooksPage(): React.ReactElement {
       {/* Error */}
       {error && (
         <div className="text-center py-20">
-          <p className="text-earth-500 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-400">
             Unable to load your eBooks. Please try again later.
           </p>
         </div>
@@ -220,7 +220,7 @@ export default function MyEbooksPage(): React.ReactElement {
           <h3 className="font-serif text-lg text-lsc-dark dark:text-lsc-cream mb-1">
             No eBooks checked out
           </h3>
-          <p className="text-earth-500 dark:text-earth-400 mb-4">
+          <p className="text-earth-600 dark:text-earth-400 mb-4">
             Browse our digital collection and borrow something to read.
           </p>
           <Link

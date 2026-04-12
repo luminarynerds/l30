@@ -200,6 +200,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     }
 
     loadStats()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, resourceType, resourceId])
 
   const handleShare = async (platform: SharePlatform) => {

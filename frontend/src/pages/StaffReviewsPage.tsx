@@ -61,7 +61,7 @@ export default function StaffReviewsPage() {
               return (
                 <article
                   key={review.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 overflow-hidden flex flex-col"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 overflow-hidden flex flex-col"
                 >
                   <div className="flex gap-4 p-4">
                     {/* Cover */}

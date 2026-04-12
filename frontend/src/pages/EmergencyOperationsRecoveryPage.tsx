@@ -80,6 +80,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
     }
 
     loadProjects()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
 
   const loadProjects = useCallback(async () => {
@@ -93,6 +94,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleCreateProject = async () => {

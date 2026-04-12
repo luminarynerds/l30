@@ -84,7 +84,7 @@ export default function BookRequestPage() {
   if (submitted && response) {
     return (
       <div className="min-h-screen bg-cream-50 dark:bg-earth-950 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-earth-900 rounded-2xl shadow-soft-md p-8 text-center">
+        <div className="max-w-md w-full bg-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8 text-center">
           <CheckCircle className="w-16 h-16 mx-auto mb-4 text-sage-600" />
           <h2 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-3">
             {response.is_connected ? 'Available Now!' : 'Request Sent!'}
@@ -99,13 +99,13 @@ export default function BookRequestPage() {
 
   return (
     <div className="min-h-screen bg-cream-50 dark:bg-earth-950 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white dark:bg-earth-900 rounded-2xl shadow-soft-md p-8">
+      <div className="max-w-md w-full bg-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8">
         <div className="text-center mb-8">
           <BookOpen className="w-12 h-12 mx-auto mb-3 text-amber-600" />
           <h1 className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-2">
             Request This Book at Your Library
           </h1>
-          <p className="text-earth-500 dark:text-earth-400 text-sm">
+          <p className="text-earth-600 dark:text-earth-400 text-sm">
             Find your library and let them know you want this title.
           </p>
         </div>
@@ -115,7 +115,7 @@ export default function BookRequestPage() {
             Your Library
           </label>
           <div className="relative">
-            <Search className="absolute left-3 top-3 w-4 h-4 text-earth-400" />
+            <Search className="absolute left-3 top-3 w-4 h-4 text-earth-600" />
             <input
               type="text"
               value={selected ? selected.name : query}
@@ -146,7 +146,7 @@ export default function BookRequestPage() {
                     <div>
                       <span className="text-earth-900 dark:text-earth-50 font-medium">{lib.name}</span>
                       {lib.city && lib.state && (
-                        <span className="text-earth-500 dark:text-earth-400 text-sm ml-2">
+                        <span className="text-earth-600 dark:text-earth-400 text-sm ml-2">
                           {lib.city}, {lib.state}
                         </span>
                       )}
@@ -164,13 +164,13 @@ export default function BookRequestPage() {
           )}
 
           {searching && (
-            <p className="mt-2 text-sm text-earth-400">Searching...</p>
+            <p className="mt-2 text-sm text-earth-600">Searching...</p>
           )}
         </div>
 
         <div className="mb-6">
           <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
-            Your Email <span className="text-earth-400 font-normal">(optional)</span>
+            Your Email <span className="text-earth-600 font-normal">(optional)</span>
           </label>
           <input
             type="email"
@@ -252,7 +252,7 @@ export default function BookRequestPage() {
                 </button>
                 <button
                   onClick={() => setShowAddForm(false)}
-                  className="px-3 py-2 text-sm text-earth-500 hover:text-earth-700 dark:text-earth-400
+                  className="px-3 py-2 text-sm text-earth-600 hover:text-earth-700 dark:text-earth-400
                     dark:hover:text-earth-200"
                 >
                   Cancel

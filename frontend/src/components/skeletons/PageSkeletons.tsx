@@ -29,9 +29,9 @@ export function GenericPageSkeleton() {
         <ShimmerBlock className="h-4 w-4/6" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-        <ShimmerBlock className="h-40 rounded-2xl" />
-        <ShimmerBlock className="h-40 rounded-2xl" />
-        <ShimmerBlock className="h-40 rounded-2xl" />
+        <ShimmerBlock className="h-40 rounded-xl" />
+        <ShimmerBlock className="h-40 rounded-xl" />
+        <ShimmerBlock className="h-40 rounded-xl" />
       </div>
       <p className="sr-only">{t('common.loading')}</p>
     </div>
@@ -48,7 +48,7 @@ export function CatalogPageSkeleton() {
       {/* Page title */}
       <ShimmerBlock className="h-9 w-48 rounded-lg mb-6" />
       {/* Search bar */}
-      <ShimmerBlock className="h-12 w-full max-w-xl rounded-2xl mb-8" />
+      <ShimmerBlock className="h-12 w-full max-w-xl rounded-xl mb-8" />
       {/* Filter chips */}
       <div className="flex gap-2 mb-6">
         <ShimmerBlock className="h-8 w-20 rounded-full" />
@@ -83,7 +83,7 @@ export function DetailPageSkeleton() {
         <ShimmerBlock className="h-4 w-24" />
       </div>
       {/* Hero */}
-      <ShimmerBlock className="h-64 w-full rounded-2xl mb-6" />
+      <ShimmerBlock className="h-64 w-full rounded-xl mb-6" />
       {/* Title */}
       <ShimmerBlock className="h-9 w-2/3 rounded-lg mb-4" />
       {/* Meta info */}
@@ -154,7 +154,7 @@ export function FormPageSkeleton() {
             <ShimmerBlock className="h-11 w-full rounded-xl" />
           </div>
         ))}
-        <ShimmerBlock className="h-12 w-36 rounded-2xl mt-4" />
+        <ShimmerBlock className="h-12 w-36 rounded-xl mt-4" />
       </div>
       <p className="sr-only">{t('common.loading')}</p>
     </div>

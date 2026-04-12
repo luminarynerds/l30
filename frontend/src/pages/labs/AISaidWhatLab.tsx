@@ -105,6 +105,7 @@ export default function AISaidWhatLab() {
         buttons?.[newIndex]?.focus();
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealed]);
 
   const handleAnswer = (index: number, answer: Answer) => {

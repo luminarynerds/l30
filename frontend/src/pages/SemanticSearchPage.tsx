@@ -176,7 +176,7 @@ function SearchResultCard({
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-earth-500 dark:text-earth-300" />
+              <BookOpen className="w-6 h-6 text-earth-600 dark:text-earth-300" />
             </div>
           )}
         </div>
@@ -222,7 +222,7 @@ function SearchResultCard({
                 </span>
               ))}
               {result.subjects.length > 3 && (
-                <span className="text-xs text-earth-500 dark:text-earth-300">+{result.subjects.length - 3} more</span>
+                <span className="text-xs text-earth-600 dark:text-earth-300">+{result.subjects.length - 3} more</span>
               )}
             </div>
           )}
@@ -235,7 +235,7 @@ function SearchResultCard({
             {result.is_available ? (
               <span className="text-xs text-green-600 dark:text-green-400 font-medium">Available</span>
             ) : (
-              <span className="text-xs text-earth-500 dark:text-earth-300 font-medium">Not Available</span>
+              <span className="text-xs text-earth-600 dark:text-earth-300 font-medium">Not Available</span>
             )}
           </div>
 
@@ -253,7 +253,7 @@ function SearchResultCard({
             {showRelevanceExplanation && (
               <button
                 onClick={() => setShowExplanation(!showExplanation)}
-                className="inline-flex items-center gap-1 text-xs text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+                className="inline-flex items-center gap-1 text-xs text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
               >
                 <Info className="w-3 h-3" />
                 Why this result?
@@ -316,7 +316,7 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
 
           <div className="flex items-center gap-2 mt-2">
             <SourceBadge source={gem.source_collection} />
-            <span className="text-xs text-earth-500 dark:text-earth-300">{gem.circulation_count} checkouts</span>
+            <span className="text-xs text-earth-600 dark:text-earth-300">{gem.circulation_count} checkouts</span>
           </div>
         </div>
 
@@ -358,7 +358,7 @@ function SimilarAuthorCard({
 
           {author.shared_subjects.length > 0 && (
             <div className="mb-2">
-              <span className="text-xs text-earth-500 dark:text-earth-300">Shared topics: </span>
+              <span className="text-xs text-earth-600 dark:text-earth-300">Shared topics: </span>
               <span className="text-xs text-indigo-600 dark:text-indigo-400">
                 {author.shared_subjects.slice(0, 4).join(', ')}
               </span>
@@ -447,12 +447,12 @@ function AutocompleteDropdown({
 
   return (
     <div
-      className="absolute z-50 w-full mt-1 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-xl shadow-xl max-h-80 overflow-y-auto"
+      className="absolute z-50 w-full mt-1 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-xl shadow-lg max-h-80 overflow-y-auto"
       role="listbox"
       aria-label="Search suggestions"
     >
       <div className="p-2 border-b border-earth-100 dark:border-earth-700 flex items-center justify-between">
-        <span className="text-xs text-earth-500 dark:text-earth-300 flex items-center gap-1">
+        <span className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-1">
           <Brain className="w-3 h-3" />
           Intelligent suggestions
         </span>
@@ -461,7 +461,7 @@ function AutocompleteDropdown({
           className="p-1 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded"
           aria-label="Close suggestions"
         >
-          <X className="w-3 h-3 text-earth-500 dark:text-earth-300" />
+          <X className="w-3 h-3 text-earth-600 dark:text-earth-300" />
         </button>
       </div>
       {suggestions.map((s, i) => (
@@ -475,7 +475,7 @@ function AutocompleteDropdown({
             {s.cover_url ? (
               <img src={s.cover_url} alt="" className="w-full h-full object-cover" />
             ) : (
-              <BookOpen className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+              <BookOpen className="w-4 h-4 text-earth-600 dark:text-earth-300" />
             )}
           </div>
           <div className="flex-1 min-w-0">
@@ -591,12 +591,12 @@ function HybridWeightSlider({
           <Settings className="w-3 h-3" />
           Hybrid Blend
         </span>
-        <span className="text-xs text-earth-500 dark:text-earth-300 tabular-nums">
+        <span className="text-xs text-earth-600 dark:text-earth-300 tabular-nums">
           {Math.round(semanticWeight * 100)}% AI / {Math.round((1 - semanticWeight) * 100)}% Keyword
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-xs text-earth-500 dark:text-earth-300">Keyword</span>
+        <span className="text-xs text-earth-600 dark:text-earth-300">Keyword</span>
         <input
           type="range"
           min={0}
@@ -607,7 +607,7 @@ function HybridWeightSlider({
           className="flex-1 h-1.5 accent-indigo-600"
           aria-label={t('semanticSearch.adjustSemanticVsKeywordWeight')}
         />
-        <span className="text-xs text-earth-500 dark:text-earth-300">AI</span>
+        <span className="text-xs text-earth-600 dark:text-earth-300">AI</span>
       </div>
     </div>
   )
@@ -706,6 +706,7 @@ export default function SemanticSearchPage() {
       color: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
       activeColor: 'bg-rose-600 text-white',
     },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [t])
   const [query, setQuery] = useState('')
   const [authorQuery, setAuthorQuery] = useState('')
@@ -1033,7 +1034,7 @@ export default function SemanticSearchPage() {
                   'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs border',
                   ready
                     ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
-                    : 'bg-earth-50 text-earth-500 border-earth-200 dark:bg-earth-700 dark:text-earth-300 dark:border-earth-500'
+                    : 'bg-earth-50 text-earth-600 border-earth-200 dark:bg-earth-700 dark:text-earth-300 dark:border-earth-500'
                 )}
               >
                 {ready ? '✓' : '○'} {feature.replace(/_/g, ' ')}
@@ -1080,7 +1081,7 @@ export default function SemanticSearchPage() {
               {loading ? (
                 <Loader2 className="w-5 h-5 text-indigo-500 animate-spin" />
               ) : (
-                <Search className="w-5 h-5 text-earth-500 dark:text-earth-300" />
+                <Search className="w-5 h-5 text-earth-600 dark:text-earth-300" />
               )}
             </div>
 
@@ -1235,7 +1236,7 @@ export default function SemanticSearchPage() {
       {/* Example Queries */}
       {!hasSearched && (
         <div className="mb-6">
-          <p className="text-xs text-earth-500 dark:text-earth-300 mb-2">Try an example:</p>
+          <p className="text-xs text-earth-600 dark:text-earth-300 mb-2">Try an example:</p>
           <div className="flex flex-wrap gap-2">
             {EXAMPLE_QUERIES[mode].map((ex) => (
               <button
@@ -1243,7 +1244,7 @@ export default function SemanticSearchPage() {
                 onClick={() => handleExampleQuery(ex)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 hover:border-indigo-300 dark:hover:border-indigo-700 rounded-full text-xs text-earth-600 dark:text-earth-300 transition-colors"
               >
-                <ArrowRight className="w-3 h-3 text-earth-500 dark:text-earth-300" />
+                <ArrowRight className="w-3 h-3 text-earth-600 dark:text-earth-300" />
                 {ex}
               </button>
             ))}
@@ -1362,7 +1363,7 @@ export default function SemanticSearchPage() {
 
         {/* Initial state */}
         {!loading && !hasSearched && (
-          <div className="text-center py-16 text-earth-500 dark:text-earth-300">
+          <div className="text-center py-16 text-earth-600 dark:text-earth-300">
             <ModeIcon className="w-12 h-12 mx-auto mb-4 opacity-30" />
             <p className="text-sm">
               {mode === 'hidden-gems'
@@ -1378,12 +1379,12 @@ export default function SemanticSearchPage() {
       {/* Admin link for staff */}
       <div className="mt-12 pt-6 border-t border-earth-100 dark:border-earth-800">
         <div className="flex items-center justify-between">
-          <p className="text-xs text-earth-500 dark:text-earth-300">
+          <p className="text-xs text-earth-600 dark:text-earth-300">
             AI-powered search
           </p>
           <Link
             to="/staff/admin/semantic-search"
-            className="inline-flex items-center gap-1 text-xs text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+            className="inline-flex items-center gap-1 text-xs text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
           >
             <Settings className="w-3 h-3" />
             Embedding Admin

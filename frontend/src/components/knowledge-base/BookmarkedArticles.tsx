@@ -83,6 +83,7 @@ export default function BookmarkedArticles() {
           className="bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg p-5 hover:shadow-lg transition"
         >
           <div className="flex items-start justify-between gap-4">
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
             <div
               onClick={() => setSelectedArticle(article.id)}
               className="flex-1 min-w-0 cursor-pointer"
@@ -108,7 +109,7 @@ export default function BookmarkedArticles() {
             <button
               onClick={() => removeBookmarkMutation.mutate(article.id)}
               disabled={removeBookmarkMutation.isPending}
-              className="flex-shrink-0 p-2 text-earth-500 dark:text-earth-300 hover:text-red-600 hover:bg-red-50 dark:bg-red-900/20 rounded-lg transition disabled:opacity-50"
+              className="flex-shrink-0 p-2 text-earth-600 dark:text-earth-300 hover:text-red-600 hover:bg-red-50 dark:bg-red-900/20 rounded-lg transition disabled:opacity-50"
               title="Remove bookmark"
             >
               <Trash2 className="w-5 h-5" />

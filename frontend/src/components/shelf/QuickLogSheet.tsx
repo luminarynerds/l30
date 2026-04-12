@@ -71,7 +71,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
       <div
         role="dialog"
         aria-label="Quick log reading progress"
-        className="fixed bottom-0 left-0 right-0 z-50 bg-lsc-white dark:bg-earth-800 rounded-t-2xl shadow-xl max-h-[80vh] overflow-y-auto sm:max-w-md sm:mx-auto sm:bottom-8 sm:rounded-2xl"
+        className="fixed bottom-0 left-0 right-0 z-50 bg-lsc-white dark:bg-earth-800 rounded-t-2xl shadow-lg max-h-[80vh] overflow-y-auto sm:max-w-md sm:mx-auto sm:bottom-8 sm:rounded-xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-lsc-border/40 dark:border-earth-700/60">

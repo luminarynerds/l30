@@ -138,7 +138,7 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}>
       <div
-        className="bg-lsc-white dark:bg-earth-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+        className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-label={agent ? 'Edit agent' : 'Create new agent'}
@@ -371,7 +371,7 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}>
       <div
-        className="bg-lsc-white dark:bg-earth-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+        className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-label={t('admin.adminLibraryAgents.addKnowledgeBaseEntry')}

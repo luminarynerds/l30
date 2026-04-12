@@ -111,7 +111,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-lsc-cream dark:bg-lsc-brown/50 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Package className="w-5 h-5 text-lsc-orange" />
@@ -120,7 +120,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{po.po_number} - {po.vendor_name}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg transition-colors">
+          <button onClick={onClose} className="p-1.5 hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg transition-colors" aria-label="Close">
             <X className="w-5 h-5" />
           </button>
         </div>

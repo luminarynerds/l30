@@ -450,6 +450,7 @@ export function useAutoSave(
         pendingDraft: draft,
       }))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, ebookId]) // Intentionally not including currentData or serverUpdatedAt (read from ref)
 
   // Set up periodic save interval

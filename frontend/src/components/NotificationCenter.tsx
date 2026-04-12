@@ -269,7 +269,7 @@ export default function NotificationCenter({
 
         {/* Dropdown panel */}
         {isOpen && (
-          <div className="absolute right-0 top-full z-40 mt-2 w-96 rounded-lg border border-earth-200 bg-white shadow-xl dark:border-earth-700 dark:bg-earth-800">
+          <div className="absolute right-0 top-full z-40 mt-2 w-96 rounded-lg border border-earth-200 bg-white shadow-lg dark:border-earth-700 dark:bg-earth-800">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-earth-200 px-4 py-3 dark:border-earth-700">
               <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
@@ -281,7 +281,7 @@ export default function NotificationCenter({
                   className={`flex items-center gap-1 text-xs ${
                     isConnected
                       ? 'text-green-600 dark:text-green-400'
-                      : 'text-earth-500 dark:text-earth-300'
+                      : 'text-earth-600 dark:text-earth-300'
                   }`}
                   title={`WebSocket: ${connectionState}`}
                 >
@@ -322,7 +322,7 @@ export default function NotificationCenter({
             <div className="max-h-96 overflow-y-auto">
               {notifications.length === 0 ? (
                 <div className="px-4 py-8 text-center text-sm text-earth-600 dark:text-earth-300">
-                  <Bell className="mx-auto mb-2 h-8 w-8 text-earth-500 dark:text-earth-300" aria-hidden="true" />
+                  <Bell className="mx-auto mb-2 h-8 w-8 text-earth-600 dark:text-earth-300" aria-hidden="true" />
                   <p>No notifications yet</p>
                   <p className="mt-1 text-xs">
                     You'll see updates about holds, checkouts, and more here.

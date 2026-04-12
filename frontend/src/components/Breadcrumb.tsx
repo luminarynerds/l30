@@ -46,7 +46,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps): React.ReactEleme
             <li key={`${item.label}-${index}`} className="flex items-center">
               {index > 0 && (
                 <span
-                  className="mx-2 text-earth-400 dark:text-earth-300 select-none"
+                  className="mx-2 text-earth-600 dark:text-earth-300 select-none"
                   aria-hidden="true"
                 >
                   &gt;
@@ -63,7 +63,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps): React.ReactEleme
               ) : (
                 <Link
                   to={item.href ?? '/'}
-                  className="text-earth-500 dark:text-earth-300 underline hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                  className="text-earth-600 dark:text-earth-300 underline hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
                 >
                   {item.label}
                 </Link>

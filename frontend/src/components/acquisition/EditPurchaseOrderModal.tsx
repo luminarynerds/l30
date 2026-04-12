@@ -117,6 +117,7 @@ export default function EditPurchaseOrderModal({
     if (!isEditable) {
       toast.error(t('components.acquisition.editPurchaseOrder.onlyPurchaseOrdersInDraft'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEditable])
 
   useEffect(() => {

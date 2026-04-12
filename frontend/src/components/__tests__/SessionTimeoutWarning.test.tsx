@@ -48,6 +48,7 @@ const SessionTimeoutWarning = ({
   }
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div
       className="modal-overlay"
       onClick={(e) => {

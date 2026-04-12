@@ -207,7 +207,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
             {tones.map(tone => (
               <span
                 key={tone.label}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-earth-50 dark:bg-earth-800/50 text-xs text-earth-600 dark:text-earth-400"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-earth-50 dark:bg-earth-800/50 text-xs text-earth-600 dark:text-earth-400"
               >
                 <span aria-hidden="true">{tone.emoji}</span>
                 {tone.label}

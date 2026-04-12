@@ -102,6 +102,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
     if (activeTab === 'history') {
       loadRequests()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, page, token])
 
   const handleDuplicateCheck = async () => {
@@ -340,7 +341,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
             </div>
           ) : requests.length === 0 ? (
             <div className="text-center py-12">
-              <BookOpen className="w-12 h-12 mx-auto text-earth-400 dark:text-earth-500 mb-3" />
+              <BookOpen className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-500 mb-3" />
               <p className="text-gray-500 dark:text-gray-400">{t('purchaseRequest.youHavenTSubmittedAny')}</p>
               <button
                 onClick={() => setActiveTab('request')}

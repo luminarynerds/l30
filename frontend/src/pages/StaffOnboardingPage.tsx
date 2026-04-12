@@ -34,7 +34,7 @@ export default function StaffOnboardingPage(): React.ReactElement {
   }, [])
 
   const activeClass = 'px-4 py-2 text-sm font-medium border-b-2 border-lsc-orange text-lsc-orange'
-  const inactiveClass = 'px-4 py-2 text-sm font-medium border-b-2 border-transparent text-earth-500 hover:text-earth-700'
+  const inactiveClass = 'px-4 py-2 text-sm font-medium border-b-2 border-transparent text-earth-600 hover:text-earth-700'
 
   return (
     <div className="space-y-6">
@@ -59,9 +59,9 @@ export default function StaffOnboardingPage(): React.ReactElement {
       </div>
       {tab === 'overview' && (
         loading ? (
-          <div className="text-earth-500">{t('common.loading', 'Loading...')}</div>
+          <div className="text-earth-600">{t('common.loading', 'Loading...')}</div>
         ) : onboardings.length === 0 ? (
-          <div className="text-earth-500">{t('staff.onboarding.noRecords', 'No onboarding records found.')}</div>
+          <div className="text-earth-600">{t('staff.onboarding.noRecords', 'No onboarding records found.')}</div>
         ) : (
           <div className="space-y-3">
             {onboardings.map((ob) => (
@@ -69,7 +69,7 @@ export default function StaffOnboardingPage(): React.ReactElement {
                 <div className="flex justify-between items-center">
                   <div>
                     <span className="font-medium text-earth-900 dark:text-earth-100">{ob.user_name || `Staff #${ob.user_id}`}</span>
-                    <span className="ml-2 text-sm text-earth-500">{ob.department} &middot; {ob.position}</span>
+                    <span className="ml-2 text-sm text-earth-600">{ob.department} &middot; {ob.position}</span>
                   </div>
                   <span className="text-xs px-2 py-1 rounded-full bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-300">
                     {ob.status || 'in_progress'}

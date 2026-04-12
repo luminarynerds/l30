@@ -68,7 +68,7 @@ export default function GetHelpPage(): React.ReactElement {
             <Link
               key={to}
               to={to}
-              className="group flex flex-col gap-4 p-6 rounded-2xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/40 dark:hover:border-lsc-orange/40 hover:shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+              className="group flex flex-col gap-4 p-6 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/40 dark:hover:border-lsc-orange/40 hover:shadow-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
             >
               <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
                 <Icon
@@ -80,7 +80,7 @@ export default function GetHelpPage(): React.ReactElement {
                 <h3 className="text-lg font-semibold text-earth-700 dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
                   {title}
                 </h3>
-                <p className="mt-1 text-earth-500 dark:text-earth-300 text-sm leading-relaxed">
+                <p className="mt-1 text-earth-600 dark:text-earth-300 text-sm leading-relaxed">
                   {description}
                 </p>
               </div>

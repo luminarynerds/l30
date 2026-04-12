@@ -78,6 +78,7 @@ export default function SystemStatusBanner() {
     if (hasIssues) {
       setDismissed(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [health?.health])
 
   // Don't show anything if healthy and no recent recoveries

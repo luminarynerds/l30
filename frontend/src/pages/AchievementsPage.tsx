@@ -37,7 +37,7 @@ const CATEGORY_ICONS: Record<string, typeof Award> = {
 
 const CATEGORY_COLORS: Record<string, string> = {
   course: 'text-lsc-orange bg-lsc-cream dark:bg-lsc-dark/30',
-  exploration: 'text-earth-500 bg-earth-100 dark:bg-earth-800/30',
+  exploration: 'text-earth-600 bg-earth-100 dark:bg-earth-800/30',
   streak: 'text-orange-500 bg-orange-100 dark:bg-orange-900/30',
   lab: 'text-lsc-orange bg-lsc-cream dark:bg-earth-800/30',
   secret: 'text-purple-500 bg-purple-100 dark:bg-purple-900/30',

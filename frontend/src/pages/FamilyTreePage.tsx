@@ -53,6 +53,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
     } finally {
       setLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
   useEffect(() => {
@@ -181,7 +182,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
             {relationships.length > 0 && (
               <div className="mt-4 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
                 <h3 className="font-medium text-earth-900 dark:text-white mb-3 flex items-center gap-2">
-                  <Link2 className="w-4 h-4 text-earth-500" />
+                  <Link2 className="w-4 h-4 text-earth-600" />
                   All Relationships
                 </h3>
                 <div className="space-y-2">
@@ -330,7 +331,7 @@ function TreeVisualization({
       <div className="space-y-8 min-w-full md:min-w-[600px] py-4">
         {generations.map((gen, genIdx) => (
           <div key={genIdx}>
-            <div className="text-xs text-earth-500 dark:text-earth-300 mb-2 font-medium">
+            <div className="text-xs text-earth-600 dark:text-earth-300 mb-2 font-medium">
               {genIdx === 0 ? 'Earliest Generation' : genIdx === generations.length - 1 ? 'Latest Generation' : `Generation ${genIdx + 1}`}
             </div>
             <div className="flex gap-4 flex-wrap">
@@ -387,7 +388,7 @@ function TreeVisualization({
         ))}
       </div>
       {/* Legend */}
-      <div className="flex gap-4 text-[10px] text-earth-500 dark:text-earth-300 mt-4 pt-3 border-t border-earth-100 dark:border-earth-700">
+      <div className="flex gap-4 text-[10px] text-earth-600 dark:text-earth-300 mt-4 pt-3 border-t border-earth-100 dark:border-earth-700">
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Male</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-pink-400" /> Female</span>
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Unknown</span>
@@ -500,13 +501,13 @@ function PersonDetailPanel({
           )}
         </div>
         <div className="flex gap-1 flex-shrink-0">
-          <button onClick={onEdit} className="p-1.5 text-earth-500 hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded" title="Edit">
+          <button onClick={onEdit} className="p-1.5 text-earth-600 hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 rounded" title="Edit">
             <Edit3 className="w-4 h-4" />
           </button>
           <button onClick={onDelete} className="p-1.5 text-red-500 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded" title="Delete">
             <Trash2 className="w-4 h-4" />
           </button>
-          <button onClick={onClose} className="p-1.5 text-earth-500 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" title="Close">
+          <button onClick={onClose} className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" title="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -573,9 +574,9 @@ function PersonDetailPanel({
         {showTimeline && (
           <div className="px-4 pb-4">
             {timelineLoading ? (
-              <Loader className="w-4 h-4 animate-spin text-earth-500 dark:text-earth-300 mx-auto my-4" />
+              <Loader className="w-4 h-4 animate-spin text-earth-600 dark:text-earth-300 mx-auto my-4" />
             ) : timeline.length === 0 ? (
-              <p className="text-xs text-earth-500 dark:text-earth-300 italic text-center py-2">No events yet</p>
+              <p className="text-xs text-earth-600 dark:text-earth-300 italic text-center py-2">No events yet</p>
             ) : (
               <div className="space-y-2 mb-3">
                 {timeline.map(event => (
@@ -583,7 +584,7 @@ function PersonDetailPanel({
                     <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${eventColors[event.event_type] || eventColors.other}`} />
                     <div>
                       <p className="text-xs font-medium text-earth-800 dark:text-earth-200">{event.title}</p>
-                      <p className="text-[10px] text-earth-500 dark:text-earth-300">
+                      <p className="text-[10px] text-earth-600 dark:text-earth-300">
                         {event.event_date || 'Unknown date'}
                         {event.location ? ` · ${event.location}` : ''}
                       </p>
@@ -609,7 +610,7 @@ function PersonDetailPanel({
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] font-medium text-earth-500 dark:text-earth-300 uppercase tracking-wide">{label}</p>
+      <p className="text-[10px] font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wide">{label}</p>
       <p className="text-sm text-earth-800 dark:text-earth-200 capitalize">{value}</p>
     </div>
   )
@@ -728,7 +729,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
               onChange={e => setFormData(p => ({ ...p, confidence_level: Number(e.target.value) }))}
               className="w-full accent-amber-500"
             />
-            <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
               {['', 'Very uncertain', 'Somewhat uncertain', 'Moderate confidence', 'High confidence', 'Verified/Proven'][formData.confidence_level]}
             </p>
           </div>

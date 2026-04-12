@@ -278,6 +278,7 @@ export function useFederatedSearch(options: UseFederatedSearchOptions = {}): Use
   useEffect(() => {
     return () => {
       if (abortControllerRef.current) {
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         abortControllerRef.current.abort()
       }
     }

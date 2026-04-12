@@ -82,12 +82,14 @@ export default function SchoolImpactReportingPage() {
 
   useEffect(() => {
     fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
     if (selectedSchoolId) {
       fetchImpactReport()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSchoolId])
 
   const fetchSchools = async () => {

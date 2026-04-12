@@ -222,7 +222,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
               return (
                 <li
                   key={entry.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-4"
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-4"
                 >
                   <div className="flex gap-4">
                     {/* Cover */}

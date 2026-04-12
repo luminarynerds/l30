@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 /**
  * Form Components - Storybook Stories
  *
@@ -31,13 +32,13 @@ Reusable error message component with brand-aligned styling. Displays validation
 
 **Features:**
 - Alert icon with error text
-- Proper ARIA attributes (\role="alert"\, \aria-live="polite"\)
+- Proper ARIA attributes (\role="alert", aria-live="polite")
 - Brand-aligned error colors
 - Dark mode support
 
 **Accessibility:**
 - Uses \role="alert"\ for immediate screen reader announcement
-- \aria-live="polite"\ for dynamic updates
+- aria-live="polite"\ for dynamic updates
         `,
       },
     },

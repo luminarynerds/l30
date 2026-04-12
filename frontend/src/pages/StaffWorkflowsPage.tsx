@@ -293,7 +293,7 @@ function WorkflowDetail({
               </div>
               <div className="flex-1 border border-earth-200 dark:border-earth-700 rounded-lg p-3 bg-white dark:bg-earth-800">
                 <div className="flex items-center gap-2 mb-1">
-                  <GripVertical className="w-3.5 h-3.5 text-earth-500 dark:text-earth-300 cursor-grab" />
+                  <GripVertical className="w-3.5 h-3.5 text-earth-600 dark:text-earth-300 cursor-grab" />
                   <StepBadge stepType={step.step_type} />
                   <span className="text-sm font-medium text-earth-800 dark:text-earth-200">
                     {step.name || `Step ${idx + 1}`}
@@ -339,15 +339,15 @@ function WorkflowDetail({
                     {exec.triggered_at ? new Date(exec.triggered_at).toLocaleString() : 'Unknown'}
                   </span>
                   {exec.step_results && (
-                    <span className="text-xs text-earth-500 dark:text-earth-300">
+                    <span className="text-xs text-earth-600 dark:text-earth-300">
                       {exec.step_results.length} steps executed
                     </span>
                   )}
                 </div>
                 {expandedExec === exec.id ? (
-                  <ChevronDown className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+                  <ChevronDown className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                 ) : (
-                  <ChevronRight className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+                  <ChevronRight className="w-4 h-4 text-earth-600 dark:text-earth-300" />
                 )}
               </button>
               {expandedExec === exec.id && exec.step_results && (
@@ -357,8 +357,8 @@ function WorkflowDetail({
                       <span className={`mt-0.5 ${
                         sr.status === 'success' ? 'text-green-500' :
                         sr.status === 'failed' ? 'text-red-500' :
-                        sr.status === 'skipped' ? 'text-earth-500 dark:text-earth-300' :
-                        'text-earth-500'
+                        sr.status === 'skipped' ? 'text-earth-600 dark:text-earth-300' :
+                        'text-earth-600'
                       }`}>
                         {sr.status === 'success' ? <CheckCircle2 className="w-3.5 h-3.5" /> :
                          sr.status === 'failed' ? <XCircle className="w-3.5 h-3.5" /> :
@@ -416,7 +416,7 @@ function TemplatesPanel({ onInstantiate }: { onInstantiate: (key: string) => voi
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{tmpl.description}</p>
               <div className="flex items-center gap-2 mt-2">
                 <TriggerBadge trigger={tmpl.trigger} />
-                <span className="text-xs text-earth-500 dark:text-earth-300">{tmpl.steps_count} steps</span>
+                <span className="text-xs text-earth-600 dark:text-earth-300">{tmpl.steps_count} steps</span>
               </div>
             </div>
             <button
@@ -557,9 +557,9 @@ export default function StaffWorkflowsPage() {
             {isLoading && <p className="text-sm text-earth-600 dark:text-earth-300">Loading...</p>}
             {!isLoading && workflows.length === 0 && (
               <div className="text-center py-8 border border-dashed border-earth-300 dark:border-earth-700 rounded-xl">
-                <Settings2 className="w-8 h-8 mx-auto text-earth-500 dark:text-earth-300 mb-2" />
+                <Settings2 className="w-8 h-8 mx-auto text-earth-600 dark:text-earth-300 mb-2" />
                 <p className="text-sm text-earth-600 dark:text-earth-300">No workflows yet</p>
-                <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">
+                <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                   Start from a template or create a custom workflow
                 </p>
                 <button
@@ -590,10 +590,10 @@ export default function StaffWorkflowsPage() {
                 <div className="flex items-center gap-2">
                   <TriggerBadge trigger={w.trigger} />
                   <span className="text-xs text-earth-600 dark:text-earth-300">{w.steps_count || 0} steps</span>
-                  <span className="text-xs text-earth-500 dark:text-earth-300">{w.run_count} runs</span>
+                  <span className="text-xs text-earth-600 dark:text-earth-300">{w.run_count} runs</span>
                 </div>
                 {w.last_run && (
-                  <p className="text-[10px] text-earth-500 dark:text-earth-300 mt-1">
+                  <p className="text-[10px] text-earth-600 dark:text-earth-300 mt-1">
                     Last run: {new Date(w.last_run).toLocaleString()}
                   </p>
                 )}

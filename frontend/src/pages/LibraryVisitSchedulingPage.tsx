@@ -49,6 +49,7 @@ export default function LibraryVisitSchedulingPage() {
 
   useEffect(() => {
     fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -56,6 +57,7 @@ export default function LibraryVisitSchedulingPage() {
       fetchVisits()
       fetchRequests()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSchoolId])
 
   const fetchSchools = async () => {
@@ -392,7 +394,7 @@ export default function LibraryVisitSchedulingPage() {
         {/* Request Modal */}
         {showRequestModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8 my-8">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8 my-8">
               <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">
                 Request Library Visit
               </h2>

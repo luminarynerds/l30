@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 /**
  * Accessibility Onboarding Wizard
  *
@@ -349,7 +350,7 @@ export function AccessibilityOnboarding({
           </div>
           <button
             onClick={handleSkip}
-            className="p-2 text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 rounded-lg transition-colors"
+            className="p-2 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 rounded-lg transition-colors"
             aria-label="Skip onboarding"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -466,7 +467,7 @@ export function AccessibilityOnboarding({
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-earth-500 dark:text-earth-300">
+          <span className="text-xs text-earth-600 dark:text-earth-300">
             {currentStepIndex + 1} / {ONBOARDING_STEPS.length}
           </span>
         </div>

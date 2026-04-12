@@ -221,7 +221,7 @@ export default function OnboardingSettings({ className }: OnboardingSettingsProp
       </div>
 
       {/* Redo Setup Wizard Section */}
-      <div className="p-6 bg-cream dark:bg-earth-800 rounded-2xl">
+      <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
         <div className="flex items-start gap-4">
           <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
             <PlayCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />

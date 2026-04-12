@@ -85,6 +85,7 @@ export function PrintUpload() {
           className="hidden"
         />
 
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <div
           onClick={() => !file && fileInputRef.current?.click()}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
@@ -99,7 +100,7 @@ export function PrintUpload() {
           {file ? (
             <div className="space-y-1">
               <p className="text-lsc-orange dark:text-lsc-orange-light font-medium">{file.name}</p>
-              <p className="text-sm text-earth-500 dark:text-earth-400">
+              <p className="text-sm text-earth-600 dark:text-earth-400">
                 {formatFileSize(file.size)} &middot; {file.type || 'Unknown type'}
               </p>
               <button

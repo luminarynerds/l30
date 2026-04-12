@@ -153,6 +153,7 @@ export default function BoardReportsPage() {
 
   useEffect(() => {
     fetchReports();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skip]);
 
   // Auto-load dashboard preview on mount
@@ -312,7 +313,7 @@ export default function BoardReportsPage() {
       <div className="mb-6 flex gap-1 bg-earth-100 dark:bg-earth-800 p-1 rounded-lg w-fit">
         <button
           onClick={() => setActiveTab("dashboard")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             activeTab === "dashboard"
               ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-white shadow-sm"
               : "text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-white"
@@ -323,7 +324,7 @@ export default function BoardReportsPage() {
         </button>
         <button
           onClick={() => setActiveTab("archive")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             activeTab === "archive"
               ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-white shadow-sm"
               : "text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-white"
@@ -364,7 +365,7 @@ export default function BoardReportsPage() {
             </>
           ) : (
             <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-              <BarChart3 className="w-12 h-12 text-earth-400 mx-auto mb-4" />
+              <BarChart3 className="w-12 h-12 text-earth-600 mx-auto mb-4" />
               <p className="text-earth-600 dark:text-earth-300 mb-4">
                 Generate your first report to see the dashboard
               </p>
@@ -385,7 +386,7 @@ export default function BoardReportsPage() {
         <>
           {reports.length === 0 ? (
             <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-              <Archive className="w-12 h-12 text-earth-400 mx-auto mb-4" />
+              <Archive className="w-12 h-12 text-earth-600 mx-auto mb-4" />
               <p className="text-earth-600 dark:text-earth-300 mb-4">{t('boardReports.noReportsArchivedYet')}</p>
               <button
                 onClick={generateMonthlyReport}
@@ -453,7 +454,7 @@ export default function BoardReportsPage() {
                               Sent
                             </span>
                           ) : (
-                            <span className="text-earth-400 text-xs">Not sent</span>
+                            <span className="text-earth-600 text-xs">Not sent</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-300">
@@ -810,7 +811,7 @@ function PeriodComparison({ data }: { data: ReportStats }) {
           <TrendingUp className="w-5 h-5 text-amber-600" />
           Period Comparison
         </h3>
-        <p className="text-sm text-earth-500 dark:text-earth-300 text-center py-8">
+        <p className="text-sm text-earth-600 dark:text-earth-300 text-center py-8">
           No comparison data available. Generate a report with comparison enabled.
         </p>
       </div>
@@ -862,7 +863,7 @@ function PeriodComparison({ data }: { data: ReportStats }) {
             <div key={item.label} className="flex items-center justify-between py-2 border-b border-earth-100 dark:border-earth-800 last:border-0">
               <div>
                 <p className="text-sm font-medium text-earth-800 dark:text-earth-200">{item.label}</p>
-                <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-300 mt-0.5">
+                <div className="flex gap-3 text-xs text-earth-600 dark:text-earth-300 mt-0.5">
                   <span>Current: {formatVal(item.current)}</span>
                   <span>Previous: {formatVal(item.previous)}</span>
                 </div>
@@ -906,9 +907,9 @@ function NarrativePromptsPanel({ data }: { data: ReportStats }) {
           Discussion Prompts for Board
         </h3>
         {expanded ? (
-          <ChevronUp className="w-5 h-5 text-earth-400" />
+          <ChevronUp className="w-5 h-5 text-earth-600" />
         ) : (
-          <ChevronDown className="w-5 h-5 text-earth-400" />
+          <ChevronDown className="w-5 h-5 text-earth-600" />
         )}
       </button>
 
@@ -998,7 +999,7 @@ function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalProps) {
               <Send className="w-5 h-5" />
               Email Report to Board
             </h2>
-            <button onClick={onClose} className="text-earth-400 hover:text-earth-600 dark:text-earth-200">
+            <button onClick={onClose} className="text-earth-600 hover:text-earth-600 dark:text-earth-200">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -1147,7 +1148,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
             <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Generate Custom Report
             </h2>
-            <button onClick={onClose} className="text-earth-400 hover:text-earth-600 dark:text-earth-200">
+            <button onClick={onClose} className="text-earth-600 hover:text-earth-600 dark:text-earth-200">
               <X className="w-5 h-5" />
             </button>
           </div>

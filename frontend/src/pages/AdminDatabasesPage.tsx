@@ -346,7 +346,7 @@ function SubscriptionsTab({
       {/* Toolbar */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-500 dark:text-earth-300" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-600 dark:text-earth-300" />
           <input
             type="text"
             placeholder="Search subscriptions..."
@@ -420,7 +420,7 @@ function SubscriptionsTab({
                 <tr key={sub.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50">
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3">
-                      <Database className="h-5 w-5 text-earth-500 dark:text-earth-300" />
+                      <Database className="h-5 w-5 text-earth-600 dark:text-earth-300" />
                       <div>
                         <p className="font-medium text-earth-900 dark:text-white">
                           {sub.name}
@@ -445,7 +445,7 @@ function SubscriptionsTab({
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-2 text-sm">
-                      <Calendar className="h-4 w-4 text-earth-500 dark:text-earth-300" />
+                      <Calendar className="h-4 w-4 text-earth-600 dark:text-earth-300" />
                       <span className="text-earth-900 dark:text-white">
                         {new Date(sub.subscription_end).toLocaleDateString()}
                       </span>
@@ -467,13 +467,13 @@ function SubscriptionsTab({
                         href={sub.access_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-200"
+                        className="p-2 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-200"
                         title="Open database"
                       >
                         <ExternalLink className="h-4 w-4" />
                       </a>
                       <button
-                        className="p-2 text-earth-500 dark:text-earth-300 hover:text-lsc-orange"
+                        className="p-2 text-earth-600 dark:text-earth-300 hover:text-lsc-orange"
                         title="Edit"
                       >
                         <Edit className="h-4 w-4" />
@@ -485,7 +485,7 @@ function SubscriptionsTab({
                               onDelete(sub.id)
                             }
                           }}
-                          className="p-2 text-earth-500 dark:text-earth-300 hover:text-red-600"
+                          className="p-2 text-earth-600 dark:text-earth-300 hover:text-red-600"
                           title="Delete"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -558,7 +558,7 @@ function VendorsTab({ vendors, isLoading, isAdmin: _isAdmin }: VendorsTabProps):
                     )}
                   </div>
                 </div>
-                <button className="p-1 text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
+                <button className="p-1 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
                   <Edit className="h-4 w-4" />
                 </button>
               </div>

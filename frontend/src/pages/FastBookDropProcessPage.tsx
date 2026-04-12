@@ -392,7 +392,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
           {!isSessionActive ? (
             // No active session
             <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
-              <AlertCircle className="w-16 h-16 text-earth-500 mx-auto mb-4" />
+              <AlertCircle className="w-16 h-16 text-earth-600 mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">No Active Session</h2>
               <p className="text-earth-600 dark:text-earth-300 mb-6">{t('fastBookDropProcess.startANewFastProcessing')}</p>
               <button

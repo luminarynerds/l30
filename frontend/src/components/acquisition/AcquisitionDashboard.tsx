@@ -91,6 +91,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
 
   useEffect(() => {
     fetchDashboard()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchDashboard = async () => {

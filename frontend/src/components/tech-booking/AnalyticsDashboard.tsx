@@ -329,7 +329,7 @@ export function AnalyticsDashboard({
                         <span className="text-yellow-600 font-semibold">
                           {staff.avgRating}
                         </span>
-                        <span className="text-earth-500 dark:text-earth-300"> / 5</span>
+                        <span className="text-earth-600 dark:text-earth-300"> / 5</span>
                       </td>
                     </tr>
                   ))}

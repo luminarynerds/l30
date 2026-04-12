@@ -511,7 +511,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
       className={clsx(
         'bg-lsc-white dark:bg-earth-800 overflow-y-auto transition-all duration-200 flex flex-col',
         isMobile
-          ? 'fixed inset-0 top-0 z-50 w-72 shadow-xl'
+          ? 'fixed inset-0 top-0 z-50 w-72 shadow-lg'
           : collapsed
             ? 'w-16 flex-shrink-0 hidden lg:block'
             : 'w-64 flex-shrink-0 hidden lg:block',

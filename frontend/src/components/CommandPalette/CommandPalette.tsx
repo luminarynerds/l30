@@ -348,7 +348,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
         aria-label="Command palette"
         aria-modal="true"
       >
-        <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-2xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
           {/* Search Input */}
           <div className="flex items-center gap-3 px-4 border-b border-lsc-border dark:border-earth-700">
             <Search className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70 flex-shrink-0" />

@@ -108,6 +108,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchPrivacyAlerts = useCallback(async () => {
@@ -122,6 +123,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
     } catch (error: unknown) {
       toast.error(t('admin.adminMonitoring.failedToLoadPrivacyAlerts'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchModerationStatus = useCallback(async () => {
@@ -136,6 +138,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
     } catch (error: unknown) {
       toast.error(t('admin.adminMonitoring.failedToLoadModerationStatus'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchThresholds = useCallback(async () => {
@@ -150,6 +153,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
     } catch (error: unknown) {
       toast.error(t('admin.adminMonitoring.failedToLoadThresholds'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   useEffect(() => {

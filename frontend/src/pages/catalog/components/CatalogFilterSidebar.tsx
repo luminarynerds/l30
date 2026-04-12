@@ -344,7 +344,7 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
       {/* Mobile drawer */}
       <div
         className={clsx(
-          'fixed top-0 left-0 bottom-0 w-[300px] max-w-[85vw] bg-lsc-cream dark:bg-lsc-dark z-[201] p-5 overflow-y-auto shadow-xl transition-transform duration-200 lg:hidden',
+          'fixed top-0 left-0 bottom-0 w-[300px] max-w-[85vw] bg-lsc-cream dark:bg-lsc-dark z-[201] p-5 overflow-y-auto shadow-lg transition-transform duration-200 lg:hidden',
           isDrawerOpen ? 'translate-x-0' : '-translate-x-full'
         )}
         role="dialog"

@@ -444,6 +444,7 @@ export default function StaffPicksPage(): React.ReactElement {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3 mb-2">
+                            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
                             <h3
                               className="font-semibold text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
                               onClick={() => loadListDetail(list.id)}

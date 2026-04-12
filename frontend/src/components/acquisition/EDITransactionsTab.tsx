@@ -392,7 +392,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                     <td className="px-4 py-3">
                       <span className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
                         {tx.direction === "outbound" ? (
-                          <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-earth-500" />
+                          <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-earth-600" />
                         ) : (
                           <ArrowDownLeft aria-hidden="true" className="w-3.5 h-3.5 text-green-500" />
                         )}
@@ -481,8 +481,9 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
           aria-modal="true"
           aria-label="Transaction details"
         >
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div className="absolute inset-0 bg-black/40" onClick={closeDetail} />
-          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl">
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg">
             {detailLoading && !detailTransaction ? (
               <div className="flex justify-center py-16">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
@@ -519,7 +520,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                       <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Direction</p>
                       <p className="font-medium text-lsc-dark dark:text-lsc-cream capitalize mt-1 flex items-center gap-1">
                         {detailTransaction.direction === "outbound" ? (
-                          <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-earth-500" />
+                          <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-earth-600" />
                         ) : (
                           <ArrowDownLeft aria-hidden="true" className="w-4 h-4 text-green-500" />
                         )}

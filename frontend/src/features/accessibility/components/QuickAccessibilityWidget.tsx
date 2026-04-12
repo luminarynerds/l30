@@ -63,7 +63,7 @@ function QuickToggle({
       <div className="flex-1 min-w-0">
         <div className="font-medium text-sm">{label}</div>
         {description && (
-          <div className="text-xs text-earth-600 dark:text-earth-300 truncate">
+          <div className="text-xs text-earth-600 dark:text-earth-300 truncate" title={description}>
             {description}
           </div>
         )}

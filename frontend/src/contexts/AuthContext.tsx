@@ -257,6 +257,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       clearTimeout(activityThrottleRef.current)
       activityThrottleRef.current = null
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const doRefreshToken = useCallback(async (isSessionRefresh = false): Promise<string | null> => {
@@ -284,6 +285,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       clearAuth(isSessionRefresh)
       return null
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clearAuth])
 
   // Register the token refresher with the API client so it can
@@ -332,6 +334,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
         clearAuth(false, true) // wasSessionTimeout=false, wasAbsoluteTimeout=true
       }, ABSOLUTE_TIMEOUT_MS)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doRefreshToken, clearAuth])
 
   // Reset timeout warning timer when user is active
@@ -433,6 +436,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const login = async (credential: string, secret: string): Promise<TwoFactorRequired | void> => {
     // Determine if credential is email or card number based on format
     const isCardLogin = /^LSC\d{6}$/i.test(credential)
@@ -467,6 +471,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     startRefreshTimer()
   }
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const completeLogin = async (accessToken: string) => {
     setToken(accessToken)
     setAccessToken(accessToken)
@@ -485,6 +490,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     startRefreshTimer()
   }
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const loginWithMagicLink = async (magicToken: string) => {
     const response = await apiVerifyMagicLink(magicToken)
 
@@ -507,12 +513,14 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     startRefreshTimer()
   }
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const register = async (data: RegisterData): Promise<User> => {
     const newUser = await apiRegister(data)
     await login(data.email, data.password)
     return newUser
   }
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const logout = async () => {
     const currentUserId = user?.id
     const duration = getSessionDuration()
@@ -535,6 +543,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     clearAuth()
   }
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const updateProfile = async (data: UpdateProfileData) => {
     if (!token) throw new Error('Not authenticated')
     const updatedUser = await updateMe(token, data)

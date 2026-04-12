@@ -131,6 +131,7 @@ export function useIndieBookForm() {
           ...(purchaseUrl ? { purchase_url: purchaseUrl } : {}),
         }))
       }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isNew, ebook?.submission_status, title, description, contentRating, genre, subjects, language, isbn, publicationYear, contentWarnings, coverUrl, purchaseUrl]),
   })
 
@@ -167,6 +168,7 @@ export function useIndieBookForm() {
     }
     autoSave.dismissPendingDraft(true)
     setShowDraftDialog(false)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoSave])
 
   // Handle draft discard
@@ -194,6 +196,7 @@ export function useIndieBookForm() {
     }
     autoSave.dismissConflict(true)
     setShowConflictDialog(false)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoSave])
 
   // Handle conflict resolution - use server version
@@ -201,6 +204,7 @@ export function useIndieBookForm() {
     autoSave.dismissConflict(false)
     setShowConflictDialog(false)
     toast.success(t('indieBookForm.usingServerVersion'))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoSave])
 
   // Populate form when ebook loads
@@ -342,6 +346,7 @@ export function useIndieBookForm() {
       }
       setSelectedFile(file)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Handle subject add

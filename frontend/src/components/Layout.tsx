@@ -762,7 +762,7 @@ export default function Layout(): React.ReactElement {
       {!isAdminRoute && (
         <QuickAccessibilityWidget
           position="bottom-right"
-          onOpenSettings={() => window.location.href = '\/accessibility'}
+          onOpenSettings={() => window.location.href = '/accessibility'}
         />
       )}
 

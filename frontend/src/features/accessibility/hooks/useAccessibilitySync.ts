@@ -76,6 +76,7 @@ export function useAccessibilitySync({
       logger.error('Error fetching accessibility settings:', error);
       return null;
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, userId]);
 
   /**

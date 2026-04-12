@@ -56,13 +56,13 @@ export default function FeaturedBookHero({
   return (
     <section
       aria-label={`Featured book: ${book.title} by ${book.author_pen_name}`}
-      className="relative mb-8 overflow-hidden rounded-2xl bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700"
+      className="relative mb-8 overflow-hidden rounded-xl bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700"
     >
       {/* Content */}
       <div className="relative z-10 flex flex-col gap-6 p-6 md:flex-row md:items-center md:gap-8 md:p-8 lg:p-10">
         {/* Book Cover */}
         <div className="flex-shrink-0 self-center md:self-start">
-          <div className="w-48 h-64 rounded-lg shadow-xl overflow-hidden bg-earth-200 dark:bg-earth-700 flex items-center justify-center">
+          <div className="w-48 h-64 rounded-lg shadow-lg overflow-hidden bg-earth-200 dark:bg-earth-700 flex items-center justify-center">
             {book.cover_url ? (
               <img
                 src={book.cover_url}

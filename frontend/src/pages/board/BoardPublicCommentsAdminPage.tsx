@@ -1140,7 +1140,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       {/* Moderation Dialog */}
       {moderationAction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-xl max-w-md w-full p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
             <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               {moderationAction.type === 'approve' ? 'Approve Comment?' :
                moderationAction.type === 'reject' ? 'Reject Comment?' :
@@ -1215,7 +1215,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       {/* Staff Response Dialog */}
       {respondingTo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-xl max-w-md w-full p-6">
+          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
             <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Add Staff Response
             </h2>

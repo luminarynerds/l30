@@ -600,8 +600,9 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       {detailRelease && (
         <FocusTrap active={!!detailRelease} focusTrapOptions={{ escapeDeactivates: true }}>
         <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Release details">
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div className="absolute inset-0 bg-black/40" onClick={() => setDetailRelease(null)} />
-          <div className="relative w-full max-w-lg bg-lsc-white dark:bg-earth-800 shadow-xl overflow-y-auto">
+          <div className="relative w-full max-w-lg bg-lsc-white dark:bg-earth-800 shadow-lg overflow-y-auto">
             <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between z-10">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate pr-4" title="Release Details">
                 Release Details

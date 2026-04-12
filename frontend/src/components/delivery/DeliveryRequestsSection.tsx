@@ -52,6 +52,7 @@ export const DeliveryRequestsSection: React.FC<
 
   useEffect(() => {
     loadRequests()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const loadRequests = async () => {

@@ -54,11 +54,11 @@ function AuditTrail({ noticeId }: { noticeId: number }) {
     queryFn: () => getNoticeAuditTrail(noticeId),
   })
 
-  if (isLoading) return <Loader2 className="w-4 h-4 animate-spin text-earth-400" />
+  if (isLoading) return <Loader2 className="w-4 h-4 animate-spin text-earth-600" />
 
   if (!data?.length) {
     return (
-      <p className="text-sm text-earth-500 dark:text-earth-500 italic">
+      <p className="text-sm text-earth-600 dark:text-earth-500 italic">
         {t('dmca.noAuditEntries', 'No audit entries yet')}
       </p>
     )
@@ -71,13 +71,13 @@ function AuditTrail({ noticeId }: { noticeId: number }) {
           key={entry.id}
           className="flex items-start gap-2 text-sm border-l-2 border-earth-200 dark:border-earth-700 pl-3 py-1"
         >
-          <History className="w-3.5 h-3.5 text-earth-400 mt-0.5 shrink-0" />
+          <History className="w-3.5 h-3.5 text-earth-600 mt-0.5 shrink-0" />
           <div>
             <span className="font-medium text-earth-700 dark:text-earth-300">{entry.action}</span>
             {entry.details && (
-              <span className="text-earth-500 dark:text-earth-500"> &mdash; {entry.details}</span>
+              <span className="text-earth-600 dark:text-earth-500"> &mdash; {entry.details}</span>
             )}
-            <div className="text-xs text-earth-400 dark:text-earth-600">
+            <div className="text-xs text-earth-600 dark:text-earth-600">
               {new Date(entry.created_at).toLocaleString()}
               {entry.actor_id != null && <span> (actor #{entry.actor_id})</span>}
             </div>
@@ -138,9 +138,9 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
         className="w-full flex items-center gap-3 px-4 py-3 text-left bg-lsc-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-750 transition-colors"
       >
         {expanded ? (
-          <ChevronDown className="w-4 h-4 text-earth-400 shrink-0" />
+          <ChevronDown className="w-4 h-4 text-earth-600 shrink-0" />
         ) : (
-          <ChevronRight className="w-4 h-4 text-earth-400 shrink-0" />
+          <ChevronRight className="w-4 h-4 text-earth-600 shrink-0" />
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -149,7 +149,7 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
             </span>
             <StatusBadge status={notice.status} />
           </div>
-          <div className="text-xs text-earth-500 dark:text-earth-500 mt-0.5">
+          <div className="text-xs text-earth-600 dark:text-earth-500 mt-0.5">
             {t('dmca.by', 'by')} {notice.complainant_name} &middot;{' '}
             {new Date(notice.created_at).toLocaleDateString()}
             {notice.ebook_title && (
@@ -167,20 +167,20 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
           {/* Notice info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 text-sm">
             <div>
-              <span className="text-earth-500 dark:text-earth-500">{t('dmca.complainant', 'Complainant')}:</span>{' '}
+              <span className="text-earth-600 dark:text-earth-500">{t('dmca.complainant', 'Complainant')}:</span>{' '}
               <span className="text-earth-900 dark:text-earth-100">{notice.complainant_name}</span>
             </div>
             <div>
-              <span className="text-earth-500 dark:text-earth-500">{t('dmca.email', 'Email')}:</span>{' '}
+              <span className="text-earth-600 dark:text-earth-500">{t('dmca.email', 'Email')}:</span>{' '}
               <span className="text-earth-900 dark:text-earth-100">{notice.complainant_email}</span>
             </div>
             <div>
-              <span className="text-earth-500 dark:text-earth-500">{t('dmca.ebookId', 'Ebook ID')}:</span>{' '}
+              <span className="text-earth-600 dark:text-earth-500">{t('dmca.ebookId', 'Ebook ID')}:</span>{' '}
               <span className="text-earth-900 dark:text-earth-100">{notice.ebook_id}</span>
             </div>
             {notice.original_work_url && (
               <div>
-                <span className="text-earth-500 dark:text-earth-500">{t('dmca.originalUrl', 'Original URL')}:</span>{' '}
+                <span className="text-earth-600 dark:text-earth-500">{t('dmca.originalUrl', 'Original URL')}:</span>{' '}
                 <a
                   href={notice.original_work_url}
                   target="_blank"
@@ -195,7 +195,7 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
 
           {notice.reviewer_notes && (
             <div className="text-sm p-3 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
-              <span className="text-earth-500 dark:text-earth-500 font-medium">
+              <span className="text-earth-600 dark:text-earth-500 font-medium">
                 {t('dmca.reviewerNotes', 'Reviewer Notes')}:
               </span>{' '}
               <span className="text-earth-700 dark:text-earth-300">{notice.reviewer_notes}</span>
@@ -316,7 +316,7 @@ export default function StaffDmcaReviewPage() {
 
         {/* Filters */}
         <div className="flex items-center gap-3 mb-4">
-          <Scale className="w-4 h-4 text-earth-400" />
+          <Scale className="w-4 h-4 text-earth-600" />
           <select
             value={statusFilter}
             onChange={(e) => {
@@ -332,7 +332,7 @@ export default function StaffDmcaReviewPage() {
             <option value="counter_filed">{t('dmca.statusCounterFiled', 'Counter Filed')}</option>
             <option value="restored">{t('dmca.statusRestored', 'Restored')}</option>
           </select>
-          <span className="text-sm text-earth-500 dark:text-earth-500">
+          <span className="text-sm text-earth-600 dark:text-earth-500">
             {total} {t('dmca.notices', 'notice(s)')}
           </span>
         </div>
@@ -345,7 +345,7 @@ export default function StaffDmcaReviewPage() {
         ) : notices.length === 0 ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-12 text-center">
             <Shield className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-3" />
-            <p className="text-earth-500 dark:text-earth-500">
+            <p className="text-earth-600 dark:text-earth-500">
               {t('dmca.noNotices', 'No DMCA notices found')}
             </p>
           </div>

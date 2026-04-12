@@ -43,7 +43,7 @@ export default function LibrarianConnectPage() {
       {/* Request stats banner */}
       {libStats && libStats.total_requests > 0 && (
         <section className="px-4 -mt-8 mb-8">
-          <div className="max-w-3xl mx-auto bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-6 text-center">
+          <div className="max-w-3xl mx-auto bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6 text-center">
             <TrendingUp className="w-8 h-8 mx-auto mb-3 text-amber-600" />
             <p className="text-2xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-1">
               {libStats.total_requests} patron {libStats.total_requests === 1 ? 'request' : 'requests'}
@@ -105,7 +105,7 @@ export default function LibrarianConnectPage() {
           <h2 className="text-3xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
             Simple, Transparent Pricing
           </h2>
-          <div className="bg-white dark:bg-earth-900 rounded-2xl shadow-soft-md p-8">
+          <div className="bg-white dark:bg-earth-900 rounded-xl shadow-soft-md p-8">
             <div className="space-y-6">
               <div className="flex items-start gap-4">
                 <DollarSign className="w-6 h-6 text-amber-600 mt-1 shrink-0" />

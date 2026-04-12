@@ -83,7 +83,7 @@ export default function ComputersPage() {
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               tab === key
                 ? 'border-lsc-orange text-lsc-orange'
-                : 'border-transparent text-earth-500 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
+                : 'border-transparent text-earth-600 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
             }`}
           >
             <Icon className="w-4 h-4" />
@@ -97,7 +97,7 @@ export default function ComputersPage() {
         <div className="space-y-4">
           <StationList />
           <div className="p-4 bg-earth-50 dark:bg-earth-800 rounded-lg flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-earth-500 mt-0.5 flex-shrink-0" />
+            <AlertCircle className="w-5 h-5 text-earth-600 mt-0.5 flex-shrink-0" />
             <div className="text-sm text-earth-600 dark:text-earth-300">
               <p className="font-medium mb-1">How it works</p>
               <p>Click "Start Session" on an available computer for immediate use (60 min default). To book ahead, use the "Book a Time" tab.</p>
@@ -130,7 +130,7 @@ export default function ComputersPage() {
             </div>
           )}
           {!currentSession && activeReservations.length === 0 && (
-            <div className="text-center py-12 text-earth-500 dark:text-earth-400">
+            <div className="text-center py-12 text-earth-600 dark:text-earth-400">
               <Monitor className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>No active session or reservations</p>
               <button onClick={() => setTab('stations')} className="mt-3 text-lsc-orange hover:underline">

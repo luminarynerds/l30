@@ -60,7 +60,7 @@ export default function KeyboardShortcutsHelpModal({
               {/* Navigation Shortcuts */}
               <div className="mb-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <Navigation className="w-4 h-4 text-earth-500 dark:text-lsc-orange-light" aria-hidden="true" />
+                  <Navigation className="w-4 h-4 text-earth-600 dark:text-lsc-orange-light" aria-hidden="true" />
                   <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
                     Navigation
                   </h3>

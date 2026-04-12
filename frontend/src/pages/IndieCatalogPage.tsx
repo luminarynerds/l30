@@ -502,7 +502,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             <img
               src="/images/indie/direct-submission-spell.webp"
               alt="L30 Collector Series - Sample trading card featuring indie author Margaux Vane"
-              className="rounded-lg shadow-xl max-h-72 object-contain"
+              className="rounded-lg shadow-lg max-h-72 object-contain"
             />
           </div>
           <div className="text-center md:text-left">

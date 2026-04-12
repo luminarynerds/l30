@@ -537,7 +537,7 @@ export default function SelectionListPage(): React.ReactElement {
                           className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg cursor-pointer hover:bg-earth-100 dark:hover:bg-earth-700"
                         >
                           <div className="flex items-start gap-3">
-                            <BookOpen className="w-10 h-10 text-earth-500 dark:text-earth-300 flex-shrink-0" />
+                            <BookOpen className="w-10 h-10 text-earth-600 dark:text-earth-300 flex-shrink-0" />
                             <div className="flex-1 min-w-0">
                               <p className="font-medium text-earth-900 dark:text-earth-100">{result.title}</p>
                               <p className="text-sm text-earth-600 dark:text-earth-300">{result.author}</p>

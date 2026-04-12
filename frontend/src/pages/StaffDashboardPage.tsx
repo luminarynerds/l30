@@ -318,6 +318,7 @@ export default function StaffDashboardPage(): React.ReactElement {
       setActivity(activityData)
       setLastUpdated(new Date())
     } catch { toast.error(t('staffDashboard.failedToLoadDashboardData')) } finally { setIsLoading(false) }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchEnhancedStats = useCallback(async () => {

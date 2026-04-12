@@ -373,7 +373,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   </div>
                   <ul className="text-xs space-y-0.5 mt-1" aria-label="Password requirements">
                     {requirements.map(r => (
-                      <li key={r.label} className={r.met ? 'text-green-600 dark:text-green-400' : 'text-earth-400'}>
+                      <li key={r.label} className={r.met ? 'text-green-600 dark:text-green-400' : 'text-earth-600'}>
                         {r.met ? '✓' : '○'} {r.label}
                       </li>
                     ))}

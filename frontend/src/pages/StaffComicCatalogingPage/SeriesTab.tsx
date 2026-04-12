@@ -186,7 +186,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
       {/* Filter */}
       <div className="flex gap-3">
         <div className="relative flex-1 max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 dark:text-earth-300" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 dark:text-earth-300" />
           <input type="text" value={filterPublisher}
             onChange={e => setFilterPublisher(e.target.value)}
             placeholder="Filter by publisher..."
@@ -199,7 +199,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
       {/* Series List */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-300" />
+          <Loader2 className="w-6 h-6 animate-spin text-earth-600 dark:text-earth-300" />
         </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
@@ -224,9 +224,9 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
                   {s.first_publication_year ? ` &bull; Est. ${s.first_publication_year}` : ""}
                 </p>
                 {s.description && (
-                  <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 line-clamp-2" title={s.description}>{s.description}</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 line-clamp-2" title={s.description}>{s.description}</p>
                 )}
-                <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-300 mt-2">
+                <div className="flex gap-3 text-xs text-earth-600 dark:text-earth-300 mt-2">
                   {s.total_issues_published && <span>{s.total_issues_published} issues published</span>}
                   {s.genres && s.genres.length > 0 && <span>Genres: {s.genres.map(formatGenre).join(", ")}</span>}
                 </div>

@@ -261,7 +261,7 @@ export default function AdminOrganizationFeaturesPage() {
             Age-Group Circulation Limits
           </h2>
           <ChevronDown
-            className={`w-5 h-5 text-earth-500 transition-transform ${
+            className={`w-5 h-5 text-earth-600 transition-transform ${
               ageGroupOpen ? 'rotate-180' : ''
             }`}
           />
@@ -282,7 +282,7 @@ export default function AdminOrganizationFeaturesPage() {
               return (
                 <div key={key} className="border border-earth-200 dark:border-earth-700 rounded-lg p-4">
                   <h3 className="font-medium text-earth-900 dark:text-white mb-3">
-                    {label} <span className="text-sm font-normal text-earth-500">({ages})</span>
+                    {label} <span className="text-sm font-normal text-earth-600">({ages})</span>
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>

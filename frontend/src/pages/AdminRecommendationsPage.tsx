@@ -835,7 +835,7 @@ function AlgorithmsTab({
                     className={`h-5 w-5 ${
                       algorithm.enabled
                         ? 'text-green-600 dark:text-green-400'
-                        : 'text-earth-500 dark:text-earth-300'
+                        : 'text-earth-600 dark:text-earth-300'
                     }`}
                   />
                 </div>
@@ -1026,7 +1026,7 @@ function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps): Reac
                 className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg"
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-lg font-bold text-earth-500 dark:text-earth-300 w-6">
+                  <span className="text-lg font-bold text-earth-600 dark:text-earth-300 w-6">
                     {index + 1}
                   </span>
                   <span className="font-medium text-earth-900 dark:text-white">{item.title}</span>

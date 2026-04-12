@@ -58,6 +58,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
     }
 
     loadSubmissions()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
 
   const loadSubmissions = useCallback(async () => {
@@ -71,6 +72,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterType])
 
   const handleSyncSubmission = async (submissionId: number) => {
@@ -409,7 +411,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
               ))
             ) : (
               <div className="p-8 text-center text-earth-600 dark:text-earth-300">
-                <FileText className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-3" />
+                <FileText className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-3" />
                 <p className="font-semibold">{t('emergencyOperationsPaperBackup.noSubmissionsToDisplay')}</p>
                 <p className="text-sm mt-1">{t('emergencyOperationsPaperBackup.allPaperSubmissionsHaveBeen')}</p>
               </div>

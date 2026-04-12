@@ -80,7 +80,7 @@ export function PrintSettings({ settings, onChange, costEstimate }: PrintSetting
           <div className="bg-earth-50 dark:bg-earth-800 p-3 rounded-lg">
             <div className="text-sm text-earth-600 dark:text-earth-300">Estimated Cost</div>
             <div className="text-2xl font-bold text-earth-900 dark:text-earth-50">${costEstimate.total.toFixed(2)}</div>
-            <div className="text-xs text-earth-500 dark:text-earth-400">
+            <div className="text-xs text-earth-600 dark:text-earth-400">
               ${costEstimate.cost_per_page.toFixed(2)} per page
             </div>
           </div>

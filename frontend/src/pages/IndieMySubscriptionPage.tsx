@@ -188,19 +188,19 @@ export default function IndieMySubscriptionPage() {
           {/* Plan and Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <div>
-              <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Plan</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wider mb-1">Plan</p>
               <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 Indie Card
               </p>
             </div>
             <div>
-              <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Annual Fee</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wider mb-1">Annual Fee</p>
               <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 ${card.annual_fee.toFixed(2)}/yr
               </p>
             </div>
             <div>
-              <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Total Borrows</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wider mb-1">Total Borrows</p>
               <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 {card.total_borrows}
               </p>
@@ -210,16 +210,16 @@ export default function IndieMySubscriptionPage() {
           {/* Dates */}
           <div className="grid grid-cols-2 gap-4 border-t border-earth-200 dark:border-earth-700 pt-4">
             <div>
-              <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Start Date</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wider mb-1">Start Date</p>
               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 {formatDate(card.starts_at)}
               </p>
             </div>
             <div>
-              <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Expires</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wider mb-1">Expires</p>
               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                 {formatDate(card.expires_at)}
-                <span className="text-xs text-earth-500 dark:text-earth-400 ml-2">
+                <span className="text-xs text-earth-600 dark:text-earth-400 ml-2">
                   ({daysLeft} day{daysLeft !== 1 ? 's' : ''} left)
                 </span>
               </p>
@@ -229,7 +229,7 @@ export default function IndieMySubscriptionPage() {
           {/* This Month */}
           <div className="border-t border-earth-200 dark:border-earth-700 pt-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider">
+              <p className="text-xs text-earth-600 dark:text-earth-400 uppercase tracking-wider">
                 This Month
               </p>
               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">

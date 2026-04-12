@@ -105,6 +105,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchSessions = useCallback(async () => {
@@ -119,6 +120,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
     } catch (error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToLoadActiveSessions'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchBypasses = useCallback(async () => {
@@ -133,6 +135,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
     } catch (error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToLoadBypassRequests'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   useEffect(() => {

@@ -30,6 +30,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
 
   useEffect(() => {
     loadProgress();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courseId]);
 
   const loadProgress = async () => {
@@ -90,7 +91,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
               <p className="text-xs text-earth-600 dark:text-earth-300">In Progress</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-earth-500 dark:text-earth-300">{remainingLessons}</p>
+              <p className="text-2xl font-bold text-earth-600 dark:text-earth-300">{remainingLessons}</p>
               <p className="text-xs text-earth-600 dark:text-earth-300">Remaining</p>
             </div>
           </div>

@@ -67,9 +67,9 @@ const quickAccessSections: QuickAccessSection[] = [
     title: 'Jobs & Employment',
     icon: <Briefcase aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
-      { name: 'Resume Writing Help', url: '\/business?tab=career' },
-      { name: 'Job Search Resources', url: '\/business?tab=career' },
-      { name: 'Computer & WiFi Access', url: '\/tech' },
+      { name: 'Resume Writing Help', url: '/business?tab=career' },
+      { name: 'Job Search Resources', url: '/business?tab=career' },
+      { name: 'Computer & WiFi Access', url: '/tech' },
       { name: 'Workforce Development', url: '#' },
     ],
   },

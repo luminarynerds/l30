@@ -60,7 +60,7 @@ function ShelfCard({ item }: { item: ShelfItem }) {
         <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={item.author}>{item.author}</p>
       )}
       {shortTime && (
-        <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">{shortTime}</p>
+        <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{shortTime}</p>
       )}
     </Link>
   )

@@ -22,6 +22,7 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
 
   useEffect(() => {
     loadTimeline()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
   async function loadTimeline() {
@@ -73,7 +74,7 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
       <h2 className="text-lg font-semibold text-earth-900 dark:text-white">Family Timeline</h2>
       {events.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <Clock className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
+          <Clock className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300">{t('genealogyResearchPageContent.noTimelineEventsYetAdd')}</p>
         </div>
       ) : (
@@ -95,7 +96,7 @@ export default function TimelineTab({ projectId }: { projectId: number }) {
                   <p className="font-medium text-sm text-earth-900 dark:text-white">{event.title}</p>
                   <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{event.person_name}</p>
                   {event.location && (
-                    <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 flex items-center gap-1">
+                    <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 flex items-center gap-1">
                       <Globe className="w-3 h-3" /> {event.location}
                     </p>
                   )}

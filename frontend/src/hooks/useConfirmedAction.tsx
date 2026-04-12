@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@sentry/browser"
 /**
  * useConfirmedAction Hook

@@ -44,6 +44,7 @@ export default function BoardReportSchedulesPage() {
 
   useEffect(() => {
     fetchSchedules();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchSchedules = async () => {
@@ -139,7 +140,7 @@ export default function BoardReportSchedulesPage() {
       {/* Schedules List */}
       {schedules.length === 0 ? (
         <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-          <Clock className="w-12 h-12 text-earth-500 dark:text-earth-300 mx-auto mb-4" />
+          <Clock className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-4" />
           <p className="text-earth-600 dark:text-earth-300 mb-4">No schedules configured</p>
           <button
             onClick={() => setShowForm(true)}
@@ -292,6 +293,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
     if (scheduleId) {
       fetchSchedule();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scheduleId]);
 
   const fetchSchedule = async () => {

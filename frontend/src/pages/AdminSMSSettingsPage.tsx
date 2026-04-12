@@ -87,6 +87,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchStats = useCallback(async () => {

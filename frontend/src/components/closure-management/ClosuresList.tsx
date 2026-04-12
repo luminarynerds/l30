@@ -181,7 +181,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Calendar className="w-5 h-5 text-earth-500 dark:text-earth-300" />
+                      <Calendar className="w-5 h-5 text-earth-600 dark:text-earth-300" />
                       <h4 className="font-medium text-earth-900 dark:text-earth-50">
                         {closure.reason}
                       </h4>

@@ -39,7 +39,7 @@
  *   rounded-xl   Modals, hero cards, large feature panels
  *   rounded-full Avatars, circular icons, pill buttons
  *
- * BANNED: rounded-md, rounded-2xl, rounded-3xl, bare "rounded"
+ * BANNED: rounded-lg, rounded-xl, rounded-3xl, bare "rounded"
  *
  * ─── SHADOW SCALE ─────────────────────────────────────────────
  *
@@ -48,7 +48,7 @@
  *   shadow-lg    Modals, overlays, floating elements
  *   shadow-none  Explicitly remove shadow (flat elements)
  *
- * BANNED: shadow-xl, shadow-2xl (use shadow-lg instead)
+ * BANNED: shadow-lg, shadow-lg (use shadow-lg instead)
  *         bare "shadow" without size (use shadow-sm)
  *
  * ─── USAGE EXAMPLES ───────────────────────────────────────────
@@ -123,8 +123,8 @@ export const ALLOWED_RADII = [
 ] as const;
 
 export const BANNED_RADII = [
-  'rounded-md',
-  'rounded-2xl',
+  'rounded-lg',
+  'rounded-xl',
   'rounded-3xl',
 ] as const;
 
@@ -136,8 +136,8 @@ export const ALLOWED_SHADOWS = [
 ] as const;
 
 export const BANNED_SHADOWS = [
-  'shadow-xl',
-  'shadow-2xl',
+  'shadow-lg',
+  'shadow-lg',
 ] as const;
 
 // ── Migration map (old → new) ─────────────────────────────────
@@ -157,11 +157,10 @@ export const TOKEN_MIGRATIONS = {
     'gray-900': 'earth-900',
   },
   radii: {
-    'rounded-md': 'rounded-lg',
-    'rounded-2xl': 'rounded-xl',
+    'rounded-lg': 'rounded-lg',
+    'rounded-xl': 'rounded-xl',
   },
   shadows: {
-    'shadow-xl': 'shadow-lg',
-    'shadow-2xl': 'shadow-lg',
+    'shadow-lg': 'shadow-lg',
   },
 } as const;

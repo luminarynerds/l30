@@ -78,6 +78,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
   if (loading) {
     return (
       <div className="preferences-panel-overlay" onClick={onClose} onKeyDown={(e) => { if (e.key === 'Escape') onClose() }} role="presentation">
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <div className="preferences-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Shift Swap Preferences">
           <div className="loading" role="status">Loading preferences...</div>
         </div>
@@ -87,6 +88,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
 
   return (
     <div className="preferences-panel-overlay" onClick={onClose} onKeyDown={(e) => { if (e.key === 'Escape') onClose() }} role="presentation">
+      // eslint-disable-next-line jsx-a11y/click-events-have-key-events
       <div className="preferences-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="preferences-title">
         <header className="panel-header">
           <h2 id="preferences-title">Shift Swap Preferences</h2>

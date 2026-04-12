@@ -107,6 +107,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
   useEffect(() => {
     fetchApplications()
     fetchStats()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, statusFilter, offset])
 
   const handleSearch = (e: React.FormEvent) => {

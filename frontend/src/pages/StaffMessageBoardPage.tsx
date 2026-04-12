@@ -85,6 +85,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
 
   useEffect(() => {
     fetchPosts()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, categoryFilter, searchQuery])
 
   const fetchPosts = async () => {
@@ -368,18 +369,18 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       <div className="flex items-center gap-1">
                         {isAdmin && (
                           <>
-                            <button onClick={() => handleTogglePin(selectedPost)} title={selectedPost.pinned ? 'Unpin' : 'Pin'} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <button onClick={() => handleTogglePin(selectedPost)} title={selectedPost.pinned ? 'Unpin' : 'Pin'} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60" aria-label={selectedPost.pinned ? 'Unpin post' : 'Pin post'}>
                               <Pin className={`w-4 h-4 ${selectedPost.pinned ? 'text-amber-600' : ''}`} />
                             </button>
-                            <button onClick={() => handleArchivePost(selectedPost)} title={selectedPost.archived ? 'Unarchive' : 'Archive'} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60">
+                            <button onClick={() => handleArchivePost(selectedPost)} title={selectedPost.archived ? 'Unarchive' : 'Archive'} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60" aria-label={selectedPost.archived ? 'Unarchive post' : 'Archive post'}>
                               <Archive className="w-4 h-4" />
                             </button>
                           </>
                         )}
-                        <button onClick={() => openEditForm(selectedPost)} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <button onClick={() => openEditForm(selectedPost)} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60" aria-label="Edit post">
                           <Edit3 className="w-4 h-4" />
                         </button>
-                        <button onClick={() => handleDeletePost(selectedPost.id)} className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 text-red-500">
+                        <button onClick={() => handleDeletePost(selectedPost.id)} className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 text-red-500" aria-label="Delete post">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -412,7 +413,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                             <span>{formatDate(reply.created_at)}</span>
                           </div>
                           {(isAdmin || (user && reply.author?.id === user.id)) && (
-                            <button onClick={() => handleDeleteReply(reply.id)} className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-red-400">
+                            <button onClick={() => handleDeleteReply(reply.id)} className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-red-400" aria-label="Delete reply">
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )}

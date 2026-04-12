@@ -13,7 +13,7 @@ export default function EbookCollectionsPage(): React.ReactElement {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Back link */}
-      <Link to="/ebooks" className="inline-flex items-center gap-1.5 text-sm text-earth-500 dark:text-white/50 hover:text-lsc-orange mb-6 transition-colors">
+      <Link to="/ebooks" className="inline-flex items-center gap-1.5 text-sm text-earth-600 dark:text-white/50 hover:text-lsc-orange mb-6 transition-colors">
         <ArrowLeft className="w-4 h-4" />
         Back to Digital Library
       </Link>
@@ -23,7 +23,7 @@ export default function EbookCollectionsPage(): React.ReactElement {
         <h1 className="font-serif text-4xl md:text-5xl font-bold text-lsc-dark dark:text-white mb-3">
           Collections
         </h1>
-        <p className="text-earth-500 dark:text-white/50 max-w-lg mx-auto text-lg">
+        <p className="text-earth-600 dark:text-white/50 max-w-lg mx-auto text-lg">
           Curated reading lists for every interest
         </p>
       </div>
@@ -42,11 +42,11 @@ export default function EbookCollectionsPage(): React.ReactElement {
             <div
               key={collection.id}
               className={clsx(
-                'rounded-2xl overflow-hidden p-6',
+                'rounded-xl overflow-hidden p-6',
                 'bg-gradient-to-b from-white/5 to-white/[0.02] dark:from-white/10 dark:to-white/[0.03]',
                 'border border-white/10 dark:border-white/5',
                 'backdrop-blur-sm hover:border-white/20 dark:hover:border-white/15',
-                'transition-all duration-300 hover:shadow-xl hover:shadow-black/20'
+                'transition-all duration-300 hover:shadow-lg hover:shadow-black/20'
               )}
             >
               <div className="flex items-center gap-3 mb-3">
@@ -57,7 +57,7 @@ export default function EbookCollectionsPage(): React.ReactElement {
                   {collection.title}
                 </h2>
               </div>
-              <p className="text-sm text-earth-500 dark:text-white/50 line-clamp-3" title={collection.description || 'A curated collection of eBooks.'}>
+              <p className="text-sm text-earth-600 dark:text-white/50 line-clamp-3" title={collection.description || 'A curated collection of eBooks.'}>
                 {collection.description || 'A curated collection of eBooks.'}
               </p>
             </div>
@@ -70,7 +70,7 @@ export default function EbookCollectionsPage(): React.ReactElement {
         <div className="text-center py-20">
           <BookOpen className="w-12 h-12 text-earth-300 dark:text-white/10 mx-auto mb-4" />
           <h3 className="font-serif text-lg text-lsc-dark dark:text-white/80 mb-1">No collections yet</h3>
-          <p className="text-earth-500 dark:text-white/40 mb-6">Curated collections are coming soon.</p>
+          <p className="text-earth-600 dark:text-white/40 mb-6">Curated collections are coming soon.</p>
           <Link to="/ebooks" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90 transition-colors">
             Browse All eBooks
           </Link>

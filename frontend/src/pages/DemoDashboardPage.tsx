@@ -214,7 +214,7 @@ export default function DemoDashboardPage(): React.ReactElement {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-[#C88080] border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
-          <p className="text-earth-500">Loading your library...</p>
+          <p className="text-earth-600">Loading your library...</p>
         </div>
       </div>
     )
@@ -246,7 +246,7 @@ export default function DemoDashboardPage(): React.ReactElement {
         <h1 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream mb-2">
           Welcome to {libraryName}
         </h1>
-        <p className="text-earth-500 dark:text-earth-400">
+        <p className="text-earth-600 dark:text-earth-400">
           Your essentials are ready — explore at your own pace.
         </p>
       </div>
@@ -280,7 +280,7 @@ export default function DemoDashboardPage(): React.ReactElement {
                 >
                   <TierIcon
                     className={`w-5 h-5 transition-colors duration-300 ${
-                      enabled ? 'text-[#C88080]' : 'text-earth-400'
+                      enabled ? 'text-[#C88080]' : 'text-earth-600'
                     }`}
                     aria-hidden="true"
                   />
@@ -298,18 +298,18 @@ export default function DemoDashboardPage(): React.ReactElement {
                       </span>
                     )}
                   </div>
-                  <p className="hidden sm:block text-sm text-earth-500 dark:text-earth-400 mt-0.5">
+                  <p className="hidden sm:block text-sm text-earth-600 dark:text-earth-400 mt-0.5">
                     {tier.description}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-earth-400 whitespace-nowrap">
+                  <span className="text-xs text-earth-600 whitespace-nowrap">
                     {activeInTier} of {tier.features.length}
                   </span>
 
                   {tier.locked ? (
-                    <div className="flex items-center gap-1 text-earth-400">
+                    <div className="flex items-center gap-1 text-earth-600">
                       <Lock className="w-4 h-4" aria-hidden="true" />
                     </div>
                   ) : (
@@ -327,9 +327,9 @@ export default function DemoDashboardPage(): React.ReactElement {
                     aria-label={`${expanded ? 'Collapse' : 'Expand'} ${tier.name}`}
                   >
                     {expanded ? (
-                      <ChevronUp className="w-5 h-5 text-earth-400" aria-hidden="true" />
+                      <ChevronUp className="w-5 h-5 text-earth-600" aria-hidden="true" />
                     ) : (
-                      <ChevronDown className="w-5 h-5 text-earth-400" aria-hidden="true" />
+                      <ChevronDown className="w-5 h-5 text-earth-600" aria-hidden="true" />
                     )}
                   </button>
                 </div>
@@ -371,12 +371,12 @@ export default function DemoDashboardPage(): React.ReactElement {
                             </Link>
                           ) : (
                             <p className={`text-sm font-medium transition-colors duration-200 ${
-                              fEnabled ? 'text-lsc-dark dark:text-lsc-cream' : 'text-earth-400'
+                              fEnabled ? 'text-lsc-dark dark:text-lsc-cream' : 'text-earth-600'
                             }`}>
                               {feature.name}
                             </p>
                           )}
-                          <p className="text-xs text-earth-400 dark:text-earth-500 mt-0.5">
+                          <p className="text-xs text-earth-600 dark:text-earth-500 mt-0.5">
                             {feature.description}
                           </p>
                         </div>

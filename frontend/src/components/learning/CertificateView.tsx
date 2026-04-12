@@ -47,6 +47,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
 
   useEffect(() => {
     loadCertificate();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courseId]);
 
   const loadCertificate = async () => {

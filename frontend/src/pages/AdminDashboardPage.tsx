@@ -294,7 +294,7 @@ export default function AdminDashboardPage() {
                 <h1 className="text-3xl sm:text-4xl font-bold text-earth-900 dark:text-lsc-cream mb-2">
                   Welcome, {user?.first_name || 'Admin'}
                 </h1>
-                <p className="text-earth-500 dark:text-lsc-cream/70 flex items-center gap-2">
+                <p className="text-earth-600 dark:text-lsc-cream/70 flex items-center gap-2">
                   <Clock className="w-4 h-4" />
                   Last login: {user?.created_at ? formatDate(new Date()) : 'Just now'}
                 </p>
@@ -356,7 +356,7 @@ export default function AdminDashboardPage() {
                       <div className={`bg-gradient-to-br ${card.color} p-2 rounded-lg text-white`}>{card.icon}</div>
                     </div>
                     <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-1">{card.title}</h3>
-                    <p className="text-sm text-earth-500 dark:text-earth-400 mb-3">{card.description}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">{card.description}</p>
                     <p className="text-sm font-semibold uppercase tracking-wide text-earth-700 dark:text-earth-300">{card.stats}</p>
                   </div>
                 </div>

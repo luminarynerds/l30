@@ -530,7 +530,7 @@ export default function InventoryManagementPage(): React.ReactElement {
             <form onSubmit={handleLookup} className="max-w-xl mx-auto">
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-500 dark:text-earth-300" />
+                  <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-600 dark:text-earth-300" />
                   <input
                     type="text"
                     value={barcode}
@@ -630,7 +630,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   <div className="space-y-4">
                     {conditionHistory?.map((entry) => (
                       <div key={entry.id} className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
-                        <History className="w-5 h-5 text-earth-500 dark:text-earth-300 mt-0.5" />
+                        <History className="w-5 h-5 text-earth-600 dark:text-earth-300 mt-0.5" />
                         <div>
                           <p className="text-sm text-earth-900 dark:text-earth-100">
                             <span className={`px-2 py-0.5 rounded text-xs ${getConditionBadge(entry.old_condition)}`}>{entry.old_condition}</span>

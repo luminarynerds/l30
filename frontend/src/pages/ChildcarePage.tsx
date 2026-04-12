@@ -239,7 +239,7 @@ export default function ChildcarePage() {
               <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                 {t('Register for Childcare')}
               </h2>
-              <button onClick={resetForm} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded">
+              <button onClick={resetForm} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded" aria-label="Close">
                 <X className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/60" />
               </button>
             </div>

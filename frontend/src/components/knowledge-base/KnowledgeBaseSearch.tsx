@@ -14,7 +14,7 @@ export default function KnowledgeBaseSearch({
   return (
     <div className="relative">
       <div className="relative">
-        <Search className="absolute left-3 top-3 w-5 h-5 text-earth-500 dark:text-earth-300" />
+        <Search className="absolute left-3 top-3 w-5 h-5 text-earth-600 dark:text-earth-300" />
         <input
           type="text"
           value={query}
@@ -26,7 +26,7 @@ export default function KnowledgeBaseSearch({
         {query && (
           <button
             onClick={() => onQueryChange('')}
-            className="absolute right-3 top-3 text-earth-500 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300"
+            className="absolute right-3 top-3 text-earth-600 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300"
           >
             <X className="w-5 h-5" />
           </button>

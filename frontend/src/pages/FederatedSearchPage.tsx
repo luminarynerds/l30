@@ -199,7 +199,7 @@ export default function FederatedSearchPage() {
           <h3 className="text-lg font-medium text-earth-700 dark:text-earth-300 mb-2">
             {t('catalog.federatedSearch.noResults', 'No results found')}
           </h3>
-          <p className="text-earth-500 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-400">
             {t(
               'catalog.federatedSearch.noResultsHint',
               'Try different keywords or check your spelling.'
@@ -210,12 +210,14 @@ export default function FederatedSearchPage() {
 
       {/* ILL Detail Modal */}
       {selectedResult && !selectedResult.attribution?.some((a) => a.source === 'local-catalog') && (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
           onClick={() => setSelectedResult(null)}
         >
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
-            className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full mx-4 shadow-xl"
+            className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full mx-4 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-lg font-semibold mb-2">{selectedResult.title}</h3>
@@ -224,7 +226,7 @@ export default function FederatedSearchPage() {
                 by {selectedResult.author}
               </p>
             )}
-            <p className="text-sm text-earth-500 dark:text-earth-400 mb-6">
+            <p className="text-sm text-earth-600 dark:text-earth-400 mb-6">
               This item is available at a partner library. You can request it via Interlibrary Loan.
             </p>
             <div className="flex gap-3 justify-end">

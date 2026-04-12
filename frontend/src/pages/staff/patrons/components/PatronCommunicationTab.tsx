@@ -85,7 +85,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
           <button
             key={tab.id}
             onClick={() => comm.setCommunicationSubTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors flex-1 justify-center ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors flex-1 justify-center ${
               comm.communicationSubTab === tab.id
                 ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
                 : "text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
@@ -233,14 +233,14 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                       <button
                         onClick={() => comm.handleEditNote(note)}
                         title="Edit note"
-                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-accent transition-colors rounded-md hover:bg-earth-100 dark:hover:bg-earth-700"
+                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-accent transition-colors rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => setConfirmDeleteNoteId(note.id)}
                         title="Delete note"
-                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-red-500 transition-colors rounded-md hover:bg-earth-100 dark:hover:bg-earth-700"
+                        className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-red-500 transition-colors rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -252,7 +252,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => setConfirmDeleteNoteId(null)}
-                          className="px-3 py-1 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors rounded-md bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600"
+                          className="px-3 py-1 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors rounded-lg bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600"
                         >
                           Cancel
                         </button>
@@ -261,7 +261,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                             comm.handleDeleteNote(token, patronId, note.id)
                             setConfirmDeleteNoteId(null)
                           }}
-                          className="px-3 py-1 text-xs font-medium text-white bg-red-600 hover:bg-red-700 transition-colors rounded-md"
+                          className="px-3 py-1 text-xs font-medium text-white bg-red-600 hover:bg-red-700 transition-colors rounded-lg"
                         >
                           Yes, delete
                         </button>

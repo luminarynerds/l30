@@ -58,6 +58,7 @@ export default function StreamingPage() {
     } finally {
       setLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export default function StreamingPage() {
     return (
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
         <div className="text-center">
-          <Play className="w-16 h-16 mx-auto mb-4 text-earth-500 dark:text-earth-300" />
+          <Play className="w-16 h-16 mx-auto mb-4 text-earth-600 dark:text-earth-300" />
           <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-50 mb-2">{t('streaming.signInToAccessStreaming')}</h2>
           <p className="text-earth-600 dark:text-earth-300">
             Log in to your library account to browse and check out streaming content.
@@ -384,7 +385,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 <h2 id="streaming-item-title" className="text-xl font-bold text-earth-900 dark:text-earth-50">{selectedItem.title}</h2>
                 <button
                   onClick={() => setSelectedItem(null)}
-                  className="text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+                  className="text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
                   aria-label="Close item details"
                 >
                   <X className="w-6 h-6" />
@@ -515,7 +516,7 @@ function CheckoutsTab({
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
             <Play className="w-12 h-12 mx-auto mb-4 text-earth-300" />
             <p className="text-earth-600 dark:text-earth-300">{t('streaming.youHaveNoActiveCheckouts')}</p>
-            <p className="text-sm text-earth-500 dark:text-earth-300 mt-1">
+            <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
               Search for content to start watching or listening
             </p>
           </div>
@@ -676,7 +677,7 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
                 <div className="text-right">
                   <p className="text-2xl font-bold text-earth-900 dark:text-earth-50">
                     {service.remaining_checkouts}
-                    <span className="text-lg text-earth-500 dark:text-earth-300 font-normal">
+                    <span className="text-lg text-earth-600 dark:text-earth-300 font-normal">
                       {' '}
                       / {service.monthly_limit}
                     </span>
@@ -760,5 +761,5 @@ function ContentTypeIcon({
   const Icon = icons[type] || Play
   const sizeClass = size === 'large' ? 'w-12 h-12' : 'w-6 h-6'
 
-  return <Icon className={`${sizeClass} text-earth-500 dark:text-earth-300`} />
+  return <Icon className={`${sizeClass} text-earth-600 dark:text-earth-300`} />
 }

@@ -87,6 +87,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
     }
 
     loadClosures()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
 
   const loadClosures = useCallback(async () => {
@@ -100,6 +101,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleCreateClosure = async () => {

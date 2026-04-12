@@ -69,7 +69,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
           Guest Name *
         </label>
         <div className="relative">
-          <Users className="absolute left-3 top-3 w-4 h-4 text-earth-500 dark:text-earth-300" />
+          <Users className="absolute left-3 top-3 w-4 h-4 text-earth-600 dark:text-earth-300" />
           <input
             type="text"
             value={formData.guest_name}
@@ -89,7 +89,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
           Email (optional)
         </label>
         <div className="relative">
-          <Mail className="absolute left-3 top-3 w-4 h-4 text-earth-500 dark:text-earth-300" />
+          <Mail className="absolute left-3 top-3 w-4 h-4 text-earth-600 dark:text-earth-300" />
           <input
             type="email"
             value={formData.guest_email || ""}
@@ -108,7 +108,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
           Phone (optional)
         </label>
         <div className="relative">
-          <Phone className="absolute left-3 top-3 w-4 h-4 text-earth-500 dark:text-earth-300" />
+          <Phone className="absolute left-3 top-3 w-4 h-4 text-earth-600 dark:text-earth-300" />
           <input
             type="tel"
             value={formData.guest_phone || ""}

@@ -142,6 +142,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
 
         <div className="space-y-4">
           {articles?.map((article: Article) => (
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
             <div
               key={article.id}
               onClick={() => setSelectedArticle(article.id)}

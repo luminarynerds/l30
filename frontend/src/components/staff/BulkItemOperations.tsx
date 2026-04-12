@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 /**
  * BulkItemOperations Component
  *
@@ -372,6 +373,7 @@ export default function BulkItemOperations({
       )
     }
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     return actions
   }, [itemType, handleBulkWriteOff])
 

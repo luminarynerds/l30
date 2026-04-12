@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@sentry/browser"
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react'
 import { useAuth } from './AuthContext'

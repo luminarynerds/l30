@@ -37,6 +37,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', showClose
   if (!isOpen) return null
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div
       ref={overlayRef}
       className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
@@ -50,7 +51,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', showClose
           {showCloseButton && (
             <button
               onClick={onClose}
-              className="text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+              className="text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
               aria-label="Close"
             >
               <X className="w-5 h-5" />

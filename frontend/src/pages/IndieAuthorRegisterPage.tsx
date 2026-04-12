@@ -434,7 +434,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
         </div>
 
         {/* How It's Different */}
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-earth-200 dark:border-earth-700 p-6 max-w-2xl mx-auto">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 max-w-2xl mx-auto">
           <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 text-center">
             How We Compare
           </h2>
@@ -442,10 +442,10 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
             <table className="w-full text-sm min-w-[400px]">
               <thead>
                 <tr className="border-b border-earth-200 dark:border-earth-700">
-                  <th className="text-left py-2 pr-4 text-earth-500 dark:text-earth-400 font-medium"></th>
+                  <th className="text-left py-2 pr-4 text-earth-600 dark:text-earth-400 font-medium"></th>
                   <th className="py-2 px-3 text-lsc-orange font-semibold">MetisLib</th>
-                  <th className="py-2 px-3 text-earth-500 dark:text-earth-400 font-medium">OverDrive</th>
-                  <th className="py-2 px-3 text-earth-500 dark:text-earth-400 font-medium">KDP Select</th>
+                  <th className="py-2 px-3 text-earth-600 dark:text-earth-400 font-medium">OverDrive</th>
+                  <th className="py-2 px-3 text-earth-600 dark:text-earth-400 font-medium">KDP Select</th>
                 </tr>
               </thead>
               <tbody className="text-earth-700 dark:text-earth-300">
@@ -480,7 +480,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
           >
             Sign In to Apply
           </Link>
-          <p className="text-sm text-earth-500 dark:text-earth-400">
+          <p className="text-sm text-earth-600 dark:text-earth-400">
             Free library account required. Takes 30 seconds.
           </p>
         </div>

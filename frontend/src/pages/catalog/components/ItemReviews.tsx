@@ -108,7 +108,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
       <div className="text-center py-4">
         <button
           onClick={() => handlePreferenceChange({ enabled: true })}
-          className="text-sm text-earth-500 dark:text-earth-400 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors underline underline-offset-2"
+          className="text-sm text-earth-600 dark:text-earth-400 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors underline underline-offset-2"
         >
           {t('catalog.similarItems.showSimilarItems')}
         </button>

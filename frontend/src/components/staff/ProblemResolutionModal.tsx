@@ -192,7 +192,7 @@ export default function ProblemResolutionModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className={`${colors.bg} ${colors.border} border rounded-lg max-w-2xl w-full max-h-96 overflow-y-auto shadow-xl`}>
+      <div className={`${colors.bg} ${colors.border} border rounded-lg max-w-2xl w-full max-h-96 overflow-y-auto shadow-lg`}>
         {/* Header */}
         <div className="flex items-start justify-between p-6 border-b sticky top-0 bg-white dark:bg-earth-800">
           <div className="flex items-start gap-4 flex-1">
@@ -204,7 +204,7 @@ export default function ProblemResolutionModal({
           </div>
           <button
             onClick={onClose}
-            className="text-earth-500 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300 flex-shrink-0"
+            className="text-earth-600 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300 flex-shrink-0"
             disabled={actionInProgress}
           >
             <X className="h-5 w-5" />
@@ -245,7 +245,7 @@ export default function ProblemResolutionModal({
                 <ul className="mt-3 space-y-2">
                   {problem.solutions.map((solution, idx) => (
                     <li key={idx} className="flex gap-2 text-sm text-earth-700 dark:text-earth-200">
-                      <span className="text-earth-500 dark:text-earth-300">•</span>
+                      <span className="text-earth-600 dark:text-earth-300">•</span>
                       <span>{solution}</span>
                     </li>
                   ))}
@@ -303,7 +303,7 @@ export default function ProblemResolutionModal({
                         <select
                           value={inputValue}
                           onChange={(e) => setInputValue(e.target.value)}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md text-sm"
+                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm"
                         >
                           <option value="">Choose an item...</option>
                           {problem.context.items_checked_out.map((item: { checkout_id: number; item_title: string; days_until_due: number }) => (
@@ -318,7 +318,7 @@ export default function ProblemResolutionModal({
                           value={inputValue}
                           onChange={(e) => setInputValue(e.target.value)}
                           placeholder={getInputPlaceholder()}
-                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md text-sm"
+                          className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm"
                         />
                       )}
                     </div>
@@ -329,7 +329,7 @@ export default function ProblemResolutionModal({
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       placeholder={getInputPlaceholder()}
-                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md text-sm"
+                      className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm"
                       autoFocus
                     />
                   )}

@@ -36,7 +36,7 @@ export default function BetaInvitePage() {
       <div className="max-w-2xl mx-auto px-4 py-16">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="w-16 h-16 bg-lsc-orange/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <div className="w-16 h-16 bg-lsc-orange/10 rounded-xl flex items-center justify-center mx-auto mb-6">
             <Sparkles className="w-8 h-8 text-lsc-orange" />
           </div>
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-3">

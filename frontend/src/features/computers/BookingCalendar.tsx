@@ -44,7 +44,7 @@ export function BookingCalendar({ computerId, onSlotSelect }: BookingCalendarPro
                 className={`p-2 rounded text-sm text-center ${
                   slot.is_available
                     ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 cursor-pointer text-earth-900 dark:text-earth-50'
-                    : 'bg-earth-100 dark:bg-earth-800 text-earth-400 dark:text-earth-500 cursor-not-allowed'
+                    : 'bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-500 cursor-not-allowed'
                 }`}
               >
                 {new Date(slot.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

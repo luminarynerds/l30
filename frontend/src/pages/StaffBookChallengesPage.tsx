@@ -120,6 +120,7 @@ export default function StaffBookChallengesPage() {
     } catch {
       toast.error(t('staffBookChallenges.failedToLoadChallengeDetails'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessToken])
 
   const getStatusColor = (status: ChallengeStatus) => {
@@ -166,7 +167,7 @@ export default function StaffBookChallengesPage() {
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
-              <Loader2 className="w-5 h-5 text-earth-500" />
+              <Loader2 className="w-5 h-5 text-earth-600" />
               <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending</span>
             </div>
             <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">

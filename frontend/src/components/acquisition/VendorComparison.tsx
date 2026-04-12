@@ -81,11 +81,13 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
         setLoading((prev) => ({ ...prev, [vendorId]: false }))
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [performances, token]
   )
 
   useEffect(() => {
     vendors.filter((v) => v.is_active).forEach((v) => fetchPerformance(v.id))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vendors])
 
   const toggleVendorCompare = (vendorId: number) => {

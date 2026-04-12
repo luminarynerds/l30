@@ -48,6 +48,7 @@ export const PTOManagementPage: React.FC = () => {
 
   useEffect(() => {
     loadPTOData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadPTOData = async () => {

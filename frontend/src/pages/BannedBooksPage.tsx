@@ -97,7 +97,7 @@ export default function BannedBooksPage() {
       case 'withdrawn':
         return <Clock className="w-5 h-5 text-earth-600 dark:text-earth-300" />
       default:
-        return <Clock className="w-5 h-5 text-earth-500 dark:text-earth-300" />
+        return <Clock className="w-5 h-5 text-earth-600 dark:text-earth-300" />
     }
   }
 

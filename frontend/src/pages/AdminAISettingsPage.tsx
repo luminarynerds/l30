@@ -302,6 +302,7 @@ export default function AdminAISettingsPage() {
       return;
     }
     fetchCoreData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, navigate]);
 
   const fetchCoreData = useCallback(async () => {
@@ -326,6 +327,7 @@ export default function AdminAISettingsPage() {
     } finally {
       setLoading(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Lazy-load tab data
@@ -336,6 +338,7 @@ export default function AdminAISettingsPage() {
     if (activeTab === "limits" && usageLimits.length === 0) fetchUsageLimits();
     if (activeTab === "tools" && aiTools.length === 0) fetchAiTools();
     if (activeTab === "audit" && usageLogs.length === 0) fetchAuditData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, loading]);
 
   const fetchGuardrails = async () => {
@@ -609,7 +612,7 @@ export default function AdminAISettingsPage() {
       {stats && (
         <SectionCard>
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-earth-500" /> Usage Statistics
+            <BarChart3 className="h-5 w-5 text-earth-600" /> Usage Statistics
           </h3>
           <div className="grid md:grid-cols-4 gap-4">
             <StatCard value={stats.total_generations} label="Total Generations" color="default" />

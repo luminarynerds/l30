@@ -218,6 +218,7 @@ export default function AdminCourseBulkImportPage() {
     } else {
       toast.error(t('admin.adminCourseBulkImport.pleaseDropAJsonFile'));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {

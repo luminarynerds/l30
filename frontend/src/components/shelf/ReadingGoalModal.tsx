@@ -52,7 +52,7 @@ export default function ReadingGoalModal({
         aria-label={`Set reading goal for ${year}`}
         className="fixed inset-0 z-50 flex items-center justify-center p-4"
       >
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl border border-lsc-border dark:border-earth-700 w-full max-w-sm p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 w-full max-w-sm p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Target className="w-5 h-5 text-lsc-orange" aria-hidden="true" />

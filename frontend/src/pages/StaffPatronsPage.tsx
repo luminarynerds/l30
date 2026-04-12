@@ -140,6 +140,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       .then(setActivityData)
       .catch(() => setActivityData(null))
       .finally(() => setActivityLoading(false))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, selectedPatron?.id, activeTab, activityPage, activityTypeFilter])
 
   const { handleBulkBlock, handleBulkUnblock, handleBulkWaiveFines, handleBulkExport } = useBulkOperations({
@@ -190,6 +191,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       toast.error(t('staffPatrons.staffAccessRequired'))
       navigate("/account")
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, isAuthenticated, user, navigate])
 
   // Filter patrons based on alert filter

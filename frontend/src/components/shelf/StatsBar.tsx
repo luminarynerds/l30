@@ -69,7 +69,7 @@ export default function StatsBar({ stats }: StatsBarProps) {
   ]
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-4 mb-6">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-4 mb-6">
       <div className="flex flex-wrap items-center gap-4">
         {/* Left: progress ring or plain count */}
         {goalsEnabled && progress ? (

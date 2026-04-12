@@ -154,7 +154,7 @@ export default function EbookDetailPage(): React.ReactElement {
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           eBook Not Found
         </h1>
-        <p className="text-earth-500 dark:text-earth-400 mb-4">
+        <p className="text-earth-600 dark:text-earth-400 mb-4">
           This eBook may have been removed or is temporarily unavailable.
         </p>
         <Link to="/ebooks" className="text-lsc-orange hover:underline">
@@ -174,7 +174,7 @@ export default function EbookDetailPage(): React.ReactElement {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
+      <nav className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
         <Link to="/ebooks" className="flex items-center gap-1 hover:text-lsc-orange transition-colors">
           <ArrowLeft className="w-4 h-4" />
           eBooks
@@ -257,7 +257,7 @@ export default function EbookDetailPage(): React.ReactElement {
                       )}
                       Buy Now &mdash; $15
                     </button>
-                    <p className="text-xs text-earth-400 dark:text-earth-500 text-center">
+                    <p className="text-xs text-earth-600 dark:text-earth-500 text-center">
                       Skip the wait &mdash; buy your own copy
                     </p>
                   </div>
@@ -288,7 +288,7 @@ export default function EbookDetailPage(): React.ReactElement {
           </div>
 
           {!user && (
-            <p className="text-xs text-earth-400 dark:text-earth-500 text-center">
+            <p className="text-xs text-earth-600 dark:text-earth-500 text-center">
               <Link to="/login" className="text-lsc-orange hover:underline">Sign in</Link> to borrow ebooks
             </p>
           )}
@@ -301,7 +301,7 @@ export default function EbookDetailPage(): React.ReactElement {
             <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
               {ebook.title}
             </h1>
-            <p className="text-lg text-earth-500 dark:text-earth-400 mt-1">
+            <p className="text-lg text-earth-600 dark:text-earth-400 mt-1">
               by{' '}
               {ebook.entry_type === 'indie_ebook' ? (
                 <Link
@@ -358,33 +358,33 @@ export default function EbookDetailPage(): React.ReactElement {
             </h2>
             <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm">
               <div>
-                <dt className="text-earth-500 dark:text-earth-400">Format</dt>
+                <dt className="text-earth-600 dark:text-earth-400">Format</dt>
                 <dd className="font-medium text-lsc-dark dark:text-lsc-cream uppercase">{ebook.format}</dd>
               </div>
               {ebook.language && (
                 <div>
-                  <dt className="text-earth-500 dark:text-earth-400">Language</dt>
+                  <dt className="text-earth-600 dark:text-earth-400">Language</dt>
                   <dd className="font-medium text-lsc-dark dark:text-lsc-cream uppercase">{ebook.language}</dd>
                 </div>
               )}
               {ebook.isbn && (
                 <div>
-                  <dt className="text-earth-500 dark:text-earth-400">ISBN</dt>
+                  <dt className="text-earth-600 dark:text-earth-400">ISBN</dt>
                   <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{ebook.isbn}</dd>
                 </div>
               )}
               {ebook.page_count && (
                 <div>
-                  <dt className="text-earth-500 dark:text-earth-400">Pages</dt>
+                  <dt className="text-earth-600 dark:text-earth-400">Pages</dt>
                   <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{ebook.page_count}</dd>
                 </div>
               )}
               <div>
-                <dt className="text-earth-500 dark:text-earth-400">Source</dt>
+                <dt className="text-earth-600 dark:text-earth-400">Source</dt>
                 <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{sourceLabel}</dd>
               </div>
               <div>
-                <dt className="text-earth-500 dark:text-earth-400">Type</dt>
+                <dt className="text-earth-600 dark:text-earth-400">Type</dt>
                 <dd className="font-medium text-lsc-dark dark:text-lsc-cream capitalize">{(ebook.entry_type ?? '').replace('_', ' ')}</dd>
               </div>
             </dl>

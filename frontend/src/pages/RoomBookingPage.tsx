@@ -358,7 +358,7 @@ export default function RoomBookingPage() {
 
           {!loadingBookings && bookings.length === 0 && (
             <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-8 text-center border border-earth-200 dark:border-earth-700">
-              <Calendar className="w-12 h-12 text-earth-500 mx-auto mb-4 opacity-50" />
+              <Calendar className="w-12 h-12 text-earth-600 mx-auto mb-4 opacity-50" />
               <p className="text-lsc-dark dark:text-lsc-cream font-medium">No reservations yet</p>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">Book a room to see your reservations here.</p>
               <button
@@ -466,7 +466,7 @@ export default function RoomBookingPage() {
 
           {!roomsLoading && !roomsError && rooms.length === 0 && (
             <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-8 text-center border border-earth-200 dark:border-earth-700">
-              <Calendar className="w-12 h-12 text-earth-500 mx-auto mb-4 opacity-50" />
+              <Calendar className="w-12 h-12 text-earth-600 mx-auto mb-4 opacity-50" />
               <p className="text-lsc-dark dark:text-lsc-cream font-medium">{t('roomBooking.noRoomsAvailableAtThis')}</p>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{t('roomBooking.pleaseCheckBackLaterOr')}</p>
             </div>
@@ -742,7 +742,7 @@ export default function RoomBookingPage() {
                     className={`w-full py-3 px-6 font-semibold rounded-lg transition flex items-center justify-center gap-2 ${
                       isFormReady
                         ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90 cursor-pointer'
-                        : 'bg-earth-200 dark:bg-earth-700 text-earth-500 dark:text-earth-300 cursor-not-allowed'
+                        : 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 cursor-not-allowed'
                     }`}
                   >
                     {submitting ? (

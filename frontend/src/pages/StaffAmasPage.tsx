@@ -35,7 +35,7 @@ function SessionRow({ session, onDelete, onTransition }: {
     <tr className="border-b border-earth-100 dark:border-earth-700">
       <td className="px-4 py-3">
         <div className="font-medium text-earth-900 dark:text-earth-50">{session.title}</div>
-        <div className="text-sm text-earth-500 dark:text-earth-400">{authorName}</div>
+        <div className="text-sm text-earth-600 dark:text-earth-400">{authorName}</div>
       </td>
       <td className="px-4 py-3">
         <span className={`text-xs font-medium px-2 py-1 rounded-full ${STATUS_COLORS[session.status]}`}>
@@ -141,7 +141,7 @@ export default function StaffAmasPage(): React.ReactElement {
             <MessageCircle className="w-6 h-6" aria-hidden="true" />
             AMA Session Management
           </h1>
-          <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
+          <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
             Create, manage, and moderate Author AMA sessions.
           </p>
         </div>
@@ -180,7 +180,7 @@ export default function StaffAmasPage(): React.ReactElement {
           <Loader2 className="w-8 h-8 animate-spin text-lsc-gold" />
         </div>
       ) : sessions.length === 0 ? (
-        <div className="text-center py-16 text-earth-500 dark:text-earth-400">
+        <div className="text-center py-16 text-earth-600 dark:text-earth-400">
           <Calendar className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
           <p>No AMA sessions found.</p>
         </div>
@@ -189,11 +189,11 @@ export default function StaffAmasPage(): React.ReactElement {
           <table className="w-full text-left">
             <thead className="bg-earth-50 dark:bg-earth-900">
               <tr>
-                <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-400 uppercase">Session</th>
-                <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-400 uppercase">Status</th>
-                <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-400 uppercase">Date</th>
-                <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-400 uppercase">Questions</th>
-                <th className="px-4 py-3 text-xs font-medium text-earth-500 dark:text-earth-400 uppercase">Actions</th>
+                <th className="px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Session</th>
+                <th className="px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Status</th>
+                <th className="px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Date</th>
+                <th className="px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Questions</th>
+                <th className="px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Actions</th>
               </tr>
             </thead>
             <tbody>

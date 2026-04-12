@@ -163,7 +163,7 @@ export default function CatalogLandingPanel({
                   {list.description && (
                     <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 line-clamp-2" title={list.description}>{list.description}</p>
                   )}
-                  <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
+                  <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">
                     {list.item_count || 0} {t('catalog.landing.items') || 'items'}
                     {list.creator?.name && ` \u00b7 ${list.creator.name}`}
                   </p>

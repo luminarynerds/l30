@@ -48,7 +48,7 @@ function PersonCard({ person, parentCount, childCount, spouseCount }: {
       <p className="text-xs text-earth-600 dark:text-earth-300">
         {person.birth_date || '?'} &ndash; {person.is_living ? '' : (person.death_date || '?')}
       </p>
-      <div className="flex gap-3 mt-2 text-xs text-earth-500 dark:text-earth-300">
+      <div className="flex gap-3 mt-2 text-xs text-earth-600 dark:text-earth-300">
         {parentCount > 0 && <span>{parentCount} parent{parentCount > 1 ? 's' : ''}</span>}
         {childCount > 0 && <span>{childCount} child{childCount > 1 ? 'ren' : ''}</span>}
         {spouseCount > 0 && <span>{spouseCount} spouse{spouseCount > 1 ? 's' : ''}</span>}
@@ -178,6 +178,7 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
 
   useEffect(() => {
     loadTree()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
   async function loadTree() {
@@ -215,7 +216,7 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
 
       {persons.length === 0 ? (
         <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-          <GitBranch className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-3" />
+          <GitBranch className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-3" />
           <p className="text-earth-600 dark:text-earth-300 mb-4">{t('genealogyResearchPageContent.yourFamilyTreeIsEmpty')}</p>
           <button
             onClick={() => setShowAddPerson(true)}

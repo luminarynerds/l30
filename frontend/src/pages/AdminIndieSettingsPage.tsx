@@ -86,7 +86,7 @@ export default function AdminIndieSettingsPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {stats.map((s) => (
             <div key={s.label} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
-              <div className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
+              <div className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
                 <s.icon className="h-4 w-4" /> {s.label}
               </div>
               <div className="text-2xl font-bold text-lsc-header dark:text-earth-50 mt-1">{s.value}</div>
@@ -95,7 +95,7 @@ export default function AdminIndieSettingsPage() {
         </div>
 
         {isLoading ? (
-          <div className="text-center py-12 text-earth-500">Loading settings...</div>
+          <div className="text-center py-12 text-earth-600">Loading settings...</div>
         ) : (
           <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 space-y-6">
             <h2 className="text-lg font-semibold text-lsc-header dark:text-earth-50">Platform Configuration</h2>
@@ -110,9 +110,9 @@ export default function AdminIndieSettingsPage() {
                   min={0} max={1} step={0.01}
                   value={form.commission_rate}
                   onChange={(e) => setForm({ ...form, commission_rate: parseFloat(e.target.value) })}
-                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
+                  className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
                 />
-                <p className="text-xs text-earth-500 mt-1">{(form.commission_rate * 100).toFixed(0)}% platform fee</p>
+                <p className="text-xs text-earth-600 mt-1">{(form.commission_rate * 100).toFixed(0)}% platform fee</p>
               </div>
 
               <div>
@@ -124,7 +124,7 @@ export default function AdminIndieSettingsPage() {
                   min={0} step={1}
                   value={form.min_payout_threshold}
                   onChange={(e) => setForm({ ...form, min_payout_threshold: parseFloat(e.target.value) })}
-                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
+                  className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
                 />
               </div>
 
@@ -137,7 +137,7 @@ export default function AdminIndieSettingsPage() {
                   min={1}
                   value={form.max_upload_size_mb}
                   onChange={(e) => setForm({ ...form, max_upload_size_mb: parseInt(e.target.value) })}
-                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
+                  className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
                 />
               </div>
 
@@ -150,7 +150,7 @@ export default function AdminIndieSettingsPage() {
                   min={1}
                   value={form.max_active_submissions}
                   onChange={(e) => setForm({ ...form, max_active_submissions: parseInt(e.target.value) })}
-                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
+                  className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
                 />
               </div>
 
@@ -179,7 +179,7 @@ export default function AdminIndieSettingsPage() {
               <button
                 onClick={handleSave}
                 disabled={updateMutation.isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-blue text-white rounded-md hover:bg-lsc-blue/90 disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-blue text-white rounded-lg hover:bg-lsc-blue/90 disabled:opacity-50"
               >
                 <Save className="h-4 w-4" />
                 {updateMutation.isPending ? 'Saving...' : 'Save Settings'}

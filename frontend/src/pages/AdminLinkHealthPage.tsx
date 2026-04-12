@@ -184,6 +184,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('admin.adminLinkHealth.failedToFetchUrlHistory'))
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchAllData = useCallback(async () => {
@@ -324,7 +325,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       case "broken":
         return <XCircle className="w-4 h-4 text-red-500" />
       default:
-        return <Clock className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+        return <Clock className="w-4 h-4 text-earth-600 dark:text-earth-300" />
     }
   }
 
@@ -379,7 +380,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
-                  <Link2 className="w-4 h-4 text-earth-500" />
+                  <Link2 className="w-4 h-4 text-earth-600" />
                   <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Monitored</span>
                 </div>
                 <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -932,7 +933,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       </div>
                       {urlHistory.length === 0 ? (
                         <div className="p-8 text-center">
-                          <History className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-4" />
+                          <History className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-4" />
                           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLinkHealth.noHistoryFoundForThis')}</p>
                         </div>
                       ) : (

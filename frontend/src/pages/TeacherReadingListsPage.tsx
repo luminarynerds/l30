@@ -56,6 +56,7 @@ export default function TeacherReadingListsPage() {
 
   useEffect(() => {
     fetchSchools()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -63,6 +64,7 @@ export default function TeacherReadingListsPage() {
       fetchLists()
       fetchListRequests()
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSchoolId])
 
   const fetchSchools = async () => {
@@ -300,7 +302,7 @@ export default function TeacherReadingListsPage() {
                 {filteredLists.map((list) => (
                   <div
                     key={list.id}
-                    className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition"
+                    className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-lg transition"
                   >
                     <div className="mb-4">
                       <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-2">
@@ -430,7 +432,7 @@ export default function TeacherReadingListsPage() {
         {/* List Details Modal */}
         {showListModal && selectedList && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-2xl w-full p-8 my-8">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full p-8 my-8">
               <h2 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-4">
                 {selectedList.title}
               </h2>
@@ -510,7 +512,7 @@ export default function TeacherReadingListsPage() {
         {/* Request Modal */}
         {showRequestModal && selectedList && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-2xl max-w-md w-full p-8">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
               <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
                 Request Reading List
               </h2>

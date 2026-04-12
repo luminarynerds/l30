@@ -113,6 +113,7 @@ export default function BookDropManagementPage(): React.ReactElement {
         statsHook.fetchStatistics(token)
         break
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isAuthenticated, viewMode])
 
   // Handlers

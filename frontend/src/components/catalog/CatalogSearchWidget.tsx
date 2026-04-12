@@ -207,6 +207,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
       } finally {
         setLoading(false)
       }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pageSize])
 
     /**

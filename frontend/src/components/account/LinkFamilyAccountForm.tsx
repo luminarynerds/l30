@@ -93,7 +93,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           placeholder="parent@example.com"
           required
           disabled={loading}
-          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md shadow-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
+          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg shadow-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
         <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
           Enter the email address of the parent account you want to link to.
@@ -112,7 +112,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           disabled={loading}
           maxLength={500}
           rows={3}
-          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md shadow-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
+          className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg shadow-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"
         />
         <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
           {message.length}/500 characters
@@ -120,7 +120,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
       </div>
 
       {error && (
-        <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
+        <div className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
           <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
           <div className="text-sm text-red-800 dark:text-red-300">{error}</div>
         </div>
@@ -132,7 +132,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded-md hover:bg-earth-50 dark:hover:bg-earth-800 disabled:bg-earth-50 dark:disabled:bg-earth-900 disabled:opacity-50"
+            className="px-4 py-2 text-earth-700 dark:text-earth-200 bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-800 disabled:bg-earth-50 dark:disabled:bg-earth-900 disabled:opacity-50"
           >
             Cancel
           </button>
@@ -140,7 +140,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
         <button
           type="submit"
           disabled={loading || !parentEmail}
-          className="px-4 py-2 bg-lsc-orange text-white rounded-md hover:bg-lsc-orange/90 disabled:bg-earth-400 flex items-center gap-2"
+          className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:bg-earth-400 flex items-center gap-2"
         >
           {loading && <Loader className="w-4 h-4 animate-spin" />}
           {loading ? 'Sending...' : 'Send Link Request'}

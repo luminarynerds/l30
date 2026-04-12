@@ -43,7 +43,7 @@ export function MyLoans() {
                         {isDueSoon && !isOverdue && ` (${daysLeft} day${daysLeft !== 1 ? 's' : ''} left)`}
                       </div>
                       {loan.returned_at && (
-                        <div className="text-sm text-earth-500 dark:text-earth-400">Returned: {new Date(loan.returned_at).toLocaleDateString()}</div>
+                        <div className="text-sm text-earth-600 dark:text-earth-400">Returned: {new Date(loan.returned_at).toLocaleDateString()}</div>
                       )}
                     </div>
                     <div className="flex items-center gap-2">

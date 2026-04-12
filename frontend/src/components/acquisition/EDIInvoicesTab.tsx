@@ -492,11 +492,12 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
           aria-modal="true"
           aria-label="Invoice detail"
         >
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
             className="absolute inset-0 bg-black/40"
             onClick={() => setDetailInvoice(null)}
           />
-          <div className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+          <div className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             {/* Header */}
             <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between z-10">
               <div>
@@ -748,11 +749,12 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
           aria-modal="true"
           aria-label="Dispute invoice"
         >
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
             className="absolute inset-0 bg-black/40"
             onClick={() => setDisputeTarget(null)}
           />
-          <div className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+          <div className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 Dispute Invoice

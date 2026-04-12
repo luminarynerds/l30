@@ -254,7 +254,7 @@ function getStatusColor(status: SourceSearchStatus['status']): {
   switch (status) {
     case 'pending':
     case 'loading':
-      return { icon: 'text-earth-500', text: 'text-lsc-orange dark:text-lsc-orange-light' }
+      return { icon: 'text-earth-600', text: 'text-lsc-orange dark:text-lsc-orange-light' }
     case 'success':
       return { icon: 'text-green-600', text: 'text-green-600 dark:text-green-400' }
     case 'error':

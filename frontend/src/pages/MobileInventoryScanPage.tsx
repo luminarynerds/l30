@@ -110,10 +110,10 @@ function StatCard({
 }) {
   return (
     <div className="bg-white dark:bg-earth-800 rounded-lg p-3 border border-earth-200 dark:border-earth-700 flex items-center gap-3">
-      <div className="text-earth-500 dark:text-earth-300">{icon}</div>
+      <div className="text-earth-600 dark:text-earth-300">{icon}</div>
       <div>
         <p className={`text-lg font-bold ${color}`}>{value}</p>
-        <p className="text-xs text-earth-500 dark:text-earth-300">{label}</p>
+        <p className="text-xs text-earth-600 dark:text-earth-300">{label}</p>
       </div>
     </div>
   )
@@ -136,7 +136,7 @@ function SectionPicker({
   return (
     <div className="space-y-4">
       <div className="relative">
-        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-400" />
+        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-earth-600" />
         <input
           type="text"
           value={search}
@@ -155,15 +155,15 @@ function SectionPicker({
           >
             <div>
               <p className="font-medium text-earth-900 dark:text-earth-100">{section.location}</p>
-              <p className="text-sm text-earth-500 dark:text-earth-300">
+              <p className="text-sm text-earth-600 dark:text-earth-300">
                 {section.item_count} items
               </p>
             </div>
-            <ChevronRight className="w-5 h-5 text-earth-400" />
+            <ChevronRight className="w-5 h-5 text-earth-600" />
           </button>
         ))}
         {filtered.length === 0 && (
-          <p className="text-center py-8 text-earth-500 dark:text-earth-300">
+          <p className="text-center py-8 text-earth-600 dark:text-earth-300">
             No sections found
           </p>
         )}
@@ -186,13 +186,13 @@ function ScanFeed({
       <div className="bg-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700">
           <h3 className="font-semibold text-earth-900 dark:text-earth-100">Scan History</h3>
-          <button onClick={onClose} className="p-2 text-earth-500 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label="Close scan history">
+          <button onClick={onClose} className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label="Close scan history">
             <X className="w-5 h-5" />
           </button>
         </div>
         <div className="p-4 overflow-y-auto max-h-[60vh] space-y-2">
           {records.length === 0 ? (
-            <p className="text-center py-8 text-earth-500 dark:text-earth-300">No scans yet</p>
+            <p className="text-center py-8 text-earth-600 dark:text-earth-300">No scans yet</p>
           ) : (
             [...records].reverse().map((record, i) => (
               <div key={`${record.barcode}-${i}`} className="flex items-center justify-between p-3 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
@@ -200,7 +200,7 @@ function ScanFeed({
                   <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={record.title || record.barcode}>
                     {record.title || record.barcode}
                   </p>
-                  <p className="text-xs text-earth-500 dark:text-earth-300 font-mono">{record.barcode}</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300 font-mono">{record.barcode}</p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0 ml-2">
                   <ScanStatusBadge status={record.status} />
@@ -234,7 +234,7 @@ function MissingItemsPanel({
           <h3 className="font-semibold text-red-600 dark:text-red-400">
             Missing Items ({items.length})
           </h3>
-          <button onClick={onClose} className="p-2 text-earth-500 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label="Close missing items">
+          <button onClick={onClose} className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label="Close missing items">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -250,7 +250,7 @@ function MissingItemsPanel({
                 <p className="text-sm font-medium text-earth-900 dark:text-earth-100">
                   {item.catalog_title || 'Unknown Title'}
                 </p>
-                <p className="text-xs text-earth-500 dark:text-earth-300">
+                <p className="text-xs text-earth-600 dark:text-earth-300">
                   {item.catalog_author} &bull; {item.barcode}
                 </p>
               </div>
@@ -338,6 +338,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
     }
 
     setViewState('scanning')
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auditsData])
 
   // Start scanning once everything is loaded
@@ -370,6 +371,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
 
     // Refocus input
     barcodeInputRef.current?.focus()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [barcodeInput, scanner])
 
   // Handle completing
@@ -425,7 +427,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                 Inventory Scan
               </h1>
               {selectedSection && (
-                <p className="text-xs text-earth-500 dark:text-earth-300">{selectedSection.location}</p>
+                <p className="text-xs text-earth-600 dark:text-earth-300">{selectedSection.location}</p>
               )}
             </div>
           </div>
@@ -494,12 +496,12 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                     <span className="text-sm font-medium text-earth-900 dark:text-earth-100">
                       {scanner.stats.completionPct}% Complete
                     </span>
-                    <span className="text-xs text-earth-500 dark:text-earth-300">
+                    <span className="text-xs text-earth-600 dark:text-earth-300">
                       {scanner.stats.totalScanned} / {scanner.stats.totalExpected}
                     </span>
                   </div>
                   <ProgressBar pct={scanner.stats.completionPct} />
-                  <div className="flex items-center justify-between text-xs text-earth-500 dark:text-earth-300">
+                  <div className="flex items-center justify-between text-xs text-earth-600 dark:text-earth-300">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {formatDuration(scanner.stats.elapsedMs)}
@@ -573,7 +575,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                         <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={scanner.lastScanResult.title || scanner.lastScanResult.barcode}>
                           {scanner.lastScanResult.title || scanner.lastScanResult.barcode}
                         </p>
-                        <p className="text-xs text-earth-500 dark:text-earth-300 font-mono">
+                        <p className="text-xs text-earth-600 dark:text-earth-300 font-mono">
                           {scanner.lastScanResult.barcode}
                         </p>
                       </div>
@@ -584,7 +586,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
 
                 {/* Syncing indicator */}
                 {scanner.isSyncing && (
-                  <div className="flex items-center gap-2 text-xs text-earth-500 dark:text-earth-300">
+                  <div className="flex items-center gap-2 text-xs text-earth-600 dark:text-earth-300">
                     <Cloud className="w-4 h-4 motion-safe:animate-spin" />
                     Syncing scans...
                   </div>

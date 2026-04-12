@@ -174,7 +174,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                     ? 'bg-lsc-orange text-white'
                     : isComplete
                       ? 'bg-green-500 text-white'
-                      : 'bg-earth-200 dark:bg-earth-600 text-earth-500 dark:text-earth-400'
+                      : 'bg-earth-200 dark:bg-earth-600 text-earth-600 dark:text-earth-400'
                 }`}
               >
                 {isComplete ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
@@ -183,7 +183,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                 className={`text-xs hidden sm:block ${
                   isCurrent
                     ? 'text-lsc-orange font-semibold'
-                    : 'text-earth-500 dark:text-earth-400'
+                    : 'text-earth-600 dark:text-earth-400'
                 }`}
               >
                 {s.label}
@@ -423,7 +423,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-earth-500 italic">None selected</p>
+                  <p className="text-sm text-earth-600 italic">None selected</p>
                 )}
               </SummarySection>
 
@@ -435,7 +435,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-earth-500 italic">None selected</p>
+                  <p className="text-sm text-earth-600 italic">None selected</p>
                 )}
               </SummarySection>
 
@@ -521,7 +521,7 @@ function SummarySection({ title, children }: { title: string; children: React.Re
 function SummaryItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between text-sm py-0.5">
-      <span className="text-earth-500 dark:text-earth-400">{label}</span>
+      <span className="text-earth-600 dark:text-earth-400">{label}</span>
       <span className="text-earth-800 dark:text-earth-200 font-medium capitalize">{value}</span>
     </div>
   )

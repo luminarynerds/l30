@@ -110,7 +110,7 @@ export default function AuthorUpdateForm({
       aria-modal="true"
       aria-label={isEditing ? 'Edit update' : 'Create update'}
     >
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">

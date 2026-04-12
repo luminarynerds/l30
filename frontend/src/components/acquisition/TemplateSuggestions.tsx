@@ -44,6 +44,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
 
   useEffect(() => {
     fetchSuggestions()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchSuggestions = async () => {

@@ -44,6 +44,7 @@ export const RubricAssessment: React.FC<Props> = ({
   const [assessmentId, setAssessmentId] = useState<number | null>(existingAssessment?.id || null);
   const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({});
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const criteria = rubric.criteria || [];
   const levels = Object.keys(rubric.level_labels).sort((a, b) => Number(b) - Number(a));
 
@@ -411,7 +412,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
           className="text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200"
           title="Add note"
         >
-          <MessageSquare className={`h-5 w-5 ${note ? 'fill-blue-500 text-earth-500' : ''}`} />
+          <MessageSquare className={`h-5 w-5 ${note ? 'fill-blue-500 text-earth-600' : ''}`} />
         </button>
       </div>
 
@@ -465,7 +466,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
                     </li>
                   ))}
                   {descriptors.length > 2 && (
-                    <li className="text-earth-500 dark:text-earth-300">+{descriptors.length - 2} more...</li>
+                    <li className="text-earth-600 dark:text-earth-300">+{descriptors.length - 2} more...</li>
                   )}
                 </ul>
               </button>

@@ -329,7 +329,7 @@ function SearchMockup(): React.ReactElement {
     <div className="w-full rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 p-6 space-y-4">
       {/* Search bar */}
       <div className="flex items-center gap-2 bg-earth-100 dark:bg-earth-700 px-4 py-2 rounded-lg">
-        <Search className="w-5 h-5 text-earth-500" />
+        <Search className="w-5 h-5 text-earth-600" />
         <span className="text-sm text-earth-600 dark:text-earth-400">local fiction</span>
       </div>
 
@@ -417,7 +417,7 @@ function CardMockup(): React.ReactElement {
       <div className="grid grid-cols-2 gap-4">
         {/* Card visual */}
         <div className="flex items-center justify-center">
-          <div className="w-full aspect-[2.5/3.5] bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl shadow-xl p-4 flex flex-col justify-end text-white text-center">
+          <div className="w-full aspect-[2.5/3.5] bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl shadow-lg p-4 flex flex-col justify-end text-white text-center">
             <p className="text-xs opacity-75 mb-2">COLLECTOR CARD</p>
             <p className="font-serif text-sm font-bold mb-2">The Glacial Protocol</p>
             <p className="text-xs opacity-75 mb-3">Maya Chen</p>

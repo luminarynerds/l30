@@ -34,6 +34,7 @@ export default function StaffManagementPage(): React.ReactElement {
       return
     }
     loadStaff()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
   const loadStaff = async () => {
@@ -205,7 +206,7 @@ export default function StaffManagementPage(): React.ReactElement {
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingId ? 'Edit Staff Member' : 'Add Staff Member'}
               </h2>
-              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full">
+              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full" aria-label="Close">
                 <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
               </button>
             </div>

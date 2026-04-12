@@ -62,7 +62,7 @@ export default function GenealogyResearchPage() {
 
         {projects.length === 0 ? (
           <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-            <GitBranch className="w-16 h-16 mx-auto text-earth-500 dark:text-earth-300 mb-4" />
+            <GitBranch className="w-16 h-16 mx-auto text-earth-600 dark:text-earth-300 mb-4" />
             <h2 className="text-xl font-semibold text-earth-700 dark:text-earth-300 mb-2">
               No Research Projects Yet
             </h2>
@@ -137,7 +137,7 @@ export default function GenealogyResearchPage() {
         >
           All Projects
         </button>
-        <ChevronRight className="w-4 h-4 text-earth-500 dark:text-earth-300" />
+        <ChevronRight className="w-4 h-4 text-earth-600 dark:text-earth-300" />
         <h1 className="text-2xl font-bold text-earth-900 dark:text-white">
           {selectedProject.name}
         </h1>

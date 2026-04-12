@@ -135,6 +135,7 @@ export default function AdminEmailNotificationConfigPage() {
 
   useEffect(() => {
     loadConfiguration();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadConfiguration = async () => {
@@ -708,7 +709,7 @@ export default function AdminEmailNotificationConfigPage() {
                       Subject: {template.subject}
                     </p>
                   </div>
-                  <span className="text-earth-500 dark:text-earth-300">
+                  <span className="text-earth-600 dark:text-earth-300">
                     {selectedTemplate?.id === template.id ? '▼' : '▶'}
                   </span>
                 </div>
@@ -792,7 +793,7 @@ export default function AdminEmailNotificationConfigPage() {
             className="w-full flex items-center justify-between"
           >
             <h2 className="text-xl font-semibold text-earth-900 dark:text-white">Audit Trail</h2>
-            <span className="text-earth-500 dark:text-earth-300">{showAuditTrail ? '▼' : '▶'}</span>
+            <span className="text-earth-600 dark:text-earth-300">{showAuditTrail ? '▼' : '▶'}</span>
           </button>
 
           {showAuditTrail && (

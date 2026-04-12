@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 /**
  * i18n Context for React components
  * Provides translation functionality throughout the app

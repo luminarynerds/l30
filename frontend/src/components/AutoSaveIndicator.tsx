@@ -41,7 +41,7 @@ export default function AutoSaveIndicator({
     <div className={`flex items-center gap-2 text-sm ${className}`} role="status" aria-live="polite">
       {status === 'saving' && (
         <>
-          <Loader2 className="w-4 h-4 motion-safe:animate-spin text-earth-500" aria-hidden="true" />
+          <Loader2 className="w-4 h-4 motion-safe:animate-spin text-earth-600" aria-hidden="true" />
           <span className="text-lsc-orange dark:text-lsc-orange-light">Saving...</span>
         </>
       )}

@@ -352,7 +352,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
 
       {/* Issues List */}
       {isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-500 dark:text-earth-300" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-earth-600 dark:text-earth-300" /></div>
       ) : !selectedSeriesId ? (
         <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-8 text-center text-earth-600 dark:text-earth-300">
           Select a series above to view its issues.
@@ -375,7 +375,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
                     {issue.is_part_of_crossover && <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>}
                     {issue.has_variant_covers && <span className="text-xs px-2 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-full">Variants</span>}
                   </div>
-                  <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-300 mt-1">
+                  <div className="flex gap-3 text-xs text-earth-600 dark:text-earth-300 mt-1">
                     {issue.cover_date && <span>{issue.cover_date}</span>}
                     {issue.page_count && <span>{issue.page_count} pages</span>}
                     {issue.rating && <span>Rating: {issue.rating}</span>}
@@ -383,7 +383,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
                   </div>
                 </div>
                 <button onClick={() => handleToggleExpand(issue.id)}
-                  className="ml-3 p-1 text-earth-500 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
+                  className="ml-3 p-1 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
                   {expandedIssueId === issue.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </button>
               </div>
