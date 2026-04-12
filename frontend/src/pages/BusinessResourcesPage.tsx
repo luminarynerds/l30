@@ -37,6 +37,7 @@ import CrossLink from '@/components/CrossLink'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { WorkshopCardSkeletonList } from '@/components/skeletons'
 import { useTranslation } from '@/i18n/I18nContext'
+import { useCommunityResources } from '@/hooks/useCommunityResources'
 
 type TabId = 'databases' | 'career' | 'smallbiz' | 'financial' | 'facilities'
 
@@ -68,7 +69,7 @@ interface ResourceCard {
   url?: string
 }
 
-const quickAccessSections: QuickAccessSection[] = [
+const hardcodedQuickAccess: QuickAccessSection[] = [
   {
     title: 'Federal Resources',
     icon: <Landmark aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
@@ -79,19 +80,9 @@ const quickAccessSections: QuickAccessSection[] = [
     ],
   },
   {
-    title: 'State Resources',
-    icon: <Building2 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'NOS Business Registry', url: '#' },
-      { name: 'Small Business Enterprise Centre', url: '#' },
-      { name: 'North of Somewhere Business Network', url: '#' },
-    ],
-  },
-  {
     title: 'Learning & Training',
     icon: <GraduationCap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
-      { name: 'LinkedIn Learning (Library Access)', url: '#' },
       { name: 'Coursera for Business', url: 'https://www.coursera.org/business' },
       { name: 'Google Digital Garage', url: 'https://learndigital.withgoogle.com/digitalgarage' },
     ],
@@ -101,8 +92,6 @@ const quickAccessSections: QuickAccessSection[] = [
     icon: <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Census Business Builder', url: 'https://www.census.gov/data/data-tools/cbb.html' },
-      { name: 'NOS Statistics Bureau', url: '#' },
-      { name: 'IBISWorld (Library Access)', url: '#' },
     ],
   },
 ]
@@ -112,6 +101,7 @@ const quickAccessSections: QuickAccessSection[] = [
 
 export default function BusinessResourcesPage(): React.ReactElement {
   const { t } = useTranslation()
+  const { data: dbCategories = [] } = useCommunityResources('business')
 
   // Research Databases
   const researchDatabases: ResourceCard[] = useMemo(() => [
@@ -467,7 +457,32 @@ export default function BusinessResourcesPage(): React.ReactElement {
             </h2>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {quickAccessSections.map((section) => (
+            {dbCategories.map((category) => (
+              <div
+                key={category.category}
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+              >
+                <div className="flex items-center gap-2 mb-3">
+                  <h3 className="font-medium text-lsc-dark dark:text-earth-50">{category.title}</h3>
+                </div>
+                <ul className="space-y-2">
+                  {category.links.map((link) => (
+                    <li key={link.name}>
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                      >
+                        {link.name}
+                        <ExternalLink aria-hidden="true" className="w-3 h-3" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {hardcodedQuickAccess.map((section) => (
               <div
                 key={section.title}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"

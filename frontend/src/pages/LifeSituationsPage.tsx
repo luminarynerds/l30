@@ -13,12 +13,10 @@ import {
   ArrowRight,
   Users,
   ExternalLink,
-  Utensils,
-  Stethoscope,
-  Home,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { useCommunityResources } from '@/hooks/useCommunityResources'
 
 interface Situation {
   id: string
@@ -39,42 +37,12 @@ interface CommunityQuickSection {
   links: CommunityQuickLink[]
 }
 
-const communityQuickAccess: CommunityQuickSection[] = [
-  {
-    title: 'Food & Nutrition',
-    icon: <Utensils aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Local Food Bank', url: '#' },
-      { name: 'Community Kitchen Program', url: '#' },
-      { name: 'Meals on Wheels', url: '#' },
-    ],
-  },
-  {
-    title: 'Health & Wellness',
-    icon: <Stethoscope aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Community Health Centre', url: '#' },
-      { name: 'Mental Health Support Line', url: '#' },
-      { name: 'Addiction Services', url: '#' },
-    ],
-  },
-  {
-    title: 'Housing Support',
-    icon: <Home aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Affordable Housing Registry', url: '#' },
-      { name: 'Emergency Shelter Info', url: '#' },
-      { name: 'Rent Assistance Program', url: '#' },
-    ],
-  },
+const hardcodedQuickAccess: CommunityQuickSection[] = [
   {
     title: 'Family Services',
     icon: <Baby aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
       { name: 'Parent Mentors Program', url: '/parent-mentors' },
-      { name: 'Childcare Subsidies', url: '#' },
-      { name: 'Parenting Programs', url: '#' },
-      { name: 'Youth Services', url: '#' },
     ],
   },
 ]
@@ -156,6 +124,7 @@ const situations: Situation[] = [
 
 export default function LifeSituationsPage(): React.ReactElement {
   usePageTitle('Life Situations Guide')
+  const { data: dbCategories = [] } = useCommunityResources('life_situations')
   const [openSituation, setOpenSituation] = useState<string | null>(null)
   const location = useLocation()
 
@@ -303,7 +272,32 @@ export default function LifeSituationsPage(): React.ReactElement {
 
         {/* Quick Access Resource Cards */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {communityQuickAccess.map((section) => (
+          {dbCategories.map((category) => (
+            <div
+              key={category.category}
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <h3 className="font-medium text-lsc-dark dark:text-earth-50">{category.title}</h3>
+              </div>
+              <ul className="space-y-2">
+                {category.links.map((link) => (
+                  <li key={link.name}>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                    >
+                      {link.name}
+                      <ExternalLink aria-hidden="true" className="w-3 h-3" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {hardcodedQuickAccess.map((section) => (
             <div
               key={section.title}
               className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
