@@ -7881,7 +7881,18 @@
     },
     "headerSOSButton": {
       "cancelAlertFalseAlarm": "Cancel alert — false alarm",
-      "alertWillBeSentSilently": "Alert will be sent silently"
+      "alertWillBeSentSilently": "Alert will be sent silently",
+      "oops": "¡Ups!",
+      "help": "Ayuda",
+      "needHelp": "¿Necesita ayuda?",
+      "sendingAlert": "Enviando alerta...",
+      "otherSendAlert": "Otro — Enviar alerta",
+      "managersWillBeNotified": "Los gerentes serán notificados de inmediato",
+      "reasonLoudDisruptive": "Ruido / disturbio",
+      "reasonInappropriateContent": "Contenido inapropiado",
+      "reasonThreateningBehavior": "Comportamiento amenazante",
+      "reasonMedicalEmergency": "Emergencia médica",
+      "reasonSuspiciousActivity": "Actividad sospechosa"
     },
     "headerSearch": {
       "searchingPatronsItemsOrdersAnd": "Searching patrons, items, orders, and events…",
