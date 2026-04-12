@@ -2,10 +2,6 @@ import React from 'react'
 import {
   Cpu,
   ExternalLink,
-  Box,
-  Scissors,
-  Zap,
-  Video,
   Calendar,
   Clock,
   Wrench,
@@ -15,6 +11,7 @@ import {
 } from 'lucide-react'
 import RegistrationModal from '@/components/RegistrationModal'
 import { useMakerspace } from './useMakerspace'
+import { useCommunityResources } from '@/hooks/useCommunityResources'
 import EquipmentTab from './EquipmentTab'
 import BookingTab from './BookingTab'
 import CertificationsTab from './CertificationsTab'
@@ -23,55 +20,7 @@ import WorkshopsTab from './WorkshopsTab'
 
 type TabId = 'equipment' | 'booking' | 'workshops' | 'certifications' | 'my-jobs'
 
-interface QuickLink {
-  name: string
-  url: string
-}
 
-interface QuickAccessSection {
-  title: string
-  icon: React.ReactNode
-  links: QuickLink[]
-}
-
-const quickAccessSections: QuickAccessSection[] = [
-  {
-    title: '3D Printing',
-    icon: <Box aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Getting Started Guide', url: '#' },
-      { name: 'File Preparation Tips', url: '#' },
-      { name: 'Material Guidelines', url: '#' },
-    ],
-  },
-  {
-    title: 'Laser Cutting',
-    icon: <Scissors aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Safety Certification', url: '#' },
-      { name: 'Design Templates', url: '#' },
-      { name: 'Material Compatibility', url: '#' },
-    ],
-  },
-  {
-    title: 'Electronics Lab',
-    icon: <Zap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Arduino Starter Guide', url: '#' },
-      { name: 'Soldering Basics', url: '#' },
-      { name: 'Component Library', url: '#' },
-    ],
-  },
-  {
-    title: 'Media Studio',
-    icon: <Video aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-    links: [
-      { name: 'Studio Booking', url: '#' },
-      { name: 'Equipment List', url: '#' },
-      { name: 'Recording Tips', url: '#' },
-    ],
-  },
-]
 
 const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
   { id: 'equipment', label: 'Equipment', icon: <Wrench aria-hidden="true" className="w-4 h-4" /> },
@@ -82,6 +31,7 @@ const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
 ]
 
 export default function MakerspacePage(): React.ReactElement {
+  const { data: dbCategories = [] } = useCommunityResources('makerspace')
   const makerspace = useMakerspace()
   const { activeTab, setActiveTab, queueData, selectedEvent, setSelectedEvent } = makerspace
 
@@ -116,17 +66,16 @@ export default function MakerspacePage(): React.ReactElement {
             </h2>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {quickAccessSections.map((section) => (
+            {dbCategories.map((category) => (
               <div
-                key={section.title}
+                key={category.category}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
               >
                 <div className="flex items-center gap-2 mb-3">
-                  {section.icon}
-                  <h3 className="font-medium text-lsc-dark dark:text-earth-50">{section.title}</h3>
+                  <h3 className="font-medium text-lsc-dark dark:text-earth-50">{category.title}</h3>
                 </div>
                 <ul className="space-y-2">
-                  {section.links.map((link) => (
+                  {category.links.map((link) => (
                     <li key={link.name}>
                       <a
                         href={link.url}
