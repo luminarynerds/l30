@@ -3,17 +3,23 @@
  */
 import { Link } from 'react-router-dom'
 import { BookOpen } from 'lucide-react'
+import { t } from '@/i18n'
 import type { FAQCategory } from './types'
 
+/**
+ * Returns the Borrowing FAQ category with translated question/title/description/quickAnswer.
+ * Uses a getter-based object so values are re-read on each access (and thus update on
+ * language change, as long as the consuming React component re-renders).
+ */
 export const borrowingCategory: FAQCategory = {
   id: 'borrowing',
-  title: 'Borrowing & Returns',
+  get title() { return t('faqData.borrowing.title') },
   icon: <BookOpen className="w-5 h-5" aria-hidden="true" />,
-  description: 'Loan periods, renewals, and returning items',
+  get description() { return t('faqData.borrowing.description') },
   items: [
     {
-      question: 'What are the loan periods?',
-      quickAnswer: 'Books: 3 weeks. DVDs: 1 week. Magazines: 2 weeks.',
+      get question() { return t('faqData.borrowing.items.0.question') },
+      get quickAnswer() { return t('faqData.borrowing.items.0.quickAnswer') },
       answer: (
         <div className="space-y-2">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
@@ -46,8 +52,8 @@ export const borrowingCategory: FAQCategory = {
       ),
     },
     {
-      question: 'How do I renew items?',
-      quickAnswer: 'Online, by phone, app, or in person. Up to 2 renewals.',
+      get question() { return t('faqData.borrowing.items.1.question') },
+      get quickAnswer() { return t('faqData.borrowing.items.1.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="font-medium">4 ways to renew:</p>
@@ -64,8 +70,8 @@ export const borrowingCategory: FAQCategory = {
       ),
     },
     {
-      question: 'What happens if I return items late?',
-      quickAnswer: 'No daily fines! But 30+ days late = replacement charge.',
+      get question() { return t('faqData.borrowing.items.2.question') },
+      get quickAnswer() { return t('faqData.borrowing.items.2.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
@@ -82,8 +88,8 @@ export const borrowingCategory: FAQCategory = {
       ),
     },
     {
-      question: 'Do you offer interlibrary loan?',
-      quickAnswer: "Yes! Free for books, 1-2 weeks to arrive.",
+      get question() { return t('faqData.borrowing.items.3.question') },
+      get quickAnswer() { return t('faqData.borrowing.items.3.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p><strong>Yes!</strong> If we don't have it, we can get it from another library.</p>
@@ -96,8 +102,8 @@ export const borrowingCategory: FAQCategory = {
       ),
     },
     {
-      question: 'Can I return items to any branch?',
-      quickAnswer: 'Yes! Return anywhere, we handle the rest.',
+      get question() { return t('faqData.borrowing.items.4.question') },
+      get quickAnswer() { return t('faqData.borrowing.items.4.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p><strong>Yes!</strong> Return items to whichever branch is convenient.</p>
@@ -110,8 +116,8 @@ export const borrowingCategory: FAQCategory = {
       ),
     },
     {
-      question: 'How do I place a hold on an item?',
-      quickAnswer: "Search catalog → click 'Place Hold' → we'll notify you.",
+      get question() { return t('faqData.borrowing.items.5.question') },
+      get quickAnswer() { return t('faqData.borrowing.items.5.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="font-medium">3 steps:</p>
@@ -127,8 +133,8 @@ export const borrowingCategory: FAQCategory = {
       ),
     },
     {
-      question: 'What is the Book Drop?',
-      quickAnswer: '24/7 return slot outside both branches.',
+      get question() { return t('faqData.borrowing.items.6.question') },
+      get quickAnswer() { return t('faqData.borrowing.items.6.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p>A slot where you can return items <strong>any time, day or night</strong>.</p>
@@ -141,8 +147,8 @@ export const borrowingCategory: FAQCategory = {
       ),
     },
     {
-      question: 'Will I lose my place in the hold queue?',
-      quickAnswer: 'No! Your spot is saved automatically until the item is available.',
+      get question() { return t('faqData.borrowing.items.7.question') },
+      get quickAnswer() { return t('faqData.borrowing.items.7.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
@@ -160,8 +166,8 @@ export const borrowingCategory: FAQCategory = {
       ),
     },
     {
-      question: 'How do fines work and how much can they be?',
-      quickAnswer: 'Late fees are capped at $0.25/day per item (max $10). Fines under $10 don\'t affect borrowing.',
+      get question() { return t('faqData.borrowing.items.8.question') },
+      get quickAnswer() { return t('faqData.borrowing.items.8.quickAnswer') },
       answer: (
         <div className="space-y-3">
           <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80">

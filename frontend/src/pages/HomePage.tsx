@@ -219,7 +219,7 @@ export default function HomePage(): React.ReactElement {
           <div className="flex items-center gap-2 mb-4">
             <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
             <h2 className="font-serif text-lg md:text-xl text-lsc-dark dark:text-lsc-cream">
-              What's Happening This Week
+              {t('home.whatsHappening.title')}
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -271,7 +271,7 @@ export default function HomePage(): React.ReactElement {
             to="/events"
             className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 font-medium transition-colors"
           >
-            View all events <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            {t('home.whatsHappening.viewAll')} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
         </section>
       )}
@@ -335,7 +335,7 @@ export default function HomePage(): React.ReactElement {
             to="/help"
             className="text-sm font-medium text-sage-800 dark:text-lsc-orange-light hover:underline whitespace-nowrap"
           >
-            Help Center →
+            {t('home.quickAnswers.helpCenterLink')} →
           </Link>
         </div>
       </section>
