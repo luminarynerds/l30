@@ -40,6 +40,7 @@ from app.seeds.seed_batch_patron_facing import seed_batch_patron_facing
 from app.seeds.seed_batch_staff_facing import seed_batch_staff_facing
 from app.seeds.seed_batch_community import seed_batch_community
 from app.seeds.seed_batch_operations import seed_batch_operations
+from app.seeds.seed_community_resource_links import seed_community_resource_links
 
 logger = logging.getLogger(__name__)
 
@@ -417,6 +418,14 @@ async def initialize_database(
         priority=SeedPriority.NORMAL,
         func=lambda: seed_batch_operations(session),
         description="Budget, ILL costs/tracking, serials, transit, repairs, imports, volunteers, attendance, feedback, content flags, damaged items, skills, committees",
+        required=False,
+    )
+
+    seeder.register_task(
+        name="community_resource_links",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_community_resource_links(session),
+        description="Community resource link placeholders",
         required=False,
     )
 
