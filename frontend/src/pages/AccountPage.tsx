@@ -29,7 +29,7 @@ import {
 import {
   User, LogIn, UserPlus, LogOut, Book, Clock, DollarSign,
   Loader2, RefreshCw, AlertCircle, Settings, Bell, Shield, History,
-  Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2, MapPin, CreditCard, BookMarked, BookOpen, ClipboardList,
+  Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2, MapPin, BookMarked, BookOpen, ClipboardList,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -720,8 +720,8 @@ export default function AccountPage(): React.ReactElement {
                     </div>
                   </div>
 
-                  {/* Quick links + Subscription */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                  {/* Quick links */}
+                  <div className="mb-8">
                     <button
                       onClick={() => setActiveTab('ebooks')}
                       className="flex items-center gap-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-2xl border border-lsc-orange/20 hover:border-lsc-orange/40 transition-colors text-left w-full"
@@ -733,37 +733,6 @@ export default function AccountPage(): React.ReactElement {
                       </div>
                       <ChevronRight className="w-5 h-5 text-lsc-orange/50 ml-auto" />
                     </button>
-
-                    {subscription ? (
-                      <Link
-                        to="/indie/vault/my-subscription"
-                        className="flex items-center gap-4 p-4 bg-green-50 dark:bg-green-900/10 rounded-2xl border border-green-200 dark:border-green-800/30 hover:border-green-300 dark:hover:border-green-700/50 transition-colors"
-                      >
-                        <CreditCard className="w-8 h-8 text-green-600 dark:text-green-400 flex-shrink-0" />
-                        <div>
-                          <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                            {t('account.indieCard')}
-                          </p>
-                          <p className="text-sm text-green-600 dark:text-green-400">
-                            {subscription.status === 'active' ? t('account.accountActive') : subscription.status === 'cancelled' ? t('account.cancelled') : t('account.accountExpired')}
-                            {subscription.status === 'active' && ` · ${t('account.expires', { date: new Date(subscription.expires_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) })}`}
-                          </p>
-                        </div>
-                        <ChevronRight className="w-5 h-5 text-green-500/50 ml-auto" />
-                      </Link>
-                    ) : (
-                      <Link
-                        to="/indie/vault/subscribe"
-                        className="flex items-center gap-4 p-4 bg-earth-50 dark:bg-earth-800/50 rounded-2xl border border-earth-200 dark:border-earth-700 hover:border-lsc-orange/40 transition-colors"
-                      >
-                        <CreditCard className="w-8 h-8 text-earth-400 dark:text-earth-500 flex-shrink-0" />
-                        <div>
-                          <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('account.indieCard')}</p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('account.accessCardsStartingAt')}</p>
-                        </div>
-                        <ChevronRight className="w-5 h-5 text-earth-400/50 ml-auto" />
-                      </Link>
-                    )}
                   </div>
 
                   <div className="space-y-6">
