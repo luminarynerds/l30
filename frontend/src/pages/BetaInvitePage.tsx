@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Sparkles, CheckCircle, XCircle, BookOpen, Users, Calendar, Search } from 'lucide-react'

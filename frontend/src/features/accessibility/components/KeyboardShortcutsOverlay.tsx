@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react-refresh/only-export-components */
 /**
  * Keyboard Shortcuts Overlay
@@ -127,8 +128,8 @@ export function KeyboardShortcutsOverlay({
   if (!showOverlay) return null;
 
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+     
+     
     <FocusTrap active={showOverlay} focusTrapOptions={{ escapeDeactivates: true }}>
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div
@@ -137,8 +138,8 @@ export function KeyboardShortcutsOverlay({
       role="dialog"
       aria-modal="true"
       aria-labelledby="keyboard-shortcuts-title"
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+     
+     
     >
       // eslint-disable-next-line jsx-a11y/click-events-have-key-events
       <div

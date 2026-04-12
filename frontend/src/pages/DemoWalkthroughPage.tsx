@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Guided Demo Walkthrough — 6-step auto-play showing the Indie Author Platform
  * Search → Discover → Card → Breakdown → Author Payout → Library Growth

@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const borrowingCategory: FAQCategory = {
   id: 'borrowing',
   title: 'Borrowing & Returns',
-  icon: <BookOpen className="w-5 h-5" />,
+  icon: <BookOpen className="w-5 h-5" aria-hidden="true" />,
   description: 'Loan periods, renewals, and returning items',
   items: [
     {

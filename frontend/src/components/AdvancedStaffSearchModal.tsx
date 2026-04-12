@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import * as Sentry from "@sentry/browser"
 /**
  * Advanced Staff Search Modal

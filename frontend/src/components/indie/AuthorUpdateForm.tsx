@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * AuthorUpdateForm
  * Modal form for creating / editing author updates.

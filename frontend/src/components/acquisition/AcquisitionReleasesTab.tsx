@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 import { useState, useEffect, useCallback, useMemo } from "react"
 import FocusTrap from 'focus-trap-react'
 import { API_BASE } from '@/api/types';

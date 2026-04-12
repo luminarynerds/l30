@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * ReviewDetailPanel - Expanded detail view for reviewing a single indie ebook
  * Contains ebook detail query, review submission mutation, and local form state

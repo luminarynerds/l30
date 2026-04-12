@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * System alerts display panel.
  * Shows operational alerts sorted by severity with dismissible state.

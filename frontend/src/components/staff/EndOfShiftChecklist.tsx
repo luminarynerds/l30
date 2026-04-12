@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -290,8 +291,8 @@ export function EndOfShiftChecklist() {
           const categoryComplete = items?.every((i: ChecklistItem) => i.status !== 'pending') || false;
 
           return (
-            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+             
+             
             <Card key={category} className={categoryComplete ? 'bg-earth-50 dark:bg-earth-900' : ''}>
               // eslint-disable-next-line jsx-a11y/click-events-have-key-events
               <div

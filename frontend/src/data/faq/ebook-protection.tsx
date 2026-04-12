@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const ebookProtectionCategory: FAQCategory = {
   id: 'ebook-protection',
   title: 'eBook Protection & DRM',
-  icon: <ShieldCheck className="w-5 h-5" />,
+  icon: <ShieldCheck className="w-5 h-5" aria-hidden="true" />,
   description: 'How we protect indie eBooks with open-source technology',
   items: [
     {

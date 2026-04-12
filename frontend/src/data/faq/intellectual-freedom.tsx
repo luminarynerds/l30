@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const intellectualFreedomCategory: FAQCategory = {
   id: 'intellectual-freedom',
   title: 'Intellectual Freedom & Book Challenges',
-  icon: <Scale className="w-5 h-5" />,
+  icon: <Scale className="w-5 h-5" aria-hidden="true" />,
   description: 'Our stance on challenged books and how the review process works',
   items: [
     {

@@ -519,7 +519,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         {/* Error State */}
         {error && (
           <div className="flex gap-3 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 rounded-lg" role="alert">
-            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex-1">
               <p className="text-sm font-medium text-red-800 dark:text-red-300">Search Error</p>
               <p className="text-sm text-red-700 dark:text-red-300 mt-1">{error}</p>
@@ -531,7 +531,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         {loading && (
           <div className="flex items-center justify-center py-16" role="status" aria-live="polite">
             <div className="flex flex-col items-center gap-3">
-              <Loader className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+              <Loader className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">{getRandomLoadingMessage()}</p>
             </div>
           </div>
@@ -659,7 +659,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                   disabled={currentPage === 1}
                   aria-label="Previous page"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   <span className="hidden sm:inline text-sm font-medium">Previous</span>
                 </Button>
 
@@ -676,7 +676,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                   aria-label="Next page"
                 >
                   <span className="hidden sm:inline text-sm font-medium">Next</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </Button>
               </div>
             )}
@@ -686,7 +686,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         {/* Empty State */}
         {!loading && searchResults && searchResults.items.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border">
-            <Search className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
+            <Search className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" aria-hidden="true" />
             <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No results yet - let's try again</p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center max-w-sm mb-2">
               We didn't find a match, but here are some tips:

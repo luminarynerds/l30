@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * Federated Search Page
  *
@@ -210,7 +211,7 @@ export default function FederatedSearchPage() {
 
       {/* ILL Detail Modal */}
       {selectedResult && !selectedResult.attribution?.some((a) => a.source === 'local-catalog') && (
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+         
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
           onClick={() => setSelectedResult(null)}

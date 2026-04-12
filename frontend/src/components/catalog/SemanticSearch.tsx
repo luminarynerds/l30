@@ -150,7 +150,7 @@ function SearchResultCard({
             <Button variant="tertiary"
               onClick={() => onFindSimilar(result)}
             >
-              <Sparkles className="w-3 h-3" />
+              <Sparkles className="w-3 h-3" aria-hidden="true" />
               Find similar
             </Button>
           )}
@@ -168,7 +168,7 @@ function HiddenGemCard({ gem }: { gem: HiddenGemResult }) {
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <Gem className="w-4 h-4 text-amber-600" />
+            <Gem className="w-4 h-4 text-amber-600" aria-hidden="true" />
             <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100">
               {gem.title}
             </h3>
@@ -487,7 +487,7 @@ export function SemanticSearch() {
       <div className="relative" ref={searchInputRef}>
         <div className="relative flex items-center">
           <div className="absolute left-3 text-earth-600 dark:text-earth-300">
-            {loading ? <Loader className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+            {loading ? <Loader className="w-5 h-5 animate-spin" aria-hidden="true" /> : <Search className="w-5 h-5" aria-hidden="true" />}
           </div>
           {(mode === 'semantic' || mode === 'hybrid') && (
             <input
@@ -546,12 +546,12 @@ export function SemanticSearch() {
       {searchTime !== null && !loading && (
         <div className="flex items-center gap-3 mt-3 text-xs text-earth-600 dark:text-earth-300">
           <span className="flex items-center gap-1">
-            <Clock className="w-3 h-3" />
+            <Clock className="w-3 h-3" aria-hidden="true" />
             {searchTime.toFixed(0)}ms
           </span>
           <span>{totalResults} results</span>
           <span className="flex items-center gap-1">
-            <currentMode.icon className="w-3 h-3" />
+            <currentMode.icon className="w-3 h-3" aria-hidden="true" />
             {currentMode.label}
           </span>
         </div>

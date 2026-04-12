@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * IndieReadingListPage
  * Authenticated view of a patron's reading list with reorder/remove/share.

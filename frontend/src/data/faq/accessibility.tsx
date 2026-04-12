@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const accessibilityCategory: FAQCategory = {
   id: 'accessibility',
   title: 'Accessibility',
-  icon: <Accessibility className="w-5 h-5" />,
+  icon: <Accessibility className="w-5 h-5" aria-hidden="true" />,
   description: 'Services for patrons with disabilities',
   items: [
     {

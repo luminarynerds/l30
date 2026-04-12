@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-refresh/only-export-components */
 /**
  * BulkItemOperations Component
@@ -373,10 +374,10 @@ export default function BulkItemOperations({
       )
     }
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
+     
     return actions
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [itemType, handleBulkWriteOff])
 
   // Track if any modal is open

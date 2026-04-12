@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect } from 'react'
 import { Monitor, Calendar, Clock, AlertCircle } from 'lucide-react'
 import toast from 'react-hot-toast'

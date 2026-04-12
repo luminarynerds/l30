@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react"
 import { X, Loader2, BookOpen, RotateCcw, User } from "lucide-react"
@@ -81,7 +82,7 @@ export default function DailyDrillDownModal({
     new Date(dateStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
 
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+     
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}

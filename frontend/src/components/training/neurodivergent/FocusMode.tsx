@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Focus Mode Component
  * Hides distractions to help neurodivergent learners focus

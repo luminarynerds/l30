@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';

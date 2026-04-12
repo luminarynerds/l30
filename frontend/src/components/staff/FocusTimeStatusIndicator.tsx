@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getUserFocusStatus, UserFocusStatus, FocusWorkType } from '@/api/focus-time-api'

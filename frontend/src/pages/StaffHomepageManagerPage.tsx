@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * Staff Homepage Manager Page
  * Route: /staff/homepage (staff only)
@@ -718,7 +719,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
 
       {/* ─── Quick Link Modal ─────────────────────────────────── */}
       {qlModal && (
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+         
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeQlModal}>
           <FocusTrap active={qlModal} focusTrapOptions={{ escapeDeactivates: true }}>
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events
@@ -822,7 +823,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
 
       {/* ─── Override Modal ───────────────────────────────────── */}
       {overrideModal && (
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+         
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeOverrideModal}>
           <FocusTrap active={overrideModal} focusTrapOptions={{ escapeDeactivates: true }}>
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events

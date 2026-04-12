@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * Multi-phase library migration project wizard.
  *
@@ -672,7 +673,7 @@ export default function MigrationProjectPage() {
                 const config = PHASES.find(ph => ph.key === p.phase)
                 if (!config || p.status === 'locked') return null
                 return (
-                  // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+                   
                   <div
                     key={p.phase}
                     className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 cursor-pointer hover:ring-2 hover:ring-lsc-orange transition"

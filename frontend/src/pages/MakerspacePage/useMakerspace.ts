@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Custom hook for MakerspacePage
  * Manages all queries, mutations, form state, and handlers

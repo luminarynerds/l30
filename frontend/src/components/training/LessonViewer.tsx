@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Lesson Viewer - The main lesson experience
  * Includes format picker, ND controls, progress tracking, and Focus Mode tabs

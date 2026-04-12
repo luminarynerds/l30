@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const programsCategory: FAQCategory = {
   id: 'programs',
   title: 'Programs & Events',
-  icon: <Calendar className="w-5 h-5" />,
+  icon: <Calendar className="w-5 h-5" aria-hidden="true" />,
   description: 'Story times, workshops, and community events',
   items: [
     {

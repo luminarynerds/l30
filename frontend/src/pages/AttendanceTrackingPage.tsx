@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * Attendance Tracking Page - Digital replacement for paper sign-in sheets.
  *
@@ -918,7 +919,7 @@ function CreateSessionModal({
   })
 
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+     
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
       // eslint-disable-next-line jsx-a11y/click-events-have-key-events

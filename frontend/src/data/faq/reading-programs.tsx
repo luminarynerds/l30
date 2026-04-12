@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const readingProgramsCategory: FAQCategory = {
   id: 'reading-programs',
   title: 'Reading Programs & Rewards',
-  icon: <Trophy className="w-5 h-5" />,
+  icon: <Trophy className="w-5 h-5" aria-hidden="true" />,
   description: 'Reading challenges, badges, and the Read to Reduce program',
   items: [
     {

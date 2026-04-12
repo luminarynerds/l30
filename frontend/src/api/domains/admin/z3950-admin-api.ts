@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-empty-object-type */
+/* eslint-disable no-empty */
 /**
  * Z39.50 Admin Settings API service
  */

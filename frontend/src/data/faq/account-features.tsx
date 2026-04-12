@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const accountFeaturesCategory: FAQCategory = {
   id: 'account-features',
   title: 'Account Features',
-  icon: <BookMarked className="w-5 h-5" />,
+  icon: <BookMarked className="w-5 h-5" aria-hidden="true" />,
   description: 'Favorites, reading lists, author following, and notifications',
   items: [
     {

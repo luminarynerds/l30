@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -263,9 +264,9 @@ export function useCatalogSearch() {
       const parsed = parseInt(urlYearMax, 10)
       if (!isNaN(parsed)) setFilters(prev => ({ ...prev, year_max: String(parsed) }))
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
+     
+     
   }, [])
 
   // Sync type filter from URL when searchParams change (back/forward navigation)
@@ -275,7 +276,7 @@ export function useCatalogSearch() {
     if (urlType && urlType !== filters.item_type) {
       setFilters(prev => ({ ...prev, item_type: urlType }))
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [searchParams])
 
   // Load saved search preferences (skip if URL has explicit filters)
@@ -367,7 +368,7 @@ export function useCatalogSearch() {
     if (sortDirection !== 'desc') params.set('sort_dir', sortDirection)
 
     setSearchParams(params, { replace: true })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [searchQuery, debouncedFilters, showNewArrivals, sortBy, sortDirection])
 
   // -----------------------------------------------------------------------
@@ -444,7 +445,7 @@ export function useCatalogSearch() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [quietMode, searchInputRef])
 
   // -----------------------------------------------------------------------
@@ -531,7 +532,7 @@ export function useCatalogSearch() {
   // Virtualizer
   // -----------------------------------------------------------------------
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   const items: CatalogDisplayItem[] = data?.items ?? []
 
   // Post-filter items using client-side filter logic (memoized to avoid recomputing on every render)

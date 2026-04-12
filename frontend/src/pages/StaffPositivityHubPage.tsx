@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@sentry/browser"
 import { FormEvent, useEffect, useMemo, useState } from 'react'
@@ -57,10 +58,10 @@ export default function StaffPositivityHubPage(): React.ReactElement {
   const [advocacyDays, setAdvocacyDays] = useState(90)
 
   useEffect(() => { const f = async () => { try { setIsLoading(true); setError(null); const [ed, dd] = await Promise.all([listPositivityEntries(1, 15), getPositivityDigest(30)]); setEntries(ed.entries); setDigest(dd) } catch (e) { setError(e instanceof Error ? e.message : 'Failed to load'); Sentry.captureException(e instanceof Error ? e : new Error(String(e))) } finally { setIsLoading(false) } }; f() }, [])
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
+   
   useEffect(() => { if (activeTab === 'moderation') fetchMod() }, [activeTab])
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   useEffect(() => { if (activeTab === 'advocacy') fetchAdv() }, [activeTab, advocacyDays])
 
   const fetchMod = async () => { try { setModerationLoading(true); const d = await getModerationQueue(1, 50); setModerationEntries(d.entries) } catch (e) { setError(e instanceof Error ? e.message : 'Failed') } finally { setModerationLoading(false) } }

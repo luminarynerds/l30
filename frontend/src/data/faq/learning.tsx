@@ -8,7 +8,7 @@ import type { FAQCategory } from './types'
 export const learningCategory: FAQCategory = {
   id: 'learning',
   title: 'Learning & Courses',
-  icon: <GraduationCap className="w-5 h-5" />,
+  icon: <GraduationCap className="w-5 h-5" aria-hidden="true" />,
   description: 'Online courses, certificates, and educational resources',
   items: [
     {

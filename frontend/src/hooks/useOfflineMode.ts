@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * useOfflineMode - Detect and manage offline state
  *

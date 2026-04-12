@@ -123,7 +123,7 @@ const ExitStrategySection = React.forwardRef<
           `}
         >
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <Rocket className="w-5 h-5 flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light" />
+            <Rocket className="w-5 h-5 flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             <span className="truncate" title={`How to get started with ${service}`}>
               How to get started with{' '}
               <span className="font-bold">{service}</span>
@@ -179,7 +179,7 @@ const ExitStrategySection = React.forwardRef<
             {/* Timeline Section */}
             <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
               <h4 className="text-xs font-bold uppercase tracking-wider text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5" />
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 Data & Privacy
               </h4>
               <p className="text-sm sm:text-base text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed">

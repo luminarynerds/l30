@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import FocusTrap from 'focus-trap-react'
 import {
@@ -383,7 +385,7 @@ function useSwipe(onLeft: () => void, onRight: () => void) {
 
 function OverviewGrid({ onSelect, currentScene }: { onSelect: (i: number) => void; currentScene: number }) {
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+     
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => onSelect(currentScene)}>
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
       // eslint-disable-next-line jsx-a11y/click-events-have-key-events

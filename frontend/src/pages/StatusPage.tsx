@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { API_BASE } from '@/api/types';

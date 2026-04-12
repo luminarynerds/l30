@@ -8,7 +8,7 @@ import { CONTACT_EMAIL } from '@/constants/contact'
 export const systemStatusCategory: FAQCategory = {
   id: 'system-status',
   title: 'System Status & Technical',
-  icon: <Activity className="w-5 h-5" />,
+  icon: <Activity className="w-5 h-5" aria-hidden="true" />,
   description: 'Check if services are working and understand how our APIs work',
   items: [
     {

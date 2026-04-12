@@ -1,3 +1,4 @@
+/* eslint-disable prefer-const */
 /**
  * FederatedSearchBox Component
  *

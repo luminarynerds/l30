@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';

@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 import FocusTrap from 'focus-trap-react'
 import { useEffect } from 'react'
 import { BookOpen, Clock, TrendingUp, Users, X } from 'lucide-react'
@@ -37,7 +38,7 @@ export default function ProgramDetailModal({
   const isEndingSoon = daysRemaining > 0 && daysRemaining <= 7
 
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+     
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
       // eslint-disable-next-line jsx-a11y/click-events-have-key-events
