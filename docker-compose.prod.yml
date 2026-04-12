@@ -180,9 +180,45 @@ services:
       start_period: 90s
     restart: always
     networks:
-      - l30_network
-      - metislib_default
-      - ollama-zcuy_default
+      # ============================================================
+      # CROSS-PROJECT DNS COLLISION NOTE (metislib_default)
+      # ============================================================
+      # MetisLib's backend service is ALSO named `backend`. Because we
+      # join metislib_default, Docker auto-registers our service name
+      # (`backend`) as a DNS alias on that network, causing round-robin
+      # DNS: `getent ahosts backend` inside any container on
+      # metislib_default returns BOTH L30 and MetisLib backend IPs.
+      #
+      # Compose long-form `aliases:` is ADDITIVE — it cannot suppress
+      # the auto-added service-name alias. So this block below registers
+      # `l30-backend` as an explicit alias (for callers that want to
+      # target us unambiguously), but the bare `backend` alias on
+      # metislib_default will still exist after `docker-compose up`.
+      #
+      # Defenses currently in place:
+      #   1. MetisLib's nginx upstream is pinned to `metislib-backend:8000`
+      #      (an explicit alias MetisLib registers on itself), so its
+      #      internal traffic never hits the ambiguous `backend` name.
+      #   2. L30's own internal nginx calls `backend:8000` on
+      #      l30_network (isolated), so it is unaffected.
+      #
+      # Full durable fix (NOT done here — too invasive for a live fix):
+      #   Rename this service key from `backend` to `l30-backend` and
+      #   update nginx.prod.conf upstream + run-nginx.sh healthcheck +
+      #   depends_on references to match. That would eliminate the
+      #   auto-added `backend` alias on metislib_default entirely.
+      #
+      # Runtime workaround (ephemeral — lost on next recreate):
+      #   docker network disconnect metislib_default l30-backend
+      #   docker network connect --alias l30-backend metislib_default l30-backend
+      # ============================================================
+      l30_network:
+        aliases:
+          - backend
+      metislib_default:
+        aliases:
+          - l30-backend
+      ollama-zcuy_default: {}
     deploy:
       resources:
         limits:
