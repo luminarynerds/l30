@@ -30,7 +30,6 @@ import {
   getMetisLibDownloadUrl,
   overflowPurchase,
 } from '@/api/domains/catalog/metislib-api'
-import { generateSlug } from '@/api/domains/content/indie-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 
@@ -181,7 +180,7 @@ export default function EbookDetailPage(): React.ReactElement {
           eBooks
         </Link>
         <span>/</span>
-        <span className="text-lsc-dark dark:text-lsc-cream truncate">{ebook.title}</span>
+        <span className="text-lsc-dark dark:text-lsc-cream truncate" title={ebook.title}>{ebook.title}</span>
       </nav>
 
       {/* Main Content */}

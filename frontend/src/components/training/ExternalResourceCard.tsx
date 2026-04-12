@@ -103,7 +103,7 @@ export default function ExternalResourceCard({
       {/* Content */}
       <div className="flex flex-col flex-grow p-4">
         {/* Title */}
-        <h3 className="font-semibold text-lg mb-2 text-earth-900 dark:text-white line-clamp-2">
+        <h3 className="font-semibold text-lg mb-2 text-earth-900 dark:text-white line-clamp-2" title={title}>
           {title}
         </h3>
 
@@ -115,7 +115,7 @@ export default function ExternalResourceCard({
         </div>
 
         {/* Description */}
-        <p className="text-sm text-earth-700 dark:text-earth-300 mb-3 line-clamp-2 flex-grow">
+        <p className="text-sm text-earth-700 dark:text-earth-300 mb-3 line-clamp-2 flex-grow" title={description}>
           {description}
         </p>
 

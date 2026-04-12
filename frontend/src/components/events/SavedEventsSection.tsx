@@ -126,7 +126,7 @@ export default function SavedEventsSection({
                     className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-xl"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                      <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={event.title}>
                         {event.title}
                       </p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

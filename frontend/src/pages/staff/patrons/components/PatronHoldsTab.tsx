@@ -112,11 +112,11 @@ export function PatronHoldsTab({ holds }: PatronHoldsTabProps) {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   {/* Title and author */}
-                  <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                  <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={hold.item_title || "Unknown Title"}>
                     {hold.item_title || "Unknown Title"}
                   </h4>
                   {hold.item_author && (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 truncate">
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 truncate" title={hold.item_author}>
                       {hold.item_author}
                     </p>
                   )}

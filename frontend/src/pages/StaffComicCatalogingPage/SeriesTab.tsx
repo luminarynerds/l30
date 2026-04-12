@@ -224,7 +224,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
                   {s.first_publication_year ? ` &bull; Est. ${s.first_publication_year}` : ""}
                 </p>
                 {s.description && (
-                  <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 line-clamp-2">{s.description}</p>
+                  <p className="text-xs text-earth-500 dark:text-earth-300 mt-1 line-clamp-2" title={s.description}>{s.description}</p>
                 )}
                 <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-300 mt-2">
                   {s.total_issues_published && <span>{s.total_issues_published} issues published</span>}

@@ -348,7 +348,7 @@ function DatabaseCard({
             {database.name}
             <ExternalLink className="h-4 w-4 text-earth-500 dark:text-earth-300" />
           </h3>
-          <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-2 mt-1">
+          <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-2 mt-1" title={database.description || 'Click to access this database.'}>
             {database.description || 'Click to access this database.'}
           </p>
           <span className="inline-block mt-2 text-xs px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded">

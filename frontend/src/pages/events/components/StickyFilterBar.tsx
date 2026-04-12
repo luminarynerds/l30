@@ -72,7 +72,7 @@ export default function StickyFilterBar({
       >
         <Search className="w-4 h-4" aria-hidden="true" />
         {searchQuery && (
-          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[120px] truncate">
+          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[7.5rem] truncate" title={searchQuery}>
             {searchQuery}
           </span>
         )}

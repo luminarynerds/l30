@@ -109,7 +109,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={ebook.title}>
                 {ebook.title}
               </h3>
               <Link
@@ -203,7 +203,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
           </div>
 
           {/* Description */}
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={ebook.description}>
             {ebook.description}
           </p>
 
@@ -452,7 +452,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                    <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate" title={preorder.title}>
                       {preorder.title}
                     </h3>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -472,7 +472,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                     )}
                   </div>
                 </div>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={preorder.description}>
                   {preorder.description}
                 </p>
                 {user && (

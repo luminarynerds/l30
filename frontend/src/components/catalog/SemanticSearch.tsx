@@ -109,7 +109,7 @@ function SearchResultCard({
         {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100 truncate">
+            <h3 className="text-sm font-semibold text-earth-900 dark:text-earth-100 truncate" title={result.title}>
               {result.title}
             </h3>
             <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -128,7 +128,7 @@ function SearchResultCard({
           )}
 
           {result.description && (
-            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 line-clamp-2">
+            <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 line-clamp-2" title={result.description}>
               {result.description}
             </p>
           )}
@@ -263,11 +263,11 @@ function AutocompleteDropdown({
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate">
+            <div className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={s.title}>
               {s.title}
             </div>
             {s.author && (
-              <div className="text-xs text-earth-600 dark:text-earth-300 truncate">{s.author}</div>
+              <div className="text-xs text-earth-600 dark:text-earth-300 truncate" title={s.author}>{s.author}</div>
             )}
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">

@@ -30,7 +30,7 @@ export const RubricCard: React.FC<Props> = ({
             <Scale className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div>
-            <h3 className="font-semibold text-earth-900 dark:text-white text-lg line-clamp-2">
+            <h3 className="font-semibold text-earth-900 dark:text-white text-lg line-clamp-2" title={rubric.title}>
               {rubric.title}
             </h3>
             {rubric.category && (
@@ -48,7 +48,7 @@ export const RubricCard: React.FC<Props> = ({
       </div>
 
       {rubric.description && (
-        <p className="text-earth-600 dark:text-earth-300 text-sm mb-4 line-clamp-2">
+        <p className="text-earth-600 dark:text-earth-300 text-sm mb-4 line-clamp-2" title={rubric.description}>
           {rubric.description}
         </p>
       )}

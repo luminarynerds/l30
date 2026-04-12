@@ -15,8 +15,6 @@ import {
   type ReportType,
   type OutputFormat,
 } from '@/api/unified-reports-api'
-import { StaffLayout } from '../components/staff/StaffLayout'
-
 const REPORT_TYPE_CONFIG: Record<ReportType, { label: string; icon: React.ElementType; description: string }> = {
   circulation: { label: 'Circulation', icon: BookOpen, description: 'Checkouts, returns, holds, and overdue items' },
   financial: { label: 'Financial', icon: DollarSign, description: 'Revenue, fines, payments, and budgets' },

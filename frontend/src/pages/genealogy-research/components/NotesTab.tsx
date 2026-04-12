@@ -285,7 +285,7 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 line-clamp-2">{note.content}</p>
+                  <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 line-clamp-2" title={note.content}>{note.content}</p>
                   <div className="flex items-center gap-3 mt-2 text-xs text-earth-500 dark:text-earth-300">
                     <span className="capitalize">{note.note_type.replace(/_/g, ' ')}</span>
                     <span>{new Date(note.created_at).toLocaleDateString()}</span>

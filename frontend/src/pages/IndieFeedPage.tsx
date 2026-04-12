@@ -90,7 +90,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
       {/* Info */}
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-1">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={book.title}>
             {book.title}
           </h3>
           {isAvailable ? (
@@ -100,7 +100,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
           )}
         </div>
 
-        <p className="text-sm text-lsc-orange truncate mb-2">
+        <p className="text-sm text-lsc-orange truncate mb-2" title={book.author_pen_name}>
           {book.author_pen_name}
         </p>
 
@@ -121,7 +121,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
           )}
         </div>
 
-        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2">
+        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={book.description}>
           {book.description}
         </p>
 

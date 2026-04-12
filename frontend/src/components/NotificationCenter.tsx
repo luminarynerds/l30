@@ -99,7 +99,7 @@ function ToastItem({
         <p className="text-sm font-medium text-earth-900 dark:text-earth-100">
           {toast.title}
         </p>
-        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-300 line-clamp-2">
+        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-300 line-clamp-2" title={toast.message}>
           {toast.message}
         </p>
       </div>
@@ -152,7 +152,7 @@ function NotificationItem({
             {formatTimeAgo(notification.timestamp)}
           </span>
         </div>
-        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-300 line-clamp-2">
+        <p className="mt-0.5 text-sm text-earth-600 dark:text-earth-300 line-clamp-2" title={notification.message}>
           {notification.message}
         </p>
       </div>

@@ -56,7 +56,7 @@ export default function WorkflowNextStep({
         <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
           {currentStage}
         </p>
-        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate">
+        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate" title={hint}>
           {hint}
         </p>
       </div>

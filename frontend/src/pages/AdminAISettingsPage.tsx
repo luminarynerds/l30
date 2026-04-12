@@ -1328,7 +1328,7 @@ export default function AdminAISettingsPage() {
                   <td className="py-2 text-lsc-dark/70 dark:text-lsc-cream/70">
                     {log.generation_time_ms ? `${(log.generation_time_ms / 1000).toFixed(1)}s` : "—"}
                   </td>
-                  <td className="py-2 text-lsc-dark/60 dark:text-lsc-cream/60 max-w-xs truncate">
+                  <td className="py-2 text-lsc-dark/60 dark:text-lsc-cream/60 max-w-xs truncate" title={log.prompt_preview || "—"}>
                     {log.prompt_preview || "—"}
                   </td>
                 </tr>

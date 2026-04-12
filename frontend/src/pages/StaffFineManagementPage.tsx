@@ -214,7 +214,7 @@ function ActiveFinesTab({ token }: { token: string }) {
                         {FINE_TYPE_LABELS[fine.fine_type] || fine.fine_type}
                       </span>
                     </td>
-                    <td className="p-3 text-earth-600 dark:text-earth-300 max-w-[200px] truncate">
+                    <td className="p-3 text-earth-600 dark:text-earth-300 max-w-[12.5rem] truncate" title={fine.item_title || "--"}>
                       {fine.item_title || "--"}
                     </td>
                     <td className="p-3 text-right font-mono text-earth-700 dark:text-earth-200">

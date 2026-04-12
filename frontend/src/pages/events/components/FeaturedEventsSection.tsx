@@ -55,7 +55,7 @@ export default function FeaturedEventsSection({
                       </span>
                     )}
                   </div>
-                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-2">
+                  <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-2" title={event.title}>
                     {event.title}
                   </h3>
                   <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -69,7 +69,7 @@ export default function FeaturedEventsSection({
                     </span>
                   </div>
                   {event.description && (
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2" title={event.description}>
                       {event.description}
                     </p>
                   )}

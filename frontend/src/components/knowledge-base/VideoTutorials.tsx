@@ -78,11 +78,11 @@ export default function VideoTutorials() {
           </div>
 
           <div className="p-4">
-            <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-1 line-clamp-2">
+            <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-1 line-clamp-2" title={video.title}>
               {video.title}
             </h3>
             {video.description && (
-              <p className="text-earth-600 dark:text-earth-300 text-sm mb-3 line-clamp-2">
+              <p className="text-earth-600 dark:text-earth-300 text-sm mb-3 line-clamp-2" title={video.description}>
                 {video.description}
               </p>
             )}

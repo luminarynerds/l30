@@ -149,14 +149,14 @@ export default function StaffReferenceChatPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                        <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={session.agent_name}>
                           {session.agent_name}
                         </span>
                         {session.has_staff_reply && (
                           <CheckCircle className="h-3.5 w-3.5 text-green-500 shrink-0" />
                         )}
                       </div>
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={session.last_message}>
                         {session.last_message}
                       </p>
                     </div>

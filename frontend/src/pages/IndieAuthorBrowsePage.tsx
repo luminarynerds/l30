@@ -149,7 +149,7 @@ function AuthorCard({ author, staffNote }: AuthorCardProps) {
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">{author.pen_name}</h3>
           {author.bio && (
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mt-1">{author.bio}</p>
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 mt-1" title={author.bio}>{author.bio}</p>
           )}
           <div className="flex gap-2 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
             <span>{author.approved_books} books</span>

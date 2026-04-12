@@ -89,7 +89,7 @@ export function MendingQueueTab({
                       #{entry.queue_position}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
+                      <div className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs" title={entry.item_title || `Item #${entry.item_copy_id}`}>
                         {entry.item_title || `Item #${entry.item_copy_id}`}
                       </div>
                     </td>

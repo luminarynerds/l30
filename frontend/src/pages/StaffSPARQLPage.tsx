@@ -335,7 +335,7 @@ LIMIT 10`)
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-xs font-mono">
                 {Object.entries(prefixes).map(([prefix, uri]) => (
-                  <div key={prefix} className="text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                  <div key={prefix} className="text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${prefix}: <${uri}>`}>
                     <span className="text-lsc-orange">{prefix}:</span>{" "}
                     <span className="text-lsc-dark/50 dark:text-lsc-cream/70">&lt;{uri}&gt;</span>
                   </div>

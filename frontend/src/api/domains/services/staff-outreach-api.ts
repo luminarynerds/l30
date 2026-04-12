@@ -12,14 +12,13 @@
  */
 import api from '@/lib/api-client';
 import { API_BASE } from '@/api/types'
-import type { components } from '@/api/generated/schema';
 
 // ============================================================================
 // Types - Partner Related
 // ============================================================================
 
-export type PartnerStatus = components['schemas']['PartnerStatus'];
-export type PartnerType = components['schemas']['PartnerType'];
+export type PartnerStatus = 'prospect' | 'active' | 'inactive' | 'suspended' | 'terminated';
+export type PartnerType = 'school' | 'daycare' | 'senior_center' | 'community_center' | 'nonprofit' | 'correctional' | 'healthcare' | 'business' | 'government' | 'social_services';
 
 export interface OutreachPartner {
   id: number;
@@ -66,8 +65,8 @@ export interface OutreachPartnerContact {
 // Types - Visit Related
 // ============================================================================
 
-export type VisitStatus = components['schemas']['VisitStatus'];
-export type VisitType = components['schemas']['VisitType'];
+export type VisitStatus = 'scheduled' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show' | 'rescheduled';
+export type VisitType = 'storytime' | 'library_tour' | 'book_delivery' | 'card_signup' | 'classroom_visit' | 'presentation' | 'workshop' | 'collection_delivery' | 'collection_pickup' | 'assessment' | 'home_visit' | 'other';
 
 export interface OutreachVisit {
   id: number;
@@ -110,7 +109,7 @@ export interface OutreachVisit {
 // Types - Bulk Checkout Related
 // ============================================================================
 
-export type BulkCheckoutStatus = components['schemas']['BulkCheckoutStatus'];
+export type BulkCheckoutStatus = 'active' | 'returned' | 'partially_returned' | 'overdue' | 'lost';
 
 export interface BulkCheckout {
   id: number;
@@ -156,8 +155,8 @@ export interface BulkCheckoutItem {
 // Types - Deposit Related
 // ============================================================================
 
-export type DepositStatus = components['schemas']['DepositStatus'];
-export type DepositType = components['schemas']['DepositType'];
+export type DepositStatus = 'held' | 'partially_applied' | 'fully_applied' | 'refunded' | 'forfeited';
+export type DepositType = 'classroom_checkout' | 'bulk_checkout' | 'institutional_card' | 'equipment' | 'special_collection';
 
 export interface OutreachDeposit {
   id: number;
@@ -187,7 +186,7 @@ export interface OutreachDeposit {
 // Types - Institutional Card Related
 // ============================================================================
 
-export type InstitutionalCardStatus = components['schemas']['InstitutionalCardStatus'];
+export type InstitutionalCardStatus = 'active' | 'suspended' | 'expired' | 'cancelled';
 
 export interface InstitutionalCard {
   id: number;

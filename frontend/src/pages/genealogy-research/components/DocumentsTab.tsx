@@ -80,7 +80,7 @@ export default function DocumentsTab({ projectId }: { projectId: number }) {
               <div className="flex items-start gap-3">
                 <FileText className="w-8 h-8 text-amber-500 flex-shrink-0" />
                 <div className="min-w-0">
-                  <p className="font-medium text-sm text-earth-900 dark:text-white truncate">{doc.title}</p>
+                  <p className="font-medium text-sm text-earth-900 dark:text-white truncate" title={doc.title}>{doc.title}</p>
                   <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5">{doc.document_type.replace(/_/g, ' ')}</p>
                   {doc.document_date && <p className="text-xs text-earth-500 dark:text-earth-300 mt-0.5">{doc.document_date}</p>}
                 </div>

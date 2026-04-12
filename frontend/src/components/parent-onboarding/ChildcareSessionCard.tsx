@@ -49,7 +49,7 @@ export default function ChildcareSessionCard({ session, onRegister }: ChildcareS
         </h3>
 
         {session.description && (
-          <p className="text-sm text-earth-600 dark:text-earth-400 line-clamp-2">
+          <p className="text-sm text-earth-600 dark:text-earth-400 line-clamp-2" title={session.description}>
             {session.description}
           </p>
         )}

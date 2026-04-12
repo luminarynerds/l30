@@ -380,7 +380,7 @@ export default function RoomBookingPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
-                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={booking.room_name || `Room #${booking.room_id}`}>
                           {booking.room_name || `Room #${booking.room_id}`}
                         </h3>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_STYLES[booking.status] || 'bg-earth-100 text-earth-600'}`}>
@@ -393,7 +393,7 @@ export default function RoomBookingPage() {
                           {formatDateTime(booking.start_time)} — {formatSlotTime(booking.end_time)}
                         </p>
                         {booking.purpose && (
-                          <p className="truncate">Purpose: {booking.purpose}</p>
+                          <p className="truncate" title={`Purpose: ${booking.purpose}`}>Purpose: {booking.purpose}</p>
                         )}
                         {booking.attendee_count > 1 && (
                           <p>

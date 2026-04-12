@@ -1160,7 +1160,7 @@ export interface ConsumableStockAdjustment {
 
 // ==================== Staff Incident Types ====================
 
-export type IncidentSeverity = components['schemas']['IncidentSeverity'];
+export type IncidentSeverity = 'minor' | 'moderate' | 'serious' | 'critical';
 export interface SafetyIncident {
   id: number
   incident_number: string

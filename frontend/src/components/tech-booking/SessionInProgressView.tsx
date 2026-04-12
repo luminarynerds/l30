@@ -88,7 +88,7 @@ export function SessionInProgressView({
           </div>
           <div className="p-2 bg-white dark:bg-earth-800 rounded border dark:border-earth-700">
             <div className="text-earth-600 dark:text-earth-300">Patron Name</div>
-            <div className="font-medium truncate">{booking.contact_name || 'N/A'}</div>
+            <div className="font-medium truncate" title={booking.contact_name || 'N/A'}>{booking.contact_name || 'N/A'}</div>
           </div>
         </div>
 

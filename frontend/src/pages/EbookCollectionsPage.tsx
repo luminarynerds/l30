@@ -57,7 +57,7 @@ export default function EbookCollectionsPage(): React.ReactElement {
                   {collection.title}
                 </h2>
               </div>
-              <p className="text-sm text-earth-500 dark:text-white/50 line-clamp-3">
+              <p className="text-sm text-earth-500 dark:text-white/50 line-clamp-3" title={collection.description || 'A curated collection of eBooks.'}>
                 {collection.description || 'A curated collection of eBooks.'}
               </p>
             </div>

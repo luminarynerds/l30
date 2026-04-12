@@ -143,13 +143,13 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <Star className="w-4 h-4 text-lsc-orange flex-shrink-0" />
-                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={suggestion.name}>
                       {suggestion.name}
                     </h4>
                   </div>
                 </div>
 
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3 line-clamp-2">
+                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3 line-clamp-2" title={suggestion.description}>
                   {suggestion.description}
                 </p>
 
@@ -181,11 +181,11 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
                         className="flex items-center justify-between text-xs bg-earth-50 dark:bg-earth-700/50 rounded-lg px-3 py-2"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>
                             {item.title}
                           </p>
                           {item.author && (
-                            <p className="text-lsc-dark/50 dark:text-lsc-cream/50 truncate">
+                            <p className="text-lsc-dark/50 dark:text-lsc-cream/50 truncate" title={item.author ?? ''}>
                               {item.author}
                             </p>
                           )}

@@ -172,7 +172,7 @@ export default function DailyDrillDownModal({
                         className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-4 flex items-start justify-between gap-4"
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={checkout.item_title}>
                             {checkout.item_title}
                           </p>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -209,7 +209,7 @@ export default function DailyDrillDownModal({
                         className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-4 flex items-start justify-between gap-4"
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={returnItem.item_title}>
                             {returnItem.item_title}
                           </p>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">

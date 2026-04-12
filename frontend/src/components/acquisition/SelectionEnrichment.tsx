@@ -173,7 +173,7 @@ export default function SelectionEnrichment({ token, items, onRefresh }: Props) 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>
                         {item.title}
                       </h4>
                       {item.author && (
@@ -209,7 +209,7 @@ export default function SelectionEnrichment({ token, items, onRefresh }: Props) 
                       {enrichment.publisher && (
                         <div className="flex items-center gap-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           <Package className="w-3.5 h-3.5 flex-shrink-0" />
-                          <span className="truncate">{enrichment.publisher}</span>
+                          <span className="truncate" title={enrichment.publisher}>{enrichment.publisher}</span>
                         </div>
                       )}
                       {enrichment.publication_year && (

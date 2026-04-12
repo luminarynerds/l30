@@ -38,7 +38,7 @@ export function AuthorVerificationCard({ author, onVerify }: AuthorVerificationC
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
             {author.pen_name}
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={author.bio || 'No bio provided'}>
             {author.bio || 'No bio provided'}
           </p>
           <div className="flex flex-wrap gap-2 mt-2">

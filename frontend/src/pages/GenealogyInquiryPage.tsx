@@ -132,7 +132,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
             </h3>
             <StatusBadge status={inquiry.status} />
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-1">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-1" title={inquiry.description}>
             {inquiry.description}
           </p>
           <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">

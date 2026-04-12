@@ -124,7 +124,7 @@ const ExitStrategySection = React.forwardRef<
         >
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <Rocket className="w-5 h-5 flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light" />
-            <span className="truncate">
+            <span className="truncate" title={`How to get started with ${service}`}>
               How to get started with{' '}
               <span className="font-bold">{service}</span>
             </span>

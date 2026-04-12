@@ -616,8 +616,8 @@ export default function CirculationReportsPage(): React.ReactElement {
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">{item.author}</p>
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>{item.title}</p>
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={item.author}>{item.author}</p>
                       </div>
                       <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
                         {item.checkout_count} checkouts
@@ -650,7 +650,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   {overdueItems.slice(0, 5).map((item) => (
                     <div key={item.checkout_id} className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.item_title}</p>
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.item_title}>{item.item_title}</p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.patron_name}</p>
                       </div>
                       <span className="text-sm font-medium text-red-600 dark:text-red-400 whitespace-nowrap">

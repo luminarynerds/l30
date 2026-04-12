@@ -347,11 +347,11 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={checkout.item_title ?? undefined}>
                         {checkout.item_title}
                       </h4>
                       {checkout.item_author && (
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`by ${checkout.item_author}`}>
                           by {checkout.item_author}
                         </p>
                       )}
@@ -443,11 +443,11 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={hold.item_title ?? undefined}>
                       {hold.item_title}
                     </h4>
                     {hold.item_author && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`by ${hold.item_author}`}>
                         by {hold.item_author}
                       </p>
                     )}

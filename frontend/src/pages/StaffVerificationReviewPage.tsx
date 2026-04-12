@@ -76,7 +76,7 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
         <div className="flex items-center gap-3 min-w-0">
           <UserCheck className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0" />
           <div className="min-w-0">
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.author_pen_name}>
               {item.author_pen_name}
             </p>
             <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
@@ -102,7 +102,7 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
           {item.url && (
             <div className="flex items-center gap-2">
               <ExternalLink className="w-4 h-4 text-lsc-blue flex-shrink-0" />
-              <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm text-lsc-blue hover:underline truncate">
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm text-lsc-blue hover:underline truncate" title={item.url}>
                 {item.url}
               </a>
             </div>

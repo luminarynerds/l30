@@ -94,7 +94,7 @@ export default function GenealogyResearchPage() {
                   )}
                 </div>
                 {project.description && (
-                  <p className="text-sm text-earth-600 dark:text-earth-300 mb-4 line-clamp-2">
+                  <p className="text-sm text-earth-600 dark:text-earth-300 mb-4 line-clamp-2" title={project.description}>
                     {project.description}
                   </p>
                 )}

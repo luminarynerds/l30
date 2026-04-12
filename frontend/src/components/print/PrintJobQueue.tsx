@@ -194,7 +194,7 @@ function JobCard({ job, isSelected, onSelect }: JobCardProps) {
     >
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-earth-800 dark:text-earth-100 truncate">
+          <p className="font-semibold text-earth-800 dark:text-earth-100 truncate" title={job.job_name}>
             {job.job_name}
           </p>
           <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">

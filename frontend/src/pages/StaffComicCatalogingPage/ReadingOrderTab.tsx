@@ -159,7 +159,7 @@ export function ReadingOrderTab() {
                     {event.end_date && <span>End: {new Date(event.end_date).toLocaleDateString()}</span>}
                   </div>
                   {event.description && (
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-2 line-clamp-2">{event.description}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-2 line-clamp-2" title={event.description}>{event.description}</p>
                   )}
                   {event.primary_series && event.primary_series.length > 0 && (
                     <p className="text-xs text-earth-500 dark:text-earth-300 mt-1">

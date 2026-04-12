@@ -281,8 +281,8 @@ function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
                   <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 capitalize">{ex.source_type.replace(/_/g, ' ')}</span>
                   {ex.persona_domain && <span className="text-xs px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded capitalize">{ex.persona_domain}</span>}
                 </div>
-                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{ex.instruction}</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate mt-0.5">{ex.response}</p>
+                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={ex.instruction}>{ex.instruction}</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate mt-0.5" title={ex.response}>{ex.response}</p>
               </div>
 
               <div className="flex items-center gap-1 flex-shrink-0">

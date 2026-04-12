@@ -1171,16 +1171,16 @@ function AllReportsTab({
                     key={report.id}
                     className="hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors"
                   >
-                    <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream max-w-[200px] truncate">
+                    <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream max-w-[12.5rem] truncate" title={report.title}>
                       {report.title}
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[150px] truncate">
+                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[9.375rem] truncate" title={report.author}>
                       {report.author}
                     </td>
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">
                       {report.state}
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[150px] truncate">
+                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[9.375rem] truncate" title={report.district || '--'}>
                       {report.district || '--'}
                     </td>
                     <td className="px-4 py-3">
@@ -1192,7 +1192,7 @@ function AllReportsTab({
                         {report.ban_type}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[120px] truncate">
+                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[7.5rem] truncate">
                       {report.source_url ? (
                         <a
                           href={report.source_url}

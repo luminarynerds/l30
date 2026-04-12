@@ -328,7 +328,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={vendor.name}>
                       {vendor.name}
                     </h4>
                     {isLoading && (

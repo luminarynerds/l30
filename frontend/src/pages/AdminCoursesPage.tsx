@@ -306,11 +306,11 @@ export default function AdminCoursesPage() {
                           </div>
                         )}
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
+                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs" title={course.title}>
                             {course.title}
                           </p>
                           {course.description && (
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate max-w-xs mt-1">
+                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate max-w-xs mt-1" title={course.description}>
                               {course.description}
                             </p>
                           )}

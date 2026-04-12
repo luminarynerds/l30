@@ -18,7 +18,7 @@ import {
   Check,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { clsx, formatDate } from '@/utils/helpers'
+import { clsx } from '@/utils/helpers'
 import { formatGenre } from '@/utils/format-utils'
 import {
   getEbookForReview,
@@ -26,7 +26,6 @@ import {
   updateEbookMetadata,
   type ContentRating,
 } from '@/api/indie-api'
-import { TrafficLightBadge } from '@/components/indie/TrafficLightBadge'
 import { VettingResultsPanel } from '@/components/indie/VettingResultsPanel'
 import type { VettingResults } from '@/api/indie-api'
 import { CONTENT_RATING_LABELS, KNOWN_GENRES } from './constants'

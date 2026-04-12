@@ -123,7 +123,7 @@ function ReviewCard({ audiobook, onAction }: {
         {/* Description Preview */}
         <div>
           <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm mb-2">Description</h4>
-          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 line-clamp-2">
+          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 line-clamp-2" title={audiobook.description}>
             {audiobook.description}
           </p>
         </div>

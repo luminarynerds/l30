@@ -101,7 +101,7 @@ function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{ebook.title}</h3>
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={ebook.title}>{ebook.title}</h3>
         <div className="flex items-center gap-3 mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <span className={clsx('px-2 py-0.5 rounded flex items-center gap-1', statusInfo.color)}>
             {statusInfo.icon}
@@ -123,7 +123,7 @@ function EbookRow({ ebook }: { ebook: IndieEbook }): React.ReactElement {
           )}
         </div>
         {ebook.rejection_reason && ebook.submission_status === 'declined' && (
-          <p className="text-xs text-red-500 mt-1 truncate">{ebook.rejection_reason}</p>
+          <p className="text-xs text-red-500 mt-1 truncate" title={ebook.rejection_reason}>{ebook.rejection_reason}</p>
         )}
       </div>
 

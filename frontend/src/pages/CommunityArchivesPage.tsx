@@ -363,7 +363,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
                       <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={submission.title}>
                         {submission.title}
                       </h3>
                       <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -372,7 +372,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
                     </div>
                   </div>
 
-                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-3 line-clamp-2" title={submission.description}>
                     {submission.description}
                   </p>
 

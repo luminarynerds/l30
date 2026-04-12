@@ -45,7 +45,7 @@ export default function ConflictResolutionDialog({
             <p className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light mb-1">
               {t('indieBookForm.yourLocalDraft')}
             </p>
-            <p className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
+            <p className="text-sm text-lsc-dark dark:text-lsc-cream truncate" title={localDraft.title || t('indieBookForm.untitled')}>
               {localDraft.title || t('indieBookForm.untitled')}
             </p>
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">

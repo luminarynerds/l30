@@ -186,11 +186,11 @@ function BookCard({
       {/* Info */}
       <div className="flex-1 min-w-0">
         <Link to={detailLink} className="hover:text-lsc-orange transition-colors">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={title}>
             {title}
           </h3>
         </Link>
-        <p className="text-sm text-earth-500 dark:text-earth-400 truncate">{author}</p>
+        <p className="text-sm text-earth-500 dark:text-earth-400 truncate" title={author}>{author}</p>
 
         <div className="flex items-center gap-3 mt-2 flex-wrap">
           <span className={clsx(
@@ -270,7 +270,7 @@ function VaultCardRow({ card }: { card: VaultCard }) {
         <CreditCard className="w-5 h-5 text-lsc-orange" />
       </div>
       <div className="flex-1 min-w-0">
-        <Link to={`/indie/book/${card.ebook_id}`} className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange truncate block">
+        <Link to={`/indie/book/${card.ebook_id}`} className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange truncate block" title={card.ebook_title}>
           {card.ebook_title}
         </Link>
         <p className="text-xs text-earth-500 dark:text-earth-400">

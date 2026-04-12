@@ -175,7 +175,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                           <tr key={item.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/30">
                             <td className="px-4 py-3">
                               <div>
-                                <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
+                                <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>{item.title}</p>
                                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.author}</p>
                                 {item.isbn && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{item.isbn}</p>}
                               </div>

@@ -71,7 +71,7 @@ export function ClaimsReturnedTab({
                 {claimsData.items.map((claim) => (
                   <tr key={claim.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
+                      <div className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs" title={claim.item_title || `Item #${claim.item_copy_id}`}>
                         {claim.item_title || `Item #${claim.item_copy_id}`}
                       </div>
                     </td>

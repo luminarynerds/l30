@@ -1056,7 +1056,7 @@ export default function AdminSemanticSearchPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <FileText className="w-4 h-4 text-teal-500 flex-shrink-0" />
-                          <span className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate">
+                          <span className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={doc.title}>
                             {doc.title}
                           </span>
                           <span className="px-1.5 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 text-xs rounded">

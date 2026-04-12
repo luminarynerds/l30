@@ -76,7 +76,7 @@ export default function CollectibleCardTemplate({
         {/* Info — bottom 40% */}
         <div className="h-[40%] px-4 py-3 flex flex-col justify-between">
           <div>
-            <h3 className="text-base font-bold text-gray-900 leading-tight line-clamp-2">
+            <h3 className="text-base font-bold text-gray-900 leading-tight line-clamp-2" title={card.cached_title}>
               {card.cached_title}
             </h3>
             <p className="text-sm text-gray-600 mt-1">

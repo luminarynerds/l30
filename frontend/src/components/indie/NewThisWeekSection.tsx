@@ -58,7 +58,7 @@ function NewBookCard({
         {/* Card content — compact */}
         <div className="p-2.5">
           {/* Title */}
-          <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-0.5">
+          <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-0.5" title={book.title}>
             {book.title}
           </h3>
 

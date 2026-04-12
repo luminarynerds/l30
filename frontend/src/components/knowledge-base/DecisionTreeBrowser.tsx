@@ -173,7 +173,7 @@ export default function DecisionTreeBrowser() {
               {tree.title}
             </h3>
             {tree.description && (
-              <p className="text-earth-600 dark:text-earth-300 text-sm mb-4 line-clamp-2">
+              <p className="text-earth-600 dark:text-earth-300 text-sm mb-4 line-clamp-2" title={tree.description}>
                 {tree.description}
               </p>
             )}

@@ -243,7 +243,7 @@ export default function PublicReadingListDetailPage() {
                         <h3 className={clsx(
                           'font-bold truncate group-hover:text-lsc-orange transition-colors',
                           isDark ? 'text-lsc-cream' : 'text-lsc-brown'
-                        )}>
+                        )} title={item.title}>
                           {item.title}
                         </h3>
                         {item.author && (

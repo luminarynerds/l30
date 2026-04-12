@@ -75,7 +75,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
       <div className="flex-1 min-w-0 overflow-auto">
         {/* Mobile header with hamburger toggle */}
         <div className="lg:hidden sticky top-0 z-20 bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={title || 'Staff Portal'}>
             {title || 'Staff Portal'}
           </h2>
           <button

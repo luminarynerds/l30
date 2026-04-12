@@ -194,7 +194,9 @@ export default function QuickCheckoutModal({
                         ) : (
                           <AlertTriangle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                         )}
-                        <span className="truncate">
+                        <span className="truncate" title={result.success
+                            ? result.itemTitle
+                            : `${result.itemTitle}: ${result.error}`}>
                           {result.success
                             ? result.itemTitle
                             : `${result.itemTitle}: ${result.error}`}

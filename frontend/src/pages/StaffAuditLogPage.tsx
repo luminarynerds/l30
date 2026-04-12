@@ -337,7 +337,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                           </div>
                           <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
                             <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
-                            <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                            <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate" title={log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`}>
                               {log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`}
                             </span>
                           </div>
@@ -347,7 +347,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                             </span>
                           </div>
                           <div className="px-4 py-3 whitespace-nowrap flex items-center">
-                            <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                            <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate" title={log.target_user_email || (log.target_user_id ? `User #${log.target_user_id}` : "N/A")}>
                               {log.target_user_email || (log.target_user_id ? `User #${log.target_user_id}` : "N/A")}
                             </span>
                           </div>

@@ -122,7 +122,7 @@ export default function GuidesIndexPage(): React.ReactElement {
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
                     {guide.title}
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={guide.description}>
                     {guide.description}
                   </p>
                 </div>

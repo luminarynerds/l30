@@ -88,7 +88,7 @@ export default function StaffReviewsPage() {
                         {item?.title ?? 'Unknown Title'}
                       </Link>
                       {item?.author && (
-                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-0.5 line-clamp-1">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-0.5 line-clamp-1" title={item.author}>
                           {item.author}
                         </p>
                       )}
@@ -107,7 +107,7 @@ export default function StaffReviewsPage() {
                       </h3>
                     )}
                     {review.body && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-3 flex-1">
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-3 flex-1" title={review.body}>
                         {review.body}
                       </p>
                     )}

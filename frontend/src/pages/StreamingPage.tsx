@@ -349,9 +349,9 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                     )}
                   </div>
                   <div className="p-3">
-                    <h3 className="font-medium text-earth-900 dark:text-earth-50 line-clamp-2 text-sm">{item.title}</h3>
+                    <h3 className="font-medium text-earth-900 dark:text-earth-50 line-clamp-2 text-sm" title={item.title}>{item.title}</h3>
                     {item.author && (
-                      <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 truncate">{item.author}</p>
+                      <p className="text-xs text-earth-600 dark:text-earth-300 mt-1 truncate" title={item.author}>{item.author}</p>
                     )}
                     <div className="flex items-center gap-2 mt-2 text-xs text-earth-600 dark:text-earth-300">
                       <span>{formatContentType(item.content_type)}</span>
@@ -430,7 +430,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                     )}
                   </div>
                   {selectedItem.description && (
-                    <p className="text-earth-600 dark:text-earth-300 text-sm mb-4 line-clamp-4">
+                    <p className="text-earth-600 dark:text-earth-300 text-sm mb-4 line-clamp-4" title={selectedItem.description}>
                       {selectedItem.description}
                     </p>
                   )}

@@ -330,7 +330,7 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
           {getDocIcon(doc.document_type)}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-sm text-earth-900 dark:text-white leading-snug line-clamp-2">{doc.title}</p>
+          <p className="font-medium text-sm text-earth-900 dark:text-white leading-snug line-clamp-2" title={doc.title}>{doc.title}</p>
           <p className="text-xs text-earth-600 dark:text-earth-300 mt-0.5 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
         </div>
       </div>
@@ -342,7 +342,7 @@ function DocumentCard({ doc, onView, onOCR, ocrLoading }: {
       )}
 
       {doc.source_repository && (
-        <p className="text-xs text-earth-600 dark:text-earth-300 mb-2 truncate">{doc.source_repository}</p>
+        <p className="text-xs text-earth-600 dark:text-earth-300 mb-2 truncate" title={doc.source_repository}>{doc.source_repository}</p>
       )}
 
       <div className="flex items-center justify-between">

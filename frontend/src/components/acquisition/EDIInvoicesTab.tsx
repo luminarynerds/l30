@@ -663,7 +663,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
                             <td className="px-3 py-2 text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
                               {item.isbn || "-"}
                             </td>
-                            <td className="px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream max-w-xs truncate">
+                            <td className="px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream max-w-xs truncate" title={item.title || "-"}>
                               {item.title || "-"}
                             </td>
                             <td className="px-3 py-2 text-sm text-right text-lsc-dark dark:text-lsc-cream">

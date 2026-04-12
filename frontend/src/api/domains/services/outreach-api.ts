@@ -1,17 +1,16 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
-import type { components } from '@/api/generated/schema';
 
 // ==================== Enums ====================
 
-export type PartnerType = components['schemas']['PartnerType'];
-export type PartnerStatus = components['schemas']['PartnerStatus'];
-export type SchoolLevel = components['schemas']['SchoolLevel'];
-export type DepositType = components['schemas']['DepositType'];
-export type DepositStatus = components['schemas']['DepositStatus'];
-export type VisitType = components['schemas']['VisitType'];
-export type VisitStatus = components['schemas']['VisitStatus'];
-export type InstitutionalCardStatus = components['schemas']['InstitutionalCardStatus'];
-export type BulkCheckoutStatus = components['schemas']['BulkCheckoutStatus'];
+export type PartnerType = 'school' | 'daycare' | 'senior_center' | 'community_center' | 'nonprofit' | 'correctional' | 'healthcare' | 'business' | 'government' | 'social_services';
+export type PartnerStatus = 'prospect' | 'active' | 'inactive' | 'suspended' | 'terminated';
+export type SchoolLevel = 'preschool' | 'elementary' | 'middle' | 'high' | 'college' | 'vocational' | 'other';
+export type DepositType = 'classroom_checkout' | 'bulk_checkout' | 'institutional_card' | 'equipment' | 'special_collection';
+export type DepositStatus = 'held' | 'partially_applied' | 'fully_applied' | 'refunded' | 'forfeited';
+export type VisitType = 'storytime' | 'library_tour' | 'book_delivery' | 'card_signup' | 'classroom_visit' | 'presentation' | 'workshop' | 'collection_delivery' | 'collection_pickup' | 'assessment' | 'home_visit' | 'other';
+export type VisitStatus = 'scheduled' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show' | 'rescheduled';
+export type InstitutionalCardStatus = 'active' | 'suspended' | 'expired' | 'cancelled';
+export type BulkCheckoutStatus = 'active' | 'returned' | 'partially_returned' | 'overdue' | 'lost';
 // ==================== Partner Types ====================
 
 export interface OutreachPartnerContact {

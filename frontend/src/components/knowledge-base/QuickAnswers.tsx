@@ -198,11 +198,11 @@ export default function QuickAnswers() {
                         </span>
                         <span className="text-xs text-earth-500 dark:text-earth-300">{result.category}</span>
                       </div>
-                      <h4 className="font-semibold text-earth-900 dark:text-earth-50 truncate">
+                      <h4 className="font-semibold text-earth-900 dark:text-earth-50 truncate" title={result.title}>
                         {result.title}
                       </h4>
                       {result.description && (
-                        <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-1 mt-1">
+                        <p className="text-sm text-earth-600 dark:text-earth-300 line-clamp-1 mt-1" title={result.description}>
                           {result.description}
                         </p>
                       )}

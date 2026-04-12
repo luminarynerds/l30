@@ -184,7 +184,7 @@ function SlotCard({ slot, onBook, canBook }: SlotCardProps) {
     <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 hover:shadow-xl transition border-l-4 border-earth-600 dark:border-earth-400">
       <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-3">{slot.title}</h3>
 
-      <p className="text-sm text-earth-600 dark:text-earth-300 mb-4 line-clamp-2">{slot.description}</p>
+      <p className="text-sm text-earth-600 dark:text-earth-300 mb-4 line-clamp-2" title={slot.description}>{slot.description}</p>
 
       <div className="space-y-2 mb-6">
         <div className="flex justify-between items-start">

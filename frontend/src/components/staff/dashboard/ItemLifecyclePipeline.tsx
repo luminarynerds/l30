@@ -149,7 +149,7 @@ export default function ItemLifecyclePipeline() {
                   <span className={`text-sm font-semibold ${stage.color}`}>
                     {stage.label}
                   </span>
-                  <span className="block text-xs text-lsc-dark/50 dark:text-lsc-cream/60 truncate">
+                  <span className="block text-xs text-lsc-dark/50 dark:text-lsc-cream/60 truncate" title={stage.description}>
                     {stage.description}
                   </span>
                 </div>

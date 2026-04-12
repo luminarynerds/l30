@@ -53,7 +53,7 @@ export default function QuickViewPopover({ event, isVisible }: { event: Event; i
       </div>
 
       {event.description && (
-        <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-3">
+        <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-3" title={event.description}>
           {event.description}
         </p>
       )}

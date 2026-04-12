@@ -52,7 +52,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
+          <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={lesson.title}>
             {lesson.title}
           </h4>
           <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -111,7 +111,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
         {lesson.title}
       </h3>
 
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2">
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2" title={lesson.description}>
         {lesson.description}
       </p>
 

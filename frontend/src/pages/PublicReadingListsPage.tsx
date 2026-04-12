@@ -133,13 +133,13 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
           <h3 className={clsx(
             'text-lg font-bold truncate',
             isDark ? 'text-lsc-cream' : 'text-lsc-brown'
-          )}>
+          )} title={list.name}>
             {list.name}
           </h3>
           <p className={clsx(
             'text-sm truncate',
             isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-300'
-          )}>
+          )} title={`by ${list.creator.name}`}>
             by {list.creator.name}
           </p>
         </div>
@@ -157,7 +157,7 @@ function ListCard({ list, isDark }: { list: PublicReadingListPreview; isDark: bo
         <p className={clsx(
           'text-sm line-clamp-2 mb-3',
           isDark ? 'text-earth-500' : 'text-earth-600 dark:text-earth-300'
-        )}>
+        )} title={list.description}>
           {list.description}
         </p>
       )}

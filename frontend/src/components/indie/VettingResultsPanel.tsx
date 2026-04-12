@@ -170,7 +170,7 @@ function CoverArtDetails({ data }: { data: NonNullable<VettingResults['cover_art
             {details.tineye_matches.slice(0, 3).map((m, i) => (
               <li key={i} className="text-xs flex items-center gap-2">
                 <ExternalLink className="w-3 h-3" />
-                <span className="truncate max-w-xs">{m.domain || m.url}</span>
+                <span className="truncate max-w-xs" title={m.domain || m.url}>{m.domain || m.url}</span>
                 <span className="text-lsc-dark/50 dark:text-lsc-cream/50">
                   (score: {m.score})
                 </span>

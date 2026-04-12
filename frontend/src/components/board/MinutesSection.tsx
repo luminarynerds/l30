@@ -350,7 +350,7 @@ export default function MinutesSection({
                   )}
 
                   {minutesItem.notes && (
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={minutesItem.notes}>
                       {minutesItem.notes}
                     </p>
                   )}

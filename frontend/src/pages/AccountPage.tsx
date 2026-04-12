@@ -109,8 +109,6 @@ export default function AccountPage(): React.ReactElement {
   const [deletingListId, setDeletingListId] = useState<number | null>(null)
   const [creatingList, setCreatingList] = useState(false)
 
-  const [subscription, setSubscription] = useState<{ tier: string; status: string; expires_at: string; can_borrow: boolean } | null>(null)
-
   const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences | null>(null)
   const [notifLoading, setNotifLoading] = useState(false)
   const [notifSaving, setNotifSaving] = useState(false)
@@ -251,8 +249,7 @@ export default function AccountPage(): React.ReactElement {
       fetchFines()
       fetchEvents()
       // Fetch subscription status (non-blocking)
-      fetchApi<{ tier: string; status: string; expires_at: string; can_borrow: boolean }>('/ebook-access-cards/my-card')
-        .then(setSubscription)
+      fetchApi('/ebook-access-cards/my-card')
         .catch(() => {}) // 404 = no subscription, ignore
     }
   }, [isAuthenticated, token, fetchCheckouts, fetchIndieBorrows, fetchHolds, fetchFines, fetchEvents])
@@ -679,7 +676,7 @@ export default function AccountPage(): React.ReactElement {
                             className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
                           >
                             <BookOpen className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
-                            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={GENRE_LABELS[genre] || genre}>
                               {GENRE_LABELS[genre] || genre}
                             </span>
                           </Link>
@@ -834,7 +831,7 @@ export default function AccountPage(): React.ReactElement {
                                     </span>
                                   </div>
                                   <div className="flex-1 min-w-0">
-                                    <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                                    <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={reg.event_title}>
                                       {reg.event_title}
                                     </p>
                                     <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
@@ -843,7 +840,7 @@ export default function AccountPage(): React.ReactElement {
                                         {eventDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
                                       </span>
                                       {reg.event_location && (
-                                        <span className="flex items-center gap-1 truncate">
+                                        <span className="flex items-center gap-1 truncate" title={reg.event_location}>
                                           <MapPin className="w-3 h-3 flex-shrink-0" />
                                           <span className="truncate">{reg.event_location}</span>
                                         </span>

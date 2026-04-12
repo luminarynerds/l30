@@ -95,11 +95,11 @@ export default function IndieSharedListPage(): React.ReactElement {
                   )}
                 </div>
                 <div className="p-3">
-                  <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                  <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>
                     {item.title}
                   </h3>
                   {item.author_name && (
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={`by ${item.author_name}`}>
                       by {item.author_name}
                     </p>
                   )}

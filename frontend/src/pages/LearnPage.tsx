@@ -256,8 +256,8 @@ export default function LearnPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('learn.pickUpWhereYouLeft')}</p>
-                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{lastLesson.lessonTitle}</h3>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">from {lastLesson.courseTitle}</p>
+                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={lastLesson.lessonTitle}>{lastLesson.lessonTitle}</h3>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`from ${lastLesson.courseTitle}`}>from {lastLesson.courseTitle}</p>
               </div>
               <div className="flex-shrink-0">
                 <span className="inline-flex items-center gap-1 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium text-sm group-hover:bg-lsc-orange/90">
@@ -283,7 +283,7 @@ export default function LearnPage() {
                 >
                   <Zap className="w-4 h-4" />
                   <span className="font-medium">~10 min</span>
-                  <span className="text-green-600 dark:text-green-300 truncate max-w-32">{quickPicks.fiveMin[0]!.title}</span>
+                  <span className="text-green-600 dark:text-green-300 truncate max-w-32" title={quickPicks.fiveMin[0]!.title}>{quickPicks.fiveMin[0]!.title}</span>
                 </Link>
               )}
               {quickPicks.fifteenMin.length > 0 && (
@@ -293,7 +293,7 @@ export default function LearnPage() {
                 >
                   <Coffee className="w-4 h-4" />
                   <span className="font-medium">~15 min</span>
-                  <span className="text-blue-600 dark:text-blue-300 truncate max-w-32">{quickPicks.fifteenMin[0]!.title}</span>
+                  <span className="text-blue-600 dark:text-blue-300 truncate max-w-32" title={quickPicks.fifteenMin[0]!.title}>{quickPicks.fifteenMin[0]!.title}</span>
                 </Link>
               )}
               {quickPicks.thirtyMin.length > 0 && (
@@ -303,7 +303,7 @@ export default function LearnPage() {
                 >
                   <Target className="w-4 h-4" />
                   <span className="font-medium">~30 min</span>
-                  <span className="text-purple-600 dark:text-purple-300 truncate max-w-32">{quickPicks.thirtyMin[0]!.title}</span>
+                  <span className="text-purple-600 dark:text-purple-300 truncate max-w-32" title={quickPicks.thirtyMin[0]!.title}>{quickPicks.thirtyMin[0]!.title}</span>
                 </Link>
               )}
             </div>
@@ -373,7 +373,7 @@ export default function LearnPage() {
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1">
                             <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">{course.title}</h3>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2">{course.description}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2" title={course.description}>{course.description}</p>
                           </div>
                           <div className="flex-shrink-0 w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-dark/30 flex items-center justify-center">
                             <span className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{Math.round(progress_percentage)}%</span>
@@ -411,7 +411,7 @@ export default function LearnPage() {
                     >
                       <Award aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-lsc-dark dark:text-earth-300 truncate">{course.title}</h3>
+                        <h3 className="font-medium text-lsc-dark dark:text-earth-300 truncate" title={course.title}>{course.title}</h3>
                         <p className="text-xs text-lsc-orange dark:text-lsc-orange-light">View certificate</p>
                       </div>
                       <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
@@ -437,7 +437,7 @@ export default function LearnPage() {
                     >
                       <CourseThumbnail title={course.title} size="sm" className="w-full rounded-t-xl" />
                       <div className="p-4">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange line-clamp-1">{course.title}</h3>
+                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange line-clamp-1" title={course.title}>{course.title}</h3>
                         <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1 flex items-center gap-1">
                           <TrendingUp className="w-3 h-3" />
                           {course.reason}
@@ -481,7 +481,7 @@ export default function LearnPage() {
                         <GraduationCap aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{path.title}</h3>
+                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={path.title}>{path.title}</h3>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                           {path.total_courses} courses
                           {path.is_enrolled && path.progress !== undefined && ` • ${path.progress}% complete`}
@@ -522,7 +522,7 @@ export default function LearnPage() {
                               to={`/learn/course/${course.id}`}
                               className="flex-shrink-0 w-48 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg p-3 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors group"
                             >
-                              <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 group-hover:text-lsc-orange">{course.title}</h4>
+                              <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 group-hover:text-lsc-orange" title={course.title}>{course.title}</h4>
                               <div className="flex items-center gap-2 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                                 {course.difficulty && <span className="capitalize">{course.difficulty}</span>}
                                 {course.estimated_minutes && (

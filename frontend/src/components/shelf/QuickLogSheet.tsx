@@ -115,7 +115,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
                           <BookOpen className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60" aria-hidden="true" />
                         </div>
                       )}
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 text-center leading-tight">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 text-center leading-tight" title={item.title}>
                         {item.title}
                       </span>
                     </button>

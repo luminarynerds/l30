@@ -47,7 +47,7 @@ export const CourseInPathCard: React.FC<CourseInPathCardProps> = ({
             <span className="text-xs bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream px-2 py-0.5 rounded">Optional</span>
           )}
         </div>
-        <h4 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+        <h4 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={course_title || `Course #${course_id}`}>
           {course_title || `Course #${course_id}`}
         </h4>
       </div>

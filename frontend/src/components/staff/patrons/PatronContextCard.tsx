@@ -312,7 +312,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
                 <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Due Soon:</p>
                 {data.checkouts.due_soon_items.slice(0, 3).map((item) => (
                   <div key={item.id} className="text-xs bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded border border-yellow-200 dark:border-yellow-800">
-                    <p className="font-medium truncate">{item.title}</p>
+                    <p className="font-medium truncate" title={item.title}>{item.title}</p>
                     <p className="text-yellow-700 dark:text-yellow-300">
                       Due: {new Date(item.due_date).toLocaleDateString()}
                     </p>
@@ -348,7 +348,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
                 <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Ready:</p>
                 {data.holds.ready_items.slice(0, 3).map((item) => (
                   <div key={item.id} className="text-xs bg-green-50 dark:bg-green-900/20 p-2 rounded border border-green-200 dark:border-green-800">
-                    <p className="font-medium truncate">{item.title}</p>
+                    <p className="font-medium truncate" title={item.title}>{item.title}</p>
                     <p className="text-green-700 dark:text-green-300">{t('components.staff.patronContextCard.readyToPickUp')}</p>
                   </div>
                 ))}
@@ -469,7 +469,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
           <div className="space-y-2 text-sm">
             <div className="flex items-start gap-2">
               <Mail className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
-              <span className="truncate text-lsc-dark dark:text-lsc-cream">{data.email}</span>
+              <span className="truncate text-lsc-dark dark:text-lsc-cream" title={data.email}>{data.email}</span>
             </div>
             {data.phone && (
               <div className="flex items-start gap-2">

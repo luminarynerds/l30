@@ -738,7 +738,7 @@ function KnowledgeBaseSection() {
                   <p className="text-sm font-medium text-earth-700 dark:text-lsc-cream">
                     {entry.question}
                   </p>
-                  <p className="text-sm text-earth-500 dark:text-earth-400 mt-1 line-clamp-3">
+                  <p className="text-sm text-earth-500 dark:text-earth-400 mt-1 line-clamp-3" title={entry.answer}>
                     {entry.answer}
                   </p>
                   <span className="inline-block text-xs px-1.5 py-0.5 rounded bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-400 mt-2">

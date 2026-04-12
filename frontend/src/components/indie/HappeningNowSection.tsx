@@ -103,7 +103,7 @@ export default function HappeningNowSection({
                     <span className="text-xs font-mono text-lsc-orange whitespace-nowrap mt-0.5">
                       {formatEventDate(event.start_time)}
                     </span>
-                    <span className="text-lsc-dark dark:text-lsc-cream line-clamp-1">
+                    <span className="text-lsc-dark dark:text-lsc-cream line-clamp-1" title={event.title}>
                       {event.title}
                     </span>
                   </Link>
@@ -154,10 +154,10 @@ export default function HappeningNowSection({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate" title={update.author.pen_name}>
                       {update.author.pen_name}
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-1">
+                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-1" title={update.title || update.body.slice(0, 60)}>
                       {update.title || update.body.slice(0, 60)}
                     </p>
                     {update.published_at && (
@@ -201,7 +201,7 @@ export default function HappeningNowSection({
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream line-clamp-1">
+                      <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream line-clamp-1" title={book.title}>
                         {book.title}
                       </p>
                       {book.author_name && (

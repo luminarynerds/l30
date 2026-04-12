@@ -513,10 +513,10 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
+                            <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs" title={release.book.title}>
                               {release.book.title}
                             </p>
-                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={release.author_name}>
                               {release.author_name}
                             </p>
                           </div>
@@ -603,7 +603,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
           <div className="absolute inset-0 bg-black/40" onClick={() => setDetailRelease(null)} />
           <div className="relative w-full max-w-lg bg-lsc-white dark:bg-earth-800 shadow-xl overflow-y-auto">
             <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between z-10">
-              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate pr-4">
+              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate pr-4" title="Release Details">
                 Release Details
               </h2>
               <button

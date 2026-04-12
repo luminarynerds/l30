@@ -558,7 +558,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                     </div>
                     <div>
                       <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Filename</p>
-                      <p className="font-mono text-lsc-dark dark:text-lsc-cream mt-1 truncate">
+                      <p className="font-mono text-lsc-dark dark:text-lsc-cream mt-1 truncate" title={detailTransaction.filename || "-"}>
                         {detailTransaction.filename || "-"}
                       </p>
                     </div>

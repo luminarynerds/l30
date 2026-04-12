@@ -92,10 +92,10 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
           )}
         </div>
         <div className="p-4">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
             {book.title}
           </h3>
-          <p className="text-sm text-lsc-orange truncate">{book.author_pen_name}</p>
+          <p className="text-sm text-lsc-orange truncate" title={book.author_pen_name}>{book.author_pen_name}</p>
           <div className="flex items-center gap-2 mt-2">
             {book.average_rating && (
               <span className="flex items-center gap-1 text-xs">
@@ -125,10 +125,10 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
+        <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
           {book.title}
         </h3>
-        <p className="text-xs text-lsc-orange truncate">{book.author_pen_name}</p>
+        <p className="text-xs text-lsc-orange truncate" title={book.author_pen_name}>{book.author_pen_name}</p>
         <div className="flex items-center gap-2 mt-1">
           {book.average_rating && (
             <span className="flex items-center gap-0.5 text-xs">
@@ -292,13 +292,13 @@ export default function IndieDiscoverPage(): React.ReactElement {
                     )}
                   </div>
                   <div className="p-3">
-                    <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-0.5">
+                    <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-0.5" title={item.item.title}>
                       {item.item.title}
                     </h3>
                     {item.item.author_pen_name && (
-                      <p className="text-xs text-lsc-orange truncate">{item.item.author_pen_name}</p>
+                      <p className="text-xs text-lsc-orange truncate" title={item.item.author_pen_name}>{item.item.author_pen_name}</p>
                     )}
-                    <p className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 line-clamp-1">
+                    <p className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 line-clamp-1" title={item.feed_reason_detail || item.feed_reason}>
                       {item.feed_reason_detail || item.feed_reason}
                     </p>
                   </div>
@@ -357,7 +357,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                   <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
                     {collection.title}
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2 line-clamp-2">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2 line-clamp-2" title={collection.description ?? undefined}>
                     {collection.description}
                   </p>
                   <span className="text-xs text-lsc-orange">

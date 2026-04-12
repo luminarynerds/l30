@@ -604,12 +604,12 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     {/* Item Details */}
                     <div className="flex flex-col flex-1 p-4 gap-2">
                       {/* Title */}
-                      <h3 className="font-bold text-sm leading-tight text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors line-clamp-2">
+                      <h3 className="font-bold text-sm leading-tight text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors line-clamp-2" title={item.title}>
                         {item.title}
                       </h3>
 
                       {/* Author */}
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">{item.author || 'Unknown Author'}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={item.author || 'Unknown Author'}>{item.author || 'Unknown Author'}</p>
 
                       {/* Publication Year */}
                       {item.publication_year && (

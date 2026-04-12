@@ -119,9 +119,9 @@ export function WaitlistTimeline({
               {node.state === 'completed' ? '✓' : idx + 1}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">{node.label}</p>
+              <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate" title={node.label}>{node.label}</p>
               {node.sublabel && (
-                <p className="text-xs text-lsc-dark/80 dark:text-lsc-cream/80 truncate">{node.sublabel}</p>
+                <p className="text-xs text-lsc-dark/80 dark:text-lsc-cream/80 truncate" title={node.sublabel}>{node.sublabel}</p>
               )}
             </div>
           </div>

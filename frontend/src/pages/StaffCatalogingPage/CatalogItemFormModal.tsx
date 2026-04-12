@@ -125,7 +125,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                 {z3950Results.map((record, idx) => (
                   <div key={idx} className="p-3 bg-white dark:bg-earth-800 rounded-lg flex items-start justify-between gap-3 border border-earth-200 dark:border-earth-700">
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{record.title}</p>
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={record.title ?? undefined}>{record.title}</p>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         {record.author} {record.publication_year && `(${record.publication_year})`}{record.edition && ` — ${record.edition}`}
                       </p>
@@ -167,7 +167,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                   {duplicates.map(dup => (
                     <div key={dup.id} className="flex items-center justify-between p-2 bg-white dark:bg-earth-800 rounded border border-amber-200 dark:border-amber-700">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{dup.title}</p>
+                        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={dup.title}>{dup.title}</p>
                         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                           {dup.author} {dup.isbn && `| ISBN: ${dup.isbn}`} | {Math.round(dup.match_confidence * 100)}% match ({dup.match_type})
                         </p>

@@ -251,11 +251,11 @@ export default function StaffProcessingQueuePage() {
                                 className="mt-1 rounded border-earth-300 text-lsc-orange dark:text-lsc-orange-light focus:ring-lsc-orange"
                               />
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate">
+                                <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={item.title}>
                                   {item.title}
                                 </p>
                                 {item.author && (
-                                  <p className="text-xs text-earth-500 dark:text-earth-400 truncate">
+                                  <p className="text-xs text-earth-500 dark:text-earth-400 truncate" title={item.author}>
                                     {item.author}
                                   </p>
                                 )}

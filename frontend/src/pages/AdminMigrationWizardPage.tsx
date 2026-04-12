@@ -116,7 +116,7 @@ export default function AdminMigrationWizardPage() {
                   {history.items.map((item) => (
                     <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
                       <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                        <div className="text-sm font-medium text-gray-900 dark:text-white truncate" title={item.original_filename}>
                           {item.original_filename}
                         </div>
                       </td>

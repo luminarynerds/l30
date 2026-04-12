@@ -98,10 +98,10 @@ function RecommendationCard({ book }: { book: BookCard }): React.ReactElement {
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
+          <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
             {book.title}
           </h4>
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`by ${book.author_pen_name}`}>
             by {book.author_pen_name}
           </p>
           <div className="flex items-center gap-2 mt-1">
@@ -569,7 +569,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                     />
                   )}
                   <div className="flex-1">
-                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 line-clamp-3">
+                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 line-clamp-3" title={book.author_bio}>
                       {book.author_bio}
                     </p>
                     <Link

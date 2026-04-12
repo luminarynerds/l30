@@ -405,7 +405,7 @@ function OverviewGrid({ onSelect, currentScene }: { onSelect: (i: number) => voi
                 <s.icon className={`w-5 h-5 ${s.color}`} />
                 <span className="font-semibold text-sm text-earth-900 dark:text-earth-50">{s.title}</span>
               </div>
-              <p className="text-xs text-earth-500 dark:text-earth-300 line-clamp-2">{s.subtitle}</p>
+              <p className="text-xs text-earth-500 dark:text-earth-300 line-clamp-2" title={s.subtitle}>{s.subtitle}</p>
               <span className="text-[10px] text-earth-400 mt-1 block">{s.durationMinutes} min</span>
             </button>
           ))}

@@ -306,7 +306,7 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
                       <td className="px-4 py-3">
                         <div>
                           <p className="font-medium text-lsc-dark dark:text-lsc-cream">{campaign.name}</p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 line-clamp-1">{campaign.subject}</p>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 line-clamp-1" title={campaign.subject}>{campaign.subject}</p>
                         </div>
                       </td>
                       <td className="px-4 py-3">

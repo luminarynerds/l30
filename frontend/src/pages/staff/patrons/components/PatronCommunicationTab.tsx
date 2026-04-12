@@ -306,7 +306,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={msg.subject}>
                             {msg.subject}
                           </span>
                           <span

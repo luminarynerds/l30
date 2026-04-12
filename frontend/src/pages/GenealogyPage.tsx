@@ -97,7 +97,7 @@ function LatestCoursesWidget({ courses }: { courses: GenealogyDashboard['latest_
         <div key={course.id} className="flex items-start gap-3 p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
           <Book className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">{course.title}</p>
+            <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={course.title}>{course.title}</p>
             <div className="flex items-center gap-2 mt-1">
               <span className={`text-xs px-2 py-0.5 rounded-full ${difficultyColors[course.difficulty_level] || difficultyColors.beginner}`}>
                 {course.difficulty_level}
@@ -127,7 +127,7 @@ function LatestArchivesWidget({ submissions }: { submissions: GenealogyDashboard
         <div key={sub.id} className="flex items-start gap-3 p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
           <Upload className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">{sub.title}</p>
+            <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate" title={sub.title}>{sub.title}</p>
             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">
               {sub.material_type} &middot; by {sub.submitter_name}
               {sub.date_or_period && ` &middot; ${sub.date_or_period}`}

@@ -460,7 +460,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
                 </div>
                 <ul className="text-xs text-earth-600 dark:text-earth-300 space-y-1">
                   {descriptors.slice(0, 2).map((desc, i) => (
-                    <li key={`${level}-desc-${i}-${desc.slice(0, 20)}`} className="truncate">
+                    <li key={`${level}-desc-${i}-${desc.slice(0, 20)}`} className="truncate" title={desc}>
                       {desc}
                     </li>
                   ))}

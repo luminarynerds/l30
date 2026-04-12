@@ -141,7 +141,7 @@ export default function FeaturedBookHero({
 
           {/* Description */}
           {book.description && (
-            <p className="max-w-2xl text-sm leading-relaxed text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-2">
+            <p className="max-w-2xl text-sm leading-relaxed text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-2" title={book.description}>
               {book.description}
             </p>
           )}

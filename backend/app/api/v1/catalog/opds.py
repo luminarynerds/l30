@@ -11,6 +11,7 @@ from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -174,7 +175,7 @@ def build_indie_opds_entry(
     return entry
 
 
-@router.get("/catalog.xml", response_class=str)
+@router.get("/catalog.xml", response_class=Response)
 async def get_opds_catalog(
     base_url: str = Query(default="https://littleschitt.com", description="Base URL for links"),
     db: AsyncSession = Depends(get_db),
@@ -245,5 +246,5 @@ async def get_opds_catalog(
         xml += build_indie_opds_entry(ebook, base_url)
     
     xml += '</feed>\n'
-    
-    return xml
+
+    return Response(content=xml, media_type="application/atom+xml;profile=opds-catalog;kind=acquisition")

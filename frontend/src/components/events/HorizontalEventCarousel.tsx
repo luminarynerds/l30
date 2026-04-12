@@ -117,7 +117,7 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
         </div>
 
         {/* Title */}
-        <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-1.5">
+        <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-1.5" title={event.title}>
           {event.title}
         </h3>
 
@@ -125,7 +125,7 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
         {event.location && (
           <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
             <MapPin aria-hidden="true" className="w-3 h-3 flex-shrink-0" />
-            <span className="truncate">{event.location}</span>
+            <span className="truncate" title={event.location}>{event.location}</span>
           </div>
         )}
 

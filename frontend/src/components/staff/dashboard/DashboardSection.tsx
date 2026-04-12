@@ -33,7 +33,7 @@ export default function DashboardSection({
           className="flex items-center gap-2 flex-1 min-w-0 text-left"
         >
           {icon}
-          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate">{title}</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={title}>{title}</h2>
           {collapsed
             ? <ChevronDown aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0" />
             : <ChevronUp aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0" />

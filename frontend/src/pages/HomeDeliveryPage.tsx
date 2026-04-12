@@ -413,7 +413,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                               <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{delivery.patron_name}</p>
                               <DeliveryStatusBadge status={delivery.status} />
                             </div>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 truncate">{delivery.delivery_address}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 truncate" title={delivery.delivery_address}>{delivery.delivery_address}</p>
                             {(delivery.scheduled_time_start || delivery.scheduled_time_end) && (
                               <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
                                 <Clock className="w-3 h-3" />

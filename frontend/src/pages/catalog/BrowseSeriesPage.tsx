@@ -158,7 +158,7 @@ export default function BrowseSeriesPage(): React.ReactElement {
 
                 {/* Content */}
                 <div className="space-y-2">
-                  <h3 className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2">
+                  <h3 className="font-serif text-xl font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2" title={series.series}>
                     <Link
                       to={`/catalog?q=${encodeURIComponent(series.series)}`}
                       className="hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded-sm"

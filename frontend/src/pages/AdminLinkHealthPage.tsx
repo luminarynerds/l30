@@ -596,7 +596,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                         {brokenLinks.slice(0, 5).map((link) => (
                           <div key={link.id} className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
                             <div className="flex-1 min-w-0 mr-4">
-                              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={link.url}>
                                 {link.url}
                               </p>
                               <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -642,7 +642,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                             className={`flex items-center justify-between p-3 rounded-lg ${getSeverityColor(alert.severity)}`}
                           >
                             <div className="flex-1 min-w-0 mr-4">
-                              <p className="text-sm font-medium truncate">{alert.message}</p>
+                              <p className="text-sm font-medium truncate" title={alert.message}>{alert.message}</p>
                               <p className="text-xs opacity-70">
                                 {new Date(alert.created_at).toLocaleString()}
                               </p>
@@ -853,7 +853,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                   {alert.severity.toUpperCase()}
                                 </span>
                                 <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                                  alert.status === "open"
+                                  alert.status === "active"
                                     ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
                                     : "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
                                 }`}>
@@ -1245,7 +1245,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
               >
                 Cancel
               </button>
-              {selectedAlert.status === "open" && (
+              {selectedAlert.status === "active" && (
                 <button
                   onClick={handleAcknowledgeAlert}
                   className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600"

@@ -53,11 +53,11 @@ function ShelfCard({ item }: { item: ShelfItem }) {
           </span>
         )}
       </div>
-      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-orange transition-colors">
+      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-orange transition-colors" title={item.title}>
         {item.title}
       </h3>
       {item.author && (
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">{item.author}</p>
+        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate" title={item.author}>{item.author}</p>
       )}
       {shortTime && (
         <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">{shortTime}</p>
@@ -98,8 +98,8 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
                   Indie
                 </span>
               )}
-              <span className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</span>
-              {item.author && <span className="text-lsc-dark/50 dark:text-lsc-cream/50 truncate hidden sm:inline">— {item.author}</span>}
+              <span className="font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>{item.title}</span>
+              {item.author && <span className="text-lsc-dark/50 dark:text-lsc-cream/50 truncate hidden sm:inline" title={`— ${item.author}`}>— {item.author}</span>}
             </Link>
           ))}
         </div>

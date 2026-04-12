@@ -133,7 +133,7 @@ export function ItemActions({
                         data-list-item
                         role="menuitem"
                       >
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream/80 truncate">
+                        <span className="text-sm text-lsc-dark dark:text-lsc-cream/80 truncate" title={list.name}>
                           {list.name}
                         </span>
                         {isInList && (

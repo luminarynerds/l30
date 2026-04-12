@@ -135,7 +135,7 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
         </div>
 
         {/* Title */}
-        <h3 className="text-lg font-semibold text-earth-700 dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors line-clamp-2 mb-2">
+        <h3 className="text-lg font-semibold text-earth-700 dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors line-clamp-2 mb-2" title={session.title}>
           {session.title}
         </h3>
 
@@ -156,14 +156,14 @@ function AmaSessionCard({ session }: { session: AmaSession }) {
               <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
           )}
-          <span className="text-sm font-medium text-earth-600 dark:text-earth-300 truncate">
+          <span className="text-sm font-medium text-earth-600 dark:text-earth-300 truncate" title={authorName}>
             {authorName}
           </span>
         </div>
 
         {/* Description */}
         {session.description && (
-          <p className="text-sm text-earth-500 dark:text-earth-400 line-clamp-2 mb-4">
+          <p className="text-sm text-earth-500 dark:text-earth-400 line-clamp-2 mb-4" title={session.description}>
             {session.description}
           </p>
         )}

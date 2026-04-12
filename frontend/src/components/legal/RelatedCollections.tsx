@@ -30,11 +30,11 @@ export default function RelatedCollections({
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   {collection.icon && <span className="text-lg">{collection.icon}</span>}
-                  <p className="font-medium text-sm text-lsc-dark dark:text-earth-50 truncate">
+                  <p className="font-medium text-sm text-lsc-dark dark:text-earth-50 truncate" title={collection.title}>
                     {collection.title}
                   </p>
                 </div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 line-clamp-1">
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 line-clamp-1" title={collection.description}>
                   {collection.description}
                 </p>
               </div>

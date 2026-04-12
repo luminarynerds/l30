@@ -96,6 +96,7 @@ export default function IndieMyBorrowsPage() {
                   <Link
                     to={`/indie/book/${generateSlug(b.ebook_title, b.ebook_id)}`}
                     className="font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-blue truncate block"
+                    title={b.ebook_title}
                   >
                     {b.ebook_title}
                   </Link>
@@ -231,7 +232,7 @@ export function IndieBorrowsTab() {
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <Link to={`/indie/book/${generateSlug(b.ebook_title, b.ebook_id)}`} className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-blue truncate block">
+                <Link to={`/indie/book/${generateSlug(b.ebook_title, b.ebook_id)}`} className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-blue truncate block" title={b.ebook_title}>
                   {b.ebook_title}
                 </Link>
                 <p className="text-xs text-earth-500">{b.author_pen_name}</p>

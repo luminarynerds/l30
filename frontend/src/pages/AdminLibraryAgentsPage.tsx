@@ -512,7 +512,7 @@ function AgentsTab({
               </span>
             </div>
             <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{agent.role}</p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 line-clamp-2">{agent.bio}</p>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 line-clamp-2" title={agent.bio}>{agent.bio}</p>
             <div className="flex flex-wrap gap-1.5 mt-2">
               <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">
                 {agent.personality}
@@ -669,7 +669,7 @@ function ConversationsTab({
                   </span>
                 )}
               </div>
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream font-medium truncate">
+              <p className="text-sm text-lsc-dark dark:text-lsc-cream font-medium truncate" title={`Q: ${conv.user_message}`}>
                 Q: {conv.user_message}
               </p>
             </div>

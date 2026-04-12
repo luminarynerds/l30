@@ -529,7 +529,7 @@ function SettingsTab({
                 <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <p className="text-earth-600 dark:text-earth-300">API Base URL</p>
-                    <p className="text-earth-900 dark:text-earth-50 font-mono text-xs truncate">
+                    <p className="text-earth-900 dark:text-earth-50 font-mono text-xs truncate" title={config.api_base_url}>
                       {config.api_base_url}
                     </p>
                   </div>

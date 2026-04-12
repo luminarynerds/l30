@@ -197,9 +197,9 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
                       <span className="text-xs font-bold text-lsc-orange dark:text-lsc-orange-light bg-lsc-orange/20 px-2 py-1 rounded">
                         #{idx + 1}
                       </span>
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
+                      <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={item.title}>{item.title}</p>
                     </div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate" title={item.author || 'Unknown Author'}>
                       {item.author || 'Unknown Author'}
                     </p>
                   </div>
