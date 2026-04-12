@@ -35,11 +35,13 @@ interface SyncItem {
 
 export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
   const { t } = useTranslation()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
   const [syncItems, setSyncItems] = useState<SyncItem[]>([])
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [statistics, setStatistics] = useState<any>(null)
   const [filterStatus, setFilterStatus] = useState<string | null>(null)
   const [filterEntityType, setFilterEntityType] = useState<string | null>(null)

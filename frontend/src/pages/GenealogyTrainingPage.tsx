@@ -53,7 +53,7 @@ function CourseCard({
   if (course.modules) {
     try {
       parsedModules = JSON.parse(course.modules)
-    } catch (e) {
+    } catch (_e) {
       parsedModules = []
     }
   }

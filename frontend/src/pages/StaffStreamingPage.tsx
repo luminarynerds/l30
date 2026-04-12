@@ -467,6 +467,7 @@ function SettingsTab({
   onUpdate: () => void
 }) {
   const { t } = useTranslation()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { token: _token } = useAuth()
 
   return (

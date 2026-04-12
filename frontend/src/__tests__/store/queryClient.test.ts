@@ -54,22 +54,27 @@ describe('QueryClient Configuration', () => {
   it('should initialize with correct default query options', () => {
     const defaults = queryClient.getDefaultOptions()
     expect(defaults.queries).toBeDefined()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((defaults.queries as any).staleTime).toBe(1000 * 60 * 5)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((defaults.queries as any).gcTime).toBe(1000 * 60 * 30)
   })
 
   it('should have offline-first network mode', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((defaults.queries as any).networkMode).toBe('offlineFirst')
   })
 
   it('should refetch on window focus', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((defaults.queries as any).refetchOnWindowFocus).toBe('always')
   })
 
   it('should refetch on reconnect', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((defaults.queries as any).refetchOnReconnect).toBe('always')
   })
 })
@@ -82,6 +87,7 @@ describe('QueryClient Retry Logic', () => {
   beforeEach(() => {
     queryClient = createProductionQueryClient()
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     retryFn = (defaults.queries as any).retry
   })
 
@@ -147,26 +153,32 @@ describe('QueryClient Cache Management', () => {
 
   it('should have 5-minute stale time', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const staleTime = (defaults.queries as any).staleTime
     expect(staleTime).toBe(300000) // 5 * 60 * 1000
   })
 
   it('should have 30-minute garbage collection time', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const gcTime = (defaults.queries as any).gcTime
     expect(gcTime).toBe(1800000) // 30 * 60 * 1000
   })
 
   it('should have more generous gcTime than staleTime', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const staleTime = (defaults.queries as any).staleTime
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const gcTime = (defaults.queries as any).gcTime
     expect(gcTime).toBeGreaterThan(staleTime)
   })
 
   it('should configure mutations with lower retry count', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const mutationRetry = (defaults.mutations as any).retry
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const queryRetry = (defaults.queries as any).retry
     expect(mutationRetry).toBe(1) // Mutations retry once
     expect(typeof queryRetry).toBe('function') // Queries use retry function
@@ -221,21 +233,25 @@ describe('Offline-First Network Mode', () => {
 
   it('should serve stale data while offline', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((defaults.queries as any).networkMode).toBe('offlineFirst')
   })
 
   it('should revalidate in background when online', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((defaults.queries as any).refetchOnReconnect).toBe('always')
   })
 
   it('should update data when window regains focus', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((defaults.queries as any).refetchOnWindowFocus).toBe('always')
   })
 
   it('mutations should also use offline-first mode', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((defaults.mutations as any).networkMode).toBe('offlineFirst')
   })
 })
@@ -250,6 +266,7 @@ describe('QueryClient Error Handling Strategy', () => {
 
   it('should not retry on authentication errors', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const retryFn = (defaults.queries as any).retry
 
     // 401: Not authenticated
@@ -263,6 +280,7 @@ describe('QueryClient Error Handling Strategy', () => {
 
   it('should not retry on not found errors', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const retryFn = (defaults.queries as any).retry
 
     expect(retryFn(0, { status: 404 })).toBe(false)
@@ -270,6 +288,7 @@ describe('QueryClient Error Handling Strategy', () => {
 
   it('should retry transient errors (5xx)', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const retryFn = (defaults.queries as any).retry
 
     expect(retryFn(0, { status: 500 })).toBe(true)
@@ -279,6 +298,7 @@ describe('QueryClient Error Handling Strategy', () => {
 
   it('should retry some 4xx errors (not auth/404)', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const retryFn = (defaults.queries as any).retry
 
     expect(retryFn(0, { status: 400 })).toBe(true)
@@ -287,6 +307,7 @@ describe('QueryClient Error Handling Strategy', () => {
 
   it('should handle network errors gracefully', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const retryFn = (defaults.queries as any).retry
 
     const networkError = new Error('Network timeout')
@@ -304,16 +325,19 @@ describe('QueryClient Mutation Options', () => {
 
   it('should configure mutations with retry: 1', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((defaults.mutations as any).retry).toBe(1)
   })
 
   it('should configure mutations with offline-first mode', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((defaults.mutations as any).networkMode).toBe('offlineFirst')
   })
 
   it('should have lower retry count for mutations than queries', () => {
     const defaults = queryClient.getDefaultOptions()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const mutationRetry = (defaults.mutations as any).retry
     expect(mutationRetry).toBe(1) // Lower than query retries (max 2)
   })

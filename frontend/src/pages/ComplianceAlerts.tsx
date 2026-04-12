@@ -58,7 +58,7 @@ export default function ComplianceAlerts(): React.ReactElement {
     try {
       await refetch();
       toast.success('Alerts updated');
-    } catch (err: unknown) {
+    } catch (_err: unknown) {
       toast.error(t('complianceAlerts.failedToRefreshAlerts'));
     } finally {
       setIsRefreshing(false);
@@ -182,6 +182,7 @@ export default function ComplianceAlerts(): React.ReactElement {
             </div>
             <select
               value={typeFilter}
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               onChange={(e) => setTypeFilter(e.target.value as any)}
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
@@ -194,6 +195,7 @@ export default function ComplianceAlerts(): React.ReactElement {
             </select>
             <select
               value={severityFilter}
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               onChange={(e) => setSeverityFilter(e.target.value as any)}
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
@@ -205,6 +207,7 @@ export default function ComplianceAlerts(): React.ReactElement {
             </select>
             <select
               value={statusFilter}
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               onChange={(e) => setStatusFilter(e.target.value as any)}
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >

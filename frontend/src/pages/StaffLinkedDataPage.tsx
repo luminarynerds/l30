@@ -107,7 +107,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch works")
       const data = await response.json()
       setWorks(data.items || [])
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('staffLinkedData.failedToLoadBibframeWorks'))
     } finally {
       setIsLoading(false)
@@ -127,7 +127,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch instances")
       const data = await response.json()
       setInstances(data.items || [])
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('staffLinkedData.failedToLoadInstances'))
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -177,7 +177,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       a.click()
       URL.revokeObjectURL(url)
       toast.success("Exported successfully")
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error("Failed to export")
     }
   }

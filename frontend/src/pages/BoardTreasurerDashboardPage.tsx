@@ -197,6 +197,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({
 interface TableProps {
   title: string
   headers: string[]
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   rows: Array<Record<string, any>>
   loading?: boolean
   onExport?: () => void
@@ -375,6 +376,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const { data: funds, isLoading: fundsLoading } = useQuery({
     queryKey: ['board-funds'],
     queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return fetchApi<any>('/financial/board/funds')
     },
     staleTime: 10 * 60 * 1000,
@@ -383,6 +385,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
   const { data: acquisitionSpending, isLoading: acquisitionLoading } = useQuery({
     queryKey: ['board-acquisition-spending'],
     queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return fetchApi<any>(`/financial/board/acquisition-spending?year=${new Date().getFullYear()}`)
     },
     staleTime: 10 * 60 * 1000,
@@ -572,6 +575,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
                   return {
                     Method: name,
                     Count: item.count ?? 0,
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     Amount: hideSensitiveData ? '••••••' : (item.total ?? (item as any).amount ?? 0),
                     Percentage: formatPercentage((item.percentage ?? 0) / 100),
                   }

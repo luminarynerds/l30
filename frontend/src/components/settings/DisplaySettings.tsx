@@ -43,6 +43,7 @@ export function DisplaySettings() {
         <select
           value={draft.theme}
           onChange={(e) =>
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             setDraft({ ...draft, theme: e.target.value as any })
           }
           className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
@@ -59,6 +60,7 @@ export function DisplaySettings() {
             <button
               key={size}
               onClick={() =>
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 setDraft({ ...draft, font_size: size as any })
               }
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${

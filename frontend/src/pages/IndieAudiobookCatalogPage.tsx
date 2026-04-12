@@ -147,6 +147,7 @@ export function IndieAudiobookCatalogPage() {
                   <select
                     value={sortBy}
                     onChange={(e) => {
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
                       setSortBy(e.target.value as any)
                       setCurrentPage(1)
                     }}

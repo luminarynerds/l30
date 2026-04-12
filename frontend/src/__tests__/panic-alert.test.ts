@@ -53,6 +53,7 @@ describe('PanicAlertContext', () => {
           y: 20,
           z: 20,
         },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any)
 
       mockHandler(event)

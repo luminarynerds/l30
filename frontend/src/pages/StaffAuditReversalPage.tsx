@@ -94,7 +94,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       const data = await response.json()
       setAuditEntries(data.entries || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('staffAuditReversal.failedToLoadAuditEntries'))
     } finally {
       setIsLoading(false)
@@ -111,7 +111,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to fetch requests")
       const data = await response.json()
       setReversalRequests(data.requests || [])
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('staffAuditReversal.failedToLoadReversalRequests'))
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -150,7 +150,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       setSelectedEntry(null)
       setReversalReason("")
       fetchAuditEntries()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('staffAuditReversal.failedToSubmitReversalRequest'))
     }
   }
@@ -169,7 +169,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to approve")
       toast.success(t('staffAuditReversal.reversalApprovedAndExecuted'))
       fetchReversalRequests()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('staffAuditReversal.failedToApproveReversal'))
     }
   }
@@ -188,7 +188,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to reject")
       toast.success("Reversal rejected")
       fetchReversalRequests()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('staffAuditReversal.failedToRejectReversal'))
     }
   }

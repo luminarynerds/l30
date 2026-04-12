@@ -28,6 +28,7 @@ interface CurationData {
 }
 
 export default function AdminIndieCurationPage() {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { t: _t } = useTranslation()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')

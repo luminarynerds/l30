@@ -26,6 +26,7 @@ const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin }) => {
     searchQuery,
     currentPage,
     totalUsers,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     showAddModal: _showAddModal,
     selectedUserIds,
     exportLoading,

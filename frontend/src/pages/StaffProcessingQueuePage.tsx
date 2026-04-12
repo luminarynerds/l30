@@ -63,7 +63,7 @@ export default function StaffProcessingQueuePage() {
     try {
       const data = await processingApi.getProcessingQueue(token)
       setQueue(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('staffProcessingQueue.failedToLoadProcessingQueue'))
     } finally {
       setLoading(false)

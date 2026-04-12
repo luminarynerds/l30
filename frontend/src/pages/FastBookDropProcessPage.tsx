@@ -151,6 +151,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   useEffect(() => {
     if (!audioContextRef.current && typeof window !== "undefined") {
       try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const AudioContext = (window as any).AudioContext || (window as any).webkitAudioContext
         audioContextRef.current = new AudioContext()
       } catch (error: unknown) {

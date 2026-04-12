@@ -92,7 +92,7 @@ export function BreakReminder({
             // const audio = new Audio('/sounds/gentle-chime.mp3');
             // audio.volume = 0.3;
             // audio.play();
-          } catch (err: unknown) {
+          } catch (_err: unknown) {
             // Silently fail if audio not supported
             Sentry.captureMessage('Could not play break reminder sound:', 'warning');
           }

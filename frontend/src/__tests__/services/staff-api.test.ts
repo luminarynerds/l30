@@ -55,6 +55,7 @@ vi.mock('@/lib/api-client', () => ({
   fetchApi: vi.fn(),
   isApiError: vi.fn(),
   getErrorMessage: vi.fn((err: unknown, fallback?: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if (err && typeof err === 'object' && 'message' in err) return (err as any).message
     return fallback || 'Unknown error'
   }),

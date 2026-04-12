@@ -469,6 +469,7 @@ interface CampaignAnalyticsProps {
 const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
   campaignId,
 }) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 

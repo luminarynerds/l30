@@ -350,6 +350,7 @@ export interface AccessibilityEvent {
   feature: 'breakReminder' | 'readingRuler' | 'blinders' | 'taskBreakdown' | 'decisionHint' | 'plainLanguage';
   action: 'enabled' | 'disabled' | 'toggled' | 'used';
   timestamp: Date;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   metadata?: Record<string, any>;
 }
 

@@ -80,6 +80,7 @@ export function AnalyticsDashboard({
     }))
 
     // Staff performance
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const staffPerf: Record<string, any> = {}
     withImpact.forEach((b) => {
       if (b.assigned_staff) {

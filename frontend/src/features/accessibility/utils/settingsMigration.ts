@@ -95,6 +95,7 @@ export function migrateNeurodivergentToAccessibility(
       }
 
       // Direct mappings
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       modern.theme = (sensory.theme as any) || modern.theme;
       modern.mutedColors = sensory.mutedColors ?? modern.mutedColors;
       modern.reduceMotion = sensory.reducedMotion ?? modern.reduceMotion;
@@ -399,6 +400,7 @@ export function migrateAccessibilityToNeurodivergent(
       fontSize: modern.fontSize === 'xlarge' ? 20 : modern.fontSize === 'large' ? 18 : 16,
       lineHeight: modern.lineSpacing === 'loose' ? 2.0 : modern.lineSpacing === 'relaxed' ? 1.7 : 1.5,
       letterSpacing: modern.letterSpacing === 'wider' ? 6 : modern.letterSpacing === 'wide' ? 3 : 0,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       theme: (modern.theme as any) ?? 'auto',
       mutedColors: modern.mutedColors ?? false,
       reducedMotion: modern.reduceMotion ?? false,

@@ -427,6 +427,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
               </label>
               <select
                 value={comm.messageType}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 onChange={(e) => comm.setMessageType(e.target.value as any)}
                 className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-accent focus:border-transparent"
               >

@@ -78,6 +78,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   const {
     data: dashboardData,
     isLoading: dashboardLoading,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     error: _dashboardError,
   } = useQuery({
     queryKey: ['teacher-dashboard', defaultSchoolId],
@@ -100,6 +101,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   const {
     data: programs = [],
     isLoading: programsLoading,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     error: _programsError,
   } = useQuery({
     queryKey: ['school-programs', defaultSchoolId],
@@ -121,6 +123,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   // Fetch school badges
   const {
     data: badges = [],
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     isLoading: _badgesLoading,
   } = useQuery({
     queryKey: ['school-badges', defaultSchoolId],

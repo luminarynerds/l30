@@ -29,6 +29,7 @@ interface CheckoutError {
 export const StreamlinedCheckoutPage: React.FC = () => {
   const { t } = useTranslation()
   const navigate = useNavigate();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { user: _user, token } = useAuth();
   const barcodeInputRef = useRef<HTMLInputElement>(null);
 
@@ -57,6 +58,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
   // Play beep sound
   const playSound = (type: 'success' | 'error') => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     const oscillator = audioContext.createOscillator();
     const gainNode = audioContext.createGain();
@@ -152,7 +154,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       setTotalFines(totalUnpaidFines);
       setErrors([]); // Clear errors when patron successfully scanned
       setCurrentBarcode('');
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       playSound('error');
       setErrors([...errors, {
         barcode,
@@ -280,6 +282,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
         playSound('error');
         setErrors(prev => [...prev, {
           barcode,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           message: (response as any).message || 'Checkout failed',
           type: 'invalid' as const,
           timestamp: Date.now()

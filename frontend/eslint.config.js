@@ -27,7 +27,7 @@ export default tseslint.config(
         'warn',
         { allowConstantExport: true },
       ],
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_', destructuredArrayIgnorePattern: '^_' }],
       'no-restricted-imports': ['error', {
         patterns: [{
           group: ['@/services/auth-api', '@/services/events-api', '@/services/legal-api', '**/services/auth-api', '**/services/events-api', '**/services/legal-api'],

@@ -32,6 +32,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
   const [searchedCode, setSearchedCode] = useState(initialCode)
 
   // Verification query
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { data: verificationResult, isLoading: verifying, error: _verifyError } = useQuery({
     queryKey: ['certificate', 'verify', searchedCode],
     queryFn: () => verifyCertificate(searchedCode),

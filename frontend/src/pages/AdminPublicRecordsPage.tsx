@@ -100,7 +100,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       const data = await response.json()
       setRequests(data.items || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminPublicRecords.failedToLoadPublicRecords'))
     } finally {
       setIsLoading(false)
@@ -163,7 +163,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       })
       fetchRequests()
       fetchStats()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminPublicRecords.failedToCreateRequest'))
     }
   }
@@ -183,7 +183,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       toast.success("Status updated")
       fetchRequests()
       fetchStats()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminPublicRecords.failedToUpdateStatus'))
     }
   }

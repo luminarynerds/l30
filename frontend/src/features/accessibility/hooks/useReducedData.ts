@@ -79,8 +79,11 @@ type ResourceType =
 function getNetworkInfo(): NetworkInformation | null {
   if (typeof navigator === 'undefined') return null;
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const connection = (navigator as any).connection ||
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (navigator as any).mozConnection ||
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (navigator as any).webkitConnection;
 
   if (!connection) return null;
@@ -175,8 +178,11 @@ export function useReducedData(): ReducedDataState {
 
     updateNetworkInfo();
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const connection = (navigator as any).connection ||
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (navigator as any).mozConnection ||
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (navigator as any).webkitConnection;
 
     if (connection) {

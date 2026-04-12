@@ -184,6 +184,7 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
   async function loadTree() {
     try {
       setLoading(true)
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { personsApi: _personsApi, familyTreeApi } = await import('@/api/genealogy-research-api')
       const data = await familyTreeApi.get(projectId)
       setPersons(data.nodes || [])

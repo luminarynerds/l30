@@ -116,7 +116,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
     try {
       const data = await api.get<CacheMetricsResponse>(`${API_BASE}/admin/cache/stats`)
       setStats(data)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminCacheMetrics.failedToLoadCacheMetrics'))
     } finally {
       setIsLoading(false)
@@ -153,7 +153,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
 
       toast.success(result.message || "Cache cleared")
       fetchStats()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminCacheMetrics.failedToClearCache'))
     } finally {
       setClearingCache(null)

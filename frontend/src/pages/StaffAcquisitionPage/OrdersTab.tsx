@@ -214,6 +214,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
 
       {showReceiveModal && selectedPO && (
         <ReceiveItemsModal
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           po={selectedPO as any}
           token={token || ""}
           onClose={() => {

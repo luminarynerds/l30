@@ -364,6 +364,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     connectionState,
     reconnectAttempts,
     reconnect,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     isConnected: _isConnected,
     lastError: wsError,
   } = useReconnectingWebSocket({

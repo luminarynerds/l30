@@ -602,6 +602,7 @@ export default function SelectionListPage(): React.ReactElement {
                         type="number"
                         value={formData.publication_year || ''}
                         onChange={(e) => {
+                          // eslint-disable-next-line @typescript-eslint/no-unused-vars
                           const { publication_year: _, ...rest } = formData
                           if (e.target.value) {
                             setFormData({ ...rest, publication_year: parseInt(e.target.value) })
@@ -620,6 +621,7 @@ export default function SelectionListPage(): React.ReactElement {
                         type="number"
                         value={formData.price || ''}
                         onChange={(e) => {
+                          // eslint-disable-next-line @typescript-eslint/no-unused-vars
                           const { price: _, ...rest } = formData
                           if (e.target.value) {
                             setFormData({ ...rest, price: parseFloat(e.target.value) })

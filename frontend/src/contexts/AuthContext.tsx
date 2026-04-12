@@ -178,7 +178,7 @@ async function notifyServiceWorkerLogout(): Promise<void> {
         console.log('[Auth] Notified service worker to clear sensitive data')
       }
     }
-  } catch (error: unknown) {
+  } catch (_error: unknown) {
     // Log but don't fail logout if service worker notification fails
     if (import.meta.env.DEV) {
       Sentry.captureMessage('[Auth] Failed to notify service worker:', 'warning')

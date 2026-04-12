@@ -41,6 +41,7 @@ interface InsuranceClaim {
 
 export default function EmergencyOperationsInsurancePage(): React.ReactElement {
   const { t } = useTranslation()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 

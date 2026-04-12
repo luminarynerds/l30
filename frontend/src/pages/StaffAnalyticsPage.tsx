@@ -156,7 +156,7 @@ function CirculationTab({
       try {
         const result = await getAnalyticsCirculationTrends(token, dateRange.startDate, dateRange.endDate)
         setData(result)
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error(t('staffAnalytics.failedToLoadCirculationData'))
       } finally {
         setIsLoading(false)
@@ -354,7 +354,7 @@ function PopularItemsTab({
       try {
         const result = await getAnalyticsPopularItems(token, dateRange.startDate, dateRange.endDate)
         setData(result)
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error(t('staffAnalytics.failedToLoadPopularItems'))
       } finally {
         setIsLoading(false)
@@ -463,6 +463,7 @@ function PopularItemsTab({
                   outerRadius={100}
                   dataKey="count"
                   nameKey="category"
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   label={((entry: { category: string }) => entry.category) as any}
                 >
                   {data.byCategory.map((_, index) => (
@@ -542,7 +543,7 @@ function FinesTab({
         setAging(agingData)
         setPayments(paymentsData)
         setWaivers(waiversData)
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error(t('staffAnalytics.failedToLoadFineAnalytics'))
       } finally {
         setIsLoading(false)
@@ -707,6 +708,7 @@ function FinesTab({
                   outerRadius={90}
                   dataKey="amount"
                   nameKey="method"
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   label={((entry: { method: string; amount: number }) => `${entry.method}: ${formatCurrency(entry.amount)}`) as any}
                   labelLine={false}
                 >
@@ -792,7 +794,7 @@ function PatronsTab({
       try {
         const result = await getAnalyticsPatronStats(token, dateRange.startDate, dateRange.endDate)
         setData(result)
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error(t('staffAnalytics.failedToLoadPatronAnalytics'))
       } finally {
         setIsLoading(false)
@@ -976,7 +978,7 @@ function CollectionTab({
       try {
         const result = await getAnalyticsCollectionUsage(token, dateRange.startDate, dateRange.endDate)
         setData(result)
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error(t('staffAnalytics.failedToLoadCollectionAnalytics'))
       } finally {
         setIsLoading(false)
@@ -1048,6 +1050,7 @@ function CollectionTab({
                 outerRadius={100}
                 dataKey="checkouts"
                 nameKey="category"
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 label={((entry: { category: string }) => entry.category) as any}
               >
                 {data.byCategory.map((_, index) => (

@@ -183,10 +183,12 @@ export default function StaffRoomsPage(): React.ReactElement {
 
   // Modals state
   const [showRoomModal, setShowRoomModal] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [editingRoom, setEditingRoom] = useState<any>(null)
   const [showEquipmentModal, setShowEquipmentModal] = useState(false)
   const [editingEquipment, setEditingEquipment] = useState<StaffEquipment | null>(null)
   const [selectedReservationId, setSelectedReservationId] = useState<number | null>(null)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedReservation, setSelectedReservation] = useState<any>(null)
 
   // Room filters

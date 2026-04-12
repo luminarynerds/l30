@@ -303,6 +303,7 @@ export const toastError = {
       message = error.message
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return toast.error(message as any, errorOptions)
   },
 }

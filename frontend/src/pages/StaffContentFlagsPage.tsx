@@ -153,7 +153,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
         ...(staffFeedback && { staff_feedback: staffFeedback }),
       })
       onClose()
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       // Error handled in parent
     } finally {
       setIsSubmitting(false)
@@ -172,7 +172,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
     try {
       await onModerateReview(flag.review_id, action, actionReason ? actionReason : undefined)
       setIsEditing(false)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       // Error handled in parent
     } finally {
       setIsActionSubmitting(false)
@@ -185,7 +185,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
     try {
       await onEditReview(flag.review_id, editedComment, actionReason ? actionReason : undefined)
       setIsEditing(false)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       // Error handled in parent
     } finally {
       setIsActionSubmitting(false)
@@ -606,7 +606,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
       setFlags(response.items)
       setTotalFlags(response.total)
       setTotalPages(response.total_pages)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('staffContentFlags.failedToLoadFlaggedContent'))
     } finally {
       setIsLoading(false)
@@ -685,7 +685,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
     try {
       const flagDetails = await contentFlagService.getFlagDetails(flagId)
       setSelectedFlag(flagDetails)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('staffContentFlags.failedToLoadFlagDetails'))
     }
   }

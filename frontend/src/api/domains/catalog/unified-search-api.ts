@@ -239,6 +239,7 @@ export async function unifiedSearch(
 
     const qs = fallbackParams.toString()
     const catalogResponse = await fetchApi<{
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       items: Array<Record<string, any>>
       total: number
       page: number

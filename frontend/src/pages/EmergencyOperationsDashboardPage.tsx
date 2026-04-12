@@ -33,6 +33,7 @@ interface DashboardStats {
 
 export default function EmergencyOperationsDashboardPage(): React.ReactElement {
   const { t } = useTranslation()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -45,6 +46,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
     active_cascades: 0,
     active_hubs: 0,
   })
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [offlineStatus, setOfflineStatus] = useState<any>(null)
 
   useEffect(() => {

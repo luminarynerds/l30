@@ -77,6 +77,7 @@ export default function BookDropManagementPage(): React.ReactElement {
   // Modal state
   const [modalType, setModalType] = useState<ModalType>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [deletingItem, setDeletingItem] = useState<any>(null)
 
   // Custom hooks

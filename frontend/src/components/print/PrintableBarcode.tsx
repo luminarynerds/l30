@@ -335,6 +335,7 @@ export default function PrintableBarcode({
   className = '',
   'aria-label': ariaLabel,
 }: PrintableBarcodeProps): React.ReactElement {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { binary: _binary, bars, textValue } = useMemo(() => {
     let binaryData: string
     let displayValue = value

@@ -4,7 +4,7 @@ interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: string;
 }
 
-export function Alert({ children, className, variant, ...props }: AlertProps) {
+export function Alert({ children, className, variant: _variant, ...props }: AlertProps) {
   return <div className={className} role="alert" {...props}>{children}</div>;
 }
 

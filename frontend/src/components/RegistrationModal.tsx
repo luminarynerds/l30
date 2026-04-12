@@ -12,6 +12,7 @@ interface RegistrationModalProps {
 
 export default function RegistrationModal({ event, onClose }: RegistrationModalProps): React.ReactElement {
   const queryClient = useQueryClient()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { user, token: _token } = useAuth()
   const [formData, setFormData] = useState<RegistrationCreate>({
     patron_name: user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : '',

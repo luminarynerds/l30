@@ -767,6 +767,7 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
   const { data: subscriberData, isLoading } = useQuery({
     queryKey: ['marketing-subscribers', filterStatus, searchQuery],
     queryFn: () => getSubscribers(token, {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       status: filterStatus !== 'all' ? filterStatus as any : undefined,
       ...(searchQuery ? { search: searchQuery } : {}),
     }),

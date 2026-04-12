@@ -20,7 +20,7 @@ export default function GoogleSignInButton({ className = '' }: GoogleSignInButto
     try {
       const { authorization_url } = await getOAuthLoginUrl('google')
       window.location.href = authorization_url
-    } catch (err) {
+    } catch (_err) {
       setError("We couldn't connect to Google. You can try again or sign in with your email instead.")
       setIsLoading(false)
     }

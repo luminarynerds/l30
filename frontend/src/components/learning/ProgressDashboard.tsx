@@ -38,7 +38,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
     try {
       const data = await learningAPI.getUserProgress(courseId);
       setProgress(data);
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('components.learning.progressDashboard.failedToLoadProgressData'));
     } finally {
       setLoading(false);

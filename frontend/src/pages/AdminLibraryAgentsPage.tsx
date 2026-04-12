@@ -750,7 +750,7 @@ function KnowledgeTab({
       setSuccessMsg('Entry added successfully!')
       setTimeout(() => setSuccessMsg(null), SUCCESS_FEEDBACK_DURATION_MS)
       onEntryAdded()
-    } catch (err) {
+    } catch (_err) {
       setError('Failed to add entry. Please try again.')
     } finally {
       setIsSaving(false)
@@ -1033,7 +1033,7 @@ export default function AdminLibraryAgentsPage(): React.ReactElement {
       }
       setEditingAgent(null)
       setShowCreateForm(false)
-    } catch (err) {
+    } catch (_err) {
       setGlobalError('Failed to save agent. Please try again.')
     } finally {
       setIsSavingAgent(false)

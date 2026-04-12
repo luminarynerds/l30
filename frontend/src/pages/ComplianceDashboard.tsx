@@ -30,6 +30,7 @@ type SortDirection = 'asc' | 'desc';
 
 export default function ComplianceDashboard(): React.ReactElement {
   const { t } = useTranslation()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { user: _user } = useAuth();
   const { dashboard, alerts, isLoading, error, refreshDashboard } =
     useComplianceContext();
@@ -43,7 +44,7 @@ export default function ComplianceDashboard(): React.ReactElement {
     try {
       await refreshDashboard();
       toast.success('Compliance data updated');
-    } catch (err: unknown) {
+    } catch (_err: unknown) {
       toast.error(t('complianceDashboard.failedToRefreshData'));
     } finally {
       setIsRefreshing(false);

@@ -105,7 +105,7 @@ function parseSettingsFromUrl(): Partial<AccessibilitySettings> | null {
     }
 
     return decoded;
-  } catch (error: unknown) {
+  } catch (_error: unknown) {
     Sentry.captureMessage('Failed to parse settings from URL:', 'warning');
     return null;
   }
@@ -184,7 +184,7 @@ export function SettingsExportImport({
 
           // Clear success message after feedback duration
           setTimeout(() => setImportSuccess(false), SUCCESS_FEEDBACK_DURATION_MS);
-        } catch (error: unknown) {
+        } catch (_error: unknown) {
           setImportError('Failed to parse settings file');
         }
       };
@@ -213,7 +213,7 @@ export function SettingsExportImport({
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS);
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       // Fallback for older browsers
       const textArea = document.createElement('textarea');
       textArea.value = url;

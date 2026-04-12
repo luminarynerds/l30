@@ -20,6 +20,7 @@ const shouldHandleChunkError = (error: unknown): boolean => {
  * - if it still fails with a known chunk-load error, forces one hard reload
  * - uses sessionStorage guard to prevent infinite reload loops
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const lazyWithRetry = <T extends { default: ComponentType<any> }>(
   importer: () => Promise<T>,
   key: string,

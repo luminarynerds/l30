@@ -625,7 +625,8 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       type="number"
                       value={periodForm.max_comments || ''}
                       onChange={(e) => {
-                        const { max_comments, ...rest } = periodForm
+                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                        const { max_comments: _max_comments, ...rest } = periodForm
                         setPeriodForm(e.target.value ? { ...rest, max_comments: parseInt(e.target.value) } : rest)
                       }}
                       className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
@@ -638,7 +639,8 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       type="number"
                       value={periodForm.max_comment_length || ''}
                       onChange={(e) => {
-                        const { max_comment_length, ...rest } = periodForm
+                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                        const { max_comment_length: _max_comment_length, ...rest } = periodForm
                         setPeriodForm(e.target.value ? { ...rest, max_comment_length: parseInt(e.target.value) } : rest)
                       }}
                       className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"

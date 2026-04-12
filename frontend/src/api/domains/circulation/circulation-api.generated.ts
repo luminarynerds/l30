@@ -86,6 +86,7 @@ function unwrap<T>(
 
 export async function getMyCheckouts(): Promise<Checkout[]> {
   const response = unwrap<PaginatedResponse<Checkout>>(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await api.GET(`${BASE}/circulation/checkouts`) as any,
     'Failed to fetch checkouts',
   )
@@ -112,6 +113,7 @@ export async function selfCheckoutItem(itemId: number): Promise<Checkout> {
 
 export async function getMyHistory(): Promise<Checkout[]> {
   const response = unwrap<PaginatedResponse<Checkout>>(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await api.GET(`${BASE}/circulation/history`) as any,
     'Failed to fetch history',
   )
@@ -124,6 +126,7 @@ export async function getMyHistory(): Promise<Checkout[]> {
 
 export async function getMyHolds(): Promise<Hold[]> {
   const response = unwrap<PaginatedResponse<Hold>>(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await api.GET(`${BASE}/circulation/holds`) as any,
     'Failed to fetch your holds',
     { 401: 'Please sign in to view your holds.' },
@@ -162,6 +165,7 @@ export async function processExpiredHolds(): Promise<JobResponse> {
 
 export async function getMyFines(): Promise<Fine[]> {
   const response = unwrap<PaginatedResponse<Fine>>(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await api.GET(`${BASE}/circulation/fines`) as any,
     'Failed to fetch fines',
   )

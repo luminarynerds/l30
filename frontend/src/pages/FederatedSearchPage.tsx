@@ -26,6 +26,7 @@ export default function FederatedSearchPage() {
   const {
     state,
     search,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     clear: _clear,
     updateFilters,
     setPage,
@@ -91,6 +92,7 @@ export default function FederatedSearchPage() {
       <div className="mb-6">
         <FederatedSearchBox
           initialQuery={initialQuery}
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           selectedSources={['local-catalog', 'open-library', 'worldcat'] as any}
           onSearch={(query) => {
             search({
@@ -106,6 +108,7 @@ export default function FederatedSearchPage() {
         <div className="mb-6">
           <SearchFilters
             onFiltersChange={updateFilters}
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             sources={['local-catalog', 'open-library', 'worldcat'] as any}
           />
         </div>

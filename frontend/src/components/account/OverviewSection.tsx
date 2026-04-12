@@ -75,7 +75,6 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   checkoutLimit = 25,
   holdLimit = 10,
 }) => {
-   
   const { t } = useTranslation()
   // Show skeleton while loading
   if (checkoutsLoading && holdsLoading) {

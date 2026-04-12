@@ -46,7 +46,7 @@ function WhiteLabelTab({
         const data = await getWhiteLabel(selectedMemberId)
         setWhiteLabel(data)
         setFormData(data || {})
-      } catch (err: unknown) {
+      } catch (_err: unknown) {
         // White label might not exist yet, which is fine
         setWhiteLabel(null)
         setFormData({})

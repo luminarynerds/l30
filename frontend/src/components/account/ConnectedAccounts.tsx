@@ -26,7 +26,7 @@ export default function ConnectedAccounts({
     try {
       const { authorization_url } = await linkOAuthProvider('google')
       window.location.href = authorization_url
-    } catch (err) {
+    } catch (_err) {
       setError("We couldn't connect to Google. Please try again.")
       setIsLinking(false)
     }

@@ -77,7 +77,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       const data: EndpointsResponse = await response.json()
       setEndpoints(data.endpoints || [])
       setEndpointsSummary(data.summary || null)
-    } catch (error: unknown) {
+    } catch (_error: unknown) {
       toast.error(t('admin.adminAPIStatus.failedToLoadApiServices'))
     } finally {
       setIsLoading(false)

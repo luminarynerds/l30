@@ -106,6 +106,7 @@ const NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
 
 export default function AdminEmailNotificationConfigPage() {
   const { t } = useTranslation()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { features: _features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

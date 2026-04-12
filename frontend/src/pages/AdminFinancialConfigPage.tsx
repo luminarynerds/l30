@@ -268,6 +268,7 @@ export default function AdminFinancialConfigPage() {
 
   useEffect(() => {
     if (features?.configuration) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const financialConfig = (features.configuration as any)?.financial || DEFAULT_FINANCIAL_CONFIG;
       setConfig(financialConfig);
       setBeforeConfig(JSON.parse(JSON.stringify(financialConfig)));
@@ -276,6 +277,7 @@ export default function AdminFinancialConfigPage() {
 
   useEffect(() => {
     if (features?.configuration) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const auditLog = (features.configuration as any)?.audit_history || [];
       setAuditHistory(auditLog);
     }
@@ -335,9 +337,11 @@ export default function AdminFinancialConfigPage() {
         updated_by: features?.updated_by_id ? `User ${features.updated_by_id}` : 'Unknown',
         changes: Object.entries(changes).map(([field, { before, after }]) => ({
           field,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           before: FIELD_CONFIGS.find(f => f.key === field as any)?.type === 'currency'
             ? formatCurrency(before)
             : before.toString(),
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           after: FIELD_CONFIGS.find(f => f.key === field as any)?.type === 'currency'
             ? formatCurrency(after)
             : after.toString(),
@@ -484,6 +488,7 @@ export default function AdminFinancialConfigPage() {
         <div className="space-y-6">
           {SECTIONS.map((section) => {
             const Icon = section.icon;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const sectionFields = FIELD_CONFIGS.filter(f => f.section === section.id as any);
 
             return (
@@ -582,6 +587,7 @@ export default function AdminFinancialConfigPage() {
               </h4>
               <div className="space-y-1 text-sm text-amber-800 dark:text-amber-200">
                 {Object.entries(changes).map(([key, { before, after }]) => {
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   const fieldConfig = FIELD_CONFIGS.find(f => f.key === key as any);
                   if (!fieldConfig) return null;
                   const formatted = fieldConfig.type === 'currency';

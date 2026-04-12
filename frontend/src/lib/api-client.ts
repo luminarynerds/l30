@@ -61,6 +61,7 @@ export interface RequestOptions {
 // Auth endpoints that should never trigger a retry-with-refresh (would cause loops)
 const AUTH_PATHS = ['/auth/refresh', '/auth/login', '/auth/logout']
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function apiClient<T = any>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', params, body, headers = {}, token: explicitToken, skipJsonParse } = options
 
@@ -143,7 +144,7 @@ async function parseAndThrow(res: Response): Promise<never> {
       } else if (rawDetail) {
         detail = String(rawDetail)
       }
-    } catch (parseError) {
+    } catch (_parseError) {
       // If JSON parsing fails, try to get text content
       try {
         const textContent = await res.text()
@@ -170,12 +171,14 @@ async function parseAndThrow(res: Response): Promise<never> {
 export const fetchApi = apiClient
 
 // Convenience methods
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function get<T = any>(path: string, params?: Record<string, unknown>): Promise<T> {
   const opts: RequestOptions = { method: 'GET' }
   if (params) opts.params = params
   return apiClient<T>(path, opts)
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function post<T = any>(path: string, data?: unknown): Promise<T> {
   return apiClient<T>(path, { method: 'POST', body: data ? JSON.stringify(data) : undefined })
 }
@@ -204,20 +207,25 @@ function stripBase(url: string): string {
 }
 
 export const api = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async get<T = any>(url: string, options?: { params?: Record<string, unknown> }): Promise<T> {
     const opts: RequestOptions = { method: 'GET' }
     if (options?.params) opts.params = options.params
     return apiClient<T>(stripBase(url), opts)
   },
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async post<T = any>(url: string, data?: unknown): Promise<T> {
     return apiClient<T>(stripBase(url), { method: 'POST', body: data ? JSON.stringify(data) : undefined })
   },
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async put<T = any>(url: string, data?: unknown): Promise<T> {
     return apiClient<T>(stripBase(url), { method: 'PUT', body: data ? JSON.stringify(data) : undefined })
   },
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async patch<T = any>(url: string, data?: unknown): Promise<T> {
     return apiClient<T>(stripBase(url), { method: 'PATCH', body: data ? JSON.stringify(data) : undefined })
   },
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async delete<T = any>(url: string): Promise<T> {
     return apiClient<T>(stripBase(url), { method: 'DELETE' })
   },

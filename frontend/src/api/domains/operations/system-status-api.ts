@@ -374,7 +374,7 @@ export async function autoSave(
       token,
       body: data,
     })
-  } catch (error: unknown) {
+  } catch (_error: unknown) {
     // Auto-save should fail silently - don't throw
     Sentry.captureMessage('Auto-save failed:', 'warning')
     return { message: 'Auto-save failed (offline)', context_type: data.context_type }

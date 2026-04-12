@@ -87,6 +87,7 @@ export default function CheckoutModal({
 
   // Problem resolution state
   const [currentProblem, setCurrentProblem] = useState<CheckoutProblem | null>(null)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [_lastCheckedOutItem, setLastCheckedOutItem] = useState<any>(null)
 
   // Hold state
@@ -150,7 +151,7 @@ export default function CheckoutModal({
           const result = await searchPatrons(token, query, 1)
           setSearchResults(result.patrons.slice(0, 10))
           setShowSearchResults(true)
-        } catch (error: unknown) {
+        } catch (_error: unknown) {
           toast.error(t('components.circulation.checkout.failedToSearchPatrons'))
           setSearchResults([])
         } finally {
@@ -185,7 +186,7 @@ export default function CheckoutModal({
           checkouts,
           loadingCheckouts: false,
         }))
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error(t('components.circulation.checkout.failedToLoadPatronCheckouts'))
         setPatronState(prev => ({
           ...prev,
@@ -201,7 +202,7 @@ export default function CheckoutModal({
           fines: (fineHistory.outstanding_fines || []) as unknown as Fine[],
           loadingFines: false,
         }))
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error(t('components.circulation.checkout.failedToLoadPatronFines'))
         setPatronState(prev => ({
           ...prev,
@@ -259,7 +260,9 @@ export default function CheckoutModal({
         setRecentCheckouts(prev => [result, ...prev].slice(0, 5))
 
         // Check if error response includes problem details
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         if ((error as Record<string, any>).response?.details?.[0]?.problem) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const problem = (error as Record<string, any>).response.details[0].problem as CheckoutProblem
           setCurrentProblem(problem)
           setLastCheckedOutItem(barcode.trim())

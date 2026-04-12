@@ -218,6 +218,7 @@ export default function LegalResourcesPage(): React.ReactElement {
   })
 
   // Fetch legal providers
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { data: providersData, isLoading: _providersLoading } = useQuery({
     queryKey: ['legal-providers'],
     queryFn: () => getLegalProviders({ is_active: true, limit: 20 }),
@@ -511,6 +512,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 {filteredGuides.slice(0, guidesLimit).map((guide) => (
                   <ExpandableGuideCard
                     key={guide.id}
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     guide={guide as any}
                   />
                 ))}

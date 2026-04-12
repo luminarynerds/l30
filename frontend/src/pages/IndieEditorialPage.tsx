@@ -33,7 +33,9 @@ export default function IndieEditorialPage(): React.ReactElement {
     queryFn: () => getEditorialFeatures(page, typeFilter || undefined),
   })
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const features: EditorialFeatureResponse[] = Array.isArray(data) ? data : (data as any)?.items ?? []
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const totalPages = (data as any)?.pages ?? 1
 
   if (isLoading) {

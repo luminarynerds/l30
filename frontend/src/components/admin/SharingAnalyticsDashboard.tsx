@@ -402,6 +402,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 cx="50%"
                 cy="50%"
                 outerRadius={100}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 label={({ platform, percentage }: Record<string, any>) =>
                   `${getPlatformDisplayName(platform)} ${percentage.toFixed(0)}%`
                 }

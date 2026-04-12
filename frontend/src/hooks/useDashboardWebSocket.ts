@@ -12,6 +12,7 @@ export interface WebSocketMessage {
   type: string;
   update_type: string;
   category: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: Record<string, any>;
   timestamp: string;
 }
@@ -77,6 +78,7 @@ export const useDashboardWebSocket = (options: UseDashboardWebSocketOptions = {}
         }, 30000);
 
         // Store interval ID for cleanup
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (ws as any).pingInterval = pingInterval;
       };
 
@@ -137,7 +139,9 @@ export const useDashboardWebSocket = (options: UseDashboardWebSocketOptions = {}
         onDisconnect?.();
 
         // Clear ping interval
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         if ((ws as any).pingInterval) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           clearInterval((ws as any).pingInterval);
         }
 

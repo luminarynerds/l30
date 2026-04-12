@@ -134,7 +134,7 @@ export default function AccountPage(): React.ReactElement {
     try {
       const data = await getMyCheckouts(token)
       setCheckouts(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToLoadCheckouts'))
     } finally {
       setCheckoutsLoading(false)
@@ -160,7 +160,7 @@ export default function AccountPage(): React.ReactElement {
     try {
       const data = await getMyHolds(token)
       setHolds(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToLoadHolds'))
     } finally {
       setHoldsLoading(false)
@@ -174,7 +174,7 @@ export default function AccountPage(): React.ReactElement {
     try {
       const data = await getMyHistory(token)
       setHistory(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToLoadHistory'))
     } finally {
       setHistoryLoading(false)
@@ -188,7 +188,7 @@ export default function AccountPage(): React.ReactElement {
     try {
       const data = await getMyFavorites(token)
       setFavorites(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToLoadFavorites'))
     } finally {
       setFavoritesLoading(false)
@@ -202,7 +202,7 @@ export default function AccountPage(): React.ReactElement {
     try {
       const data = await getMyLists(token)
       setLists(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToLoadLists'))
     } finally {
       setListsLoading(false)
@@ -226,7 +226,7 @@ export default function AccountPage(): React.ReactElement {
     try {
       const data = await getMyEventRegistrations()
       setMyEvents(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToLoadEventRegistrations'))
     } finally {
       setEventsLoading(false)
@@ -291,7 +291,7 @@ export default function AccountPage(): React.ReactElement {
       const result = await updateNotificationPreferences(token, { [field]: value })
       setNotifPrefs(result.preferences)
       toast.success(t('account.preferenceUpdated'))
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToUpdatePreference'))
     } finally {
       setNotifSaving(false)
@@ -347,7 +347,7 @@ export default function AccountPage(): React.ReactElement {
       await cancelHold(token, holdId)
       toast.success(t('account.holdCancelledSuccessfully'))
       await fetchHolds()
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToCancelHold2'))
     } finally {
       setCancellingId(null)
@@ -361,7 +361,7 @@ export default function AccountPage(): React.ReactElement {
       await removeFavorite(token, catalogItemId)
       toast.success(t('account.removedFromFavorites'))
       await fetchFavorites()
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToRemoveFavorite2'))
     } finally {
       setRemovingFavId(null)
@@ -375,7 +375,7 @@ export default function AccountPage(): React.ReactElement {
       await deleteList(token, listId)
       toast.success(t('account.listDeleted'))
       await fetchLists()
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToDeleteList'))
     } finally {
       setDeletingListId(null)
@@ -402,7 +402,7 @@ export default function AccountPage(): React.ReactElement {
     if (!token) return null
     try {
       return await getList(token, listId)
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToLoadList'))
       return null
     }
@@ -414,7 +414,7 @@ export default function AccountPage(): React.ReactElement {
       await removeFromList(token, listId, catalogItemId)
       toast.success(t('account.itemRemovedFromList'))
       return true
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToRemoveItem'))
       return false
     }
@@ -427,7 +427,7 @@ export default function AccountPage(): React.ReactElement {
       toast.success(isPublic ? t('account.listMadePublic') : t('account.listMadePrivate'))
       setLists(prev => prev.map(l => l.id === listId ? { ...l, is_public: isPublic } : l))
       return updated
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.failedToUpdateListPrivacy'))
       return null
     }
@@ -456,7 +456,7 @@ export default function AccountPage(): React.ReactElement {
     try {
       await logout()
       toast.success(t('account.loggedOutSuccess'))
-    } catch (err) {
+    } catch (_err) {
       toast.error(t('account.logoutFailed'))
     }
   }
@@ -1247,7 +1247,7 @@ export default function AccountPage(): React.ReactElement {
                             try {
                               await updateProfile({ track_reading_history: e.target.checked })
                               toast.success(e.target.checked ? t('account.readingHistoryEnabled') : t('account.readingHistoryDisabled'))
-                            } catch (err) {
+                            } catch (_err) {
                               toast.error(t('account.failedToUpdatePrivacySettings'))
                             } finally {
                               setIsSavingPrivacy(false)

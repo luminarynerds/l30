@@ -20,6 +20,7 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
   overview,
   onScrollTo,
 }) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { simplifiedView, quietMode: _quietMode, focusMode: _focusMode } = useNeurodivergentUX()
   const { t } = useTranslation()
 

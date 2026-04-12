@@ -130,6 +130,7 @@ function buildInitialMaterialConfigs(): MaterialTypeConfig[] {
 }
 
 export default function AdminCirculationRulesPage() {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { t: _t } = useTranslation();
   const [saving, setSaving] = useState(false);
   const [defaults, setDefaults] = useState<DefaultRules>(INITIAL_DEFAULTS);

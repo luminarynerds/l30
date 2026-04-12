@@ -602,7 +602,8 @@ describe('SessionTimeoutWarning', () => {
 
     it('handles missing onClose callback', async () => {
       const user = userEvent.setup()
-      const { onClose, ...propsWithoutClose } = defaultProps
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { onClose: _onClose, ...propsWithoutClose } = defaultProps
 
       render(<SessionTimeoutWarning {...propsWithoutClose} />)
 
