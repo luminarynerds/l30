@@ -2,7 +2,7 @@
 import { getAccessToken } from '../utils/tokenStore';
 import { API_BASE } from '@/api/types'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 export async function fetchApi(path: string, init?: RequestInit): Promise<any> {
   const token = getAccessToken();
   const headers: Record<string, string> = {

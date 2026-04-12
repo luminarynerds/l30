@@ -80,6 +80,7 @@ export default function DocumentsSection({
   const [versionHistory, setVersionHistory] = useState<{ id: number; title: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [showForm, setShowForm] = useState(false)
+  const { t } = useTranslation()
 
   const isAdmin = ['admin', 'super_admin'].includes(userRole)
   const canCreate = ['staff', 'admin', 'super_admin'].includes(userRole)

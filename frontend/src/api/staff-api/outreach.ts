@@ -81,7 +81,7 @@ export async function getPartnerActivityReport(
   partnerId: number,
   startDate?: string,
   endDate?: string
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 ): Promise<unknown> {
   const params = new URLSearchParams();
   if (startDate) params.append('start_date', startDate);
@@ -98,7 +98,7 @@ export async function getPartnerActivityReport(
  */
 export async function getPartnerEngagementAudit(
   partnerId: number
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 ): Promise<unknown> {
   return fetchApi(
     `/staff/outreach/partners/${partnerId}/engagement-audit`,
@@ -128,7 +128,7 @@ export async function bulkCancelVisits(
  */
 export async function getVisitCompletionAudit(
   partnerId: number
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 ): Promise<unknown> {
   return fetchApi(
     `/staff/outreach/partners/${partnerId}/visit-audit`,
@@ -157,7 +157,7 @@ export async function bulkExtendDueDates(
 /**
  * Get bulk extend status (pending extensions, completion status)
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 export async function getBulkCheckoutExtendStatus(): Promise<unknown> {
   return fetchApi('/staff/outreach/checkouts/bulk-extend-status', {
     method: 'GET',
@@ -180,7 +180,7 @@ export async function bulkForfeitDeposits(
 /**
  * Get deposit bulk forfeit status
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 export async function getDepositBulkForfeitStatus(): Promise<unknown> {
   return fetchApi('/staff/outreach/deposits/bulk-forfeit-status', {
     method: 'GET',
@@ -196,7 +196,7 @@ export async function getDepositBulkForfeitStatus(): Promise<unknown> {
  */
 export async function getOverdueSummary(
   branchId?: number
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 ): Promise<unknown> {
   const params = new URLSearchParams();
   if (branchId) params.append('branch_id', String(branchId));
@@ -212,7 +212,7 @@ export async function getOverdueSummary(
  */
 export async function getDepositSummary(
   branchId?: number
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 ): Promise<unknown> {
   const params = new URLSearchParams();
   if (branchId) params.append('branch_id', String(branchId));
@@ -230,7 +230,7 @@ export async function regenerateStatistics(
   includePartners?: boolean,
   includeVisits?: boolean,
   includeCheckouts?: boolean
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 ): Promise<unknown> {
   return fetchApi('/staff/outreach/stats/regenerate', {
     method: 'POST',
@@ -365,7 +365,7 @@ export async function createNotificationTemplate(
 export async function previewNotification(
   templateId: number,
   partnerId: number
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 ): Promise<unknown> {
   return fetchApi('/staff/outreach/notifications/preview', {
     method: 'POST',
@@ -380,7 +380,7 @@ export async function listNotificationLogs(
   templateId?: number,
   limit?: number,
   offset?: number
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 ): Promise<unknown> {
   const params = new URLSearchParams();
   if (templateId) params.append('template_id', String(templateId));
@@ -396,7 +396,7 @@ export async function listNotificationLogs(
 /**
  * Get notification statistics
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 export async function getNotificationStats(): Promise<unknown> {
   return fetchApi('/staff/outreach/notifications/stats', {
     method: 'GET',

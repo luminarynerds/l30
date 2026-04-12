@@ -42,7 +42,7 @@ export async function getMyReadingStatuses(
   limit = 50,
   offset = 0,
 ): Promise<ReadingStatusRecord[]> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const params: Record<string, string | number> = { limit, offset }
   if (status) params.status = status
   return fetchApi<ReadingStatusRecord[]>('/reading-status', { token, params })
