@@ -4,8 +4,8 @@ import {
   Monitor, Newspaper, GraduationCap, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
   Sparkles, Clock, Zap, ExternalLink, Shield,
-  BookOpen, PenLine, Play, ClipboardCheck,
-  ArrowRight,
+  PenLine, Play, ClipboardCheck,
+  ArrowRight, Library,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
@@ -50,8 +50,7 @@ interface Resource {
 // startHereResources and otherResources moved inside DigitalResourcesPage component
 
 const useCaseGuide = [
-  { need: 'New eBooks & audiobooks', service: 'Palace Project', note: 'Open-source, no middlemen' },
-  { need: 'Classic literature', service: 'Project Gutenberg', note: 'Free forever, 75,000+ titles' },
+  { need: 'Shared ebook lending', service: 'Metis Library', note: 'Multi-library indie catalog' },
   { need: 'Independent authors', service: 'Indie Authors', note: 'Staff-vetted catalog' },
   { need: 'Music to keep', service: 'Freegal', note: '5 downloads/week, yours forever' },
   { need: 'Newspapers & magazines', service: 'PressReader', note: '7,000+ publications' },
@@ -62,16 +61,16 @@ const useCaseGuide = [
 
 const faqs = [
   {
-    question: 'What is the Palace Project?',
-    answer: 'The Palace Project is a free, open-source app built by libraries (originally by NYPL as SimplyE). It connects directly to library collections without corporate middlemen. No tracking, no upsells, no vendor lock-in. Your library controls the catalog, and the code is open for anyone to inspect.',
+    question: 'What is Metis Library?',
+    answer: 'Metis Library is a shared ebook lending platform built for libraries. It connects participating libraries to a shared catalog of indie and open-access content — no corporate middlemen, no vendor lock-in. Content is staff-vetted and authors are paid directly.',
   },
   {
     question: 'Why did the library switch away from commercial digital platforms?',
-    answer: 'The costs were unsustainable and the value kept shrinking. Vendor consolidation meant rising prices and less control. Pay-per-use models made budgeting unpredictable. Between Palace Project (eBooks, audiobooks), Project Gutenberg (75,000+ free classics), and our Indie Authors catalog, you now have more variety from open, library-controlled sources. The savings are funding MakerSpace 3.0.',
+    answer: 'The costs were unsustainable and the value kept shrinking. Vendor consolidation meant rising prices and less control. Pay-per-use models made budgeting unpredictable. Between Metis Library (shared indie catalog) and our Indie Authors program, you now have more variety from open, library-controlled sources. The savings are funding MakerSpace 3.0.',
   },
   {
     question: 'Most of these services don\'t have waitlists?',
-    answer: 'Correct. Palace Project, Gutenberg, and Freegal all use models where content is always available instantly. No holds, no waiting. Some titles on Palace Project may still have limited licenses, but most open content is always available.',
+    answer: 'Correct. Metis Library and Freegal both use models where content is always available instantly. No holds, no waiting. Most open content is always available.',
   },
   {
     question: "Why can't I use Ancestry from home?",
@@ -85,7 +84,7 @@ const faqs = [
   },
   {
     question: 'Do these apps track me?',
-    answer: 'Palace Project is open-source and designed with privacy in mind - no tracking beyond what\'s needed for borrowing. For third-party services like Freegal, we link to each privacy policy so you can decide. What we do control: our in-library AI tools run locally and don\'t send your data anywhere. If you want us to dig into a specific service, ask.',
+    answer: 'Metis Library is designed with privacy in mind - patron data is hashed and never shared with third parties. For third-party services like Freegal, we link to each privacy policy so you can decide. What we do control: our in-library AI tools run locally and don\'t send your data anywhere. If you want us to dig into a specific service, ask.',
   },
 ]
 
@@ -276,46 +275,38 @@ function ResourceCard({ resource, expanded, onToggle }: {
 
 export default function DigitalResourcesPage(): React.ReactElement {
   const { t } = useTranslation()
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['Palace Project']))
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['Metis Library']))
   const { features } = useOrganizationFeatures()
   const streamingEnabled = isStreamingEnabled(features)
 
   const startHereResources: Resource[] = useMemo(() => [
     {
-      name: 'Palace Project',
-      description: 'eBooks and audiobooks from an open-source platform built by libraries, for libraries.',
-      icon: BookOpen,
-      link: '/palace',
-      details: 'The Palace Project is a free, open-source app created by libraries to give you direct access to eBooks and audiobooks without corporate middlemen. Built by the same team behind SimplyE at NYPL. No waitlists on most titles, no tracking, no upsells.',
-      timeEstimate: '3 minutes',
+      name: 'Metis Library',
+      description: 'A shared lending platform for indie and open-access eBooks, built for libraries.',
+      icon: Library,
+      details: 'Metis Library is a multi-library ebook lending platform focused on independent authors and open-access content. Any participating library can offer its catalog to patrons — no corporate vendors, no inflated licensing fees. Content is staff-vetted and authors are paid directly.',
+      timeEstimate: '2 minutes',
       difficulty: 'easy',
       accountRequirements: 'Library card number only',
-      deviceSupport: 'Desktop + Mobile + App (iOS & Android)',
-      features: ['Open-source platform built by libraries', 'eBooks & audiobooks', 'No corporate middlemen or tracking', 'OPDS-based open catalog', 'Supports EPUB, PDF, and audiobook formats', 'No waitlists on most titles'],
+      deviceSupport: 'Desktop + Mobile + OPDS-compatible readers',
+      features: [
+        'Shared catalog across participating libraries',
+        'Staff-vetted indie and open-access eBooks',
+        'Authors paid directly — no corporate middlemen',
+        'OPDS feed compatible with Palace Project',
+        'DRM via LCP (Library-friendly)',
+        'No waitlists on most titles',
+      ],
       offlineAccess: true,
-      downloadLimits: 'Varies by title availability',
+      downloadLimits: 'Varies by library subscription',
       usageGuide: {
-        service: 'Palace Project',
-        getStarted: ['Download the Palace Project app or visit the website', 'Sign in with your library card number', 'Browse and borrow eBooks and audiobooks instantly'],
-        dataRemoval: 'No separate account to delete. Access is tied to your library card. Borrowed items return automatically at due date.',
-      },
-    },
-    {
-      name: 'Project Gutenberg',
-      description: '75,000+ free eBooks. No waitlists, no due dates. Yours to keep forever.',
-      icon: BookOpen,
-      link: '/gutenberg',
-      details: 'The oldest digital library in the world. Download classic literature, history, science, poetry, and more in any format. No library card needed.',
-      timeEstimate: '1 minute',
-      difficulty: 'easy',
-      accountRequirements: 'None - completely free and open to everyone',
-      deviceSupport: 'Any device with a browser or e-reader',
-      features: ['75,000+ free eBooks', 'Download in EPUB, Kindle, HTML, or plain text', 'No account needed', 'Keep books forever', '60+ languages'],
-      offlineAccess: true,
-      usageGuide: {
-        service: 'Project Gutenberg',
-        getStarted: ['Visit gutenberg.org or browse through our catalog', 'Search for any title or author', 'Download in EPUB, Kindle, or plain text. No account needed.'],
-        dataRemoval: 'No account exists. No data is stored. Downloaded books are yours to keep forever.',
+        service: 'Metis Library',
+        getStarted: [
+          'Browse through the library catalog or Palace Project app',
+          'Sign in with your library card number',
+          'Borrow and read indie eBooks on any device',
+        ],
+        dataRemoval: 'No separate account. Borrowing is tied to your library card. Patron data is hashed and never shared with third parties.',
       },
     },
     {
@@ -543,8 +534,11 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <h2 id="go-deeper-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Go Deeper
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
           Music you keep forever. Languages you actually learn. Professional skills that get you hired. All free.
+        </p>
+        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-6 italic">
+          These resources are funded in part by the State Library of Ohio through state and federal grants.
         </p>
         <div className="space-y-3">
           {otherResources.length > 0 ? (
@@ -576,7 +570,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
         <div>
           <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">
-            <strong>About our numbers:</strong> We have access to 45,000 eBooks through the state consortium plus 75,000+ through Project Gutenberg. eBook licenses are often much more expensive than print copies and can expire after a set number of checkouts or time period, so we can't always buy unlimited access. Some services use monthly checkout limits instead of waitlists. We list these limits so you know what to expect.
+            <strong>About our numbers:</strong> We have access to thousands of eBooks through the Metis Library shared catalog and our Indie Authors program. eBook licenses are often much more expensive than print copies and can expire after a set number of checkouts or time period, so we can't always buy unlimited access. Some services use monthly checkout limits instead of waitlists. We list these limits so you know what to expect.
           </p>
         </div>
       </div>
@@ -591,7 +585,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             </h2>
             <div className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 space-y-3">
               <p>
-                <strong>{t('digitalResources.wePrioritizeOpenSourceIndie')}</strong> The Palace Project is built by libraries, for libraries - no corporate middlemen taking a cut. Project Gutenberg is the original free digital library. Our Indie Author program pays writers directly. These choices mean more of your tax dollars go to content, not vendor profits.
+                <strong>{t('digitalResources.wePrioritizeOpenSourceIndie')}</strong> Metis Library is built for libraries, by libraries - no corporate middlemen taking a cut. Our Indie Author program pays writers directly. These choices mean more of your tax dollars go to content, not vendor profits.
               </p>
               <p>
                 <strong>{t('digitalResources.ourPositionOnAiContent')}</strong> We believe human creativity deserves human voices. Our Indie Author catalog is curated by real library staff, not algorithms.{' '}
@@ -618,7 +612,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               </span>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              We moved to open-source and indie alternatives. The costs of commercial digital media platforms were unsustainable and the value kept shrinking. Rather than keep paying more for less, we reinvested those dollars in the Palace Project, our Indie Author program, and MakerSpace 3.0.
+              We moved to open-source and indie alternatives. The costs of commercial digital media platforms were unsustainable and the value kept shrinking. Rather than keep paying more for less, we reinvested those dollars in Metis Library, our Indie Author program, and MakerSpace 3.0.
             </p>
 
             <p className="text-sm mt-2">
