@@ -5,11 +5,11 @@ import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 export default function EventsPage(): React.ReactElement {
-  usePageTitle('Events & Programs')
   const { t } = useTranslation()
+  usePageTitle(t('navigation.eventsAndPrograms'))
   return (
     <StandardPageLayout
-      title="Events & Programs"
+      title={t('navigation.eventsAndPrograms')}
       subtitle={t('events.discoverWorkshopsClassesAndCommunity')}
       icon={Calendar}
     >

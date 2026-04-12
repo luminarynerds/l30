@@ -89,7 +89,7 @@ export default function Footer() {
   const aboutLinks = [
     { to: '/about', label: t('common.about') },
     { to: '/branches', label: t('navigation.hoursAndLocations') },
-    { to: '/help', label: 'Help Center' },
+    { to: '/help', label: t('footer.helpCenter') },
     { to: '/careers', label: t('footer.careers') },
     ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('footer.boardMeetings') }] : []),
   ]

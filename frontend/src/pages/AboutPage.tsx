@@ -73,32 +73,32 @@ function formatAddress(branch: Branch): string {
 export default function AboutPage(): React.ReactElement {
   const { t } = useTranslation()
   const { isFeatureEnabled } = useOrganizationFeatures()
-  usePageTitle('About the Library')
+  usePageTitle(t('about.aboutTheLibrary'))
 
   const timelineEvents: TimelineEvent[] = useMemo(() => [
     {
       year: '1952',
-      title: 'Founded',
+      title: t('about.timeline.1952.title'),
       description: t('about.opensInADonatedStorefront'),
     },
     {
       year: '1985',
-      title: 'New Home',
+      title: t('about.timeline.1985.title'),
       description: t('about.movesIntoOurCurrentBuilding'),
     },
     {
       year: '1997',
-      title: 'First Computers',
-      description: 'Public internet access arrives. Patrons line up to explore this "world wide web" thing.',
+      title: t('about.timeline.1997.title'),
+      description: t('about.timeline.1997.description'),
     },
     {
       year: '2020',
-      title: 'Pandemic Pivot',
+      title: t('about.timeline.2020.title'),
       description: t('about.curbsidePickupVirtualStoryTimes'),
     },
     {
       year: '2026',
-      title: 'The Platform',
+      title: t('about.timeline.2026.title'),
       description: t('about.toolLendingLegalClinicsWorkforce'),
     },
   ], [t]);
@@ -128,8 +128,8 @@ export default function AboutPage(): React.ReactElement {
   });
 
   const statsDisplay = [
-    { value: libraryNumbers ? formatNumber(libraryNumbers.total_items) : '---', label: 'Total Items' },
-    { value: libraryNumbers ? formatNumber(libraryNumbers.total_cardholders) : '---', label: 'Card Holders' },
+    { value: libraryNumbers ? formatNumber(libraryNumbers.total_items) : '---', label: t('about.stats.totalItems') },
+    { value: libraryNumbers ? formatNumber(libraryNumbers.total_cardholders) : '---', label: t('about.stats.cardHolders') },
   ];
 
   const totalChallenges = challengeStats?.total_challenges ?? null;
@@ -155,14 +155,14 @@ export default function AboutPage(): React.ReactElement {
                   <Sparkles className="w-5 h-5 text-sage-600 dark:text-sage-400" />
                 </div>
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                  How We Got Here
+                  {t('about.howWeGotHere')}
                 </h2>
               </div>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                What started as a small collection in a single room has grown into something far bigger than shelves and books. Today, the library is a place where you can borrow a laptop, get homework help, attend a workshop, print a resume, and yes — still check out a book. The core mission hasn't changed: make knowledge accessible to everyone, no card required for the door.
+                {t('about.storyParagraph1')}
               </p>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                We're a community hub, a quiet study space, a launchpad for people building new skills, and a safe place for anyone who needs one. We're also honest about what we're still figuring out — and we'd rather try something new than stay comfortable.
+                {t('about.storyParagraph2')}
               </p>
             </div>
             <div className="space-y-4">
@@ -193,13 +193,13 @@ export default function AboutPage(): React.ReactElement {
             </div>
             <div>
               <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-                A Note From the Director
+                {t('about.directorNote')}
               </h2>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-3">
-                I started this library because I believe the tools we build should belong to the communities that use them. When we looked at how digital lending works today &mdash; the licensing fees, the restrictions, the corporate gatekeeping &mdash; we decided to build our own path. Every piece of software that runs this library is ours. Every ebook in our indie collection goes directly to the author. Every dollar stays in the community.
+                {t('about.directorNoteParagraph1')}
               </p>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                We&apos;re small. We&apos;re scrappy. And we&apos;re proving that a library can own its digital future without a six-figure vendor contract. If you&apos;re a librarian, an author, or just someone who believes public knowledge matters &mdash; we&apos;d love to hear from you.
+                {t('about.directorNoteParagraph2')}
               </p>
             </div>
           </div>
@@ -231,12 +231,12 @@ export default function AboutPage(): React.ReactElement {
               <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Why We Own Our Digital Collection
+              {t('about.whyWeOwnDigital')}
             </h2>
           </div>
 
           <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6 max-w-3xl">
-            For years we relied on commercial digital platforms because our patrons needed digital access. But the economics were never fair to libraries, and the model has only gotten worse. We decided it was time to do something about it.
+            {t('about.digitalIntro')}
           </p>
 
           <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-6 border border-lsc-border dark:border-earth-500 mb-6">
@@ -244,15 +244,15 @@ export default function AboutPage(): React.ReactElement {
             <div className="grid md:grid-cols-3 gap-6 text-sm">
               <div className="flex items-start gap-3">
                 <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">$40-65</span>
-                <span className="text-earth-600 dark:text-earth-300">per ebook license for us (you'd pay $10-15 for the same book)</span>
+                <span className="text-earth-600 dark:text-earth-300">{t('about.ebookLicenseCost')}</span>
               </div>
               <div className="flex items-start gap-3">
                 <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">26 loans</span>
-                <span className="text-earth-600 dark:text-earth-300">or 2 years, then the license expires and we buy it again</span>
+                <span className="text-earth-600 dark:text-earth-300">{t('about.licenseExpiry')}</span>
               </div>
               <div className="flex items-start gap-3">
                 <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">1 copy</span>
-                <span className="text-earth-600 dark:text-earth-300">per borrower, artificial scarcity for a file that could be copied infinitely</span>
+                <span className="text-earth-600 dark:text-earth-300">{t('about.artificialScarcity')}</span>
               </div>
             </div>
           </div>
@@ -260,10 +260,10 @@ export default function AboutPage(): React.ReactElement {
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook through commercial platforms, we're renting access under terms set by publishers who charge libraries 3-5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months. Pay-per-use models look simpler, but costs add up fast and we have zero control over the catalog.
+                {t('about.physicalVsEbook')}
               </p>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                These platforms also control the relationship between our library and our patrons. The reading data, the recommendations, the interface — all managed by a vendor, not by us. As ownership of these platforms has changed hands, the stakes have only gotten clearer. We believe your reading habits should stay between you and your library.
+                {t('about.platformControl')}
               </p>
             </div>
             <div className="space-y-4">
@@ -272,11 +272,11 @@ export default function AboutPage(): React.ReactElement {
                 <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
                   <li className="flex gap-2">
                     <span className="text-lsc-orange font-bold">→</span>
-                    <span>Joining <strong>Palace Project</strong>, a free open-source platform built by libraries, for libraries</span>
+                    <span>{t('about.doInstead1Prefix')} <strong>{t('about.doInstead1Bold')}</strong>{t('about.doInstead1Suffix')}</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="text-lsc-orange font-bold">→</span>
-                    <span>Building an <strong>indie author collection</strong> with titles we actually own</span>
+                    <span>{t('about.doInstead2Prefix')} <strong>{t('about.doInstead2Bold')}</strong> {t('about.doInstead2Suffix')}</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="text-lsc-orange font-bold">→</span>
@@ -284,7 +284,7 @@ export default function AboutPage(): React.ReactElement {
                   </li>
                   <li className="flex gap-2">
                     <span className="text-lsc-orange font-bold">→</span>
-                    <span>Offering <strong>{t('about.indieVaultAccessCards')}</strong> so patrons can support authors while expanding their reading</span>
+                    <span>{t('about.doInstead4Prefix')} <strong>{t('about.doInstead4Bold')}</strong> {t('about.doInstead4Suffix')}</span>
                   </li>
                   <li className="flex gap-2">
                     <span className="text-lsc-orange font-bold">→</span>
@@ -293,7 +293,7 @@ export default function AboutPage(): React.ReactElement {
                 </ul>
               </div>
               <div className="bg-sage-50 dark:bg-sage-900/30 rounded-lg p-5 border border-sage-200 dark:border-sage-800">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Why Palace Project?</h4>
+                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whyPalaceProject')}</h4>
                 <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
                   <li className="flex gap-2">
                     <span className="text-sage-600 dark:text-sage-400 font-bold">✓</span>
@@ -317,14 +317,14 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mt-6">
-            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Why indie authors?</h4>
+            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whyIndieAuthors')}</h4>
             <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
-              The Big Five publishers set the terms that make digital lending so expensive. Independent authors, on the other hand, are often thrilled to work with libraries directly. We can negotiate fair prices, get files we truly own, and introduce our patrons to voices they won't find on bestseller lists. It's better for authors (who get a real partnership instead of pennies from Amazon), better for patrons (who get a more diverse catalog), and better for our budget. Every submission goes through automated quality checks and staff review before it reaches the catalog, so the collection stays curated without gatekeeping based on viewpoint or genre.
+              {t('about.whyIndieAuthorsText')}
             </p>
           </div>
 
           <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed mt-6 max-w-3xl">
-            This transition is complete. We're now running entirely on open platforms we control. Our digital collection lives on infrastructure that answers to libraries instead of shareholders.
+            {t('about.transitionNote')}
           </p>
         </div>
       </section>
@@ -338,36 +338,36 @@ export default function AboutPage(): React.ReactElement {
               <Sparkles className="w-5 h-5 text-sage-600 dark:text-sage-400" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Why We Built Our Own Tools
+              {t('about.whyBuiltOwnTools')}
             </h2>
           </div>
           <p className="text-earth-600 dark:text-earth-300 mb-8 ml-[52px]">
-            And why we're honest about what they can't do
+            {t('about.whyBuiltOwnToolsSub')}
           </p>
 
           {/* The Problem */}
           <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Target className="w-5 h-5 text-lsc-orange" />
-              The Problem
+              {t('about.theProblem')}
             </h3>
             <div className="grid md:grid-cols-2 gap-6">
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                Our catalog search was broken. Digital resources lived in seven different places with seven different logins. Staff spent more time troubleshooting passwords than doing actual research. Seniors felt left behind. Parents couldn't find books reflecting their families' stories. Something had to change.
+                {t('about.problemText')}
               </p>
               <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-lg p-5">
                 <div className="space-y-3 text-sm">
                   <div className="flex items-start gap-3">
                     <span className="text-lsc-orange font-bold">67%</span>
-                    <span className="text-earth-600 dark:text-earth-300">of catalog searches ended without a checkout</span>
+                    <span className="text-earth-600 dark:text-earth-300">{t('about.stat67pct')}</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="text-lsc-orange font-bold">12 min</span>
-                    <span className="text-earth-600 dark:text-earth-300">average time to resolve a "simple" question</span>
+                    <span className="text-earth-600 dark:text-earth-300">{t('about.stat12min')}</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="text-lsc-orange font-bold">23%</span>
-                    <span className="text-earth-600 dark:text-earth-300">of cardholders had ever used digital resources</span>
+                    <span className="text-earth-600 dark:text-earth-300">{t('about.stat23pct')}</span>
                   </div>
                 </div>
               </div>
@@ -378,30 +378,30 @@ export default function AboutPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-lsc-orange" />
-              What We Did
+              {t('about.whatWeDid')}
             </h3>
             <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
-              We could have bought a vendor solution. We didn't. Big tech's off-the-shelf tools meant cloud storage of patron data, opaque algorithms, and zero community input. So we spent 18 months building our own system on a server in our back closet, guided by listening sessions with seniors, parents, teens, and staff.
+              {t('about.whatWeDidText')}
             </p>
             <div className="grid md:grid-cols-3 gap-4">
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Heart className="w-4 h-4 text-lsc-orange" />
-                  Community-Shaped
+                  {t('about.communityShaped')}
                 </h4>
                 <p className="text-sm text-earth-600 dark:text-earth-300">{t('about.listeningSessionsInformedEveryDecision')}</p>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Lock className="w-4 h-4 text-lsc-orange" />
-                  Privacy First
+                  {t('about.privacyFirst')}
                 </h4>
                 <p className="text-sm text-earth-600 dark:text-earth-300">{t('about.sessionsAreWipedWhenYou')}</p>
               </div>
               <div className="bg-lsc-cream dark:bg-lsc-dark/30 rounded-lg p-4 border border-lsc-border dark:border-earth-500">
                 <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-lsc-orange" />
-                  Transparent
+                  {t('about.transparent')}
                 </h4>
                 <p className="text-sm text-earth-600 dark:text-earth-300">{t('about.everyFeatureIncludesPlainLanguage')}</p>
               </div>
@@ -412,16 +412,16 @@ export default function AboutPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500 mb-6">
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
               <Trophy className="w-5 h-5 text-lsc-orange" />
-              What Happened
+              {t('about.whatHappened')}
             </h3>
             <div className="grid md:grid-cols-3 gap-4 mb-6 text-center">
               <div>
                 <div className="text-3xl font-bold text-lsc-orange mb-1">+34%</div>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Increase in circulation</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{t('about.increaseCirculation')}</p>
               </div>
               <div>
                 <div className="text-3xl font-bold text-lsc-orange mb-1">+89%</div>
-                <p className="text-sm text-earth-600 dark:text-earth-300">Digital resource usage</p>
+                <p className="text-sm text-earth-600 dark:text-earth-300">{t('about.digitalResourceUsage')}</p>
               </div>
               <div>
                 <div className="text-3xl font-bold text-lsc-orange mb-1">3 min</div>
@@ -430,24 +430,24 @@ export default function AboutPage(): React.ReactElement {
             </div>
 
             <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-              <strong>{t('about.weHavenTCutA')}</strong> Staff went from spending 60% of their time on routine queries (password resets, catalog navigation) to 25%. The time they got back went into 40+ new programs, community outreach, and actual research assistance: genealogy, local history, the work that made them want to be librarians.
+              <strong>{t('about.weHavenTCutA')}</strong> {t('about.noCutsText')}
             </p>
 
             <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mb-6">
               <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whatWeWorryAbout2')}</h4>
               <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
-                Is it perfect? No. We worry about over-reliance on tools our small team has to maintain. We worry that future budget pressures could turn "staff have more time" into "we need fewer staff." We worry about the biases we haven't found yet. We publish our scorecard not because we're proud of every number, but because accountability requires sunlight. We'd rather you see where we fall short than trust us blindly.
+                {t('about.whatWeWorryAboutText')}
               </p>
             </div>
 
             <div className="space-y-4">
               <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Eleanor Chen, 74</p>
-                <p className="text-earth-700 dark:text-earth-300 text-sm italic">"I used to be afraid of computers. Now I come in three times a week. She helped me find books about my mother's village in Taiwan, books I didn't even know existed. And she never makes me feel slow."</p>
+                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{t('about.testimonial1Name')}</p>
+                <p className="text-earth-700 dark:text-earth-300 text-sm italic">{t('about.testimonial1Text')}</p>
               </div>
               <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-5 border-l-4 border-lsc-orange">
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Marcus Williams, Parent</p>
-                <p className="text-earth-700 dark:text-earth-300 text-sm italic">"My son asked for books with Black astronauts. The old system gave us nothing. The new recommendation tool gave us six titles, including one by a local author. We've read them all twice."</p>
+                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{t('about.testimonial2Name')}</p>
+                <p className="text-earth-700 dark:text-earth-300 text-sm italic">{t('about.testimonial2Text')}</p>
               </div>
             </div>
           </div>
@@ -462,21 +462,21 @@ export default function AboutPage(): React.ReactElement {
               <Globe className="w-5 h-5 text-sage-600 dark:text-sage-400" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Built for Everyone
+              {t('about.builtForEveryone')}
             </h2>
           </div>
           <p className="text-earth-600 dark:text-earth-300 mb-8 ml-[52px]">
-            Not an add-on. Not an afterthought. The foundation.
+            {t('about.builtForEveryoneSub')}
           </p>
 
           <div className="grid md:grid-cols-2 gap-6 mb-6">
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Accessibility presets</h3>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.accessibilityPresets')}</h3>
               <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                When a patron is struggling with the interface, staff can help them fix it in seconds. Eight one-click presets designed for the way different minds work:
+                {t('about.accessibilityPresetsText')}
               </p>
               <div className="flex flex-wrap gap-2">
-                {['ADHD Focus', 'Dyslexia Support', 'Calm Mode', 'Sensory Friendly', 'Screen Reader', 'Motor Accessibility', 'Low Vision', 'Light Sensitive'].map((preset) => (
+                {[t('about.presetADHD'), t('about.presetDyslexia'), t('about.presetCalm'), t('about.presetSensory'), t('about.presetScreenReader'), t('about.presetMotor'), t('about.presetLowVision'), t('about.presetLightSensitive')].map((preset) => (
                   <span key={preset} className="inline-block text-xs px-3 py-1.5 bg-white dark:bg-earth-600 rounded-full text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-500">
                     {preset}
                   </span>
@@ -484,12 +484,12 @@ export default function AboutPage(): React.ReactElement {
               </div>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Language &amp; literacy</h3>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.languageLiteracy')}</h3>
               <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                Seven languages with full right-to-left support for Arabic. Plain language transformation at a 6th-grade reading level. Device lending programs that bridge the digital divide. Immigrant services from day one.
+                {t('about.languageLiteracyText')}
               </p>
               <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
-                The interface adapts to the patron, not the other way around.
+                {t('about.interfaceAdapts')}
               </p>
             </div>
           </div>
@@ -500,7 +500,7 @@ export default function AboutPage(): React.ReactElement {
               <div>
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.poweredByOpenSource2')}</h3>
                 <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
-                  Our library system is MIT-licensed and free forever. Your library's data and your library's future belong to you, permanently. We believe every library deserves software as committed to its community as its librarians are, and we built this to be given away.
+                  {t('about.poweredByOpenSourceText')}
                 </p>
               </div>
             </div>
@@ -516,23 +516,23 @@ export default function AboutPage(): React.ReactElement {
               <Scale className="w-5 h-5 text-sage-600 dark:text-sage-400" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              When Someone Wants a Book Removed
+              {t('about.bookRemoval')}
             </h2>
           </div>
 
           <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6 max-w-3xl">
-            It happens. People feel strongly about what's on our shelves, and we respect that enough to have a real process, not a rubber stamp in either direction.
+            {t('about.bookRemovalIntro')}
           </p>
 
           <div className="grid md:grid-cols-2 gap-6 mb-6">
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Our position</h3>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.ourPosition')}</h3>
               <p className="text-earth-700 dark:text-earth-300 leading-relaxed text-sm">
-                Every person has the right to choose what they read, and the right <em>not</em> to read something. No one has the right to make that choice for someone else. We curate our collection thoughtfully (that's our job), but we don't remove materials because they make some people uncomfortable. Discomfort and harm are different things.
+                {t('about.ourPositionText')}
               </p>
             </div>
             <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-6 border border-lsc-border dark:border-earth-500">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">The process</h3>
+              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProcess')}</h3>
               <ol className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
                 <li className="flex gap-2">
                   <span className="text-lsc-orange font-bold flex-shrink-0">1.</span>
@@ -563,13 +563,13 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="bg-sage-50 dark:bg-sage-900/30 rounded-xl p-6 border border-sage-200 dark:border-sage-800 mb-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Transparency report</h3>
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.transparencyReport')}</h3>
             <div className="grid grid-cols-3 gap-4 text-center mb-4">
               <div>
                 <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">
                   {totalChallenges ?? '---'}
                 </div>
-                <p className="text-xs text-earth-600 dark:text-earth-300">Formal challenges received</p>
+                <p className="text-xs text-earth-600 dark:text-earth-300">{t('about.formalChallenges')}</p>
               </div>
               <div>
                 <div className="text-2xl font-bold text-sage-700 dark:text-sage-400">
@@ -587,7 +587,7 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed max-w-3xl">
-            We subscribe to the American Library Association's <em>{t('about.libraryBillOfRights')}</em> and the <em>{t('about.freedomToReadStatement')}</em>. These aren't just posters on our wall. They're how we operate. If you have concerns about something in our collection, we genuinely want to hear from you. Start the conversation at the front desk or email us at{' '}
+            {t('about.alaStatement')}{' '}
             <a href={`mailto:${CONTACT_EMAIL}`} className="text-lsc-orange hover:underline">{CONTACT_EMAIL}</a>.
           </p>
         </div>
@@ -601,11 +601,11 @@ export default function AboutPage(): React.ReactElement {
               <Users className="w-5 h-5 text-sage-600 dark:text-sage-400" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Meet the Staff
+              {t('about.meetTheStaff')}
             </h2>
           </div>
           <p className="text-earth-600 dark:text-earth-300 mb-8 ml-[52px]">
-            A ragtag band of book lovers, technology enthusiasts, and community champions.
+            {t('about.meetTheStaffSub')}
           </p>
 
           {staffLoading ? (
@@ -660,7 +660,7 @@ export default function AboutPage(): React.ReactElement {
               <MapPin className="w-5 h-5 text-sage-600 dark:text-sage-400" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Our Locations
+              {t('about.ourLocations')}
             </h2>
           </div>
 
@@ -711,15 +711,15 @@ export default function AboutPage(): React.ReactElement {
               <Target className="w-5 h-5 text-lsc-orange" />
             </div>
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              What&apos;s Next
+              {t('about.whatsNext')}
             </h2>
           </div>
           <div className="space-y-4">
             {[
-              { quarter: 'Q2 2026', milestone: '5 pilot libraries using MetisLib', status: 'in-progress' },
-              { quarter: 'Q3 2026', milestone: 'First author payout report published', status: 'upcoming' },
-              { quarter: 'Q4 2026', milestone: '50+ indie authors, 1,000+ ebook titles', status: 'upcoming' },
-              { quarter: '2027', milestone: 'Open-source release of library tools', status: 'upcoming' },
+              { quarter: 'Q2 2026', milestone: t('about.roadmapQ2'), status: 'in-progress' },
+              { quarter: 'Q3 2026', milestone: t('about.roadmapQ3'), status: 'upcoming' },
+              { quarter: 'Q4 2026', milestone: t('about.roadmapQ4'), status: 'upcoming' },
+              { quarter: '2027', milestone: t('about.roadmap2027'), status: 'upcoming' },
             ].map((item) => (
               <div key={item.quarter} className="flex items-center gap-4">
                 <span className="flex-shrink-0 w-20 text-right text-sm font-bold text-lsc-orange">
@@ -737,10 +737,10 @@ export default function AboutPage(): React.ReactElement {
       <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
         <div className="container mx-auto px-4 max-w-2xl text-center">
           <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-            This Is Your Library
+            {t('about.thisIsYourLibrary')}
           </h2>
           <p className="text-earth-600 dark:text-earth-300 mb-8">
-            Stop by. Bring a question. Bring a project. Bring nothing at all. We're here.
+            {t('about.thisIsYourLibrarySub')}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
@@ -748,14 +748,14 @@ export default function AboutPage(): React.ReactElement {
               href="/contact"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
             >
-              Contact Us
+              {t('about.contactUs')}
               <ArrowRight className="w-4 h-4" />
             </a>
             <a
               href="/events"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-earth-700 hover:bg-sage-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 transition-colors"
             >
-              See What's Happening
+              {t('about.seeWhatsHappening')}
             </a>
           </div>
 

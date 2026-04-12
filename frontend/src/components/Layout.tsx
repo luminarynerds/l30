@@ -120,7 +120,7 @@ export default function Layout(): React.ReactElement {
           { to: '/get-help', label: t('navigation.getHelp'), icon: MessageCircle, description: t('components.layout.chatEmailOrCallFor') },
           { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: t('navigation.techSupportDesc') },
           ...(isFeatureEnabled('legal_services_enabled') ? [{ to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale, description: t('navigation.legalHelpDesc') || 'Free legal resources, forms, and aid connections' }] : []),
-          { to: '/contact', label: 'Contact Us', icon: PhoneIcon, description: 'Phone, email, and visit information' },
+          { to: '/contact', label: t('navigation.contactUs'), icon: PhoneIcon, description: t('navigation.contactUsDesc') },
         ],
       },
     ],
@@ -137,7 +137,7 @@ export default function Layout(): React.ReactElement {
           ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
           ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap, description: t('navigation.learningAndClassesDesc') }] : []),
           ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),
-          ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: 'Book Clubs', icon: BookOpen, description: 'Join a reading community' }] : []),
+          ...(isFeatureEnabled('book_clubs_enabled') ? [{ to: '/book-clubs', label: t('navigation.bookClubs'), icon: BookOpen, description: t('navigation.bookClubsDesc') }] : []),
           ...(isFeatureEnabled('banned_books_tracking_enabled') ? [{ to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale, description: t('navigation.intellectualFreedomDesc') }] : []),
         ],
       },
@@ -165,7 +165,7 @@ export default function Layout(): React.ReactElement {
     () => [
       { to: '/catalog', label: t('navigation.catalog'), icon: Search },
       ...(isFeatureEnabled('events_enabled') ? [{ to: '/events', label: t('navigation.events'), icon: Calendar }] : []),
-      ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: 'Rooms', icon: DoorOpen }] : []),
+      ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.rooms'), icon: DoorOpen }] : []),
       { to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin },
       { to: '/account', label: t('navigation.account'), icon: User },
     ],
@@ -422,7 +422,7 @@ export default function Layout(): React.ReactElement {
                             >
                               <span className="flex items-center gap-3">
                                 <BookMarked aria-hidden="true" className="w-4 h-4" />
-                                My Books
+                                {t('navigation.myBooks')}
                               </span>
                               <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                             </Link>
@@ -433,7 +433,7 @@ export default function Layout(): React.ReactElement {
                             >
                               <span className="flex items-center gap-3">
                                 <BookOpen aria-hidden="true" className="w-4 h-4" />
-                                My Shelf
+                                {t('navigation.myShelf')}
                               </span>
                               <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                             </Link>
@@ -456,7 +456,7 @@ export default function Layout(): React.ReactElement {
                               >
                                 <span className="flex items-center gap-3">
                                   <Feather aria-hidden="true" className="w-4 h-4" />
-                                  Author Dashboard
+                                  {t('navigation.authorDashboard')}
                                 </span>
                                 <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                               </Link>
@@ -683,7 +683,7 @@ export default function Layout(): React.ReactElement {
                 onClick={() => updateAccessibilitySetting('blinders', false)}
                 className="ml-auto underline underline-offset-2 text-white hover:no-underline focus-visible:outline-none"
               >
-                Turn off
+                {t('components.layout.turnOff')}
               </button>
             </div>
           </div>

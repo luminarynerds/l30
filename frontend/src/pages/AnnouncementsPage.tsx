@@ -28,11 +28,11 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
-const PRIORITIES = [
-  { value: 'normal', label: 'Normal', color: 'blue' },
-  { value: 'important', label: 'Important', color: 'orange' },
-  { value: 'urgent', label: 'Urgent', color: 'red' },
-] as const
+const PRIORITY_KEYS = {
+  normal: 'announcements.priorityNormal',
+  important: 'announcements.priorityImportant',
+  urgent: 'announcements.priorityUrgent',
+} as const
 
 export default function AnnouncementsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -124,7 +124,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const toggleMutation = useMutation({
     mutationFn: toggleAnnouncement,
     onSuccess: (data) => {
-      toast.success(data?.active ? 'Announcement activated' : 'Announcement deactivated')
+      toast.success(data?.active ? t('announcements.announcementActivated') : t('announcements.announcementDeactivated'))
       queryClient.invalidateQueries({ queryKey: ['announcements'] })
     },
     onError: () => toast.error(t('announcements.failedToUpdateAnnouncement')),
@@ -176,7 +176,7 @@ export default function AnnouncementsPage(): React.ReactElement {
           <div>
             <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
               <Megaphone className="w-8 h-8 text-lsc-orange" />
-              Announcements
+              {t('announcements.title')}
             </h1>
             <p className="text-earth-600 dark:text-earth-300 mt-1">{t('announcements.libraryNewsAndUpdates')}</p>
           </div>
@@ -186,7 +186,7 @@ export default function AnnouncementsPage(): React.ReactElement {
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
             >
               <Plus className="w-4 h-4" />
-              New Announcement
+              {t('announcements.newAnnouncement')}
             </button>
           )}
         </div>
@@ -198,7 +198,7 @@ export default function AnnouncementsPage(): React.ReactElement {
             className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100"
           >
             <Filter className="w-4 h-4" />
-            Filter by Priority
+            {t('announcements.filterByPriority')}
             <ChevronDown className={`w-4 h-4 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
           </button>
           {showFilters && (
@@ -209,19 +209,19 @@ export default function AnnouncementsPage(): React.ReactElement {
                   !priorityFilter ? 'bg-lsc-orange text-white' : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300'
                 }`}
               >
-                All
+                {t('common.all')}
               </button>
-              {PRIORITIES.map((pri) => (
+              {(['normal', 'important', 'urgent'] as const).map((value) => (
                 <button
-                  key={pri.value}
-                  onClick={() => setPriorityFilter(pri.value)}
+                  key={value}
+                  onClick={() => setPriorityFilter(value)}
                   className={`px-3 py-1 rounded-full text-sm ${
-                    priorityFilter === pri.value
+                    priorityFilter === value
                       ? 'bg-lsc-orange text-white'
                       : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300'
                   }`}
                 >
-                  {pri.label}
+                  {t(PRIORITY_KEYS[value])}
                 </button>
               ))}
             </div>
@@ -244,7 +244,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityBadge(announcement.priority)}`}>
-                        {announcement.priority}
+                        {t(PRIORITY_KEYS[announcement.priority as keyof typeof PRIORITY_KEYS] || PRIORITY_KEYS.normal)}
                       </span>
                       {isAdmin && (
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
@@ -252,7 +252,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                             ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
                             : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
                         }`}>
-                          {announcement.active ? 'Active' : 'Inactive'}
+                          {announcement.active ? t('announcements.active') : t('announcements.inactive')}
                         </span>
                       )}
                     </div>
@@ -266,7 +266,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                     <div className="mt-3 flex items-center gap-4 text-sm text-earth-600 dark:text-earth-300">
                       <span>{new Date(announcement.created_at).toLocaleDateString()}</span>
                       {announcement.ends_at && (
-                        <span>Expires: {new Date(announcement.ends_at).toLocaleDateString()}</span>
+                        <span>{t('announcements.expires')}: {new Date(announcement.ends_at).toLocaleDateString()}</span>
                       )}
                     </div>
                   </div>
@@ -279,7 +279,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                             ? 'text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20'
                             : 'text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20'
                         }`}
-                        title={announcement.active ? 'Deactivate' : 'Activate'}
+                        title={announcement.active ? t('announcements.deactivate') : t('announcements.activate')}
                       >
                         {announcement.active ? (
                           <Archive className="w-4 h-4" />
@@ -290,14 +290,14 @@ export default function AnnouncementsPage(): React.ReactElement {
                       <button
                         onClick={() => openEditModal(announcement)}
                         className="p-2 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
-                        title="Edit"
+                        title={t('common.edit')}
                       >
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => setDeleteConfirm(announcement)}
                         className="p-2 text-red-500 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg"
-                        title="Delete"
+                        title={t('common.delete')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -310,7 +310,7 @@ export default function AnnouncementsPage(): React.ReactElement {
             {announcementsData?.items.length === 0 && (
               <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
                 <Megaphone className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
-                <p className="text-earth-600 dark:text-earth-300">No announcements found.</p>
+                <p className="text-earth-600 dark:text-earth-300">{t('announcements.noAnnouncementsFound')}</p>
               </div>
             )}
           </div>
@@ -320,7 +320,7 @@ export default function AnnouncementsPage(): React.ReactElement {
         {announcementsData && announcementsData.total > 10 && (
           <div className="mt-6 flex items-center justify-between">
             <p className="text-sm text-earth-600 dark:text-earth-300">
-              Page {page} of {Math.ceil(announcementsData.total / 10)}
+              {t('announcements.pageOf', { current: page, total: Math.ceil(announcementsData.total / 10) })}
             </p>
             <div className="flex gap-2">
               <button
@@ -328,14 +328,14 @@ export default function AnnouncementsPage(): React.ReactElement {
                 disabled={page === 1}
                 className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 disabled:opacity-50"
               >
-                Previous
+                {t('common.previous')}
               </button>
               <button
                 onClick={() => setPage(page + 1)}
                 disabled={page * 10 >= announcementsData.total}
                 className="px-3 py-1 rounded bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 disabled:opacity-50"
               >
-                Next
+                {t('common.next')}
               </button>
             </div>
           </div>
@@ -347,7 +347,7 @@ export default function AnnouncementsPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
-                  {editingAnnouncement ? 'Edit Announcement' : 'New Announcement'}
+                  {editingAnnouncement ? t('announcements.editAnnouncement') : t('announcements.newAnnouncement')}
                 </h3>
                 <button onClick={() => { setShowModal(false); setEditingAnnouncement(null) }} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
@@ -355,7 +355,7 @@ export default function AnnouncementsPage(): React.ReactElement {
               </div>
               <form onSubmit={handleSubmit} className="p-4 space-y-4 overflow-y-auto max-h-[70vh]">
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Title *</label>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">{t('announcements.titleField')} *</label>
                   <input
                     type="text"
                     value={formData.title}
@@ -365,7 +365,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Content *</label>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">{t('announcements.contentField')} *</label>
                   <textarea
                     value={formData.content}
                     onChange={(e) => setFormData({ ...formData, content: e.target.value })}
@@ -375,19 +375,19 @@ export default function AnnouncementsPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Priority</label>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">{t('announcements.priority')}</label>
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value as 'normal' | 'important' | 'urgent' })}
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   >
-                    {PRIORITIES.map((pri) => (
-                      <option key={pri.value} value={pri.value}>{pri.label}</option>
+                    {(['normal', 'important', 'urgent'] as const).map((value) => (
+                      <option key={value} value={value}>{t(PRIORITY_KEYS[value])}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Expiration Date</label>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">{t('announcements.expirationDate')}</label>
                   <input
                     type="date"
                     value={formData.ends_at}
@@ -402,7 +402,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                   onClick={() => { setShowModal(false); setEditingAnnouncement(null) }}
                   className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   onClick={handleSubmit}
@@ -411,7 +411,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
                     <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                  ) : editingAnnouncement ? 'Update' : 'Create'}
+                  ) : editingAnnouncement ? t('announcements.update') : t('announcements.create')}
                 </button>
               </div>
             </div>
@@ -424,7 +424,7 @@ export default function AnnouncementsPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                 <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityBadge(selectedAnnouncement.priority)}`}>
-                  {selectedAnnouncement.priority}
+                  {t(PRIORITY_KEYS[selectedAnnouncement.priority as keyof typeof PRIORITY_KEYS] || PRIORITY_KEYS.normal)}
                 </span>
                 <button onClick={() => setSelectedAnnouncement(null)} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
@@ -436,9 +436,9 @@ export default function AnnouncementsPage(): React.ReactElement {
                   <p className="whitespace-pre-wrap text-earth-700 dark:text-earth-300">{selectedAnnouncement.content}</p>
                 </div>
                 <div className="mt-6 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-300">
-                  <p>Posted: {new Date(selectedAnnouncement.created_at).toLocaleString()}</p>
+                  <p>{t('announcements.posted')}: {new Date(selectedAnnouncement.created_at).toLocaleString()}</p>
                   {selectedAnnouncement.ends_at && (
-                    <p>Expires: {new Date(selectedAnnouncement.ends_at).toLocaleDateString()}</p>
+                    <p>{t('announcements.expires')}: {new Date(selectedAnnouncement.ends_at).toLocaleDateString()}</p>
                   )}
                 </div>
               </div>
@@ -451,9 +451,9 @@ export default function AnnouncementsPage(): React.ReactElement {
           isOpen={!!deleteConfirm}
           onClose={() => setDeleteConfirm(null)}
           onConfirm={() => { if (deleteConfirm) deleteMutation.mutate(deleteConfirm.id) }}
-          title="Delete Announcement"
-          message={`Are you sure you want to delete "${deleteConfirm?.title}"? This action cannot be undone.`}
-          confirmLabel="Delete"
+          title={t('announcements.deleteAnnouncement')}
+          message={t('announcements.deleteConfirmMessage', { title: deleteConfirm?.title })}
+          confirmLabel={t('common.delete')}
           confirmVariant="danger"
         />
       </div>
