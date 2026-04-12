@@ -273,15 +273,16 @@ def initialize_tech_booking_jobs(scheduler_instance: AsyncIOScheduler) -> None:
             max_instances=max_instances,
         )
         try:
-            if unified_scheduler and unified_scheduler.scheduler:
-                unified_scheduler.add_job(
-                    func,
-                    trigger,
-                    job_id,
-                    job_type,
-                    name,
+            if unified_scheduler:
+                from .unified_scheduler import ScheduleConfig
+                unified_scheduler.register_job(ScheduleConfig(
+                    job_id=job_id,
+                    job_type=job_type,
+                    name=name,
+                    handler=func,
+                    trigger=trigger,
                     max_instances=max_instances,
-                )
+                ))
         except Exception as e:
             logger.warning(f"Failed to register job {job_id} with unified scheduler: {e}")
 
