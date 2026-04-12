@@ -18,18 +18,18 @@ import { useTranslation} from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { CONTACT_EMAIL } from '@/constants/contact'
 
-const subjectOptions = [
-  'General Inquiry',
-  'Library Card',
-  'Programs & Events',
-  'Suggest a Purchase',
-  'Report an Issue',
-  'Other',
-]
+const subjectOptionKeys = [
+  'generalInquiry',
+  'libraryCard',
+  'programsEvents',
+  'suggestPurchase',
+  'reportIssue',
+  'other',
+] as const
 
 export default function ContactPage(): React.ReactElement {
-  usePageTitle('Contact Us')
   const { t } = useTranslation()
+  usePageTitle(t('contact.pageTitle'))
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -64,7 +64,7 @@ export default function ContactPage(): React.ReactElement {
 
   return (
     <StandardPageLayout
-      title="Contact Us"
+      title={t('contact.pageTitle')}
       subtitle={t('contact.haveAQuestionOrFeedback')}
       icon={MessageCircle}
     >
@@ -76,12 +76,12 @@ export default function ContactPage(): React.ReactElement {
             <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div>
-            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">System Status</h2>
+            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.systemStatus')}</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              Before contacting us, check if the system is working. Our <a href="/status" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">System Status page</a> shows if services are up or down in real-time. No login needed.
+              {t('contact.systemStatusText1')} <a href="/status" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">{t('contact.systemStatusPage')}</a> {t('contact.systemStatusText2')}
             </p>
             <a href="/status" className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium text-sm">
-              View System Status <ArrowRight aria-hidden="true" className="w-4 h-4" />
+              {t('contact.viewSystemStatus')} <ArrowRight aria-hidden="true" className="w-4 h-4" />
             </a>
           </div>
         </div>
@@ -97,7 +97,7 @@ export default function ContactPage(): React.ReactElement {
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center mb-4">
             <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
           </div>
-          <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Phone</h2>
+          <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.phone')}</h2>
           <a
             href="tel:5551234567"
             className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
@@ -105,9 +105,9 @@ export default function ContactPage(): React.ReactElement {
             (555) 123-4567
           </a>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-            Mon-Thu: 9 AM - 8 PM<br />
-            Fri-Sat: 10 AM - 6 PM<br />
-            Sun: 9 AM - 8 PM
+            {t('contact.phoneHoursMonThu')}<br />
+            {t('contact.phoneHoursFriSat')}<br />
+            {t('contact.phoneHoursSun')}
           </p>
         </div>
 
@@ -116,7 +116,7 @@ export default function ContactPage(): React.ReactElement {
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center mb-4">
             <Mail aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
           </div>
-          <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Email</h2>
+          <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.email')}</h2>
           <a
             href={`mailto:${CONTACT_EMAIL}`}
             className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
@@ -124,7 +124,7 @@ export default function ContactPage(): React.ReactElement {
             {CONTACT_EMAIL}
           </a>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-            We respond within 1-2 business days (Monday through Friday)
+            {t('contact.emailResponseTime')}
           </p>
         </div>
 
@@ -133,7 +133,7 @@ export default function ContactPage(): React.ReactElement {
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center mb-4">
             <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
-          <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Address</h2>
+          <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.address')}</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             123 Main Street<br />
             Our Town, SN<br />
@@ -143,7 +143,7 @@ export default function ContactPage(): React.ReactElement {
           <div className="mt-4 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center border-2 border-dashed border-lsc-border dark:border-earth-700">
             <div className="text-center">
               <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70 mx-auto mb-1" />
-              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Map</span>
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('contact.map')}</span>
             </div>
           </div>
         </div>
@@ -153,23 +153,23 @@ export default function ContactPage(): React.ReactElement {
       <div className="flex items-center gap-2 px-2">
         <Clock aria-hidden="true" className="w-4 h-4 text-lsc-orange" />
         <Link to="/branches" className="text-sm text-lsc-orange hover:underline font-medium">
-          View hours and locations →
+          {t('contact.viewHoursAndLocations')}
         </Link>
       </div>
 
       {/* Contact Form */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
-          Send Us a Message
+          {t('contact.sendMessage')}
         </h2>
         <form onSubmit={handleSubmit} className="space-y-6">
           <fieldset className="space-y-6">
-          <legend className="sr-only">Send Us a Message</legend>
+          <legend className="sr-only">{t('contact.sendMessage')}</legend>
           <div className="grid md:grid-cols-2 gap-6">
             {/* Name */}
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                Name <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
+                {t('contact.nameLabel')} <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -186,7 +186,7 @@ export default function ContactPage(): React.ReactElement {
             {/* Email */}
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-                Email <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
+                {t('contact.emailLabel')} <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
               </label>
               <input
                 type="email"
@@ -204,7 +204,7 @@ export default function ContactPage(): React.ReactElement {
           {/* Subject */}
           <div>
             <label htmlFor="subject" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-              Subject <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
+              {t('contact.subjectLabel')} <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
             </label>
             <select
               id="subject"
@@ -214,10 +214,10 @@ export default function ContactPage(): React.ReactElement {
               onChange={handleInputChange}
               className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
             >
-              <option value="">Select a subject...</option>
-              {subjectOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
+              <option value="">{t('contact.selectSubject')}</option>
+              {subjectOptionKeys.map((key) => (
+                <option key={key} value={key}>
+                  {t(`contact.subjectOptions.${key}`)}
                 </option>
               ))}
             </select>
@@ -226,7 +226,7 @@ export default function ContactPage(): React.ReactElement {
           {/* Message */}
           <div>
             <label htmlFor="message" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-              Message <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
+              {t('contact.messageLabel')} <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
             </label>
             <textarea
               id="message"
@@ -245,14 +245,14 @@ export default function ContactPage(): React.ReactElement {
           {submitStatus === 'success' && (
             <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
               <p className="text-green-700 dark:text-green-400 font-medium">
-                Thank you for your message! We will get back to you soon.
+                {t('contact.successMessage')}
               </p>
             </div>
           )}
           {submitStatus === 'error' && (
             <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
               <p className="text-red-700 dark:text-red-400 font-medium">
-                Unable to send your message (this is usually a temporary email issue). Please try again in a moment, or contact us directly at (555) 123-4567.
+                {t('contact.errorMessage')}
               </p>
             </div>
           )}
@@ -266,12 +266,12 @@ export default function ContactPage(): React.ReactElement {
             {isSubmitting ? (
               <>
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full motion-safe:animate-spin" />
-                Sending...
+                {t('contact.sending')}
               </>
             ) : (
               <>
                 <Send aria-hidden="true" className="w-5 h-5" />
-                Send Message
+                {t('contact.sendMessageBtn')}
               </>
             )}
           </button>
@@ -282,7 +282,7 @@ export default function ContactPage(): React.ReactElement {
       <div className="flex items-center gap-2 px-2">
         <HelpCircle aria-hidden="true" className="w-4 h-4 text-lsc-orange" />
         <Link to="/help" className="text-sm text-lsc-orange hover:underline font-medium">
-          Browse our Help Center →
+          {t('contact.browseHelpCenter')}
         </Link>
       </div>
 
@@ -291,20 +291,18 @@ export default function ContactPage(): React.ReactElement {
         <div className="flex items-center gap-2 mb-6">
           <Navigation aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
-            Getting Here
+            {t('contact.gettingHere')}
           </h2>
         </div>
         <div className="grid md:grid-cols-2 gap-6">
           {/* Directions */}
           <div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Directions</h3>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">{t('contact.directions')}</h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-              The library is located downtown, on the corner of Main Street and Library Lane,
-              directly across from the Town Hall. Look for the historic brick building with the green awning.
+              {t('contact.directionsText')}
             </p>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              <strong>From Highway 7:</strong> Take Exit 42 toward town. Continue on County Road 15
-              for 3 km, then turn left onto Main Street. The library is 200 meters on your right.
+              <strong>{t('contact.fromHighwayBold')}</strong> {t('contact.fromHighwayText')}
             </p>
           </div>
 
@@ -312,24 +310,24 @@ export default function ContactPage(): React.ReactElement {
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Car aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Parking</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('contact.parking')}</h3>
             </div>
             <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80">
               <li className="flex items-start gap-2">
                 <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
-                <span><strong>Free parking lot</strong> behind the library (enter via Library Lane) - 45 spaces including 4 accessible spots</span>
+                <span><strong>{t('contact.parkingLotBold')}</strong> {t('contact.parkingLotText')}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
-                <span><strong>Street parking</strong> on Main Street - 2-hour limit, free</span>
+                <span><strong>{t('contact.streetParkingBold')}</strong> {t('contact.streetParkingText')}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
-                <span><strong>Bike racks</strong> available at the front entrance</span>
+                <span><strong>{t('contact.bikeRacksBold')}</strong> {t('contact.bikeRacksText')}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
-                <span><strong>Bus Stop</strong> - Route 12 stops directly in front of the library</span>
+                <span><strong>{t('contact.busStopBold')}</strong> {t('contact.busStopText')}</span>
               </li>
             </ul>
           </div>

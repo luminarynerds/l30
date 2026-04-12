@@ -49,44 +49,7 @@ interface Resource {
 
 // startHereResources and otherResources moved inside DigitalResourcesPage component
 
-const useCaseGuide = [
-  { need: 'Shared ebook lending', service: 'Metis Library', note: 'Multi-library indie catalog' },
-  { need: 'Independent authors', service: 'Indie Authors', note: 'Staff-vetted catalog' },
-  { need: 'Music to keep', service: 'Freegal', note: '5 downloads/week, yours forever' },
-  { need: 'Newspapers & magazines', service: 'PressReader', note: '7,000+ publications' },
-  { need: 'Learn a language', service: 'Mango Languages', note: '70+ languages' },
-  { need: 'Professional skills', service: 'LinkedIn Learning', note: 'Certificates included' },
-  { need: 'Product reviews', service: 'Consumer Reports', note: 'Unbiased testing' },
-]
-
-const faqs = [
-  {
-    question: 'What is Metis Library?',
-    answer: 'Metis Library is a shared ebook lending platform built for libraries. It connects participating libraries to a shared catalog of indie and open-access content — no corporate middlemen, no vendor lock-in. Content is staff-vetted and authors are paid directly.',
-  },
-  {
-    question: 'Why did the library switch away from commercial digital platforms?',
-    answer: 'The costs were unsustainable and the value kept shrinking. Vendor consolidation meant rising prices and less control. Pay-per-use models made budgeting unpredictable. Between Metis Library (shared indie catalog) and our Indie Authors program, you now have more variety from open, library-controlled sources. The savings are funding MakerSpace 3.0.',
-  },
-  {
-    question: 'Most of these services don\'t have waitlists?',
-    answer: 'Correct. Metis Library and Freegal both use models where content is always available instantly. No holds, no waiting. Most open content is always available.',
-  },
-  {
-    question: "Why can't I use Ancestry from home?",
-    answer: 'Ancestry Library Edition is licensed for in-library use only. This is a publisher restriction, not ours. The home version (Ancestry.com) requires a personal subscription.',
-  },
-  {
-    question: 'Is the library using AI to pick my books?',
-    answer: 'No. Our collections are curated by real library staff, not algorithms.',
-    linkText: 'Read our full AI position',
-    linkHref: '/about/ai-policy',
-  },
-  {
-    question: 'Do these apps track me?',
-    answer: 'Metis Library is designed with privacy in mind - patron data is hashed and never shared with third parties. For third-party services like Freegal, we link to each privacy policy so you can decide. What we do control: our in-library AI tools run locally and don\'t send your data anywhere. If you want us to dig into a specific service, ask.',
-  },
-]
+// useCaseGuide and faqs moved inside DigitalResourcesPage component for i18n
 
 // Helper to sanitize IDs by removing spaces and special characters
 function sanitizeId(text: string): string {
@@ -99,6 +62,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
   expanded: boolean
   onToggle: () => void
 }): React.ReactElement {
+  const { t } = useTranslation()
   const resourceId = sanitizeId(resource.name)
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
@@ -130,7 +94,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
           {resource.timeEstimate && (
             <div className="flex items-center gap-2 mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               <Clock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-              <span>Ready in {resource.timeEstimate}</span>
+              <span>{t('digitalResources.readyIn', { time: resource.timeEstimate })}</span>
             </div>
           )}
         </div>
@@ -157,7 +121,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
                 to={resource.link}
                 className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
               >
-                Explore {resource.name}
+                {t('digitalResources.explore', { name: resource.name })}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             )}
@@ -168,7 +132,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
                 {resource.accountRequirements && (
                   <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
                     <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
-                      Account Setup
+                      {t('digitalResources.accountSetup')}
                     </p>
                     <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{resource.accountRequirements}</p>
                   </div>
@@ -176,7 +140,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
                 {resource.deviceSupport && (
                   <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
                     <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
-                      Works On
+                      {t('digitalResources.worksOn')}
                     </p>
                     <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{resource.deviceSupport}</p>
                   </div>
@@ -184,7 +148,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
                 {resource.downloadLimits && (
                   <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
                     <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
-                      Limits
+                      {t('digitalResources.limits')}
                     </p>
                     <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{resource.downloadLimits}</p>
                   </div>
@@ -192,10 +156,10 @@ function ResourceCard({ resource, expanded, onToggle }: {
                 {resource.offlineAccess !== undefined && (
                   <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
                     <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
-                      Offline Access
+                      {t('digitalResources.offlineAccess')}
                     </p>
                     <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                      {resource.offlineAccess ? 'Available after download' : 'Streaming only'}
+                      {resource.offlineAccess ? t('digitalResources.availableAfterDownload') : t('digitalResources.streamingOnly')}
                     </p>
                   </div>
                 )}
@@ -206,7 +170,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
             {resource.features && resource.features.length > 0 && (
               <div>
                 <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-2">
-                  Key Features
+                  {t('digitalResources.keyFeatures')}
                 </p>
                 <ul className="space-y-1">
                   {resource.features.map((feature, idx) => (
@@ -226,29 +190,29 @@ function ResourceCard({ resource, expanded, onToggle }: {
                   <Shield className="w-5 h-5 text-earth-600 dark:text-earth-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="flex-1 space-y-2">
                     <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide">
-                      Privacy & Data
+                      {t('digitalResources.privacyAndData')}
                     </p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                      This is a third-party service with its own data practices.{' '}
+                      {t('digitalResources.thirdPartyPrivacy')}{' '}
                       <a
                         href={resource.privacyPolicyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
                       >
-                        Read their privacy policy
+                        {t('digitalResources.readTheirPrivacyPolicy')}
                         <ExternalLink className="w-3 h-3" aria-hidden="true" />
                       </a>
                     </p>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                      Don't like what you see?{' '}
+                      {t('digitalResources.dontLikeWhatYouSee')}{' '}
                       <a
                         href="/contact?subject=Vendor%20Privacy%20Concern"
                         className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
                       >
-                        Tell us
+                        {t('digitalResources.tellUs')}
                       </a>
-                      -we negotiate with vendors on your behalf and want to know what matters to you.
+                      {t('digitalResources.tellUsVendorPrivacy')}
                     </p>
                   </div>
                 </div>
@@ -279,34 +243,73 @@ export default function DigitalResourcesPage(): React.ReactElement {
   const { features } = useOrganizationFeatures()
   const streamingEnabled = isStreamingEnabled(features)
 
+  const useCaseGuide = useMemo(() => [
+    { need: t('digitalResources.useCaseGuide.sharedEbookLending'), service: 'Metis Library', note: t('digitalResources.useCaseGuide.multiLibraryIndieCatalog') },
+    { need: t('digitalResources.useCaseGuide.independentAuthors'), service: 'Indie Authors', note: t('digitalResources.useCaseGuide.staffVettedCatalog') },
+    { need: t('digitalResources.useCaseGuide.musicToKeep'), service: 'Freegal', note: t('digitalResources.useCaseGuide.fiveDownloadsWeekYoursForever') },
+    { need: t('digitalResources.useCaseGuide.newspapersMagazines'), service: 'PressReader', note: t('digitalResources.useCaseGuide.sevenThousandPlusPublications') },
+    { need: t('digitalResources.useCaseGuide.learnALanguage'), service: 'Mango Languages', note: t('digitalResources.useCaseGuide.seventyPlusLanguages') },
+    { need: t('digitalResources.useCaseGuide.professionalSkills'), service: 'LinkedIn Learning', note: t('digitalResources.useCaseGuide.certificatesIncluded') },
+    { need: t('digitalResources.useCaseGuide.productReviews'), service: 'Consumer Reports', note: t('digitalResources.useCaseGuide.unbiasedTesting') },
+  ], [t])
+
+  const faqs = useMemo(() => [
+    {
+      question: t('digitalResources.faq.q1'),
+      answer: t('digitalResources.faq.a1'),
+    },
+    {
+      question: t('digitalResources.faq.q2'),
+      answer: t('digitalResources.faq.a2'),
+    },
+    {
+      question: t('digitalResources.faq.q3'),
+      answer: t('digitalResources.faq.a3'),
+    },
+    {
+      question: t('digitalResources.faq.q4'),
+      answer: t('digitalResources.faq.a4'),
+    },
+    {
+      question: t('digitalResources.faq.q5'),
+      answer: t('digitalResources.faq.a5'),
+      linkText: t('digitalResources.faq.a5LinkText'),
+      linkHref: '/about/ai-policy',
+    },
+    {
+      question: t('digitalResources.faq.q6'),
+      answer: t('digitalResources.faq.a6'),
+    },
+  ], [t])
+
   const startHereResources: Resource[] = useMemo(() => [
     {
       name: 'Metis Library',
-      description: 'A shared lending platform for indie and open-access eBooks, built for libraries.',
+      description: t('digitalResources.metisLibrary.description'),
       icon: Library,
-      details: 'Metis Library is a multi-library ebook lending platform focused on independent authors and open-access content. Any participating library can offer its catalog to patrons — no corporate vendors, no inflated licensing fees. Content is staff-vetted and authors are paid directly.',
-      timeEstimate: '2 minutes',
+      details: t('digitalResources.metisLibrary.details'),
+      timeEstimate: t('digitalResources.metisLibrary.timeEstimate'),
       difficulty: 'easy',
-      accountRequirements: 'Library card number only',
-      deviceSupport: 'Desktop + Mobile + OPDS-compatible readers',
+      accountRequirements: t('digitalResources.metisLibrary.accountRequirements'),
+      deviceSupport: t('digitalResources.metisLibrary.deviceSupport'),
       features: [
-        'Shared catalog across participating libraries',
-        'Staff-vetted indie and open-access eBooks',
-        'Authors paid directly — no corporate middlemen',
-        'OPDS feed compatible with Palace Project',
-        'DRM via LCP (Library-friendly)',
-        'No waitlists on most titles',
+        t('digitalResources.metisLibrary.feature1'),
+        t('digitalResources.metisLibrary.feature2'),
+        t('digitalResources.metisLibrary.feature3'),
+        t('digitalResources.metisLibrary.feature4'),
+        t('digitalResources.metisLibrary.feature5'),
+        t('digitalResources.metisLibrary.feature6'),
       ],
       offlineAccess: true,
-      downloadLimits: 'Varies by library subscription',
+      downloadLimits: t('digitalResources.metisLibrary.downloadLimits'),
       usageGuide: {
         service: 'Metis Library',
         getStarted: [
-          'Browse through the library catalog or Palace Project app',
-          'Sign in with your library card number',
-          'Borrow and read indie eBooks on any device',
+          t('digitalResources.metisLibrary.guideStep1'),
+          t('digitalResources.metisLibrary.guideStep2'),
+          t('digitalResources.metisLibrary.guideStep3'),
         ],
-        dataRemoval: 'No separate account. Borrowing is tied to your library card. Patron data is hashed and never shared with third parties.',
+        dataRemoval: t('digitalResources.metisLibrary.dataRemoval'),
       },
     },
     {
@@ -314,17 +317,17 @@ export default function DigitalResourcesPage(): React.ReactElement {
       description: t('digitalResources.staffVettedIndependentWritersFresh'),
       icon: PenLine,
       link: '/indie/discover',
-      details: 'Our growing catalog of independent authors, each title reviewed by library staff before it enters the collection. Your reads directly support real writers.',
-      timeEstimate: '2 minutes',
+      details: t('digitalResources.indieAuthors.details'),
+      timeEstimate: t('digitalResources.indieAuthors.timeEstimate'),
       difficulty: 'easy',
-      accountRequirements: 'Library card number only',
-      deviceSupport: 'Desktop + Mobile',
-      features: ['Every title reviewed by library staff', 'Support independent authors directly', 'Diverse genres and perspectives', 'Growing collection'],
+      accountRequirements: t('digitalResources.indieAuthors.accountRequirements'),
+      deviceSupport: t('digitalResources.indieAuthors.deviceSupport'),
+      features: [t('digitalResources.indieAuthors.feature1'), t('digitalResources.indieAuthors.feature2'), t('digitalResources.indieAuthors.feature3'), t('digitalResources.indieAuthors.feature4')],
       offlineAccess: true,
       usageGuide: {
         service: 'Indie Authors',
-        getStarted: ['Browse the indie catalog from the library website', 'Sign in with your library card to borrow', 'Read on any device with a browser'],
-        dataRemoval: 'No separate account. Borrowing history is tied to your library card. Contact the library to request data removal.',
+        getStarted: [t('digitalResources.indieAuthors.guideStep1'), t('digitalResources.indieAuthors.guideStep2'), t('digitalResources.indieAuthors.guideStep3')],
+        dataRemoval: t('digitalResources.indieAuthors.dataRemoval'),
       },
     },
   ], [t])
@@ -334,105 +337,105 @@ export default function DigitalResourcesPage(): React.ReactElement {
       name: 'Freegal Music',
       description: t('digitalResources.streamAndDownloadMillionsOf'),
       icon: Music,
-      details: '5 downloads per week that you keep forever, plus unlimited streaming.',
-      timeEstimate: '3 minutes',
+      details: t('digitalResources.freegalMusic.details'),
+      timeEstimate: t('digitalResources.freegalMusic.timeEstimate'),
       difficulty: 'easy',
-      accountRequirements: 'Library card number only',
-      deviceSupport: 'Desktop + Mobile + App',
-      features: ['Millions of songs', '5 downloads/week (keep forever)', 'Unlimited streaming', 'High-quality MP3s', 'Create playlists'],
+      accountRequirements: t('digitalResources.freegalMusic.accountRequirements'),
+      deviceSupport: t('digitalResources.freegalMusic.deviceSupport'),
+      features: [t('digitalResources.freegalMusic.feature1'), t('digitalResources.freegalMusic.feature2'), t('digitalResources.freegalMusic.feature3'), t('digitalResources.freegalMusic.feature4'), t('digitalResources.freegalMusic.feature5')],
       offlineAccess: true,
-      downloadLimits: '5 downloads per week (keep forever)',
+      downloadLimits: t('digitalResources.freegalMusic.downloadLimits'),
       privacyPolicyUrl: 'https://www.freegalmusic.com/privacy-policy',
       usageGuide: {
         service: 'Freegal Music',
-        getStarted: ['Visit freegalmusic.com or download the Freegal app', 'Sign in with your library card number', 'Stream unlimited music or download 5 songs per week to keep forever'],
-        dataRemoval: 'Downloaded songs are yours permanently. Contact Freegal support to request account data deletion.',
+        getStarted: [t('digitalResources.freegalMusic.guideStep1'), t('digitalResources.freegalMusic.guideStep2'), t('digitalResources.freegalMusic.guideStep3')],
+        dataRemoval: t('digitalResources.freegalMusic.dataRemoval'),
       },
     },
     {
       name: 'PressReader',
-      description: '7,000+ newspapers and magazines from around the world.',
+      description: t('digitalResources.pressReader.description'),
       icon: Newspaper,
-      details: 'Read current issues of newspapers and magazines from over 100 countries in 60+ languages.',
-      timeEstimate: '3 minutes',
+      details: t('digitalResources.pressReader.details'),
+      timeEstimate: t('digitalResources.pressReader.timeEstimate'),
       difficulty: 'easy',
-      accountRequirements: 'Library card number only',
-      deviceSupport: 'Desktop + Mobile + Tablet + App',
-      features: ['7,000+ publications', '60+ languages', '100+ countries', 'Current issues only', 'Read offline after download'],
+      accountRequirements: t('digitalResources.pressReader.accountRequirements'),
+      deviceSupport: t('digitalResources.pressReader.deviceSupport'),
+      features: [t('digitalResources.pressReader.feature1'), t('digitalResources.pressReader.feature2'), t('digitalResources.pressReader.feature3'), t('digitalResources.pressReader.feature4'), t('digitalResources.pressReader.feature5')],
       offlineAccess: true,
       privacyPolicyUrl: 'https://www.pressreader.com/privacy-policy',
       usageGuide: {
         service: 'PressReader',
-        getStarted: ['Visit pressreader.com or download the PressReader app', 'Connect through our library for free access', 'Browse 7,000+ newspapers and magazines from around the world'],
-        dataRemoval: 'No personal account is created. Access is controlled by your library card. No data to remove.',
+        getStarted: [t('digitalResources.pressReader.guideStep1'), t('digitalResources.pressReader.guideStep2'), t('digitalResources.pressReader.guideStep3')],
+        dataRemoval: t('digitalResources.pressReader.dataRemoval'),
       },
     },
     {
       name: 'Consumer Reports',
       description: t('digitalResources.unbiasedProductReviewsAndRatings'),
       icon: ClipboardCheck,
-      details: 'Full access to Consumer Reports product testing, reviews, and buying guides. Covers electronics, appliances, cars, health, and more.',
-      timeEstimate: '2 minutes',
+      details: t('digitalResources.consumerReports.details'),
+      timeEstimate: t('digitalResources.consumerReports.timeEstimate'),
       difficulty: 'easy',
-      accountRequirements: 'Library card number only',
-      deviceSupport: 'Desktop + Mobile',
-      features: ['Unbiased product testing', 'Detailed buying guides', 'Car reviews & reliability ratings', 'Health & food safety reports'],
+      accountRequirements: t('digitalResources.consumerReports.accountRequirements'),
+      deviceSupport: t('digitalResources.consumerReports.deviceSupport'),
+      features: [t('digitalResources.consumerReports.feature1'), t('digitalResources.consumerReports.feature2'), t('digitalResources.consumerReports.feature3'), t('digitalResources.consumerReports.feature4')],
       offlineAccess: false,
       privacyPolicyUrl: 'https://www.consumerreports.org/cro/customerservice/privacy-policy/highlights/index.htm',
       usageGuide: {
         service: 'Consumer Reports',
-        getStarted: ['Access Consumer Reports through the library website', 'No login needed when on the library network', 'Search product reviews, ratings, and buying guides'],
-        dataRemoval: 'No personal account is created. Access is provided through the library. No data to remove.',
+        getStarted: [t('digitalResources.consumerReports.guideStep1'), t('digitalResources.consumerReports.guideStep2'), t('digitalResources.consumerReports.guideStep3')],
+        dataRemoval: t('digitalResources.consumerReports.dataRemoval'),
       },
     },
     {
       name: 'LinkedIn Learning',
       description: t('digitalResources.professionalDevelopmentCoursesInBusiness'),
       icon: GraduationCap,
-      details: 'Unlimited access to thousands of video courses. Earn certificates of completion.',
-      timeEstimate: '5 minutes',
+      details: t('digitalResources.linkedinLearning.details'),
+      timeEstimate: t('digitalResources.linkedinLearning.timeEstimate'),
       difficulty: 'easy',
-      accountRequirements: 'Library card + LinkedIn account (free)',
-      deviceSupport: 'Desktop + Mobile + App',
-      features: ['Unlimited courses', 'Certificates of completion', 'Expert instructors', 'Business, tech, creative content', 'Download for offline viewing'],
+      accountRequirements: t('digitalResources.linkedinLearning.accountRequirements'),
+      deviceSupport: t('digitalResources.linkedinLearning.deviceSupport'),
+      features: [t('digitalResources.linkedinLearning.feature1'), t('digitalResources.linkedinLearning.feature2'), t('digitalResources.linkedinLearning.feature3'), t('digitalResources.linkedinLearning.feature4'), t('digitalResources.linkedinLearning.feature5')],
       offlineAccess: true,
       privacyPolicyUrl: 'https://www.linkedin.com/legal/privacy-policy',
       usageGuide: {
         service: 'LinkedIn Learning',
-        getStarted: ['Visit the library website and find LinkedIn Learning', 'Create or connect your LinkedIn account', 'Browse 16,000+ courses in business, tech, and creative skills'],
-        dataRemoval: 'Log into LinkedIn > Account > Manage your account > Learning > Settings > Remove LinkedIn Learning. Certificates you earned remain on your profile.',
+        getStarted: [t('digitalResources.linkedinLearning.guideStep1'), t('digitalResources.linkedinLearning.guideStep2'), t('digitalResources.linkedinLearning.guideStep3')],
+        dataRemoval: t('digitalResources.linkedinLearning.dataRemoval'),
       },
     },
     {
       name: 'Mango Languages',
       description: t('digitalResources.learnLanguagesWithConversationBased'),
       icon: Languages,
-      details: 'Interactive lessons focus on practical conversation skills. Includes ESL courses.',
-      timeEstimate: '10 minutes',
+      details: t('digitalResources.mangoLanguages.details'),
+      timeEstimate: t('digitalResources.mangoLanguages.timeEstimate'),
       difficulty: 'medium',
-      accountRequirements: 'Library card number only',
-      deviceSupport: 'Desktop + Mobile + App',
-      features: ['70+ languages', 'Conversation-based', 'ESL courses', 'Progress tracking', 'Mobile app available'],
+      accountRequirements: t('digitalResources.mangoLanguages.accountRequirements'),
+      deviceSupport: t('digitalResources.mangoLanguages.deviceSupport'),
+      features: [t('digitalResources.mangoLanguages.feature1'), t('digitalResources.mangoLanguages.feature2'), t('digitalResources.mangoLanguages.feature3'), t('digitalResources.mangoLanguages.feature4'), t('digitalResources.mangoLanguages.feature5')],
       offlineAccess: true,
       privacyPolicyUrl: 'https://mangolanguages.com/legal/privacy-policy/',
       usageGuide: {
         service: 'Mango Languages',
-        getStarted: ['Visit mangolanguages.com or download the Mango app', 'Sign in with your library card number', 'Choose from 70+ languages and start your first lesson'],
-        dataRemoval: 'Contact Mango Languages support to request account deletion. Your progress data will be removed.',
+        getStarted: [t('digitalResources.mangoLanguages.guideStep1'), t('digitalResources.mangoLanguages.guideStep2'), t('digitalResources.mangoLanguages.guideStep3')],
+        dataRemoval: t('digitalResources.mangoLanguages.dataRemoval'),
       },
     },
     {
       name: 'Ancestry Library Edition',
       description: t('digitalResources.billionsOfGenealogyRecordsFor'),
       icon: ScrollText,
-      badge: 'In-library only',
+      badge: t('digitalResources.ancestryLibrary.badge'),
       badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
-      details: 'Access historical records, family trees, and DNA insights. Must be used on library computers.',
-      timeEstimate: '5 minutes',
+      details: t('digitalResources.ancestryLibrary.details'),
+      timeEstimate: t('digitalResources.ancestryLibrary.timeEstimate'),
       difficulty: 'medium',
-      accountRequirements: 'None - access through library computers only',
-      deviceSupport: 'In-library computers only',
-      features: ['Billions of genealogy records', 'Historical documents', 'Family tree builder', 'DNA matches', 'Expert guidance'],
+      accountRequirements: t('digitalResources.ancestryLibrary.accountRequirements'),
+      deviceSupport: t('digitalResources.ancestryLibrary.deviceSupport'),
+      features: [t('digitalResources.ancestryLibrary.feature1'), t('digitalResources.ancestryLibrary.feature2'), t('digitalResources.ancestryLibrary.feature3'), t('digitalResources.ancestryLibrary.feature4'), t('digitalResources.ancestryLibrary.feature5')],
       offlineAccess: false,
       privacyPolicyUrl: 'https://www.ancestrylibrary.com/c/legal/privacystatement',
       exitStrategy: {
@@ -465,7 +468,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* Use-case guide - replaces the old single-option decision helper */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5">
         <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 text-center">
-          What do you need? We'll point you there.
+          {t('digitalResources.useCaseGuide.heading')}
         </h2>
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {useCaseGuide.map(item => (
@@ -481,7 +484,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
           ))}
         </dl>
         <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center mt-4">
-          No single vendor. No single point of failure. No one between you and what you need.
+          {t('digitalResources.useCaseGuide.noSingleVendorNote')}
         </p>
       </div>
 
@@ -496,10 +499,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
           </div>
           <div className="flex-1">
             <span className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
-              Browse & Stream Now
+              {t('digitalResources.browseStreamNow')}
             </span>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              Search our streaming catalogs, check out content, and manage your digital borrowing - all in one place.
+              {t('digitalResources.browseStreamNowDesc')}
             </p>
           </div>
           <ArrowRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors flex-shrink-0" aria-hidden="true" />
@@ -511,11 +514,11 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <div className="flex items-center gap-2 mb-4">
           <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 id="essentials-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            The Essentials
+            {t('digitalResources.theEssentials')}
           </h2>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          Open-source and indie alternatives that replace expensive vendor subscriptions. Click any card for the honest details.
+          {t('digitalResources.theEssentialsDesc')}
         </p>
         <div className="space-y-3">
           {startHereResources.map(resource => (
@@ -532,13 +535,13 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* Everything Else */}
       <section aria-labelledby="go-deeper-heading">
         <h2 id="go-deeper-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Go Deeper
+          {t('digitalResources.goDeeper')}
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          Music you keep forever. Languages you actually learn. Professional skills that get you hired. All free.
+          {t('digitalResources.goDeeperDesc')}
         </p>
         <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-6 italic">
-          These resources are funded in part by the State Library of Ohio through state and federal grants.
+          {t('digitalResources.goDeeperGrant')}
         </p>
         <div className="space-y-3">
           {otherResources.length > 0 ? (
@@ -552,7 +555,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
             ))
           ) : (
             <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
-              No resources found in this category.
+              {t('digitalResources.noResourcesFound')}
             </div>
           )}
         </div>
@@ -561,7 +564,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* Reassurance for overwhelmed users */}
       <div className="text-center py-4">
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
-          You don't need to use all of these. Start with one. Or start with a book — they're still the best technology we've ever invented.
+          {t('digitalResources.reassurance')}
         </p>
       </div>
 
@@ -570,7 +573,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
         <div>
           <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">
-            <strong>About our numbers:</strong> We have access to thousands of eBooks through the Metis Library shared catalog and our Indie Authors program. eBook licenses are often much more expensive than print copies and can expire after a set number of checkouts or time period, so we can't always buy unlimited access. Some services use monthly checkout limits instead of waitlists. We list these limits so you know what to expect.
+            <strong>{t('digitalResources.aboutOurNumbers')}</strong> {t('digitalResources.aboutOurNumbersText')}
           </p>
         </div>
       </div>
@@ -581,16 +584,16 @@ export default function DigitalResourcesPage(): React.ReactElement {
           <Shield aria-hidden="true" className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
           <div className="space-y-3">
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              Why We Chose Open Content
+              {t('digitalResources.whyWeChoseOpenContent')}
             </h2>
             <div className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 space-y-3">
               <p>
-                <strong>{t('digitalResources.wePrioritizeOpenSourceIndie')}</strong> Metis Library is built for libraries, by libraries - no corporate middlemen taking a cut. Our Indie Author program pays writers directly. These choices mean more of your tax dollars go to content, not vendor profits.
+                <strong>{t('digitalResources.wePrioritizeOpenSourceIndie')}</strong> {t('digitalResources.openContentMetisDesc')}
               </p>
               <p>
-                <strong>{t('digitalResources.ourPositionOnAiContent')}</strong> We believe human creativity deserves human voices. Our Indie Author catalog is curated by real library staff, not algorithms.{' '}
+                <strong>{t('digitalResources.ourPositionOnAiContent')}</strong> {t('digitalResources.openContentAiDesc')}{' '}
                 <Link to="/about/ai-policy" className="text-green-700 dark:text-green-300 hover:underline font-medium">
-                  Read our full AI position &rarr;
+                  {t('digitalResources.readFullAiPosition')} &rarr;
                 </Link>
               </p>
             </div>
@@ -605,20 +608,20 @@ export default function DigitalResourcesPage(): React.ReactElement {
           <div className="space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                Looking for our old digital platforms?
+                {t('digitalResources.lookingForOldPlatforms')}
               </h2>
               <span className="text-xs font-medium text-green-700 dark:text-green-400 bg-green-100 dark:bg-green-900/40 px-2 py-0.5 rounded-full">
-                Transition completed March 2026
+                {t('digitalResources.transitionCompleted')}
               </span>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              We moved to open-source and indie alternatives. The costs of commercial digital media platforms were unsustainable and the value kept shrinking. Rather than keep paying more for less, we reinvested those dollars in Metis Library, our Indie Author program, and MakerSpace 3.0.
+              {t('digitalResources.oldPlatformExplanation')}
             </p>
 
             <p className="text-sm mt-2">
-              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 italic mr-2">Completed March 2026</span>
+              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 italic mr-2">{t('digitalResources.completedMarch2026')}</span>
               <Link to="/about/digital-transition" className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline">
-                Read the full transition plan &rarr;
+                {t('digitalResources.readFullTransitionPlan')} &rarr;
               </Link>
             </p>
           </div>
@@ -627,8 +630,8 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
       {/* CrossLink to AI Tools */}
       <CrossLink
-        text="Looking for AI-powered writing help, book recommendations, or other smart tools?"
-        linkText="Explore our AI Tools"
+        text={t('digitalResources.crossLinkAiTools')}
+        linkText={t('digitalResources.crossLinkAiToolsLink')}
         href="/ai"
       />
 
@@ -637,11 +640,11 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <div className="flex items-center justify-center gap-2 mb-2">
           <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
           <h2 id="faq-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            The Questions Nobody Asks
+            {t('digitalResources.faqHeading')}
           </h2>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          We answer them anyway
+          {t('digitalResources.faqSubheading')}
         </p>
         <div className="grid md:grid-cols-2 gap-4">
           {faqs.map(faq => (
@@ -656,7 +659,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
                     {' '}
                     <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">
                       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                      {(faq as any).linkText || 'Learn more'} &rarr;
+                      {(faq as any).linkText || t('digitalResources.learnMore')} &rarr;
                     </Link>
                   </>
                 )}
@@ -673,24 +676,24 @@ export default function DigitalResourcesPage(): React.ReactElement {
             <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex-1">
               <h2 id="build-heading" className="text-2xl sm:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-                Stop Renting. Start Building.
+                {t('digitalResources.stopRentingStartBuilding')}
               </h2>
               <p className="text-base text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-                Why pay monthly for tools you could own? Our hands-on workshops teach you to build custom AI assistants, automate your workflow, and solve real problems with code. No experience needed.
+                {t('digitalResources.stopRentingDesc')}
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
                 <a
                   href="/events/ai-tools-class"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
                 >
-                  Explore AI Tools Class
+                  {t('digitalResources.exploreAiToolsClass')}
                   <ArrowRight className="w-5 h-5" aria-hidden="true" />
                 </a>
                 <a
                   href="/events"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl transition-colors border border-lsc-border dark:border-lsc-brown focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
                 >
-                  See All Events
+                  {t('digitalResources.seeAllEvents')}
                 </a>
               </div>
             </div>

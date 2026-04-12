@@ -17,22 +17,14 @@ export type { CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'
 // Copy (kept for screen reader live region)
 // ---------------------------------------------------------------------------
 
-const CATALOG_COPY = {
-  loadingResults: 'Loading results...',
-  noFilterMatches: 'No matches for your current filters. Clear one filter or try a broader keyword.',
-  noSearchMatches: 'No matches for your search. Try a broader keyword.',
-  singleResult: '1 item found. Open it to view availability and details.',
-  multiResultNextStep: 'Use filters or open an item for details.',
-} as const
-
-function getGentleResultsMessage(total: number, hasFilters: boolean): string {
+function getGentleResultsMessage(total: number, hasFilters: boolean, t: (key: string, params?: Record<string, unknown>) => string): string {
   if (total === 0) {
-    return hasFilters ? CATALOG_COPY.noFilterMatches : CATALOG_COPY.noSearchMatches
+    return hasFilters ? t('catalog.noFilterMatches') : t('catalog.noSearchMatches')
   }
   if (total === 1) {
-    return CATALOG_COPY.singleResult
+    return t('catalog.singleResult')
   }
-  return `${formatResultsCount(total)}. ${CATALOG_COPY.multiResultNextStep}`
+  return `${formatResultsCount(total)}. ${t('catalog.multiResultNextStep')}`
 }
 
 // ---------------------------------------------------------------------------
@@ -152,9 +144,9 @@ export default function CatalogPage(): React.ReactElement {
       {/* Screen reader live region */}
       <div role="status" aria-live="assertive" aria-atomic="true" className="sr-only">
         {isLoading
-          ? CATALOG_COPY.loadingResults
+          ? t('catalog.loadingResults')
           : data && (activeQuery || hasActiveFilters)
-            ? getGentleResultsMessage(data.total, hasActiveFilters)
+            ? getGentleResultsMessage(data.total, hasActiveFilters, t)
             : ''}
       </div>
 
