@@ -1343,7 +1343,37 @@
     "undo": "Undo",
     "upload": "Upload",
     "view": "View",
-    "yes": "Yes"
+    "yes": "Yes",
+    "toast": {
+      "staffAccessRequired": "Staff access required",
+      "adminAccessRequired": "Admin access required",
+      "authenticationRequired": "Authentication required",
+      "notAuthenticated": "User not authenticated",
+      "operationSuccess": "Operation successful",
+      "operationFailed": "Operation failed",
+      "saved": "Saved successfully",
+      "deleted": "Deleted successfully",
+      "created": "Created successfully",
+      "updated": "Updated successfully",
+      "loadingFailed": "Failed to load. Please try again.",
+      "searchFailed": "Search failed",
+      "filtersApplied": "Filters applied",
+      "filtersReset": "Filters reset",
+      "titleRequired": "Title is required",
+      "statusUpdated": "Status updated",
+      "configurationSaved": "Configuration saved",
+      "settingsSaved": "Settings saved successfully",
+      "bookReturned": "Book returned",
+      "ebookReturned": "Ebook returned",
+      "requestCancelled": "Request cancelled",
+      "templateCreated": "Template created",
+      "templateDeleted": "Template deleted",
+      "templateUpdated": "Template updated",
+      "alertResolved": "Alert resolved",
+      "alertAcknowledged": "Alert acknowledged",
+      "comingSoon": "This program is coming soon! Check back later.",
+      "requestCreated": "Request created successfully"
+    }
   },
   "contact": {
     "address": "Address",
@@ -2517,6 +2547,72 @@
     "toggleReadStatusFocusMode": "Toggle read status (focus mode)",
     "viewDetailsFocusMode": "View details (focus mode)"
   },
+  "toast": {
+    "commentAdded": "Comment added successfully",
+    "commentDeleted": "Comment deleted successfully",
+    "commentUpdated": "Comment updated successfully",
+    "replyAdded": "Reply added successfully",
+    "committeeCreated": "Committee created successfully",
+    "committeeUpdated": "Committee updated successfully",
+    "committeeDeleted": "Committee deleted successfully",
+    "committeeDissolved": "Committee dissolved successfully",
+    "motionSubmitted": "Motion submitted successfully",
+    "motionUpdated": "Motion updated successfully",
+    "motionSeconded": "Motion seconded successfully",
+    "motionWithdrawn": "Motion withdrawn",
+    "motionTabled": "Motion tabled",
+    "documentCreated": "Document created successfully",
+    "documentUpdated": "Document updated successfully",
+    "documentDeleted": "Document deleted successfully",
+    "documentPublished": "Document published successfully",
+    "documentArchived": "Document archived successfully",
+    "meetingScheduled": "Meeting scheduled successfully",
+    "meetingUpdated": "Meeting updated successfully",
+    "meetingDeleted": "Meeting deleted successfully",
+    "invoiceApproved": "Invoice approved",
+    "invoiceDisputed": "Invoice disputed",
+    "invoiceReconciled": "Invoice reconciled",
+    "invoiceBatchReconciled": "Reconciled {total} invoices: {matched} matched, {partial} partial, {disputed} disputed",
+    "invoiceAutoApproved": "Auto-approved {approved} of {processed} invoices",
+    "invoiceDetailLoadFailed": "Failed to load invoice details",
+    "invoiceLoadFailed": "Failed to load invoices",
+    "itemsReceived": "Items received successfully",
+    "holdPlaced": "Hold placed successfully",
+    "holdFailed": "Failed to place hold",
+    "checkoutSuccess": "Checked out: {itemTitle}",
+    "checkoutFailed": "Checkout failed",
+    "holdPlacedSuccess": "Hold placed successfully",
+    "resolutionActionCompleted": "Resolution action completed",
+    "paymentRecorded": "Payment of {amount} recorded successfully",
+    "paymentExceedsBalance": "Payment amount cannot exceed balance of {balance}",
+    "paymentFailed": "Failed to process payment",
+    "fineWaived": "Fine waived successfully",
+    "fineWaiveFailed": "Failed to waive fine",
+    "depositRecorded": "{amount} deposited successfully",
+    "depositFailed": "Deposit failed",
+    "refundProcessed": "{amount} refunded successfully",
+    "refundFailed": "Refund failed",
+    "operationFailed": "Operation failed",
+    "operationSuccess": "Operation completed successfully",
+    "finesWaivedBulk": "Waived {count} fines totaling {amount}",
+    "patronsExported": "Exported {count} patrons",
+    "authenticationRequired": "Authentication required",
+    "reasonRequired": "Reason is required",
+    "reasonTooShort": "Reason must be at least 3 characters",
+    "confirmationRequired": "Please type \"{amount}\" to confirm this high-value waiver",
+    "copiedToClipboard": "Copied to clipboard",
+    "failedToCopy": "Could not copy to clipboard",
+    "failedToUpdate": "Failed to update",
+    "failedToLoad": "Failed to load",
+    "saveFailed": "Failed to save",
+    "deleteFailed": "Failed to delete",
+    "deletionRequestFailed": "Failed to request deletion",
+    "deletionCancelFailed": "Failed to cancel deletion",
+    "settingsUpdated": "Settings updated",
+    "settingsReset": "Reset to standard settings",
+    "presetApplied": "Applied \"{presetName}\" settings",
+    "fineWaivedAmount": "Fine of {amount} has been waived"
+  },
   "ourStory": {
     "achievements": "Celebrating Our Achievements",
     "achievementsSub": "Every milestone is made possible by our community. Here are some moments we're proud of.",
@@ -3651,7 +3747,13 @@
     "adminReadingPrograms": {
       "staffOrAdminAccessRequired": "Staff or admin access required",
       "createEditAndManageLibrary": "Create, edit, and manage library reading programs",
-      "failedToLoadProgramsPlease": "Failed to load programs. Please try again."
+      "failedToLoadProgramsPlease": "Failed to load programs. Please try again.",
+      "toast": {
+        "created": "Program created successfully",
+        "updated": "Program updated successfully",
+        "deleted": "Program deleted successfully",
+        "deleteFailed": "Failed to delete program"
+      }
     },
     "adminRecommendations": {
       "matchesItemsWithSimilarSubjects": "Matches items with similar subjects, topics, and categories",
@@ -5609,7 +5711,28 @@
   },
   "staffPatronSegmentation": {
     "subjectAndMessageAreRequired": "Subject and message are required",
-    "leaveEmptyForUnlimited": "Leave empty for unlimited"
+    "leaveEmptyForUnlimited": "Leave empty for unlimited",
+    "toast": {
+      "staffAccessRequired": "Staff access required",
+      "loadTagsFailed": "Failed to load tags",
+      "loadGroupsFailed": "Failed to load groups",
+      "nameRequired": "Name is required",
+      "tagUpdated": "Tag updated successfully",
+      "tagCreated": "Tag created successfully",
+      "saveTagFailed": "Failed to save tag",
+      "tagDeleted": "Tag deleted successfully",
+      "deleteTagFailed": "Failed to delete tag",
+      "groupUpdated": "Group updated successfully",
+      "groupCreated": "Group created successfully",
+      "saveGroupFailed": "Failed to save group",
+      "groupDeleted": "Group deleted successfully",
+      "deleteGroupFailed": "Failed to delete group",
+      "loadGroupDetailsFailed": "Failed to load group details",
+      "messageSent": "Message sent to {count} members",
+      "sendMessageFailed": "Failed to send message",
+      "membersExported": "Members exported successfully",
+      "exportMembersFailed": "Failed to export members"
+    }
   },
   "staffPatrons": {
     "searchAndManageLibraryPatrons": "Search and manage library patrons",
@@ -5681,7 +5804,22 @@
     "noDeclineTemplatesYetCreate": "No decline templates yet. Create one above.",
     "reasonShownToPatron": "Reason (shown to patron)...",
     "reasonForAllSelectedShown": "Reason for all selected (shown to patrons)...",
-    "linkToPurchaseOrder": "Link to Purchase Order"
+    "linkToPurchaseOrder": "Link to Purchase Order",
+    "toast": {
+      "requestApproved": "Request approved",
+      "approveFailed": "Failed to approve",
+      "requestDeclined": "Request declined",
+      "declineFailed": "Failed to decline",
+      "bulkApproved": "Approved {succeeded} of {total} requests",
+      "bulkApproveFailed": "Bulk approve failed",
+      "bulkDeclined": "Declined {succeeded} of {total} requests",
+      "bulkDeclineFailed": "Bulk decline failed",
+      "addedToSelectionList": "Added to selection list",
+      "addToSelectionListFailed": "Failed to add to selection list",
+      "templateCreated": "Template created",
+      "templateDeleted": "Template deleted",
+      "deleteTemplateFailed": "Failed to delete"
+    }
   },
   "staffRFID": {
     "pleaseSelectAReaderEnter": "Please select a reader, enter patron ID, and scan at least one tag",
@@ -5790,7 +5928,21 @@
     "failedToUpdateStatus": "Failed to update status",
     "failedToDeleteGoal": "Failed to delete goal",
     "noActiveStrategicPlanHas": "No active strategic plan has been published yet.",
-    "noGoalsDefinedYet": "No goals defined yet."
+    "noGoalsDefinedYet": "No goals defined yet.",
+    "toast": {
+      "goalsReordered": "Goals reordered",
+      "planUpdated": "Plan updated",
+      "planCreated": "Plan created",
+      "goalUpdated": "Goal updated",
+      "goalCreated": "Goal created",
+      "goalDeleted": "Goal deleted",
+      "milestoneUpdated": "Milestone updated",
+      "milestoneCreated": "Milestone created",
+      "milestoneDeleted": "Milestone deleted",
+      "planExported": "Plan exported",
+      "exportFailed": "Failed to export",
+      "planImported": "Plan imported"
+    }
   },
   "streaming": {
     "failedToLoadStreamingData": "Failed to load streaming data",
@@ -7746,6 +7898,21 @@
       "previous": "Previous",
       "submit": "Complete Session",
       "cancel": "Cancel"
+    }
+  },
+  "adminAISettings": {
+    "toast": {
+      "configurationSaved": "Configuration saved",
+      "modelPullStarted": "Model {model} pull started",
+      "guardrailUpdated": "Guardrail updated",
+      "guardrailCreated": "Guardrail created",
+      "guardrailDeleted": "Guardrail deleted",
+      "modelUpdated": "Model updated",
+      "usageLimitUpdated": "Usage limit updated",
+      "usageLimitCreated": "Usage limit created",
+      "usageLimitDeleted": "Usage limit deleted",
+      "toolToggled": "Tool {action}",
+      "toolUpdated": "Tool updated"
     }
   }
 }

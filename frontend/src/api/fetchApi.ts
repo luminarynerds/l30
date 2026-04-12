@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Legacy fetch wrapper */
 import { getAccessToken } from '../utils/tokenStore';
 import { API_BASE } from '@/api/types'
 

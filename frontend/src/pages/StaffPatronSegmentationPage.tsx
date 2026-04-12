@@ -105,7 +105,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
   // Auth check
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('staffPatronSegmentation.toast.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -121,7 +121,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       })
       setTags(response.tags)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load tags")
+      toast.error(error instanceof Error ? error.message : t('staffPatronSegmentation.toast.loadTagsFailed'))
     } finally {
       setIsLoading(false)
     }
@@ -138,7 +138,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       })
       setGroups(response.groups)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load groups")
+      toast.error(error instanceof Error ? error.message : t('staffPatronSegmentation.toast.loadGroupsFailed'))
     } finally {
       setIsLoading(false)
     }
@@ -157,7 +157,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
   // Tag handlers
   const handleSaveTag = async () => {
     if (!token || !tagForm.name.trim()) {
-      toast.error("Name is required")
+      toast.error(t('staffPatronSegmentation.toast.nameRequired'))
       return
     }
     setIsSaving(true)
@@ -169,20 +169,20 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           description: tagForm.description.trim() || undefined,
           is_active: tagForm.is_active,
         }))
-        toast.success("Tag updated successfully")
+        toast.success(t('staffPatronSegmentation.toast.tagUpdated'))
       } else {
         await createTag(token, clean({
           name: tagForm.name.trim(),
           color: tagForm.color,
           description: tagForm.description.trim() || undefined,
         }))
-        toast.success("Tag created successfully")
+        toast.success(t('staffPatronSegmentation.toast.tagCreated'))
       }
       setModalType(null)
       resetTagForm()
       fetchTags()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to save tag")
+      toast.error(error instanceof Error ? error.message : t('staffPatronSegmentation.toast.saveTagFailed'))
     } finally {
       setIsSaving(false)
     }
@@ -193,12 +193,12 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
     setIsDeleting(true)
     try {
       await deleteTag(token, deletingItem.id)
-      toast.success("Tag deleted successfully")
+      toast.success(t('staffPatronSegmentation.toast.tagDeleted'))
       setShowDeleteConfirm(false)
       setDeletingItem(null)
       fetchTags()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to delete tag")
+      toast.error(error instanceof Error ? error.message : t('staffPatronSegmentation.toast.deleteTagFailed'))
     } finally {
       setIsDeleting(false)
     }
@@ -207,7 +207,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
   // Group handlers
   const handleSaveGroup = async () => {
     if (!token || !groupForm.name.trim()) {
-      toast.error("Name is required")
+      toast.error(t('staffPatronSegmentation.toast.nameRequired'))
       return
     }
     setIsSaving(true)
@@ -220,7 +220,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           ...(groupForm.max_members ? { max_members: groupForm.max_members } : {}),
           is_active: groupForm.is_active,
         }))
-        toast.success("Group updated successfully")
+        toast.success(t('staffPatronSegmentation.toast.groupUpdated'))
       } else {
         await createGroup(token, clean({
           name: groupForm.name.trim(),
@@ -228,13 +228,13 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           allow_self_join: groupForm.allow_self_join,
           ...(groupForm.max_members ? { max_members: groupForm.max_members } : {}),
         }))
-        toast.success("Group created successfully")
+        toast.success(t('staffPatronSegmentation.toast.groupCreated'))
       }
       setModalType(null)
       resetGroupForm()
       fetchGroups()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to save group")
+      toast.error(error instanceof Error ? error.message : t('staffPatronSegmentation.toast.saveGroupFailed'))
     } finally {
       setIsSaving(false)
     }
@@ -245,7 +245,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
     setIsDeleting(true)
     try {
       await deleteGroup(token, deletingItem.id)
-      toast.success("Group deleted successfully")
+      toast.success(t('staffPatronSegmentation.toast.groupDeleted'))
       setShowDeleteConfirm(false)
       setDeletingItem(null)
       if (selectedGroup?.id === deletingItem.id) {
@@ -253,7 +253,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       }
       fetchGroups()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to delete group")
+      toast.error(error instanceof Error ? error.message : t('staffPatronSegmentation.toast.deleteGroupFailed'))
     } finally {
       setIsDeleting(false)
     }
@@ -267,7 +267,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       const stats = await getGroupStats(token, groupId)
       setGroupStats(stats)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load group details")
+      toast.error(error instanceof Error ? error.message : t('staffPatronSegmentation.toast.loadGroupDetailsFailed'))
     }
   }
 
@@ -282,11 +282,11 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
         subject: messageForm.subject.trim(),
         message: messageForm.message.trim(),
       })
-      toast.success(`Message sent to ${response.recipient_count} members`)
+      toast.success(t('staffPatronSegmentation.toast.messageSent', { count: response.recipient_count }))
       setModalType(null)
       setMessageForm({ subject: "", message: "" })
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to send message")
+      toast.error(error instanceof Error ? error.message : t('staffPatronSegmentation.toast.sendMessageFailed'))
     } finally {
       setIsSaving(false)
     }
@@ -303,9 +303,9 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       a.download = `${data.group_name.replace(/\+/g, "_")}_members.json`
       a.click()
       URL.revokeObjectURL(url)
-      toast.success("Members exported successfully")
+      toast.success(t('staffPatronSegmentation.toast.membersExported'))
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to export members")
+      toast.error(error instanceof Error ? error.message : t('staffPatronSegmentation.toast.exportMembersFailed'))
     }
   }
 

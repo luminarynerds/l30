@@ -53,14 +53,13 @@ export async function addFavorite(token: string, catalogItemId: number): Promise
     if (isApiError(error)) {
       // Provide specific error messages based on status code
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const apiError = error as any
       let message = error.detail || 'Failed to add favorite'
 
-      if (apiError.status === 400 && message.includes('Already')) {
+      if (error.status === 400 && message.includes('Already')) {
         message = 'This item is already in your favorites'
-      } else if (apiError.status === 404) {
+      } else if (error.status === 404) {
         message = 'Item not found in catalog'
-      } else if (apiError.status >= 500) {
+      } else if (error.status >= 500) {
         message = 'Server error while adding favorite. Please try again.'
       } else if (!message || message === 'Unknown error') {
         message = 'Failed to add favorite. Please try again.'
@@ -82,12 +81,11 @@ export async function removeFavorite(token: string, catalogItemId: number): Prom
   } catch (error: unknown) {
     if (isApiError(error)) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const apiError = error as any
       let message = error.detail || 'Failed to remove favorite'
 
-      if (apiError.status === 404) {
+      if (error.status === 404) {
         message = 'This item is not in your favorites'
-      } else if (apiError.status >= 500) {
+      } else if (error.status >= 500) {
         message = 'Server error while removing favorite. Please try again.'
       } else if (!message || message === 'Unknown error') {
         message = 'Failed to remove favorite. Please try again.'

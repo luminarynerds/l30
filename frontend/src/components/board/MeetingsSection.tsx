@@ -12,6 +12,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 import ConfirmDialog from '../ConfirmDialog'
 import MeetingForm from './MeetingForm'
 import MeetingDetailModal from './MeetingDetailModal'
@@ -40,6 +41,7 @@ export default function MeetingsSection({
   token,
   userRole,
 }: MeetingsSectionProps): React.ReactElement {
+  const { t } = useTranslation()
   const [meetings, setMeetings] = useState<BoardMeeting[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -88,7 +90,7 @@ export default function MeetingsSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/meetings`, formData)
-      toast.success('Meeting scheduled successfully')
+      toast.success(t('toast.meetingScheduled'))
       setShowForm(false)
       await fetchMeetings()
     } catch (_err) {
@@ -105,7 +107,7 @@ export default function MeetingsSection({
     try {
       setSubmitting(true)
       await api.put(`${API_BASE}/board/meetings/${editingMeeting.id}`, formData)
-      toast.success('Meeting updated successfully')
+      toast.success(t('toast.meetingUpdated'))
       setEditingMeeting(null)
       await fetchMeetings()
     } catch (_err) {
@@ -122,7 +124,7 @@ export default function MeetingsSection({
     try {
       setSubmitting(true)
       await api.delete(`${API_BASE}/board/meetings/${deleteConfirm.id}`)
-      toast.success('Meeting deleted successfully')
+      toast.success(t('toast.meetingDeleted'))
       setDeleteConfirm(null)
       await fetchMeetings()
     } catch (_err) {

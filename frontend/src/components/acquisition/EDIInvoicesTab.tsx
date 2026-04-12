@@ -138,7 +138,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
     setActionLoadingId(invoiceId)
     try {
       await reconcileInvoice(invoiceId)
-      toast.success("Invoice reconciled")
+      toast.success(t('toast.invoiceReconciled'))
       loadInvoices()
     } catch (err) {
       toast.error(
@@ -153,7 +153,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
     setActionLoadingId(invoiceId)
     try {
       await approveInvoice(invoiceId)
-      toast.success("Invoice approved")
+      toast.success(t('toast.invoiceApproved'))
       loadInvoices()
     } catch (err) {
       toast.error(
@@ -168,9 +168,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
     setBatchReconciling(true)
     try {
       const result = await batchReconcileInvoices()
-      toast.success(
-        `Reconciled ${result.total_processed} invoices: ${result.matched} matched, ${result.partial_match} partial, ${result.disputed} disputed`
-      )
+      toast.success(t('toast.invoiceBatchReconciled', { total: result.total_processed, matched: result.matched, partial: result.partial_match, disputed: result.disputed }))
       loadInvoices()
     } catch (err) {
       toast.error(
@@ -185,9 +183,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
     setAutoApproving(true)
     try {
       const result = await autoApproveInvoices()
-      toast.success(
-        `Auto-approved ${result.approved} of ${result.processed} invoices`
-      )
+      toast.success(t('toast.invoiceAutoApproved', { approved: result.approved, processed: result.processed }))
       loadInvoices()
     } catch (err) {
       toast.error(
@@ -222,7 +218,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
     setIsSubmittingDispute(true)
     try {
       await disputeInvoice(disputeTarget.id, disputeReason.trim())
-      toast.success("Invoice disputed")
+      toast.success(t('toast.invoiceDisputed'))
       setDisputeTarget(null)
       setDisputeReason("")
       loadInvoices()

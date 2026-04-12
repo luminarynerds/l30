@@ -128,7 +128,7 @@ export default function MotionsSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/motions`, formData)
-      toast.success('Motion submitted successfully')
+      toast.success(t('toast.motionSubmitted'))
       setShowForm(false)
       await fetchMotions()
     } catch (_err) {
@@ -145,7 +145,7 @@ export default function MotionsSection({
     try {
       setSubmitting(true)
       await api.put(`${API_BASE}/board/motions/${editingMotion.id}`, formData)
-      toast.success('Motion updated successfully')
+      toast.success(t('toast.motionUpdated'))
       setEditingMotion(null)
       await fetchMotions()
     } catch (_err) {
@@ -162,7 +162,7 @@ export default function MotionsSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/motions/${actionConfirm.motion.id}/second`)
-      toast.success('Motion seconded successfully')
+      toast.success(t('toast.motionSeconded'))
       setActionConfirm(null)
       await fetchMotions()
     } catch (_err) {
@@ -179,7 +179,7 @@ export default function MotionsSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/motions/${actionConfirm.motion.id}/withdraw`)
-      toast.success('Motion withdrawn')
+      toast.success(t('toast.motionWithdrawn'))
       setActionConfirm(null)
       await fetchMotions()
     } catch (_err) {
@@ -196,7 +196,7 @@ export default function MotionsSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/motions/${actionConfirm.motion.id}/table`)
-      toast.success('Motion tabled')
+      toast.success(t('toast.motionTabled'))
       setActionConfirm(null)
       await fetchMotions()
     } catch (_err) {

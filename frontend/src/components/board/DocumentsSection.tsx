@@ -117,7 +117,7 @@ export default function DocumentsSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/documents`, formData)
-      toast.success('Document created successfully')
+      toast.success(t('toast.documentCreated'))
       setShowForm(false)
       await fetchDocuments()
     } catch (err: unknown) {
@@ -134,7 +134,7 @@ export default function DocumentsSection({
     try {
       setSubmitting(true)
       await api.delete(`${API_BASE}/board/documents/${deleteConfirm.id}`)
-      toast.success('Document deleted successfully')
+      toast.success(t('toast.documentDeleted'))
       setDeleteConfirm(null)
       await fetchDocuments()
     } catch (err: unknown) {
@@ -151,7 +151,7 @@ export default function DocumentsSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/documents/${publishConfirm.id}/publish`, {})
-      toast.success('Document published successfully')
+      toast.success(t('toast.documentPublished'))
       setPublishConfirm(null)
       await fetchDocuments()
     } catch (err: unknown) {
@@ -168,7 +168,7 @@ export default function DocumentsSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/documents/${archiveConfirm.id}/archive`, {})
-      toast.success('Document archived successfully')
+      toast.success(t('toast.documentArchived'))
       setArchiveConfirm(null)
       await fetchDocuments()
     } catch (err: unknown) {

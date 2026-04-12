@@ -4,6 +4,7 @@ import FocusTrap from 'focus-trap-react'
 import { waiveFine } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 /** Waivers above this amount require typing the amount to confirm. */
 const HIGH_VALUE_WAIVER_THRESHOLD = 50.0
@@ -25,6 +26,7 @@ export function WaiveFineModal({
   patronId: _patronId,
   fineId,
 }: WaiveFineModalProps) {
+  const { t } = useTranslation()
   const [reason, setReason] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [confirmAmount, setConfirmAmount] = useState('')
@@ -45,17 +47,17 @@ export function WaiveFineModal({
       e.preventDefault()
 
       if (!reason.trim()) {
-        toast.error('Please provide a reason for waiving the fine')
+        toast.error(t('toast.reasonRequired'))
         return
       }
 
       if (reason.trim().length < 3) {
-        toast.error('Reason must be at least 3 characters')
+        toast.error(t('toast.reasonTooShort'))
         return
       }
 
       if (isHighValue && !amountConfirmed) {
-        toast.error(`Please type "${Number(balance).toFixed(2)}" to confirm this high-value waiver`)
+        toast.error(t('toast.confirmationRequired', { amount: Number(balance).toFixed(2) }))
         return
       }
 
@@ -63,17 +65,17 @@ export function WaiveFineModal({
       try {
         const token = getAccessToken()
         if (!token) {
-          toast.error('Authentication required')
+          toast.error(t('toast.authenticationRequired'))
           return
         }
 
         await waiveFine(token, fineId, { reason: reason.trim() })
 
-        toast.success(`Fine of $${Number(balance).toFixed(2)} has been waived`)
+        toast.success(t('toast.fineWaivedAmount', { amount: `$${Number(balance).toFixed(2)}` }))
         onWaiveSuccess?.()
         onClose()
       } catch (error: unknown) {
-        toast.error(error instanceof Error ? error.message : 'Failed to waive fine')
+        toast.error(error instanceof Error ? error.message : t('toast.fineWaiveFailed'))
       } finally {
         setIsProcessing(false)
       }

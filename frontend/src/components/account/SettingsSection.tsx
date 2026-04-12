@@ -102,7 +102,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
         last_name: profileData.last_name,
         phone: profileData.phone || null,
       })
-      toast.success('Profile updated successfully')
+      toast.success(t('toast.operationSuccess'))
       setIsEditingProfile(false)
     } catch (_err) {
       toast.error(t('components.account.settingsSection.failedToUpdateProfile'))
@@ -169,7 +169,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
       await loadEligibility()
     } catch (err: unknown) {
       const error = err as { message?: string }
-      toast.error(error.message || 'Failed to request deletion')
+      toast.error(error.message || t('toast.deletionRequestFailed'))
     } finally {
       setIsDeleting(false)
     }
@@ -183,7 +183,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
       await loadEligibility()
     } catch (err: unknown) {
       const error = err as { message?: string }
-      toast.error(error.message || 'Failed to cancel deletion')
+      toast.error(error.message || t('toast.deletionCancelFailed'))
     } finally {
       setIsCancelling(false)
     }

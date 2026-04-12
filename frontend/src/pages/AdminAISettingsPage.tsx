@@ -385,7 +385,7 @@ export default function AdminAISettingsPage() {
     setSaving(true);
     try {
       await api.put(`/api/v1/admin/ai/configs/${configKey}`, { config_value: configValue });
-      toast.success("Configuration saved");
+      toast.success(t('adminAISettings.toast.configurationSaved'));
       fetchCoreData();
     } catch { toast.error(t('admin.adminAISettings.failedToSaveConfiguration')); }
     finally { setSaving(false); }
@@ -412,7 +412,7 @@ export default function AdminAISettingsPage() {
     setPulling(true);
     try {
       await api.post(`/api/v1/admin/ai/ollama/pull-model?model_name=${encodeURIComponent(pullModelName)}`);
-      toast.success(`Model ${pullModelName} pull started`);
+      toast.success(t('adminAISettings.toast.modelPullStarted', { model: pullModelName }));
       setPullModelName("");
       pullRefreshTimeoutRef.current = setTimeout(fetchCoreData, 5000);
     } catch (err: unknown) {
@@ -428,10 +428,10 @@ export default function AdminAISettingsPage() {
     try {
       if (editingGuardrail.id) {
         await api.put(`/api/v1/admin/ollama/guardrails/${editingGuardrail.id}`, editingGuardrail);
-        toast.success("Guardrail updated");
+        toast.success(t('adminAISettings.toast.guardrailUpdated'));
       } else {
         await api.post("/api/v1/admin/ollama/guardrails", editingGuardrail);
-        toast.success("Guardrail created");
+        toast.success(t('adminAISettings.toast.guardrailCreated'));
       }
       setEditingGuardrail(null);
       fetchGuardrails();
@@ -442,7 +442,7 @@ export default function AdminAISettingsPage() {
   const deleteGuardrail = async (id: number) => {
     try {
       await api.delete(`/api/v1/admin/ollama/guardrails/${id}`);
-      toast.success("Guardrail deleted");
+      toast.success(t('adminAISettings.toast.guardrailDeleted'));
       fetchGuardrails();
     } catch { toast.error(t('admin.adminAISettings.failedToDeleteGuardrail')); }
   };
@@ -454,7 +454,7 @@ export default function AdminAISettingsPage() {
     try {
       if (editingModel.id) {
         await api.put(`/api/v1/admin/ollama/models/allowlist/${editingModel.id}`, editingModel);
-        toast.success("Model updated");
+        toast.success(t('adminAISettings.toast.modelUpdated'));
       } else {
         await api.post("/api/v1/admin/ollama/models/allowlist", editingModel);
         toast.success(t('admin.adminAISettings.modelAddedToAllowlist'));
@@ -480,10 +480,10 @@ export default function AdminAISettingsPage() {
     try {
       if (editingLimit.id) {
         await api.put(`/api/v1/admin/ollama/usage-limits/${editingLimit.id}`, editingLimit);
-        toast.success("Usage limit updated");
+        toast.success(t('adminAISettings.toast.usageLimitUpdated'));
       } else {
         await api.post("/api/v1/admin/ollama/usage-limits", editingLimit);
-        toast.success("Usage limit created");
+        toast.success(t('adminAISettings.toast.usageLimitCreated'));
       }
       setEditingLimit(null);
       fetchUsageLimits();
@@ -494,7 +494,7 @@ export default function AdminAISettingsPage() {
   const deleteUsageLimit = async (id: number) => {
     try {
       await api.delete(`/api/v1/admin/ollama/usage-limits/${id}`);
-      toast.success("Usage limit deleted");
+      toast.success(t('adminAISettings.toast.usageLimitDeleted'));
       fetchUsageLimits();
     } catch { toast.error(t('admin.adminAISettings.failedToDeleteUsageLimit')); }
   };
@@ -503,7 +503,7 @@ export default function AdminAISettingsPage() {
   const toggleTool = async (toolId: string, enabled: boolean) => {
     try {
       await api.put(`/api/v1/admin/ollama/tools/${toolId}/toggle?enabled=${enabled}`, {});
-      toast.success(`Tool ${enabled ? "enabled" : "disabled"}`);
+      toast.success(t('adminAISettings.toast.toolToggled', { action: enabled ? 'enabled' : 'disabled' }));
       fetchAiTools();
     } catch { toast.error(t('admin.adminAISettings.failedToToggleTool')); }
   };
@@ -522,7 +522,7 @@ export default function AdminAISettingsPage() {
         in_library_only: editingTool.in_library_only,
         requires_auth: editingTool.requires_auth,
       });
-      toast.success("Tool updated");
+      toast.success(t('adminAISettings.toast.toolUpdated'));
       setEditingTool(null);
       fetchAiTools();
     } catch { toast.error(t('admin.adminAISettings.failedToUpdateTool')); }

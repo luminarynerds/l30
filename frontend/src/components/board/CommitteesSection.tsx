@@ -102,7 +102,7 @@ export default function CommitteesSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/committees`, formData)
-      toast.success('Committee created successfully')
+      toast.success(t('toast.committeeCreated'))
       setShowForm(false)
       await fetchCommittees()
     } catch (_err) {
@@ -119,7 +119,7 @@ export default function CommitteesSection({
     try {
       setSubmitting(true)
       await api.put(`${API_BASE}/board/committees/${editingCommittee.id}`, formData)
-      toast.success('Committee updated successfully')
+      toast.success(t('toast.committeeUpdated'))
       setEditingCommittee(null)
       await fetchCommittees()
     } catch (_err) {
@@ -136,7 +136,7 @@ export default function CommitteesSection({
     try {
       setSubmitting(true)
       await api.delete(`${API_BASE}/board/committees/${deleteConfirm.id}`)
-      toast.success('Committee deleted successfully')
+      toast.success(t('toast.committeeDeleted'))
       setDeleteConfirm(null)
       await fetchCommittees()
     } catch (_err) {
@@ -153,7 +153,7 @@ export default function CommitteesSection({
     try {
       setSubmitting(true)
       await api.post(`${API_BASE}/board/committees/${dissolveConfirm.id}/dissolve?reason=Committee dissolved by administrator`)
-      toast.success('Committee dissolved successfully')
+      toast.success(t('toast.committeeDissolved'))
       setDissolveConfirm(null)
       await fetchCommittees()
     } catch (_err) {
