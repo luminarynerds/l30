@@ -6280,7 +6280,48 @@
   "knowledgeBase": {
     "thanksForYourFeedback": "Thanks for your feedback!",
     "couldNotRecordFeedback": "Could not record feedback",
-    "findAnswersGuidesAndRecommendations": "Find answers, guides, and recommendations"
+    "findAnswersGuidesAndRecommendations": "Find answers, guides, and recommendations",
+    "title": "Base de conocimientos",
+    "allCategories": "Todas las categorías",
+    "allTypes": "Todos los tipos",
+    "noArticlesFound": "No se encontraron artículos.",
+    "noFaqsFound": "No se encontraron preguntas frecuentes.",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {page} de {total}",
+    "foundHelpful": "{count} lo encontraron útil",
+    "helpfulCount": "Útil ({count})",
+    "viewsCount": "{count} visualizaciones",
+    "findSimilarBooks": "Encontrar libros similares",
+    "lovedABook": "¿Le gustó un libro? Ingrese su título o autor para encontrar lecturas similares.",
+    "ifYouLiked": "Si le gustó \"{title}\" de {author}",
+    "byAuthor": "de {author}",
+    "noRecommendationsFound": "No se encontraron recomendaciones. Intente una búsqueda diferente.",
+    "tabs": {
+      "allArticles": "Todos los artículos",
+      "faqs": "Preguntas frecuentes",
+      "readAlikes": "Lecturas similares"
+    },
+    "entryType": {
+      "faq": "Pregunta frecuente",
+      "guide": "Guía",
+      "policy": "Política",
+      "howTo": "Cómo hacerlo",
+      "readAlike": "Lectura similar"
+    },
+    "category": {
+      "accountMembership": "Cuenta y membresía",
+      "borrowingReturns": "Préstamos y devoluciones",
+      "digitalResources": "Recursos digitales",
+      "eventsPrograms": "Eventos y programas",
+      "services": "Servicios",
+      "policies": "Políticas",
+      "technologyHelp": "Ayuda tecnológica",
+      "readingPrograms": "Programas de lectura",
+      "aiTools": "Herramientas de IA",
+      "learningCourses": "Aprendizaje y cursos",
+      "indieCatalog": "Catálogo independiente"
+    }
   },
   "labs": {
     "canYouSpotAiGenerated": "Can you spot AI-generated images? Test your eye against the machines.",

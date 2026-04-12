@@ -6199,7 +6199,48 @@
   "knowledgeBase": {
     "thanksForYourFeedback": "Thanks for your feedback!",
     "couldNotRecordFeedback": "Could not record feedback",
-    "findAnswersGuidesAndRecommendations": "Find answers, guides, and recommendations"
+    "findAnswersGuidesAndRecommendations": "Find answers, guides, and recommendations",
+    "title": "Knowledge Base",
+    "allCategories": "All Categories",
+    "allTypes": "All Types",
+    "noArticlesFound": "No articles found.",
+    "noFaqsFound": "No FAQs found.",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {total}",
+    "foundHelpful": "{count} found helpful",
+    "helpfulCount": "Helpful ({count})",
+    "viewsCount": "{count} views",
+    "findSimilarBooks": "Find Similar Books",
+    "lovedABook": "Loved a book? Enter its title or author to find similar reads.",
+    "ifYouLiked": "If you liked \"{title}\" by {author}",
+    "byAuthor": "by {author}",
+    "noRecommendationsFound": "No recommendations found. Try a different search.",
+    "tabs": {
+      "allArticles": "All Articles",
+      "faqs": "FAQs",
+      "readAlikes": "Read-Alikes"
+    },
+    "entryType": {
+      "faq": "FAQ",
+      "guide": "Guide",
+      "policy": "Policy",
+      "howTo": "How-To",
+      "readAlike": "Read-Alike"
+    },
+    "category": {
+      "accountMembership": "Account & Membership",
+      "borrowingReturns": "Borrowing & Returns",
+      "digitalResources": "Digital Resources",
+      "eventsPrograms": "Events & Programs",
+      "services": "Services",
+      "policies": "Policies",
+      "technologyHelp": "Technology Help",
+      "readingPrograms": "Reading Programs",
+      "aiTools": "AI Tools",
+      "learningCourses": "Learning & Courses",
+      "indieCatalog": "Indie Catalog"
+    }
   },
   "labs": {
     "canYouSpotAiGenerated": "Can you spot AI-generated images? Test your eye against the machines.",
