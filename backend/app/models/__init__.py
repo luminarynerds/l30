@@ -31,6 +31,7 @@ from .digital_access import (
 from .overflow_purchase import OverflowPurchase, OverflowPurchaseStatus
 from .collectible_card import CollectibleCard, CardEdition
 from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
+from .community_resource import CommunityResourceLink
 from .z3950_source import Z3950Source
 from .fine import Fine, FineStatus, FineType
 from .favorite import Favorite
@@ -1481,4 +1482,6 @@ __all__ = [
     'AuthorUpdateType', 'AuthorUpdate', 'UpdateReaction',
     'EditorialFeatureType', 'EditorialFeature',
     'IndiePlatformSetting',
+    # Community Resources
+    'CommunityResourceLink',
 ]
