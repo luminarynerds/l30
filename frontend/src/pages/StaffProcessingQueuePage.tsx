@@ -9,7 +9,7 @@ import {
 import toast from "react-hot-toast"
 import type { ProcessingQueueItem, QueueResponse } from "../api/processing-api"
 import * as processingApi from "../api/processing-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // ============ Constants ============
 
@@ -90,7 +90,7 @@ export default function StaffProcessingQueuePage() {
         return next
       })
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to advance item")
+      toast.error(err instanceof Error ? err.message : t('toast.staffProcessingQueue.failedToAdvanceItem'))
     } finally {
       setAdvancingIds((prev) => {
         const next = new Set(prev)
@@ -107,12 +107,12 @@ export default function StaffProcessingQueuePage() {
       const result = await processingApi.bulkAdvance(token, ids)
       const succeeded = result.results.filter((r) => !r.error).length
       const failed = result.results.filter((r) => r.error).length
-      if (succeeded > 0) toast.success(`Advanced ${succeeded} item${succeeded > 1 ? "s" : ""}`)
-      if (failed > 0) toast.error(`${failed} item${failed > 1 ? "s" : ""} failed`)
+      if (succeeded > 0) toast.success(t('toast.staffProcessingQueue.advancedSucceededItemsucceeded1s', { succeeded: succeeded, succeeded1s: succeeded > 1 ? "s" : "" }))
+      if (failed > 0) toast.error(t('toast.staffProcessingQueue.failedItemfailed1sFailed', { failed: failed, failed1s: failed > 1 ? "s" : "" }))
       setSelectedIds(new Set())
       await fetchQueue()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Bulk advance failed")
+      toast.error(err instanceof Error ? err.message : t('toast.staffProcessingQueue.bulkAdvanceFailed'))
     }
   }
 

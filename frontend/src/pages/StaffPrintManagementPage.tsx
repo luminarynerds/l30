@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface PrinterData {
   id: number
@@ -56,7 +56,7 @@ export default function StaffPrintManagementPage() {
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === 'patron')) {
-      toast.error('Staff access required')
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate('/account')
     }
   }, [authLoading, user, navigate])
@@ -91,7 +91,7 @@ export default function StaffPrintManagementPage() {
     try {
       await api.post(`/print/alerts/${alertId}/resolve`)
       setAlerts((prev) => prev.filter((a) => a.id !== alertId))
-      toast.success('Alert resolved')
+      toast.success(t('toast.adminLinkHealth.alertResolved'))
     } catch {
       toast.error(t('staffPrintManagement.failedToResolveAlert'))
     }

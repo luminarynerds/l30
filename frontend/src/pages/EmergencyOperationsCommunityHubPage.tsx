@@ -17,7 +17,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface HubData {
@@ -188,7 +188,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
     try {
       setIsSaving(true)
       await emergencyOperationsAPI.communityResourceHub.deactivateHub(hubId)
-      toast.success("Community hub deactivated")
+      toast.success(t('toast.emergencyOperationsCommunityHub.communityHubDeactivated'))
       loadHubs()
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -426,7 +426,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   type="text"
                   value={form.hub_name}
                   onChange={(e) => setForm({ ...form, hub_name: e.target.value })}
-                  placeholder="e.g., Main Library Emergency Hub"
+                  placeholder={t('placeholder.emergencyOperationsCommunityHub.egMainLibraryEmergency')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                 />
               </div>

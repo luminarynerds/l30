@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { listBillingRecords, recordPayment, type ConsortiumBilling, type BillingStatus } from '../api/consortium-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 type StatusFilter = 'all' | BillingStatus
@@ -128,7 +128,7 @@ export default function TreasurerDashboardPage() {
         setBillingRecords(records)
 
       } catch (err: unknown) {
-        toast.error(err instanceof Error ? err.message : 'Failed to load billing data')
+        toast.error(err instanceof Error ? err.message : t('toast.admin.failedToLoadBillingData'))
       } finally {
         setLoading(false)
       }
@@ -171,9 +171,9 @@ export default function TreasurerDashboardPage() {
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
 
-      toast.success(`Invoice downloaded as ${format.toUpperCase()}`)
+      toast.success(t('toast.treasurerDashboard.invoiceDownloadedAsTouppercase', { toUpperCase: format.toUpperCase() }))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to download invoice')
+      toast.error(err instanceof Error ? err.message : t('toast.treasurerDashboard.failedToDownloadInvoice'))
     } finally {
       setDownloadingId(null)
     }
@@ -216,9 +216,9 @@ export default function TreasurerDashboardPage() {
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
 
-      toast.success(`Exported ${filteredRecords.length} invoices`)
+      toast.success(t('toast.treasurerDashboard.exportedLengthInvoices', { length: filteredRecords.length }))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to export invoices')
+      toast.error(err instanceof Error ? err.message : t('toast.treasurerDashboard.failedToExportInvoices'))
     } finally {
       setDownloadingId(null)
     }
@@ -238,7 +238,7 @@ export default function TreasurerDashboardPage() {
 
       await recordPayment(token, paymentModal.billingId, paymentModal.paymentReference || undefined)
 
-      toast.success('Payment recorded successfully')
+      toast.success(t('toast.treasurerDashboard.paymentRecordedSuccessfully'))
       setPaymentModal({ isOpen: false, billingId: null, paymentReference: '', isProcessing: false })
 
       // Reload billing records
@@ -251,7 +251,7 @@ export default function TreasurerDashboardPage() {
 
       setBillingRecords(records)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to record payment')
+      toast.error(err instanceof Error ? err.message : t('toast.admin.failedToRecordPayment'))
     } finally {
       setPaymentModal((prev) => ({ ...prev, isProcessing: false }))
     }
@@ -387,8 +387,8 @@ export default function TreasurerDashboardPage() {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
               <input
                 type="text"
-                placeholder="Search invoices, members..."
-                aria-label="Search invoices, members"
+                placeholder={t('placeholder.treasurerDashboard.searchInvoicesMembers')}
+                aria-label={t('aria.treasurerDashboard.searchInvoicesMembers')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-12 pr-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
@@ -678,7 +678,7 @@ export default function TreasurerDashboardPage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g., Check #12345, Wire transfer ID, etc."
+                    placeholder={t('placeholder.treasurerDashboard.egCheck12345Wire')}
                     value={paymentModal.paymentReference}
                     onChange={(e) => setPaymentModal((prev) => ({ ...prev, paymentReference: e.target.value }))}
                     className="w-full px-4 py-2 bg-lsc-cream/50 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"

@@ -6,6 +6,7 @@ import { useCatalog } from './hooks/useCatalog'
 import { CatalogList } from './components/CatalogList'
 import { CatalogDetailModal } from './components/CatalogDetailModal'
 import { Search, BookOpen } from 'lucide-react'
+import { t } from '@/i18n'
 
 export default function StaffCatalogPage() {
   const { token } = useAuth()
@@ -66,8 +67,8 @@ export default function StaffCatalogPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
               <input
                 type="text"
-                placeholder="Search by title, author, ISBN, or barcode..."
-                aria-label="Search by title, author, ISBN, or barcode"
+                placeholder={t('placeholder.staffCataloging.searchByTitleAuthor')}
+                aria-label={t('aria.staffCataloging.searchByTitleAuthorIsbn')}
                 value={localSearchQuery}
                 onChange={(e) => setLocalSearchQuery(e.target.value)}
                 onKeyDown={handleKeyDown}

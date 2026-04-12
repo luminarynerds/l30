@@ -33,7 +33,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const MyBooksPage = lazy(() => import('./MyBooksPage'))
 import { fetchApi } from '@/lib/api-client'
@@ -522,7 +522,7 @@ export default function AccountPage(): React.ReactElement {
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="••••••••"
+                    placeholder={t('placeholder.account.input')}
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"

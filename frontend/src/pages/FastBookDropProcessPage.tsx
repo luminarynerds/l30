@@ -34,7 +34,7 @@ import {
   Zap,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface SessionData {
   id: number
@@ -201,7 +201,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   const handleStartSession = async () => {
     try {
       if (!user || !token) {
-        toast.error("User not authenticated")
+        toast.error(t('toast.fastBookDropProcess.userNotAuthenticated'))
         return
       }
 
@@ -224,7 +224,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
       setIsSessionActive(true)
       setSessionStartTime(new Date())
       setElapsedSeconds(0)
-      toast.success("Session started")
+      toast.success(t('toast.fastBookDropProcess.sessionStarted'))
       setTimeout(() => barcodeInputRef.current?.focus(), 100)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -243,9 +243,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
         ? Math.round((activeSession.total_items / elapsedSeconds) * 60)
         : 0
 
-      toast.success(
-        `Session ended. Processed ${activeSession.total_items} items at ${itemsPerMinute} items/min`
-      )
+      toast.success(t('toast.fastBookDropProcess.sessionEndedProcessedTotalitemsItems', { totalitems: activeSession.total_items, itemsPerMinute: itemsPerMinute }))
 
       setActiveSession(null)
       setIsSessionActive(false)
@@ -476,7 +474,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
                           setCurrentBarcode("")
                         }
                       }}
-                      placeholder="Ready to scan..."
+                      placeholder={t('placeholder.fastBookDropProcess.readyToScan')}
                       className="w-full px-4 py-3 text-2xl font-mono border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-lsc-orange focus:outline-none"
                       autoFocus
                       disabled={isProcessing}

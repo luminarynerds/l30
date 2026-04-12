@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { acknowledgePanicAlert, resolvePanicAlert } from '../api/panic-alert-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function StaffPanicAlertsPage(): React.ReactElement {
@@ -59,7 +59,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
     setAcknowledging((prev) => ({ ...prev, [alertId]: true }))
     try {
       await acknowledgePanicAlert(alertId)
-      toast.success('Alert acknowledged')
+      toast.success(t('toast.adminLinkHealth.alertAcknowledged'))
       await loadActiveAlerts()
     } catch (error: unknown) {
       toast.error(t('staffPanicAlerts.failedToAcknowledgeAlert'))
@@ -78,7 +78,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
     setResolving((prev) => ({ ...prev, [alertId]: true }))
     try {
       await resolvePanicAlert(alertId, resolutionNotes[alertId])
-      toast.success('Alert resolved')
+      toast.success(t('toast.adminLinkHealth.alertResolved'))
       setResolutionNotes((prev) => {
         const updated = { ...prev }
         delete updated[alertId]

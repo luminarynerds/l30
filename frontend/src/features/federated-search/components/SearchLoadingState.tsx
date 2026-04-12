@@ -9,6 +9,7 @@ import React, { useMemo } from 'react'
 import { Loader2, CheckCircle2, AlertCircle, Clock } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { SourceSearchStatus } from '../types/federated-search.types'
+import { t } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -137,7 +138,7 @@ export function SearchLoadingState({
       <div
         className="space-y-2"
         role="region"
-        aria-label="Search source status"
+        aria-label={t('aria.federated-search.searchSourceStatus')}
         aria-live="polite"
         aria-atomic="false"
       >

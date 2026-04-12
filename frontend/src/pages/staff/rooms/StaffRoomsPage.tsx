@@ -30,7 +30,8 @@ import {
 import { useRooms, useReservations, useRoomStats } from './hooks'
 
 import type { TabId } from './types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
+import { t } from '@/i18n'
 
 // Equipment modal component (kept in page since it's equipment-specific)
 function EquipmentFormModal({
@@ -80,7 +81,7 @@ function EquipmentFormModal({
               onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
               required
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-              placeholder="e.g., Projector, Whiteboard"
+              placeholder={t('placeholder.staffRooms.egProjectorWhiteboard')}
             />
           </div>
 
@@ -95,7 +96,7 @@ function EquipmentFormModal({
               onChange={(e) => setFormData((prev) => ({ ...prev, equipment_code: e.target.value }))}
               required
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-              placeholder="e.g., PROJ-001"
+              placeholder={t('placeholder.staffRooms.egProj001')}
             />
           </div>
 
@@ -109,7 +110,7 @@ function EquipmentFormModal({
               value={formData.category}
               onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-              placeholder="e.g., AV Equipment"
+              placeholder={t('placeholder.staffRooms.egAvEquipment')}
             />
           </div>
 
@@ -247,7 +248,7 @@ export default function StaffRoomsPage(): React.ReactElement {
     setIsSavingSettings(true)
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
-      toast.success('Settings saved successfully')
+      toast.success(t('toast.adminRecommendations.settingsSavedSuccessfully'))
       setSettingsSaved(true)
       setTimeout(() => setSettingsSaved(false), 2000)
     } catch {
@@ -271,7 +272,7 @@ export default function StaffRoomsPage(): React.ReactElement {
   // Check auth
   useEffect(() => {
     if (!authLoading && (!user || user.role === 'patron')) {
-      toast.error('Staff access required')
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate('/account')
     }
   }, [authLoading, user, navigate])
@@ -310,7 +311,7 @@ export default function StaffRoomsPage(): React.ReactElement {
       const data = await getStaffEquipment(token, includeInactive)
       setEquipmentData(data)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Failed to load equipment')
+      toast.error(error instanceof Error ? error.message : t('toast.staffRooms.failedToLoadEquipment'))
     } finally {
       setEquipmentLoading(false)
     }
@@ -330,16 +331,16 @@ export default function StaffRoomsPage(): React.ReactElement {
       try {
         if (editingEquipment) {
           await updateStaffEquipment(token, editingEquipment.id, data)
-          toast.success('Equipment updated successfully')
+          toast.success(t('toast.staffEquipment.equipmentUpdatedSuccessfully'))
         } else {
           await createStaffEquipment(token, data)
-          toast.success('Equipment created successfully')
+          toast.success(t('toast.staffEquipment.equipmentCreatedSuccessfully'))
         }
         setShowEquipmentModal(false)
         setEditingEquipment(null)
         refetchEquipment()
       } catch (error: unknown) {
-        toast.error(error instanceof Error ? error.message : 'Failed to save equipment')
+        toast.error(error instanceof Error ? error.message : t('toast.staffRooms.failedToSaveEquipment'))
       }
     },
     [token, editingEquipment, refetchEquipment]

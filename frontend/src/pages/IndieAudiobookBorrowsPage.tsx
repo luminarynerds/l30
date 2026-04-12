@@ -19,8 +19,9 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/card'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyStateCard } from '@/components/ui/EmptyState'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 interface BorrowCardProps {
   borrow: AudiobookBorrow
@@ -196,7 +197,7 @@ const BorrowCard: FC<BorrowCardProps> = ({
           initialPosition={borrow.playback_position_seconds}
           duration={borrow.audiobook_duration_seconds}
           onComplete={() => {
-            toast.success('Audiobook completed!')
+            toast.success(t('toast.indieAudiobookBorrows.audiobookCompleted'))
           }}
         />
       </div>
@@ -313,14 +314,14 @@ export function IndieAudiobookBorrowsPage() {
     mutationFn: (data: { borrowId: number; rating?: number; review?: string }) =>
       returnAudiobook(data.borrowId, data.rating, data.review),
     onSuccess: () => {
-      toast.success('Audiobook returned successfully!')
+      toast.success(t('toast.indieAudiobookBorrows.audiobookReturnedSuccessfully'))
       setShowReturnModal(null)
       setReturnRating(5)
       setReturnReview('')
       queryClient.invalidateQueries({ queryKey: ['audiobooks-borrows'] })
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to return audiobook')
+      toast.error(error.message || t('toast.indieAudiobookBorrows.failedToReturnAudiobook'))
     },
   })
 

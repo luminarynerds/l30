@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { IssuesTabProps } from "./types"
+import { t } from '@/i18n'
 
 export function IssuesTab({ series }: IssuesTabProps) {
   const [selectedSeriesId, setSelectedSeriesId] = useState<number | "">("")
@@ -51,7 +52,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
       const data = await listComicIssues(sid)
       setIssues(data)
     } catch {
-      toast.error("Failed to load issues")
+      toast.error(t('toast.issuesTab.failedToLoadIssues'))
     }
     setIsLoading(false)
   }, [])
@@ -82,7 +83,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
 
   const handleQuickAdd = async () => {
     if (!quickForm.series_id || !quickForm.issue_number.trim() || !quickForm.catalog_item_id.trim()) {
-      toast.error("Series, issue number, and catalog item ID are required")
+      toast.error(t('toast.issuesTab.seriesIssueNumberAndCatalog'))
       return
     }
     setIsSaving(true)
@@ -96,7 +97,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
         ...(quickForm.page_count ? { page_count: Number(quickForm.page_count) } : {}),
         ...(quickForm.publication_date ? { publication_date: quickForm.publication_date } : {}),
       })
-      toast.success(`Issue #${quickForm.issue_number} added`)
+      toast.success(t('toast.issuesTab.issueIssuenumberAdded', { issuenumber: quickForm.issue_number }))
       setQuickForm({ series_id: "", catalog_item_id: "", issue_number: "", issue_title: "", isbn: "", page_count: "", publication_date: "" })
       if (selectedSeriesId === Number(quickForm.series_id)) {
         loadIssues(Number(quickForm.series_id))
@@ -110,13 +111,13 @@ export function IssuesTab({ series }: IssuesTabProps) {
 
   const handleCreateIssue = async () => {
     if (!form.series_id || !form.issue_number?.trim() || !form.catalog_item_id) {
-      toast.error("Series, issue number, and catalog item ID are required")
+      toast.error(t('toast.issuesTab.seriesIssueNumberAndCatalog'))
       return
     }
     setIsSaving(true)
     try {
       await createComicIssue(form as ComicIssueCreate)
-      toast.success(`Issue #${form.issue_number} created`)
+      toast.success(t('toast.issuesTab.issueIssuenumberCreated', { issuenumber: form.issue_number }))
       setShowForm(false)
       setForm({ issue_number: "", catalog_item_id: 0, is_annual: false, is_special: false, has_variant_covers: false, is_part_of_crossover: false, is_color: true })
       if (selectedSeriesId === form.series_id) loadIssues(form.series_id)
@@ -162,35 +163,35 @@ export function IssuesTab({ series }: IssuesTabProps) {
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Issue Number *</label>
               <input type="text" value={quickForm.issue_number}
                 onChange={e => setQuickForm(prev => ({ ...prev, issue_number: e.target.value }))}
-                placeholder="e.g., 1, 1A, Annual 2024"
+                placeholder={t('placeholder.issuesTab.eg11aAnnual')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Catalog Item ID *</label>
               <input type="number" value={quickForm.catalog_item_id}
                 onChange={e => setQuickForm(prev => ({ ...prev, catalog_item_id: e.target.value }))}
-                placeholder="Catalog item ID"
+                placeholder={t('placeholder.issuesTab.catalogItemId')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Issue Title</label>
               <input type="text" value={quickForm.issue_title}
                 onChange={e => setQuickForm(prev => ({ ...prev, issue_title: e.target.value }))}
-                placeholder="Optional story title"
+                placeholder={t('placeholder.issuesTab.optionalStoryTitle')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">ISBN</label>
               <input type="text" value={quickForm.isbn}
                 onChange={e => setQuickForm(prev => ({ ...prev, isbn: e.target.value }))}
-                placeholder="978-..."
+                placeholder={t('placeholder.issuesTab.978')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Page Count</label>
               <input type="number" value={quickForm.page_count}
                 onChange={e => setQuickForm(prev => ({ ...prev, page_count: e.target.value }))}
-                placeholder="e.g., 32"
+                placeholder={t('placeholder.issuesTab.eg32')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500" />
             </div>
           </div>
@@ -220,56 +221,56 @@ export function IssuesTab({ series }: IssuesTabProps) {
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Issue Number *</label>
               <input type="text" value={form.issue_number || ""}
                 onChange={e => setForm(prev => ({ ...prev, issue_number: e.target.value }))}
-                placeholder="e.g., 1, 1A, Annual 2024"
+                placeholder={t('placeholder.issuesTab.eg11aAnnual')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Catalog Item ID *</label>
               <input type="number" value={form.catalog_item_id || ""}
                 onChange={e => setForm(prev => ({ ...prev, catalog_item_id: Number(e.target.value) }))}
-                placeholder="Catalog item ID"
+                placeholder={t('placeholder.issuesTab.catalogItemId')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Issue Title</label>
               <input type="text" value={form.issue_title || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { issue_title: e.target.value } : {}) }))}
-                placeholder="Story arc title"
+                placeholder={t('placeholder.issuesTab.storyArcTitle')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Variant Designation</label>
               <input type="text" value={form.variant_designation || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { variant_designation: e.target.value } : {}) }))}
-                placeholder="e.g., A, B, Director's Cut"
+                placeholder={t('placeholder.issuesTab.egABDirectors')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Cover Date</label>
               <input type="text" value={form.cover_date || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { cover_date: e.target.value } : {}) }))}
-                placeholder="e.g., January 2024"
+                placeholder={t('placeholder.issuesTab.egJanuary2024')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">ISBN</label>
               <input type="text" value={form.isbn || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { isbn: e.target.value } : {}) }))}
-                placeholder="978-..."
+                placeholder={t('placeholder.issuesTab.978')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">UPC Code</label>
               <input type="text" value={form.upc_code || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { upc_code: e.target.value } : {}) }))}
-                placeholder="UPC barcode"
+                placeholder={t('placeholder.issuesTab.upcBarcode')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Page Count</label>
               <input type="number" value={form.page_count || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { page_count: Number(e.target.value) } : {}) }))}
-                placeholder="e.g., 32"
+                placeholder={t('placeholder.issuesTab.eg32')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
@@ -290,7 +291,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Crossover Event</label>
               <input type="text" value={form.crossover_event || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { crossover_event: e.target.value } : {}) }))}
-                placeholder="e.g., Secret Wars, Civil War"
+                placeholder={t('placeholder.issuesTab.egSecretWarsCivil')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div className="flex flex-col gap-2 pt-2">
@@ -325,7 +326,7 @@ export function IssuesTab({ series }: IssuesTabProps) {
               <textarea value={form.story_synopsis || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { story_synopsis: e.target.value } : {}) }))}
                 rows={3}
-                placeholder="Summary of the story in this issue..."
+                placeholder={t('placeholder.issuesTab.summaryOfTheStory')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>

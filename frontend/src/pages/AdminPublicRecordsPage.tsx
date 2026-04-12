@@ -22,7 +22,7 @@ import {
   User,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface PublicRecordsRequest {
   id: number
@@ -78,7 +78,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["staff", "admin", "super_admin", "director"].includes(user.role))) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -151,7 +151,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
         }),
       })
       if (!response.ok) throw new Error("Failed to create request")
-      toast.success("Request created successfully")
+      toast.success(t('toast.adminLawEnforcement.requestCreatedSuccessfully'))
       setShowCreateModal(false)
       setNewRequest({
         requester_name: "",
@@ -180,7 +180,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
         body: JSON.stringify({ status: newStatus }),
       })
       if (!response.ok) throw new Error("Failed to update status")
-      toast.success("Status updated")
+      toast.success(t('toast.adminMaterialCosts.statusUpdated'))
       fetchRequests()
       fetchStats()
     } catch (_error: unknown) {

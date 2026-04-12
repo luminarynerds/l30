@@ -24,7 +24,7 @@ import {
   logReading,
 } from '@/api/reading-gamification-api'
 import { useAuth } from '@/contexts/AuthContext'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type TabType = 'overview' | 'leaderboard' | 'achievements' | 'community'
 type LeaderboardPeriod = 'day' | 'week' | 'month' | 'year' | 'all'
@@ -76,7 +76,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
   const logMutation = useMutation({
     mutationFn: logReading,
     onSuccess: () => {
-      toast.success('Reading logged!')
+      toast.success(t('toast.readingGamification.readingLogged'))
       queryClient.invalidateQueries({ queryKey: ['reading'] })
       setShowLogModal(false)
       setLogMinutes('')
@@ -429,7 +429,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     onChange={(e) => setLogMinutes(e.target.value)}
                     required
                     min="1"
-                    placeholder="30"
+                    placeholder={t('placeholder.readingLogEntryForm.30')}
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>

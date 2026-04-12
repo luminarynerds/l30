@@ -23,7 +23,8 @@
 import { WifiOff, RefreshCw, Cloud, AlertCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { BRIEF_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
+import { t } from '@/i18n'
 
 export interface NetworkErrorProps {
   /** Type of network error */
@@ -136,7 +137,7 @@ export function NetworkError({
             <button
               onClick={handleRetry}
               className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 hover:bg-white/20 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-              aria-label="Retry connection"
+              aria-label={t('aria.ui.retryConnection')}
             >
               <RefreshCw className="w-4 h-4" />
               Retry
@@ -200,7 +201,7 @@ export function NetworkError({
               onClick={handleRetry}
               disabled={isRetrying}
               className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-              aria-label="Retry connection"
+              aria-label={t('aria.ui.retryConnection')}
             >
               <RefreshCw className={`w-5 h-5 ${isRetrying ? 'animate-spin' : ''}`} aria-hidden="true" />
               {isRetrying ? 'Retrying...' : 'Try again'}
@@ -241,7 +242,7 @@ export function NetworkError({
                 onClick={handleRetry}
                 disabled={isRetrying}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
-                aria-label="Retry connection"
+                aria-label={t('aria.ui.retryConnection')}
               >
                 <RefreshCw className={`w-4 h-4 ${isRetrying ? 'animate-spin' : ''}`} aria-hidden="true" />
                 {isRetrying ? 'Retrying...' : 'Try again'}

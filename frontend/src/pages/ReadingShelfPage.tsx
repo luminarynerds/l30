@@ -16,6 +16,7 @@ import QuickLogFAB from '@/components/shelf/QuickLogFAB'
 import QuickLogSheet from '@/components/shelf/QuickLogSheet'
 import ConfettiCelebration from '@/components/shelf/ConfettiCelebration'
 import ShelfPreferences from '@/components/shelf/ShelfPreferences'
+import { t } from '@/i18n'
 
 export default function ReadingShelfPage() {
   const { user } = useAuth()
@@ -79,7 +80,7 @@ export default function ReadingShelfPage() {
         </div>
         <button
           onClick={() => setPrefsOpen(!prefsOpen)}
-          aria-label="Shelf preferences"
+          aria-label={t('aria.readingShelf.shelfPreferences')}
           className="w-8 h-8 rounded-full border border-lsc-border dark:border-earth-600 flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:border-lsc-orange transition-colors"
         >
           <Settings className="w-4 h-4" aria-hidden="true" />

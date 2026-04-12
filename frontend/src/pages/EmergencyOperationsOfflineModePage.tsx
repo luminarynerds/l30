@@ -17,7 +17,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function EmergencyOperationsOfflineModePage(): React.ReactElement {
   const { t } = useTranslation()
@@ -406,7 +406,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
                 <textarea
                   value={activateForm.reason}
                   onChange={(e) => setActivateForm({ ...activateForm, reason: e.target.value })}
-                  placeholder="e.g., Power outage, Internet connectivity issue, System maintenance"
+                  placeholder={t('placeholder.emergencyOperationsOfflineMode.egPowerOutageInternet')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-lsc-orange outline-none"
                   rows={3}
                 />

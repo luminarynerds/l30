@@ -35,7 +35,7 @@ import { useUnifiedAccessibility } from '../../features/accessibility'
 import { PRESETS } from '../../lib/neurodivergent-presets'
 import type { SettingsPreset } from '../../types/neurodivergent-settings'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface SettingToggleProps {
   label: string
@@ -367,7 +367,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
                     {preset.name}
                   </span>
                   {currentPreset === preset.id && (
-                    <Check className="w-4 h-4 text-lsc-orange" aria-label="Currently active" />
+                    <Check className="w-4 h-4 text-lsc-orange" aria-label={t('aria.account.currentlyActive')} />
                   )}
                 </div>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">

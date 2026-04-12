@@ -14,7 +14,7 @@ import {
   indieEbookReviewResponseAPI,
   type CreateReviewResponseRequest,
 } from '@/api/review-response-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface ResponseComposerDialogProps {
   isOpen: boolean
@@ -125,7 +125,7 @@ export default function ResponseComposerDialog({
             <button
               onClick={onClose}
               className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-              aria-label="Close dialog"
+              aria-label={t('aria.responseComposerDialog.closeDialog')}
             >
               <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
             </button>

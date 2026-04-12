@@ -9,6 +9,7 @@ import { BulkAction, useBulkSelection } from "../../components/staff/BulkOperati
 import { Tag, MapPin } from "lucide-react"
 import toast from "react-hot-toast"
 import { CATALOGING_DRAFT_KEY, emptyForm, type FormData } from "./constants"
+import { t } from '@/i18n'
 
 export function useStaffCataloging() {
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -65,7 +66,7 @@ export function useStaffCataloging() {
   // Auth guard
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -112,7 +113,7 @@ export function useStaffCataloging() {
       setCurrentPage(page)
       setSelectedIds([])
     } catch {
-      toast.error("Search failed")
+      toast.error(t('toast.selectionList.searchFailed'))
     } finally {
       setIsSearching(false)
     }
@@ -168,7 +169,7 @@ export function useStaffCataloging() {
   // Z39.50 search
   const handleZ3950Search = async () => {
     if (!formData.isbn && !formData.title) {
-      toast.error("Enter an ISBN or title to search")
+      toast.error(t('toast.useStaffCataloging.enterAnIsbnOrTitle'))
       return
     }
     setIsSearchingZ3950(true)
@@ -185,7 +186,7 @@ export function useStaffCataloging() {
         toast(result.hint || "No records found in Library of Congress")
       }
     } catch {
-      toast.error("Z39.50 search failed")
+      toast.error(t('toast.useStaffCataloging.z3950SearchFailed'))
     } finally {
       setIsSearchingZ3950(false)
     }
@@ -205,7 +206,7 @@ export function useStaffCataloging() {
     }))
     setShowZ3950Search(false)
     setZ3950Results([])
-    toast.success("Record imported from Library of Congress")
+    toast.success(t('toast.useStaffCataloging.recordImportedFromLibraryOf'))
   }
 
   // Fetch cover for current item
@@ -216,12 +217,12 @@ export function useStaffCataloging() {
       const updated = await fetchCoverForItem(token, editingItem.id)
       if (updated.cover_url) {
         setFormData(prev => ({ ...prev, cover_url: updated.cover_url || "" }))
-        toast.success("Cover fetched successfully")
+        toast.success(t('toast.useStaffCataloging.coverFetchedSuccessfully'))
       } else {
         toast("No cover found for this item")
       }
     } catch {
-      toast.error("Failed to fetch cover")
+      toast.error(t('toast.useStaffCataloging.failedToFetchCover'))
     } finally {
       setIsFetchingCover(false)
     }
@@ -334,7 +335,7 @@ export function useStaffCataloging() {
     e.preventDefault()
     if (!token) return
     if (!formData.title.trim()) {
-      toast.error("Title is required")
+      toast.error(t('toast.acquisition.titleIsRequired'))
       return
     }
 
@@ -382,15 +383,15 @@ export function useStaffCataloging() {
 
       if (editingItem) {
         await updateCatalogItem(token, editingItem.id, payload)
-        toast.success("Item updated")
+        toast.success(t('toast.useStaffCataloging.itemUpdated'))
       } else {
         await createCatalogItem(token, payload)
-        toast.success("Item created")
+        toast.success(t('toast.useStaffCataloging.itemCreated'))
       }
       closeForm()
       handleSearch(currentPage)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Unable to save. Please try again.")
+      toast.error(_err instanceof Error ? _err.message : t('toast.useStaffCataloging.unableToSavePleaseTry'))
     } finally {
       setIsSaving(false)
     }
@@ -401,11 +402,11 @@ export function useStaffCataloging() {
     setIsDeleting(true)
     try {
       await deleteCatalogItem(token, deleteConfirm.id)
-      toast.success("Item deleted")
+      toast.success(t('toast.useStaffCataloging.itemDeleted'))
       setDeleteConfirm(null)
       handleSearch(currentPage)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Unable to delete. Please try again.")
+      toast.error(_err instanceof Error ? _err.message : t('toast.useStaffCataloging.unableToDeletePleaseTry'))
     } finally {
       setIsDeleting(false)
     }
@@ -422,12 +423,12 @@ export function useStaffCataloging() {
       const result = await bulkUpdateCatalogItems(token, bulkModal.ids, updatePayload)
       await handleSearch(currentPage)
       if (result.failure_count === 0) {
-        toast.success(`Updated ${result.success_count} items`)
+        toast.success(t('toast.useStaffCataloging.updatedSuccesscountItems', { successcount: result.success_count }))
       } else {
-        toast.error(`${result.failure_count} items failed to update`)
+        toast.error(t('toast.useStaffCataloging.failurecountItemsFailedToUpdate', { failurecount: result.failure_count }))
       }
     } catch {
-      toast.error("Bulk update failed")
+      toast.error(t('toast.useStaffCataloging.bulkUpdateFailed'))
     } finally {
       setIsBulkUpdating(false)
       setBulkModal(null)

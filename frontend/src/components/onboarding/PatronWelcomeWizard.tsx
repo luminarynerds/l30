@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import clsx from 'clsx';
+import { t } from '@/i18n'
 
 interface WizardStep {
   id: string;
@@ -211,7 +212,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
         <button
           onClick={handleSkip}
           className="absolute top-4 right-4 p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors z-10"
-          aria-label="Skip welcome tour"
+          aria-label={t('aria.onboarding.skipWelcomeTour')}
         >
           <X className="w-5 h-5" />
         </button>
@@ -277,7 +278,7 @@ export default function PatronWelcomeWizard({ isOpen: controlledIsOpen, onClose 
           )}
 
           {/* Step indicators */}
-          <div className="flex justify-center gap-2 mb-6" role="tablist" aria-label="Wizard steps">
+          <div className="flex justify-center gap-2 mb-6" role="tablist" aria-label={t('aria.onboarding.wizardSteps')}>
             {WIZARD_STEPS.map((_, index) => (
               <button
                 key={index}

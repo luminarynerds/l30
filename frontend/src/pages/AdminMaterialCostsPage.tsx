@@ -57,8 +57,9 @@ import {
   type MaterialCostEntryCreate,
   type MaterialCostCategory,
 } from '../api/material-cost-admin-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 type TabType = 'dashboard' | 'costs' | 'categories' | 'reports'
 
@@ -332,7 +333,7 @@ function CostEntriesTab({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-material-costs'] })
       queryClient.invalidateQueries({ queryKey: ['material-cost-dashboard'] })
-      toast.success('Cost entry deleted')
+      toast.success(t('toast.adminMaterialCosts.costEntryDeleted'))
     },
     onError: () => {
       toast.error(t('admin.adminMaterialCosts.failedToDeleteCostEntry'))
@@ -345,7 +346,7 @@ function CostEntriesTab({
       toggleMaterialCostStatus(id, isActive),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-material-costs'] })
-      toast.success('Status updated')
+      toast.success(t('toast.adminMaterialCosts.statusUpdated'))
     },
     onError: () => {
       toast.error(t('admin.adminMaterialCosts.failedToUpdateStatus'))
@@ -364,8 +365,8 @@ function CostEntriesTab({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-600 dark:text-earth-300" />
           <input
             type="text"
-            placeholder="Search cost entries..."
-            aria-label="Search cost entries"
+            placeholder={t('placeholder.adminMaterialCosts.searchCostEntries')}
+            aria-label={t('aria.adminMaterialCosts.searchCostEntries')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
@@ -577,7 +578,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-material-costs'] })
       queryClient.invalidateQueries({ queryKey: ['material-cost-dashboard'] })
-      toast.success('Cost entry created')
+      toast.success(t('toast.adminMaterialCosts.costEntryCreated'))
       onClose()
     },
     onError: () => {
@@ -590,7 +591,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
       updateMaterialCostEntry(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-material-costs'] })
-      toast.success('Cost entry updated')
+      toast.success(t('toast.adminMaterialCosts.costEntryUpdated'))
       onClose()
     },
     onError: () => {
@@ -631,7 +632,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
                 value={formData.format_type}
                 onChange={(e) => setFormData({ ...formData, format_type: e.target.value })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
-                placeholder="e.g., print_book"
+                placeholder={t('placeholder.adminMaterialCosts.egPrintbook')}
                 required
               />
             </div>
@@ -644,7 +645,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
                 value={formData.format_name}
                 onChange={(e) => setFormData({ ...formData, format_name: e.target.value })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
-                placeholder="e.g., Print Book (Hardcover)"
+                placeholder={t('placeholder.adminMaterialCosts.egPrintBookHardcover')}
                 required
               />
             </div>
@@ -674,7 +675,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
                 value={formData.simultaneous_users}
                 onChange={(e) => setFormData({ ...formData, simultaneous_users: e.target.value })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
-                placeholder="e.g., 1 or unlimited"
+                placeholder={t('placeholder.adminMaterialCosts.eg1OrUnlimited')}
               />
             </div>
           </div>
@@ -744,7 +745,7 @@ function CostEntryForm({ entry, categories, onClose }: CostEntryFormProps): Reac
                 value={formData.licensing_model || ''}
                 onChange={(e) => setFormData({ ...formData, licensing_model: e.target.value })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
-                placeholder="e.g., One Copy/One User"
+                placeholder={t('placeholder.adminMaterialCosts.egOneCopyoneUser')}
               />
             </div>
           </div>
@@ -852,7 +853,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
     mutationFn: createMaterialCostCategory,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['material-cost-categories'] })
-      toast.success('Category created')
+      toast.success(t('toast.adminMaterialCosts.categoryCreated'))
       setShowCreateForm(false)
       setNewCategoryName('')
       setNewCategoryDescription('')
@@ -867,7 +868,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
       updateMaterialCostCategory(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['material-cost-categories'] })
-      toast.success('Category updated')
+      toast.success(t('toast.adminMaterialCosts.categoryUpdated'))
       setEditingCategory(null)
     },
     onError: () => {
@@ -879,7 +880,7 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
     mutationFn: deleteMaterialCostCategory,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['material-cost-categories'] })
-      toast.success('Category deleted')
+      toast.success(t('toast.adminMaterialCosts.categoryDeleted'))
     },
     onError: () => {
       toast.error(t('admin.adminMaterialCosts.failedToDeleteCategoryMay'))
@@ -917,14 +918,14 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
           <div className="flex flex-col md:flex-row gap-4">
             <input
               type="text"
-              placeholder="Category Name"
+              placeholder={t('placeholder.adminMaterialCosts.categoryName')}
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
               className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
             <input
               type="text"
-              placeholder="Description"
+              placeholder={t('placeholder.adminMaterialCosts.description')}
               value={newCategoryDescription}
               onChange={(e) => setNewCategoryDescription(e.target.value)}
               className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
@@ -1082,9 +1083,9 @@ function ReportsTab(): React.ReactElement {
       a.download = `material-costs.${format}`
       a.click()
       URL.revokeObjectURL(url)
-      toast.success(`Exported as ${format.toUpperCase()}`)
+      toast.success(t('toast.adminMaterialCosts.exportedAsTouppercase', { toUpperCase: format.toUpperCase() }))
     } catch {
-      toast.error('Export failed')
+      toast.error(t('toast.adminMaterialCosts.exportFailed'))
     }
   }
 

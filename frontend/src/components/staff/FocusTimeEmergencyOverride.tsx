@@ -34,7 +34,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface FocusTimeEmergencyOverrideProps {
   focusBlockId: number
@@ -95,7 +95,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
       onSuccess?.()
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to create override')
+      toast.error(error.message || t('toast.staff.failedToCreateOverride'))
     },
   })
 
@@ -160,7 +160,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
                 setFormData((prev) => ({ ...prev, reason: value as OverrideReason }))
               }>
                 <SelectTrigger id="reason">
-                  <SelectValue placeholder="Select reason..." />
+                  <SelectValue placeholder={t('placeholder.staff.selectReason')} />
                 </SelectTrigger>
                 <SelectContent>
                   {OVERRIDE_REASONS.map((r) => (
@@ -376,7 +376,7 @@ export const FocusTimeOverrideResolution: React.FC<FocusTimeOverrideResolutionPr
       onSuccess?.()
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to resolve override')
+      toast.error(error.message || t('toast.staff.failedToResolveOverride'))
     },
   })
 

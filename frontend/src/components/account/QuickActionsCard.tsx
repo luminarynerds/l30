@@ -20,7 +20,7 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface QuickActionProps {
   icon: React.ReactNode
@@ -258,7 +258,7 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
             actionLabel="Export Dates"
             onAction={async () => {
               // This would generate an .ics file
-              toast.success('Calendar file downloaded')
+              toast.success(t('toast.account.calendarFileDownloaded'))
             }}
           />
         )}

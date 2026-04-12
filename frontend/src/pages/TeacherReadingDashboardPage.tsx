@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface SchoolBadge {
   id: number
@@ -176,7 +176,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
     document.body.appendChild(element)
     element.click()
     document.body.removeChild(element)
-    toast.success('Progress report downloaded')
+    toast.success(t('toast.teacherReadingDashboard.progressReportDownloaded'))
   }
 
   const filteredPrograms = programs.filter((program) => {

@@ -10,6 +10,7 @@ import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifi
 import { formatItemType } from './ItemOverview'
 import { useRelatedFormats } from '../hooks/useRelatedFormats'
 import { Button } from '@/components/ui/Button'
+import { t } from '@/i18n'
 
 interface PlaceHoldModalProps {
   item: CatalogItem
@@ -74,13 +75,13 @@ export function PlaceHoldModal({
   const mutation = useMutation({
     mutationFn: () => placeHold(token!, selectedItemId, selectedBranchId),
     onSuccess: () => {
-      toast.success('Hold placed successfully!')
+      toast.success(t('toast.indie.holdPlacedSuccessfully'))
       announceToScreenReader('Hold placed successfully')
       onSuccess()
       onClose()
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to place hold')
+      toast.error(error.message || t('toast.holdFailed'))
       announceToScreenReader('Failed to place hold')
     },
   })

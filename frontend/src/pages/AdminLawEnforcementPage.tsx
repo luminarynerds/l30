@@ -27,7 +27,7 @@ import {
   Gavel,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // ========== INTERFACES ==========
 
@@ -275,7 +275,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         }),
       })
       if (!response.ok) throw new Error("Failed to create request")
-      toast.success("Request created successfully")
+      toast.success(t('toast.adminLawEnforcement.requestCreatedSuccessfully'))
       setShowCreateModal(false)
       setNewRequest({
         requesting_agency: "",
@@ -319,7 +319,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         body: JSON.stringify(data),
       })
       if (!response.ok) throw new Error(`Failed to perform ${action}`)
-      toast.success(`${action.replace(/_/g, " ")} completed successfully`)
+      toast.success(t('toast.adminLawEnforcement.replacegCompletedSuccessfully', { replaceg: action.replace(/_/g, " ") }))
       setShowWorkflowModal(false)
       setWorkflowAction(null)
       setNoteText("")
@@ -349,7 +349,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       if (!response.ok) throw new Error("Failed to update checklist item")
       const updatedItem = await response.json()
       setChecklist(checklist.map((item) => (item.id === itemId ? updatedItem : item)))
-      toast.success(completed ? "Item completed" : "Item marked incomplete")
+      toast.success(completed ? t('toast.adminLawEnforcement.itemCompleted') : t('toast.adminLawEnforcement.itemMarkedIncomplete'))
       await fetchAuditLog(selectedRequest.id)
     } catch (_error: unknown) {
       toast.error(t('admin.adminLawEnforcement.failedToUpdateChecklistItem'))
@@ -374,7 +374,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         }
       )
       if (!response.ok) throw new Error("Failed to add note")
-      toast.success("Note added successfully")
+      toast.success(t('toast.adminLawEnforcement.noteAddedSuccessfully'))
       setNoteText("")
       await fetchAuditLog(selectedRequest.id)
     } catch (_error: unknown) {
@@ -470,7 +470,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                     value={noteText}
                     onChange={(e) => setNoteText(e.target.value)}
                     rows={3}
-                    placeholder="Legal review notes..."
+                    placeholder={t('placeholder.adminLawEnforcement.legalReviewNotes')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -529,7 +529,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                     value={noteText}
                     onChange={(e) => setNoteText(e.target.value)}
                     rows={3}
-                    placeholder="Summary of response..."
+                    placeholder={t('placeholder.adminLawEnforcement.summaryOfResponse')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -747,7 +747,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 setYearFilter(e.target.value)
                 setPage(1)
               }}
-              aria-label="Filter by year"
+              aria-label={t('aria.adminLawEnforcement.filterByYear')}
               className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             >
               {[2024, 2025, 2026].map((year) => (
@@ -776,7 +776,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full" aria-label="Law enforcement requests">
+                <table className="w-full" aria-label={t('aria.adminLawEnforcement.lawEnforcementRequests')}>
                   <thead className="bg-lsc-cream dark:bg-earth-700">
                     <tr>
                       <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
@@ -881,7 +881,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
               <button
                 onClick={() => setShowDetailPanel(false)}
                 className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
-                aria-label="Close detail panel"
+                aria-label={t('aria.adminLawEnforcement.closeDetailPanel')}
               >
                 <X className="w-6 h-6" />
               </button>
@@ -1193,7 +1193,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   type="text"
                   value={newRequest.requesting_agency}
                   onChange={(e) => setNewRequest({ ...newRequest, requesting_agency: e.target.value })}
-                  placeholder="e.g., Local Police Department"
+                  placeholder={t('placeholder.adminLawEnforcement.egLocalPoliceDepartment')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>

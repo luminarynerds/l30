@@ -21,7 +21,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface ClosureData {
@@ -142,7 +142,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
       const message = `The library is closed: ${selectedClosure.reason_details}`
       await emergencyOperationsAPI.buildingClosure.notifyAboutClosure(closureId, message)
 
-      toast.success("Patrons notified successfully")
+      toast.success(t('toast.emergencyOperationsClosure.patronsNotifiedSuccessfully'))
       loadClosures()
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))

@@ -48,7 +48,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
@@ -152,12 +152,12 @@ export default function HomeDeliveryManagementPage() {
         denial_reason: status === 'denied' ? denialReason : undefined,
       }));
 
-      toast.success(`Application ${status}`);
+      toast.success(t('toast.homeDeliveryManagement.applicationStatus', { status: status }));
 
       // If approved, automatically create enrollment
       if (status === 'approved') {
         await createEnrollment({ application_id: selectedApplication.id });
-        toast.success('Enrollment created');
+        toast.success(t('toast.homeDeliveryManagement.enrollmentCreated'));
       }
 
       setShowReviewModal(false);
@@ -180,7 +180,7 @@ export default function HomeDeliveryManagementPage() {
         training_completed: true,
         training_date: new Date().toISOString().split('T')[0],
       }));
-      toast.success('Volunteer approved');
+      toast.success(t('toast.homeDeliveryManagement.volunteerApproved'));
       loadData();
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -199,7 +199,7 @@ export default function HomeDeliveryManagementPage() {
         enrollment_id: newDeliveryEnrollmentId,
         scheduled_date: newDeliveryDate,
       });
-      toast.success('Delivery scheduled');
+      toast.success(t('toast.homeDeliveryManagement.deliveryScheduled'));
       setShowCreateDeliveryModal(false);
       setNewDeliveryEnrollmentId(null);
       setNewDeliveryDate('');
@@ -222,7 +222,7 @@ export default function HomeDeliveryManagementPage() {
         date: newRouteDate,
         ...(newRouteVolunteerId ? { volunteer_id: newRouteVolunteerId } : {}),
       });
-      toast.success('Route created');
+      toast.success(t('toast.homeDeliveryManagement.routeCreated'));
       setShowCreateRouteModal(false);
       setNewRouteName('');
       setNewRouteDate('');
@@ -256,7 +256,7 @@ export default function HomeDeliveryManagementPage() {
         contact_phone: editPhone,
         delivery_instructions: editInstructions,
       });
-      toast.success('Contact info updated');
+      toast.success(t('toast.homeDeliveryManagement.contactInfoUpdated'));
       setEditingContactInfo(false);
       loadData();
     } catch (error: unknown) {
@@ -268,7 +268,7 @@ export default function HomeDeliveryManagementPage() {
   const handleUpdateDeliveryStatus = async (delivery: Delivery, status: DeliveryStatus) => {
     try {
       await updateDeliveryStatus(delivery.id, { status });
-      toast.success(`Delivery marked as ${status.replace('_', ' ')}`);
+      toast.success(t('toast.homeDeliveryManagement.deliveryMarkedAsReplace', { replace: status.replace('_', ' ') }));
       loadData();
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -566,8 +566,8 @@ export default function HomeDeliveryManagementPage() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 dark:text-earth-300" />
                   <input
                     type="text"
-                    placeholder="Search patrons..."
-                    aria-label="Search patrons"
+                    placeholder={t('placeholder.homeDeliveryManagement.searchPatrons')}
+                    aria-label={t('aria.homeDeliveryManagement.searchPatrons')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -655,8 +655,8 @@ export default function HomeDeliveryManagementPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 dark:text-earth-300" />
                 <input
                   type="text"
-                  placeholder="Search patrons..."
-                  aria-label="Search patrons"
+                  placeholder={t('placeholder.homeDeliveryManagement.searchPatrons')}
+                  aria-label={t('aria.homeDeliveryManagement.searchPatrons')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -779,8 +779,8 @@ export default function HomeDeliveryManagementPage() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 dark:text-earth-300" />
                   <input
                     type="text"
-                    placeholder="Search patrons..."
-                    aria-label="Search patrons"
+                    placeholder={t('placeholder.homeDeliveryManagement.searchPatrons')}
+                    aria-label={t('aria.homeDeliveryManagement.searchPatrons')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -1024,7 +1024,7 @@ export default function HomeDeliveryManagementPage() {
                           onChange={(e) => setEditInstructions(e.target.value)}
                           rows={3}
                           className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-                          placeholder="e.g., Leave at back door, ring twice..."
+                          placeholder={t('placeholder.homeDeliveryManagement.egLeaveAtBack')}
                         />
                       ) : (
                         <p className="text-earth-700 dark:text-earth-200 text-sm">{selectedEnrollmentForPrefs.delivery_instructions || 'None specified'}</p>
@@ -1177,7 +1177,7 @@ export default function HomeDeliveryManagementPage() {
                     onChange={(e) => setReviewNotes(e.target.value)}
                     rows={3}
                     className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-                    placeholder="Optional notes..."
+                    placeholder={t('placeholder.staff.optionalNotes')}
                   />
                 </div>
 
@@ -1188,7 +1188,7 @@ export default function HomeDeliveryManagementPage() {
                     onChange={(e) => setDenialReason(e.target.value)}
                     rows={2}
                     className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-                    placeholder="Required if denying..."
+                    placeholder={t('placeholder.homeDeliveryManagement.requiredIfDenying')}
                   />
                 </div>
               </div>
@@ -1289,7 +1289,7 @@ export default function HomeDeliveryManagementPage() {
                     value={newRouteName}
                     onChange={(e) => setNewRouteName(e.target.value)}
                     className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-                    placeholder="e.g., North Side Route"
+                    placeholder={t('placeholder.homeDeliveryManagement.egNorthSideRoute')}
                   />
                 </div>
 

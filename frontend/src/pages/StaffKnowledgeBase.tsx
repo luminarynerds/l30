@@ -22,6 +22,7 @@ import ContentFlagsReview from '../components/knowledge-base/ContentFlagsReview'
 import { useAuth } from '../contexts/AuthContext';
 import api from '../api/api';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 type Tab =
   | 'quick-answers'
@@ -135,7 +136,7 @@ export default function StaffKnowledgeBase() {
       {/* Navigation Tabs */}
       <div className="bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4">
-          <nav className="flex overflow-x-auto gap-1" aria-label="Knowledge base sections">
+          <nav className="flex overflow-x-auto gap-1" aria-label={t('aria.staffKnowledgeBase.knowledgeBaseSections')}>
             {tabs.map(tab => {
               const Icon = tab.icon;
               const badge = 'badge' in tab ? tab.badge : undefined;

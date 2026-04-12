@@ -17,7 +17,7 @@ import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import DocumentVersionHistory from './DocumentVersionHistory'
 import api from '../../api/api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export interface BoardDocument {
   id: number
@@ -249,8 +249,8 @@ export default function DocumentsSection({
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           <input
             type="text"
-            placeholder="Search documents..."
-            aria-label="Search documents"
+            placeholder={t('placeholder.board.searchDocuments')}
+            aria-label={t('aria.board.searchDocuments')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
@@ -319,7 +319,7 @@ export default function DocumentsSection({
           </div>
         ) : (
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)]">
-            <table className="w-full" aria-label="Board documents">
+            <table className="w-full" aria-label={t('aria.board.boardDocuments')}>
               <thead className="bg-lsc-cream dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
                 <tr>
                   <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -594,7 +594,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               className={`w-full px-4 py-2 rounded-lg border ${
                 errors.title ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
               } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
-              placeholder="Document title"
+              placeholder={t('placeholder.board.documentTitle')}
             />
             {errors.title && <p className="text-sm text-red-600 mt-1">{errors.title}</p>}
           </div>
@@ -627,7 +627,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               className={`w-full px-4 py-2 rounded-lg border ${
                 errors.filename ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
               } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
-              placeholder="document.pdf"
+              placeholder={t('placeholder.board.documentpdf')}
             />
             {errors.filename && <p className="text-sm text-red-600 mt-1">{errors.filename}</p>}
           </div>
@@ -645,7 +645,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               className={`w-full px-4 py-2 rounded-lg border ${
                 errors.file_path ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
               } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
-              placeholder="/documents/board/2026/document.pdf or https://..."
+              placeholder={t('placeholder.board.documentsboard2026documentpdfOrHttps')}
             />
             {errors.file_path && <p className="text-sm text-red-600 mt-1">{errors.file_path}</p>}
           </div>
@@ -662,7 +662,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
                 onChange={handleChange}
                 disabled={loading}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                placeholder="application/pdf"
+                placeholder={t('placeholder.board.applicationpdf')}
               />
             </div>
             <div>
@@ -676,7 +676,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
                 onChange={(e) => setFormData(prev => ({ ...prev, file_size_bytes: e.target.value ? parseInt(e.target.value) : undefined }))}
                 disabled={loading}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                placeholder="1024000"
+                placeholder={t('placeholder.board.1024000')}
               />
             </div>
           </div>

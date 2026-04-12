@@ -6,7 +6,7 @@ import { Plus, Edit, Trash2, Loader2, Route } from "lucide-react";
 import api from "../api/api";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { AdminShell } from '../components/shells';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function AdminLearningPathsPage() {
   const { t } = useTranslation()
@@ -34,13 +34,13 @@ export default function AdminLearningPathsPage() {
     try {
       await api.delete(`/learning-paths/${id}`);
       setDeleteConfirm(null);
-      toast.success("Learning path deleted");
+      toast.success(t('toast.adminLearningPaths.learningPathDeleted'));
       fetchPaths();
     } catch (err: unknown) {
       const errorMessage = err && typeof err === 'object' && 'response' in err
         ? (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
         : undefined;
-      toast.error(errorMessage || "Failed to delete learning path");
+      toast.error(errorMessage || t('toast.adminLearningPaths.failedToDeleteLearningPath'));
     }
   };
 

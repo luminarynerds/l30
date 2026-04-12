@@ -30,7 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface FocusTimeSchedulerProps {
@@ -114,7 +114,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
       onSuccess?.()
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to create focus time block')
+      toast.error(error.message || t('toast.staff.failedToCreateFocusTime'))
     },
   })
 
@@ -149,12 +149,12 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
       const durationMinutes = (endTime.getTime() - startTime.getTime()) / (1000 * 60)
 
       if (durationMinutes < settings.min_duration_minutes) {
-        toast.error(`Minimum duration is ${settings.min_duration_minutes} minutes`)
+        toast.error(t('toast.staff.minimumDurationIsMindurationminutesMinutes', { mindurationminutes: settings.min_duration_minutes }))
         return
       }
 
       if (durationMinutes > settings.max_duration_hours * 60) {
-        toast.error(`Maximum duration is ${settings.max_duration_hours} hours`)
+        toast.error(t('toast.staff.maximumDurationIsMaxdurationhoursHours', { maxdurationhours: settings.max_duration_hours }))
         return
       }
     }

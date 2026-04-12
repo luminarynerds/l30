@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
 import * as techBookingAPI from '@/api/tech-booking-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface PostSessionImpactFormProps {
   booking: techBookingAPI.BookingDetailResponse
@@ -46,11 +46,11 @@ export function PostSessionImpactForm({
   const submitMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => techBookingAPI.recordImpact(booking.id, data as Partial<techBookingAPI.TechSkillImpact>),
     onSuccess: () => {
-      toast.success('Impact recorded successfully!')
+      toast.success(t('toast.tech-booking.impactRecordedSuccessfully'))
       onSubmit()
     },
     onError: (error: Error) => {
-      toast.error(error?.message || 'Failed to record impact')
+      toast.error(error?.message || t('toast.tech-booking.failedToRecordImpact'))
     },
   })
 
@@ -208,7 +208,7 @@ export function PostSessionImpactForm({
               id="skills"
               value={skillsLearned}
               onChange={(e) => setSkillsLearned(e.target.value)}
-              placeholder="e.g., Email composition, Sending attachments, Using CC and BCC"
+              placeholder={t('placeholder.tech-booking.egEmailCompositionSending')}
               rows={2}
             />
           </div>

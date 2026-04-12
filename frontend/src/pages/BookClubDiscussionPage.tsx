@@ -4,7 +4,7 @@ import {
   ArrowLeft, MessageCircle, Send
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function BookClubDiscussionPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -85,7 +85,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
                   type="text"
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
-                  placeholder="Type a message..."
+                  placeholder={t('placeholder.bookClubDiscussion.typeAMessage')}
                   className="flex-1 px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   maxLength={500}
                 />
@@ -93,7 +93,7 @@ export default function BookClubDiscussionPage(): React.ReactElement {
                   type="submit"
                   disabled={!newMessage.trim()}
                   className="p-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
-                  aria-label="Send message"
+                  aria-label={t('aria.bookClubDiscussion.sendMessage')}
                 >
                   <Send className="w-4 h-4" />
                 </button>

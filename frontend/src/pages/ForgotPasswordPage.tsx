@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { forgotPassword } from '../api/api'
 import { validateEmail } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 
 export default function ForgotPasswordPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -86,7 +86,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              {t('auth.emailAddress')} <span className="text-red-600" aria-label="required">*</span>
+              {t('auth.emailAddress')} <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
             </label>
             <input
               id="email"

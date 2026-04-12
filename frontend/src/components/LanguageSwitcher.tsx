@@ -6,8 +6,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { Globe } from 'lucide-react'
 import { languages, type Language } from '../i18n/translations'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 import { clsx } from '../utils/helpers'
+import { t } from '@/i18n'
 
 const LANGUAGE_LIST = Object.entries(languages) as [Language, typeof languages[Language]][]
 
@@ -62,7 +63,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
         className="flex items-center gap-1.5 px-2 py-2 rounded-lg text-sm text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label="Change language"
+        aria-label={t('aria.languageSwitcher.changeLanguage')}
       >
         <Globe className="w-4 h-4" aria-hidden="true" />
         <span className="hidden xl:inline uppercase font-medium">{language}</span>
@@ -72,7 +73,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
         <div
           className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-earth-200 dark:border-earth-700 py-1 min-w-[160px] z-50"
           role="listbox"
-          aria-label="Select language"
+          aria-label={t('aria.languageSwitcher.selectLanguage')}
         >
           {LANGUAGE_LIST.map(([code, info]) => (
             <button

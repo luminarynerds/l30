@@ -1,6 +1,7 @@
 import React from "react"
 import { Loader2, Check } from "lucide-react"
 import { ITEM_STATUSES } from "./constants"
+import { t } from '@/i18n'
 
 interface BulkActionModalProps {
   modal: {
@@ -60,7 +61,7 @@ const BulkActionModal: React.FC<BulkActionModalProps> = ({
               type="text"
               value={value}
               onChange={(e) => onChange(e.target.value)}
-              placeholder="e.g., Main Library, Children's Section"
+              placeholder={t('placeholder.bulkActionModal.egMainLibraryChildrens')}
               className="w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               maxLength={100}
               autoFocus

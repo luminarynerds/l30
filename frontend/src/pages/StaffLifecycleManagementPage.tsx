@@ -43,7 +43,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { LifecycleTimeline as LifecycleTimelineComponent } from "../components/LifecycleTimeline"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Stage icons mapping
 const STAGE_ICONS: Record<LifecycleStage, React.ElementType> = {
@@ -102,7 +102,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
   // Auth check
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, user, navigate])
@@ -110,7 +110,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
   // Search handler
   const handleSearch = useCallback(async () => {
     if (!token || !searchId.trim()) {
-      toast.error("Please enter a search term")
+      toast.error(t('toast.staffLifecycleManagement.pleaseEnterASearchTerm'))
       return
     }
 
@@ -126,7 +126,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
       } else {
         const id = parseInt(searchId.trim())
         if (isNaN(id)) {
-          toast.error("Please enter a valid numeric ID")
+          toast.error(t('toast.staffLifecycleManagement.pleaseEnterAValidNumeric'))
           return
         }
         if (searchType === "copy") {
@@ -141,7 +141,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
         setViewMode("timeline")
       }
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Search failed")
+      toast.error(error instanceof Error ? error.message : t('toast.selectionList.searchFailed'))
       setTimelines([])
       setSelectedTimeline(null)
     } finally {
@@ -160,7 +160,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
       setSearchResults([])
       setViewMode("timeline")
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load lifecycle")
+      toast.error(error instanceof Error ? error.message : t('toast.staffInventory.failedToLoadLifecycle'))
     } finally {
       setIsLoading(false)
     }
@@ -181,7 +181,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
         description: newEvent.description || null,
         metadata: newEvent.metadata || {},
       })
-      toast.success("Event added successfully")
+      toast.success(t('toast.staffLifecycleManagement.eventAddedSuccessfully'))
       setShowAddEventModal(false)
       setNewEvent({})
       // Refresh the timeline
@@ -189,7 +189,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
       setSelectedTimeline(refreshed)
       setTimelines(prev => prev.map(t => t.item_copy_id === refreshed.item_copy_id ? refreshed : t))
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to add event")
+      toast.error(error instanceof Error ? error.message : t('toast.staffLifecycleManagement.failedToAddEvent'))
     } finally {
       setIsLoading(false)
     }

@@ -5,7 +5,7 @@ import ConfirmDialog from '../ConfirmDialog'
 import { lookupISBN } from '@/api/acquisition-api'
 import { validatePOBudget } from '@/api/domains/admin/acquisition-po-api'
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface PurchaseOrderItem {
   id: number
@@ -155,7 +155,7 @@ export default function EditPurchaseOrderModal({
           unit_price: r.estimated_price || prev.unit_price,
           isbn: r.isbn_13 || r.isbn_10 || prev.isbn,
         }))
-        toast.success(`Found: ${r.title} by ${r.author}`)
+        toast.success(t('toast.acquisition.foundTitleByAuthor', { title: r.title, author: r.author }))
         if (r.previously_ordered) {
           toast(`Previously ordered on PO(s): ${r.previous_po_numbers.join(', ')}`, { icon: '⚠️' })
         }
@@ -163,10 +163,10 @@ export default function EditPurchaseOrderModal({
           toast(t('components.acquisition.editPurchaseOrder.thisItemIsAlreadyIn'), { icon: 'ℹ️' })
         }
       } else {
-        toast.error(data.error || 'ISBN not found in external databases')
+        toast.error(data.error || t('toast.acquisition.isbnNotFoundInExternal'))
       }
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'ISBN lookup failed')
+      toast.error(error instanceof Error ? error.message : t('toast.staffMangaCataloging.isbnLookupFailed'))
     } finally {
       setIsbnLoading(false)
     }
@@ -195,7 +195,7 @@ export default function EditPurchaseOrderModal({
         runBudgetValidation()
       }
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Unable to update purchase order. Please try again.')
+      toast.error(error instanceof Error ? error.message : t('toast.acquisition.unableToUpdatePurchaseOrder'))
     } finally {
       setLoading(false)
     }
@@ -203,7 +203,7 @@ export default function EditPurchaseOrderModal({
 
   const handleAddLineItem = async () => {
     if (!itemFormData.title.trim()) {
-      toast.error('Title is required')
+      toast.error(t('toast.acquisition.titleIsRequired'))
       return
     }
 
@@ -229,7 +229,7 @@ export default function EditPurchaseOrderModal({
       onUpdate()
       runBudgetValidation()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Unable to add item. Please try again.')
+      toast.error(error instanceof Error ? error.message : t('toast.acquisition.unableToAddItemPlease'))
     } finally {
       setLoading(false)
     }
@@ -258,7 +258,7 @@ export default function EditPurchaseOrderModal({
       onUpdate()
       runBudgetValidation()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Unable to update item. Please try again.')
+      toast.error(error instanceof Error ? error.message : t('toast.acquisition.unableToUpdateItemPlease'))
     } finally {
       setLoading(false)
     }
@@ -284,7 +284,7 @@ export default function EditPurchaseOrderModal({
       onUpdate()
       runBudgetValidation()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Unable to delete item. Please try again.')
+      toast.error(error instanceof Error ? error.message : t('toast.acquisition.unableToDeleteItemPlease'))
     } finally {
       setLoading(false)
     }
@@ -464,7 +464,7 @@ export default function EditPurchaseOrderModal({
                   <div className="md:col-span-2">
                     <input
                       type="text"
-                      placeholder="Title *"
+                      placeholder={t('placeholder.acquisition.title')}
                       value={itemFormData.title}
                       onChange={(e) => setItemFormData({ ...itemFormData, title: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
@@ -473,7 +473,7 @@ export default function EditPurchaseOrderModal({
                   <div>
                     <input
                       type="text"
-                      placeholder="Author"
+                      placeholder={t('placeholder.acquisition.author')}
                       value={itemFormData.author}
                       onChange={(e) => setItemFormData({ ...itemFormData, author: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
@@ -482,7 +482,7 @@ export default function EditPurchaseOrderModal({
                   <div className="flex gap-1">
                     <input
                       type="text"
-                      placeholder="ISBN"
+                      placeholder={t('placeholder.acquisition.isbn')}
                       value={itemFormData.isbn}
                       onChange={(e) => setItemFormData({ ...itemFormData, isbn: e.target.value })}
                       onBlur={() => {
@@ -497,7 +497,7 @@ export default function EditPurchaseOrderModal({
                   <div>
                     <input
                       type="number"
-                      placeholder="Qty"
+                      placeholder={t('placeholder.acquisition.qty')}
                       min="1"
                       value={itemFormData.quantity}
                       onChange={(e) => setItemFormData({ ...itemFormData, quantity: parseInt(e.target.value) || 1 })}
@@ -507,7 +507,7 @@ export default function EditPurchaseOrderModal({
                   <div>
                     <input
                       type="number"
-                      placeholder="Price"
+                      placeholder={t('placeholder.acquisition.price')}
                       min="0"
                       step="0.01"
                       value={itemFormData.unit_price}

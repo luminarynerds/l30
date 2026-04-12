@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import * as techBookingAPI from '@/api/tech-booking-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export function StaffExpertiseSettings() {
   const { t } = useTranslation()
@@ -65,11 +65,11 @@ export function StaffExpertiseSettings() {
         ? techBookingAPI.updateStaffExpertise(expertise.id, data)
         : techBookingAPI.registerStaffExpertise(data),
     onSuccess: () => {
-      toast.success('Expertise updated successfully')
+      toast.success(t('toast.tech-booking.expertiseUpdatedSuccessfully'))
       setIsEditing(false)
     },
     onError: (error: Error) => {
-      toast.error(error?.message || 'Failed to update expertise')
+      toast.error(error?.message || t('toast.tech-booking.failedToUpdateExpertise'))
     },
   })
 
@@ -237,7 +237,7 @@ export function StaffExpertiseSettings() {
                 id="bio"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                placeholder="e.g., 'I have 10 years of experience with email and smartphone technology.'"
+                placeholder={t('placeholder.tech-booking.egIHave10')}
                 rows={3}
               />
             </div>
@@ -249,7 +249,7 @@ export function StaffExpertiseSettings() {
                 <Input
                   value={newLanguage}
                   onChange={(e) => setNewLanguage(e.target.value)}
-                  placeholder="e.g., Spanish"
+                  placeholder={t('placeholder.tech-booking.egSpanish')}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       addLanguage()

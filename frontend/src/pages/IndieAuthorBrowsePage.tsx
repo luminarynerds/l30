@@ -5,6 +5,7 @@ import { BookOpen, Users, Search } from 'lucide-react'
 import { getPublicAuthorLists, generateSlug } from '@/api/domains/content/indie-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import toast from 'react-hot-toast'
+import { t } from '@/i18n'
 
 interface AuthorItemResponse {
   id: number
@@ -35,7 +36,7 @@ export default function IndieAuthorBrowsePage() {
   })
 
   if (error) {
-    toast.error('Failed to load author lists')
+    toast.error(t('toast.indieAuthorBrowse.failedToLoadAuthorLists'))
     announceToScreenReader('Failed to load author lists')
   }
 
@@ -74,11 +75,11 @@ export default function IndieAuthorBrowsePage() {
           <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/60" aria-hidden="true" />
           <input
             type="text"
-            placeholder="Search authors by name or bio..."
+            placeholder={t('placeholder.indieAuthorBrowse.searchAuthorsByName')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
-            aria-label="Search authors"
+            aria-label={t('aria.indieAuthorBrowse.searchAuthors')}
           />
         </div>
       </div>

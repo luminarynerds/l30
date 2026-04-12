@@ -30,6 +30,7 @@ import {
   type AuthorApplication,
 } from '@/api/domains/content/indie-api'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 const INPUT_CLASS =
   'w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange'
@@ -100,7 +101,7 @@ function ApplicationForm({ mode, onSuccess }: {
             required
             value={penName}
             onChange={(e) => setPenName(e.target.value)}
-            placeholder="The name readers will see"
+            placeholder={t('placeholder.indieAuthorRegister.theNameReadersWill')}
             className={INPUT_CLASS}
           />
         </div>
@@ -120,7 +121,7 @@ function ApplicationForm({ mode, onSuccess }: {
           required={mode === 'initial'}
           value={statement}
           onChange={(e) => setStatement(e.target.value)}
-          placeholder="I'm a self-published romance author with 50K followers on BookTok. My latest novel has 2,000+ ratings on Goodreads and I'd love to get it into libraries..."
+          placeholder={t('placeholder.indieAuthorRegister.imASelfpublishedRomance')}
           className={`${INPUT_CLASS} resize-y`}
         />
         <p className={`text-xs mt-1 ${statement.trim().length >= 300 ? 'text-green-600 dark:text-green-400' : 'text-lsc-dark/50 dark:text-lsc-cream/50'}`}>
@@ -139,7 +140,7 @@ function ApplicationForm({ mode, onSuccess }: {
           required={mode === 'initial'}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="The title of your completed book"
+          placeholder={t('placeholder.indieAuthorRegister.theTitleOfYour')}
           className={INPUT_CLASS}
         />
       </div>

@@ -16,6 +16,7 @@ import {
 import { AudiobookCard } from '@/components/indie/AudiobookCard'
 import { Button } from '@/components/ui/Button'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 export function IndieAudiobookCatalogPage() {
   const [searchQuery, setSearchQuery] = useState('')
@@ -57,10 +58,10 @@ export function IndieAudiobookCatalogPage() {
   const borrowMutation = useMutation({
     mutationFn: borrowAudiobook,
     onSuccess: () => {
-      toast.success('Audiobook borrowed successfully!')
+      toast.success(t('toast.indieAudiobookCatalog.audiobookBorrowedSuccessfully'))
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to borrow audiobook')
+      toast.error(error.message || t('toast.indieAudiobookCatalog.failedToBorrowAudiobook'))
     },
   })
 
@@ -68,10 +69,10 @@ export function IndieAudiobookCatalogPage() {
   const waitlistMutation = useMutation({
     mutationFn: joinAudiobookWaitlist,
     onSuccess: () => {
-      toast.success('Added to waitlist!')
+      toast.success(t('toast.indieAudiobookCatalog.addedToWaitlist'))
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to join waitlist')
+      toast.error(error.message || t('toast.indie.failedToJoinWaitlist'))
     },
   })
 
@@ -115,8 +116,8 @@ export function IndieAudiobookCatalogPage() {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
               <input
                 type="text"
-                placeholder="Search audiobooks, authors, narrators..."
-                aria-label="Search audiobooks, authors, narrators"
+                placeholder={t('placeholder.indieAudiobookCatalog.searchAudiobooksAuthorsNarrators')}
+                aria-label={t('aria.indieAudiobookCatalog.searchAudiobooksAuthorsNarrators')}
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value)
@@ -167,7 +168,7 @@ export function IndieAudiobookCatalogPage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g., Fiction"
+                    placeholder={t('placeholder.indieAudiobookCatalog.egFiction')}
                     value={selectedGenre || ''}
                     onChange={(e) => {
                       setSelectedGenre(e.target.value || undefined)
@@ -205,7 +206,7 @@ export function IndieAudiobookCatalogPage() {
                   <input
                     type="number"
                     min="0"
-                    placeholder="0"
+                    placeholder={t('placeholder.readingLogEntryForm.0')}
                     value={minDuration || ''}
                     onChange={(e) => {
                       setMinDuration(e.target.value ? parseInt(e.target.value) : undefined)

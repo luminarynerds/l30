@@ -7,7 +7,7 @@ import React, { useState } from 'react'
 import toast from 'react-hot-toast'
 import { updateSecurityAlertPreferences } from '@/api/account-security-api'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface SecurityAlertsProps {
   alertNewLogin: boolean
@@ -43,7 +43,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
       // Revert on failure
       if (field === 'new_login') setNewLogin(!value)
       else setChanges(!value)
-      toast.error('Failed to update notification preference. Please try again.')
+      toast.error(t('toast.account.failedToUpdateNotificationPreference'))
     } finally {
       setSaving(false)
     }

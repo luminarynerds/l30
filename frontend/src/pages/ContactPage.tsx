@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import QuickContactCard from '@/components/QuickContactCard'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { CONTACT_EMAIL } from '@/constants/contact'
 
@@ -179,7 +179,7 @@ export default function ContactPage(): React.ReactElement {
                 value={formData.name}
                 onChange={handleInputChange}
                 className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
-                placeholder="Your name"
+                placeholder={t('placeholder.escalationModal.yourName')}
               />
             </div>
 
@@ -196,7 +196,7 @@ export default function ContactPage(): React.ReactElement {
                 value={formData.email}
                 onChange={handleInputChange}
                 className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
-                placeholder="your.email@example.com"
+                placeholder={t('placeholder.authModals.youremailexamplecom')}
               />
             </div>
           </div>

@@ -43,6 +43,7 @@ import {
   migrateNeurodivergentToAccessibility,
   detectLegacySettingsInStorage,
 } from '../utils/settingsMigration';
+import { t } from '@/i18n'
 
 /**
  * Extended context type that includes category helpers
@@ -132,7 +133,7 @@ function AccessibilityErrorBoundary({
             window.location.reload();
           }}
           className="mt-2 bg-yellow-200 hover:bg-yellow-300 text-yellow-800 dark:text-yellow-300 px-3 py-1 rounded text-sm font-medium transition-colors"
-          aria-label="Reload page to restore accessibility features"
+          aria-label={t('aria.common.reloadPageToRestoreAccessibility')}
         >
           Reload Page
         </button>

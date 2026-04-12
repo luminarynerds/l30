@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { Committee } from './CommitteesSection'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface CommitteeFormProps {
   committee?: Committee | null
@@ -151,7 +151,7 @@ export default function CommitteeForm({
               onClick={onCancel}
               disabled={isLoading}
               className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-              aria-label="Close committee form"
+              aria-label={t('aria.board.closeCommitteeForm')}
             >
               <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
             </button>
@@ -162,7 +162,7 @@ export default function CommitteeForm({
             {/* Name */}
             <div>
               <label htmlFor="committee-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Committee Name <span className="text-red-600" aria-label="required">*</span>
+                Committee Name <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <input
                 ref={nameInputRef}
@@ -180,7 +180,7 @@ export default function CommitteeForm({
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                     : 'border-earth-200 dark:border-earth-700'
                 } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
-                placeholder="Finance Committee"
+                placeholder={t('placeholder.board.financeCommittee')}
               />
               {errors.name && (
                 <p id="committee-name-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.name}</p>
@@ -191,7 +191,7 @@ export default function CommitteeForm({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="committee-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Committee Type <span className="text-red-600" aria-label="required">*</span>
+                  Committee Type <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <select
                   id="committee-type"
@@ -298,7 +298,7 @@ export default function CommitteeForm({
                       ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                       : 'border-earth-200 dark:border-earth-700'
                   } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
-                  placeholder="3"
+                  placeholder={t('placeholder.volunteerManagement.3')}
                 />
                 {errors.min_members && (
                   <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.min_members}</p>
@@ -318,7 +318,7 @@ export default function CommitteeForm({
                   disabled={isLoading}
                   min="1"
                   className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                  placeholder="7"
+                  placeholder={t('placeholder.board.7')}
                 />
               </div>
 

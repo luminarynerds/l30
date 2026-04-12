@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import api from '@/lib/api-client'
 import { useOnboarding } from '@/contexts/OnboardingContext'
+import { t } from '@/i18n'
 
 const TOUR_PANELS = [
   {
@@ -174,7 +175,7 @@ export default function TourPage(): React.ReactElement {
         </div>
 
         {/* Progress dots */}
-        <div className="flex items-center justify-center gap-2" aria-label="Step 4 of 5">
+        <div className="flex items-center justify-center gap-2" aria-label={t('aria.tour.step4Of5')}>
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />

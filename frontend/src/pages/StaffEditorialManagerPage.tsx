@@ -10,6 +10,7 @@ import { Newspaper, Plus, Pencil, Trash2, Eye, EyeOff, ArrowUp, ArrowDown, Chevr
 import { clsx } from '@/utils/helpers'
 import { getEditorialFeatures, getEditorialTypes, createEditorialFeature, updateEditorialFeature, deleteEditorialFeature, reorderEditorialFeatures, createEditorialType, updateEditorialType, type EditorialFeatureResponse, type EditorialFeatureTypeResponse } from '@/api/domains/content/indie-engagement-api'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 interface FeatureFormData {
   title: string
@@ -235,21 +236,21 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1">
                         <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{f.display_priority}</span>
-                        <button onClick={() => movePriority(f.id, 'up')} className="p-0.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label="Move up"><ArrowUp className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => movePriority(f.id, 'down')} className="p-0.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label="Move down"><ArrowDown className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => movePriority(f.id, 'up')} className="p-0.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label={t('aria.indieReadingList.moveUp')}><ArrowUp className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => movePriority(f.id, 'down')} className="p-0.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label={t('aria.indieReadingList.moveDown')}><ArrowDown className="w-3.5 h-3.5" /></button>
                       </div>
                     </td>
                     <td className="px-4 py-3 text-lsc-dark/60 dark:text-lsc-cream/60 whitespace-nowrap">{new Date(f.created_at).toLocaleDateString()}</td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <button onClick={() => openEdit(f)} className="p-1.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded-lg transition-colors" aria-label="Edit"><Pencil className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" /></button>
+                        <button onClick={() => openEdit(f)} className="p-1.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded-lg transition-colors" aria-label={t('aria.staffEditorialManager.edit')}><Pencil className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" /></button>
                         {deleteConfirmId === f.id ? (
                           <div className="flex items-center gap-1">
                             <button onClick={() => deleteMutation.mutate(f.id)} className="text-xs px-2 py-1 bg-red-500 text-white rounded">Confirm</button>
                             <button onClick={() => setDeleteConfirmId(null)} className="text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-600 rounded">Cancel</button>
                           </div>
                         ) : (
-                          <button onClick={() => setDeleteConfirmId(f.id)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" aria-label="Delete"><Trash2 className="w-4 h-4 text-red-500" /></button>
+                          <button onClick={() => setDeleteConfirmId(f.id)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" aria-label={t('aria.ui.delete')}><Trash2 className="w-4 h-4 text-red-500" /></button>
                         )}
                       </div>
                     </td>
@@ -284,8 +285,8 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
               </div>
             ))}
             <div className="flex gap-2 pt-2">
-              <input value={newTypeSlug} onChange={(e) => setNewTypeSlug(e.target.value)} placeholder="slug" className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
-              <input value={newTypeLabel} onChange={(e) => setNewTypeLabel(e.target.value)} placeholder="Label" className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+              <input value={newTypeSlug} onChange={(e) => setNewTypeSlug(e.target.value)} placeholder={t('placeholder.staffEditorialManager.slug')} className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+              <input value={newTypeLabel} onChange={(e) => setNewTypeLabel(e.target.value)} placeholder={t('placeholder.staffEditorialManager.label')} className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
               <button onClick={() => createTypeMutation.mutate()} disabled={!newTypeSlug || !newTypeLabel} className="px-3 py-1.5 bg-lsc-orange text-white text-sm rounded-lg disabled:opacity-50">Add</button>
             </div>
           </div>
@@ -299,7 +300,7 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
           <div role="dialog" aria-modal="true" aria-labelledby="editorial-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-6 py-4 border-b border-lsc-border dark:border-earth-700">
               <h2 id="editorial-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">{editingId ? 'Edit Feature' : 'New Feature'}</h2>
-              <button onClick={closeModal} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label="Close"><X className="w-5 h-5" /></button>
+              <button onClick={closeModal} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label={t('aria.authModals.close')}><X className="w-5 h-5" /></button>
             </div>
             <div className="px-6 py-4 space-y-4">
               <div>
@@ -330,11 +331,11 @@ export default function StaffEditorialManagerPage(): React.ReactElement {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Linked Author ID</label>
-                  <input value={form.linked_author_id} onChange={(e) => setForm({ ...form, linked_author_id: e.target.value })} placeholder="e.g. 42" className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+                  <input value={form.linked_author_id} onChange={(e) => setForm({ ...form, linked_author_id: e.target.value })} placeholder={t('placeholder.adminIndieCards.eg42')} className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Linked Ebook IDs</label>
-                  <input value={form.linked_ebook_ids} onChange={(e) => setForm({ ...form, linked_ebook_ids: e.target.value })} placeholder="e.g. 1,2,3" className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+                  <input value={form.linked_ebook_ids} onChange={(e) => setForm({ ...form, linked_ebook_ids: e.target.value })} placeholder={t('placeholder.staffEditorialManager.eg123')} className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">

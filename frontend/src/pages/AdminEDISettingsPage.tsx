@@ -23,7 +23,7 @@ import toast from "react-hot-toast"
 import ConfirmDialog from "../components/ConfirmDialog"
 import * as ediApi from "../api/edi-api"
 import { getVendors, type Vendor } from "@/api/acquisition-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function AdminEDISettingsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -62,7 +62,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["admin", "super_admin"].includes(user.role))) {
-      toast.error("Admin access required")
+      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -123,10 +123,10 @@ export default function AdminEDISettingsPage(): React.ReactElement {
     try {
       if (editingProfile) {
         await ediApi.updateEDIProfile(editingProfile.id, profileForm)
-        toast.success("Profile updated")
+        toast.success(t('toast.adminEDISettings.profileUpdated'))
       } else {
         await ediApi.createEDIProfile(profileForm)
-        toast.success("Profile created")
+        toast.success(t('toast.adminEDISettings.profileCreated'))
       }
       setShowProfileModal(false)
       setEditingProfile(null)
@@ -157,7 +157,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
     setIsDeleting(true)
     try {
       await ediApi.deleteEDIProfile(profileId)
-      toast.success("Profile deleted")
+      toast.success(t('toast.adminEDISettings.profileDeleted'))
       fetchProfiles()
     } catch (_error: unknown) {
       toast.error(t('admin.adminEDISettings.failedToDeleteProfile'))
@@ -177,7 +177,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
         toast.error(result.message)
       }
     } catch (_error: unknown) {
-      toast.error("Connection test failed")
+      toast.error(t('toast.adminEDISettings.connectionTestFailed'))
     } finally {
       setIsTesting(null)
     }
@@ -186,7 +186,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
   const handleProcessInbound = async () => {
     try {
       const result = await ediApi.processInboundMessages()
-      toast.success(`Processed ${result.files_processed} files, created ${result.transactions_created} transactions`)
+      toast.success(t('toast.adminEDISettings.processedFilesprocessedFilesCreatedTransactionscreated', { filesprocessed: result.files_processed, transactionscreated: result.transactions_created }))
       fetchTransactions()
       fetchStats()
     } catch (_error: unknown) {

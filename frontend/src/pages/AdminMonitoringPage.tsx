@@ -20,7 +20,7 @@ import {
   Eye,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface SystemHealth {
   status: string
@@ -88,7 +88,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["admin", "super_admin"].includes(user.role))) {
-      toast.error("Admin access required")
+      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -177,7 +177,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
         body: JSON.stringify({ notes: "Acknowledged by admin" }),
       })
       if (!response.ok) throw new Error("Failed to acknowledge alert")
-      toast.success("Alert acknowledged")
+      toast.success(t('toast.adminLinkHealth.alertAcknowledged'))
       fetchPrivacyAlerts()
     } catch (_error: unknown) {
       toast.error(t('admin.adminMonitoring.failedToAcknowledgeAlert'))

@@ -33,7 +33,7 @@ import {
   type AuthorCreate,
 } from '../api/releases-api'
 import { getVendors, getFunds, type Vendor, type Fund } from '../api/acquisition-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
@@ -107,7 +107,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       setReleases(data.items)
       setReleasesTotal(data.total)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load releases')
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadReleases'))
     } finally {
       setIsLoading(false)
     }
@@ -126,7 +126,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       setAuthors(data.items)
       setAuthorsTotal(data.total)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load authors')
+      toast.error(err instanceof Error ? err.message : t('toast.releaseRadar.failedToLoadAuthors'))
     } finally {
       setIsLoading(false)
     }
@@ -171,12 +171,12 @@ export default function ReleasesManagementPage(): React.ReactElement {
         bio: authorForm.bio?.trim() || undefined,
         website: authorForm.website?.trim() || undefined,
       }))
-      toast.success('Author created successfully')
+      toast.success(t('toast.releasesManagement.authorCreatedSuccessfully'))
       setShowForm(false)
       setAuthorForm({ name: '', google_id: '', image_url: '', bio: '', website: '' })
       loadAuthors()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create author')
+      toast.error(err instanceof Error ? err.message : t('toast.releasesManagement.failedToCreateAuthor'))
     } finally {
       setIsSubmitting(false)
     }
@@ -187,11 +187,9 @@ export default function ReleasesManagementPage(): React.ReactElement {
     setRefreshingAuthorId(authorId)
     try {
       const stats = await refreshAuthor(authorId)
-      toast.success(
-        `Refreshed: ${stats.books_added} added, ${stats.books_updated} updated`
-      )
+      toast.success(t('toast.releasesManagement.refreshedBooksaddedAddedBooksupdatedUpdated', { booksadded: stats.books_added, booksupdated: stats.books_updated }))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to refresh author')
+      toast.error(err instanceof Error ? err.message : t('toast.releasesManagement.failedToRefreshAuthor'))
     } finally {
       setRefreshingAuthorId(null)
     }
@@ -205,7 +203,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
       const result = await refreshAllAuthors(true)
       toast.success(result.message)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to start refresh')
+      toast.error(err instanceof Error ? err.message : t('toast.releasesManagement.failedToStartRefresh'))
     } finally {
       setIsRefreshingAll(false)
     }
@@ -240,11 +238,11 @@ export default function ReleasesManagementPage(): React.ReactElement {
       return
     }
     if (!selectedVendor) {
-      toast.error('Select a vendor')
+      toast.error(t('toast.releasesManagement.selectAVendor'))
       return
     }
     if (!selectedFund) {
-      toast.error('Select a fund')
+      toast.error(t('toast.releasesManagement.selectAFund'))
       return
     }
 
@@ -256,14 +254,12 @@ export default function ReleasesManagementPage(): React.ReactElement {
         fund_id: selectedFund,
         use_existing_draft: useExistingDraft,
       })
-      toast.success(
-        `PO ${result.po_number} created with ${result.items_added} items (${result.catalog_items_created} new catalog items)`
-      )
+      toast.success(t('toast.releasesManagement.poPonumberCreatedWithItemsadded', { ponumber: result.po_number, itemsadded: result.items_added, catalogitemscreated: result.catalog_items_created }))
       setShowPODialog(false)
       setSelectedReleases(new Set())
       loadReleases()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create PO')
+      toast.error(err instanceof Error ? err.message : t('toast.releasesManagement.failedToCreatePo'))
     } finally {
       setIsSubmitting(false)
     }
@@ -686,8 +682,8 @@ export default function ReleasesManagementPage(): React.ReactElement {
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
                   <input
                     type="text"
-                    placeholder="Search authors..."
-                    aria-label="Search authors"
+                    placeholder={t('placeholder.releasesManagement.searchAuthors')}
+                    aria-label={t('aria.indieAuthorBrowse.searchAuthors')}
                     value={authorSearch}
                     onChange={(e) => setAuthorSearch(e.target.value)}
                     className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
@@ -929,7 +925,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                   type="url"
                   value={authorForm.image_url || ''}
                   onChange={(e) => setAuthorForm({ ...authorForm, image_url: e.target.value })}
-                  placeholder="https://..."
+                  placeholder={t('placeholder.admin.https1')}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
@@ -941,7 +937,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                   type="url"
                   value={authorForm.website || ''}
                   onChange={(e) => setAuthorForm({ ...authorForm, website: e.target.value })}
-                  placeholder="https://..."
+                  placeholder={t('placeholder.admin.https1')}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                 />
               </div>

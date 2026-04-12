@@ -5,7 +5,7 @@ import api from "../../api/api";
 import { searchMeetings } from "../../api/board-api";
 import type { MeetingSearchParams } from "../../api/board-api";
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface BoardMeeting {
@@ -292,7 +292,7 @@ export default function BoardMeetingsPage() {
             <button
               onClick={() => setQuery("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
-              aria-label="Clear search text"
+              aria-label={t('aria.boardMeetings.clearSearchText')}
             >
               <X className="h-4 w-4" />
             </button>

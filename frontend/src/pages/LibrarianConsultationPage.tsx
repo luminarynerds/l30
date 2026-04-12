@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useMemo } from 'react'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 
 // ============================================================================
@@ -574,14 +574,14 @@ export default function LibrarianConsultationPage() {
       })
 
       if (response.ok) {
-        toast.success('Consultation booked successfully!')
+        toast.success(t('toast.librarianConsultation.consultationBookedSuccessfully'))
         setShowBookingModal(false)
         setSelectedSlotForBooking(null)
         await fetchSlots()
         await fetchUserRegistrations()
       } else if (response.status === 400) {
         const error = await response.json()
-        toast.error(error.detail || 'Could not book consultation')
+        toast.error(error.detail || t('toast.librarianConsultation.couldNotBookConsultation'))
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -598,7 +598,7 @@ export default function LibrarianConsultationPage() {
       })
 
       if (response.ok) {
-        toast.success('Booking cancelled successfully')
+        toast.success(t('toast.librarianConsultation.bookingCancelledSuccessfully'))
         await fetchSlots()
         await fetchUserRegistrations()
       }

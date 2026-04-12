@@ -45,7 +45,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { ShareButton } from "@/components/ShareButton"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type ViewMode = "lists" | "detail"
 
@@ -100,7 +100,7 @@ export default function StaffPicksPage(): React.ReactElement {
   // Auth check
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -113,7 +113,7 @@ export default function StaffPicksPage(): React.ReactElement {
       const data = await getStaffPicksLists(token, includeInactive)
       setLists(data)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load lists")
+      toast.error(error instanceof Error ? error.message : t('toast.staffPicks.failedToLoadLists'))
     } finally {
       setIsLoading(false)
     }
@@ -134,7 +134,7 @@ export default function StaffPicksPage(): React.ReactElement {
       setSelectedList(data)
       setViewMode("detail")
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load list details")
+      toast.error(error instanceof Error ? error.message : t('toast.staffPicks.failedToLoadListDetails'))
     } finally {
       setIsLoadingList(false)
     }
@@ -143,7 +143,7 @@ export default function StaffPicksPage(): React.ReactElement {
   // Create/Update list
   const handleSaveList = async () => {
     if (!token || !listForm.title.trim()) {
-      toast.error("Title is required")
+      toast.error(t('toast.acquisition.titleIsRequired'))
       return
     }
     setIsSavingList(true)
@@ -156,19 +156,19 @@ export default function StaffPicksPage(): React.ReactElement {
           display_order: listForm.display_order,
           is_active: listForm.is_active,
         })
-        toast.success("List updated successfully")
+        toast.success(t('toast.staffPicks.listUpdatedSuccessfully'))
         // Refresh the selected list
         await loadListDetail(updated.id)
       } else {
         const created = await createStaffPicksList(token, listForm.title.trim(), listForm.description.trim() || undefined)
-        toast.success("List created successfully")
+        toast.success(t('toast.staffPicks.listCreatedSuccessfully'))
         await fetchLists()
         await loadListDetail(created.id)
       }
       setShowListModal(false)
       resetListForm()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to save list")
+      toast.error(error instanceof Error ? error.message : t('toast.staffPicks.failedToSaveList'))
     } finally {
       setIsSavingList(false)
     }
@@ -180,7 +180,7 @@ export default function StaffPicksPage(): React.ReactElement {
     setIsDeleting(true)
     try {
       await deleteStaffPicksList(token, deletingList.id)
-      toast.success("List deleted successfully")
+      toast.success(t('toast.staffPicks.listDeletedSuccessfully'))
       setShowDeleteConfirm(false)
       setDeletingList(null)
       if (selectedList?.id === deletingList.id) {
@@ -189,7 +189,7 @@ export default function StaffPicksPage(): React.ReactElement {
       }
       await fetchLists()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to delete list")
+      toast.error(error instanceof Error ? error.message : t('toast.staffPicks.failedToDeleteList'))
     } finally {
       setIsDeleting(false)
     }
@@ -200,13 +200,13 @@ export default function StaffPicksPage(): React.ReactElement {
     if (!token) return
     try {
       await updateStaffPicksList(token, list.id, { is_active: !list.is_active })
-      toast.success(list.is_active ? "List unpublished" : "List published")
+      toast.success(list.is_active ? t('toast.staffPicks.listUnpublished') : t('toast.staffPicks.listPublished'))
       await fetchLists()
       if (selectedList?.id === list.id) {
         await loadListDetail(list.id)
       }
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to update list")
+      toast.error(error instanceof Error ? error.message : t('toast.staffPicks.failedToUpdateList'))
     }
   }
 
@@ -219,7 +219,7 @@ export default function StaffPicksPage(): React.ReactElement {
       toast.success(t('staffPicks.listSetAsFeatured'))
       await fetchLists()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to set featured")
+      toast.error(error instanceof Error ? error.message : t('toast.staffPicks.failedToSetFeatured'))
     }
   }
 
@@ -251,7 +251,7 @@ export default function StaffPicksPage(): React.ReactElement {
       setCatalogSearchResults([])
       await loadListDetail(selectedList.id)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to add item")
+      toast.error(error instanceof Error ? error.message : t('toast.staffPicks.failedToAddItem'))
     } finally {
       setIsAddingItem(false)
     }
@@ -265,7 +265,7 @@ export default function StaffPicksPage(): React.ReactElement {
       toast.success(t('staffPicks.itemRemovedFromList'))
       await loadListDetail(selectedList.id)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to remove item")
+      toast.error(error instanceof Error ? error.message : t('toast.staffPicks.failedToRemoveItem'))
     }
   }
 
@@ -278,13 +278,13 @@ export default function StaffPicksPage(): React.ReactElement {
       await updateStaffPicksItem(token, selectedList.id, editingItem.id, {
         ...(notesValue ? { staff_notes: notesValue } : {}),
       })
-      toast.success("Item updated")
+      toast.success(t('toast.useStaffCataloging.itemUpdated'))
       setShowEditItemModal(false)
       setEditingItem(null)
       setEditItemNotes("")
       await loadListDetail(selectedList.id)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to update item")
+      toast.error(error instanceof Error ? error.message : t('toast.staffPicks.failedToUpdateItem'))
     } finally {
       setIsSavingItem(false)
     }
@@ -316,7 +316,7 @@ export default function StaffPicksPage(): React.ReactElement {
       )
       await loadListDetail(selectedList.id)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to reorder items")
+      toast.error(error instanceof Error ? error.message : t('toast.staffPicks.failedToReorderItems'))
     }
   }
 
@@ -776,7 +776,7 @@ export default function StaffPicksPage(): React.ReactElement {
                   type="text"
                   value={listForm.title}
                   onChange={(e) => setListForm({ ...listForm, title: e.target.value })}
-                  placeholder="e.g., Summer Reading Picks 2026"
+                  placeholder={t('placeholder.staffPicks.egSummerReadingPicks')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>

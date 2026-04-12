@@ -12,7 +12,7 @@ import {
   Clock,
   ArrowRight,
 } from 'lucide-react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Guide {
   id: string
@@ -241,7 +241,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
             <input
               type="text"
-              placeholder={t('selfServiceTechSupportHub.searchGuidesAndFaqs')} aria-label="Search tech support"
+              placeholder={t('selfServiceTechSupportHub.searchGuidesAndFaqs')} aria-label={t('aria.selfServiceTechSupportHub.searchTechSupport')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"

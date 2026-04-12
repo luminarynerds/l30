@@ -13,7 +13,7 @@ import {
   Info,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface HomeDeliveryConfig {
   home_delivery_default_checkout_days: number;
   home_delivery_reminder_days: number;
@@ -81,7 +81,7 @@ export default function AdminHomeDeliverySettingsPage() {
       toast.success(t('admin.adminHomeDeliverySettings.homeDeliverySettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update home delivery settings');
+      toast.error(err.response?.data?.detail || t('toast.adminHomeDeliverySettings.failedToUpdateHomeDelivery'));
     } finally {
       setSaving(false);
     }
@@ -264,7 +264,7 @@ export default function AdminHomeDeliverySettingsPage() {
                   type="password"
                   value={config.google_maps_api_key}
                   onChange={(e) => handleStringChange('google_maps_api_key', e.target.value)}
-                  placeholder="AIza..."
+                  placeholder={t('placeholder.adminHomeDeliverySettings.aiza')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
               </div>
@@ -279,7 +279,7 @@ export default function AdminHomeDeliverySettingsPage() {
                   type="password"
                   value={config.mapbox_api_key}
                   onChange={(e) => handleStringChange('mapbox_api_key', e.target.value)}
-                  placeholder="pk...."
+                  placeholder={t('placeholder.adminHomeDeliverySettings.pk')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
               </div>

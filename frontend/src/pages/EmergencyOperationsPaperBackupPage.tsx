@@ -17,7 +17,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface PaperSubmission {
   id: number
@@ -111,7 +111,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
         })
       }
 
-      toast.success(`${selectedSubmissions.size} submissions queued for sync`)
+      toast.success(t('toast.emergencyOperationsPaperBackup.sizeSubmissionsQueuedForSync', { size: selectedSubmissions.size }))
       setSelectedSubmissions(new Set())
       loadSubmissions()
     } catch (error: unknown) {

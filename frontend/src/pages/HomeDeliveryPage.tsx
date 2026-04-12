@@ -34,7 +34,7 @@ import {
   Delivery,
   DeliveryRoute,
 } from '../api/homeDeliveryApi';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type Tab = 'schedule' | 'deliveries' | 'routes';
 
@@ -184,7 +184,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
       ...(newDeliveryNotes ? { staff_notes: newDeliveryNotes } : {}),
     }),
     onSuccess: () => {
-      toast.success('Delivery scheduled successfully');
+      toast.success(t('toast.homeDelivery.deliveryScheduledSuccessfully'));
       queryClient.invalidateQueries({ queryKey: ['home-delivery-deliveries'] });
       setShowCreateDeliveryModal(false);
       setNewDeliveryEnrollmentId(null);
@@ -201,7 +201,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
     mutationFn: ({ id, status, failureReason }: { id: number; status: DeliveryStatus; failureReason?: string }) =>
       updateDeliveryStatus(id, { status, ...(failureReason ? { failure_reason: failureReason } : {}) }),
     onSuccess: () => {
-      toast.success('Delivery status updated');
+      toast.success(t('toast.homeDelivery.deliveryStatusUpdated'));
       queryClient.invalidateQueries({ queryKey: ['home-delivery-deliveries'] });
     },
     onError: (err: Error) => toast.error(err.message),
@@ -217,7 +217,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
       ...(newRouteNotes ? { notes: newRouteNotes } : {}),
     }),
     onSuccess: () => {
-      toast.success('Route created');
+      toast.success(t('toast.homeDeliveryManagement.routeCreated'));
       queryClient.invalidateQueries({ queryKey: ['home-delivery-routes'] });
       setShowCreateRouteModal(false);
       setNewRouteName('');
@@ -233,7 +233,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
   const optimizeRouteMutation = useMutation({
     mutationFn: (routeId: number) => optimizeRoute(routeId),
     onSuccess: () => {
-      toast.success('Route optimized');
+      toast.success(t('toast.homeDelivery.routeOptimized'));
       queryClient.invalidateQueries({ queryKey: ['home-delivery-routes'] });
     },
     onError: (err: Error) => toast.error(err.message),
@@ -243,7 +243,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
     mutationFn: ({ id, status }: { id: number; status: RouteStatus }) =>
       updateRouteStatus(id, { status }),
     onSuccess: () => {
-      toast.success('Route status updated');
+      toast.success(t('toast.homeDelivery.routeStatusUpdated'));
       queryClient.invalidateQueries({ queryKey: ['home-delivery-routes'] });
     },
     onError: (err: Error) => toast.error(err.message),
@@ -477,7 +477,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
                     <input
                       type="text"
-                      placeholder="Search patron..."
+                      placeholder={t('placeholder.homeDelivery.searchPatron')}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       aria-label={t('homeDelivery.searchDeliveriesByPatron')}
@@ -941,7 +941,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     type="text"
                     value={newRouteName}
                     onChange={(e) => setNewRouteName(e.target.value)}
-                    placeholder="e.g., North District Route"
+                    placeholder={t('placeholder.homeDelivery.egNorthDistrictRoute')}
                     className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>

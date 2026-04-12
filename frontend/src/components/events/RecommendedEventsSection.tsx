@@ -6,6 +6,7 @@ import { Sparkles, Settings } from 'lucide-react'
 import type { Event } from '@/api/api'
 import type { EventPreferences } from '@/hooks/useEventPersonalization'
 import HorizontalEventCarousel from './HorizontalEventCarousel'
+import { t } from '@/i18n'
 
 interface RecommendedEventsSectionProps {
   events: Event[]
@@ -110,7 +111,7 @@ export default function RecommendedEventsSection({
           <button
             onClick={onOpenPreferences}
             className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
-            aria-label="Edit preferences"
+            aria-label={t('aria.events.editPreferences')}
           >
             <Settings aria-hidden="true" className="w-5 h-5" />
           </button>
@@ -167,7 +168,7 @@ export default function RecommendedEventsSection({
         <button
           onClick={onOpenPreferences}
           className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
-          aria-label="Edit preferences"
+          aria-label={t('aria.events.editPreferences')}
         >
           <Settings aria-hidden="true" className="w-5 h-5" />
         </button>

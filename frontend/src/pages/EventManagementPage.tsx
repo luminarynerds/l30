@@ -7,7 +7,7 @@ import EventForm, { type EventFormData } from '../components/EventForm'
 import { Shield, Plus, Edit2, Trash2, Calendar, MapPin, Users, X, Loader2, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { toApiDateTime, toDateTimeLocalValue } from '@/pages/events/utils/eventDateTime'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function EventManagementPage(): React.ReactElement {
@@ -58,40 +58,40 @@ export default function EventManagementPage(): React.ReactElement {
   const createMutation = useMutation({
     mutationFn: (data: EventCreate) => createEvent(token!, data),
     onSuccess: () => {
-      toast.success('Event created successfully')
+      toast.success(t('toast.eventManagement.eventCreatedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['admin-events'] })
       queryClient.invalidateQueries({ queryKey: ['events'] })
       setShowModal(false)
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to create event')
+      toast.error(error.message || t('toast.eventManagement.failedToCreateEvent'))
     },
   })
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: EventCreate }) => updateEvent(token!, id, data),
     onSuccess: () => {
-      toast.success('Event updated successfully')
+      toast.success(t('toast.eventManagement.eventUpdatedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['admin-events'] })
       queryClient.invalidateQueries({ queryKey: ['events'] })
       setShowModal(false)
       setEditingEvent(null)
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to update event')
+      toast.error(error.message || t('toast.eventManagement.failedToUpdateEvent'))
     },
   })
 
   const deleteMutation = useMutation({
     mutationFn: (eventId: number) => deleteEvent(token!, eventId),
     onSuccess: () => {
-      toast.success('Event deleted successfully')
+      toast.success(t('toast.eventManagement.eventDeletedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['admin-events'] })
       queryClient.invalidateQueries({ queryKey: ['events'] })
       setShowDeleteConfirm(null)
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to delete event')
+      toast.error(error.message || t('toast.eventManagement.failedToDeleteEvent'))
     },
   })
 
@@ -228,8 +228,8 @@ export default function EventManagementPage(): React.ReactElement {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
                 <input
                   type="text"
-                  placeholder="Search by title..."
-                  aria-label="Search by title"
+                  placeholder={t('placeholder.eventManagement.searchByTitle')}
+                  aria-label={t('aria.eventManagement.searchByTitle')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -253,7 +253,7 @@ export default function EventManagementPage(): React.ReactElement {
         ) : (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full" aria-label="Events management">
+              <table className="w-full" aria-label={t('aria.eventManagement.eventsManagement')}>
                 <thead className="bg-lsc-cream dark:bg-lsc-brown">
                   <tr>
                     <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -359,7 +359,7 @@ export default function EventManagementPage(): React.ReactElement {
               <button
                 onClick={handleCloseModal}
                 className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
-                aria-label="Close modal"
+                aria-label={t('aria.addRoleModal.closeModal')}
               >
                 <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
               </button>

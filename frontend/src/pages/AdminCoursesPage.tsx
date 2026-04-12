@@ -19,7 +19,7 @@ import {
 import api from '../api/api';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { AdminShell } from '../components/shells';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Types for course data
 interface Course {
@@ -123,7 +123,7 @@ export default function AdminCoursesPage() {
       setCourses(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
-      toast.error(err instanceof Error ? err.message : 'Failed to load courses');
+      toast.error(err instanceof Error ? err.message : t('toast.adminCourses.failedToLoadCourses'));
     } finally {
       setLoading(false);
     }
@@ -138,11 +138,11 @@ export default function AdminCoursesPage() {
     setDeleting(true);
     try {
       await api.delete(`${API_BASE}/learning/courses/${id}`);
-      toast.success('Course deleted successfully');
+      toast.success(t('toast.adminCourses.courseDeletedSuccessfully'));
       setDeleteConfirm(null);
       fetchCourses();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete course');
+      toast.error(err instanceof Error ? err.message : t('toast.adminCourses.failedToDeleteCourse'));
     } finally {
       setDeleting(false);
     }
@@ -236,7 +236,7 @@ export default function AdminCoursesPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700" aria-label="Training courses">
+            <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700" aria-label={t('aria.adminCourses.trainingCourses')}>
               <thead className="bg-lsc-cream dark:bg-earth-700">
                 <tr>
                   <th

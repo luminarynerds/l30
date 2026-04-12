@@ -14,7 +14,8 @@ import {
   type GenealogyInquiry,
   type CourseEnrollment,
 } from '@/api/genealogy-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
+import { t } from '@/i18n'
 
 // ============================================================================
 // Status badge helper
@@ -250,7 +251,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.email.trim() || !formData.researchTopic || !formData.description.trim()) {
-      toast.error('Please fill in all required fields.')
+      toast.error(t('toast.genealogyInquiry.pleaseFillInAllRequired'))
       return
     }
     setIsSubmitting(true)
@@ -265,11 +266,11 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
         description: formData.description,
         current_challenges: formData.currentChallenges || null,
       })
-      toast.success('Inquiry submitted! Patricia will respond within 2 business days.')
+      toast.success(t('toast.genealogyInquiry.inquirySubmittedPatriciaWillRespond'))
       onSuccess(inquiry)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error('Failed to submit your inquiry. Please try again.')
+      toast.error(t('toast.genealogyInquiry.failedToSubmitYourInquiry'))
     } finally {
       setIsSubmitting(false)
     }
@@ -299,7 +300,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
                 onChange={handleChange}
                 required
                 className={inputClass}
-                placeholder="Jane"
+                placeholder={t('placeholder.authModals.jane')}
               />
             </div>
             <div>
@@ -314,7 +315,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
                 onChange={handleChange}
                 required
                 className={inputClass}
-                placeholder="Smith"
+                placeholder={t('placeholder.genealogyInquiry.smith')}
               />
             </div>
           </div>
@@ -334,7 +335,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
                 onChange={handleChange}
                 required
                 className={inputClass}
-                placeholder="jane@example.com"
+                placeholder={t('placeholder.genealogyInquiry.janeexamplecom')}
               />
             </div>
             <div>
@@ -351,7 +352,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
                 value={formData.phone}
                 onChange={handleChange}
                 className={inputClass}
-                placeholder="(555) 867-5309"
+                placeholder={t('placeholder.escalationModal.5558675309')}
               />
             </div>
           </div>
@@ -428,7 +429,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               onChange={handleChange}
               rows={3}
               className={clsx(inputClass, 'resize-none')}
-              placeholder="e.g., 'I can't find records before 1900' or 'The name is spelled differently in different records'"
+              placeholder={t('placeholder.genealogyInquiry.egICantFind')}
             />
           </div>
         </div>

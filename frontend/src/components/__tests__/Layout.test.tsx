@@ -44,7 +44,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
       {/* Breadcrumbs - hidden on home page */}
       {!isHomePage && (
-        <nav aria-label="Breadcrumb" className="breadcrumb-nav">
+        <nav aria-label={t('aria.breadcrumb.breadcrumb')} className="breadcrumb-nav">
           <ol className="flex gap-2">
             <li><a href="/">Home</a></li>
             <li aria-hidden="true">/</li>
@@ -55,7 +55,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
       {/* Mobile Navigation */}
       {isMobile && (
-        <nav aria-label="Mobile navigation" className="mobile-nav">
+        <nav aria-label={t('aria.__tests__.mobileNavigation')} className="mobile-nav">
           <ul className="flex justify-around">
             <li><a href="/" className="min-h-[44px] flex items-center">Home</a></li>
             <li><a href="/catalog" className="min-h-[44px] flex items-center">Catalog</a></li>
@@ -67,7 +67,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
       {/* Desktop Navigation */}
       {!isMobile && (
-        <nav aria-label="Desktop navigation" className="desktop-nav">
+        <nav aria-label={t('aria.__tests__.desktopNavigation')} className="desktop-nav">
           <ul className="flex gap-4">
             <li><a href="/">Home</a></li>
             <li><a href="/catalog">Catalog</a></li>
@@ -85,13 +85,13 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
       {/* Bottom Navigation - Mobile Only */}
       {isMobile && (
-        <nav aria-label="Bottom navigation" className="bottom-nav fixed bottom-0 left-0 right-0 bg-white dark:bg-lsc-dark shadow-top">
+        <nav aria-label={t('aria.__tests__.bottomNavigation')} className="bottom-nav fixed bottom-0 left-0 right-0 bg-white dark:bg-lsc-dark shadow-top">
           <ul className="flex justify-around items-center py-2">
             <li>
               <a
                 href="/"
                 className="flex flex-col items-center min-h-[44px] min-w-[44px] justify-center"
-                aria-label="Home"
+                aria-label={t('aria.__tests__.home')}
               >
                 Home
               </a>
@@ -100,7 +100,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               <a
                 href="/catalog"
                 className="flex flex-col items-center min-h-[44px] min-w-[44px] justify-center"
-                aria-label="Catalog"
+                aria-label={t('aria.__tests__.catalog')}
               >
                 Catalog
               </a>
@@ -109,7 +109,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               <a
                 href="/events"
                 className="flex flex-col items-center min-h-[44px] min-w-[44px] justify-center"
-                aria-label="Events"
+                aria-label={t('aria.__tests__.events')}
               >
                 Events
               </a>
@@ -118,7 +118,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               <a
                 href="/more"
                 className="flex flex-col items-center min-h-[44px] min-w-[44px] justify-center"
-                aria-label="More"
+                aria-label={t('aria.__tests__.more')}
               >
                 More
               </a>
@@ -131,6 +131,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 }
 
 import React from 'react'
+import { t } from '@/i18n'
 
 describe('Layout Component', () => {
   beforeEach(() => {

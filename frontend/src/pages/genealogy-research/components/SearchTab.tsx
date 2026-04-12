@@ -9,7 +9,7 @@ import {
 } from '@/api/genealogy-research-api'
 import toast from 'react-hot-toast'
 import DOMPurify from 'dompurify'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function ProjectSearchTab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
@@ -33,7 +33,7 @@ export default function ProjectSearchTab({ projectId }: { projectId: number }) {
       }) as { query: string; total_results: number; results: SearchResult[] }
       setResults(response.results || [])
     } catch {
-      toast.error('Search failed')
+      toast.error(t('toast.selectionList.searchFailed'))
     } finally {
       setLoading(false)
     }

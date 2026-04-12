@@ -5,7 +5,7 @@ import { Plus, Edit2, Trash2, Clock, Loader2 } from "lucide-react";
 import api from "../../api/api";
 import toast from "react-hot-toast";
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface ReportSchedule {
@@ -70,7 +70,7 @@ export default function BoardReportSchedulesPage() {
     try {
       setDeleting(pendingDeleteId);
       await api.delete(`${API_BASE}/board/reports/schedules/${pendingDeleteId}`);
-      toast.success("Schedule deleted");
+      toast.success(t('toast.boardReportSchedules.scheduleDeleted'));
       fetchSchedules();
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -330,10 +330,10 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
 
       if (scheduleId) {
         await api.put(`${API_BASE}/board/reports/schedules/${scheduleId}`, formData);
-        toast.success("Schedule updated");
+        toast.success(t('toast.boardReportSchedules.scheduleUpdated'));
       } else {
         await api.post(`${API_BASE}/board/reports/schedules`, formData);
-        toast.success("Schedule created");
+        toast.success(t('toast.boardReportSchedules.scheduleCreated'));
       }
 
       onSuccess();
@@ -439,7 +439,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
                   onChange={(e) => setEmailInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addEmail())}
                   className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
-                  placeholder="Enter email address"
+                  placeholder={t('placeholder.boardReportSchedules.enterEmailAddress')}
                 />
                 <button
                   type="button"

@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { Cookie, Cat, Info } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells'
 
 interface CookieForm {
@@ -62,7 +62,7 @@ export default function AdminAboutUsPage() {
       toast.success(t('admin.adminAboutUs.cookieOfTheWeekUpdated'))
       setCookieForm({ flavor: "", description: "", recipe_url: "", is_classic_recipe: false })
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Error setting cookie")
+      toast.error(_err instanceof Error ? _err.message : t('toast.adminAboutUs.errorSettingCookie'))
     } finally {
       setIsLoading(false)
     }
@@ -90,10 +90,10 @@ export default function AdminAboutUsPage() {
       })
 
       if (!res.ok) throw new Error("Failed to report sighting")
-      toast.success("Ernie sighting reported!")
+      toast.success(t('toast.adminAboutUs.ernieSightingReported'))
       setErnieForm({ location: "", activity: "" })
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Error reporting sighting")
+      toast.error(_err instanceof Error ? _err.message : t('toast.adminAboutUs.errorReportingSighting'))
     } finally {
       setIsLoading(false)
     }
@@ -149,7 +149,7 @@ export default function AdminAboutUsPage() {
                 type="text"
                 value={cookieForm.flavor}
                 onChange={(e) => setCookieForm({ ...cookieForm, flavor: e.target.value })}
-                placeholder="e.g., Double Chocolate Chip"
+                placeholder={t('placeholder.adminAboutUs.egDoubleChocolateChip')}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
@@ -160,7 +160,7 @@ export default function AdminAboutUsPage() {
               <textarea
                 value={cookieForm.description}
                 onChange={(e) => setCookieForm({ ...cookieForm, description: e.target.value })}
-                placeholder="Describe the cookie..."
+                placeholder={t('placeholder.adminAboutUs.describeTheCookie')}
                 rows={3}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
@@ -173,7 +173,7 @@ export default function AdminAboutUsPage() {
                 type="url"
                 value={cookieForm.recipe_url}
                 onChange={(e) => setCookieForm({ ...cookieForm, recipe_url: e.target.value })}
-                placeholder="https://..."
+                placeholder={t('placeholder.admin.https1')}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
@@ -213,7 +213,7 @@ export default function AdminAboutUsPage() {
                 type="text"
                 value={ernieForm.location}
                 onChange={(e) => setErnieForm({ ...ernieForm, location: e.target.value })}
-                placeholder="e.g., Main Branch - Children's Area"
+                placeholder={t('placeholder.adminAboutUs.egMainBranchChildrens')}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
@@ -224,7 +224,7 @@ export default function AdminAboutUsPage() {
               <textarea
                 value={ernieForm.activity}
                 onChange={(e) => setErnieForm({ ...ernieForm, activity: e.target.value })}
-                placeholder="Describe the activity..."
+                placeholder={t('placeholder.adminAboutUs.describeTheActivity')}
                 rows={3}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />

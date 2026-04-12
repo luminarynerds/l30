@@ -9,7 +9,7 @@ import {
   BranchWithDistance,
   BranchType,
 } from '@/api/branch-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface BranchFinderProps {
   /** Filter to specific branch types */
@@ -165,7 +165,7 @@ export function BranchFinder({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8" role="status" aria-live="polite" aria-label="Loading library locations">
+      <div className="flex items-center justify-center p-8" role="status" aria-live="polite" aria-label={t('aria.branchFinder.loadingLibraryLocations')}>
         <div className="motion-safe:animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-lsc-orange" aria-hidden="true" />
         <span className="ml-3 text-earth-600 dark:text-earth-300">Loading locations...</span>
       </div>
@@ -205,7 +205,7 @@ export function BranchFinder({
           <select
             value={selectedType}
             onChange={(e) => handleTypeFilter(e.target.value as BranchType | 'all')}
-            aria-label="Filter locations by branch type"
+            aria-label={t('aria.branchFinder.filterLocationsByBranchType')}
             className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
           >
             <option value="all">All Types</option>

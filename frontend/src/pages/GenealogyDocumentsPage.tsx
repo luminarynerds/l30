@@ -13,7 +13,7 @@ import {
   type PersonSummary,
   type RecordLink,
 } from '@/api/genealogy-research-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface GenealogyDocumentsPageProps {
@@ -110,7 +110,7 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
     try {
       setOcrLoading(docId)
       await documentsApi.triggerOCR(projectId, docId)
-      toast.success('OCR processing started')
+      toast.success(t('toast.genealogyDocuments.ocrProcessingStarted'))
       loadDocuments()
     } catch {
       toast.error(t('genealogyDocuments.failedToStartOcr'))
@@ -134,10 +134,10 @@ export default function GenealogyDocumentsPage({ projectId }: GenealogyDocuments
       setLinksLoading(true)
       const newLinks = await recordLinkingApi.analyze(projectId)
       const linkArr = newLinks as RecordLink[]
-      toast.success(`Found ${linkArr.length} potential matches`)
+      toast.success(t('toast.genealogyDocuments.foundLengthPotentialMatches', { length: linkArr.length }))
       loadPendingLinks()
     } catch {
-      toast.error('Analysis failed')
+      toast.error(t('toast.genealogyDocuments.analysisFailed'))
     } finally {
       setLinksLoading(false)
     }
@@ -443,7 +443,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => onViewDoc(doc)} className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" aria-label="View document">
+                  <button onClick={() => onViewDoc(doc)} className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" aria-label={t('aria.genealogyDocuments.viewDocument')}>
                     <Eye className="w-4 h-4" />
                   </button>
                   <button
@@ -693,7 +693,7 @@ function UploadDocumentModal({ projectId, onClose, onCreated }: {
     try {
       setSaving(true)
       await documentsApi.create(projectId, formData as Partial<GenealogyDocument>)
-      toast.success('Document added')
+      toast.success(t('toast.genealogyDocuments.documentAdded'))
       onCreated()
     } catch {
       toast.error(t('genealogyDocuments.failedToAddDocument'))
@@ -713,7 +713,7 @@ function UploadDocumentModal({ projectId, onClose, onCreated }: {
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Document Title *</label>
             <input type="text" value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
-              placeholder="e.g., 1880 US Census - Johnson Family"
+              placeholder={t('placeholder.genealogyDocuments.eg1880UsCensus')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
@@ -733,20 +733,20 @@ function UploadDocumentModal({ projectId, onClose, onCreated }: {
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Document Date</label>
               <input type="text" value={formData.document_date} onChange={e => setFormData(p => ({ ...p, document_date: e.target.value }))}
-                placeholder="e.g., 1880 or Jun 1895"
+                placeholder={t('placeholder.genealogyDocuments.eg1880OrJun')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Document Location</label>
               <input type="text" value={formData.document_location} onChange={e => setFormData(p => ({ ...p, document_location: e.target.value }))}
-                placeholder="County, State, Country"
+                placeholder={t('placeholder.genealogyDocuments.countyStateCountry')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Source Repository</label>
             <input type="text" value={formData.source_repository} onChange={e => setFormData(p => ({ ...p, source_repository: e.target.value }))}
-              placeholder="e.g., FamilySearch, Ancestry, County Archives"
+              placeholder={t('placeholder.genealogyDocuments.egFamilysearchAncestryCounty')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
@@ -758,13 +758,13 @@ function UploadDocumentModal({ projectId, onClose, onCreated }: {
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">File URL (optional)</label>
             <input type="url" value={formData.file_url} onChange={e => setFormData(p => ({ ...p, file_url: e.target.value }))}
-              placeholder="https://..."
+              placeholder={t('placeholder.admin.https1')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Tags (comma-separated)</label>
             <input type="text" value={formData.tags} onChange={e => setFormData(p => ({ ...p, tags: e.target.value }))}
-              placeholder="e.g., ireland, 1880s, immigration"
+              placeholder={t('placeholder.genealogyDocuments.egIreland1880sImmigration')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
           </div>
         </div>
@@ -834,7 +834,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
               <p className="text-sm text-earth-600 dark:text-earth-300 capitalize">{doc.document_type.replace(/_/g, ' ')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" aria-label="Close">
+          <button onClick={onClose} className="p-1.5 text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 rounded" aria-label={t('aria.authModals.close')}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -926,7 +926,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
               <div>
                 <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">{t('genealogyDocuments.roleInDocumentOptional')}</label>
                 <input type="text" value={roleInDoc} onChange={e => setRoleInDoc(e.target.value)}
-                  placeholder="e.g., Head of household, Witness, Deceased"
+                  placeholder={t('placeholder.genealogyDocuments.egHeadOfHousehold')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
               </div>
               <div className="flex gap-2">

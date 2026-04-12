@@ -31,7 +31,7 @@ import {
   type InventoryAudit,
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 type TabType = 'copies' | 'audits' | 'lookup'
@@ -103,7 +103,7 @@ export default function InventoryManagementPage(): React.ReactElement {
     mutationFn: ({ copyId, data }: { copyId: number; data: { new_condition: string; notes?: string } }) =>
       logConditionChange(copyId, data),
     onSuccess: () => {
-      toast.success('Condition updated')
+      toast.success(t('toast.inventoryManagement.conditionUpdated'))
       queryClient.invalidateQueries({ queryKey: ['inventory'] })
       setShowConditionModal(false)
       setNewCondition('')
@@ -115,7 +115,7 @@ export default function InventoryManagementPage(): React.ReactElement {
   const withdrawMutation = useMutation({
     mutationFn: (copyId: number) => withdrawCopy(copyId),
     onSuccess: () => {
-      toast.success('Item withdrawn')
+      toast.success(t('toast.inventoryManagement.itemWithdrawn'))
       queryClient.invalidateQueries({ queryKey: ['inventory'] })
       setShowWithdrawConfirm(false)
       setSelectedCopy(null)
@@ -126,7 +126,7 @@ export default function InventoryManagementPage(): React.ReactElement {
   const startAuditMutation = useMutation({
     mutationFn: (data: { name: string; location?: string }) => startInventoryAudit(data),
     onSuccess: (audit) => {
-      toast.success('Audit started')
+      toast.success(t('toast.inventoryManagement.auditStarted'))
       queryClient.invalidateQueries({ queryKey: ['inventory', 'audits'] })
       setSelectedAudit(audit)
       setShowNewAuditModal(false)
@@ -140,7 +140,7 @@ export default function InventoryManagementPage(): React.ReactElement {
     mutationFn: ({ auditId, barcode }: { auditId: number; barcode: string }) => scanAuditItem(auditId, barcode),
     onSuccess: (result) => {
       if (result.status === 'found') {
-        toast.success(`Found: ${result.title}`)
+        toast.success(t('toast.inventoryManagement.foundTitle', { title: result.title }))
       } else if (result.status === 'unexpected') {
         toast(`Unexpected item: ${result.title}`, { icon: '!' })
       } else {
@@ -149,13 +149,13 @@ export default function InventoryManagementPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['inventory', 'audit', selectedAudit?.id] })
       setAuditBarcode('')
     },
-    onError: () => toast.error('Scan failed'),
+    onError: () => toast.error(t('toast.inventoryManagement.scanFailed')),
   })
 
   const completeAuditMutation = useMutation({
     mutationFn: (auditId: number) => completeInventoryAudit(auditId),
     onSuccess: () => {
-      toast.success('Audit completed')
+      toast.success(t('toast.inventoryManagement.auditCompleted'))
       queryClient.invalidateQueries({ queryKey: ['inventory', 'audits'] })
       setSelectedAudit(null)
     },
@@ -256,7 +256,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <input
                     type="text"
-                    placeholder="Location"
+                    placeholder={t('placeholder.inventoryManagement.location')}
                     value={filters.location}
                     onChange={(e) => setFilters({ ...filters, location: e.target.value })}
                     className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
@@ -714,7 +714,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                     type="text"
                     value={newAuditName}
                     onChange={(e) => setNewAuditName(e.target.value)}
-                    placeholder="e.g., January 2026 Fiction Audit"
+                    placeholder={t('placeholder.inventoryManagement.egJanuary2026Fiction')}
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>

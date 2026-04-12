@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { MeetingMinutes, BoardMeeting } from './MinutesSection'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface MinutesFormData {
   meeting_id: number | string
@@ -154,7 +154,7 @@ export default function MinutesForm({
               onClick={onCancel}
               disabled={isLoading}
               className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-              aria-label="Close form"
+              aria-label={t('aria.board.closeForm')}
             >
               <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
             </button>
@@ -166,7 +166,7 @@ export default function MinutesForm({
             {!minutes && (
               <div>
                 <label htmlFor="minutes-meeting-id" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Meeting <span className="text-red-600" aria-label="required">*</span>
+                  Meeting <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <select
                   ref={firstInputRef}
@@ -245,7 +245,7 @@ export default function MinutesForm({
                   onChange={handleChange}
                   disabled={isLoading}
                   className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                  placeholder="e.g., 5 of 7"
+                  placeholder={t('placeholder.board.eg5Of7')}
                 />
               </div>
             </div>
@@ -294,7 +294,7 @@ export default function MinutesForm({
                 disabled={isLoading}
                 rows={3}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                placeholder="List any guests"
+                placeholder={t('placeholder.board.listAnyGuests')}
               />
             </div>
 

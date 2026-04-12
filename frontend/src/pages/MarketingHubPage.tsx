@@ -25,7 +25,7 @@ import {
   type ContentType,
   type SavedContent,
 } from '@/api/marketing-hub-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
@@ -131,7 +131,7 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteSavedContent(token, id),
     onSuccess: () => {
-      toast.success('Content deleted')
+      toast.success(t('toast.marketingHub.contentDeleted'))
       queryClient.invalidateQueries({ queryKey: ['marketing-hub-history'] })
       setDeleteConfirm(null)
     },
@@ -149,7 +149,7 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
   const handleCopy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text)
-      toast.success('Copied to clipboard')
+      toast.success(t('toast.copiedToClipboard'))
     } catch {
       toast.error(t('marketingHub.failedToCopyToClipboard'))
     }

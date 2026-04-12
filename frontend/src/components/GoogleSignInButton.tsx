@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { getOAuthLoginUrl } from '@/api/domains/auth/oauth-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
+import { t } from '@/i18n'
 
 interface GoogleSignInButtonProps {
   className?: string
@@ -40,7 +41,7 @@ export default function GoogleSignInButton({ className = '' }: GoogleSignInButto
         type="button"
         onClick={handleClick}
         disabled={isLoading}
-        aria-label="Sign in with your Google account"
+        aria-label={t('aria.googleSignInButton.signInWithYourGoogle')}
         className="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
       >
         {isLoading ? (

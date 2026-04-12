@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTranslation } from '@/i18n';
+import { useTranslation} from '@/i18n';
 import toast from "react-hot-toast";
 import api from "../api/api";
 import { BookOpen, ArrowRight, Loader2, LayoutTemplate } from "lucide-react";
@@ -70,7 +70,7 @@ export default function AdminCourseTemplatesPage() {
       navigate(`/admin/courses/${courseId}/edit`);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { detail?: string } } };
-      toast.error(error.response?.data?.detail || "Failed to create course");
+      toast.error(error.response?.data?.detail || t('toast.adminCourseTemplates.failedToCreateCourse'));
     } finally {
       setCreating(null);
       setSelectedTemplate(null);

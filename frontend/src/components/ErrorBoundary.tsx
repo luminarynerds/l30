@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { Component, ReactNode } from 'react'
 import { RefreshCw, Home, Info, Shield, BookOpen } from 'lucide-react'
 import { CONTACT_EMAIL } from '@/constants/contact'
+import { t } from '@/i18n'
 
 interface Props {
   children: ReactNode
@@ -111,7 +112,7 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
           <button
             onClick={onReset}
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-            aria-label="Try again to recover from the error"
+            aria-label={t('aria.errorBoundary.tryAgainToRecoverFrom')}
           >
             <RefreshCw className="w-5 h-5" aria-hidden="true" />
             Try Again
@@ -119,7 +120,7 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
           <button
             onClick={onRefresh}
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-earth-600 hover:bg-earth-700 dark:bg-earth-500 dark:hover:bg-earth-400 text-white dark:text-earth-950 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-earth-500"
-            aria-label="Refresh the entire page"
+            aria-label={t('aria.errorBoundary.refreshTheEntirePage')}
           >
             <RefreshCw className="w-5 h-5" aria-hidden="true" />
             Refresh Page
@@ -127,7 +128,7 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
           <button
             onClick={() => { window.location.href = '/' }}
             className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-lsc-brown text-lsc-brown dark:text-lsc-orange-light dark:border-lsc-orange-light hover:bg-lsc-brown/5 dark:hover:bg-lsc-orange/10 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-brown"
-            aria-label="Return to home page"
+            aria-label={t('aria.errorBoundary.returnToHomePage')}
           >
             <Home className="w-5 h-5" aria-hidden="true" />
             Go Home

@@ -16,6 +16,7 @@ import type {
   TrainingStats, PipelineStats, TrainingExample,
   ReadinessResult, RetentionStats,
 } from '../api/training-pipeline-api'
+import { t } from '@/i18n'
 
 // ── Helpers ─────────────────────────────────────────────
 
@@ -333,7 +334,7 @@ function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
                       <option value="review">Review</option>
                       <option value="rejected">Rejected</option>
                     </select>
-                    <input value={overrideReason} onChange={e => setOverrideReason(e.target.value)} placeholder="Reason for override..."
+                    <input value={overrideReason} onChange={e => setOverrideReason(e.target.value)} placeholder={t('placeholder.adminTrainingPipeline.reasonForOverride')}
                       className="flex-1 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-1.5" />
                     <button onClick={() => handleOverride(ex.id)} disabled={!overrideReason.trim() || actionLoading === ex.id}
                       className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-40">
@@ -458,7 +459,7 @@ function SettingsTab() {
         <div className="flex items-end gap-3">
           <div>
             <label className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 block mb-1">Persona (optional)</label>
-            <input value={batchDomain} onChange={e => setBatchDomain(e.target.value)} placeholder="e.g. shared, reference"
+            <input value={batchDomain} onChange={e => setBatchDomain(e.target.value)} placeholder={t('placeholder.adminTrainingPipeline.egSharedReference')}
               className="text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 w-48" />
           </div>
           <button onClick={handleBatchProcess}

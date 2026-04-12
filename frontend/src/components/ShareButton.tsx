@@ -16,7 +16,7 @@ import {
   type ShareStats,
   type SharePlatform,
 } from '@/api/share-service'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { useSharingConfig } from '@/hooks/useSharingConfig'
 import { clean } from '@/lib/utils'
 
@@ -219,7 +219,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       const success = await shareResource(platform, resource)
 
       if (success) {
-        toast.success(`Shared to ${PLATFORM_CONFIG[platform].label} successfully`)
+        toast.success(t('toast.shareButton.sharedToLabelSuccessfully', { label: PLATFORM_CONFIG[platform].label }))
         onShare?.(platform)
 
         // Update stats optimistically
@@ -256,7 +256,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         <button
           onClick={() => setIsOpen(!isOpen)}
           className="p-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
-          aria-label="Share this item"
+          aria-label={t('aria.shareButton.shareThisItem')}
           aria-expanded={isOpen}
           disabled={isLoading}
         >

@@ -4,10 +4,11 @@
  */
 
 import React from 'react'
+import { t } from '@/i18n'
 
 export function CatalogItemSkeleton(): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading catalog item">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label={t('aria.skeletons.loadingCatalogItem')}>
       <div className="flex gap-4">
         {/* Cover placeholder */}
         <div className="w-16 h-24 bg-lsc-cream dark:bg-lsc-brown rounded flex-shrink-0" />
@@ -53,7 +54,7 @@ export function CatalogItemSkeletonGrid({ count = 8 }: { count?: number }): Reac
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]">
       {Array.from({ length: count }).map((_, index) => (
-        <div key={index} className="motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading catalog item">
+        <div key={index} className="motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label={t('aria.skeletons.loadingCatalogItem')}>
           <div className="w-full aspect-[2/3] rounded-xl bg-lsc-cream dark:bg-lsc-brown mb-2" />
           <div className="h-4 bg-lsc-cream dark:bg-lsc-brown rounded w-3/4 mb-1" />
           <div className="h-3 bg-lsc-cream dark:bg-lsc-brown rounded w-1/2" />

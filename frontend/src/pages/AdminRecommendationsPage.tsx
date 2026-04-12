@@ -49,7 +49,7 @@ import {
   type RecommendationStats,
   type SimilarityStrategy,
 } from '../api/recommendations-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 type TabType = 'settings' | 'algorithms' | 'statistics'
@@ -193,7 +193,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['recommendation-settings'] })
       setHasUnsavedChanges(false)
-      toast.success('Settings saved successfully')
+      toast.success(t('toast.adminRecommendations.settingsSavedSuccessfully'))
     },
     onError: () => {
       toast.error(t('admin.adminRecommendations.failedToSaveSettings'))
@@ -205,7 +205,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
       updateSimilarityAlgorithm(id, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['similarity-algorithms'] })
-      toast.success('Algorithm updated')
+      toast.success(t('toast.adminRecommendations.algorithmUpdated'))
     },
     onError: () => {
       toast.error(t('admin.adminRecommendations.failedToUpdateAlgorithm'))
@@ -215,7 +215,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
   const clearCacheMutation = useMutation({
     mutationFn: clearRecommendationCache,
     onSuccess: (data) => {
-      toast.success(data.message || 'Cache cleared successfully')
+      toast.success(data.message || t('toast.adminRecommendations.cacheClearedSuccessfully'))
     },
     onError: () => {
       toast.error(t('admin.adminRecommendations.failedToClearCache'))
@@ -225,7 +225,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
   const rebuildIndexMutation = useMutation({
     mutationFn: rebuildRecommendationIndex,
     onSuccess: (data) => {
-      toast.success(data.message || 'Index rebuild started')
+      toast.success(data.message || t('toast.adminRecommendations.indexRebuildStarted'))
     },
     onError: () => {
       toast.error(t('admin.adminRecommendations.failedToStartIndexRebuild'))

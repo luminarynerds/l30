@@ -8,6 +8,7 @@ import { CreditCard, Loader2, AlertCircle, RefreshCw, XCircle, CheckCircle, Book
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contexts/AuthContext'
 import { fetchApi } from '@/lib/api-client'
+import { t } from '@/i18n'
 
 interface EbookAccessCard {
   id: number
@@ -69,11 +70,11 @@ export default function IndieMySubscriptionPage() {
         { method: 'POST' }
       ),
     onSuccess: () => {
-      toast.success('Subscription cancelled. Access remains until expiration.')
+      toast.success(t('toast.indieMySubscription.subscriptionCancelledAccessRemainsUntil'))
       queryClient.invalidateQueries({ queryKey: ['ebook-access-card'] })
     },
     onError: () => {
-      toast.error('Failed to cancel subscription. Please try again.')
+      toast.error(t('toast.indieMySubscription.failedToCancelSubscriptionPlease'))
     },
   })
 
@@ -84,11 +85,11 @@ export default function IndieMySubscriptionPage() {
         body: JSON.stringify({}),
       }),
     onSuccess: () => {
-      toast.success('Subscription renewed successfully!')
+      toast.success(t('toast.indieMySubscription.subscriptionRenewedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['ebook-access-card'] })
     },
     onError: () => {
-      toast.error('Failed to renew subscription. Please try again.')
+      toast.error(t('toast.indieMySubscription.failedToRenewSubscriptionPlease'))
     },
   })
 

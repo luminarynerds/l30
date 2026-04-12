@@ -30,7 +30,7 @@ import toast from 'react-hot-toast'
 import { Modal } from '../ui/Modal'
 import ProblemResolutionAlert from './ProblemResolutionAlert'
 import type { CheckoutProblem } from './ProblemResolutionAlert'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // ==================== Types ====================
 
@@ -266,7 +266,7 @@ export default function CheckoutModal({
           const problem = (error as Record<string, any>).response.details[0].problem as CheckoutProblem
           setCurrentProblem(problem)
           setLastCheckedOutItem(barcode.trim())
-          toast.error(`${problem.title} - See details below`)
+          toast.error(t('toast.circulation.titleSeeDetailsBelow', { title: problem.title }))
         } else {
           toast.error(errorMessage)
         }
@@ -482,7 +482,7 @@ export default function CheckoutModal({
                     type="text"
                     value={barcode}
                     onChange={(e) => setBarcode(e.target.value)}
-                    placeholder="Scan barcode..."
+                    placeholder={t('placeholder.circulation.scanBarcode')}
                     autoComplete="off"
                     disabled={isCheckingOut}
                     className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 transition-all"

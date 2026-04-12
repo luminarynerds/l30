@@ -4,10 +4,11 @@
  */
 
 import React from 'react'
+import { t } from '@/i18n'
 
 export function EventCardSkeleton(): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading event">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label={t('aria.skeletons.loadingEvent')}>
       <div className="flex gap-4">
         {/* Date box placeholder */}
         <div className="w-16 h-16 bg-lsc-cream dark:bg-earth-800 rounded-xl flex-shrink-0" />

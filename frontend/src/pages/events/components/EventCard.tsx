@@ -220,7 +220,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
 
                   {/* Event Tags Pills */}
                   {!settings.quietMode && event.tags && event.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1" role="list" aria-label="Event tags">
+                    <div className="flex flex-wrap gap-1" role="list" aria-label={t('aria.eventCard.eventTags')}>
                       {event.tags.slice(0, 3).map((tag) => (
                         <span
                           key={tag}

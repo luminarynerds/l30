@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { BoardMotion } from './MotionsSection'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface MotionFormProps {
   motion?: BoardMotion | null
@@ -126,7 +126,7 @@ export default function MotionForm({
               onClick={onCancel}
               disabled={isLoading}
               className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-              aria-label="Close motion form"
+              aria-label={t('aria.board.closeMotionForm')}
             >
               <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
             </button>
@@ -137,7 +137,7 @@ export default function MotionForm({
             {/* Title */}
             <div>
               <label htmlFor="motion-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Motion Title <span className="text-red-600" aria-label="required">*</span>
+                Motion Title <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <input
                 ref={titleInputRef}
@@ -165,7 +165,7 @@ export default function MotionForm({
             {/* Motion Type */}
             <div>
               <label htmlFor="motion-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Motion Type <span className="text-red-600" aria-label="required">*</span>
+                Motion Type <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <select
                 id="motion-type"
@@ -206,7 +206,7 @@ export default function MotionForm({
             {/* Motion Text */}
             <div>
               <label htmlFor="motion-text" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Motion Text <span className="text-red-600" aria-label="required">*</span>
+                Motion Text <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <textarea
                 id="motion-text"

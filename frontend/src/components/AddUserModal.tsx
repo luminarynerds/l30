@@ -7,6 +7,7 @@ import { VALIDATORS } from '../utils/validation'
 import { Modal } from './ui/Modal'
 import { USER_ROLES } from '../constants/userManagement'
 import { notifySuccess, TOAST_MESSAGES } from '../utils/toastNotifications'
+import { t } from '@/i18n'
 
 interface AddUserModalProps {
   isOpen: boolean
@@ -65,7 +66,7 @@ export default function AddUserModal({
         {/* Email */}
         <div>
           <label htmlFor="add-user-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-            Email <span className="text-red-600" aria-label="required">*</span>
+            Email <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <input
             type="email"
@@ -73,7 +74,7 @@ export default function AddUserModal({
             name="email"
             value={form.formData.email}
             onChange={form.handleChange}
-            placeholder="user@example.com"
+            placeholder={t('placeholder.addUserModal.userexamplecom')}
             aria-required="true"
             aria-invalid={!!form.errors.email}
             aria-describedby={form.errors.email ? 'add-user-email-error' : undefined}
@@ -93,7 +94,7 @@ export default function AddUserModal({
         {/* Password */}
         <div>
           <label htmlFor="add-user-password" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-            Password <span className="text-red-600" aria-label="required">*</span>
+            Password <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <div className="relative">
             <input
@@ -102,7 +103,7 @@ export default function AddUserModal({
               name="password"
               value={form.formData.password}
               onChange={form.handleChange}
-              placeholder="At least 8 characters"
+              placeholder={t('placeholder.addUserModal.atLeast8Characters')}
               maxLength={128}
               aria-required="true"
               aria-invalid={!!form.errors.password}
@@ -144,7 +145,7 @@ export default function AddUserModal({
             name="first_name"
             value={form.formData.first_name}
             onChange={form.handleChange}
-            placeholder="John"
+            placeholder={t('placeholder.addUserModal.john')}
             className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
           />
         </div>
@@ -160,7 +161,7 @@ export default function AddUserModal({
             name="last_name"
             value={form.formData.last_name}
             onChange={form.handleChange}
-            placeholder="Doe"
+            placeholder={t('placeholder.addUserModal.doe')}
             className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
           />
         </div>
@@ -168,7 +169,7 @@ export default function AddUserModal({
         {/* Role */}
         <div>
           <label htmlFor="add-user-role" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-            Role <span className="text-red-600" aria-label="required">*</span>
+            Role <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <select
             id="add-user-role"

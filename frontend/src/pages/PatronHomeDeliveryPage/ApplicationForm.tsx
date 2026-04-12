@@ -14,7 +14,7 @@ import {
   type DeliveryFrequency,
   type HomeDeliveryApplicationStatus,
 } from "@/api/homeDeliveryApi"
-import { useTranslation } from "@/i18n"
+import { useTranslation} from "@/i18n"
 import { clean } from "@/lib/utils"
 import { FREQUENCY_OPTIONS, DAY_OPTIONS, statusBadge, formatStatus, formatDate } from "./types"
 
@@ -126,7 +126,7 @@ function ApplicationStatus({
           <button
             onClick={onGoToEnrollment}
             className="bg-sage text-white px-4 py-2 rounded-lg font-medium hover:bg-sage/90 transition-colors min-h-[44px]"
-            aria-label="View your enrollment"
+            aria-label={t('aria.applicationForm.viewYourEnrollment')}
           >
             View Enrollment
           </button>
@@ -184,7 +184,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
       }))
       onSubmitted(app)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to submit application.")
+      toast.error(err instanceof Error ? err.message : t('toast.applicationForm.failedToSubmitApplication'))
     } finally {
       setSubmitting(false)
     }
@@ -222,7 +222,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
             value={address}
             onChange={e => setAddress(e.target.value)}
             className={inputCls}
-            placeholder="123 Main St, Apt 4B, City, State ZIP"
+            placeholder={t('placeholder.applicationForm.123MainStApt')}
             required
             aria-required="true"
             aria-describedby="app-address-hint"
@@ -241,7 +241,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
               value={phone}
               onChange={e => setPhone(e.target.value)}
               className={inputCls}
-              placeholder="(555) 555-1234"
+              placeholder={t('placeholder.applicationForm.5555551234')}
               required
               aria-required="true"
               aria-describedby="app-phone-hint"
@@ -298,11 +298,11 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="app-alt-name" className={labelCls}>Name</label>
-              <input id="app-alt-name" type="text" value={altName} onChange={e => setAltName(e.target.value)} className={inputCls} placeholder="Contact name" />
+              <input id="app-alt-name" type="text" value={altName} onChange={e => setAltName(e.target.value)} className={inputCls} placeholder={t('placeholder.applicationForm.contactName')} />
             </div>
             <div>
               <label htmlFor="app-alt-phone" className={labelCls}>Phone</label>
-              <input id="app-alt-phone" type="tel" value={altPhone} onChange={e => setAltPhone(e.target.value)} className={inputCls} placeholder="(555) 555-5678" />
+              <input id="app-alt-phone" type="tel" value={altPhone} onChange={e => setAltPhone(e.target.value)} className={inputCls} placeholder={t('placeholder.applicationForm.5555555678')} />
             </div>
           </div>
         </fieldset>

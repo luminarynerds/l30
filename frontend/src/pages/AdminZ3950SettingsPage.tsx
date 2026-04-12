@@ -19,7 +19,7 @@ import z3950AdminApi, {
   type Z3950SourceCreate,
   type Z3950SourceUpdate,
 } from '../api/z3950-admin-api';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const EMPTY_FORM: Z3950SourceCreate = {
   name: '',
@@ -105,15 +105,15 @@ export default function AdminZ3950SettingsPage() {
       }
       if (editingId) {
         await z3950AdminApi.update(editingId, payload);
-        toast.success('Source updated');
+        toast.success(t('toast.adminZ3950Settings.sourceUpdated'));
       } else {
         await z3950AdminApi.create(payload);
-        toast.success('Source created');
+        toast.success(t('toast.adminZ3950Settings.sourceCreated'));
       }
       setModalOpen(false);
       fetchSources();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save source');
+      toast.error(err instanceof Error ? err.message : t('toast.adminZ3950Settings.failedToSaveSource'));
     } finally {
       setSaving(false);
     }
@@ -122,11 +122,11 @@ export default function AdminZ3950SettingsPage() {
   const handleDelete = async (id: number) => {
     try {
       await z3950AdminApi.delete(id);
-      toast.success('Source deleted');
+      toast.success(t('toast.adminZ3950Settings.sourceDeleted'));
       setDeleteConfirmId(null);
       fetchSources();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete source');
+      toast.error(err instanceof Error ? err.message : t('toast.adminZ3950Settings.failedToDeleteSource'));
     }
   };
 
@@ -141,7 +141,7 @@ export default function AdminZ3950SettingsPage() {
       }
       fetchSources();
     } catch {
-      toast.error('Test request failed');
+      toast.error(t('toast.adminZ3950Settings.testRequestFailed'));
     } finally {
       setTestingId(null);
     }
@@ -154,7 +154,7 @@ export default function AdminZ3950SettingsPage() {
       toast.success(t('admin.adminZ3950Settings.defaultSourcesLocOclcAdded'));
       fetchSources();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to seed defaults');
+      toast.error(err instanceof Error ? err.message : t('toast.adminZ3950Settings.failedToSeedDefaults'));
     } finally {
       setSeeding(false);
     }
@@ -165,7 +165,7 @@ export default function AdminZ3950SettingsPage() {
       await z3950AdminApi.update(source.id, { is_enabled: !source.is_enabled });
       fetchSources();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to toggle source');
+      toast.error(err instanceof Error ? err.message : t('toast.adminZ3950Settings.failedToToggleSource'));
     }
   };
 
@@ -365,7 +365,7 @@ export default function AdminZ3950SettingsPage() {
                   type="text"
                   value={form.name}
                   onChange={(e) => updateField('name', e.target.value)}
-                  placeholder="e.g. Library of Congress"
+                  placeholder={t('placeholder.adminZ3950Settings.egLibraryOfCongress')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
                 />
               </div>
@@ -379,7 +379,7 @@ export default function AdminZ3950SettingsPage() {
                     type="text"
                     value={form.host}
                     onChange={(e) => updateField('host', e.target.value)}
-                    placeholder="lx2.loc.gov"
+                    placeholder={t('placeholder.adminZ3950Settings.lx2locgov')}
                     className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
                   />
                 </div>
@@ -404,7 +404,7 @@ export default function AdminZ3950SettingsPage() {
                   type="text"
                   value={form.database_name}
                   onChange={(e) => updateField('database_name', e.target.value)}
-                  placeholder="LCDB"
+                  placeholder={t('placeholder.adminZ3950Settings.lcdb')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
                 />
               </div>
@@ -449,7 +449,7 @@ export default function AdminZ3950SettingsPage() {
                   type="text"
                   value={form.sru_url || ''}
                   onChange={(e) => updateField('sru_url', e.target.value || null)}
-                  placeholder="https://lx2.loc.gov/sru/lcdb"
+                  placeholder={t('placeholder.adminZ3950Settings.httpslx2locgovsrulcdb')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-900 text-earth-900 dark:text-white focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
                 />
               </div>

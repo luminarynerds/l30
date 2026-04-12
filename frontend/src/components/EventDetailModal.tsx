@@ -239,7 +239,7 @@ function RelatedEventsSection({
   }
 
   return (
-    <section className="border-t border-lsc-border dark:border-earth-700 pt-6" aria-label="Related Events">
+    <section className="border-t border-lsc-border dark:border-earth-700 pt-6" aria-label={t('aria.eventDetailModal.relatedEvents')}>
       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         <Star className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
         {t('events.detail.youMayAlsoLike')}

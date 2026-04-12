@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { t } from '@/i18n'
 
 interface UndoNotificationProps {
   id: string;
@@ -81,7 +82,7 @@ export function UndoNotification({
         <button
           onClick={onDismiss}
           className="text-red-600 hover:text-red-900 dark:text-red-200 ml-2"
-          aria-label="Dismiss notification"
+          aria-label={t('aria.notificationCenter.dismissNotification')}
         >
           <span aria-hidden="true">✕</span>
         </button>
@@ -137,7 +138,7 @@ export function UndoNotification({
           <button
             onClick={onDismiss}
             className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light/80"
-            aria-label="Dismiss notification"
+            aria-label={t('aria.notificationCenter.dismissNotification')}
           >
             <span aria-hidden="true">✕</span>
           </button>

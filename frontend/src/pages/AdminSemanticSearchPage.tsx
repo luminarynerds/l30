@@ -30,7 +30,7 @@ import {
   getEmbeddingStats,
 } from '../api/domains/catalog/semantic-search-api'
 import { fetchApi } from '@/lib/api-client'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
@@ -443,7 +443,7 @@ export default function AdminSemanticSearchPage() {
       setDocPublishDate('')
       setDocTags('')
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to upload PDF'),
+    onError: (err: Error) => toast.error(err.message || t('toast.adminSemanticSearch.failedToUploadPdf')),
   })
 
   const uploadTextMutation = useMutation({
@@ -459,23 +459,23 @@ export default function AdminSemanticSearchPage() {
       setDocTags('')
       setDocTextContent('')
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to ingest text'),
+    onError: (err: Error) => toast.error(err.message || t('toast.adminSemanticSearch.failedToIngestText')),
   })
 
   const deleteMutation = useMutation({
     mutationFn: deleteDocument,
     onSuccess: () => {
-      toast.success('Document deleted')
+      toast.success(t('toast.adminSemanticSearch.documentDeleted'))
       refetchDocs()
       refetchDocStats()
       queryClient.invalidateQueries({ queryKey: ['embedding-stats'] })
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to delete document'),
+    onError: (err: Error) => toast.error(err.message || t('toast.adminSemanticSearch.failedToDeleteDocument')),
   })
 
   const handleDocUpload = () => {
     if (!docTitle.trim()) {
-      toast.error('Title is required')
+      toast.error(t('toast.acquisition.titleIsRequired'))
       return
     }
 
@@ -508,33 +508,33 @@ export default function AdminSemanticSearchPage() {
   const generateMutation = useMutation({
     mutationFn: triggerEmbeddingGeneration,
     onSuccess: (data) => {
-      toast.success(data.message || 'Embedding generation started')
+      toast.success(data.message || t('toast.adminSemanticSearch.embeddingGenerationStarted'))
       // Poll progress for a while
       queryClient.invalidateQueries({ queryKey: ['embedding-progress'] })
       queryClient.invalidateQueries({ queryKey: ['embedding-stats'] })
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to start embedding generation')
+      toast.error(err.message || t('toast.adminSemanticSearch.failedToStartEmbeddingGeneration'))
     },
   })
 
   const gemMutation = useMutation({
     mutationFn: triggerGemRecalculation,
     onSuccess: (data) => {
-      toast.success(data.message || 'Hidden gem recalculation started')
+      toast.success(data.message || t('toast.adminSemanticSearch.hiddenGemRecalculationStarted'))
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to start gem recalculation')
+      toast.error(err.message || t('toast.adminSemanticSearch.failedToStartGemRecalculation'))
     },
   })
 
   const authorMutation = useMutation({
     mutationFn: triggerAuthorEmbeddingRebuild,
     onSuccess: (data) => {
-      toast.success(data.message || 'Author embedding rebuild started')
+      toast.success(data.message || t('toast.adminSemanticSearch.authorEmbeddingRebuildStarted'))
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to start author embedding rebuild')
+      toast.error(err.message || t('toast.adminSemanticSearch.failedToStartAuthorEmbedding'))
     },
   })
 
@@ -565,7 +565,7 @@ export default function AdminSemanticSearchPage() {
   const handleRefreshAll = async () => {
     await Promise.all([refetchHealth(), refetchStats()])
     queryClient.invalidateQueries({ queryKey: ['embedding-progress'] })
-    toast.success('Refreshed')
+    toast.success(t('toast.adminSemanticSearch.refreshed'))
   }
 
   const loading = healthLoading || statsLoading
@@ -956,7 +956,7 @@ export default function AdminSemanticSearchPage() {
                     type="text"
                     value={docTitle}
                     onChange={(e) => setDocTitle(e.target.value)}
-                    placeholder="Fall 2024 Newsletter"
+                    placeholder={t('placeholder.adminSemanticSearch.fall2024Newsletter')}
                     className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
                   />
                 </div>
@@ -990,7 +990,7 @@ export default function AdminSemanticSearchPage() {
                     type="text"
                     value={docTags}
                     onChange={(e) => setDocTags(e.target.value)}
-                    placeholder="summer reading, staff picks, events"
+                    placeholder={t('placeholder.adminSemanticSearch.summerReadingStaffPicks')}
                     className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm"
                   />
                 </div>

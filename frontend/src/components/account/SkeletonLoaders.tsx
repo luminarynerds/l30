@@ -8,6 +8,7 @@
  * - Maintain layout stability (no jumping)
  */
 import React from 'react'
+import { t } from '@/i18n'
 
 interface SkeletonProps {
   className?: string
@@ -67,7 +68,7 @@ export const StatsCardSkeleton: React.FC = () => (
  * Skeleton for the overview section
  */
 export const OverviewSkeleton: React.FC = () => (
-  <div className="space-y-6" aria-label="Loading account overview" role="status">
+  <div className="space-y-6" aria-label={t('aria.account.loadingAccountOverview')} role="status">
     {/* Stats row */}
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       <StatsCardSkeleton />
@@ -95,7 +96,7 @@ export const OverviewSkeleton: React.FC = () => (
  * Skeleton for the checkouts/holds list
  */
 export const ListSkeleton: React.FC<{ count?: number }> = ({ count = 3 }) => (
-  <div className="space-y-4" aria-label="Loading items" role="status">
+  <div className="space-y-4" aria-label={t('aria.account.loadingItems')} role="status">
     {/* Header */}
     <div className="flex items-center justify-between mb-4">
       <Skeleton className="h-7 w-40" />
@@ -113,7 +114,7 @@ export const ListSkeleton: React.FC<{ count?: number }> = ({ count = 3 }) => (
  * Skeleton for favorites/lists grid
  */
 export const GridSkeleton: React.FC<{ count?: number }> = ({ count = 6 }) => (
-  <div className="space-y-4" aria-label="Loading items" role="status">
+  <div className="space-y-4" aria-label={t('aria.account.loadingItems')} role="status">
     {/* Header */}
     <div className="flex items-center justify-between mb-4">
       <Skeleton className="h-7 w-40" />
@@ -137,7 +138,7 @@ export const GridSkeleton: React.FC<{ count?: number }> = ({ count = 6 }) => (
  * Skeleton for notification preferences
  */
 export const NotificationsSkeleton: React.FC = () => (
-  <div className="space-y-6" aria-label="Loading notification preferences" role="status">
+  <div className="space-y-6" aria-label={t('aria.account.loadingNotificationPreferences')} role="status">
     <div className="space-y-3">
       <Skeleton className="h-7 w-48 mb-4" />
       <Skeleton className="h-5 w-64 mb-6" />
@@ -162,7 +163,7 @@ export const NotificationsSkeleton: React.FC = () => (
  * Skeleton for security/sessions
  */
 export const SecuritySkeleton: React.FC = () => (
-  <div className="space-y-6" aria-label="Loading security settings" role="status">
+  <div className="space-y-6" aria-label={t('aria.account.loadingSecuritySettings')} role="status">
     {/* Password section */}
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl space-y-4">
       <Skeleton className="h-6 w-40 mb-4" />

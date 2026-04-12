@@ -5,7 +5,7 @@ import {
   type CampaignCreate,
   type InterestCategory,
 } from '@/api/marketing-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function CampaignForm({
   campaign,
@@ -75,7 +75,7 @@ export default function CampaignForm({
               value={formData.name}
               onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
               className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-              placeholder="January Newsletter"
+              placeholder={t('placeholder.marketingCampaigns.januaryNewsletter')}
             />
           </div>
 

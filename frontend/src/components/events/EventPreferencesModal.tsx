@@ -6,6 +6,7 @@ import { useCallback, useId } from 'react'
 import { X, Sparkles, Check } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { EventPreferences } from '@/hooks/useEventPersonalization'
+import { t } from '@/i18n'
 
 interface EventPreferencesModalProps {
   isOpen: boolean
@@ -113,7 +114,7 @@ export default function EventPreferencesModal({
             <button
               onClick={onClose}
               className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-              aria-label="Close preferences"
+              aria-label={t('aria.events.closePreferences')}
             >
               <X aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
             </button>

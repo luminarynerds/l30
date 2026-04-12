@@ -67,7 +67,7 @@ import {
   type PlatformStatus,
   type AlertSeverity,
 } from "@/api/link-health-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type ViewMode = "overview" | "broken" | "degraded" | "alerts" | "history" | "config"
 
@@ -112,7 +112,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["staff", "admin", "super_admin"].includes(user.role))) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -228,7 +228,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     try {
       const result = await checkSingleUrl(token, { url: urlToCheck })
       setCheckResult(result)
-      toast.success("URL check completed")
+      toast.success(t('toast.adminLinkHealth.urlCheckCompleted'))
     } catch (_error: unknown) {
       toast.error(t('admin.adminLinkHealth.failedToCheckUrl'))
     } finally {
@@ -244,11 +244,11 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       switch (type) {
         case "external":
           result = await checkAllExternalResources(token)
-          toast.success(`Checked ${(result as BulkCheckResponse).total} external resources`)
+          toast.success(t('toast.adminLinkHealth.checkedTotalExternalResources', { total: (result as BulkCheckResponse).total }))
           break
         case "lesson":
           result = await checkAllLessonResources(token)
-          toast.success(`Checked ${(result as BulkCheckResponse).total} lesson resources`)
+          toast.success(t('toast.adminLinkHealth.checkedTotalLessonResources', { total: (result as BulkCheckResponse).total }))
           break
         case "platforms":
           result = await checkDigitalPlatforms(token)
@@ -268,7 +268,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     if (!token || !selectedAlert) return
     try {
       await acknowledgeAlert(token, selectedAlert.id, alertNotes || undefined)
-      toast.success("Alert acknowledged")
+      toast.success(t('toast.adminLinkHealth.alertAcknowledged'))
       setShowAlertModal(false)
       setSelectedAlert(null)
       setAlertNotes("")
@@ -283,7 +283,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     if (!token || !selectedAlert) return
     try {
       await resolveAlert(token, selectedAlert.id, alertNotes || undefined)
-      toast.success("Alert resolved")
+      toast.success(t('toast.adminLinkHealth.alertResolved'))
       setShowAlertModal(false)
       setSelectedAlert(null)
       setAlertNotes("")
@@ -299,7 +299,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     try {
       const result = await updateLinkHealthConfig(token, configForm)
       setConfig(result.config)
-      toast.success("Configuration updated")
+      toast.success(t('toast.adminLinkHealth.configurationUpdated'))
       setShowConfigModal(false)
     } catch (_error: unknown) {
       toast.error(t('admin.adminLinkHealth.failedToUpdateConfiguration'))
@@ -310,7 +310,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     if (!token || !confirm("This will delete old check history records. Continue?")) return
     try {
       const result = await cleanupOldData(token)
-      toast.success(`Cleaned up ${result.deleted_checks} checks and ${result.deleted_summaries} summaries`)
+      toast.success(t('toast.adminLinkHealth.cleanedUpDeletedchecksChecksAnd', { deletedchecks: result.deleted_checks, deletedsummaries: result.deleted_summaries }))
     } catch (_error: unknown) {
       toast.error(t('admin.adminLinkHealth.failedToCleanupOldData'))
     }
@@ -1143,7 +1143,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   type="url"
                   value={urlToCheck}
                   onChange={(e) => setUrlToCheck(e.target.value)}
-                  placeholder="https://example.com"
+                  placeholder={t('placeholder.adminLinkHealth.httpsexamplecom')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>

@@ -30,7 +30,7 @@ import {
   getMetisLibDownloadUrl,
   overflowPurchase,
 } from '@/api/domains/catalog/metislib-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 export default function EbookDetailPage(): React.ReactElement {
@@ -51,7 +51,7 @@ export default function EbookDetailPage(): React.ReactElement {
   const borrowMutation = useMutation({
     mutationFn: () => borrowMetisLibEbook(Number(id)),
     onSuccess: (data) => {
-      toast.success('Ebook borrowed successfully!')
+      toast.success(t('toast.ebookDetail.ebookBorrowedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['metislib-ebook', id] })
       queryClient.invalidateQueries({ queryKey: ['metislib-checkouts'] })
       if (data.download_url) {
@@ -59,7 +59,7 @@ export default function EbookDetailPage(): React.ReactElement {
       }
     },
     onError: (err: { userMessage?: string; message?: string }) => {
-      toast.error(err.userMessage || err.message || 'Failed to borrow ebook')
+      toast.error(err.userMessage || t('toast.indie.failedToBorrowEbook'))
     },
   })
 
@@ -85,7 +85,7 @@ export default function EbookDetailPage(): React.ReactElement {
         window.open(data.download_url, '_blank', 'noopener,noreferrer')
       }
     } catch {
-      toast.error('Failed to get download')
+      toast.error(t('toast.ebookDetail.failedToGetDownload'))
     } finally {
       setDownloading(false)
     }
@@ -94,11 +94,11 @@ export default function EbookDetailPage(): React.ReactElement {
   const holdMutation = useMutation({
     mutationFn: () => placeMetisLibHold(Number(id)),
     onSuccess: (data) => {
-      toast.success(`Hold placed! You're #${data.position} in the queue.`)
+      toast.success(t('toast.ebookDetail.holdPlacedYourePositionIn', { position: data.position }))
       queryClient.invalidateQueries({ queryKey: ['metislib-ebook', id] })
     },
     onError: (err: { userMessage?: string; message?: string }) => {
-      toast.error(err.userMessage || err.message || 'Failed to place hold')
+      toast.error(err.userMessage || t('toast.holdFailed'))
     },
   })
 
@@ -110,7 +110,7 @@ export default function EbookDetailPage(): React.ReactElement {
       }
     },
     onError: (err: { userMessage?: string; message?: string }) => {
-      toast.error(err.userMessage || err.message || 'Purchase unavailable right now')
+      toast.error(err.userMessage || t('toast.ebookDetail.purchaseUnavailableRightNow'))
     },
   })
 

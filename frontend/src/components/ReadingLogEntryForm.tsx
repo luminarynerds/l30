@@ -5,7 +5,7 @@ import { Loader2, CheckCircle, BookOpen, Clock, Award } from 'lucide-react'
 import { createLogEntry, type ReadingRegistration, type ReadingProgram, type ReadingLogEntry } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/Button'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface ReadingLogEntryFormProps {
   registration: ReadingRegistration
@@ -225,7 +225,7 @@ export default function ReadingLogEntryForm({
                 max="1440"
                 required
                 className="flex-1 px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                placeholder="30"
+                placeholder={t('placeholder.readingLogEntryForm.30')}
               />
               <div className="flex items-center px-4 py-3 bg-lsc-cream dark:bg-lsc-brown rounded-xl text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
                 min
@@ -288,7 +288,7 @@ export default function ReadingLogEntryForm({
                 min="0"
                 max="1440"
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
-                placeholder="0"
+                placeholder={t('placeholder.readingLogEntryForm.0')}
               />
             </div>
 
@@ -305,7 +305,7 @@ export default function ReadingLogEntryForm({
                 min="0"
                 max="100"
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
-                placeholder="0"
+                placeholder={t('placeholder.readingLogEntryForm.0')}
               />
             </div>
 
@@ -322,7 +322,7 @@ export default function ReadingLogEntryForm({
                 min="0"
                 max="10000"
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
-                placeholder="0"
+                placeholder={t('placeholder.readingLogEntryForm.0')}
               />
             </div>
           </div>
@@ -341,7 +341,7 @@ export default function ReadingLogEntryForm({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
-                placeholder="e.g., The Great Gatsby"
+                placeholder={t('placeholder.readingLogEntryForm.egTheGreatGatsby')}
               />
             </div>
 
@@ -355,7 +355,7 @@ export default function ReadingLogEntryForm({
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
-                placeholder="e.g., F. Scott Fitzgerald"
+                placeholder={t('placeholder.readingLogEntryForm.egFScottFitzgerald')}
               />
             </div>
 

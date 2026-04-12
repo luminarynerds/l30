@@ -9,7 +9,7 @@ import React, { useState } from 'react'
 import { Mail, Key, Loader2, Trash2, Copy } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import {
   setRecoveryEmail as setRecoveryEmailApi,
   removeRecoveryEmail,
@@ -98,9 +98,9 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
   const handleCopyCodes = async () => {
     try {
       await navigator.clipboard.writeText(newCodes.join('\n'))
-      toast.success('Recovery codes copied')
+      toast.success(t('toast.account.recoveryCodesCopied'))
     } catch {
-      toast.error('Could not copy to clipboard')
+      toast.error(t('toast.failedToCopy'))
     }
   }
 
@@ -151,7 +151,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
-              placeholder="backup@example.com"
+              placeholder={t('placeholder.account.backupexamplecom')}
               className="flex-1 px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               required
             />

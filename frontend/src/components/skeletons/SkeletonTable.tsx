@@ -10,6 +10,7 @@
  */
 
 import React from 'react'
+import { t } from '@/i18n'
 
 interface SkeletonTableProps {
   /** Number of rows to display */
@@ -104,7 +105,7 @@ export function SkeletonTableCompact({
     <div
       className="space-y-2"
       role="status"
-      aria-label="Loading data"
+      aria-label={t('aria.skeletons.loadingData')}
     >
       {Array.from({ length: rows }).map((_, rowIndex) => (
         <div key={rowIndex} className="flex gap-4 items-center">

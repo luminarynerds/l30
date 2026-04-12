@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import type { ReadingMilestone } from '@/api/domains/content/reading-milestones-api'
+import { t } from '@/i18n'
 
 interface ConfettiCelebrationProps {
   milestone: ReadingMilestone | null
@@ -22,7 +23,7 @@ export default function ConfettiCelebration({ milestone }: ConfettiCelebrationPr
   useEffect(() => {
     if (!milestone) return
     if (prefersReducedMotion) {
-      toast.success(`🎉 ${milestone.title}`)
+      toast.success(t('toast.shelf.title', { title: milestone.title }))
       return
     }
     setVisible(true)

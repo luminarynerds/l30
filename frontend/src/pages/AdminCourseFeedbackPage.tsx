@@ -18,7 +18,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import api from '../api/api';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { AdminShell } from '@/components/shells'
 
 interface FeedbackItem {
@@ -114,7 +114,7 @@ export default function AdminCourseFeedbackPage() {
       setData(result as FeedbackListResponse);
     } catch (err: unknown) {
       const error = err as { message?: string };
-      toast.error(error.message || 'Failed to load feedback');
+      toast.error(error.message || t('toast.adminCourseFeedback.failedToLoadFeedback'));
     } finally {
       setLoading(false);
     }
@@ -132,13 +132,13 @@ export default function AdminCourseFeedbackPage() {
         status: newStatus,
         admin_notes: notes || undefined,
       });
-      toast.success(`Feedback marked as ${newStatus}`);
+      toast.success(t('toast.adminCourseFeedback.feedbackMarkedAsNewstatus', { newStatus: newStatus }));
       setExpandedId(null);
       setAdminNotes(prev => { const next = { ...prev }; delete next[feedbackId]; return next; });
       fetchFeedback();
     } catch (err: unknown) {
       const error = err as { message?: string };
-      toast.error(error.message || 'Failed to update feedback');
+      toast.error(error.message || t('toast.adminCourseFeedback.failedToUpdateFeedback'));
     } finally {
       setUpdating(null);
     }
@@ -195,7 +195,7 @@ export default function AdminCourseFeedbackPage() {
           value={filterStatus}
           onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }}
           className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-          aria-label="Filter by status"
+          aria-label={t('aria.acquisition.filterByStatus')}
         >
           <option value="">All Statuses</option>
           <option value="pending">Pending</option>
@@ -387,7 +387,7 @@ export default function AdminCourseFeedbackPage() {
                   onClick={() => setPage(p => Math.max(1, p - 1))}
                   disabled={page <= 1}
                   className="inline-flex items-center gap-1 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-40 transition-colors"
-                  aria-label="Previous page"
+                  aria-label={t('aria.account.previousPage')}
                 >
                   <ChevronLeft className="w-4 h-4" /> Prev
                 </button>
@@ -395,7 +395,7 @@ export default function AdminCourseFeedbackPage() {
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                   disabled={page >= totalPages}
                   className="inline-flex items-center gap-1 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-40 transition-colors"
-                  aria-label="Next page"
+                  aria-label={t('aria.account.nextPage')}
                 >
                   Next <ChevronRight className="w-4 h-4" />
                 </button>

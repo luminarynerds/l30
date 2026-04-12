@@ -18,7 +18,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import api from "../../api/api";
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface BoardMotion {
@@ -311,8 +311,8 @@ export default function BoardMotionsPage() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
                   <input
                     type="text"
-                    placeholder="Search motions..."
-                    aria-label="Search motions"
+                    placeholder={t('placeholder.boardMotions.searchMotions')}
+                    aria-label={t('aria.boardMotions.searchMotions')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"

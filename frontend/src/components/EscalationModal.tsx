@@ -4,7 +4,7 @@ import { X, Mail, Phone, MapPin } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { createSupportTicket } from '@/api/support-api'
 import { isApiError } from '@/lib/api-client'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface EscalationModalProps {
   guideTitle: string
@@ -57,9 +57,7 @@ export default function EscalationModal({
       const response = await createSupportTicket(supportTicket)
 
       // Show success message with ticket reference
-      toast.success(
-        `Support request submitted! Reference: ${response.reference_number}. We'll be in touch soon.`
-      )
+      toast.success(t('toast.escalationModal.supportRequestSubmittedReferenceReferencenumber', { referencenumber: response.reference_number }))
 
       // Clear form and close modal
       setShowModal(false)
@@ -201,7 +199,7 @@ export default function EscalationModal({
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="Your name"
+                  placeholder={t('placeholder.escalationModal.yourName')}
                   className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -214,7 +212,7 @@ export default function EscalationModal({
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="your.email@example.com"
+                  placeholder={t('placeholder.authModals.youremailexamplecom')}
                   className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -228,7 +226,7 @@ export default function EscalationModal({
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="(555) 867-5309"
+                    placeholder={t('placeholder.escalationModal.5558675309')}
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>

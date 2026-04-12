@@ -37,7 +37,7 @@ import {
 } from "recharts";
 import api from "../../api/api";
 import toast from "react-hot-toast";
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../../components/staff/StaffLayout'
 
 // ============ Types ============
@@ -237,10 +237,10 @@ export default function BoardReportsPage() {
       document.body.appendChild(link);
       link.click();
       link.parentNode?.removeChild(link);
-      toast.success(`${format === "powerpoint" ? "PowerPoint" : "PDF"} downloaded`);
+      toast.success(t('toast.boardReports.formatpowerpointpowerpointpdfDownloaded', { formatpowerpointPowerPointPDF: format === "powerpoint" ? "PowerPoint" : "PDF" }));
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
-      toast.error(`Failed to download ${format}`);
+      toast.error(t('toast.boardReports.failedToDownloadFormat', { format: format }));
     }
   };
 
@@ -981,7 +981,7 @@ function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalProps) {
         toast.success(response.message);
         onSuccess();
       } else {
-        toast.error(response.message || "Failed to send emails");
+        toast.error(response.message || t('toast.boardReports.failedToSendEmails'));
       }
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -1025,7 +1025,7 @@ function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalProps) {
                   }
                 }}
                 className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
-                placeholder="board.member@example.com"
+                placeholder={t('placeholder.boardReports.boardmemberexamplecom')}
               />
               <button
                 type="button"
@@ -1130,7 +1130,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
         export_format: formData.export_format,
         send_to_emails: formData.send_to_emails.length > 0 ? formData.send_to_emails : undefined,
       });
-      toast.success("Report generated successfully!");
+      toast.success(t('toast.boardReports.reportGeneratedSuccessfully'));
       onSuccess();
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -1226,7 +1226,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
                     }
                   }}
                   className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
-                  placeholder="board.member@example.com"
+                  placeholder={t('placeholder.boardReports.boardmemberexamplecom')}
                 />
                 <button
                   type="button"

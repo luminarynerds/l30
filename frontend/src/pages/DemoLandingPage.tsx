@@ -8,6 +8,7 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 import { demoSignup } from '@/api/demo-api'
 import { setAccessToken } from '@/utils/tokenStore'
 import type { DemoSignupRequest, DemoSignupResponse } from '@/api/demo-api'
+import { t } from '@/i18n'
 
 type FormState = 'idle' | 'loading' | 'success' | 'error'
 
@@ -174,7 +175,7 @@ export default function DemoLandingPage(): React.ReactElement {
                       id="library_name"
                       name="library_name"
                       type="text"
-                      placeholder="Maplewood Public Library"
+                      placeholder={t('placeholder.demoLanding.maplewoodPublicLibrary')}
                       value={form.library_name}
                       onChange={handleChange}
                       aria-invalid={!!fieldErrors.library_name}
@@ -193,7 +194,7 @@ export default function DemoLandingPage(): React.ReactElement {
                       id="admin_name"
                       name="admin_name"
                       type="text"
-                      placeholder="Jane Smith"
+                      placeholder={t('placeholder.demoLanding.janeSmith')}
                       value={form.admin_name}
                       onChange={handleChange}
                       aria-invalid={!!fieldErrors.admin_name}
@@ -212,7 +213,7 @@ export default function DemoLandingPage(): React.ReactElement {
                       id="admin_email"
                       name="admin_email"
                       type="email"
-                      placeholder="jane@library.org"
+                      placeholder={t('placeholder.demoLanding.janelibraryorg')}
                       value={form.admin_email}
                       onChange={handleChange}
                       aria-invalid={!!fieldErrors.admin_email}

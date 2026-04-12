@@ -16,7 +16,7 @@ import {
 import { BulkOperationsPanel, useBulkSelection, type BulkAction, type BulkOperationResult } from "../../../components/staff"
 import { Patron } from "../../../api/api"
 import { usePatronManagement } from "./PatronManagementContext"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface PatronSearchProps {
   onSearch: (e: React.FormEvent) => void
@@ -226,7 +226,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
           </div>
         ) : shouldVirtualizePatrons ? (
           /* Virtualized patron list for large datasets */
-          <div ref={patronListRef} className="h-[400px] overflow-auto" role="list" aria-label="Patron list">
+          <div ref={patronListRef} className="h-[400px] overflow-auto" role="list" aria-label={t('aria.staff.patronList')}>
             <div
               style={{
                 height: `${patronVirtualizer.getTotalSize()}px`,

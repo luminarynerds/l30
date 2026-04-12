@@ -4,7 +4,7 @@ import { Loader2, CheckCircle } from 'lucide-react'
 import { registerForProgram, type ReadingProgram, type ReadingRegistrationCreate } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { Modal } from './ui/Modal'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface ProgramRegistrationModalProps {
   program: ReadingProgram
@@ -190,7 +190,7 @@ export default function ProgramRegistrationModal({
                         value={caregiverName}
                         onChange={(e) => setCaregiverName(e.target.value)}
                         className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                        placeholder="Caregiver contact management"
+                        placeholder={t('placeholder.programRegistrationModal.caregiverContactManagement')}
                       />
                     </div>
                     <div>
@@ -200,7 +200,7 @@ export default function ProgramRegistrationModal({
                         value={caregiverPhone}
                         onChange={(e) => setCaregiverPhone(e.target.value)}
                         className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                        placeholder="(555) 867-5309"
+                        placeholder={t('placeholder.escalationModal.5558675309')}
                       />
                     </div>
                   </div>

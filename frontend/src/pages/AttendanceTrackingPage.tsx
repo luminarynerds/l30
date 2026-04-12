@@ -42,9 +42,10 @@ import {
   type AttendanceDashboard,
   type ROIReport,
 } from '../api/attendance-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 const AGE_RANGES = [
   { value: '0-5', label: 'Child (0-5)' },
@@ -501,48 +502,48 @@ function CheckInTab({
       queryClient.invalidateQueries({ queryKey: ['attendance-checkins', selectedSessionId] })
       queryClient.invalidateQueries({ queryKey: ['attendance-session', selectedSessionId] })
     },
-    onError: (err: Error) => toast.error(err.message || 'Check-in failed'),
+    onError: (err: Error) => toast.error(err.message || t('toast.attendanceTracking.checkinFailed')),
   })
 
   const walkInMutation = useMutation({
     mutationFn: (data: { session_id: number; guest_name?: string; guest_email?: string; age_range: string }) =>
       checkInWalkIn(data),
     onSuccess: (result) => {
-      toast.success(`Walk-in added!${result.is_repeat_attendee ? ' (Repeat visitor!)' : ''}`)
+      toast.success(t('toast.attendanceTracking.walkinAddedisrepeatattendeerepeatvisitor', { isrepeatattendeeRepeatvisitor: result.is_repeat_attendee ? ' (Repeat visitor!)' : '' }))
       setWalkInName('')
       setWalkInEmail('')
       setWalkInAge('unknown')
       queryClient.invalidateQueries({ queryKey: ['attendance-checkins', selectedSessionId] })
       queryClient.invalidateQueries({ queryKey: ['attendance-session', selectedSessionId] })
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to add walk-in'),
+    onError: (err: Error) => toast.error(err.message || t('toast.attendanceTracking.failedToAddWalkin')),
   })
 
   const headCountMutation = useMutation({
     mutationFn: (data: { session_id: number; total: number }) => updateHeadCount(data),
     onSuccess: () => {
-      toast.success('Head count updated!')
+      toast.success(t('toast.attendanceTracking.headCountUpdated'))
       queryClient.invalidateQueries({ queryKey: ['attendance-session', selectedSessionId] })
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to update head count'),
+    onError: (err: Error) => toast.error(err.message || t('toast.attendanceTracking.failedToUpdateHeadCount')),
   })
 
   const closeMutation = useMutation({
     mutationFn: (id: number) => closeAttendanceSession(id),
     onSuccess: () => {
-      toast.success('Session closed')
+      toast.success(t('toast.attendanceTracking.sessionClosed'))
       queryClient.invalidateQueries({ queryKey: ['attendance-session', selectedSessionId] })
       queryClient.invalidateQueries({ queryKey: ['attendance-sessions'] })
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to close session'),
+    onError: (err: Error) => toast.error(err.message || t('toast.attendanceTracking.failedToCloseSession')),
   })
 
   const surveyMutation = useMutation({
     mutationFn: (id: number) => sendSurveys(id),
     onSuccess: (result) => {
-      toast.success(`Surveys sent to ${result.total_sent} attendees`)
+      toast.success(t('toast.attendanceTracking.surveysSentToTotalsentAttendees', { totalsent: result.total_sent }))
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to send surveys'),
+    onError: (err: Error) => toast.error(err.message || t('toast.attendanceTracking.failedToSendSurveys')),
   })
 
   if (!selectedSessionId) {
@@ -704,7 +705,7 @@ function CheckInTab({
                   type="text"
                   value={walkInName}
                   onChange={(e) => setWalkInName(e.target.value)}
-                  placeholder="Name (optional)"
+                  placeholder={t('placeholder.attendanceTracking.nameOptional')}
                   className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
                 />
                 <input
@@ -912,10 +913,10 @@ function CreateSessionModal({
   const createMutation = useMutation({
     mutationFn: createAttendanceSession,
     onSuccess: (session) => {
-      toast.success('Session created!')
+      toast.success(t('toast.attendanceTracking.sessionCreated'))
       onCreated(session)
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to create session'),
+    onError: (err: Error) => toast.error(err.message || t('toast.attendanceTracking.failedToCreateSession')),
   })
 
   return (
@@ -954,7 +955,7 @@ function CreateSessionModal({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Summer Reading Kickoff"
+              placeholder={t('placeholder.attendanceTracking.egSummerReadingKickoff')}
               required
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
             />
@@ -979,7 +980,7 @@ function CreateSessionModal({
               type="number"
               value={eventCost}
               onChange={(e) => setEventCost(e.target.value)}
-              placeholder="0.00"
+              placeholder={t('placeholder.staff.000')}
               min="0"
               step="0.01"
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
@@ -1014,7 +1015,7 @@ function CreateSessionModal({
                 type="url"
                 value={surveyLink}
                 onChange={(e) => setSurveyLink(e.target.value)}
-                placeholder="https://forms.example.com/survey"
+                placeholder={t('placeholder.attendanceTracking.httpsformsexamplecomsurvey')}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
               />
             </div>

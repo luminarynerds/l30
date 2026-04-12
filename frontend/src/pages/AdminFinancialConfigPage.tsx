@@ -16,7 +16,7 @@ import {
   Info,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface FinancialConfig {
   // Fine Policies
   daily_fine_rate: number;
@@ -367,7 +367,7 @@ export default function AdminFinancialConfigPage() {
       toast.success(t('admin.adminFinancialConfig.financialConfigurationUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update financial configuration');
+      toast.error(err.response?.data?.detail || t('toast.adminFinancialConfig.failedToUpdateFinancialConfiguration'));
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setSaving(false);

@@ -9,6 +9,7 @@ import { Settings, Shield, ToggleLeft, FileText, Megaphone, Heart, Loader2, Aler
 import { clsx } from '@/utils/helpers'
 import { getAllSettings, updateSettings, getUpdateTypes, createUpdateType, editUpdateType, type PlatformSettings, type UpdateTypeResponse } from '@/api/domains/content/indie-engagement-api'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
   const qc = useQueryClient()
@@ -240,8 +241,8 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
           ))}
         </div>
         <div className="flex gap-2">
-          <input value={newUpdateSlug} onChange={(e) => setNewUpdateSlug(e.target.value)} placeholder="slug" className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
-          <input value={newUpdateLabel} onChange={(e) => setNewUpdateLabel(e.target.value)} placeholder="Label" className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+          <input value={newUpdateSlug} onChange={(e) => setNewUpdateSlug(e.target.value)} placeholder={t('placeholder.staffEditorialManager.slug')} className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+          <input value={newUpdateLabel} onChange={(e) => setNewUpdateLabel(e.target.value)} placeholder={t('placeholder.staffEditorialManager.label')} className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
           <button onClick={() => createUpdateTypeMutation.mutate()} disabled={!newUpdateSlug || !newUpdateLabel} className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange text-white text-sm rounded-lg disabled:opacity-50"><Plus className="w-3 h-3" /> Add</button>
         </div>
       </section>
@@ -266,8 +267,8 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
           ))}
         </div>
         <div className="flex gap-2">
-          <input value={newReactionSlug} onChange={(e) => setNewReactionSlug(e.target.value)} placeholder="slug" className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
-          <input value={newReactionLabel} onChange={(e) => setNewReactionLabel(e.target.value)} placeholder="Label" className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+          <input value={newReactionSlug} onChange={(e) => setNewReactionSlug(e.target.value)} placeholder={t('placeholder.staffEditorialManager.slug')} className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
+          <input value={newReactionLabel} onChange={(e) => setNewReactionLabel(e.target.value)} placeholder={t('placeholder.staffEditorialManager.label')} className="flex-1 text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
           <button onClick={addReaction} disabled={!newReactionSlug || !newReactionLabel} className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange text-white text-sm rounded-lg disabled:opacity-50"><Plus className="w-3 h-3" /> Add</button>
         </div>
         <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">Changes to reaction types require saving above.</p>

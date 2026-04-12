@@ -11,7 +11,7 @@ import ProgramRegistrationModal from '@/components/ProgramRegistrationModal'
 import ProgramDetailModal from '@/components/ProgramDetailModal'
 import { getMyRegistrations, type ReadingProgram, type ReadingRegistration } from '@/api/api'
 import { ProgramCardSkeletonGrid } from '@/components/skeletons/ProgramCardSkeleton'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function ReadingProgramsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -172,7 +172,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
               localStorage.setItem('programs-info-dismissed', '1')
             }}
             className="flex-shrink-0 p-1 hover:bg-lsc-border dark:hover:bg-lsc-brown rounded-full transition-colors self-start"
-            aria-label="Dismiss info banner"
+            aria-label={t('aria.readingPrograms.dismissInfoBanner')}
           >
             <X className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
           </button>
@@ -221,7 +221,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
       {/* Main content */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Sidebar filters - Desktop */}
-        <aside className="hidden lg:block lg:col-span-1" aria-label="Program filters">
+        <aside className="hidden lg:block lg:col-span-1" aria-label={t('aria.readingPrograms.programFilters')}>
           <div className="sticky top-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
             <ProgramFilters
               filters={filters}
@@ -370,7 +370,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
               <button
                 onClick={() => setShowMobileFilters(false)}
                 className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
-                aria-label="Close filters"
+                aria-label={t('aria.readingPrograms.closeFilters')}
               >
                 <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
               </button>

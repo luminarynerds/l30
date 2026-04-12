@@ -22,6 +22,7 @@ import {
 } from '@/api/domains/catalog/semantic-search-api'
 import CatalogItemThumbnail from '@/pages/catalog/components/CatalogItemThumbnail'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 // ==================== Constants ====================
 
@@ -511,7 +512,7 @@ export function SemanticSearch() {
               onChange={(e) => setAuthorQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder='Author name, e.g. "Isaac Asimov"'
-              aria-label="Author name search"
+              aria-label={t('aria.catalog.authorNameSearch')}
               className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-500 dark:text-white text-sm"
             />
           )}
@@ -522,7 +523,7 @@ export function SemanticSearch() {
               onChange={(e) => setGemSubject(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder='Filter by subject, e.g. "science fiction" (or leave blank for all)'
-              aria-label="Hidden gems subject filter"
+              aria-label={t('aria.catalog.hiddenGemsSubjectFilter')}
               className="w-full pl-10 pr-10 py-3 border border-earth-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:border-earth-500 dark:text-white text-sm"
             />
           )}

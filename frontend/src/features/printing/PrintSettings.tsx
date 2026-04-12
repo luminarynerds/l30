@@ -1,4 +1,5 @@
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card'
+import { t } from '@/i18n'
 
 interface PrintSettingsProps {
   settings: {
@@ -69,7 +70,7 @@ export function PrintSettings({ settings, onChange, costEstimate }: PrintSetting
           <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Page Range (optional)</label>
           <input
             type="text"
-            placeholder="e.g. 1-5, 8, 10-12"
+            placeholder={t('placeholder.common.eg1581012')}
             value={settings.page_range}
             onChange={(e) => onChange({ ...settings, page_range: e.target.value })}
             className="w-full p-2 border border-earth-200 dark:border-earth-700 rounded bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"

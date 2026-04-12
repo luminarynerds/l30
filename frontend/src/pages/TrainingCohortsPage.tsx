@@ -30,7 +30,7 @@ import {
   type CohortTraining,
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function TrainingCohortsPage(): React.ReactElement {
@@ -70,7 +70,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
   const createMutation = useMutation({
     mutationFn: createCohort,
     onSuccess: () => {
-      toast.success('Cohort created')
+      toast.success(t('toast.trainingCohorts.cohortCreated'))
       queryClient.invalidateQueries({ queryKey: ['cohorts'] })
       setShowModal(false)
       resetForm()
@@ -81,7 +81,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<CohortCreateData> }) => updateCohort(id, data),
     onSuccess: () => {
-      toast.success('Cohort updated')
+      toast.success(t('toast.trainingCohorts.cohortUpdated'))
       queryClient.invalidateQueries({ queryKey: ['cohorts'] })
       queryClient.invalidateQueries({ queryKey: ['cohort'] })
       setShowModal(false)
@@ -94,7 +94,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
   const deleteMutation = useMutation({
     mutationFn: deleteCohort,
     onSuccess: () => {
-      toast.success('Cohort deleted')
+      toast.success(t('toast.trainingCohorts.cohortDeleted'))
       queryClient.invalidateQueries({ queryKey: ['cohorts'] })
       setDeleteConfirm(null)
       setSelectedCohort(null)
@@ -106,7 +106,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
     mutationFn: ({ cohortId, data }: { cohortId: number; data: { user_id: number; role?: string } }) =>
       addCohortMember(cohortId, data),
     onSuccess: () => {
-      toast.success('Member added')
+      toast.success(t('toast.trainingCohorts.memberAdded'))
       queryClient.invalidateQueries({ queryKey: ['cohort', selectedCohort?.id] })
       setShowAddMemberModal(false)
       setNewMemberUserId('')
@@ -119,7 +119,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
     mutationFn: ({ cohortId, userId }: { cohortId: number; userId: number }) =>
       removeCohortMember(cohortId, userId),
     onSuccess: () => {
-      toast.success('Member removed')
+      toast.success(t('toast.trainingCohorts.memberRemoved'))
       queryClient.invalidateQueries({ queryKey: ['cohort', selectedCohort?.id] })
     },
     onError: () => toast.error(t('trainingCohorts.failedToRemoveMember')),
@@ -129,7 +129,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
     mutationFn: ({ cohortId, trainingId }: { cohortId: number; trainingId: number }) =>
       removeCohortTraining(cohortId, trainingId),
     onSuccess: () => {
-      toast.success('Training removed')
+      toast.success(t('toast.trainingCohorts.trainingRemoved'))
       queryClient.invalidateQueries({ queryKey: ['cohort', selectedCohort?.id] })
     },
     onError: () => toast.error(t('trainingCohorts.failedToRemoveTraining')),

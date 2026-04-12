@@ -12,7 +12,7 @@ import {
   Info,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface VirusScanConfig {
   virus_scan_enabled: boolean;
   virus_scan_fail_on_error: boolean;
@@ -74,7 +74,7 @@ export default function AdminVirusScanSettingsPage() {
       toast.success(t('admin.adminVirusScanSettings.virusScanningSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update virus scanning settings');
+      toast.error(err.response?.data?.detail || t('toast.adminVirusScanSettings.failedToUpdateVirusScanning'));
     } finally {
       setSaving(false);
     }
@@ -184,7 +184,7 @@ export default function AdminVirusScanSettingsPage() {
                 type="text"
                 value={config.clamav_socket}
                 onChange={(e) => handleStringChange('clamav_socket', e.target.value)}
-                placeholder="/var/run/clamav/clamd.sock"
+                placeholder={t('placeholder.adminVirusScanSettings.varrunclamavclamdsock')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white font-mono text-sm"
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminVirusScanSettings.preferredConnectionMethodLeaveEmpty')}</p>
@@ -198,7 +198,7 @@ export default function AdminVirusScanSettingsPage() {
                 type="text"
                 value={config.clamav_host}
                 onChange={(e) => handleStringChange('clamav_host', e.target.value)}
-                placeholder="clamav"
+                placeholder={t('placeholder.adminVirusScanSettings.clamav')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminVirusScanSettings.usedWhenSocketPathIs')}</p>

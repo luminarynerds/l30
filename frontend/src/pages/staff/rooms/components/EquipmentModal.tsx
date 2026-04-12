@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Loader2 } from "lucide-react"
 import type { StaffEquipment, StaffEquipmentCreate } from "../../../../api/staff-rooms-api"
+import { t } from '@/i18n'
 
 interface EquipmentModalProps {
   equipment: StaffEquipment | null | undefined
@@ -50,7 +51,7 @@ export function EquipmentModal({
               onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
               required
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-              placeholder="e.g., Projector, Whiteboard"
+              placeholder={t('placeholder.staffRooms.egProjectorWhiteboard')}
             />
           </div>
 
@@ -64,7 +65,7 @@ export function EquipmentModal({
               onChange={e => setFormData(prev => ({ ...prev, equipment_code: e.target.value }))}
               required
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-              placeholder="e.g., PROJ-001"
+              placeholder={t('placeholder.staffRooms.egProj001')}
             />
           </div>
 
@@ -77,7 +78,7 @@ export function EquipmentModal({
               value={formData.category}
               onChange={e => setFormData(prev => ({ ...prev, category: e.target.value }))}
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-              placeholder="e.g., AV Equipment"
+              placeholder={t('placeholder.staffRooms.egAvEquipment')}
             />
           </div>
 

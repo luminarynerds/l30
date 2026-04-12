@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { AlertCircle, AlertTriangle } from 'lucide-react'
 import { createBranchClosure, type BranchClosure } from '../../api/branch-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface CloseTodayButtonProps {
@@ -90,7 +90,7 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
                   type="text"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="e.g., Emergency, Equipment failure, Weather"
+                  placeholder={t('placeholder.closure-management.egEmergencyEquipmentFailure')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-earth-700 dark:text-white"
                   disabled={isLoading}
                 />

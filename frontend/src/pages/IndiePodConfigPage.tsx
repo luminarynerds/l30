@@ -15,7 +15,7 @@ import {
   Settings,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import {
   getMyPodTitles,
   createPodConfig,
@@ -177,7 +177,7 @@ function NewConfigForm({ onSuccess }: { onSuccess: () => void }): React.ReactEle
             value={form.ebook_id}
             onChange={(e) => setForm({ ...form, ebook_id: e.target.value })}
             className={selectClass}
-            placeholder="e.g. 42"
+            placeholder={t('placeholder.adminIndieCards.eg42')}
           />
         </div>
         <div>
@@ -190,7 +190,7 @@ function NewConfigForm({ onSuccess }: { onSuccess: () => void }): React.ReactEle
             value={form.list_price_dollars}
             onChange={(e) => setForm({ ...form, list_price_dollars: e.target.value })}
             className={selectClass}
-            placeholder="e.g. 14.99"
+            placeholder={t('placeholder.indiePodConfig.eg1499')}
           />
         </div>
         <div>

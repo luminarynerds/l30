@@ -1589,13 +1589,6 @@
     "uploadFailed": "Impossible de téléverser le fichier. Veuillez réessayer.",
     "unknown": "Une erreur inconnue est survenue."
   },
-  "eventDetail": {
-    "backToEvents": "Back to Events",
-    "loading": "Loading event...",
-    "notFound": "Event not found.",
-    "successfullyRegisteredForThisEvent": "Successfully registered for this event!",
-    "couldNotRegisterPleaseTry": "Could not register. Please try again or contact the library."
-  },
   "events": {
     "a11y": {
       "closePanel": "Close accessibility panel",
@@ -2652,10 +2645,10 @@
     "invoiceAutoApproved": "Approuvé automatiquement {approved} sur {processed} factures",
     "invoiceDetailLoadFailed": "Échec du chargement des détails de la facture",
     "invoiceLoadFailed": "Échec du chargement des factures",
-    "itemsReceived": "Articles reçus avec succès",
+    "itemsReceived": "Items received avec succès",
     "holdPlaced": "Réservation effectuée avec succès",
-    "holdFailed": "Échec du placement de la réservation",
-    "checkoutSuccess": "Prêt effectué : {itemTitle}",
+    "holdFailed": "Échec de place hold",
+    "checkoutSuccess": "[FR] Checked out: {itemTitle}",
     "checkoutFailed": "Échec du prêt",
     "holdPlacedSuccess": "Réservation effectuée avec succès",
     "resolutionActionCompleted": "Action de résolution terminée",
@@ -2672,50 +2665,1234 @@
     "operationSuccess": "Opération complétée avec succès",
     "finesWaivedBulk": "Supprimé {count} amendes totalisant {amount}",
     "patronsExported": "Exporté {count} clients",
-    "authenticationRequired": "Authentification requise",
-    "reasonRequired": "Une raison est requise",
+    "authenticationRequired": "[FR] Authentication required",
+    "reasonRequired": "[FR] Reason is required",
     "reasonTooShort": "La raison doit comporter au moins 3 caractères",
     "confirmationRequired": "Veuillez taper \"{amount}\" pour confirmer ce dégagement de haute valeur",
     "copiedToClipboard": "Copié dans le presse-papiers",
-    "failedToCopy": "Impossible de copier dans le presse-papiers",
-    "failedToUpdate": "Échec de la mise à jour",
+    "failedToCopy": "[FR] Could not copy to clipboard",
+    "failedToUpdate": "Échec de mettre à jour",
     "failedToLoad": "Échec du chargement",
     "saveFailed": "Échec de la sauvegarde",
     "deleteFailed": "Échec de la suppression",
     "deletionRequestFailed": "Échec de la demande de suppression",
     "deletionCancelFailed": "Échec de l'annulation de la suppression",
-    "settingsUpdated": "Paramètres mis à jour",
+    "settingsUpdated": "[FR] Settings updated",
     "settingsReset": "Restaurer les paramètres standard",
     "presetApplied": "Paramètres \"{presetName}\" appliqués",
-    "fineWaivedAmount": "L'amende de {amount} a été supprimée"
-  },
-  "ourStory": {
-    "achievements": "Celebrating Our Achievements",
-    "achievementsSub": "Every milestone is made possible by our community. Here are some moments we're proud of.",
-    "achievementsSubtitle": "Every milestone is made possible by our community. Here are some moments we're proud of.",
-    "beingWritten": "The story of {name} is being written...",
-    "celebratingAchievements": "Celebrating Our Achievements",
-    "complete": "Complete!",
-    "coreValues": "Our Core Values",
-    "goalsSubtitle": "Our strategic goals guide everything we do. Here's our progress toward building a better library for you.",
-    "joinJourney": "Join Our Journey",
-    "joinOurJourney": "Join Our Journey",
-    "journeySubtitle": "From humble beginnings to a community cornerstone, explore the moments that shaped our library.",
-    "ourCoreValues": "Our Core Values",
-    "ourJourney": "Our Journey",
-    "ourJourneySub": "From humble beginnings to a community cornerstone, explore the moments that shaped our library.",
-    "ourLibrary": "our library",
-    "ourMission": "Our Mission",
-    "ourVision": "Our Vision",
-    "pageTitle": "Our Story",
-    "progress": "{percent}% progress",
-    "storyBeingWritten": "The story of {name} is being written...",
-    "strategicPlan": "Strategic Plan {period}",
-    "whatWeAreWorkingOn": "What We're Working On",
-    "whereWeAreGoing": "Where We're Going",
-    "whereWeGoing": "Where We're Going",
-    "workingOn": "What We're Working On",
-    "workingOnSub": "Our strategic goals guide everything we do. Here's our progress toward building a better library for you."
+    "fineWaivedAmount": "L'amende de {amount} a été supprimée",
+    "account": {
+      "calendarFileDownloaded": "[FR] Calendar file downloaded",
+      "couldNotCopyToClipboard": "[FR] Could not copy to clipboard. Please select and copy the codes manually.",
+      "failedToUpdateNotificationPreference": "Échec de mettre à jour notification preference. Please try again",
+      "profileUpdatedSuccessfully": "Profile updated avec succès",
+      "recoveryCodesCopied": "[FR] Recovery codes copied",
+      "failedToChangeEmail": "Échec de change email",
+      "yourBorrowingHistoryWillNo": "[FR] Your borrowing history will no longer be saved",
+      "yourBorrowingHistoryWillNow": "[FR] Your borrowing history will now be saved"
+    },
+    "achievements": {
+      "copiedToClipboard": "Copié dans le presse-papiers"
+    },
+    "acquisition": {
+      "autoenrichedLengthItemlength1s": "[FR] Auto-enriched {length} item{length1s}",
+      "ediOrderSentSuccessfullyIcn": "[FR] EDI order sent successfully (ICN: {interchangecontrolnumberNA})",
+      "enrichedTitleitem": "[FR] Enriched \"{titleitem}\"",
+      "foundTitleByAuthor": "[FR] Found: {title} by {author}",
+      "isbnNotFoundInExternal": "[FR] ISBN not found in external databases",
+      "lengthErrorsDuringProcessing": "[FR] {length} error(s) during processing",
+      "processedFilesprocessedFilesFromVendorsprocessed": "[FR] Processed {filesprocessed} file(s) from {vendorsprocessed} vendor(s). {transactionscreated} transaction(s) created.",
+      "refreshedBooksadded0AddedBooksupdated0Updated": "[FR] Refreshed: {booksadded0} added, {booksupdated0} updated",
+      "retryFailed": "[FR] Retry failed",
+      "selectReleasesFirst": "[FR] Select releases first",
+      "templateNameCreatedSuccessfully": "Template \"{name}\" created avec succès",
+      "titleIsRequired": "[FR] Title is required",
+      "transactionQueuedForRetry": "[FR] Transaction queued for retry",
+      "autoapproveFailed": "[FR] Auto-approve failed",
+      "batchReconcileFailed": "[FR] Batch reconcile failed",
+      "failedToApproveInvoice": "Échec de approuver invoice",
+      "failedToAutoenrichItems": "Échec de auto-enrich items",
+      "failedToCreateTemplate": "Échec de créer template",
+      "failedToDisputeInvoice": "Échec de dispute invoice",
+      "failedToEnrichItem": "Échec de enrich item",
+      "failedToLoadBudgetIntelligence": "Échec de charger budget intelligence",
+      "failedToLoadDashboard": "Échec de charger dashboard",
+      "failedToLoadReleases": "Échec de charger releases",
+      "failedToLoadShipments": "Échec de charger shipments",
+      "failedToLoadTemplateSuggestions": "Échec de charger template suggestions",
+      "failedToLoadTransactionDetails": "Échec de charger transaction details",
+      "failedToLoadTransactions": "Échec de charger transactions",
+      "failedToLoadVendorPerformance": "Échec de charger vendor performance",
+      "failedToProcessInboundMessages": "Échec de traiter inbound messages",
+      "failedToReceiveItems": "Échec de receive items",
+      "failedToReconcileInvoice": "Échec de reconcile invoice",
+      "failedToRefresh": "Échec de refresh",
+      "failedToRetryTransaction": "Échec de retry transaction",
+      "failedToSendEdiOrder": "Échec de envoyer EDI order",
+      "unableToAddItemPlease": "[FR] Unable to add item. Please try again.",
+      "unableToDeleteItemPlease": "[FR] Unable to delete item. Please try again.",
+      "unableToUpdateItemPlease": "[FR] Unable to update item. Please try again.",
+      "unableToUpdatePurchaseOrder": "[FR] Unable to update purchase order. Please try again."
+    },
+    "acquisitionFunds": {
+      "fundCreated": "[FR] Fund created",
+      "fundUpdated": "[FR] Fund updated",
+      "fundscreatedFundsRolledOverTo": "[FR] {fundscreated} funds rolled over to FY{rolloverTarget}"
+    },
+    "acquisitionManagement": {
+      "orderDeleted": "[FR] Order deleted",
+      "staffAccessRequired": "[FR] Staff access required",
+      "vendorDeleted": "[FR] Vendor deleted",
+      "orderCreated": "[FR] Order created",
+      "orderUpdated": "[FR] Order updated",
+      "vendorAdded": "[FR] Vendor added"
+    },
+    "acquisitionVendors": {
+      "vendorCreated": "[FR] Vendor created",
+      "vendorUpdated": "[FR] Vendor updated"
+    },
+    "admin": {
+      "consortiumCreated": "[FR] Consortium created",
+      "consortiumUpdated": "[FR] Consortium updated",
+      "generatedRecordscreatedBillingRecords": "[FR] Generated {recordscreated} billing records",
+      "memberActivated": "[FR] Member activated",
+      "memberSuspended": "[FR] Member suspended",
+      "paymentRecorded": "[FR] Payment recorded",
+      "failedToGenerateBilling": "Échec de générer billing",
+      "failedToLoadBillingData": "Échec de charger billing data",
+      "failedToLoadConsortiumDetails": "Échec de charger consortium details",
+      "failedToLoadConsortiums": "Échec de charger consortiums",
+      "failedToLoadMemberDetails": "Échec de charger member details",
+      "failedToLoadMembers": "Échec de charger members",
+      "failedToRecordPayment": "Échec de record payment",
+      "failedToSaveConsortium": "Échec de enregistrer consortium",
+      "failedToSaveSettings": "Échec de enregistrer settings",
+      "failedToUpdateMember": "Échec de mettre à jour member"
+    },
+    "adminAPIStatus": {
+      "adminAccessRequired": "[FR] Admin access required"
+    },
+    "adminAboutUs": {
+      "ernieSightingReported": "[FR] Ernie sighting reported!",
+      "errorReportingSighting": "[FR] Error reporting sighting",
+      "errorSettingCookie": "[FR] Error setting cookie"
+    },
+    "adminBanTracker": {
+      "reportAddedSuccessfully": "Report added avec succès",
+      "syncStarted": "[FR] Sync started",
+      "templateCreated": "[FR] Template created",
+      "templateDeleted": "[FR] Template deleted",
+      "templateUpdated": "[FR] Template updated"
+    },
+    "adminCIPACompliance": {
+      "bypassRevokedSuccessfully": "Bypass revoked avec succès",
+      "reportGeneratedSuccessfully": "Report generated avec succès"
+    },
+    "adminCacheMetrics": {
+      "cacheCleared": "[FR] Cache cleared"
+    },
+    "adminCirculationRules": {
+      "ruleDeleted": "[FR] Rule deleted"
+    },
+    "adminCourseBulkImport": {
+      "importFailed": "[FR] Import failed",
+      "importedSuccesscountOfLengthCourses": "[FR] Imported {successCount} of {length} courses",
+      "successfullyImportedSuccesscountCourses": "[FR] Successfully imported {successCount} course(s)",
+      "validatedLengthCourses": "[FR] Validated {length} course(s)"
+    },
+    "adminCourseFeedback": {
+      "failedToLoadFeedback": "Échec de charger feedback",
+      "failedToUpdateFeedback": "Échec de mettre à jour feedback",
+      "feedbackMarkedAsNewstatus": "[FR] Feedback marked as {newStatus}"
+    },
+    "adminCourseForm": {
+      "courseCreatedSuccessfully": "Course created avec succès",
+      "courseUpdatedSuccessfully": "Course updated avec succès",
+      "failedToLoadCourse": "Échec de charger course",
+      "failedToSaveCourse": "Échec de enregistrer course"
+    },
+    "adminCourseTemplates": {
+      "failedToCreateCourse": "Échec de créer course"
+    },
+    "adminCourses": {
+      "courseDeletedSuccessfully": "Course deleted avec succès",
+      "failedToDeleteCourse": "Échec de supprimer course",
+      "failedToLoadCourses": "Échec de charger courses"
+    },
+    "adminDatabases": {
+      "subscriptionDeleted": "[FR] Subscription deleted"
+    },
+    "adminEDISettings": {
+      "connectionTestFailed": "[FR] Connection test failed",
+      "processedFilesprocessedFilesCreatedTransactionscreated": "[FR] Processed {filesprocessed} files, created {transactionscreated} transactions",
+      "profileCreated": "[FR] Profile created",
+      "profileDeleted": "[FR] Profile deleted",
+      "profileUpdated": "[FR] Profile updated"
+    },
+    "adminEmailNotificationConfig": {
+      "failedToSendTestEmail": "Échec de envoyer test email",
+      "failedToUpdateNotificationSettings": "Échec de mettre à jour notification settings",
+      "testEmailSentToTestemailaddress": "[FR] Test email sent to {testemailaddress}"
+    },
+    "adminFinancialConfig": {
+      "failedToUpdateFinancialConfiguration": "Échec de mettre à jour financial configuration"
+    },
+    "adminHomeDeliverySettings": {
+      "failedToUpdateHomeDelivery": "Échec de mettre à jour home delivery settings"
+    },
+    "adminIndieAuthors": {
+      "authorPasttenseactionactionSuccessfully": "Author {pastTenseactionaction} avec succès",
+      "ebookIdIdCopied": "[FR] Ebook ID {id} copied"
+    },
+    "adminIndieCards": {
+      "artUploaded": "[FR] Art uploaded",
+      "cardDeleted": "[FR] Card deleted",
+      "cardIssued": "[FR] Card issued",
+      "ebookIdIsRequired": "[FR] Ebook ID is required",
+      "deleteFailed": "[FR] Delete failed",
+      "failedToCreateCard": "Échec de créer card",
+      "uploadFailed": "[FR] Upload failed"
+    },
+    "adminIndieContent": {
+      "contentDecisionapproveapproveddecisiondeclinedeclinedreturnedforrevision": "[FR] Content {decisionapproveapproveddecisiondeclinedeclinedreturnedforrevision}",
+      "orderOrdernumberPlacedCopiesCopies": "[FR] Order {ordernumber} placed — {copies} copies for ${toFixed2}"
+    },
+    "adminIndieCuration": {
+      "curationUpdated": "[FR] Curation updated"
+    },
+    "adminIndieFinancials": {
+      "authorSummaryExportStarted": "[FR] Author summary export started",
+      "csvExportStarted": "[FR] CSV export started"
+    },
+    "adminLawEnforcement": {
+      "noteAddedSuccessfully": "Note added avec succès",
+      "replacegCompletedSuccessfully": "{replaceg} completed avec succès",
+      "requestCreatedSuccessfully": "Request created avec succès",
+      "itemCompleted": "[FR] Item completed",
+      "itemMarkedIncomplete": "[FR] Item marked incomplete"
+    },
+    "adminLearningPaths": {
+      "failedToDeleteLearningPath": "Échec de supprimer learning path",
+      "learningPathDeleted": "[FR] Learning path deleted"
+    },
+    "adminLegal": {
+      "clinicScheduledSuccessfully": "Clinic scheduled avec succès",
+      "guideCreatedSuccessfully": "Guide created avec succès",
+      "guidePublished": "[FR] Guide published"
+    },
+    "adminLessonEditor": {
+      "failedToSaveLesson": "Échec de enregistrer lesson",
+      "lessonSaved": "[FR] Lesson saved"
+    },
+    "adminLinkHealth": {
+      "alertAcknowledged": "[FR] Alert acknowledged",
+      "alertResolved": "[FR] Alert resolved",
+      "checkedTotalExternalResources": "[FR] Checked {total} external resources",
+      "checkedTotalLessonResources": "[FR] Checked {total} lesson resources",
+      "cleanedUpDeletedchecksChecksAnd": "[FR] Cleaned up {deletedchecks} checks and {deletedsummaries} summaries",
+      "configurationUpdated": "[FR] Configuration updated",
+      "urlCheckCompleted": "[FR] URL check completed"
+    },
+    "adminMailchimpSettings": {
+      "failedToUpdateEmailMarketing": "Échec de mettre à jour email marketing settings"
+    },
+    "adminMaterialCosts": {
+      "categoryCreated": "[FR] Category created",
+      "categoryDeleted": "[FR] Category deleted",
+      "categoryUpdated": "[FR] Category updated",
+      "costEntryCreated": "[FR] Cost entry created",
+      "costEntryDeleted": "[FR] Cost entry deleted",
+      "costEntryUpdated": "[FR] Cost entry updated",
+      "exportFailed": "[FR] Export failed",
+      "exportedAsTouppercase": "[FR] Exported as {toUpperCase}",
+      "statusUpdated": "[FR] Status updated"
+    },
+    "adminMetaTags": {
+      "metaTagDeleted": "[FR] Meta tag deleted",
+      "metaTagCreated": "[FR] Meta tag created",
+      "metaTagUpdated": "[FR] Meta tag updated"
+    },
+    "adminOrganizationFeatures": {
+      "labelPresetAppliedSuccessfully": "\"{label}\" preset applied avec succès",
+      "failedToApplyPreset": "Échec de apply preset",
+      "failedToUpdateOrganizationFeatures": "Échec de mettre à jour organization features"
+    },
+    "adminPatronSettings": {
+      "patronTypeUpdated": "[FR] Patron type updated"
+    },
+    "adminPersonalizationConfig": {
+      "failedToUpdatePersonalizationSettings": "Échec de mettre à jour personalization settings",
+      "valueRemoved": "[FR] {value} removed"
+    },
+    "adminRecommendations": {
+      "algorithmUpdated": "[FR] Algorithm updated",
+      "cacheClearedSuccessfully": "Cache cleared avec succès",
+      "indexRebuildStarted": "[FR] Index rebuild started",
+      "settingsSavedSuccessfully": "Settings saved avec succès"
+    },
+    "adminSIP2Settings": {
+      "failedToUpdateSip2Settings": "Échec de mettre à jour SIP2 settings"
+    },
+    "adminSMSSettings": {
+      "configurationSaved": "[FR] Configuration saved",
+      "testSmsSent": "[FR] Test SMS sent"
+    },
+    "adminSchedulerSettings": {
+      "failedToUpdateSchedulerSettings": "Échec de mettre à jour scheduler settings"
+    },
+    "adminSearchEngineSettings": {
+      "failedToUpdateSearchEngine": "Échec de mettre à jour search engine settings"
+    },
+    "adminSecuritySettings": {
+      "failedToUpdateSecuritySettings": "Échec de mettre à jour security settings"
+    },
+    "adminSemanticSearch": {
+      "authorEmbeddingRebuildStarted": "[FR] Author embedding rebuild started",
+      "documentDeleted": "[FR] Document deleted",
+      "embeddingGenerationStarted": "[FR] Embedding generation started",
+      "failedToDeleteDocument": "Échec de supprimer document",
+      "failedToIngestText": "Échec de ingest text",
+      "failedToStartAuthorEmbedding": "Échec de démarrer author embedding rebuild",
+      "failedToStartEmbeddingGeneration": "Échec de démarrer embedding generation",
+      "failedToStartGemRecalculation": "Échec de démarrer gem recalculation",
+      "failedToUploadPdf": "Échec de télécharger PDF",
+      "hiddenGemRecalculationStarted": "[FR] Hidden gem recalculation started",
+      "refreshed": "[FR] Refreshed"
+    },
+    "adminSiteSettings": {
+      "failedToUpdateSettings": "Échec de mettre à jour settings"
+    },
+    "adminStorageSettings": {
+      "failedToUpdateStorageSettings": "Échec de mettre à jour storage settings"
+    },
+    "adminSystemLimits": {
+      "failedToUpdateSystemLimits": "Échec de mettre à jour system limits"
+    },
+    "adminVirusScanSettings": {
+      "failedToUpdateVirusScanning": "Échec de mettre à jour virus scanning settings"
+    },
+    "adminZ3950Settings": {
+      "sourceCreated": "[FR] Source created",
+      "sourceDeleted": "[FR] Source deleted",
+      "sourceUpdated": "[FR] Source updated",
+      "testRequestFailed": "[FR] Test request failed",
+      "failedToDeleteSource": "Échec de supprimer source",
+      "failedToSaveSource": "Échec de enregistrer source",
+      "failedToSeedDefaults": "Échec de seed defaults",
+      "failedToToggleSource": "Échec de toggle source"
+    },
+    "amaDetail": {
+      "couldNotSubmitQuestion": "[FR] Could not submit question",
+      "questionSubmitted": "[FR] Question submitted",
+      "signInToUpvote": "[FR] Sign in to upvote",
+      "couldNotToggleUpvote": "[FR] Could not toggle upvote"
+    },
+    "announcements": {
+      "announcementCreated": "[FR] Announcement created",
+      "announcementDeleted": "[FR] Announcement deleted",
+      "announcementUpdated": "[FR] Announcement updated"
+    },
+    "annual-reports": {
+      "reportHasErrorcountValidationErrors": "[FR] Report has {errorcount} validation error(s)",
+      "reportIsValid": "[FR] Report is valid!"
+    },
+    "annualReports": {
+      "annualReportGeneratedForFyfiscalyear": "[FR] Annual report generated for FY{fiscalYear}"
+    },
+    "attendanceTracking": {
+      "checkinFailed": "[FR] Check-in failed",
+      "failedToAddWalkin": "Échec de ajouter walk-in",
+      "failedToCloseSession": "Échec de fermer session",
+      "failedToCreateSession": "Échec de créer session",
+      "failedToSendSurveys": "Échec de envoyer surveys",
+      "failedToUpdateHeadCount": "Échec de mettre à jour head count",
+      "headCountUpdated": "[FR] Head count updated!",
+      "sessionClosed": "[FR] Session closed",
+      "sessionCreated": "[FR] Session created!",
+      "surveysSentToTotalsentAttendees": "[FR] Surveys sent to {totalsent} attendees",
+      "walkinAddedisrepeatattendeerepeatvisitor": "[FR] Walk-in added!{isrepeatattendeeRepeatvisitor}"
+    },
+    "bannedBooks": {
+      "failedToSubmitRequest": "Échec de soumettre request"
+    },
+    "board": {
+      "newVersionAdded": "[FR] New version added",
+      "voteDeletedSuccessfully": "Vote deleted avec succès"
+    },
+    "boardPublicCommentsAdmin": {
+      "commentDeleted": "[FR] Comment deleted",
+      "commentPeriodCreated": "[FR] Comment period created",
+      "commentPeriodDeleted": "[FR] Comment period deleted",
+      "commentPeriodEnded": "[FR] Comment period ended",
+      "commentPeriodStarted": "[FR] Comment period started",
+      "commentPeriodUpdated": "[FR] Comment period updated",
+      "commentTypeapproveapprovedrejected": "[FR] Comment {typeapproveapprovedrejected}",
+      "speakerFinishedDurationseconds60Min": "[FR] Speaker finished ({durationseconds60} min)",
+      "speakerRegistered": "[FR] Speaker registered",
+      "speakerStarted": "[FR] Speaker started",
+      "staffResponseAdded": "[FR] Staff response added"
+    },
+    "boardReportSchedules": {
+      "scheduleCreated": "[FR] Schedule created",
+      "scheduleDeleted": "[FR] Schedule deleted",
+      "scheduleUpdated": "[FR] Schedule updated"
+    },
+    "boardReports": {
+      "failedToDownloadFormat": "Échec de télécharger {format}",
+      "failedToSendEmails": "Échec de envoyer emails",
+      "formatpowerpointpowerpointpdfDownloaded": "[FR] {formatpowerpointPowerPointPDF} downloaded",
+      "reportGeneratedSuccessfully": "[FR] Report generated successfully!"
+    },
+    "boardTreasurerDashboard": {
+      "reporttypeExportedSuccessfully": "{reportType} exported avec succès"
+    },
+    "cashDrawer": {
+      "categorylabelscatRecorded": "[FR] {CATEGORYLABELScat} recorded",
+      "drawerSessionOpened": "[FR] Drawer session opened",
+      "sessionApproved": "[FR] Session approved",
+      "sessionClosedSuccessfully": "Session closed avec succès",
+      "transactionRecorded": "[FR] Transaction recorded",
+      "transactionVoided": "[FR] Transaction voided"
+    },
+    "catalogItem": {
+      "borrowedEbooktitleCheckMyBooks": "[FR] Borrowed \"{ebooktitle}\" — check My Books to download"
+    },
+    "certificateVerification": {
+      "certificateDownloaded": "[FR] Certificate downloaded"
+    },
+    "circulation": {
+      "actionFailed": "[FR] Action failed",
+      "pleaseEnterRequiredinput": "[FR] Please enter {requiredinput}",
+      "titleSeeDetailsBelow": "[FR] {title} - See details below"
+    },
+    "circulationReports": {
+      "filtersApplied": "[FR] Filters applied",
+      "filtersReset": "[FR] Filters reset"
+    },
+    "common": {
+      "actionUndone": "[FR] Action undone",
+      "appReadyForOfflineUse": "[FR] App ready for offline use",
+      "backOnline": "[FR] Back online!",
+      "cachesCleared": "[FR] Caches cleared",
+      "failedOperationfailed1sFailedToSync": "[FR] {failed} operation{failed1s} failed to sync",
+      "failedToSyncErrorasyncissue": "Échec de sync: {errorasyncissue}",
+      "failedToUndoAction": "Échec de undo action",
+      "nothingToUndo": "[FR] Nothing to undo",
+      "serviceWorkerUnregistered": "[FR] Service worker unregistered",
+      "syncedSyncedOperationsynced1s": "[FR] Synced {synced} operation{synced1s}",
+      "syncingIsntAvailableWhileOffline": "[FR] Syncing isn't available while offline. We'll sync automatically when you're back online.",
+      "thatActionDidntGoThrough": "[FR] That action didn't go through. Please try again.",
+      "theresNothingToUndoRight": "[FR] There's nothing to undo right now.",
+      "weCouldntUndoThatAction": "[FR] We couldn't undo that action. Please try again or contact staff for help."
+    },
+    "complianceAlerts": {
+      "alertArchived": "[FR] Alert archived",
+      "alertsUpdated": "[FR] Alerts updated"
+    },
+    "complianceDashboard": {
+      "complianceDataUpdated": "[FR] Compliance data updated"
+    },
+    "computers": {
+      "reservationCancelled": "[FR] Reservation cancelled",
+      "reservationCreated": "[FR] Reservation created!",
+      "selectAComputerFirstFrom": "[FR] Select a computer first from the stations tab",
+      "failedToCancelReservation": "Échec de annuler reservation",
+      "failedToCreateReservation": "Échec de créer reservation"
+    },
+    "courseDetail": {
+      "unableToEnrollPleaseTry": "[FR] Unable to enroll. Please try again."
+    },
+    "creatorsTab": {
+      "creatornameAddedAsCreatorrole": "[FR] {creatorname} added as {creatorrole}",
+      "failedToLoadCreators": "Échec de charger creators",
+      "issueCreatorNameAndRole": "[FR] Issue, creator name, and role are required"
+    },
+    "dNALinksTab": {
+      "reviewFailed": "[FR] Review failed"
+    },
+    "ebookDetail": {
+      "ebookBorrowedSuccessfully": "[FR] Ebook borrowed successfully!",
+      "failedToGetDownload": "Échec de get download",
+      "holdPlacedYourePositionIn": "[FR] Hold placed! You're #{position} in the queue.",
+      "purchaseUnavailableRightNow": "[FR] Purchase unavailable right now"
+    },
+    "emergencyOperationsAssessment": {
+      "assessmentCreatedSuccessfully": "Assessment created avec succès"
+    },
+    "emergencyOperationsClosure": {
+      "patronsNotifiedSuccessfully": "Patrons notified avec succès"
+    },
+    "emergencyOperationsCommunityHub": {
+      "communityHubDeactivated": "[FR] Community hub deactivated"
+    },
+    "emergencyOperationsDataSync": {
+      "syncItemCompleted": "[FR] Sync item completed",
+      "syncedLengthItems": "[FR] Synced {length} items"
+    },
+    "emergencyOperationsPaperBackup": {
+      "sizeSubmissionsQueuedForSync": "[FR] {size} submissions queued for sync"
+    },
+    "endOfDay": {
+      "eodSessionCompleted": "[FR] EOD session completed!",
+      "eodSessionStarted": "[FR] EOD session started",
+      "quickCloseCompletedInTotaldurationseconds": "[FR] Quick close completed in {totaldurationseconds} seconds!",
+      "taskCompleted": "[FR] Task completed"
+    },
+    "enrollmentManagement": {
+      "deliveriesPaused": "[FR] Deliveries paused.",
+      "deliveriesResumed": "[FR] Deliveries resumed.",
+      "enrollmentUpdated": "[FR] Enrollment updated.",
+      "failedToPauseEnrollment": "Échec de suspendre enrollment",
+      "failedToResumeEnrollment": "Échec de reprendre enrollment",
+      "failedToUpdateEnrollment": "Échec de mettre à jour enrollment"
+    },
+    "escalationModal": {
+      "supportRequestSubmittedReferenceReferencenumber": "[FR] Support request submitted! Reference: {referencenumber}. We'll be in touch soon."
+    },
+    "eventManagement": {
+      "eventCreatedSuccessfully": "Event created avec succès",
+      "eventDeletedSuccessfully": "Event deleted avec succès",
+      "eventUpdatedSuccessfully": "Event updated avec succès",
+      "failedToCreateEvent": "Échec de créer event",
+      "failedToDeleteEvent": "Échec de supprimer event",
+      "failedToUpdateEvent": "Échec de mettre à jour event"
+    },
+    "eventsContent": {
+      "registrationCancelledSuccessfully": "Registration cancelled avec succès"
+    },
+    "familyReadingChallenges": {
+      "challengeRegisteredSuccessfully": "[FR] Challenge registered successfully!"
+    },
+    "familyTree": {
+      "personUpdated": "[FR] Person updated",
+      "relationshipCreated": "[FR] Relationship created",
+      "relationshipRemoved": "[FR] Relationship removed"
+    },
+    "familyTreeTab": {
+      "personAdded": "[FR] Person added"
+    },
+    "fastBookDropProcess": {
+      "sessionEndedProcessedTotalitemsItems": "[FR] Session ended. Processed {totalitems} items at {itemsPerMinute} items/min",
+      "sessionStarted": "[FR] Session started",
+      "userNotAuthenticated": "[FR] User not authenticated"
+    },
+    "formatTabs": {
+      "signInToBorrowThis": "[FR] Sign in to borrow this ebook",
+      "signInToPlaceA": "[FR] Sign in to place a hold or join the waitlist"
+    },
+    "genealogyDNA": {
+      "dnaMatchRecorded": "[FR] DNA match recorded",
+      "dnaProfileAdded": "[FR] DNA profile added"
+    },
+    "genealogyDocuments": {
+      "analysisFailed": "[FR] Analysis failed",
+      "documentAdded": "[FR] Document added",
+      "foundLengthPotentialMatches": "[FR] Found {length} potential matches",
+      "ocrProcessingStarted": "[FR] OCR processing started"
+    },
+    "genealogyInquiry": {
+      "failedToSubmitYourInquiry": "Échec de soumettre your inquiry. Please try again",
+      "inquirySubmittedPatriciaWillRespond": "[FR] Inquiry submitted! Patricia will respond within 2 business days.",
+      "pleaseFillInAllRequired": "[FR] Please fill in all required fields."
+    },
+    "guideFeedback": {
+      "invalidGuideId": "[FR] Invalid guide ID"
+    },
+    "homeDelivery": {
+      "deliveryScheduledSuccessfully": "Delivery scheduled avec succès",
+      "deliveryStatusUpdated": "[FR] Delivery status updated",
+      "routeOptimized": "[FR] Route optimized",
+      "routeStatusUpdated": "[FR] Route status updated"
+    },
+    "homeDeliveryManagement": {
+      "applicationStatus": "[FR] Application {status}",
+      "contactInfoUpdated": "[FR] Contact info updated",
+      "deliveryMarkedAsReplace": "[FR] Delivery marked as {replace}",
+      "deliveryScheduled": "[FR] Delivery scheduled",
+      "enrollmentCreated": "[FR] Enrollment created",
+      "routeCreated": "[FR] Route created",
+      "volunteerApproved": "[FR] Volunteer approved"
+    },
+    "homeDeliveryReports": {
+      "exportRequestedIdExportidCheck": "[FR] Export requested (ID: {exportid}) — check back shortly"
+    },
+    "homeDeliveryVolunteers": {
+      "hoursLoggedSuccessfully": "Hours logged avec succès",
+      "hoursVerified": "[FR] Hours verified",
+      "scheduleEntryCreated": "[FR] Schedule entry created",
+      "scheduleEntryRemoved": "[FR] Schedule entry removed",
+      "volunteerStatusUpdated": "[FR] Volunteer status updated"
+    },
+    "index": {
+      "applicationSubmittedSuccessfully": "[FR] Application submitted successfully!",
+      "failedToCreatePurchaseOrder": "Échec de créer purchase order",
+      "unableToLoadDataPlease": "[FR] Unable to load data. Please try again."
+    },
+    "indie": {
+      "couldNotUpdateReaction": "[FR] Could not update reaction",
+      "failedToBorrowEbook": "Échec de borrow ebook",
+      "failedToJoinWaitlist": "Échec de join waitlist",
+      "failedToSaveUpdate": "Échec de enregistrer update",
+      "holdPlacedSuccessfully": "[FR] Hold placed successfully!",
+      "pleaseSignInToPurchase": "[FR] Please sign in to purchase",
+      "purchaseCompleteserial": "[FR] Purchase complete!{serial}",
+      "purchaseFailed": "[FR] Purchase failed",
+      "signInToReact": "[FR] Sign in to react",
+      "draftSaved": "[FR] Draft saved!",
+      "updatePublished": "[FR] Update published!"
+    },
+    "indieAudiobookBorrows": {
+      "audiobookCompleted": "[FR] Audiobook completed!",
+      "audiobookReturnedSuccessfully": "[FR] Audiobook returned successfully!",
+      "failedToReturnAudiobook": "Échec de retourner audiobook"
+    },
+    "indieAudiobookCatalog": {
+      "addedToWaitlist": "[FR] Added to waitlist!",
+      "audiobookBorrowedSuccessfully": "[FR] Audiobook borrowed successfully!",
+      "failedToBorrowAudiobook": "Échec de borrow audiobook"
+    },
+    "indieAudiobookForm": {
+      "audiobookUploadedSuccessfully": "[FR] Audiobook uploaded successfully!",
+      "descriptionIsRequired": "[FR] Description is required",
+      "failedToCreateAudiobook": "Échec de créer audiobook",
+      "failedToUploadAudioFile": "Échec de télécharger audio file"
+    },
+    "indieAuthorBrowse": {
+      "failedToLoadAuthorLists": "Échec de charger author lists"
+    },
+    "indieAuthorEditProfile": {
+      "failedToUpdateProfile": "Échec de mettre à jour profile",
+      "profileUpdatedSuccessfully": "[FR] Profile updated successfully!"
+    },
+    "indieAuthorProfile": {
+      "couldNotUpdateFollow": "[FR] Could not update follow",
+      "embedCodeCopied": "[FR] Embed code copied!",
+      "signInToFollowAuthors": "[FR] Sign in to follow authors"
+    },
+    "indieBookDetail": {
+      "addedToList": "[FR] Added to list!",
+      "couldNotUpdateFavorite": "[FR] Could not update favorite",
+      "embedCodeCopiedToClipboard": "[FR] Embed code copied to clipboard!",
+      "failedToAdd": "Échec de ajouter",
+      "signInToAddTo": "[FR] Sign in to add to list",
+      "signInToFavorite": "[FR] Sign in to favorite"
+    },
+    "indieCatalog": {
+      "addedToWaitlistForEbooktitle": "[FR] Added to waitlist for \"{ebooktitle}\" (position {position})",
+      "message": "[FR] {message}",
+      "successfullyBorrowedEbooktitle": "[FR] Successfully borrowed \"{ebooktitle}\"!"
+    },
+    "indieMyBorrows": {
+      "bookReturned": "[FR] Book returned",
+      "downloadStarted": "[FR] Download started",
+      "failedToReturnBook": "Échec de retourner book"
+    },
+    "indieMySubscription": {
+      "failedToCancelSubscriptionPlease": "Échec de annuler subscription. Please try again",
+      "failedToRenewSubscriptionPlease": "Échec de renouveler subscription. Please try again",
+      "subscriptionCancelledAccessRemainsUntil": "[FR] Subscription cancelled. Access remains until expiration.",
+      "subscriptionRenewedSuccessfully": "[FR] Subscription renewed successfully!"
+    },
+    "indieReadingList": {
+      "bookRemoved": "[FR] Book removed",
+      "listUpdated": "[FR] List updated",
+      "shareLinkCopied": "[FR] Share link copied!"
+    },
+    "interlibraryLoan": {
+      "renewalApproved": "[FR] Renewal approved",
+      "requestCancelled": "[FR] Request cancelled",
+      "shippingLabelGeneratedForTolibrary": "[FR] Shipping label generated for {tolibrary}",
+      "statusUpdatedToReplaceg": "[FR] Status updated to {replaceg}"
+    },
+    "inventoryManagement": {
+      "auditCompleted": "[FR] Audit completed",
+      "auditStarted": "[FR] Audit started",
+      "conditionUpdated": "[FR] Condition updated",
+      "foundTitle": "[FR] Found: {title}",
+      "itemWithdrawn": "[FR] Item withdrawn",
+      "scanFailed": "[FR] Scan failed"
+    },
+    "issuesTab": {
+      "failedToLoadIssues": "Échec de charger issues",
+      "issueIssuenumberAdded": "[FR] Issue #{issuenumber} added",
+      "issueIssuenumberCreated": "[FR] Issue #{issuenumber} created",
+      "seriesIssueNumberAndCatalog": "[FR] Series, issue number, and catalog item ID are required"
+    },
+    "itemRequests": {
+      "requestSubmitted": "[FR] Request submitted!",
+      "failedToSubmitRequest": "Échec de soumettre request"
+    },
+    "journeyAnalyticsDashboard": {
+      "dashboardRefreshed": "[FR] Dashboard refreshed"
+    },
+    "knowledge-base": {
+      "answerSubmitted": "[FR] Answer submitted",
+      "bookmarkRemovedSuccessfully": "Bookmark removed avec succès",
+      "failedToRemoveBookmark": "Échec de supprimer bookmark",
+      "flagResolved": "[FR] Flag resolved",
+      "questionPostedSuccessfully": "Question posted avec succès"
+    },
+    "learning": {
+      "youAreNowEnrolledIn": "[FR] You are now enrolled in {courseTitle}",
+      "failedToDownloadCertificate": "Échec de télécharger certificate",
+      "failedToEnrollInCourse": "Échec de inscrire in course",
+      "failedToSubmitQuiz": "Échec de soumettre quiz"
+    },
+    "librarianConsultation": {
+      "bookingCancelledSuccessfully": "Booking cancelled avec succès",
+      "consultationBookedSuccessfully": "[FR] Consultation booked successfully!",
+      "couldNotBookConsultation": "[FR] Could not book consultation"
+    },
+    "lostDamagedReports": {
+      "reportExportedSuccessfully": "Report exported avec succès"
+    },
+    "marketingCampaigns": {
+      "campaignCreatedSuccessfully": "Campaign created avec succès",
+      "campaignDeletedSuccessfully": "Campaign deleted avec succès",
+      "campaignSentToRecipientsRecipients": "[FR] Campaign sent to {recipients} recipients",
+      "campaignUpdatedSuccessfully": "Campaign updated avec succès"
+    },
+    "marketingHub": {
+      "contentDeleted": "[FR] Content deleted"
+    },
+    "myBooks": {
+      "ebookReturned": "[FR] Ebook returned",
+      "failedToReturnEbook": "Échec de retourner ebook"
+    },
+    "myEbooks": {
+      "downloadFailed": "[FR] Download failed"
+    },
+    "notesTab": {
+      "researchNoteCreated": "[FR] Research note created"
+    },
+    "notificationPreferences": {
+      "failedToLoadNotificationPreferences": "Échec de charger notification preferences",
+      "failedToSavePreferences": "Échec de enregistrer preferences",
+      "notificationPreferencesSaved": "[FR] Notification preferences saved"
+    },
+    "notifications": {
+      "notificationRestored": "[FR] Notification restored",
+      "markedAsRead": "[FR] Marked as read",
+      "markedAsUnread": "[FR] Marked as unread"
+    },
+    "ordersTab": {
+      "pdfDownloaded": "[FR] PDF downloaded",
+      "purchaseOrderApproved": "[FR] Purchase order approved",
+      "purchaseOrderRejected": "[FR] Purchase order rejected",
+      "failedToApproveOrder": "Échec de approuver order",
+      "failedToCreateOrder": "Échec de créer order",
+      "failedToDownloadPdf": "Échec de télécharger PDF",
+      "failedToEditOrder": "Échec de edit order",
+      "failedToEmailVendor": "Échec de email vendor",
+      "failedToLoadOrderDetails": "Échec de charger order details",
+      "failedToRejectOrder": "Échec de rejeter order",
+      "failedToSubmitOrderFor": "Échec de soumettre order for approval",
+      "failedToSubmitToVendor": "Échec de soumettre to vendor"
+    },
+    "parent-onboarding": {
+      "failedToLoadCareAssignment": "Échec de charger care assignment",
+      "failedToRegister": "Échec de inscrire",
+      "failedToSaveIntakeSession": "Échec de enregistrer intake session",
+      "failedToScheduleHomeVisit": "Échec de planifier home visit",
+      "homeVisitScheduled": "[FR] Home visit scheduled",
+      "intakeSessionSavedSuccessfully": "Intake session saved avec succès",
+      "registrationSubmitted": "[FR] Registration submitted"
+    },
+    "partnershipTierManagement": {
+      "approvedUpgradeRequestForSchoolname": "[FR] Approved upgrade request for {schoolName}",
+      "rejectedUpgradeRequestForSchoolname": "[FR] Rejected upgrade request for {schoolName}",
+      "successfullyUpgradedSchoolnameToSelectednewtier": "[FR] Successfully upgraded {schoolName} to {selectedNewTier}"
+    },
+    "professionalDevelopment": {
+      "moduleCompletedWithScoreTofixed1": "[FR] Module completed with score: {toFixed1}%",
+      "startedTitle": "[FR] Started: {title}"
+    },
+    "programPlanning": {
+      "templateDeactivated": "[FR] Template deactivated"
+    },
+    "rFIDSimulator": {
+      "allAutoscansStopped": "[FR] All auto-scans stopped",
+      "autoscanStoppedForSessionSessionid": "[FR] Auto-scan stopped for session {sessionId}",
+      "createdReaderNameSerialnumber": "[FR] Created reader: {name} ({serialnumber})",
+      "readerNamePreviousstatusNewstatus": "[FR] Reader {name}: {previousstatus} -> {newstatus}",
+      "securityAlertTriggeredAlerttype": "[FR] Security alert triggered: {alerttype}",
+      "tagScannedTagid": "[FR] Tag scanned: {tagid}",
+      "failedToCreateReader": "Échec de créer reader",
+      "failedToCreateTestTags": "Échec de créer test tags",
+      "failedToLoadData": "Échec de charger data",
+      "failedToSimulateBatchScan": "Échec de simulate batch scan",
+      "failedToSimulateScan": "Échec de simulate scan",
+      "failedToSimulateSecurityAlert": "Échec de simulate security alert",
+      "failedToSimulateStatusChange": "Échec de simulate status change",
+      "failedToStartAutoscan": "Échec de démarrer auto-scan",
+      "failedToStopAutoscan": "Échec de arrêter auto-scan",
+      "failedToStopAutoscans": "Échec de arrêter auto-scans"
+    },
+    "readToReduce": {
+      "failedToLoadReadingData": "Échec de charger reading data",
+      "reportGenerated": "[FR] Report generated!",
+      "failedToSubmitReadingLog": "Échec de soumettre reading log"
+    },
+    "readingBundleDistribution": {
+      "bundleDistributedSuccessfully": "[FR] Bundle distributed successfully!",
+      "bundleReturnRecorded": "[FR] Bundle return recorded"
+    },
+    "readingGamification": {
+      "readingLogged": "[FR] Reading logged!"
+    },
+    "readingOrderTab": {
+      "eventEventnameCreated": "[FR] Event \"{eventname}\" created",
+      "eventNameIsRequired": "[FR] Event name is required",
+      "failedToLoadReadingOrder": "Échec de charger reading order events"
+    },
+    "readingPreferences": {
+      "readingPreferencesSaved": "[FR] Reading preferences saved.",
+      "failedToSavePreferences": "Échec de enregistrer preferences"
+    },
+    "releaseRadar": {
+      "followingName": "[FR] Following {name}",
+      "unfollowed": "[FR] Unfollowed",
+      "failedToFollow": "Échec de follow",
+      "failedToLoadAuthors": "Échec de charger authors",
+      "failedToUnfollow": "Échec de unfollow"
+    },
+    "releasesManagement": {
+      "authorCreatedSuccessfully": "Author created avec succès",
+      "poPonumberCreatedWithItemsadded": "[FR] PO {ponumber} created with {itemsadded} items ({catalogitemscreated} new catalog items)",
+      "refreshedBooksaddedAddedBooksupdatedUpdated": "[FR] Refreshed: {booksadded} added, {booksupdated} updated",
+      "selectAFund": "[FR] Select a fund",
+      "selectAVendor": "[FR] Select a vendor",
+      "failedToCreateAuthor": "Échec de créer author",
+      "failedToCreatePo": "Échec de créer PO",
+      "failedToRefreshAuthor": "Échec de refresh author",
+      "failedToStartRefresh": "Échec de démarrer refresh"
+    },
+    "roomBooking": {
+      "checkedInSuccessfully": "[FR] Checked in successfully!",
+      "failedToSubmitReservation": "Échec de soumettre reservation",
+      "guestCountExceedsRoomCapacity": "[FR] Guest count exceeds room capacity of {capacity}",
+      "roomReservationConfirmed": "[FR] Room reservation confirmed!",
+      "failedToCheckIn": "Échec de vérifier in"
+    },
+    "roomReservationReports": {
+      "reportExported": "[FR] Report exported"
+    },
+    "selectionList": {
+      "itemRemoved": "[FR] Item removed",
+      "purchaseOrderPurchaseorderidCreatedWith": "[FR] Purchase order #{purchaseorderid} created with {length} items",
+      "searchFailed": "[FR] Search failed"
+    },
+    "selectionTab": {
+      "added": "[FR] Added",
+      "purchaseOrderCreated": "[FR] Purchase order created",
+      "removed": "[FR] Removed"
+    },
+    "selectorDashboard": {
+      "failedToDecline": "Échec de decline",
+      "failedToQuickadd": "Échec de quick-add",
+      "failedToSubmit": "Échec de soumettre",
+      "purchaseOrderCreatedPoPurchaseorderid": "[FR] Purchase order created (PO #{purchaseorderid})",
+      "requestDeclined": "[FR] Request declined",
+      "submittedForApproval": "[FR] Submitted for approval"
+    },
+    "seriesTab": {
+      "seriesTitleCreated": "[FR] Series \"{title}\" created",
+      "seriesUpdated": "[FR] Series updated",
+      "titleAndPublisherAreRequired": "[FR] Title and publisher are required"
+    },
+    "shareButton": {
+      "sharedToLabelSuccessfully": "Shared to {label} avec succès"
+    },
+    "shelf": {
+      "failedToRemove": "Échec de supprimer",
+      "failedToSaveNotes": "Échec de enregistrer notes",
+      "failedToUpdateStatus": "Échec de mettre à jour status",
+      "holdPlaced": "[FR] Hold placed",
+      "movedToShelflabelsnewstatus": "[FR] Moved to {SHELFLABELSnewStatus}",
+      "notesSaved": "[FR] Notes saved",
+      "removedFromShelves": "[FR] Removed from shelves",
+      "title": "[FR] 🎉 {title}"
+    },
+    "staff": {
+      "assignedSuccesscountItems": "[FR] Assigned {successcount} items",
+      "failedToAcknowledgePolicy": "Échec de confirmer policy",
+      "failedToApproveFocusTime": "Échec de approuver focus time",
+      "failedToAssignTraining": "Échec de assigner training",
+      "failedToCreateFocusTime": "Échec de créer focus time block",
+      "failedToCreateOnboarding": "Échec de créer onboarding",
+      "failedToCreateOverride": "Échec de créer override",
+      "failedToRejectFocusTime": "Échec de rejeter focus time",
+      "failedToResolveOverride": "Échec de résoudre override",
+      "failedToSubmitFeedback": "Échec de soumettre feedback",
+      "marcDataUpdated": "[FR] MARC data updated",
+      "markedSuccesscountItemsAsLost": "[FR] Marked {successcount} items as lost",
+      "maximumDurationIsMaxdurationhoursHours": "[FR] Maximum duration is {maxdurationhours} hours",
+      "minimumDurationIsMindurationminutesMinutes": "[FR] Minimum duration is {mindurationminutes} minutes",
+      "notificationSentToFirstnameLastname": "[FR] Notification sent to {firstname} {lastname}",
+      "onboardingCreatedSuccessfully": "Onboarding created avec succès",
+      "policyAcknowledgedSuccessfully": "Policy acknowledged avec succès",
+      "trainingModuleAssigned": "[FR] Training module assigned",
+      "updatedSuccessfully": "Updated avec succès",
+      "updatedUpdatedcountItems": "[FR] Updated {updatedcount} items",
+      "wroteOffSuccesscountItems": "[FR] Wrote off {successcount} items",
+      "failedToSendNotification": "Échec de envoyer notification",
+      "failedToSubmitReview": "Échec de soumettre review",
+      "failedToUpdateMarcData": "Échec de mettre à jour MARC data"
+    },
+    "staffAnalytics": {
+      "exportComplete": "[FR] Export complete",
+      "signInRequired": "[FR] Sign in required"
+    },
+    "staffAudiobookReview": {
+      "audiobookApproved": "[FR] Audiobook approved!",
+      "audiobookRejected": "[FR] Audiobook rejected",
+      "failedToApprove": "Échec de approuver",
+      "failedToReject": "Échec de rejeter",
+      "failedToRequestRevision": "Échec de request revision",
+      "revisionRequested": "[FR] Revision requested"
+    },
+    "staffAuditReversal": {
+      "reversalRejected": "[FR] Reversal rejected",
+      "reversalRequestSubmitted": "[FR] Reversal request submitted"
+    },
+    "staffAuthorUpdatesQueue": {
+      "updateApprovedAndPublished": "[FR] Update approved and published",
+      "updateRejected": "[FR] Update rejected"
+    },
+    "staffBookChallenges": {
+      "challengeCreated": "[FR] Challenge created",
+      "challengeUpdated": "[FR] Challenge updated",
+      "noteAdded": "[FR] Note added"
+    },
+    "staffCirculation": {
+      "failedToRenewFailedcountItemfailedcount1s": "Échec de renouveler {failedcount} item{failedcount1s}",
+      "renewedRenewedcountItemrenewedcount1s": "[FR] Renewed {renewedcount} item{renewedcount1s}"
+    },
+    "staffContentFlags": {
+      "failedToActionReview": "Échec de {action} review",
+      "flagResolvedSuccessfully": "Flag resolved avec succès",
+      "reviewPasttenseactionactionSuccessfully": "Review {pastTenseactionaction} avec succès",
+      "reviewUpdatedSuccessfully": "Review updated avec succès"
+    },
+    "staffDonations": {
+      "donationAccepted": "[FR] Donation accepted",
+      "donationDeclined": "[FR] Donation declined",
+      "donationLoggedSuccessfully": "Donation logged avec succès",
+      "donationProcessedIntoCatalog": "[FR] Donation processed into catalog",
+      "failedToAcceptDonation": "Échec de accept donation",
+      "failedToDeclineDonation": "Échec de decline donation",
+      "failedToLoadDonationHistory": "Échec de charger donation history",
+      "failedToLoadDonationQueue": "Échec de charger donation queue",
+      "failedToLogDonation": "Échec de log donation",
+      "failedToProcessDonation": "Échec de traiter donation"
+    },
+    "staffDownloadMonitor": {
+      "failedToRecheckDownload": "Échec de revérifier download"
+    },
+    "staffEquipment": {
+      "equipmentCheckedOut": "[FR] Equipment checked out",
+      "equipmentCreatedSuccessfully": "Equipment created avec succès",
+      "equipmentRetired": "[FR] Equipment retired",
+      "equipmentUpdatedSuccessfully": "Equipment updated avec succès",
+      "maintenanceScheduled": "[FR] Maintenance scheduled"
+    },
+    "staffFineManagement": {
+      "amountExceedsBalance": "[FR] Amount exceeds balance",
+      "fineWaived": "[FR] Fine waived"
+    },
+    "staffHoldShelf": {
+      "assignedShelfSlotsToAssignedcount": "[FR] Assigned shelf slots to {assignedcount} holds",
+      "queueAdvancedToPatronname": "[FR] Queue advanced to: {patronname}",
+      "failedToBatchAssignSlots": "Échec de batch assign slots",
+      "failedToLoadExpiringHolds": "Échec de charger expiring holds",
+      "failedToLoadPullList": "Échec de charger pull list",
+      "failedToMarkHold": "Échec de marquer hold",
+      "failedToPrintSlip": "Échec de imprimer slip",
+      "failedToRequeueHold": "Échec de re-queue hold"
+    },
+    "staffIndieReview": {
+      "exportedLengthMarcRecords": "[FR] Exported {length} MARC records",
+      "failedToOverride": "Échec de override",
+      "movedToStaffReviewQueue": "[FR] Moved to staff review queue",
+      "authorReturned": "[FR] Author returned",
+      "authorVerified": "[FR] Author verified!",
+      "failedToUpdateAuthor": "Échec de mettre à jour author"
+    },
+    "staffInventory": {
+      "copyCreated": "[FR] Copy created",
+      "itemScanned": "[FR] Item scanned",
+      "failedToLoadLifecycle": "Échec de charger lifecycle"
+    },
+    "staffLifecycleManagement": {
+      "eventAddedSuccessfully": "Event added avec succès",
+      "pleaseEnterASearchTerm": "[FR] Please enter a search term",
+      "pleaseEnterAValidNumeric": "[FR] Please enter a valid numeric ID",
+      "failedToAddEvent": "Échec de ajouter event"
+    },
+    "staffLinkedData": {
+      "exportedSuccessfully": "Exported avec succès",
+      "failedToExport": "Échec de exporter"
+    },
+    "staffLostDamaged": {
+      "assignedSuccesscountItemsFailurecountFailed": "[FR] Assigned {successcount} items ({failurecount} failed)",
+      "claimResolved": "[FR] Claim resolved",
+      "convertedProcessedcountItemsToLost": "[FR] Converted {processedcount} items to lost",
+      "itemMarkedAsFound": "[FR] Item marked as found",
+      "itemSentToMending": "[FR] Item sent to mending",
+      "itemWrittenOff": "[FR] Item written off",
+      "previewProcessedcountItemsWouldBe": "[FR] Preview: {processedcount} items would be converted",
+      "repairCompleted": "[FR] Repair completed",
+      "wroteOffSuccesscountItemsFailurecount": "[FR] Wrote off {successcount} items ({failurecount} failed)"
+    },
+    "staffMakerspace": {
+      "certificationReinstated": "[FR] Certification reinstated",
+      "certificationSuspended": "[FR] Certification suspended",
+      "jobCompleted": "[FR] Job completed",
+      "jobPickedUp": "[FR] Job picked up",
+      "jobStarted": "[FR] Job started"
+    },
+    "staffManagement": {
+      "staffMemberAdded": "[FR] Staff member added",
+      "staffMemberDeleted": "[FR] Staff member deleted",
+      "staffMemberUpdated": "[FR] Staff member updated",
+      "failedToLoadStaff": "Échec de charger staff"
+    },
+    "staffMangaCataloging": {
+      "batchCreatedCreatedtotalvolumesVolumes": "[FR] Batch created: {created}/{totalvolumes} volumes",
+      "failedToDeleteTemplate": "Échec de supprimer template",
+      "failedVolumesFailed": "[FR] {failed} volumes failed",
+      "isbnFoundTitle": "[FR] ISBN found: {title}",
+      "isbnLookupFailed": "[FR] ISBN lookup failed",
+      "seriesFoundTotalvolumesVolumes": "[FR] Series found: {totalvolumes} volumes",
+      "seriesNotFoundWillCreate": "[FR] Series not found - will create new template",
+      "seriesTitleAndAtLeast": "[FR] Series title and at least one volume are required",
+      "seriesTitleAndVolumeTitle": "[FR] Series title and volume title are required",
+      "sourceVolumeIdAndNew": "[FR] Source volume ID and new volume number are required",
+      "templateNameAndSeriesTitle": "[FR] Template name and series title are required",
+      "volumeCopynewvolnumCreatedFromCopy": "[FR] Volume {copyNewVolNum} created from copy",
+      "volumeVolumenumberAddedToSeriestitle": "[FR] Volume {volumenumber} added to {seriesTitle}"
+    },
+    "staffMedicalEmergency": {
+      "911CalledEta5Minutes": "[FR] 911 called - ETA 5 minutes",
+      "emergencyResolved": "[FR] Emergency resolved",
+      "failedToCall911": "Échec de call 911"
+    },
+    "staffOutreach": {
+      "exportingType": "[FR] Exporting {type}...",
+      "statisticsRegenerated": "[FR] Statistics regenerated",
+      "updatedUpdatedcountPartnersToNewstatus": "[FR] Updated {updatedcount} partner(s) to {newstatus}"
+    },
+    "staffPicks": {
+      "listCreatedSuccessfully": "List created avec succès",
+      "listDeletedSuccessfully": "List deleted avec succès",
+      "listUpdatedSuccessfully": "List updated avec succès",
+      "failedToAddItem": "Échec de ajouter item",
+      "failedToDeleteList": "Échec de supprimer list",
+      "failedToLoadListDetails": "Échec de charger list details",
+      "failedToLoadLists": "Échec de charger lists",
+      "failedToRemoveItem": "Échec de supprimer item",
+      "failedToReorderItems": "Échec de reorder items",
+      "failedToSaveList": "Échec de enregistrer list",
+      "failedToSetFeatured": "Échec de set featured",
+      "failedToUpdateItem": "Échec de mettre à jour item",
+      "failedToUpdateList": "Échec de mettre à jour list",
+      "listPublished": "[FR] List published",
+      "listUnpublished": "[FR] List unpublished"
+    },
+    "staffProcessingQueue": {
+      "advancedSucceededItemsucceeded1s": "[FR] Advanced {succeeded} item{succeeded1s}",
+      "failedItemfailed1sFailed": "[FR] {failed} item{failed1s} failed",
+      "bulkAdvanceFailed": "[FR] Bulk advance failed",
+      "failedToAdvanceItem": "Échec de advance item"
+    },
+    "staffRFID": {
+      "checkinCompleteLengthlengthSuccessful": "[FR] Checkin complete: {length}/{length} successful",
+      "checkoutCompleteLengthlengthSuccessful": "[FR] Checkout complete: {length}/{length} successful",
+      "readerRegistered": "[FR] Reader registered",
+      "checkinFailed": "[FR] Checkin failed",
+      "tagDesensitized": "[FR] Tag desensitized",
+      "tagSecured": "[FR] Tag secured"
+    },
+    "staffReferenceChat": {
+      "replySentLoggedAsReference": "[FR] Reply sent & logged as reference question #{referencequestionid}"
+    },
+    "staffReviewResponses": {
+      "responseApproved": "[FR] Response approved",
+      "responseRejected": "[FR] Response rejected",
+      "responseSubmittedSuccessfully": "Response submitted avec succès"
+    },
+    "staffSIP2": {
+      "terminalCreatedSuccessfully": "Terminal created avec succès",
+      "terminalDeletedSuccessfully": "Terminal deleted avec succès",
+      "terminalUpdatedSuccessfully": "Terminal updated avec succès",
+      "failedToDeleteTerminal": "Échec de supprimer terminal",
+      "failedToLoadTerminals": "Échec de charger terminals",
+      "failedToSaveTerminal": "Échec de enregistrer terminal",
+      "failedToUpdateTerminal": "Échec de mettre à jour terminal",
+      "terminalActivated": "[FR] Terminal activated",
+      "terminalDeactivated": "[FR] Terminal deactivated"
+    },
+    "staffSPARQL": {
+      "loadedName": "[FR] Loaded: {name}"
+    },
+    "staffStreaming": {
+      "dataRefreshed": "[FR] Data refreshed"
+    },
+    "staffTrainingDashboard": {
+      "enrolledSuccessfully": "[FR] Enrolled successfully!",
+      "failedToEnroll": "Échec de inscrire"
+    },
+    "staffWeeding": {
+      "analysisCompleteLengthNewCandidates": "[FR] Analysis complete: {length} new candidates found",
+      "approvedCandidatesApproved": "[FR] {approved} candidates approved",
+      "withdrawnItemsWithdrawn": "[FR] {withdrawn} items withdrawn",
+      "batchApproveFailed": "[FR] Batch approve failed",
+      "batchWithdrawFailed": "[FR] Batch withdraw failed",
+      "candidateApproved": "[FR] Candidate approved",
+      "candidateRejected": "[FR] Candidate rejected",
+      "failedToLoadCandidates": "Échec de charger candidates",
+      "withdrawFailed": "[FR] Withdraw failed"
+    },
+    "storyArcsTab": {
+      "failedToLoadStoryArcs": "Échec de charger story arcs",
+      "seriesAndArcTitleAre": "[FR] Series and arc title are required",
+      "storyArcArctitleCreated": "[FR] Story arc \"{arctitle}\" created"
+    },
+    "strategicPlan": {
+      "goalCreated": "[FR] Goal created",
+      "goalDeleted": "[FR] Goal deleted",
+      "progressUpdated": "[FR] Progress updated"
+    },
+    "streaming": {
+      "contentReturnedSuccessfully": "Content returned avec succès",
+      "successfullyCheckedOutTitle": "[FR] Successfully checked out \"{title}\"",
+      "returnFailed": "[FR] Return failed"
+    },
+    "streamingAvailability": {
+      "titleCheckedOutSuccessfully": "\"{title}\" checked out avec succès"
+    },
+    "suggestionsTab": {
+      "failedToComplete": "Échec de terminer",
+      "failedToDismiss": "Échec de ignorer",
+      "generatedLengthNewSuggestions": "[FR] Generated {length} new suggestions",
+      "markedAsCompleted": "[FR] Marked as completed"
+    },
+    "systemStatus": {
+      "failedToAcknowledgeAlert": "Échec de confirmer alert",
+      "offlineModeEndedDurationminutesMinutes": "[FR] Offline mode ended ({durationminutes} minutes). Time to enter paper transactions."
+    },
+    "teacherReadingDashboard": {
+      "progressReportDownloaded": "[FR] Progress report downloaded"
+    },
+    "teacherReadingLists": {
+      "readingListRequestedTitle": "[FR] Reading list requested: {title}"
+    },
+    "tech-booking": {
+      "expertiseUpdatedSuccessfully": "Expertise updated avec succès",
+      "failedToAddResource": "Échec de ajouter resource",
+      "failedToApproveTutor": "Échec de approuver tutor",
+      "failedToBookFollowup": "Échec de réserver follow-up",
+      "failedToRecordImpact": "Échec de record impact",
+      "failedToSendResources": "Échec de envoyer resources",
+      "failedToUpdateExpertise": "Échec de mettre à jour expertise",
+      "impactRecordedSuccessfully": "[FR] Impact recorded successfully!",
+      "tutorApproved": "[FR] Tutor approved!"
+    },
+    "templatesTab": {
+      "poPonumberCreatedWithItemsadded": "[FR] PO {ponumber} created with {itemsadded} items",
+      "savedAsTemplate": "[FR] Saved as template",
+      "failedToCreatePoFrom": "Échec de créer PO from template",
+      "failedToSaveAsTemplate": "Échec de enregistrer as template",
+      "failedToSaveTemplate": "Échec de enregistrer template"
+    },
+    "trainingCohorts": {
+      "cohortCreated": "[FR] Cohort created",
+      "cohortDeleted": "[FR] Cohort deleted",
+      "cohortUpdated": "[FR] Cohort updated",
+      "memberAdded": "[FR] Member added",
+      "memberRemoved": "[FR] Member removed",
+      "trainingRemoved": "[FR] Training removed"
+    },
+    "treasurerDashboard": {
+      "exportedLengthInvoices": "[FR] Exported {length} invoices",
+      "invoiceDownloadedAsTouppercase": "[FR] Invoice downloaded as {toUpperCase}",
+      "paymentRecordedSuccessfully": "Payment recorded avec succès",
+      "failedToDownloadInvoice": "Échec de télécharger invoice",
+      "failedToExportInvoices": "Échec de exporter invoices"
+    },
+    "unifiedComplianceAudit": {
+      "complianceScanFailed": "[FR] Compliance scan failed",
+      "scanCompleteViolationsfoundViolationsFound": "[FR] Scan complete: {violationsfound} violation(s) found"
+    },
+    "unifiedReports": {
+      "clearedInvalidatedCachedEntries": "[FR] Cleared {invalidated} cached entries",
+      "failedToClearCache": "Échec de effacer cache",
+      "failedToExportTouppercase": "Échec de exporter {toUpperCase}",
+      "reportGenerated": "[FR] Report generated",
+      "touppercaseDownloadStarted": "[FR] {toUpperCase} download started",
+      "failedToGenerateReport": "Échec de générer report"
+    },
+    "usageStatistics": {
+      "exportStartedReportIdId": "[FR] Export started! Report ID: {id}",
+      "imlsSurveyGeneratedReportId": "[FR] IMLS Survey generated! Report ID: {id}",
+      "reportDownloadedSuccessfully": "Report downloaded avec succès"
+    },
+    "useStaffCataloging": {
+      "bulkUpdateFailed": "[FR] Bulk update failed",
+      "coverFetchedSuccessfully": "Cover fetched avec succès",
+      "enterAnIsbnOrTitle": "[FR] Enter an ISBN or title to search",
+      "failedToFetchCover": "Échec de récupérer cover",
+      "failurecountItemsFailedToUpdate": "[FR] {failurecount} items failed to update",
+      "itemCreated": "[FR] Item created",
+      "itemDeleted": "[FR] Item deleted",
+      "itemUpdated": "[FR] Item updated",
+      "recordImportedFromLibraryOf": "[FR] Record imported from Library of Congress",
+      "updatedSuccesscountItems": "[FR] Updated {successcount} items",
+      "z3950SearchFailed": "[FR] Z39.50 search failed",
+      "unableToDeletePleaseTry": "[FR] Unable to delete. Please try again.",
+      "unableToSavePleaseTry": "[FR] Unable to save. Please try again."
+    },
+    "wiFi": {
+      "copiedLabel": "[FR] Copied {label}!"
+    },
+    "youthCommunityArchives": {
+      "submissionDeleted": "[FR] Submission deleted",
+      "thisProgramIsComingSoon": "[FR] This program is coming soon! Check back later."
+    },
+    "youthMakerspace": {
+      "visitTheMainMakerspacePage": "[FR] Visit the main Makerspace page to book equipment"
+    },
+    "adminDashboard": {
+      "autorefreshDisabled": "[FR] Auto-refresh disabled",
+      "autorefreshEnabled": "[FR] Auto-refresh enabled"
+    },
+    "applicationForm": {
+      "failedToSubmitApplication": "Échec de soumettre application"
+    },
+    "feedbackForm": {
+      "failedToSubmitFeedback": "Échec de soumettre feedback"
+    },
+    "fundsTab": {
+      "failed": "[FR] Failed"
+    },
+    "lessonViewer": {
+      "issueReportedThankYou": "[FR] Issue reported. Thank you!",
+      "thanksForYourFeedback": "[FR] Thanks for your feedback!"
+    },
+    "readingLogsReview": {
+      "readingLogApproved": "[FR] Reading log approved!",
+      "readingLogRejected": "[FR] Reading log rejected"
+    },
+    "staffAuditLog": {
+      "failedToLoadAuditLogs": "Échec de charger audit logs"
+    },
+    "staffRooms": {
+      "failedToLoadEquipment": "Échec de charger equipment",
+      "failedToSaveEquipment": "Échec de enregistrer equipment"
+    },
+    "streamingReports": {
+      "failedToLoadReport": "Échec de charger report"
+    }
   },
   "privacy": {
     "collect1": "Name, address, and contact information for library card registration",
@@ -2937,30 +4114,6 @@
     "designBuildAndPrototypeWith": "Design, build, and prototype with hands-on tools in supervised open-lab sessions.",
     "collectLocalStoriesAndPreserve": "Collect local stories and preserve community history through youth-led projects.",
     "exploreYouthFocusedProgramsDesigned": "Explore youth-focused programs designed for homework support, digital skills, creative making, and community leadership."
-  },
-  "bookClubs": {
-    "title": "Find Your People -- Join a Book Club",
-    "subtitle": "Great conversations start with great books. Find a club that fits your vibe.",
-    "errorLoading": "Unable to load book clubs. Please try again.",
-    "searchPlaceholder": "Search clubs by name, genre, or topic...",
-    "allFilter": "All Clubs",
-    "members": "members",
-    "next": "Next meeting",
-    "noMatchTitle": "No Matching Clubs",
-    "noClubsTitle": "No Book Clubs Yet",
-    "noMatchDescription": "Try adjusting your search or filters to find the right club for you.",
-    "noClubsDescription": "Book clubs are coming soon. Check back or browse our catalog in the meantime.",
-    "browseCatalog": "Browse Catalog",
-    "viewEvents": "View Events",
-    "howItWorks": {
-      "title": "How It Works",
-      "browseJoin": "Browse & Join",
-      "browseJoinDesc": "Find a club that matches your interests and sign up. No commitments, no pressure.",
-      "discuss": "Read & Discuss",
-      "discussDesc": "Grab the book from our collection (we will have copies ready) and join the conversation online or in person.",
-      "meet": "Meet Up",
-      "meetDesc": "Join your club at the library or online. Share your thoughts, hear new perspectives, and make friends along the way."
-    }
   },
   "community": {
     "title": "Community Resources",
@@ -3315,20 +4468,6 @@
     "specialPrograms": "Special Programs",
     "specialProgramsDesc": "Storytime, STEM activities, and community events at bookmobile stops.",
     "locateYourNearestLibraryBranch": "Locate your nearest library branch, bookmobile, or kiosk."
-  },
-  "askLibrarian": {
-    "title": "Ask a Librarian",
-    "subtitle": "Chat with a real librarian, powered by a little bit of AI. Your questions matter to us.",
-    "unableToLoad": "Unable to load librarians right now.",
-    "failedToSend": "Failed to send message. Please try again.",
-    "typeMessage": "Type your message...",
-    "chooseLibrarian": "Choose a Librarian to Chat With",
-    "tryAgain": "Nous n'avons pas pu charger notre équipe de bibliothécaires. Veuillez réessayer ou nous contacter directement.",
-    "retry": "Try Again",
-    "contactLibrary": "Contact the Library",
-    "noLibrarians": "No Librarians Available",
-    "checkBackSoon": "Our librarian team is currently offline. Please check back soon or contact us by phone.",
-    "startChat": "Start Chat"
   },
   "search": {
     "title": "Search",
@@ -4406,9 +5545,6 @@
   "eventManagement": {
     "staffOrAdminAccessRequired": "Staff or admin access required"
   },
-  "fAQ": {
-    "findAnswersToCommonQuestions": "Find answers to common questions about the L30, Somewhere North."
-  },
   "familyReadingChallenges": {
     "failedToLoadSchools": "Failed to load schools",
     "failedToLoadChallenges": "Failed to load challenges",
@@ -4611,10 +5747,6 @@
     "professionalVoiceActorName": "Professional voice actor name",
     "stepUploadAudioFile": "Step 2: Upload Audio File"
   },
-  "indieAuthorAnalytics": {
-    "pleaseLogInToView": "Please log in to view your analytics.",
-    "noBooksPublishedYet": "No books published yet."
-  },
   "indieAuthorDashboard": {
     "uploadANewAudiobook": "Upload a new audiobook",
     "pdfEpubMobiUpTo": "PDF, EPUB, MOBI (up to 100MB)",
@@ -4703,45 +5835,6 @@
   "indieAuthorEditProfile": {
     "pleaseFixTheErrorsBelow": "Please fix the errors below",
     "tellUsAboutYourselfWhat": "Tell us about yourself. What do you write? What inspires you?"
-  },
-  "indieAuthorRegister": {
-    "signInRequired": "Sign In Required",
-    "signInRequiredDesc": "You need to be signed in to register as an indie author.",
-    "signIn": "Sign In",
-    "youreIn": "You're In!",
-    "youreInDesc": "Your author profile has been submitted. Our staff will review it — usually takes a day or two. We'll let you know when you're approved to start uploading books.",
-    "goToDashboard": "Go to Author Dashboard",
-    "shareYourStories": "Share Your Stories With Us",
-    "shareYourStoriesDesc": "We believe everyone has a story worth telling. You wrote a book? That's amazing. Let's get it on our shelves (digital ones, anyway) so your neighbors can read it.",
-    "realReaders": "Real Readers",
-    "realReadersDesc": "Local cardholders borrow for free. You earn $0.15 every time someone reads your book.",
-    "youGetPaid": "You Get Paid",
-    "youGetPaidDesc": "Per-borrow royalties, plus 50% of every Indie Vault card sold.",
-    "youGetPaidSponsor": "Processed by {sponsor} via Stripe.",
-    "youGetPaidDefault": "Paid via Stripe on your schedule.",
-    "beyondYourZipCode": "Beyond Your Zip Code",
-    "beyondYourZipCodeDesc": "Out-of-county subscribers pay for access — and a share of that goes directly to you.",
-    "authorRegistration": "Author Registration",
-    "penName": "Pen Name",
-    "penNamePlaceholder": "The name readers will see",
-    "bio": "Bio",
-    "bioPlaceholder": "Tell readers a bit about yourself — what you write, why you write, what keeps you going",
-    "website": "Website",
-    "agreementText": "I confirm that I hold the rights to the work(s) I plan to submit, and I agree to the library's",
-    "termsOfService": "terms of service",
-    "agreementSuffix": "for indie author submissions.",
-    "submitting": "Submitting...",
-    "registerAsAuthor": "Register as Author",
-    "registrationFailed": "Registration failed. Please try again.",
-    "whatHappensNext": "So What Happens After You Sign Up?",
-    "step1Title": "We Say Hello",
-    "step1Desc": "Our staff reviews your profile. Usually takes a day or two. We're thorough, not slow.",
-    "step2Title": "Upload Your Book",
-    "step2Desc": "PDF, EPUB, MOBI - whatever you've got. We're not picky.",
-    "step3Title": "Quick Quality Check",
-    "step3Desc": "Our robots (and humans) make sure everything looks good. No spam, no scams.",
-    "step4Title": "You're Published!",
-    "step4Desc": "Your book goes live. Tell your mom. She'll be so proud."
   },
   "indieBookDetail": {
     "linkCopiedToClipboard": "Link copied to clipboard!",
@@ -4911,18 +6004,6 @@
     "noBorrowedIndieBooks": "No borrowed indie books",
     "noBorrowedIndieBooks2": "No borrowed indie books"
   },
-  "indiePayoutHistory": {
-    "pleaseLogInToView": "Please log in to view your payout history."
-  },
-  "indiePayoutSettings": {
-    "onlyWhenProcessedByAdmin": "Only when processed by admin",
-    "lastDayOfEachMonth": "Last day of each month",
-    "lastDayOfEachQuarter": "Last day of each quarter",
-    "pleaseLogInToManage": "Please log in to manage your payout settings.",
-    "getNotifiedWhenAPayout": "Get notified when a payout is sent to your bank",
-    "getNotifiedWhenSomeoneBorrows": "Get notified when someone borrows one of your books",
-    "receivePeriodicEarningsSummaryEmails": "Receive periodic earnings summary emails"
-  },
   "indieTaxCompliance": {
     "pleaseLogInToManage": "Please log in to manage your tax information.",
     "theTaxpayerIdentificationNumberI": "The taxpayer identification number I provided is correct",
@@ -4930,39 +6011,6 @@
     "iAmAUS": "I am a U.S. citizen or other U.S. person",
     "whyDoINeedThis": "Why do I need this?",
     "isMyInformationSafe": "Is my information safe?"
-  },
-  "indieVaultSubscription": {
-    "subscriptionCreatedCheckYourEmail": "Subscription created! Check your email for confirmation.",
-    "failedToCreateSubscriptionPlease": "Failed to create subscription. Please try again.",
-    "signInRequired": "Sign In Required",
-    "signInToSubscribe": "Sign in to purchase an ebook access subscription.",
-    "signIn": "Sign In",
-    "backToCatalog": "Back to Catalog",
-    "ebookAccessSubscription": "Ebook Access Subscription",
-    "subscriptionDescription": "$35/year. Unlimited reading. Every dollar supports indie authors.",
-    "growingIndieCatalog": "Growing indie catalog",
-    "supportIndieAuthors": "Support indie authors",
-    "digitalDelivery": "Digital delivery",
-    "indieCard": "Indie Card",
-    "perYear": "/year",
-    "plan": "Plan:",
-    "duration": "Duration:",
-    "oneYear": "1 Year",
-    "total": "Total:",
-    "securePayment": "Secure Payment:",
-    "securePaymentDescription": "You'll be directed to our secure payment processor. Your subscription automatically renews each year.",
-    "processing": "Processing...",
-    "purchaseSubscription": "Purchase Subscription",
-    "byPurchasingYouAgree": "By purchasing, you agree to our",
-    "termsOfService": "Terms of Service",
-    "and": "and",
-    "privacyPolicy": "Privacy Policy",
-    "unlimitedBorrows": "Unlimited borrows",
-    "tenConcurrentBorrows": "10 concurrent borrows",
-    "accessToIndieCatalog": "Access to entire indie catalog",
-    "prioritySupport": "Priority support",
-    "monthlyReadingDigest": "Monthly reading digest",
-    "earlyAccessToNewBooks": "Early access to new books"
   },
   "interlibraryLoan": {
     "interlibraryLoanRequestSubmitted": "Interlibrary loan request submitted!",
@@ -5403,20 +6451,6 @@
     "noDataToExport": "No data to export",
     "exportPopularTimesReport": "Export popular times report"
   },
-  "seedLibrary": {
-    "knownForRelaxingCalmingEffects": "Known for relaxing, calming effects. Often used in the evening for rest and relaxation.",
-    "knownForUpliftingEnergizingEffects": "Known for uplifting, energizing effects. Often used during the day for creativity and focus.",
-    "aCombinationOfIndicaAnd": "A combination of Indica and Sativa genetics, offering balanced effects based on the specific cross.",
-    "tryAdjustingYourSearchTerms": "Try adjusting your search terms or filters.",
-    "startWithLowDosesAnd": "Start with low doses and go slow",
-    "consultHealthcareProvidersForMedical": "Consult healthcare providers for medical use",
-    "storeSafelyAwayFromChildren": "Store safely away from children and pets",
-    "knowYourLocalLawsAnd": "Know your local laws and regulations",
-    "driveOrOperateMachineryWhile": "Drive or operate machinery while impaired",
-    "mixWithAlcoholOrOther": "Mix with alcohol or other substances",
-    "useIfPregnantOrBreastfeeding": "Use if pregnant or breastfeeding",
-    "shareWithMinorsUnderAny": "Share with minors under any circumstances"
-  },
   "selectionList": {
     "itemAddedToSelectionList": "Item added to selection list",
     "failedToAddItem": "Failed to add item",
@@ -5631,10 +6665,6 @@
     "printShelfSlipWithQr": "Print shelf slip with QR code",
     "reQueueToEndOf2": "Re-queue to end of line",
     "markNotPickedUp": "Mark not picked up"
-  },
-  "staffIndieReview": {
-    "tellTheAuthorWhyTheir": "Tell the author why their book was rejected...",
-    "anyNotesAboutThisAuthor": "Any notes about this author..."
   },
   "staffInventory": {
     "managePhysicalCopiesAndRun": "Manage physical copies and run audits",
@@ -6091,9 +7121,6 @@
     "freeTechnologyHelpClassesAnd": "Free technology help, classes, and resources for all skill levels",
     "allClassesAreFree": "All classes are free!"
   },
-  "termsOfService": {
-    "lastUpdatedMarchEst": "Last updated: March 17, 2026"
-  },
   "trainingCohorts": {
     "failedToCreateCohort": "Failed to create cohort",
     "failedToUpdateCohort": "Failed to update cohort",
@@ -6181,12 +7208,6 @@
     "getMatchedWithAMentor": "Get Matched with a Mentor",
     "tellUsAboutYourselfAnd": "Tell us about yourself and why you want to mentor...",
     "whatDidYouMentorOn": "What did you mentor on?"
-  },
-  "selfCheckoutTab": {
-    "enterOrScanItemBarcode": "Enter or scan item barcode"
-  },
-  "askErnieDemo": {
-    "askErnieAiAQuestion": "Ask Ernie AI a question"
   },
   "boardMeetings": {
     "searchMeetingsByTitleDescription": "Search meetings by title, description, location, or agenda...",
@@ -6360,16 +7381,6 @@
     "advancedPrintingFromCloudServices": "Advanced: Printing from Cloud Services",
     "wirelessPrintingAtTheLibrary": "Wireless Printing at the Library"
   },
-  "aISaidWhatLab": {
-    "littleSchittCreekWasFounded": "L30 was founded in 1847 by German immigrants.",
-    "theTownLibraryWasEstablished": "The town library was established in 1952.",
-    "thePopulationIsUnderResidents": "The population is under 5,000 residents.",
-    "agathaChristieDisappearedForDays": "Agatha Christie disappeared for 11 days in 1926, and no one knows why.",
-    "octopusesHaveThreeHearts": "Octopuses have three hearts.",
-    "theGreatWallOfChina": "The Great Wall of China is visible from space with the naked eye.",
-    "honeyNeverSpoilsYearOld": "Honey never spoils - 3000-year-old honey is still edible.",
-    "humansShareOfTheirDna": "Humans share 60% of their DNA with bananas."
-  },
   "fixThisPromptLab": {
     "writeMoreAboutDogsPlease": "Write more about dogs please.",
     "writeAParagraphGuideFor": "Write a 2-paragraph guide for first-time dog owners on what to expect in the first week.",
@@ -6381,32 +7392,6 @@
     "whoIsThisFor": "Who is this for?",
     "whatSTheSituation": "What\\'s the situation?",
     "aiSGenericResponse": "AI\\'s generic response:"
-  },
-  "realOrFakeLab": {
-    "aPhotoOfAGolden": "A photo of a golden retriever sitting in autumn leaves, looking at the camera with a friendly expression.",
-    "aSelfieOfAWoman": "A selfie of a woman in her 30s at a coffee shop, slightly blurry background, natural lighting.",
-    "aProfessionalHeadshotOfA": "A professional headshot of a businessman in a suit, perfect lighting, symmetrical face, smooth skin.",
-    "aCandidPhotoOfFriends": "A candid photo of friends at a birthday party, one person mid-laugh, cake visible.",
-    "aScenicMountainLandscapeAt": "A scenic mountain landscape at sunset with a lake reflection, dramatic clouds."
-  },
-  "whoWroteThisLab": {
-    "theRainStartedAroundNoon": "The rain started around noon, just as I was heating up leftover soup. My cat immediately claimed the windowsill, watching the drops race down the glass like it was the most fascinating thing she\\",
-    "theRainDescendedUponThe": "The rain descended upon the city like a gentle curtain, transforming the urban landscape into a symphony of glistening streets and rhythmic droplets. The atmosphere was imbued with a sense of renewal and tranquility.",
-    "rainDaysAreHonestlyThe": "Rain days are honestly the best for getting stuff done. No guilt about staying inside, perfect excuse to make tea, and somehow my brain just works better when it\\",
-    "librariesServeAsInvaluableCommunity": "Libraries serve as invaluable community resources, offering not only access to books and digital media but also providing essential services such as computer access, educational programs, and safe spaces for learning and growth.",
-    "theLibraryDownTheStreet": "The library down the street saved me during unemployment. Free wifi, quiet space to job hunt, and the librarian who pretended not to notice when I cried in the biography section that one time.",
-    "myMorningCoffeeRitualIs": "My morning coffee ritual is non-negotiable: same mug (the chipped blue one), same spot at the counter, same few minutes of silence before the day starts. It\\",
-    "theFirstSipOfMorning": "The first sip of morning coffee is a transformative experience, awakening the senses and preparing the mind for the day ahead. The rich aroma and complex flavor profile combine to create a moment of pure satisfaction.",
-    "coffeeInTheMorningRepresents": "Coffee in the morning represents more than just a beverage choice; it embodies a daily ritual that millions of people around the world share, connecting us through this universal appreciation for caffeinated warmth."
-  },
-  "learnerDashboard": {
-    "yourLiteracyLearningJourneyContinues": "Your literacy learning journey continues here.",
-    "noUpcomingSessionsScheduled": "No upcoming sessions scheduled"
-  },
-  "tutorDashboard": {
-    "unableToLoadDashboard": "Unable to load dashboard",
-    "manageYourLearnersAndSessions": "Manage your learners and sessions",
-    "upcomingSessionsNextDays": "Upcoming Sessions (Next 7 Days)"
   },
   "analyticsTab": {
     "noAnalyticsDataAvailable": "No analytics data available"
@@ -6447,15 +7432,6 @@
   },
   "session": {
     "noBookDropManualCheck": "No book drop (manual check-in)"
-  },
-  "mergeHistoryPanel": {
-    "failedToLoadMergeHistory": "Failed to load merge history",
-    "failedToLoadAuditDetails": "Failed to load audit details",
-    "noMergeHistoryFoundFor": "No merge history found for this patron"
-  },
-  "passwordHistoryPanel": {
-    "failedToLoadPasswordInformation": "Failed to load password information",
-    "unableToLoadPasswordInformation": "Unable to load password information"
   },
   "patronCommunicationTab": {
     "noStaffNotesForThis": "No staff notes for this patron",
@@ -7995,6 +8971,1839 @@
       "usageLimitDeleted": "Limite d'utilisation supprimée",
       "toolToggled": "Outil {action}",
       "toolUpdated": "Outil mis à jour"
+    }
+  },
+  "aria": {
+    "__tests__": {
+      "bottomNavigation": "[FR] Bottom navigation",
+      "catalog": "[FR] Catalog",
+      "closeMenu": "Fermer menu",
+      "customTrigger": "[FR] Custom trigger",
+      "desktopNavigation": "[FR] Desktop navigation",
+      "events": "[FR] Events",
+      "goToHomePage": "Aller à home page",
+      "home": "[FR] Home",
+      "mobileNavigation": "[FR] Mobile navigation",
+      "more": "[FR] More",
+      "moreMenu": "[FR] More menu",
+      "moreNavigation": "[FR] More navigation",
+      "openMoreMenu": "Ouvrir more menu",
+      "tryAgainReloadThePage": "[FR] Try again - reload the page"
+    },
+    "accessibility": {
+      "accessibilityPresets": "[FR] Accessibility presets",
+      "active": "[FR] Active",
+      "backgroundColorHexValue": "[FR] Background color hex value",
+      "breakTime": "[FR] Break time",
+      "closeHelp": "Fermer help",
+      "closeKeyboardShortcuts": "Fermer keyboard shortcuts",
+      "closeKeyboardShortcutsPanel": "Fermer keyboard shortcuts panel",
+      "closeQuickSettings": "Fermer quick settings",
+      "closeReadingMask": "Fermer reading mask",
+      "closeSessionInfo": "Fermer session info",
+      "contentInformation": "[FR] Content information",
+      "dismissBreakReminder": "[FR] Dismiss break reminder",
+      "dragToMoveReadingWindow": "[FR] Drag to move reading window",
+      "exportAccessibilitySettings": "[FR] Export accessibility settings",
+      "exportAccessibilitySettingsToFile": "[FR] Export accessibility settings to file",
+      "formCompletionProgress": "[FR] Form completion progress",
+      "formProgress": "[FR] Form progress",
+      "goBack": "[FR] Go back",
+      "importAccessibilitySettingsFile": "[FR] Import accessibility settings file",
+      "keyboardShortcuts": "[FR] Keyboard Shortcuts",
+      "moveReadingWindowDown": "[FR] Move reading window down",
+      "moveReadingWindowUp": "[FR] Move reading window up",
+      "openAccessibilityQuickSettings": "Ouvrir accessibility quick settings",
+      "quickAccessibilitySettings": "[FR] Quick accessibility settings",
+      "readingMaskUseArrowKeys": "[FR] Reading mask - use arrow keys to move, +/- to resize, Escape to close",
+      "remindMeLater": "[FR] Remind me later",
+      "resetToDefaultSettings": "[FR] Reset to default settings",
+      "searchAccessibilityPresets": "Rechercher accessibility presets",
+      "selectAccessibilitySettingsFileTo": "Sélectionner accessibility settings file to import",
+      "selectBackgroundColor": "Sélectionner background color",
+      "selectTextColor": "Sélectionner text color",
+      "showHint": "Afficher hint",
+      "showVoiceCommandsHelp": "Afficher voice commands help",
+      "skipOnboarding": "[FR] Skip onboarding",
+      "snoozeFor10Minutes": "[FR] Snooze for 10 minutes",
+      "snoozeFor5Minutes": "[FR] Snooze for 5 minutes",
+      "swapForegroundAndBackgroundColors": "[FR] Swap foreground and background colors",
+      "textColorHexValue": "[FR] Text color hex value",
+      "turnOffBlindersMode": "[FR] Turn off blinders mode"
+    },
+    "account": {
+      "currentlyActive": "[FR] Currently active",
+      "dismiss": "[FR] Dismiss",
+      "dismissFinancialSecurityRecommendation": "[FR] Dismiss financial security recommendation",
+      "error": "[FR] Error",
+      "loadingAccountOverview": "[FR] Loading account overview",
+      "loadingItems": "[FR] Loading items",
+      "loadingNotificationPreferences": "[FR] Loading notification preferences",
+      "loadingSecurityActivity": "[FR] Loading security activity",
+      "loadingSecuritySettings": "[FR] Loading security settings",
+      "nextPage": "[FR] Next page",
+      "passwordRequirements": "[FR] Password requirements",
+      "previousPage": "[FR] Previous page",
+      "searchCheckoutHistory": "Rechercher checkout history"
+    },
+    "acquisition": {
+      "closeDetail": "Fermer detail",
+      "closeDetails": "Fermer details",
+      "closeDispute": "Fermer dispute",
+      "disputeInvoice": "[FR] Dispute invoice",
+      "filterByDirection": "Filtrer par direction",
+      "filterByStatus": "Filtrer par status",
+      "invoiceDetail": "[FR] Invoice detail",
+      "progress": "[FR] Progress",
+      "releaseDetails": "[FR] Release details",
+      "shipmentDetails": "[FR] Shipment details",
+      "transactionDetails": "[FR] Transaction details"
+    },
+    "acquisitionManagement": {
+      "orderStatus": "[FR] Order status",
+      "orderVendor": "[FR] Order vendor",
+      "searchVendors": "Rechercher vendors",
+      "vendorStatus": "[FR] Vendor status",
+      "vendorsList": "[FR] Vendors list"
+    },
+    "addRoleModal": {
+      "closeModal": "Fermer modal",
+      "required": "[FR] required"
+    },
+    "admin": {
+      "editConsortium": "[FR] Edit consortium"
+    },
+    "adminCourseForm": {
+      "courseModules": "[FR] Course modules",
+      "selectPrerequisiteCourses": "Sélectionner prerequisite courses"
+    },
+    "adminCourses": {
+      "trainingCourses": "[FR] Training courses"
+    },
+    "adminDashboard": {
+      "recentChangesLog": "[FR] Recent changes log"
+    },
+    "adminDatabases": {
+      "searchSubscriptions": "Rechercher subscriptions"
+    },
+    "adminLawEnforcement": {
+      "closeDetailPanel": "Fermer detail panel",
+      "filterByYear": "Filtrer par year",
+      "lawEnforcementRequests": "[FR] Law enforcement requests"
+    },
+    "adminLegal": {
+      "editCourt": "[FR] Edit court",
+      "editForm": "[FR] Edit form",
+      "editGuide": "[FR] Edit guide",
+      "searchProviders": "Rechercher providers"
+    },
+    "adminLibraryAgents": {
+      "adminSections": "[FR] Admin sections",
+      "dismissError": "[FR] Dismiss error",
+      "frequentlyAsked": "[FR] Frequently asked",
+      "searchKnowledgeBase": "Rechercher knowledge base"
+    },
+    "adminMaterialCosts": {
+      "searchCostEntries": "Rechercher cost entries"
+    },
+    "adminSystemHealth": {
+      "scheduledJobs": "[FR] Scheduled jobs"
+    },
+    "advancedStaffSearchModal": {
+      "clearSearch": "[FR] Clear search"
+    },
+    "amaDetail": {
+      "questionsAndAnswers": "[FR] Questions and answers",
+      "submitAQuestion": "[FR] Submit a question"
+    },
+    "amas": {
+      "filterAmaSessionsByStatus": "[FR] Filter AMA sessions by status"
+    },
+    "analyticsDashboard": {
+      "refreshDashboard": "[FR] Refresh dashboard"
+    },
+    "appRoutes": {
+      "loadingPage": "[FR] Loading page"
+    },
+    "applicationForm": {
+      "viewYourEnrollment": "Voir your enrollment"
+    },
+    "askLibrarian": {
+      "availableLibrarians": "[FR] Available librarians"
+    },
+    "authModals": {
+      "close": "Fermer",
+      "loginMethod": "[FR] Login method"
+    },
+    "bankruptcyFilings": {
+      "filterByCourt": "Filtrer par court",
+      "searchBankruptcyFilings": "Rechercher bankruptcy filings",
+      "searchControls": "Rechercher controls",
+      "searchResults": "Rechercher results"
+    },
+    "bibframeCatalog": {
+      "bibframeCatalogPagination": "[FR] BIBFRAME catalog pagination",
+      "bibframeSearchFilters": "[FR] BIBFRAME search filters",
+      "closePanel": "Fermer panel",
+      "closeWorkDetails": "Fermer work details",
+      "loadingBibframeWorks": "[FR] Loading BIBFRAME works",
+      "loadingWorkDetails": "[FR] Loading work details",
+      "searchBibframeCatalog": "Rechercher BIBFRAME catalog",
+      "searching": "[FR] Searching",
+      "yearFrom": "[FR] Year from",
+      "yearTo": "[FR] Year to"
+    },
+    "board": {
+      "boardDocuments": "[FR] Board documents",
+      "boardMembersDirectory": "[FR] Board members directory",
+      "closeCommitteeForm": "Fermer committee form",
+      "closeForm": "Fermer form",
+      "closeMeetingForm": "Fermer meeting form",
+      "closeMotionForm": "Fermer motion form",
+      "closeVersionHistory": "Fermer version history",
+      "deleteMinutes": "[FR] Delete minutes",
+      "editMinutes": "[FR] Edit minutes",
+      "searchDocuments": "Rechercher documents"
+    },
+    "boardMeetings": {
+      "clearSearchText": "[FR] Clear search text"
+    },
+    "boardMembers": {
+      "viewMode": "Voir mode"
+    },
+    "boardMotions": {
+      "searchMotions": "Rechercher motions"
+    },
+    "bookClubDiscussion": {
+      "sendMessage": "[FR] Send message"
+    },
+    "bookClubs": {
+      "searchBookClubs": "Rechercher book clubs"
+    },
+    "branch": {
+      "step3Of5": "[FR] Step 3 of 5"
+    },
+    "branchFinder": {
+      "filterLocationsByBranchType": "[FR] Filter locations by branch type",
+      "loadingLibraryLocations": "[FR] Loading library locations"
+    },
+    "breadcrumb": {
+      "breadcrumb": "[FR] Breadcrumb"
+    },
+    "browseReadingOrders": {
+      "searchReadingOrders": "Rechercher reading orders"
+    },
+    "browseSeries": {
+      "searchSeries": "Rechercher series"
+    },
+    "browseStoryArcs": {
+      "searchStoryArcs": "Rechercher story arcs"
+    },
+    "catalog": {
+      "authorNameSearch": "[FR] Author name search",
+      "clearAllFilters": "[FR] Clear all filters",
+      "deleteImage": "[FR] Delete image",
+      "filterByAuthor": "Filtrer par author",
+      "filterByTitle": "Filtrer par title",
+      "hiddenGemsSubjectFilter": "[FR] Hidden gems subject filter",
+      "publicationYearFrom": "[FR] Publication year from",
+      "publicationYearTo": "[FR] Publication year to",
+      "searchCatalogByKeyword": "Rechercher catalog by keyword",
+      "setAsPrimaryImage": "[FR] Set as primary image",
+      "uploadImageClickOrDrag": "Télécharger image - click or drag and drop"
+    },
+    "catalogContent": {
+      "sortResultsBy": "[FR] Sort results by"
+    },
+    "catalogItem": {
+      "loadingItemDetails": "[FR] Loading item details",
+      "removeYourRating": "Supprimer your rating",
+      "scrollToItemDetails": "[FR] Scroll to item details",
+      "selectReadingShelf": "Sélectionner reading shelf",
+      "yourRating": "[FR] Your rating"
+    },
+    "catalogResultsList": {
+      "catalogResults": "[FR] Catalog results"
+    },
+    "catalogViewToggle": {
+      "gridView": "[FR] Grid view"
+    },
+    "charts": {
+      "checkoutCountAxis": "[FR] Checkout count axis",
+      "checkoutTrendsChart": "[FR] Checkout trends chart",
+      "dateAxis": "[FR] Date axis"
+    },
+    "circulationReports": {
+      "noComparison": "[FR] No comparison",
+      "removeCategoryFilter": "Supprimer category filter",
+      "removePatronFilter": "Supprimer patron filter",
+      "selectTimeRange": "Sélectionner time range"
+    },
+    "closure-management": {
+      "searchClosureReasons": "Rechercher closure reasons"
+    },
+    "commandPalette": {
+      "closeCommandPalette": "Fermer command palette",
+      "commandPalette": "[FR] Command palette",
+      "commandResults": "[FR] Command results"
+    },
+    "common": {
+      "reloadPageToRestoreAccessibility": "[FR] Reload page to restore accessibility features",
+      "selectContentDensity": "Sélectionner content density",
+      "undoActionButton": "[FR] Undo action button"
+    },
+    "communityResources": {
+      "searchCommunityResources": "Rechercher community resources"
+    },
+    "complete": {
+      "step5Of5Complete": "[FR] Step 5 of 5 - Complete"
+    },
+    "complianceAlerts": {
+      "searchAlerts": "Rechercher alerts"
+    },
+    "contextualHelp": {
+      "dismissHelpMessage": "[FR] Dismiss help message"
+    },
+    "courseDetail": {
+      "coursePrerequisites": "[FR] Course prerequisites"
+    },
+    "databases": {
+      "searchDatabases": "Rechercher databases"
+    },
+    "deliverySchedule": {
+      "deliveryProgress": "[FR] Delivery progress"
+    },
+    "demoWalkthrough": {
+      "nextStep": "[FR] Next step",
+      "previousStep": "[FR] Previous step",
+      "stepProgress": "[FR] Step progress"
+    },
+    "discretePanicButton": {
+      "help": "Aide"
+    },
+    "enrollmentManagement": {
+      "cancelPause": "[FR] Cancel pause",
+      "confirmPauseDeliveries": "[FR] Confirm pause deliveries",
+      "editEnrollmentDetails": "[FR] Edit enrollment details",
+      "pauseDeliveries": "[FR] Pause deliveries",
+      "resumeDeliveries": "[FR] Resume deliveries",
+      "saveEnrollmentChanges": "[FR] Save enrollment changes"
+    },
+    "errorBoundary": {
+      "refreshTheEntirePage": "[FR] Refresh the entire page",
+      "returnToHomePage": "[FR] Return to home page",
+      "tryAgainToRecoverFrom": "[FR] Try again to recover from the error"
+    },
+    "essentialsHomePage": {
+      "quickActions": "[FR] Quick actions",
+      "search": "Rechercher"
+    },
+    "eventAgendaView": {
+      "addToCalendar": "Ajouter to calendar",
+      "calendarOptions": "[FR] Calendar options"
+    },
+    "eventCalendarView": {
+      "calendarDays": "[FR] Calendar days",
+      "calendarExportOptions": "[FR] Calendar export options",
+      "exportCalendar": "[FR] Export calendar",
+      "monthCalendarGrid": "[FR] Month calendar grid",
+      "nextMonth": "[FR] Next month",
+      "previousMonth": "[FR] Previous month",
+      "weekCalendarGrid": "[FR] Week calendar grid"
+    },
+    "eventCard": {
+      "eventTags": "[FR] Event tags"
+    },
+    "eventDetailModal": {
+      "relatedEvents": "[FR] Related Events"
+    },
+    "eventFilters": {
+      "filterActive": "[FR] Filter active"
+    },
+    "eventManagement": {
+      "eventsManagement": "[FR] Events management",
+      "searchByTitle": "Rechercher by title"
+    },
+    "events": {
+      "closePreferences": "Fermer preferences",
+      "editPreferences": "[FR] Edit preferences",
+      "recommendedEventsCarousel": "[FR] Recommended events carousel",
+      "scrollLeft": "[FR] Scroll left",
+      "scrollRight": "[FR] Scroll right"
+    },
+    "federated-search": {
+      "clearSearchQuery": "[FR] Clear search query",
+      "deduplicationDetails": "[FR] Deduplication details",
+      "loadingSuggestions": "[FR] Loading suggestions",
+      "maximumPublicationYear": "[FR] Maximum publication year",
+      "minimumPublicationYear": "[FR] Minimum publication year",
+      "minimumRating": "[FR] Minimum rating",
+      "searchFilters": "Rechercher filters",
+      "searchQuery": "Rechercher query",
+      "searchSourceStatus": "Rechercher source status"
+    },
+    "feedbackForm": {
+      "cancelFeedback": "[FR] Cancel feedback",
+      "rating": "[FR] Rating",
+      "submitFeedback": "[FR] Submit feedback"
+    },
+    "formatTabs": {
+      "available": "[FR] available",
+      "availableFormats": "[FR] Available formats"
+    },
+    "fundsTab": {
+      "closeFundForm": "Fermer fund form"
+    },
+    "genealogyDocuments": {
+      "viewDocument": "Voir document"
+    },
+    "googleSignInButton": {
+      "signInWithYourGoogle": "[FR] Sign in with your Google account"
+    },
+    "gutenberg": {
+      "searchProjectGutenberg": "Rechercher Project Gutenberg"
+    },
+    "headerSOSButton": {
+      "emergencyAlert": "[FR] Emergency alert"
+    },
+    "headerSearch": {
+      "searchSuggestions": "Rechercher suggestions"
+    },
+    "homeDeliveryManagement": {
+      "searchPatrons": "Rechercher patrons"
+    },
+    "homeDeliveryVolunteers": {
+      "searchVolunteers": "Rechercher volunteers"
+    },
+    "index": {
+      "homeDeliverySections": "[FR] Home delivery sections"
+    },
+    "indie": {
+      "happeningNow": "[FR] Happening now",
+      "newThisWeek": "[FR] New this week",
+      "scrollNewBooksLeft": "[FR] Scroll new books left",
+      "scrollNewBooksRight": "[FR] Scroll new books right",
+      "scrollStaffPicksLeft": "[FR] Scroll staff picks left",
+      "scrollStaffPicksRight": "[FR] Scroll staff picks right",
+      "staffPicks": "[FR] Staff picks"
+    },
+    "indieAudiobookCatalog": {
+      "searchAudiobooksAuthorsNarrators": "Rechercher audiobooks, authors, narrators"
+    },
+    "indieAuthorAnalytics": {
+      "sortTopBooksBy": "[FR] Sort top books by",
+      "timePeriod": "[FR] Time period"
+    },
+    "indieAuthorBrowse": {
+      "searchAuthors": "Rechercher authors"
+    },
+    "indieAuthorEditProfile": {
+      "backToDashboard": "[FR] Back to dashboard"
+    },
+    "indieAuthorProfile": {
+      "verifiedAuthor": "[FR] Verified Author"
+    },
+    "indieBookDetail": {
+      "addToReadingList": "Ajouter to reading list",
+      "closeEmbedModal": "Fermer embed modal"
+    },
+    "indieCatalog": {
+      "searchIndieEbooks": "Rechercher indie eBooks"
+    },
+    "indieEditorial": {
+      "filterByType": "Filtrer par type"
+    },
+    "indieGenre": {
+      "indieSectionNavigation": "[FR] Indie section navigation",
+      "sortBy": "[FR] Sort by"
+    },
+    "indieReadingList": {
+      "copyShareLink": "Copier share link",
+      "editList": "[FR] Edit list",
+      "listDescription": "[FR] List description",
+      "listName": "[FR] List name",
+      "moveDown": "[FR] Move down",
+      "moveUp": "[FR] Move up"
+    },
+    "indieVaultSubscription": {
+      "chooseYourPerspective": "[FR] Choose your perspective"
+    },
+    "interlibraryLoan": {
+      "interlibraryLoanSections": "[FR] Interlibrary loan sections"
+    },
+    "itemActions": {
+      "selectAList": "Sélectionner a list"
+    },
+    "itemHeader": {
+      "nextImage": "[FR] Next image",
+      "previousImage": "[FR] Previous image"
+    },
+    "itemRequests": {
+      "cancelItemRequest": "[FR] Cancel item request",
+      "submitItemRequest": "[FR] Submit item request"
+    },
+    "knowledge-base": {
+      "searchQuestions": "Rechercher questions"
+    },
+    "knowledgeBase": {
+      "loadingArticles": "[FR] Loading articles"
+    },
+    "languageSwitcher": {
+      "changeLanguage": "[FR] Change language",
+      "selectLanguage": "Sélectionner language"
+    },
+    "learnCatalog": {
+      "removeContentTypeFilter": "Supprimer content type filter",
+      "removeDifficultyFilter": "Supprimer difficulty filter",
+      "removeTimeFilter": "Supprimer time filter",
+      "searchCourses": "Rechercher courses"
+    },
+    "legalResources": {
+      "filterByTopic": "Filtrer par topic",
+      "legalDisclaimer": "[FR] Legal disclaimer",
+      "legalResourceSections": "[FR] Legal resource sections",
+      "searchLegalForms": "Rechercher legal forms",
+      "searchLegalResources": "Rechercher legal resources"
+    },
+    "lessonViewer": {
+      "keyboardShortcuts": "[FR] Keyboard shortcuts"
+    },
+    "libraryAgents": {
+      "closeChat": "Fermer chat"
+    },
+    "libraryDashboard": {
+      "customizeDashboard": "[FR] Customize dashboard",
+      "exportDashboardData": "[FR] Export dashboard data"
+    },
+    "lostDamagedReports": {
+      "filterByLocation": "Filtrer par location",
+      "highriskPatronsReport": "[FR] High-risk patrons report"
+    },
+    "marketingCampaigns": {
+      "searchCampaigns": "Rechercher campaigns"
+    },
+    "mobileInventoryScan": {
+      "backToSections": "[FR] Back to sections",
+      "barcodeInput": "[FR] Barcode input",
+      "closeMissingItems": "Fermer missing items",
+      "closeScanHistory": "Fermer scan history",
+      "offline": "[FR] Offline",
+      "online": "[FR] Online",
+      "pendingSync": "[FR] Pending sync"
+    },
+    "navigationProgress": {
+      "pageLoading": "[FR] Page loading"
+    },
+    "notFound": {
+      "searchTheCatalog": "Rechercher the catalog",
+      "searchTheLibrary": "Rechercher the library"
+    },
+    "notesTab": {
+      "filterNotes": "[FR] Filter notes"
+    },
+    "notificationCenter": {
+      "dismissNotification": "[FR] Dismiss notification",
+      "markAsRead": "[FR] Mark as read",
+      "reconnectToNotifications": "[FR] Reconnect to notifications"
+    },
+    "notifications": {
+      "deleteNotification": "[FR] Delete notification",
+      "focusView": "[FR] Focus view",
+      "listView": "[FR] List view",
+      "notificationSettings": "[FR] Notification settings",
+      "refreshNotifications": "[FR] Refresh notifications",
+      "unread": "[FR] Unread"
+    },
+    "notificationsDropdown": {
+      "notifications": "Notifications"
+    },
+    "onboarding": {
+      "dismissTip": "[FR] Dismiss tip",
+      "skipWelcomeTour": "[FR] Skip welcome tour",
+      "wizardSteps": "[FR] Wizard steps"
+    },
+    "pageSkeleton": {
+      "loadingPageContent": "[FR] Loading page content"
+    },
+    "patronPagination": {
+      "firstPage": "[FR] First page",
+      "itemsPerPage": "[FR] Items per page",
+      "lastPage": "[FR] Last page"
+    },
+    "preferences": {
+      "step2Of5": "[FR] Step 2 of 5"
+    },
+    "printableCalendar": {
+      "closePrintPreview": "Fermer print preview"
+    },
+    "publicBanTracker": {
+      "clearStateFilter": "[FR] Clear state filter",
+      "filterBySource": "Filtrer par source",
+      "filterByState": "Filtrer par state",
+      "pagination": "[FR] Pagination"
+    },
+    "publicReadingLists": {
+      "searchReadingLists": "Rechercher reading lists",
+      "sortOptions": "[FR] Sort options"
+    },
+    "readingPreferences": {
+      "addAuthor": "Ajouter author",
+      "addFavoriteAuthor": "Ajouter favorite author",
+      "saveReadingPreferences": "[FR] Save reading preferences"
+    },
+    "readingPrograms": {
+      "closeFilters": "Fermer filters",
+      "dismissInfoBanner": "[FR] Dismiss info banner",
+      "programFilters": "[FR] Program filters"
+    },
+    "readingShelf": {
+      "shelfPreferences": "[FR] Shelf preferences"
+    },
+    "register": {
+      "registrationProgress": "[FR] Registration progress"
+    },
+    "responseComposerDialog": {
+      "closeDialog": "Fermer dialog"
+    },
+    "richTextEditor": {
+      "bold": "[FR] Bold",
+      "bulletList": "[FR] Bullet list",
+      "insertLink": "[FR] Insert link",
+      "italic": "[FR] Italic",
+      "numberedList": "[FR] Numbered list",
+      "redo": "[FR] Redo",
+      "undo": "[FR] Undo"
+    },
+    "rolesPermissionsTab": {
+      "createNewRole": "[FR] Create new role"
+    },
+    "roomBooking": {
+      "roomBookingSections": "[FR] Room booking sections",
+      "selectARoom": "Sélectionner a Room"
+    },
+    "roomReservationReports": {
+      "exportNoshowReport": "[FR] Export no-show report",
+      "exportUtilizationReport": "[FR] Export utilization report",
+      "refreshReports": "[FR] Refresh reports"
+    },
+    "rubrics": {
+      "searchRubrics": "Rechercher rubrics"
+    },
+    "selectorDashboard": {
+      "selectorTabs": "[FR] Selector tabs"
+    },
+    "selfServiceTechSupportHub": {
+      "searchTechSupport": "Rechercher tech support"
+    },
+    "semanticSearch": {
+      "authorName": "[FR] Author name",
+      "closeSuggestions": "Fermer suggestions",
+      "minimumSimilarityThreshold": "[FR] Minimum similarity threshold",
+      "subjectFilter": "[FR] Subject filter",
+      "toggleSearchOptions": "Basculer search options"
+    },
+    "seriesTab": {
+      "filterByPublisher": "Filtrer par publisher"
+    },
+    "sessionTimeoutWarning": {
+      "dismissWarning": "[FR] Dismiss warning"
+    },
+    "shareButton": {
+      "shareThisItem": "[FR] Share this item"
+    },
+    "shelf": {
+      "addATag": "Ajouter a tag",
+      "bookShelves": "[FR] Book shelves",
+      "cancelEditing": "[FR] Cancel editing",
+      "chooseShelfStatus": "[FR] Choose shelf status",
+      "closeTagManager": "Fermer tag manager",
+      "currentlyReading": "[FR] Currently reading",
+      "exportFormat": "[FR] Export format",
+      "logYourReading": "[FR] Log your reading",
+      "manageTags": "[FR] Manage tags",
+      "moveToShelf": "[FR] Move to shelf",
+      "quickLogReadingProgress": "[FR] Quick log reading progress",
+      "readingActivity": "[FR] Reading activity",
+      "readingShelves": "[FR] Reading shelves",
+      "saveTagName": "[FR] Save tag name",
+      "tagFilters": "[FR] Tag filters"
+    },
+    "shift-swap": {
+      "shiftSwapPreferences": "[FR] Shift Swap Preferences"
+    },
+    "skeletons": {
+      "loadingCatalog": "[FR] Loading catalog",
+      "loadingCatalogItem": "[FR] Loading catalog item",
+      "loadingCatalogItems": "[FR] Loading catalog items...",
+      "loadingContent": "[FR] Loading content",
+      "loadingDashboard": "[FR] Loading dashboard",
+      "loadingData": "[FR] Loading data",
+      "loadingDatabase": "[FR] Loading database",
+      "loadingDatabaseItem": "[FR] Loading database item",
+      "loadingDetails": "[FR] Loading details",
+      "loadingErnieSighting": "[FR] Loading Ernie sighting",
+      "loadingEvent": "[FR] Loading event",
+      "loadingEvents": "[FR] Loading events...",
+      "loadingForm": "[FR] Loading form",
+      "loadingProgram": "[FR] Loading program",
+      "loadingPrograms": "[FR] Loading programs...",
+      "loadingStaffBio": "[FR] Loading staff bio",
+      "loadingWorkshop": "[FR] Loading workshop"
+    },
+    "staff": {
+      "bulkActions": "[FR] Bulk actions",
+      "clearSelection": "[FR] Clear selection",
+      "closePaymentModal": "Fermer payment modal",
+      "closeSidebar": "Fermer sidebar",
+      "closeWaiveModal": "Fermer waive modal",
+      "dismissAlert": "[FR] Dismiss alert",
+      "filterPatronsByStatus": "[FR] Filter patrons by status",
+      "markAsReturned": "[FR] Mark as returned",
+      "patronActions": "[FR] Patron actions",
+      "patronList": "[FR] Patron list",
+      "sendOverdueNotice": "[FR] Send overdue notice"
+    },
+    "staffAmas": {
+      "createNewAmaSession": "[FR] Create new AMA session",
+      "deleteSession": "[FR] Delete session",
+      "endLiveSession": "[FR] End live session",
+      "loadingSessions": "[FR] Loading sessions",
+      "startLiveSession": "[FR] Start live session"
+    },
+    "staffAuditLog": {
+      "auditLogs": "[FR] Audit logs"
+    },
+    "staffCataloging": {
+      "searchByTitleAuthorIsbn": "Rechercher by title, author, ISBN, or barcode"
+    },
+    "staffCertifications": {
+      "searchCertifications": "Rechercher certifications",
+      "sortCertifications": "[FR] Sort certifications"
+    },
+    "staffCirculation": {
+      "itemBarcode": "[FR] Item barcode",
+      "showKeyboardShortcuts": "Afficher keyboard shortcuts"
+    },
+    "staffEditorialManager": {
+      "edit": "Modifier"
+    },
+    "staffEquipment": {
+      "searchEquipment": "Rechercher equipment"
+    },
+    "staffInventory": {
+      "closeAuditForm": "Fermer audit form",
+      "closeLifecycleHistory": "Fermer lifecycle history",
+      "searchInventory": "Rechercher inventory"
+    },
+    "staffKnowledgeBase": {
+      "knowledgeBaseSections": "[FR] Knowledge base sections"
+    },
+    "staffLCSH": {
+      "searchSubjectHeadings": "Rechercher subject headings"
+    },
+    "staffManagement": {
+      "searchStaff": "Rechercher staff"
+    },
+    "staffMangaCataloging": {
+      "filterBySeriesTitle": "Filtrer par series title"
+    },
+    "staffMessageBoard": {
+      "deletePost": "[FR] Delete post",
+      "deleteReply": "[FR] Delete reply",
+      "editPost": "[FR] Edit post"
+    },
+    "staffOutreach": {
+      "searchPartners": "Rechercher partners"
+    },
+    "staffRFID": {
+      "closeReaderForm": "Fermer reader form"
+    },
+    "staffSIP2": {
+      "searchTerminals": "Rechercher terminals"
+    },
+    "staffTrainingDashboard": {
+      "searchTrainings": "Rechercher trainings"
+    },
+    "status": {
+      "refreshStatus": "[FR] Refresh status",
+      "serviceStatusOverview": "[FR] Service status overview"
+    },
+    "stepByStepGuide": {
+      "stepbystepGuide": "[FR] Step-by-step guide"
+    },
+    "stickyFilterBar": {
+      "eventFilters": "[FR] Event filters"
+    },
+    "streaming": {
+      "closeItemDetails": "Fermer item details"
+    },
+    "streamingAvailability": {
+      "checkingStreamingAvailability": "[FR] Checking streaming availability"
+    },
+    "systemStatusBanner": {
+      "dismissRecoveryNotification": "[FR] Dismiss recovery notification",
+      "dismissStatusNotification": "[FR] Dismiss status notification"
+    },
+    "teacherReadingLists": {
+      "searchLists": "Rechercher lists"
+    },
+    "techSupport": {
+      "searchTechResources": "Rechercher tech resources",
+      "techSupportSections": "[FR] Tech support sections"
+    },
+    "templatesTab": {
+      "closeTemplateForm": "Fermer template form",
+      "removeRow": "Supprimer row"
+    },
+    "tour": {
+      "step4Of5": "[FR] Step 4 of 5"
+    },
+    "training": {
+      "completed": "[FR] Completed",
+      "deleteQuestion": "[FR] Delete question",
+      "disableTexttospeech": "[FR] Disable text-to-speech",
+      "dismissReminder": "[FR] Dismiss reminder",
+      "dismissThisAnnouncement": "[FR] Dismiss this announcement",
+      "enableFocusMode": "[FR] Enable focus mode",
+      "enableTexttospeech": "[FR] Enable text-to-speech",
+      "exitFocusMode": "[FR] Exit focus mode",
+      "filterByCategory": "Filtrer par category",
+      "focusModeOptions": "[FR] Focus mode options",
+      "loadingQuiz": "[FR] Loading quiz",
+      "reset": "[FR] Reset",
+      "sortSkillsBy": "[FR] Sort skills by",
+      "stop": "[FR] Stop"
+    },
+    "treasurerDashboard": {
+      "searchInvoicesMembers": "Rechercher invoices, members"
+    },
+    "ui": {
+      "closeCard": "Fermer card",
+      "contactSupport": "[FR] Contact support",
+      "customControl": "[FR] Custom control",
+      "customLabel": "[FR] Custom label",
+      "delete": "Supprimer",
+      "retryConnection": "[FR] Retry connection"
+    },
+    "unifiedReports": {
+      "reportFilters": "[FR] Report filters",
+      "reportType": "[FR] Report type"
+    },
+    "usageStatistics": {
+      "selectTrendMetric": "Sélectionner trend metric"
+    },
+    "userTable": {
+      "userAccountsManagement": "[FR] User accounts management"
+    },
+    "vendorsTab": {
+      "closeVendorForm": "Fermer vendor form"
+    },
+    "welcome": {
+      "step1Of5": "[FR] Step 1 of 5"
+    },
+    "youthCommunityArchives": {
+      "searchArchives": "Rechercher archives"
+    },
+    "youthHomeworkHelp": {
+      "searchHomeworkResources": "Rechercher homework resources"
+    }
+  },
+  "placeholder": {
+    "accessibility": {
+      "000000": "[FR] #000000",
+      "ffffff": "[FR] #ffffff",
+      "searchPresets": "Rechercher presets..."
+    },
+    "account": {
+      "5555555555": "[FR] (555) 555-5555",
+      "backupexamplecom": "[FR] backup@example.com",
+      "currentPassword": "[FR] Current password",
+      "egSummerReadingFavorites": "[FR] e.g., Summer Reading, Favorites, To Read",
+      "input": "[FR] ••••••••",
+      "newEmailAddress": "[FR] New email address",
+      "parentexamplecom": "[FR] parent@example.com",
+      "typeDelete": "Saisissez DELETE"
+    },
+    "acquisition": {
+      "author": "[FR] Author",
+      "isbn": "[FR] ISBN",
+      "price": "[FR] Price",
+      "qty": "[FR] Qty",
+      "title": "[FR] Title *"
+    },
+    "acquisitionFunds": {
+      "egAdultfic": "[FR] e.g., ADULT-FIC"
+    },
+    "acquisitionManagement": {
+      "address": "[FR] Address",
+      "allocated": "[FR] Allocated",
+      "balance": "[FR] Balance",
+      "email": "[FR] Email *",
+      "fundName": "[FR] Fund Name *",
+      "name": "[FR] Name *",
+      "phone": "[FR] Phone",
+      "poNumber": "[FR] PO Number *",
+      "searchVendors": "Rechercher vendors...",
+      "totalAmount": "[FR] Total Amount *"
+    },
+    "acquisitionVendors": {
+      "httpswwwvendorsitecom": "[FR] https://www.vendorsite.com"
+    },
+    "addRoleModal": {
+      "egCatalogManager": "[FR] e.g., Catalog Manager"
+    },
+    "addUserModal": {
+      "atLeast8Characters": "[FR] At least 8 characters",
+      "doe": "[FR] Doe",
+      "john": "[FR] John",
+      "userexamplecom": "[FR] user@example.com"
+    },
+    "admin": {
+      "https": "[FR] https://",
+      "https1": "[FR] https://...",
+      "libraryexamplecom": "[FR] library.example.com",
+      "mylibrary": "[FR] mylibrary"
+    },
+    "adminAISettings": {
+      "egBlockPoliticalTopics": "[FR] e.g., Block Political Topics",
+      "egLlama323bMistral7b": "[FR] e.g., llama3.2:3b, mistral:7b",
+      "llama323b": "[FR] llama3.2:3b",
+      "llama323b1": "[FR] Llama 3.2 (3B)",
+      "politicsReligionViolence": "[FR] politics, religion, violence"
+    },
+    "adminAboutUs": {
+      "describeTheActivity": "[FR] Describe the activity...",
+      "describeTheCookie": "[FR] Describe the cookie...",
+      "egDoubleChocolateChip": "[FR] e.g., Double Chocolate Chip",
+      "egMainBranchChildrens": "[FR] e.g., Main Branch - Children's Area"
+    },
+    "adminCourseForm": {
+      "10": "[FR] 10",
+      "60": "[FR] 60",
+      "egContainsAudioThat": "[FR] e.g., Contains audio that auto-plays...",
+      "egIntroductionToDigital": "[FR] e.g., Introduction to Digital Literacy",
+      "egThisCourseContains": "[FR] e.g., This course contains flashing animations in Module 3...",
+      "egUnderstandingSearchEngines": "[FR] e.g., Understanding Search Engines",
+      "moduleDescriptionOptional": "[FR] Module description (optional)..."
+    },
+    "adminDatabases": {
+      "searchSubscriptions": "Rechercher subscriptions..."
+    },
+    "adminEmailNotificationConfig": {
+      "adminlibraryorg": "[FR] admin@library.org"
+    },
+    "adminHomeDeliverySettings": {
+      "aiza": "[FR] AIza...",
+      "pk": "[FR] pk...."
+    },
+    "adminIndieCards": {
+      "eg42": "[FR] e.g. 42",
+      "patronUserId": "[FR] patron user id",
+      "searchByTitleAuthor": "Rechercher by title, author, or serial..."
+    },
+    "adminIndieContent": {
+      "egPo2026001": "[FR] e.g., PO-2026-001",
+      "notesOptional": "[FR] Notes (optional)",
+      "searchIndieCatalog": "Rechercher indie catalog...",
+      "searchTitles": "Rechercher titles..."
+    },
+    "adminIndieCuration": {
+      "searchTitlesOrAuthors": "Rechercher titles or authors..."
+    },
+    "adminLawEnforcement": {
+      "egLocalPoliceDepartment": "[FR] e.g., Local Police Department",
+      "legalReviewNotes": "[FR] Legal review notes...",
+      "summaryOfResponse": "[FR] Summary of response..."
+    },
+    "adminLearningPathForm": {
+      "gettingstartedExplorethecatalogLearnatyourpace": "[FR] getting-started, explore-the-catalog, learn-at-your-pace"
+    },
+    "adminLegal": {
+      "egFamilyLawFree": "[FR] e.g., Family Law Free Consultation Clinic",
+      "egMainLibraryMeeting": "[FR] e.g., Main Library - Meeting Room A",
+      "egUnderstandingYourEviction": "[FR] e.g., Understanding Your Eviction Rights",
+      "searchProviders": "Rechercher providers..."
+    },
+    "adminLessonEditor": {
+      "egLoudAudio": "[FR] e.g., loud audio",
+      "enterYourQuestion": "Saisir your question...",
+      "expectedSolution": "[FR] // Expected solution...",
+      "httpsyoutubecomwatchvOrHttpsvimeocom": "[FR] https://youtube.com/watch?v=... or https://vimeo.com/...",
+      "starterCodeOrTemplate": "[FR] // Starter code or template..."
+    },
+    "adminLibraryAgents": {
+      "addASpecialty": "Ajouter a specialty...",
+      "addATag": "Ajouter a tag...",
+      "egABookIcon": "[FR] e.g. a book icon",
+      "egLibraryDirector": "[FR] e.g. Library Director",
+      "egMarlene": "[FR] e.g. Marlene",
+      "egMh": "[FR] e.g. MH",
+      "egTheDirector": "[FR] e.g. The Director",
+      "egWarmAndConversational": "[FR] e.g. warm and conversational",
+      "egWhatAreThe": "[FR] e.g. What are the library hours?",
+      "searchKnowledgeBase": "Rechercher knowledge base..."
+    },
+    "adminLinkHealth": {
+      "httpsexamplecom": "[FR] https://example.com"
+    },
+    "adminMailchimpSettings": {
+      "abc123def4": "[FR] abc123def4",
+      "sg": "[FR] SG....",
+      "us1": "[FR] us1"
+    },
+    "adminMaterialCosts": {
+      "categoryName": "[FR] Category Name",
+      "description": "[FR] Description",
+      "eg1OrUnlimited": "[FR] e.g., 1 or unlimited",
+      "egOneCopyoneUser": "[FR] e.g., One Copy/One User",
+      "egPrintBookHardcover": "[FR] e.g., Print Book (Hardcover)",
+      "egPrintbook": "[FR] e.g., print_book",
+      "searchCostEntries": "Rechercher cost entries..."
+    },
+    "adminMetaTags": {
+      "catalog": "[FR] /catalog",
+      "catalog1": "[FR] Catalog",
+      "httpsexamplecompage": "[FR] https://example.com/page",
+      "libraryBooksCatalog": "[FR] library, books, catalog"
+    },
+    "adminProgramForm": {
+      "100": "[FR] 100",
+      "12": "[FR] 12",
+      "5": "[FR] 5",
+      "egChildrenTeensAll": "[FR] e.g., Children, Teens, All Ages",
+      "egJoinUsFor": "[FR] e.g., Join us for an exciting summer reading adventure...",
+      "egSummerReadingChallenge": "[FR] e.g., Summer Reading Challenge 2024"
+    },
+    "adminSIP2Settings": {
+      "etcsslcertssip2crt": "[FR] /etc/ssl/certs/sip2.crt",
+      "etcsslprivatesip2key": "[FR] /etc/ssl/private/sip2.key"
+    },
+    "adminSMSSettings": {
+      "1234567890": "[FR] +1234567890"
+    },
+    "adminSchedulerSettings": {
+      "adminlibrarycom": "[FR] admin@library.com"
+    },
+    "adminSearchEngineSettings": {
+      "httpelasticsearch9200": "[FR] http://elasticsearch:9200",
+      "lsc": "[FR] lsc_"
+    },
+    "adminSemanticSearch": {
+      "fall2024Newsletter": "[FR] Fall 2024 Newsletter",
+      "summerReadingStaffPicks": "[FR] summer reading, staff picks, events"
+    },
+    "adminSettingsHub": {
+      "searchSettings": "Rechercher settings..."
+    },
+    "adminSiteSettings": {
+      "171421": "[FR] 1, 7, 14, 21"
+    },
+    "adminSocialSharing": {
+      "librarycatalog": "[FR] library_catalog",
+      "social": "[FR] social",
+      "yourlibrarybskysocial": "[FR] yourlibrary.bsky.social",
+      "yourlibrarymastodonsocial": "[FR] yourlibrary@mastodon.social"
+    },
+    "adminStorageSettings": {
+      "httpss3customprovidercom": "[FR] https://s3.custom-provider.com",
+      "lsclibraryuploads": "[FR] lsc-library-uploads"
+    },
+    "adminTrainingPipeline": {
+      "egSharedReference": "[FR] e.g. shared, reference",
+      "reasonForOverride": "[FR] Reason for override..."
+    },
+    "adminVirusScanSettings": {
+      "clamav": "[FR] clamav",
+      "varrunclamavclamdsock": "[FR] /var/run/clamav/clamd.sock"
+    },
+    "adminZ3950Settings": {
+      "egLibraryOfCongress": "[FR] e.g. Library of Congress",
+      "httpslx2locgovsrulcdb": "[FR] https://lx2.loc.gov/sru/lcdb",
+      "lcdb": "[FR] LCDB",
+      "lx2locgov": "[FR] lx2.loc.gov"
+    },
+    "amaDetail": {
+      "whatWouldYouLike": "[FR] What would you like to ask?"
+    },
+    "annual-reports": {
+      "enterLibraryName": "Saisir library name"
+    },
+    "applicationForm": {
+      "123MainStApt": "[FR] 123 Main St, Apt 4B, City, State ZIP",
+      "5555551234": "[FR] (555) 555-1234",
+      "5555555678": "[FR] (555) 555-5678",
+      "contactName": "[FR] Contact name"
+    },
+    "archiveSubmissionForm": {
+      "eg1950sOrJanuary": "[FR] e.g., '1950s' or 'January 15, 1987'",
+      "egMainStreetIn": "[FR] e.g., 'Main Street in the 1950s' or 'Town Council Meeting Photos'",
+      "egMainStreetTown": "[FR] e.g., 'Main Street', 'Town Hall'"
+    },
+    "askLibrarian": {
+      "typeYourMessage": "Saisissez your message..."
+    },
+    "attendanceTracking": {
+      "egSummerReadingKickoff": "[FR] e.g., Summer Reading Kickoff",
+      "httpsformsexamplecomsurvey": "[FR] https://forms.example.com/survey",
+      "nameOptional": "[FR] Name (optional)"
+    },
+    "authModals": {
+      "1234567890": "[FR] (123) 456-7890",
+      "123MainSt": "[FR] 123 Main St",
+      "enterYourPassword": "Saisir your password",
+      "enterYourPin": "Saisir your PIN",
+      "jane": "[FR] Jane",
+      "lsc123456": "[FR] LSC123456",
+      "youremailexamplecom": "[FR] your.email@example.com"
+    },
+    "bankruptcyFilings": {
+      "searchByPartyName": "Rechercher by party name or case number..."
+    },
+    "bannedBooks": {
+      "eg9780316769480": "[FR] e.g. 978-0-316-76948-0",
+      "egJdSalinger": "[FR] e.g. J.D. Salinger",
+      "egTheCatcherIn": "[FR] e.g. The Catcher in the Rye",
+      "yourFullName": "[FR] Your full name"
+    },
+    "betaFeedback": {
+      "briefSummary": "[FR] Brief summary...",
+      "youremailcom": "[FR] your@email.com"
+    },
+    "bibframeCatalog": {
+      "egFictionBiography": "[FR] e.g. Fiction, Biography",
+      "filterByAuthor": "Filtrer by author",
+      "filterBySubject": "Filtrer by subject",
+      "filterByTitle": "Filtrer by title",
+      "from": "[FR] From",
+      "searchTitlesSubjectsPress": "Rechercher titles, subjects… Press / to focus",
+      "to": "[FR] To"
+    },
+    "board": {
+      "1024000": "[FR] 1024000",
+      "15558675309": "[FR] +1 (555) 867-5309",
+      "1OpeningRemarks102Approval": "[FR] 1. Opening remarks&#10;2. Approval of minutes&#10;3. Reports...",
+      "7": "[FR] 7",
+      "applicationpdf": "[FR] application/pdf",
+      "boardMeetingJanuary2026": "[FR] Board Meeting - January 2026",
+      "directorManagerEtc": "[FR] Director, Manager, etc.",
+      "documentTitle": "[FR] Document title",
+      "documentpdf": "[FR] document.pdf",
+      "documentsboard2026documentpdfOrHttps": "[FR] /documents/board/2026/document.pdf or https://...",
+      "documentsboard2026documentv2pdf": "[FR] /documents/board/2026/document-v2.pdf",
+      "eg5Of7": "[FR] e.g., 5 of 7",
+      "egApprove2026Budget": "[FR] e.g., Approve 2026 Budget",
+      "egApproved50": "[FR] e.g., Approved 5-0",
+      "egFinanceOperations": "[FR] e.g., Finance, Operations",
+      "financeCommittee": "[FR] Finance Committee",
+      "listAnyGuests": "[FR] List any guests",
+      "searchDocuments": "Rechercher documents..."
+    },
+    "boardMotions": {
+      "searchMotions": "Rechercher motions..."
+    },
+    "boardPublicCommentsAdmin": {
+      "2000": "[FR] 2000",
+      "egPremeetingPublicComment": "[FR] e.g., Pre-Meeting Public Comment",
+      "enterYourResponse": "Saisir your response...",
+      "noLimit": "[FR] No limit",
+      "optionalDescription": "[FR] Optional description"
+    },
+    "boardReportSchedules": {
+      "enterEmailAddress": "Saisir l'adresse e-mail"
+    },
+    "boardReports": {
+      "boardmemberexamplecom": "[FR] board.member@example.com"
+    },
+    "bookClubDiscussion": {
+      "typeAMessage": "Saisissez un message..."
+    },
+    "bookClubs": {
+      "searchBookClubs": "Rechercher book clubs..."
+    },
+    "bookDetailsForm": {
+      "httpswwwamazoncomdp": "[FR] https://www.amazon.com/dp/..."
+    },
+    "bookDropDetail": {
+      "egBdmain": "[FR] e.g., BD-MAIN",
+      "egMainEntranceBook": "[FR] e.g., Main Entrance Book Drop",
+      "egMainLibrary": "[FR] e.g., Main Library",
+      "egOutsideMainEntrance": "[FR] e.g., Outside main entrance"
+    },
+    "bookRequest": {
+      "city": "[FR] City",
+      "getNotifiedWhenAvailable": "[FR] Get notified when available",
+      "libraryName": "[FR] Library name *",
+      "searchByLibraryName": "Rechercher by library name...",
+      "state": "[FR] State"
+    },
+    "browseReadingOrders": {
+      "searchByEventName": "Rechercher by event name, series, or type..."
+    },
+    "browseSeries": {
+      "searchSeriesByTitle": "Rechercher series by title or publisher..."
+    },
+    "browseStoryArcs": {
+      "searchStoryArcsBy": "Rechercher story arcs by name or description..."
+    },
+    "bulkActionModal": {
+      "egMainLibraryChildrens": "[FR] e.g., Main Library, Children's Section"
+    },
+    "cardApplication": {
+      "1234": "[FR] 1234",
+      "12345": "[FR] 12345",
+      "123MainStreet": "[FR] 123 Main Street",
+      "apt4b": "[FR] Apt 4B",
+      "chen": "[FR] Chen",
+      "mei": "[FR] Mei",
+      "meichenemailcom": "[FR] mei.chen@email.com",
+      "yourCity": "[FR] Your city"
+    },
+    "cashDrawer": {
+      "optional": "Facultatif",
+      "optionalNote": "[FR] Optional note"
+    },
+    "catalog": {
+      "1900": "[FR] 1900",
+      "author": "[FR] Author...",
+      "searchByTitleAuthor": "Rechercher by title, author, or topic...",
+      "title": "[FR] Title..."
+    },
+    "catalogItemFormModal": {
+      "14Players": "[FR] 1-4 players",
+      "2024": "[FR] 2024",
+      "9780123456789": "[FR] 978-0-123456-78-9",
+      "actionRpgEtc": "[FR] Action, RPG, etc.",
+      "commaseparated": "[FR] Comma-separated",
+      "eg12x9x3In": "[FR] e.g., 12x9x3 in",
+      "egShelfA3": "[FR] e.g., Shelf A3",
+      "enterIsbnEg9780123456789": "Saisir ISBN (e.g., 978-0-123456-78-9) or title...",
+      "fictionMysteryThrillerCommaseparated": "[FR] Fiction, Mystery, Thriller (comma-separated)",
+      "httpsexamplecomcoverjpg": "[FR] https://example.com/cover.jpg",
+      "listItemsInKit": "[FR] List items in kit...",
+      "ps5SwitchEtc": "[FR] PS5, Switch, etc.",
+      "rockJazzEtc": "[FR] Rock, Jazz, etc."
+    },
+    "circulation": {
+      "000": "[FR] $0.00",
+      "egIdVerifiedRenewal": "[FR] e.g., ID verified, Renewal processed",
+      "egLibraryErrorHardship": "[FR] e.g., Library error, Hardship",
+      "egStaffDiscretionException": "[FR] e.g., Staff discretion, Exception approved",
+      "scanBarcode": "Scanner le code-barres..."
+    },
+    "circulationReports": {
+      "nameOrEmail": "[FR] Name or email..."
+    },
+    "closure-management": {
+      "egEmergencyEquipmentFailure": "[FR] e.g., Emergency, Equipment failure, Weather",
+      "searchClosureReasons": "Rechercher closure reasons..."
+    },
+    "common": {
+      "eg1581012": "[FR] e.g. 1-5, 8, 10-12"
+    },
+    "communityResources": {
+      "searchCommunityResources": "Rechercher community resources..."
+    },
+    "complianceAlerts": {
+      "searchAlerts": "Rechercher alerts..."
+    },
+    "creatorsTab": {
+      "123": "[FR] 1, 2, 3...",
+      "authorityRecordIdentifier": "[FR] Authority record identifier",
+      "egStanLee": "[FR] e.g., Stan Lee"
+    },
+    "databases": {
+      "searchDatabases": "Rechercher databases..."
+    },
+    "delivery": {
+      "egMorningAfternoon9am12pm": "[FR] e.g., morning, afternoon, 9am-12pm",
+      "egPleaseLeaveAt": "[FR] e.g., Please leave at side door, special handling instructions",
+      "egPleaseLeaveAt1": "[FR] e.g., Please leave at side door, large print edition preferred, accessible entrance required"
+    },
+    "demoLanding": {
+      "janeSmith": "[FR] Jane Smith",
+      "janelibraryorg": "[FR] jane@library.org",
+      "maplewoodPublicLibrary": "[FR] Maplewood Public Library"
+    },
+    "ebooks": {
+      "searchTitlesAuthors": "Rechercher titles, authors..."
+    },
+    "emergencyOperationsCascade": {
+      "egCriticalIncidentResponse": "[FR] e.g., Critical Incident Response",
+      "egLibraryDirectorEmergency": "[FR] e.g., Library Director, Emergency Manager"
+    },
+    "emergencyOperationsCommunityHub": {
+      "egMainLibraryEmergency": "[FR] e.g., Main Library Emergency Hub"
+    },
+    "emergencyOperationsInsurance": {
+      "agentinsurancecom": "[FR] agent@insurance.com",
+      "companyName": "[FR] Company name",
+      "insuranceAgentName": "[FR] Insurance agent name"
+    },
+    "emergencyOperationsOfflineMode": {
+      "egPowerOutageInternet": "[FR] e.g., Power outage, Internet connectivity issue, System maintenance"
+    },
+    "emergencyOperationsRecovery": {
+      "egWaterDamageEast": "[FR] e.g., Water Damage - East Wing"
+    },
+    "emergencyOperationsServicePriority": {
+      "describeTheService": "[FR] Describe the service...",
+      "egCirculationSystem": "[FR] e.g., Circulation System"
+    },
+    "enrollmentManagement": {
+      "egLeaveAtSide": "[FR] e.g. Leave at side door, ring bell twice",
+      "reasonOptional": "[FR] Reason (optional)"
+    },
+    "escalationModal": {
+      "5558675309": "[FR] (555) 867-5309",
+      "yourName": "[FR] Your name"
+    },
+    "eventForm": {
+      "25": "[FR] 25",
+      "mainReadingRoom": "[FR] Main Reading Room"
+    },
+    "eventManagement": {
+      "searchByTitle": "Rechercher by title..."
+    },
+    "familyReadingChallenges": {
+      "age": "[FR] Age",
+      "enterFamilyName": "Saisir family name"
+    },
+    "familyTree": {
+      "additionalDetails": "[FR] Additional details...",
+      "cityCountyCountry": "[FR] City, County, Country",
+      "eg12Jun1878": "[FR] e.g., 12 Jun 1878",
+      "eg15Mar1845": "[FR] e.g., 15 Mar 1845",
+      "egBornInCounty": "[FR] e.g., Born in County Kerry, Ireland"
+    },
+    "fastBookDropProcess": {
+      "readyToScan": "[FR] Ready to scan..."
+    },
+    "genealogyDNA": {
+      "eg24": "[FR] e.g., 24",
+      "eg2ndCousinGrandparentgrandchild": "[FR] e.g., 2nd Cousin, Grandparent/Grandchild",
+      "eg645": "[FR] e.g., 64.5",
+      "eg8472": "[FR] e.g., 847.2",
+      "egA123456": "[FR] e.g., A123456",
+      "egIreland45Scotland": "[FR] e.g., Ireland 45%, Scotland 30%, England/Wales 25%",
+      "egRm269OrH1a": "[FR] e.g., R-M269 or H1a"
+    },
+    "genealogyDocuments": {
+      "countyStateCountry": "[FR] County, State, Country",
+      "eg1880OrJun": "[FR] e.g., 1880 or Jun 1895",
+      "eg1880UsCensus": "[FR] e.g., 1880 US Census - Johnson Family",
+      "egFamilysearchAncestryCounty": "[FR] e.g., FamilySearch, Ancestry, County Archives",
+      "egHeadOfHousehold": "[FR] e.g., Head of household, Witness, Deceased",
+      "egIreland1880sImmigration": "[FR] e.g., ireland, 1880s, immigration"
+    },
+    "genealogyInquiry": {
+      "egICantFind": "[FR] e.g., 'I can't find records before 1900' or 'The name is spelled differently in different records'",
+      "janeexamplecom": "[FR] jane@example.com",
+      "smith": "[FR] Smith"
+    },
+    "genealogyResearchContent": {
+      "egJohnsonFamilyResearch": "[FR] e.g., Johnson Family Research"
+    },
+    "guestPassForm": {
+      "5551234567": "[FR] (555) 123-4567",
+      "emailexamplecom": "[FR] email@example.com",
+      "fullName": "[FR] Full name"
+    },
+    "homeDelivery": {
+      "egNorthDistrictRoute": "[FR] e.g., North District Route",
+      "searchPatron": "Rechercher patron..."
+    },
+    "homeDeliveryManagement": {
+      "egLeaveAtBack": "[FR] e.g., Leave at back door, ring twice...",
+      "egNorthSideRoute": "[FR] e.g., North Side Route",
+      "requiredIfDenying": "[FR] Required if denying...",
+      "searchPatrons": "Rechercher patrons..."
+    },
+    "homeDeliveryVolunteers": {
+      "eg25": "[FR] e.g. 2.5",
+      "searchVolunteers": "Rechercher volunteers..."
+    },
+    "indie": {
+      "giveYourUpdateA": "[FR] Give your update a title...",
+      "httpsexamplecomimagejpg": "[FR] https://example.com/image.jpg",
+      "whatWouldYouLike": "[FR] What would you like to tell your readers?"
+    },
+    "indieAudiobookCatalog": {
+      "egFiction": "[FR] e.g., Fiction",
+      "searchAudiobooksAuthorsNarrators": "Rechercher audiobooks, authors, narrators..."
+    },
+    "indieAudiobookForm": {
+      "describeYourAudiobook": "[FR] Describe your audiobook",
+      "egViolenceAdultLanguage": "[FR] e.g., Violence, Adult language",
+      "enterAudiobookTitle": "Saisir audiobook title",
+      "fictionNonfictionEtc": "[FR] Fiction, Non-fiction, etc."
+    },
+    "indieAuthorBrowse": {
+      "searchAuthorsByName": "Rechercher authors by name or bio..."
+    },
+    "indieAuthorEditProfile": {
+      "httpsamazoncomauthor": "[FR] https://amazon.com/author/...",
+      "httpsexamplecomyourphotojpg": "[FR] https://example.com/your-photo.jpg",
+      "httpsgoodreadscomauthorshow": "[FR] https://goodreads.com/author/show/...",
+      "httpsyourwebsitecom": "[FR] https://yourwebsite.com",
+      "yourAuthorName": "[FR] Your author name"
+    },
+    "indieAuthorRegister": {
+      "imASelfpublishedRomance": "[FR] I'm a self-published romance author with 50K followers on BookTok. My latest novel has 2,000+ ratings on Goodreads and I'd love to get it into libraries...",
+      "theNameReadersWill": "[FR] The name readers will see",
+      "theTitleOfYour": "[FR] The title of your completed book"
+    },
+    "indieCatalog": {
+      "searchIndieEbooks": "Rechercher indie eBooks..."
+    },
+    "indiePodConfig": {
+      "eg1499": "[FR] e.g. 14.99"
+    },
+    "indieReadingList": {
+      "descriptionOptional": "[FR] Description (optional)"
+    },
+    "interlibraryLoan": {
+      "anyAdditionalDetails": "[FR] Any additional details...",
+      "authorName": "[FR] Author name",
+      "bookTitle": "[FR] Book title",
+      "isbnOptional": "[FR] ISBN (optional)"
+    },
+    "inventoryManagement": {
+      "egJanuary2026Fiction": "[FR] e.g., January 2026 Fiction Audit",
+      "location": "[FR] Location"
+    },
+    "issuesTab": {
+      "978": "[FR] 978-...",
+      "catalogItemId": "[FR] Catalog item ID",
+      "eg11aAnnual": "[FR] e.g., 1, 1A, Annual 2024",
+      "eg32": "[FR] e.g., 32",
+      "egABDirectors": "[FR] e.g., A, B, Director's Cut",
+      "egJanuary2024": "[FR] e.g., January 2024",
+      "egSecretWarsCivil": "[FR] e.g., Secret Wars, Civil War",
+      "optionalStoryTitle": "[FR] Optional story title",
+      "storyArcTitle": "[FR] Story arc title",
+      "summaryOfTheStory": "[FR] Summary of the story in this issue...",
+      "upcBarcode": "[FR] UPC barcode"
+    },
+    "itemActions": {
+      "listName": "[FR] List name..."
+    },
+    "itemRequests": {
+      "anyAdditionalNotes": "[FR] Any additional notes"
+    },
+    "journeyAnalyticsDashboard": {
+      "selectTimePeriod": "Sélectionner time period"
+    },
+    "knowledgeBase": {
+      "authorName": "[FR] Author name...",
+      "bookTitle": "[FR] Book title..."
+    },
+    "learn": {
+      "searchYourCourses": "Rechercher your courses..."
+    },
+    "learnCatalog": {
+      "searchCourses": "Rechercher courses..."
+    },
+    "legalCalculators": {
+      "egCaliforniaSanFrancisco": "[FR] e.g., California, San Francisco County",
+      "egCaliforniaTexas": "[FR] e.g., California, Texas",
+      "egPettyTheftDrug": "[FR] e.g., petty theft, drug possession, DUI",
+      "egServedOnJan": "[FR] e.g., Served on Jan 15, Case No. 12345"
+    },
+    "legalResources": {
+      "searchLegalForms": "Rechercher legal forms..."
+    },
+    "lessonViewer": {
+      "typeYourAnswer": "Saisissez your answer..."
+    },
+    "libraryVisitScheduling": {
+      "eg3rdGrade": "[FR] e.g., 3rd Grade",
+      "numberOfStudents": "[FR] Number of students"
+    },
+    "lostDamagedReports": {
+      "filterByLocation": "Filtrer by location..."
+    },
+    "marketingCampaigns": {
+      "3b82f6": "[FR] #3B82F6",
+      "book": "[FR] book",
+      "fiction": "[FR] Fiction",
+      "fiction1": "[FR] fiction",
+      "januaryNewsletter": "[FR] January Newsletter",
+      "searchCampaigns": "Rechercher campaigns..."
+    },
+    "migrationProject": {
+      "eg15000": "[FR] e.g., 15000",
+      "eg50000": "[FR] e.g., 50000",
+      "egSpringfieldPublicLibrary": "[FR] e.g., Springfield Public Library Migration"
+    },
+    "migrationWizard": {
+      "l30FieldName": "[FR] L30 field name"
+    },
+    "mobileInventoryScan": {
+      "searchSections": "Rechercher sections..."
+    },
+    "notesTab": {
+      "filterNotes": "Filtrer notes..."
+    },
+    "parent-onboarding": {
+      "additionalNotesOrInstructions": "[FR] Additional notes or instructions for the visit",
+      "assignACoordinator": "[FR] Assign a coordinator",
+      "eg18": "[FR] e.g. 18",
+      "eg3": "[FR] e.g. 3",
+      "emergencyContactFullName": "[FR] Emergency contact full name",
+      "enterChildsName": "Saisir child's name",
+      "enterPatronName": "Saisir patron name",
+      "homeAddressForThe": "[FR] Home address for the visit",
+      "noteAnySpecialNeeds": "[FR] Note any special needs, allergies, or accommodations"
+    },
+    "parentMentorRequest": {
+      "justSomeoneToTalk": "[FR] Just someone to talk to, help navigating services, a friend who gets it..."
+    },
+    "parentMentorVolunteer": {
+      "previousMentoringVolunteeringParenting": "[FR] Previous mentoring, volunteering, parenting groups, etc. (optional)",
+      "tellUsABit": "[FR] Tell us a bit about yourself and what draws you to mentoring..."
+    },
+    "patronCommunicationTab": {
+      "enterNoteContent": "Saisir note content..."
+    },
+    "patronPositivity": {
+      "firstName": "[FR] First name"
+    },
+    "programFilters": {
+      "searchByName": "Rechercher by name..."
+    },
+    "programPlanning": {
+      "egSummerReading2026": "[FR] e.g., Summer Reading 2026 Template",
+      "enterProgramId": "Saisir program ID",
+      "searchTemplates": "Rechercher templates...",
+      "unlimited": "[FR] Unlimited"
+    },
+    "programRegistrationModal": {
+      "caregiverContactManagement": "[FR] Caregiver contact management"
+    },
+    "purchaseRequest": {
+      "eg9780743273565": "[FR] e.g., 978-0-7432-7356-5"
+    },
+    "rFIDSimulator": {
+      "connectionTimeout": "[FR] Connection timeout...",
+      "e200123456789012": "[FR] E200123456789012",
+      "fictionSectionA3": "[FR] Fiction Section A3",
+      "testLocation": "[FR] Test Location",
+      "testReader1": "[FR] Test Reader 1"
+    },
+    "readToReduce": {
+      "egHarryPotter": "[FR] e.g., Harry Potter",
+      "favoritePart": "[FR] Favorite part?",
+      "mrsJohnson": "[FR] Mrs. Johnson",
+      "schittsCreekElementary": "[FR] Schitt's Creek Elementary"
+    },
+    "readingBundleDistribution": {
+      "eg3rdGradeA": "[FR] e.g., 3rd Grade A",
+      "enterStudentName": "Saisir student name"
+    },
+    "readingLogEntryForm": {
+      "0": "[FR] 0",
+      "30": "[FR] 30",
+      "egFScottFitzgerald": "[FR] e.g., F. Scott Fitzgerald",
+      "egTheGreatGatsby": "[FR] e.g., The Great Gatsby"
+    },
+    "readingLogsReview": {
+      "egPleaseTryTo": "[FR] e.g., Please try to include what book you read next time!"
+    },
+    "readingOrderTab": {
+      "egSecretWarsCivil": "[FR] e.g., Secret Wars, Civil War, Infinity Gauntlet",
+      "overviewOfThisCrossover": "[FR] Overview of this crossover event...",
+      "totalIssueCountAcross": "[FR] Total issue count across all series",
+      "yyyymmdd": "[FR] YYYY-MM-DD"
+    },
+    "registrationModal": {
+      "johnSmith": "[FR] John Smith",
+      "johnexamplecom": "[FR] john@example.com"
+    },
+    "releasesManagement": {
+      "searchAuthors": "Rechercher authors..."
+    },
+    "roomBooking": {
+      "egStudyGroupTeam": "[FR] e.g. Study group, Team meeting, Presentation practice",
+      "johnDoe": "[FR] John Doe"
+    },
+    "roomDetail": {
+      "eg2ndFloor": "[FR] e.g., 2nd Floor",
+      "egMainFloorWest": "[FR] e.g., Main Floor, West Wing",
+      "egStudyRoomA": "[FR] e.g., Study Room A"
+    },
+    "rubrics": {
+      "egChatgptCopilotMy": "[FR] e.g., ChatGPT, Copilot, My AI Project",
+      "searchRubrics": "Rechercher rubrics..."
+    },
+    "selectionList": {
+      "hardcoverPaperback": "[FR] Hardcover, Paperback..."
+    },
+    "seriesTab": {
+      "briefDescriptionOfThe": "[FR] Brief description of the series...",
+      "eg1963": "[FR] e.g., 1963",
+      "egAmazingSpidermanThe": "[FR] e.g., Amazing Spider-Man, The",
+      "egMarvelComics": "[FR] e.g., Marvel Comics",
+      "egMaxVertigo": "[FR] e.g., MAX, Vertigo",
+      "egTheAmazingSpiderman": "[FR] e.g., The Amazing Spider-Man",
+      "filterByPublisher": "Filtrer by publisher..."
+    },
+    "sessionModal": {
+      "egCirc01": "[FR] e.g., CIRC-01"
+    },
+    "shelf": {
+      "addPrivateNotes": "Ajouter private notes...",
+      "eg24": "[FR] e.g. 24",
+      "whatStoodOut": "[FR] What stood out?"
+    },
+    "shift-swap": {
+      "egCover25pmIll": "[FR] e.g., Cover 2-5pm, I'll take 12-2pm"
+    },
+    "staff": {
+      "000": "[FR] 0.00",
+      "addLcshSubject": "Ajouter LCSH subject...",
+      "addTag": "Ajouter tag",
+      "additionalNotes": "[FR] Additional notes...",
+      "eg81354": "[FR] e.g., 813.54",
+      "egAmnestyDaySystem": "[FR] e.g., Amnesty Day, System error, etc.",
+      "egCirculationReference": "[FR] e.g., Circulation, Reference",
+      "egCustomerDisputeResolved": "[FR] e.g., Customer dispute resolved, Librarian discretion, Payment hardship, etc.",
+      "egFailedPrintJob": "[FR] e.g., Failed print job, printer malfunction",
+      "egLibrarianReferenceAssistant": "[FR] e.g., Librarian, Reference Assistant",
+      "egPs3557r489": "[FR] e.g., PS3557.R489",
+      "emailSubject": "[FR] Email subject...",
+      "enterBarcode": "Saisir barcode...",
+      "enterGenre": "Saisir genre",
+      "enterYourMessage": "Saisir your message...",
+      "notificationSubject": "[FR] Notification subject...",
+      "optionalNotes": "[FR] Optional notes...",
+      "selectAModule": "Sélectionner a module...",
+      "selectReason": "Sélectionner reason..."
+    },
+    "staffAudiobookReview": {
+      "optionalApprovalNotes": "[FR] Optional approval notes..."
+    },
+    "staffAuthorApplications": {
+      "anySpecificGuidanceFor": "[FR] Any specific guidance for the author...",
+      "howDidTheCall": "[FR] How did the call go? Impressions, notes for the record...",
+      "httpsmeetgooglecom": "[FR] https://meet.google.com/..."
+    },
+    "staffAuthorUpdatesQueue": {
+      "explainWhyThisUpdate": "[FR] Explain why this update was rejected..."
+    },
+    "staffBookChallenges": {
+      "addANote": "Ajouter a note...",
+      "emailOrPhone": "[FR] Email or phone"
+    },
+    "staffCataloging": {
+      "searchByTitleAuthor": "Rechercher by title, author, ISBN, or barcode..."
+    },
+    "staffDonations": {
+      "bookmaterialTitle": "[FR] Book/material title",
+      "catalogItemId": "[FR] Catalog Item ID",
+      "describePhysicalConditionOf": "[FR] Describe physical condition of the donated materials...",
+      "donorFullName": "[FR] Donor full name",
+      "donorexamplecom": "[FR] donor@example.com",
+      "egAdultFictionA3": "[FR] e.g. Adult Fiction A-3",
+      "internalNotesAboutThis": "[FR] Internal notes about this donation...",
+      "reasonForDecliningThis": "[FR] Reason for declining this donation...",
+      "streetCityStateZip": "[FR] Street, City, State ZIP"
+    },
+    "staffDownloadMonitor": {
+      "score0100": "[FR] Score (0-100)"
+    },
+    "staffEditorialManager": {
+      "eg123": "[FR] e.g. 1,2,3",
+      "label": "[FR] Label",
+      "slug": "[FR] slug"
+    },
+    "staffEquipment": {
+      "autogeneratedIfEmpty": "[FR] Auto-generated if empty",
+      "egChargerCaseMouse": "[FR] e.g., Charger, case, mouse",
+      "egTechDesk": "[FR] e.g., Tech Desk",
+      "searchEquipment": "Rechercher equipment..."
+    },
+    "staffFineManagement": {
+      "patronId": "[FR] Patron ID"
+    },
+    "staffHomepageManager": {
+      "egIndependenceDayStaff": "[FR] e.g. Independence Day, Staff Training...",
+      "egPrintServices": "[FR] e.g. Print Services",
+      "egServicesprintingOrHttps": "[FR] e.g. /services/printing or https://..."
+    },
+    "staffInventory": {
+      "egAdultFictionA3": "[FR] e.g., Adult Fiction A-3",
+      "egQ12026Full": "[FR] e.g., Q1 2026 Full Audit",
+      "foundAtLocation": "[FR] Found at location..."
+    },
+    "staffLostDamaged": {
+      "reasonForWriteoff": "[FR] Reason for write-off..."
+    },
+    "staffMakerspace": {
+      "egSafetyViolationEquipment": "[FR] e.g., Safety violation, equipment misuse..."
+    },
+    "staffManagement": {
+      "egCirculation": "[FR] e.g., Circulation"
+    },
+    "staffMangaCataloging": {
+      "eg200": "[FR] e.g., 200",
+      "eg42": "[FR] e.g., 42",
+      "eg5": "[FR] e.g., 5",
+      "egMyHeroAcademia": "[FR] e.g., My Hero Academia",
+      "egShonenJumpStandard": "[FR] e.g., Shonen Jump Standard",
+      "egVizMedia": "[FR] e.g., VIZ Media",
+      "enterIsbnEg9781421500015": "Saisir ISBN (e.g., 978-1-4215-0001-5)",
+      "enterSeriesTitleEg": "Saisir series title (e.g., 'One Piece', 'Naruto')",
+      "filterBySeriesTitle": "Filtrer by series title..."
+    },
+    "staffMedicalEmergency": {
+      "egMainBranchReading": "[FR] e.g., Main Branch - Reading Room 3A"
+    },
+    "staffMessageBoard": {
+      "postTitle": "[FR] Post title...",
+      "searchPosts": "Rechercher posts..."
+    },
+    "staffOutreach": {
+      "cancellationReason": "[FR] Cancellation reason...",
+      "reasonForForfeiture": "[FR] Reason for forfeiture...",
+      "searchPartners": "Rechercher partners..."
+    },
+    "staffPatronSegmentation": {
+      "egBookClubMembers": "[FR] e.g., Book Club Members",
+      "egVipPatron": "[FR] e.g., VIP Patron",
+      "messageSubject": "[FR] Message subject...",
+      "optionalDescription": "[FR] Optional description...",
+      "yourMessage": "[FR] Your message..."
+    },
+    "staffPicks": {
+      "egSummerReadingPicks": "[FR] e.g., Summer Reading Picks 2026"
+    },
+    "staffPositivityHub": {
+      "optionalRejectionNote": "[FR] Optional rejection note..."
+    },
+    "staffPurchaseRequests": {
+      "purchaseOrderId": "[FR] Purchase Order ID"
+    },
+    "staffRFID": {
+      "1921681100": "[FR] 192.168.1.100",
+      "6001": "[FR] 6001",
+      "enterPatronId": "Saisir patron ID...",
+      "mainDeskReader1": "[FR] Main Desk Reader 1",
+      "mainEntranceGate1": "[FR] Main Entrance Gate 1"
+    },
+    "staffReferenceChat": {
+      "subjectAreaOptional": "[FR] Subject area (optional)",
+      "typeYourReplyTo": "Saisissez your reply to the patron... (Enter to send, Shift+Enter for new line)"
+    },
+    "staffRooms": {
+      "egAvEquipment": "[FR] e.g., AV Equipment",
+      "egProj001": "[FR] e.g., PROJ-001",
+      "egProjectorWhiteboard": "[FR] e.g., Projector, Whiteboard"
+    },
+    "staffSIP2": {
+      "egFirstFloor": "[FR] e.g., First Floor",
+      "egMainEntranceCheckout": "[FR] e.g., Main Entrance Checkout",
+      "egSc001": "[FR] e.g., SC-001",
+      "searchTerminals": "Rechercher terminals..."
+    },
+    "staffTrainingDashboard": {
+      "searchTrainings": "Rechercher trainings..."
+    },
+    "storyArcsTab": {
+      "eg129": "[FR] e.g., 129",
+      "eg137": "[FR] e.g., 137",
+      "egSecretWars": "[FR] e.g., Secret Wars",
+      "egTheDarkPhoenix": "[FR] e.g., The Dark Phoenix Saga",
+      "notesForReadersWho": "[FR] Notes for readers who want to skip this arc",
+      "orderInSeries": "[FR] Order in series",
+      "overviewOfThisStory": "[FR] Overview of this story arc..."
+    },
+    "strategicAdmin": {
+      "20252028StrategicPlan": "[FR] 2025-2028 Strategic Plan",
+      "addAValue": "Ajouter a value...",
+      "communityImpactNarrative": "[FR] Community impact narrative...",
+      "communityTechnologyEtc": "[FR] Community, Technology, etc.",
+      "eg1000NewLibrary": "[FR] e.g., 1000 New Library Cards!",
+      "egLibraryFounded": "[FR] e.g., Library Founded",
+      "imageshistory": "[FR] /images/history/...",
+      "imageshistorylibrarymodernjpg": "[FR] /images/history/library-modern.jpg",
+      "imagesmilestones": "[FR] /images/milestones/...",
+      "publicCelebrationMessage": "[FR] Public celebration message..."
+    },
+    "strategicComments": {
+      "addAComment": "Ajouter un commentaire...",
+      "editYourComment": "[FR] Edit your comment...",
+      "writeAReply": "[FR] Write a reply..."
+    },
+    "strategicPlan": {
+      "egCommunity": "[FR] e.g., Community",
+      "egIncreaseYouthProgram": "[FR] e.g., Increase youth program attendance",
+      "whatWasAccomplished": "[FR] What was accomplished?",
+      "whosResponsible": "[FR] Who's responsible?"
+    },
+    "streamlinedCheckout": {
+      "scanItemBarcode": "[FR] Scan item barcode...",
+      "scanPatronCard": "[FR] Scan patron card..."
+    },
+    "systemStatus": {
+      "resolutionNotes": "[FR] Resolution notes..."
+    },
+    "teacherReadingLists": {
+      "searchLists": "Rechercher lists..."
+    },
+    "tech-booking": {
+      "briefDescription": "[FR] Brief description",
+      "egEmailCompositionSending": "[FR] e.g., Email composition, Sending attachments, Using CC and BCC",
+      "egIHave10": "[FR] e.g., 'I have 10 years of experience with email and smartphone technology.'",
+      "egSpanish": "[FR] e.g., Spanish",
+      "resourceTitle": "[FR] Resource title"
+    },
+    "techSupport": {
+      "searchTechResources": "Rechercher tech resources..."
+    },
+    "templatesTab": {
+      "title": "[FR] Title"
+    },
+    "training": {
+      "egCirculationReferenceTechnical": "[FR] e.g., Circulation, Reference, Technical Services",
+      "egReferenceInterviewTechniques": "[FR] e.g., Reference Interview Techniques",
+      "enterTheQuestion": "Saisir the question..."
+    },
+    "treasurerDashboard": {
+      "egCheck12345Wire": "[FR] e.g., Check #12345, Wire transfer ID, etc.",
+      "searchInvoicesMembers": "Rechercher invoices, members..."
+    },
+    "twoFactorVerify": {
+      "000000": "[FR] 000000",
+      "xxxxxxxx": "[FR] XXXX-XXXX"
+    },
+    "ui": {
+      "enterAuthorName": "Saisir author name",
+      "enterBookTitle": "Saisir book title",
+      "enterIsbn": "Saisir l'ISBN",
+      "janeDoe": "[FR] Jane Doe",
+      "tellUsAboutYourself": "[FR] Tell us about yourself",
+      "youexamplecom": "[FR] you@example.com"
+    },
+    "unifiedReports": {
+      "allBranches": "[FR] All branches"
+    },
+    "volunteerManagement": {
+      "3": "[FR] 3",
+      "describeYourExperience": "[FR] Describe your experience...",
+      "filterByRole": "Filtrer by role...",
+      "skillName": "[FR] Skill name..."
+    },
+    "youthCommunityArchives": {
+      "searchArchives": "Rechercher archives..."
+    },
+    "youthHomeworkHelp": {
+      "searchResources": "Rechercher resources..."
+    },
+    "youthTeenMentors": {
+      "eg2": "[FR] e.g., 2",
+      "egPythonWebDevelopment": "[FR] e.g., Python, Web Development, Arduino",
+      "egTueThuSat": "[FR] e.g., Tue, Thu, Sat 2-5 PM",
+      "suggested1020hour": "[FR] Suggested: $10-20/hour"
     }
   }
 }

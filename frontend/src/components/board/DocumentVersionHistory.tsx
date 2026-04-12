@@ -7,7 +7,8 @@ import {
   DocumentVersion,
   DocumentVersionCreate,
 } from '../../api/board-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
+import { t } from '@/i18n'
 
 interface DocumentVersionHistoryProps {
   documentId: number
@@ -50,7 +51,7 @@ export default function DocumentVersionHistory({
     try {
       setSubmitting(true)
       await createDocumentVersion(documentId, data)
-      toast.success('New version added')
+      toast.success(t('toast.board.newVersionAdded'))
       setShowNewVersionForm(false)
       await fetchVersions()
     } catch (err: unknown) {
@@ -108,7 +109,7 @@ export default function DocumentVersionHistory({
           <button
             onClick={onClose}
             className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
-            aria-label="Close version history"
+            aria-label={t('aria.board.closeVersionHistory')}
           >
             <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
           </button>
@@ -269,7 +270,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
             className={`w-full px-3 py-2 text-sm rounded-lg border ${
               errors.file_url ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
             } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
-            placeholder="/documents/board/2026/document-v2.pdf"
+            placeholder={t('placeholder.board.documentsboard2026documentv2pdf')}
           />
           {errors.file_url && (
             <p className="text-xs text-red-600 mt-1">{errors.file_url}</p>
@@ -288,7 +289,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
               onChange={handleChange}
               disabled={loading}
               className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-              placeholder="application/pdf"
+              placeholder={t('placeholder.board.applicationpdf')}
             />
           </div>
           <div>
@@ -307,7 +308,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
               }
               disabled={loading}
               className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-              placeholder="1024000"
+              placeholder={t('placeholder.board.1024000')}
             />
           </div>
         </div>

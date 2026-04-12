@@ -47,7 +47,7 @@ import {
   type CommentPeriodCreate,
 } from '../../api/board-public-comments-api'
 import api from '@/lib/api-client'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface BoardMeeting {
@@ -185,7 +185,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
 
       if (moderationAction.type === 'delete') {
         await deleteComment(moderationAction.comment.id)
-        toast.success('Comment deleted')
+        toast.success(t('toast.boardPublicCommentsAdmin.commentDeleted'))
       } else if (moderationAction.type === 'read') {
         await markCommentReadIntoRecord(moderationAction.comment.id, {
           ...(moderationNotes && { reading_notes: moderationNotes }),
@@ -197,7 +197,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
           ...(moderationNotes && { moderation_notes: moderationNotes }),
           ...(moderationAction.type === 'reject' && rejectionReason && { rejection_reason: rejectionReason }),
         })
-        toast.success(`Comment ${moderationAction.type === 'approve' ? 'approved' : 'rejected'}`)
+        toast.success(t('toast.boardPublicCommentsAdmin.commentTypeapproveapprovedrejected', { typeapproveapprovedrejected: moderationAction.type === 'approve' ? 'approved' : 'rejected' }))
       }
 
       setModerationAction(null)
@@ -218,7 +218,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
     try {
       setSubmitting(true)
       await addStaffResponse(respondingTo.id, { staff_response: staffResponse.trim() })
-      toast.success('Staff response added')
+      toast.success(t('toast.boardPublicCommentsAdmin.staffResponseAdded'))
       setRespondingTo(null)
       setStaffResponse('')
       await fetchData()
@@ -246,7 +246,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
         comment_text: speakerForm.comment_text?.trim() || '',
       }, speakerForm.type)
 
-      toast.success('Speaker registered')
+      toast.success(t('toast.boardPublicCommentsAdmin.speakerRegistered'))
       setShowSpeakerForm(false)
       setSpeakerForm({
         commenter_name: '',
@@ -271,7 +271,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
     try {
       await startSpeaking(commentId)
       setActiveSpeaker(commentId)
-      toast.success('Speaker started')
+      toast.success(t('toast.boardPublicCommentsAdmin.speakerStarted'))
     } catch (_err) {
       const message = _err instanceof Error ? _err.message : 'Failed to start speaker.'
       toast.error(message)
@@ -282,7 +282,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
     try {
       const result = await stopSpeaking(commentId)
       setActiveSpeaker(null)
-      toast.success(`Speaker finished (${Math.round(result.duration_seconds / 60)} min)`)
+      toast.success(t('toast.boardPublicCommentsAdmin.speakerFinishedDurationseconds60Min', { durationseconds60: Math.round(result.duration_seconds / 60) }))
       await fetchData()
     } catch (_err) {
       const message = _err instanceof Error ? _err.message : 'Failed to stop speaker.'
@@ -298,10 +298,10 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       setSubmitting(true)
       if (editingPeriod) {
         await updateCommentPeriod(editingPeriod.id, periodForm)
-        toast.success('Comment period updated')
+        toast.success(t('toast.boardPublicCommentsAdmin.commentPeriodUpdated'))
       } else {
         await createCommentPeriod(selectedMeetingId, periodForm)
-        toast.success('Comment period created')
+        toast.success(t('toast.boardPublicCommentsAdmin.commentPeriodCreated'))
       }
       setShowPeriodForm(false)
       setEditingPeriod(null)
@@ -329,7 +329,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
   const handleStartPeriod = async (periodId: number) => {
     try {
       await startCommentPeriod(periodId)
-      toast.success('Comment period started')
+      toast.success(t('toast.boardPublicCommentsAdmin.commentPeriodStarted'))
       await fetchData()
     } catch (_err) {
       const message = _err instanceof Error ? _err.message : 'Failed to start period.'
@@ -340,7 +340,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
   const handleEndPeriod = async (periodId: number) => {
     try {
       await endCommentPeriod(periodId)
-      toast.success('Comment period ended')
+      toast.success(t('toast.boardPublicCommentsAdmin.commentPeriodEnded'))
       await fetchData()
     } catch (_err) {
       const message = _err instanceof Error ? _err.message : 'Failed to end period.'
@@ -353,7 +353,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
 
     try {
       await deleteCommentPeriod(periodId)
-      toast.success('Comment period deleted')
+      toast.success(t('toast.boardPublicCommentsAdmin.commentPeriodDeleted'))
       await fetchData()
     } catch (_err) {
       const message = _err instanceof Error ? _err.message : 'Failed to delete period.'
@@ -586,7 +586,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       onChange={(e) => setPeriodForm({ ...periodForm, title: e.target.value })}
                       required
                       className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                      placeholder="e.g., Pre-Meeting Public Comment"
+                      placeholder={t('placeholder.boardPublicCommentsAdmin.egPremeetingPublicComment')}
                     />
                   </div>
                   <div>
@@ -596,7 +596,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                       value={periodForm.description || ''}
                       onChange={(e) => setPeriodForm({ ...periodForm, description: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                      placeholder="Optional description"
+                      placeholder={t('placeholder.boardPublicCommentsAdmin.optionalDescription')}
                     />
                   </div>
                   <div>
@@ -630,7 +630,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                         setPeriodForm(e.target.value ? { ...rest, max_comments: parseInt(e.target.value) } : rest)
                       }}
                       className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                      placeholder="No limit"
+                      placeholder={t('placeholder.boardPublicCommentsAdmin.noLimit')}
                     />
                   </div>
                   <div>
@@ -644,7 +644,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                         setPeriodForm(e.target.value ? { ...rest, max_comment_length: parseInt(e.target.value) } : rest)
                       }}
                       className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                      placeholder="2000"
+                      placeholder={t('placeholder.boardPublicCommentsAdmin.2000')}
                     />
                   </div>
                 </div>
@@ -1229,7 +1229,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
               onChange={(e) => setStaffResponse(e.target.value)}
               rows={4}
               className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm mb-4"
-              placeholder="Enter your response..."
+              placeholder={t('placeholder.boardPublicCommentsAdmin.enterYourResponse')}
             />
             <div className="flex gap-2 justify-end">
               <button

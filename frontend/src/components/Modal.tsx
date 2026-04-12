@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
+import { t } from '@/i18n'
 
 interface ModalProps {
   isOpen: boolean
@@ -52,7 +53,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', showClose
             <button
               onClick={onClose}
               className="text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
-              aria-label="Close"
+              aria-label={t('aria.authModals.close')}
             >
               <X className="w-5 h-5" />
             </button>

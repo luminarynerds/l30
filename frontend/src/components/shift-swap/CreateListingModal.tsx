@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react'
 import { Modal } from '../ui/Modal'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Props {
   onClose: () => void
@@ -173,7 +173,7 @@ export const CreateListingModal: React.FC<Props> = ({ onClose, onSubmit }) => {
               name="partial_description"
               value={formData.partial_description}
               onChange={handleChange}
-              placeholder="e.g., Cover 2-5pm, I'll take 12-2pm"
+              placeholder={t('placeholder.shift-swap.egCover25pmIll')}
             />
           </div>
         )}

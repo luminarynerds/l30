@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/Button';
 import toast from 'react-hot-toast';
 import { learningAPI } from '@/api/learning-api';
+import { t } from '@/i18n'
 
 interface EnrollmentDialogProps {
   open: boolean;
@@ -31,11 +32,11 @@ export const EnrollmentDialog: React.FC<EnrollmentDialogProps> = ({
     setLoading(true);
     try {
       await learningAPI.enrollCourse(courseId);
-      toast.success(`You are now enrolled in ${courseTitle}`);
+      toast.success(t('toast.learning.youAreNowEnrolledIn', { courseTitle: courseTitle }));
       onOpenChange(false);
       onSuccess?.();
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Failed to enroll in course');
+      toast.error(error instanceof Error ? error.message : t('toast.learning.failedToEnrollInCourse'));
     } finally {
       setLoading(false);
     }

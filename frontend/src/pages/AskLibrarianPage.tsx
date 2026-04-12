@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { getAgentIcon } from "../utils/icons";
 import { getUserMessage } from "../lib/api-client";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { t } from '@/i18n'
 
 // Using LibraryAgent from API - see library-agents-api.ts
 
@@ -242,7 +243,7 @@ export default function AskLibrarianPage() {
                   value={inputMessage}
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-                  placeholder="Type your message..."
+                  placeholder={t('placeholder.askLibrarian.typeYourMessage')}
                   className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus:outline-none focus:border-lsc-orange"
                   disabled={isTyping}
                 />
@@ -308,7 +309,7 @@ export default function AskLibrarianPage() {
                 </p>
               </div>
             ) : (
-              <ul role="list" aria-label="Available librarians" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <ul role="list" aria-label={t('aria.askLibrarian.availableLibrarians')} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {agents.map((agent) => (
                   <li key={agent.id}>
                     <article className="bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg transition-all h-full flex flex-col">

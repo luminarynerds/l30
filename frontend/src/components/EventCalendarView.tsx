@@ -177,7 +177,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
         <button
           onClick={handlePrevMonth}
           className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-          aria-label="Previous month"
+          aria-label={t('aria.eventCalendarView.previousMonth')}
         >
           <ChevronLeft className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" />
         </button>
@@ -187,7 +187,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
         <button
           onClick={handleNextMonth}
           className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-          aria-label="Next month"
+          aria-label={t('aria.eventCalendarView.nextMonth')}
         >
           <ChevronRight className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" />
         </button>
@@ -207,7 +207,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
       </div>
 
       {/* Calendar grid */}
-      <div className="grid grid-cols-7 gap-0.5" role="grid" aria-label="Calendar days">
+      <div className="grid grid-cols-7 gap-0.5" role="grid" aria-label={t('aria.eventCalendarView.calendarDays')}>
         {days}
       </div>
 
@@ -285,7 +285,7 @@ const CalendarExportMenu = React.memo(function CalendarExportMenu({
       ref={menuRef}
       className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-2 z-20 min-w-[200px]"
       role="menu"
-      aria-label="Calendar export options"
+      aria-label={t('aria.eventCalendarView.calendarExportOptions')}
       onKeyDown={handleKeyDown}
     >
       <button
@@ -573,7 +573,7 @@ const MonthView = React.memo(function MonthView({
         <div
           className="grid grid-cols-7 gap-0 border-t border-l border-lsc-border dark:border-earth-700"
           role="grid"
-          aria-label="Month calendar grid"
+          aria-label={t('aria.eventCalendarView.monthCalendarGrid')}
         >
           {calendarDays}
         </div>
@@ -744,7 +744,7 @@ const WeekView = React.memo(function WeekView({
         <div
           className="grid grid-cols-7 gap-2"
           role="grid"
-          aria-label="Week calendar grid"
+          aria-label={t('aria.eventCalendarView.weekCalendarGrid')}
         >
           {weekDays.map((day) => {
             const key = formatDateKey(day)
@@ -891,7 +891,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
               <button
                 onClick={() => setShowExportMenu(!showExportMenu)}
                 className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-                aria-label="Export calendar"
+                aria-label={t('aria.eventCalendarView.exportCalendar')}
                 aria-expanded={showExportMenu}
                 aria-haspopup="menu"
               >
@@ -980,4 +980,5 @@ export {
   downloadICalFeed,
   generateGoogleCalendarUrl,
 } from '@/utils/calendarExport'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
+import { t } from '@/i18n'

@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { Home, Search, AlertCircle, BookOpen, Calendar, HelpCircle, MapPin } from 'lucide-react'
 import { useState } from 'react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function NotFoundPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -68,14 +68,14 @@ export default function NotFoundPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('notFound.searchBooksEventsResources')}
-              aria-label="Search the library"
+              aria-label={t('aria.notFound.searchTheLibrary')}
               className="w-full pl-10 pr-4 py-3 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 dark:placeholder-earth-500 border-0 focus:ring-0 focus:outline-none"
             />
           </div>
           <button
             type="submit"
             className="px-5 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors"
-            aria-label="Search the catalog"
+            aria-label={t('aria.notFound.searchTheCatalog')}
           >
             Search
           </button>

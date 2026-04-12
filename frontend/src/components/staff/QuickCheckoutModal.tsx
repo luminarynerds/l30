@@ -11,7 +11,7 @@ import { staffCheckoutItem } from '@/api/staff-api'
 import type { Patron } from '@/api/staff-api'
 import toast from 'react-hot-toast'
 import { Modal } from '../ui/Modal'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // ==================== Types ====================
 
@@ -77,7 +77,7 @@ export default function QuickCheckoutModal({
       }
       setRecentCheckouts(prev => [result, ...prev].slice(0, 5))
       setBarcode('')
-      toast.success(`Checked out: ${result.itemTitle}`)
+      toast.success(t('toast.checkoutSuccess', { itemTitle: result.itemTitle }))
       onCheckoutComplete()
       // Focus back to input for next scan
       inputRef.current?.focus()
@@ -148,7 +148,7 @@ export default function QuickCheckoutModal({
                     type="text"
                     value={barcode}
                     onChange={(e) => setBarcode(e.target.value)}
-                    placeholder="Enter barcode..."
+                    placeholder={t('placeholder.staff.enterBarcode')}
                     autoComplete="off"
                     disabled={isLoading}
                     className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"

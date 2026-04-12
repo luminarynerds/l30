@@ -8,6 +8,7 @@ import {
   PERMISSION_TEMPLATES,
   type PermissionTemplate,
 } from '../../api/staff-api'
+import { t } from '@/i18n'
 
 interface ApplyTemplateModalProps {
   roleName: string
@@ -33,7 +34,7 @@ const ApplyTemplateModal: React.FC<ApplyTemplateModalProps> = ({
             <button
               onClick={onCancel}
               className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
-              aria-label="Close modal"
+              aria-label={t('aria.addRoleModal.closeModal')}
             >
               <X className="w-6 h-6" />
             </button>

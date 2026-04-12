@@ -3,7 +3,7 @@ import { Trash2, Edit, Eye, Plus, Search, Filter, Loader2, GraduationCap } from 
 import type { Skill } from './types';
 import { skillsApi } from './api';
 import ConfirmDialog from '../ConfirmDialog';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface FiltersState {
   search: string;
@@ -130,7 +130,7 @@ export const SkillsList: React.FC<{
             <Filter aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <select
               id="skills-category-filter"
-              aria-label="Filter by category"
+              aria-label={t('aria.training.filterByCategory')}
               value={filters.category}
               onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value }))}
               className="flex-1 rounded-xl border border-lsc-border bg-white px-3 py-2.5 text-lsc-dark dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
@@ -147,7 +147,7 @@ export const SkillsList: React.FC<{
           {/* Sort */}
           <select
             id="skills-sort-filter"
-            aria-label="Sort skills by"
+            aria-label={t('aria.training.sortSkillsBy')}
             value={filters.sort}
             onChange={(e) =>
               setFilters((prev) => ({

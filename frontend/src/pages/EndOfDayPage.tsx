@@ -41,7 +41,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { getCurrentSession } from "@/api/domains/staff/cash-drawer-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Cash Drawer Status Card for EOD integration
 function DrawerStatusCard() {
@@ -254,7 +254,7 @@ export default function EndOfDayPage(): React.ReactElement {
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
       navigate("/")
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
     }
   }, [authLoading, user, navigate])
 
@@ -291,7 +291,7 @@ export default function EndOfDayPage(): React.ReactElement {
 
       const newSession: EODSession = await response.json()
       setSession(newSession)
-      toast.success("EOD session started")
+      toast.success(t('toast.endOfDay.eodSessionStarted'))
     } catch (error: unknown) {
       toast.error(t('endOfDay.failedToStartEodSession'))
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -331,7 +331,7 @@ export default function EndOfDayPage(): React.ReactElement {
           setSession(updatedSession)
         }
 
-        toast.success("Task completed")
+        toast.success(t('toast.endOfDay.taskCompleted'))
       } catch (error: unknown) {
         toast.error(t('endOfDay.failedToExecuteTask'))
         Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -362,7 +362,7 @@ export default function EndOfDayPage(): React.ReactElement {
       }
 
       const result = await response.json()
-      toast.success(`Quick close completed in ${result.total_duration_seconds} seconds!`)
+      toast.success(t('toast.endOfDay.quickCloseCompletedInTotaldurationseconds', { totaldurationseconds: result.total_duration_seconds }))
 
       // Refresh session data
       if (result.session_id) {
@@ -405,7 +405,7 @@ export default function EndOfDayPage(): React.ReactElement {
 
       const completedSession: EODSession = await response.json()
       setSession(completedSession)
-      toast.success("EOD session completed!")
+      toast.success(t('toast.endOfDay.eodSessionCompleted'))
     } catch (error: unknown) {
       toast.error(t('endOfDay.failedToCompleteSession'))
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))

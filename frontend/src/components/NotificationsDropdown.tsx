@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import api from '../api/api'
+import { t } from '@/i18n'
 
 // Notification types and their corresponding icons/colors
 const notificationConfig: Record<string, { icon: React.ElementType; colorClass: string; bgClass: string }> = {
@@ -272,7 +273,7 @@ export default function NotificationsDropdown({ className, variant }: Notificati
       {isOpen && (
         <div
           role="menu"
-          aria-label="Notifications"
+          aria-label={t('aria.notificationsDropdown.notifications')}
           className="absolute top-full mt-2 right-0 w-[calc(100vw-2rem)] max-w-sm sm:max-w-[384px] bg-white dark:bg-earth-900 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-hidden"
         >
           {/* Header */}

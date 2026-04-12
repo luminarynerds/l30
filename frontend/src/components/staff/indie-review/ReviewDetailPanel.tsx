@@ -30,6 +30,7 @@ import {
 import { VettingResultsPanel } from '@/components/indie/VettingResultsPanel'
 import type { VettingResults } from '@/api/indie-api'
 import { CONTENT_RATING_LABELS, KNOWN_GENRES } from './constants'
+import { t } from '@/i18n'
 
 export interface ReviewDetailPanelProps {
   ebookId: number
@@ -64,10 +65,10 @@ export function ReviewDetailPanel({ ebookId, onClose }: ReviewDetailPanelProps):
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['review-ebook', ebookId] })
       queryClient.invalidateQueries({ queryKey: ['staff-review-queue'] })
-      toast.success('Updated successfully')
+      toast.success(t('toast.staff.updatedSuccessfully'))
     },
     onError: () => {
-      toast.error('Failed to update')
+      toast.error(t('toast.failedToUpdate'))
     },
   })
 
@@ -95,7 +96,7 @@ export function ReviewDetailPanel({ ebookId, onClose }: ReviewDetailPanelProps):
       onClose()
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to submit review')
+      toast.error(err instanceof Error ? err.message : t('toast.staff.failedToSubmitReview'))
     },
   })
 
@@ -142,7 +143,7 @@ export function ReviewDetailPanel({ ebookId, onClose }: ReviewDetailPanelProps):
                     value={genreValue}
                     onChange={(e) => setGenreValue(e.target.value)}
                     className="text-sm px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream w-full"
-                    placeholder="Enter genre"
+                    placeholder={t('placeholder.staff.enterGenre')}
                     autoFocus
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
@@ -228,7 +229,7 @@ export function ReviewDetailPanel({ ebookId, onClose }: ReviewDetailPanelProps):
                   type="text"
                   value={newSubject}
                   onChange={(e) => setNewSubject(e.target.value)}
-                  placeholder="Add tag"
+                  placeholder={t('placeholder.staff.addTag')}
                   className="text-xs px-2 py-0.5 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream w-24"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && newSubject.trim()) {

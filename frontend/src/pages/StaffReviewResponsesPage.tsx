@@ -39,7 +39,7 @@ import {
   type CreateReviewResponseRequest,
 } from '@/api/review-response-api'
 import { clsx, formatDate } from '@/utils/helpers'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 const REVIEW_TYPE_LABELS: Record<ReviewType, string> = {
@@ -705,7 +705,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
       }
     },
     onSuccess: () => {
-      toast.success('Response approved')
+      toast.success(t('toast.staffReviewResponses.responseApproved'))
       queryClient.invalidateQueries({ queryKey: ['pending-responses'] })
       queryClient.invalidateQueries({ queryKey: ['review-response-stats'] })
       setViewResponse(null)
@@ -728,7 +728,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
       }
     },
     onSuccess: () => {
-      toast.success('Response rejected')
+      toast.success(t('toast.staffReviewResponses.responseRejected'))
       queryClient.invalidateQueries({ queryKey: ['pending-responses'] })
       queryClient.invalidateQueries({ queryKey: ['review-response-stats'] })
       setShowRejectionModal(false)
@@ -754,7 +754,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
       }
     },
     onSuccess: () => {
-      toast.success('Response submitted successfully')
+      toast.success(t('toast.staffReviewResponses.responseSubmittedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['reviews-needing-response'] })
       queryClient.invalidateQueries({ queryKey: ['review-response-stats'] })
       setComposeReview(null)

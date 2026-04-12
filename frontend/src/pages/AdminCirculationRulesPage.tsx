@@ -14,7 +14,7 @@ import {
   Layers,
   Shield,
 } from 'lucide-react';
-import { useTranslation } from '@/i18n';
+import { useTranslation, t} from '@/i18n';
 
 const PATRON_TYPES = ['Adult', 'Juvenile', 'Teen', 'Senior'] as const;
 
@@ -189,7 +189,7 @@ export default function AdminCirculationRulesPage() {
 
   const deleteSpecialRule = (id: number) => {
     setSpecialRules((prev) => prev.filter((r) => r.id !== id));
-    toast.success('Rule deleted');
+    toast.success(t('toast.adminCirculationRules.ruleDeleted'));
   };
 
   const toggleMaterialConfig = (index: number, field: 'holdable' | 'renewable') => {

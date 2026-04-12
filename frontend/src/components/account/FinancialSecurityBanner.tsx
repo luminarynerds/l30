@@ -12,6 +12,7 @@
 import React, { useState, useEffect } from 'react'
 import { Shield, X } from 'lucide-react'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
+import { t } from '@/i18n'
 
 const DISMISSAL_KEY = 'l30_financial_2fa_banner_dismissed_at'
 const REAPPEAR_DAYS = 30
@@ -87,7 +88,7 @@ export const FinancialSecurityBanner: React.FC<FinancialSecurityBannerProps> = (
           <button
             type="button"
             onClick={handleDismiss}
-            aria-label="Dismiss"
+            aria-label={t('aria.account.dismiss')}
             className="p-1 text-amber-500 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-200"
           >
             <X className="w-3.5 h-3.5" />
@@ -131,7 +132,7 @@ export const FinancialSecurityBanner: React.FC<FinancialSecurityBannerProps> = (
         <button
           type="button"
           onClick={handleDismiss}
-          aria-label="Dismiss financial security recommendation"
+          aria-label={t('aria.account.dismissFinancialSecurityRecommendation')}
           className="p-1.5 text-amber-400 dark:text-amber-500 hover:text-amber-600 dark:hover:text-amber-300 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors shrink-0"
         >
           <X className="w-4 h-4" />

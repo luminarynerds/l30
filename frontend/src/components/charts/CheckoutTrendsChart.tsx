@@ -1,5 +1,5 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface TrendDataPoint {
   date: string
@@ -126,7 +126,7 @@ export default function CheckoutTrendsChart({
   return (
     <figure
       role="figure"
-      aria-label="Checkout trends chart"
+      aria-label={t('aria.charts.checkoutTrendsChart')}
       className="relative"
     >
       {/* Screen reader accessible summary */}
@@ -151,9 +151,9 @@ export default function CheckoutTrendsChart({
               tickFormatter={(v) => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
               stroke="#8B7B6A"
               fontSize={12}
-              aria-label="Date axis"
+              aria-label={t('aria.charts.dateAxis')}
             />
-            <YAxis stroke="#8B7B6A" fontSize={12} aria-label="Checkout count axis" />
+            <YAxis stroke="#8B7B6A" fontSize={12} aria-label={t('aria.charts.checkoutCountAxis')} />
             <Tooltip content={<CustomTooltip />} />
             {comparisonMode !== "none" && <Legend />}
 

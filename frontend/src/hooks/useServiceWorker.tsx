@@ -17,6 +17,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
+import { t } from '@/i18n'
 
 // ==================== Dark Mode Helper ====================
 
@@ -192,7 +193,7 @@ export function useServiceWorker() {
         } else {
           // First installation
           setState((prev) => ({ ...prev, isRegistered: true }))
-          toast.success('App ready for offline use')
+          toast.success(t('toast.common.appReadyForOfflineUse'))
         }
       }
 
@@ -386,7 +387,7 @@ export function useServiceWorker() {
           setQueuedOperations((prev) =>
             prev.filter((op) => op.id !== event.data.operation!.id)
           )
-          toast.error(`Failed to sync: ${event.data.operation.error || 'a sync issue'}`)
+          toast.error(t('toast.common.failedToSyncErrorasyncissue', { errorasyncissue: event.data.operation.error || 'a sync issue' }))
         }
         break
 
@@ -394,10 +395,10 @@ export function useServiceWorker() {
         setState((prev) => ({ ...prev, isSyncing: false }))
         const { synced = 0, failed = 0, remaining = 0 } = event.data
         if (synced > 0) {
-          toast.success(`Synced ${synced} operation${synced !== 1 ? 's' : ''}`)
+          toast.success(t('toast.common.syncedSyncedOperationsynced1s', { synced: synced, synced1s: synced !== 1 ? 's' : '' }))
         }
         if (failed > 0) {
-          toast.error(`${failed} operation${failed !== 1 ? 's' : ''} failed to sync`)
+          toast.error(t('toast.common.failedOperationfailed1sFailedToSync', { failed: failed, failed1s: failed !== 1 ? 's' : '' }))
         }
         if (remaining > 0) {
           toast(`${remaining} operation${remaining !== 1 ? 's' : ''} will retry later`, {
@@ -423,7 +424,7 @@ export function useServiceWorker() {
    */
   const handleOnline = useCallback(() => {
     setState((prev) => ({ ...prev, isOnline: true }))
-    toast.success('Back online!')
+    toast.success(t('toast.common.backOnline'))
 
     // Trigger sync if we have queued operations
     if (state.queuedOperationsCount > 0) {
@@ -457,7 +458,7 @@ export function useServiceWorker() {
     }
 
     if (!state.isOnline) {
-      toast.error("Syncing isn't available while offline. We'll sync automatically when you're back online.")
+      toast.error(t('toast.common.syncingIsntAvailableWhileOffline'))
       return null
     }
 
@@ -490,7 +491,7 @@ export function useServiceWorker() {
    */
   const clearCaches = useCallback(async () => {
     navigator.serviceWorker.controller?.postMessage({ type: 'CLEAR_CACHES' })
-    toast.success('Caches cleared')
+    toast.success(t('toast.common.cachesCleared'))
   }, [])
 
   /**
@@ -506,7 +507,7 @@ export function useServiceWorker() {
         hasUpdate: false,
         version: null,
       }))
-      toast.success('Service worker unregistered')
+      toast.success(t('toast.common.serviceWorkerUnregistered'))
     }
   }, [])
 

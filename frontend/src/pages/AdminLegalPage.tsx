@@ -41,7 +41,7 @@ import {
   getLegalTopics,
   type LegalTopic,
 } from '@/api/legal-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { AdminShell } from '../components/shells'
 
@@ -111,7 +111,7 @@ function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormModalPro
               value={form.title}
               onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder="e.g., Family Law Free Consultation Clinic"
+              placeholder={t('placeholder.adminLegal.egFamilyLawFree')}
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -187,7 +187,7 @@ function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormModalPro
                   value={form.location_name}
                   onChange={e => setForm(f => ({ ...f, location_name: e.target.value }))}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-                  placeholder="e.g., Main Library - Meeting Room A"
+                  placeholder={t('placeholder.adminLegal.egMainLibraryMeeting')}
                 />
               </div>
               <div>
@@ -288,7 +288,7 @@ function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps
                 }))
               }}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder="e.g., Understanding Your Eviction Rights"
+              placeholder={t('placeholder.adminLegal.egUnderstandingYourEviction')}
             />
           </div>
           <div>
@@ -467,7 +467,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const createClinicMutation = useMutation({
     mutationFn: (data: Parameters<typeof createLegalClinic>[0]) => createLegalClinic(data),
     onSuccess: () => {
-      toast.success('Clinic scheduled successfully')
+      toast.success(t('toast.adminLegal.clinicScheduledSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['legal-clinics-admin'] })
       setShowClinicModal(false)
     },
@@ -477,7 +477,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const createGuideMutation = useMutation({
     mutationFn: (data: Parameters<typeof createLegalGuide>[0]) => createLegalGuide(data),
     onSuccess: () => {
-      toast.success('Guide created successfully')
+      toast.success(t('toast.adminLegal.guideCreatedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['legal-guides-admin'] })
       setShowGuideModal(false)
     },
@@ -487,7 +487,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const publishGuideMutation = useMutation({
     mutationFn: (guideId: number) => publishLegalGuide(guideId),
     onSuccess: () => {
-      toast.success('Guide published')
+      toast.success(t('toast.adminLegal.guidePublished'))
       queryClient.invalidateQueries({ queryKey: ['legal-guides-admin'] })
     },
     onError: () => toast.error(t('admin.adminLegal.failedToPublishGuide')),
@@ -687,8 +687,8 @@ export default function AdminLegalPage(): React.ReactElement {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
         <input
           type="text"
-          placeholder="Search providers..."
-          aria-label="Search providers"
+          placeholder={t('placeholder.adminLegal.searchProviders')}
+          aria-label={t('aria.adminLegal.searchProviders')}
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 text-sm"
@@ -802,7 +802,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     </span>
                   </td>
                   <td className="py-3 px-3 text-right">
-                    <button className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/80" aria-label="Edit form">
+                    <button className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/80" aria-label={t('aria.adminLegal.editForm')}>
                       <Edit className="w-4 h-4" />
                     </button>
                   </td>
@@ -871,7 +871,7 @@ export default function AdminLegalPage(): React.ReactElement {
                       Publish
                     </button>
                   )}
-                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80" aria-label="Edit guide">
+                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80" aria-label={t('aria.adminLegal.editGuide')}>
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -928,7 +928,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     {court.e_filing_available && <span className="text-green-600 dark:text-green-400">E-Filing</span>}
                   </div>
                 </div>
-                <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80" aria-label="Edit court">
+                <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80" aria-label={t('aria.adminLegal.editCourt')}>
                   <Edit className="w-4 h-4" />
                 </button>
               </div>

@@ -5,7 +5,7 @@
  * Provides clear wayfinding so patrons always know where they are.
  *
  * Accessibility:
- * - <nav> with aria-label="Breadcrumb"
+ * - <nav> with aria-label={t('aria.breadcrumb.breadcrumb')}
  * - <ol> for semantic ordered list
  * - aria-current="page" on the current (last) item
  * - Focus rings provided by global CSS
@@ -18,6 +18,7 @@
  */
 
 import { Link } from 'react-router-dom'
+import { t } from '@/i18n'
 
 export interface BreadcrumbItem {
   label: string
@@ -36,7 +37,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps): React.ReactEleme
   ]
 
   return (
-    <nav aria-label="Breadcrumb" className="text-sm mb-6">
+    <nav aria-label={t('aria.breadcrumb.breadcrumb')} className="text-sm mb-6">
       <ol className="flex flex-wrap items-center">
         {allItems.map((item, index) => {
           const isLast = index === allItems.length - 1

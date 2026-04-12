@@ -3,6 +3,7 @@ import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react"
 import { X, Loader2, BookOpen, RotateCcw, User } from "lucide-react"
 import { API_BASE } from '@/api/types'
+import { t } from '@/i18n'
 
 interface CheckoutDetail {
   checkout_id: number
@@ -105,7 +106,7 @@ export default function DailyDrillDownModal({
           <button
             onClick={onClose}
             className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
-            aria-label="Close modal"
+            aria-label={t('aria.addRoleModal.closeModal')}
           >
             <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
           </button>

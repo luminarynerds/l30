@@ -23,6 +23,7 @@ import FocusTrap from 'focus-trap-react'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 import { AlertTriangle, Info, CheckCircle, X } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { t } from '@/i18n'
 
 interface ConditionalConfirmProps {
   children: ReactElement
@@ -200,7 +201,7 @@ export function ConditionalConfirm({
               onClick={() => !isExecuting && setShowConfirm(false)}
               disabled={isExecuting}
               className="absolute top-4 right-4 p-2 rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
-              aria-label="Close dialog"
+              aria-label={t('aria.responseComposerDialog.closeDialog')}
             >
               <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             </button>

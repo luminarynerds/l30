@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Loader2, AlertCircle } from 'lucide-react'
 import { type ReadingProgram, type ReadingProgramCreateData } from '@/api/api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface AdminProgramFormProps {
   program?: ReadingProgram
@@ -142,7 +142,7 @@ export default function AdminProgramForm({
             maxLength={200}
             required
             className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-            placeholder="e.g., Summer Reading Challenge 2024"
+            placeholder={t('placeholder.adminProgramForm.egSummerReadingChallenge')}
           />
         </div>
 
@@ -160,7 +160,7 @@ export default function AdminProgramForm({
             onChange={handleChange}
             rows={3}
             className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
-            placeholder="e.g., Join us for an exciting summer reading adventure..."
+            placeholder={t('placeholder.adminProgramForm.egJoinUsFor')}
           />
         </div>
 
@@ -195,7 +195,7 @@ export default function AdminProgramForm({
               onChange={handleChange}
               maxLength={50}
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-              placeholder="e.g., Children, Teens, All Ages"
+              placeholder={t('placeholder.adminProgramForm.egChildrenTeensAll')}
             />
           </div>
         </div>
@@ -219,7 +219,7 @@ export default function AdminProgramForm({
               min="0"
               max="150"
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-              placeholder="5"
+              placeholder={t('placeholder.adminProgramForm.5')}
             />
           </div>
 
@@ -236,7 +236,7 @@ export default function AdminProgramForm({
               min="0"
               max="150"
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-              placeholder="12"
+              placeholder={t('placeholder.adminProgramForm.12')}
             />
           </div>
         </div>
@@ -249,7 +249,7 @@ export default function AdminProgramForm({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label htmlFor="start_date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-              Start Date <span className="text-red-600" aria-label="required">*</span>
+              Start Date <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
             </label>
             <input
               type="date"
@@ -268,7 +268,7 @@ export default function AdminProgramForm({
 
           <div>
             <label htmlFor="end_date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
-              End Date <span className="text-red-600" aria-label="required">*</span>
+              End Date <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
             </label>
             <input
               type="date"
@@ -323,7 +323,7 @@ export default function AdminProgramForm({
               min="1"
               disabled={!formData.reading_goal_type}
               className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
-              placeholder="100"
+              placeholder={t('placeholder.adminProgramForm.100')}
             />
           </div>
         </div>

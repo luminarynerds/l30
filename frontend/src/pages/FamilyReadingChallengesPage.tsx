@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
 
@@ -126,7 +126,7 @@ export default function FamilyReadingChallengesPage() {
       })
 
       if (response.ok) {
-        toast.success('Challenge registered successfully!')
+        toast.success(t('toast.familyReadingChallenges.challengeRegisteredSuccessfully'))
         setShowRegistrationModal(false)
         setSelectedChallenge(null)
         setFamilyName('')
@@ -417,7 +417,7 @@ export default function FamilyReadingChallengesPage() {
                     type="text"
                     value={familyName}
                     onChange={(e) => setFamilyName(e.target.value)}
-                    placeholder="Enter family name"
+                    placeholder={t('placeholder.familyReadingChallenges.enterFamilyName')}
                     className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
@@ -432,7 +432,7 @@ export default function FamilyReadingChallengesPage() {
                     max="18"
                     value={studentAge}
                     onChange={(e) => setStudentAge(e.target.value)}
-                    placeholder="Age"
+                    placeholder={t('placeholder.familyReadingChallenges.age')}
                     className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>

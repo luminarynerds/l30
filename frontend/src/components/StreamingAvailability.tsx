@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { useAuth } from '../contexts/AuthContext'
 
 import {
@@ -78,7 +78,7 @@ export default function StreamingAvailability({
     setCheckingOut(item.id)
     try {
       await checkoutStreamingContent(token, item.id)
-      toast.success(`"${item.title}" checked out successfully`)
+      toast.success(t('toast.streamingAvailability.titleCheckedOutSuccessfully', { title: item.title }))
       announceToScreenReader(`Checked out ${item.title}`)
       // Open the streaming link
       if (item.web_deep_link) {
@@ -95,7 +95,7 @@ export default function StreamingAvailability({
 
   if (loading) {
     return (
-      <div className={`flex items-center gap-2 ${compact ? 'text-sm' : ''}`} role="status" aria-live="polite" aria-label="Checking streaming availability">
+      <div className={`flex items-center gap-2 ${compact ? 'text-sm' : ''}`} role="status" aria-live="polite" aria-label={t('aria.streamingAvailability.checkingStreamingAvailability')}>
         <Loader2 className="w-4 h-4 motion-safe:animate-spin motion-reduce:animate-none text-blue-500" aria-hidden="true" />
         <span className="text-earth-600 dark:text-earth-300">Checking streaming...</span>
       </div>

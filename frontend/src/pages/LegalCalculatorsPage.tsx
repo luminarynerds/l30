@@ -24,7 +24,7 @@ import {
   type ExpungementEligibilityResponse,
 } from '@/api/legal-api'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 type CalcTab = 'deadline' | 'fee-waiver' | 'expungement'
@@ -178,7 +178,7 @@ function DeadlineCalculator() {
             type="text"
             value={form.user_notes}
             onChange={e => setForm(f => ({ ...f, user_notes: e.target.value }))}
-            placeholder="e.g., Served on Jan 15, Case No. 12345"
+            placeholder={t('placeholder.legalCalculators.egServedOnJan')}
             className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
           />
         </div>
@@ -204,7 +204,7 @@ function DeadlineCalculator() {
               type="email"
               value={form.reminder_email}
               onChange={e => setForm(f => ({ ...f, reminder_email: e.target.value }))}
-              placeholder="your@email.com"
+              placeholder={t('placeholder.betaFeedback.youremailcom')}
               className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
             />
           </div>
@@ -357,7 +357,7 @@ function FeeWaiverCalculator() {
             type="text"
             value={form.jurisdiction}
             onChange={e => setForm(f => ({ ...f, jurisdiction: e.target.value }))}
-            placeholder="e.g., California, San Francisco County"
+            placeholder={t('placeholder.legalCalculators.egCaliforniaSanFrancisco')}
             className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
           />
         </div>
@@ -574,7 +574,7 @@ function ExpungementCalculator() {
             type="text"
             value={form.jurisdiction}
             onChange={e => setForm(f => ({ ...f, jurisdiction: e.target.value }))}
-            placeholder="e.g., California, Texas"
+            placeholder={t('placeholder.legalCalculators.egCaliforniaTexas')}
             className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
           />
         </div>
@@ -603,7 +603,7 @@ function ExpungementCalculator() {
             type="text"
             value={form.offense_type}
             onChange={e => setForm(f => ({ ...f, offense_type: e.target.value }))}
-            placeholder="e.g., petty theft, drug possession, DUI"
+            placeholder={t('placeholder.legalCalculators.egPettyTheftDrug')}
             className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
           />
         </div>

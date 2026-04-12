@@ -4,6 +4,7 @@
  */
 import { useState, useEffect, useRef } from 'react';
 import { Timer, Play, Pause, RotateCcw, Coffee } from 'lucide-react';
+import { t } from '@/i18n'
 
 interface PomodoroTimerProps {
   enabled: boolean;
@@ -80,7 +81,7 @@ export function PomodoroTimer({
             {isBreak ? 'Break Time' : 'Focus Time'}
           </span>
         </div>
-        <button onClick={reset} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream" aria-label="Reset">
+        <button onClick={reset} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream" aria-label={t('aria.training.reset')}>
           <RotateCcw aria-hidden="true" className="w-4 h-4" />
         </button>
       </div>

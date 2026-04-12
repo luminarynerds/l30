@@ -27,6 +27,7 @@
 import { AlertCircle, AlertTriangle, Info, RefreshCw, X, ExternalLink } from 'lucide-react'
 import { ReactNode, useState } from 'react'
 import { CONTACT_EMAIL } from '@/constants/contact'
+import { t } from '@/i18n'
 
 export interface ErrorAlertProps {
   /** Main error title */
@@ -184,7 +185,7 @@ export function ErrorAlert({
                 <a
                   href={supportLink}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${styles.buttonOutline}`}
-                  aria-label="Contact support"
+                  aria-label={t('aria.ui.contactSupport')}
                 >
                   Contact support
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -199,7 +200,7 @@ export function ErrorAlert({
           <button
             onClick={handleDismiss}
             className={`flex-shrink-0 p-1 rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white dark:bg-earth-800/10 ${styles.icon}`}
-            aria-label="Dismiss alert"
+            aria-label={t('aria.staff.dismissAlert')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -245,7 +246,7 @@ export function ErrorAlertCompact({
         <button
           onClick={handleDismiss}
           className="flex-shrink-0 p-0.5 rounded hover:bg-black/5 dark:hover:bg-white dark:bg-earth-800/10"
-          aria-label="Dismiss"
+          aria-label={t('aria.account.dismiss')}
         >
           <X className="w-3.5 h-3.5" />
         </button>

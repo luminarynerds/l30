@@ -5,7 +5,7 @@ import api from '@/lib/api-client'
 import { useRoomBookings } from '../features/rooms/useRoomBookings'
 import type { Room, Booking } from '../features/rooms/useRoomBookings'
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface AvailabilitySlot {
   start_time: string
@@ -163,7 +163,7 @@ export default function RoomBookingPage() {
     }
 
     if (selectedRoomData && parseInt(guestCount) > selectedRoomData.capacity) {
-      toast.error(`Guest count exceeds room capacity of ${selectedRoomData.capacity}`)
+      toast.error(t('toast.roomBooking.guestCountExceedsRoomCapacity', { capacity: selectedRoomData.capacity }))
       return
     }
 
@@ -184,7 +184,7 @@ export default function RoomBookingPage() {
       setSubmitted(true)
 
       if (result.status === 'confirmed') {
-        toast.success('Room reservation confirmed!')
+        toast.success(t('toast.roomBooking.roomReservationConfirmed'))
       } else {
         toast.success(t('roomBooking.roomReservationSubmittedForApproval'))
       }
@@ -203,7 +203,7 @@ export default function RoomBookingPage() {
       } else if (httpErr.status === 401) {
         toast.error(t('roomBooking.pleaseLogInToMake'))
       } else {
-        toast.error(httpErr.message || 'Failed to submit reservation')
+        toast.error(httpErr.message || t('toast.roomBooking.failedToSubmitReservation'))
       }
     } finally {
       setSubmitting(false)
@@ -214,9 +214,9 @@ export default function RoomBookingPage() {
     setCancellingId(bookingId)
     try {
       await cancelBooking(bookingId)
-      toast.success('Reservation cancelled')
+      toast.success(t('toast.computers.reservationCancelled'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to cancel reservation')
+      toast.error(err instanceof Error ? err.message : t('toast.computers.failedToCancelReservation'))
     } finally {
       setCancellingId(null)
     }
@@ -226,9 +226,9 @@ export default function RoomBookingPage() {
     setCheckingInId(bookingId)
     try {
       await checkInBooking(bookingId)
-      toast.success('Checked in successfully!')
+      toast.success(t('toast.roomBooking.checkedInSuccessfully'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to check in')
+      toast.error(err instanceof Error ? err.message : t('toast.roomBooking.failedToCheckIn'))
     } finally {
       setCheckingInId(null)
     }
@@ -315,7 +315,7 @@ export default function RoomBookingPage() {
       </div>
 
       {/* Tab Navigation */}
-      <div role="tablist" aria-label="Room booking sections" className="flex gap-1 mb-8 border-b border-lsc-border dark:border-earth-700">
+      <div role="tablist" aria-label={t('aria.roomBooking.roomBookingSections')} className="flex gap-1 mb-8 border-b border-lsc-border dark:border-earth-700">
         <button
           role="tab"
           id="tab-book"
@@ -477,7 +477,7 @@ export default function RoomBookingPage() {
               {/* Room Selection */}
               <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                 <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Select a Room *</h2>
-                <div className="grid gap-4 md:grid-cols-2" role="radiogroup" aria-label="Select a Room">
+                <div className="grid gap-4 md:grid-cols-2" role="radiogroup" aria-label={t('aria.roomBooking.selectARoom')}>
                   {rooms.map(room => (
                     <label
                       key={room.id}
@@ -661,7 +661,7 @@ export default function RoomBookingPage() {
                   id="room-purpose"
                   value={purpose}
                   onChange={e => setPurpose(e.target.value)}
-                  placeholder="e.g. Study group, Team meeting, Presentation practice"
+                  placeholder={t('placeholder.roomBooking.egStudyGroupTeam')}
                   maxLength={500}
                   className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 />
@@ -678,7 +678,7 @@ export default function RoomBookingPage() {
                     id="room-name"
                     value={name}
                     onChange={e => setName(e.target.value)}
-                    placeholder="John Doe"
+                    placeholder={t('placeholder.roomBooking.johnDoe')}
                     autoComplete="name"
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                     required
@@ -692,7 +692,7 @@ export default function RoomBookingPage() {
                     id="room-email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="john@example.com"
+                    placeholder={t('placeholder.registrationModal.johnexamplecom')}
                     autoComplete="email"
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                     required
@@ -706,7 +706,7 @@ export default function RoomBookingPage() {
                     id="room-phone"
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
-                    placeholder="(555) 123-4567"
+                    placeholder={t('placeholder.guestPassForm.5551234567')}
                     autoComplete="tel"
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                   />

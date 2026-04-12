@@ -6,6 +6,7 @@ import { validateEmailLogin, validateCardLogin, validateRegistration } from '../
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
 import ConfirmDialog from './ConfirmDialog'
+import { t } from '@/i18n'
 
 interface AuthModalsProps {
   isOpen: boolean
@@ -213,7 +214,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
           <button
             onClick={handleClose}
             className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={t('aria.authModals.close')}
           >
             <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
           </button>
@@ -255,7 +256,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
             {mode === 'login' ? (
               <form onSubmit={handleLoginSubmit} className="space-y-6">
                 {/* Login Method Tabs */}
-                <div className="flex gap-2 p-1 bg-lsc-cream dark:bg-lsc-dark rounded-lg" role="tablist" aria-label="Login method">
+                <div className="flex gap-2 p-1 bg-lsc-cream dark:bg-lsc-dark rounded-lg" role="tablist" aria-label={t('aria.authModals.loginMethod')}>
                   <button
                     type="button"
                     role="tab"
@@ -316,7 +317,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         value={loginData.email}
                         onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                        placeholder="your.email@example.com"
+                        placeholder={t('placeholder.authModals.youremailexamplecom')}
                         maxLength={254}
                       />
                     </div>
@@ -334,7 +335,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                           value={loginData.password}
                           onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
                           className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                          placeholder="Enter your password"
+                          placeholder={t('placeholder.authModals.enterYourPassword')}
                         />
                         <button
                           type="button"
@@ -364,7 +365,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         value={loginData.card}
                         onChange={(e) => setLoginData({ ...loginData, card: e.target.value })}
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
-                        placeholder="LSC123456"
+                        placeholder={t('placeholder.authModals.lsc123456')}
                       />
                       <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         Your library card number starts with LSC followed by 6 digits. Find this on your physical library card. Example: LSC123456
@@ -383,7 +384,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                           value={loginData.pin}
                           onChange={(e) => setLoginData({ ...loginData, pin: e.target.value })}
                           className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                          placeholder="Enter your PIN"
+                          placeholder={t('placeholder.authModals.enterYourPin')}
                         />
                         <button
                           type="button"
@@ -466,7 +467,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         value={registerData.first_name}
                         onChange={(e) => setRegisterData({ ...registerData, first_name: e.target.value })}
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                        placeholder="Jane"
+                        placeholder={t('placeholder.authModals.jane')}
                         maxLength={100}
                       />
                     </div>
@@ -483,7 +484,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         value={registerData.last_name}
                         onChange={(e) => setRegisterData({ ...registerData, last_name: e.target.value })}
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                        placeholder="Doe"
+                        placeholder={t('placeholder.addUserModal.doe')}
                         maxLength={100}
                       />
                     </div>
@@ -502,7 +503,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     value={registerData.email}
                     onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
                     className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                    placeholder="your.email@example.com"
+                    placeholder={t('placeholder.authModals.youremailexamplecom')}
                     maxLength={254}
                   />
                   <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -523,7 +524,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                       value={registerData.password}
                       onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
                       className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                      placeholder="At least 8 characters"
+                      placeholder={t('placeholder.addUserModal.atLeast8Characters')}
                       minLength={8}
                     />
                     <button
@@ -558,7 +559,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         value={registerData.phone}
                         onChange={(e) => setRegisterData({ ...registerData, phone: e.target.value })}
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                        placeholder="(123) 456-7890"
+                        placeholder={t('placeholder.authModals.1234567890')}
                       />
                     </div>
 
@@ -573,7 +574,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         value={registerData.address}
                         onChange={(e) => setRegisterData({ ...registerData, address: e.target.value })}
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                        placeholder="123 Main St"
+                        placeholder={t('placeholder.authModals.123MainSt')}
                       />
                     </div>
                   </div>

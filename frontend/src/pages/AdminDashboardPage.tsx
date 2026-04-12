@@ -24,7 +24,7 @@ import {
 import toast from 'react-hot-toast';
 import { StatCard } from '@/components/ui/StatCard';
 import { StatGrid } from '@/components/ui/StatGrid';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface ConfigCard {
   id: string;
@@ -303,7 +303,7 @@ export default function AdminDashboardPage() {
                 <button
                   onClick={() => {
                     setAutoRefresh(!autoRefresh);
-                    toast.success(autoRefresh ? 'Auto-refresh disabled' : 'Auto-refresh enabled');
+                    toast.success(autoRefresh ? t('toast.adminDashboard.autorefreshDisabled') : t('toast.adminDashboard.autorefreshEnabled'));
                   }}
                   className={`p-2 rounded-lg transition-colors ${
                     autoRefresh
@@ -369,7 +369,7 @@ export default function AdminDashboardPage() {
             <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Recent Changes Log</h2>
             <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-sm" aria-label="Recent changes log">
+                <table className="w-full text-sm" aria-label={t('aria.adminDashboard.recentChangesLog')}>
                   <thead>
                     <tr className="border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-700/30">
                       <th scope="col" className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Timestamp</th>

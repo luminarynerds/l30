@@ -3,7 +3,7 @@ import {
   GitBranch, Plus, Loader,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface GenealogyPerson {
   id: number;
@@ -85,7 +85,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
         ...formData,
         ...(formData.gender ? { gender: formData.gender } : {}),
       } as Record<string, unknown>)
-      toast.success('Person added')
+      toast.success(t('toast.familyTreeTab.personAdded'))
       onCreated()
     } catch {
       toast.error(t('genealogyResearchPageContent.failedToAddPerson'))
@@ -125,7 +125,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Birth Date</label>
               <input type="text" value={formData.birth_date} onChange={e => setFormData(p => ({ ...p, birth_date: e.target.value }))}
-                placeholder="e.g., 15 Mar 1845" className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+                placeholder={t('placeholder.familyTree.eg15Mar1845')} className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Birth Place</label>

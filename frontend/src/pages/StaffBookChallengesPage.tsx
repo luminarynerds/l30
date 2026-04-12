@@ -24,9 +24,10 @@ import {
   type ChallengeOutcome,
   type ChallengeReason,
 } from '../api/api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 const STATUS_OPTIONS: ChallengeStatus[] = [
   'received', 'under_review', 'committee_review', 'board_review',
@@ -75,7 +76,7 @@ export default function StaffBookChallengesPage() {
   const createMutation = useMutation({
     mutationFn: (data: BookChallengeCreate) => createChallenge(accessToken!, data),
     onSuccess: () => {
-      toast.success('Challenge created')
+      toast.success(t('toast.staffBookChallenges.challengeCreated'))
       queryClient.invalidateQueries({ queryKey: ['staffChallenges'] })
       queryClient.invalidateQueries({ queryKey: ['staffChallengeStats'] })
       setShowCreateModal(false)
@@ -88,7 +89,7 @@ export default function StaffBookChallengesPage() {
     mutationFn: ({ id, data }: { id: number; data: BookChallengeUpdate }) =>
       updateChallenge(accessToken!, id, data),
     onSuccess: () => {
-      toast.success('Challenge updated')
+      toast.success(t('toast.staffBookChallenges.challengeUpdated'))
       queryClient.invalidateQueries({ queryKey: ['staffChallenges'] })
       queryClient.invalidateQueries({ queryKey: ['staffChallengeStats'] })
       if (selectedChallenge) {
@@ -103,7 +104,7 @@ export default function StaffBookChallengesPage() {
     mutationFn: ({ challengeId, note }: { challengeId: number; note: string }) =>
       addChallengeNote(accessToken!, challengeId, note, true),
     onSuccess: () => {
-      toast.success('Note added')
+      toast.success(t('toast.staffBookChallenges.noteAdded'))
       setNewNote('')
       if (selectedChallenge) {
         loadChallengeDetail(selectedChallenge.id)
@@ -467,7 +468,7 @@ function CreateChallengeModal({
                   value={formData.challenger_contact || ''}
                   onChange={(e) => setFormData({ ...formData, challenger_contact: e.target.value })}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                  placeholder="Email or phone"
+                  placeholder={t('placeholder.staffBookChallenges.emailOrPhone')}
                 />
               </div>
             </div>
@@ -727,7 +728,7 @@ function ChallengeDetailModal({
                 type="text"
                 value={newNote}
                 onChange={(e) => setNewNote(e.target.value)}
-                placeholder="Add a note..."
+                placeholder={t('placeholder.staffBookChallenges.addANote')}
                 className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
               <button

@@ -16,7 +16,7 @@ import {
   HardDrive,
   Radio,
 } from 'lucide-react';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 /* ---------- Types ---------- */
 
@@ -409,7 +409,7 @@ export default function AdminSystemHealthPage() {
                   </h2>
                   <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm" aria-label="Scheduled jobs">
+                      <table className="w-full text-sm" aria-label={t('aria.adminSystemHealth.scheduledJobs')}>
                         <thead>
                           <tr className="border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-700/30">
                             <th scope="col" className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Job ID</th>

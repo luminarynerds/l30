@@ -23,7 +23,7 @@ import {
   type EDIMessageType,
   type EDITransactionStatus,
 } from "@/api/domains/admin/edi-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface EDITransactionsTabProps {
   token: string
@@ -140,7 +140,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
       setTransactions(data.items)
       setTotal(data.total)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load transactions")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadTransactions'))
     } finally {
       setTableLoading(false)
     }
@@ -163,16 +163,14 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
     setProcessingInbound(true)
     try {
       const result = await processInboundMessages()
-      toast.success(
-        `Processed ${result.files_processed} file(s) from ${result.vendors_processed} vendor(s). ${result.transactions_created} transaction(s) created.`
-      )
+      toast.success(t('toast.acquisition.processedFilesprocessedFilesFromVendorsprocessed', { filesprocessed: result.files_processed, vendorsprocessed: result.vendors_processed, transactionscreated: result.transactions_created }))
       if (result.errors.length > 0) {
-        toast.error(`${result.errors.length} error(s) during processing`)
+        toast.error(t('toast.acquisition.lengthErrorsDuringProcessing', { length: result.errors.length }))
       }
       loadTransactions()
       loadStats()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to process inbound messages")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToProcessInboundMessages'))
     } finally {
       setProcessingInbound(false)
     }
@@ -183,14 +181,14 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
     try {
       const result = await retryEDITransaction(transactionId)
       if (result.success) {
-        toast.success(result.message || "Transaction queued for retry")
+        toast.success(result.message || t('toast.acquisition.transactionQueuedForRetry'))
       } else {
-        toast.error(result.error || "Retry failed")
+        toast.error(result.error || t('toast.acquisition.retryFailed'))
       }
       loadTransactions()
       loadStats()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to retry transaction")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToRetryTransaction'))
     } finally {
       setRetryingId(null)
     }
@@ -203,7 +201,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
       const data = await getEDITransaction(transactionId)
       setDetailTransaction(data)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load transaction details")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadTransactionDetails'))
     } finally {
       setDetailLoading(false)
     }
@@ -284,7 +282,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          aria-label="Filter by status"
+          aria-label={t('aria.acquisition.filterByStatus')}
           className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
         >
           {STATUS_OPTIONS.map((opt) => (
@@ -297,7 +295,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
         <select
           value={direction}
           onChange={(e) => setDirection(e.target.value)}
-          aria-label="Filter by direction"
+          aria-label={t('aria.acquisition.filterByDirection')}
           className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
         >
           {DIRECTION_OPTIONS.map((opt) => (
@@ -452,7 +450,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
                   className="px-3 py-1.5 text-sm rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                  aria-label="Previous page"
+                  aria-label={t('aria.account.previousPage')}
                 >
                   Previous
                 </button>
@@ -463,7 +461,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
                   className="px-3 py-1.5 text-sm rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                  aria-label="Next page"
+                  aria-label={t('aria.account.nextPage')}
                 >
                   Next
                 </button>
@@ -480,7 +478,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Transaction details"
+          aria-label={t('aria.acquisition.transactionDetails')}
         >
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div className="absolute inset-0 bg-black/40" onClick={closeDetail} />
@@ -499,7 +497,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                   <button
                     onClick={closeDetail}
                     className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl"
-                    aria-label="Close details"
+                    aria-label={t('aria.acquisition.closeDetails')}
                   >
                     &times;
                   </button>

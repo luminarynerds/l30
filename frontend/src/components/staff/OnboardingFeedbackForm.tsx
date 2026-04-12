@@ -10,7 +10,7 @@ import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import type { FeedbackType } from '@/api/staff-api';
 import { Loader2, MessageCircle, Star } from 'lucide-react';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface FeedbackItem {
   id: number
@@ -75,7 +75,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast.error(error.response?.data?.detail || 'Failed to submit feedback');
+      toast.error(error.response?.data?.detail || t('toast.staff.failedToSubmitFeedback'));
     },
   });
 

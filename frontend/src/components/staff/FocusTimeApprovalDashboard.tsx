@@ -28,7 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface ApprovalWithDetails extends FocusTimeApproval {
@@ -69,7 +69,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
       refetchApprovals()
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to approve focus time')
+      toast.error(error.message || t('toast.staff.failedToApproveFocusTime'))
     },
   })
 
@@ -86,7 +86,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
       refetchApprovals()
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to reject focus time')
+      toast.error(error.message || t('toast.staff.failedToRejectFocusTime'))
     },
   })
 

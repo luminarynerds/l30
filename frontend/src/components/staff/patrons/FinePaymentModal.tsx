@@ -4,7 +4,7 @@ import FocusTrap from 'focus-trap-react'
 import { makePartialPayment, type PaymentMethod } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface FinePaymentModalProps {
@@ -112,7 +112,7 @@ export function FinePaymentModal({
             <button
               onClick={onClose}
               className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-              aria-label="Close payment modal"
+              aria-label={t('aria.staff.closePaymentModal')}
             >
               <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
             </button>
@@ -144,7 +144,7 @@ export function FinePaymentModal({
                       value={paymentAmount}
                       onChange={(e) => setPaymentAmount(e.target.value)}
                       className="w-full pl-8 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder="0.00"
+                      placeholder={t('placeholder.staff.000')}
                       required
                       aria-required="true"
                     />

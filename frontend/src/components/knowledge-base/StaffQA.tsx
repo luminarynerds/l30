@@ -4,7 +4,7 @@ import { ThumbsUp, MessageSquare, X, Send, Search } from 'lucide-react';
 import api from '../../api/api';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Question {
   id: number;
@@ -57,7 +57,7 @@ export default function StaffQA() {
       setNewQuestion('');
       setNewCategory('General');
       setShowNewQuestion(false);
-      toast.success('Question posted successfully');
+      toast.success(t('toast.knowledge-base.questionPostedSuccessfully'));
     },
     onError: () => {
       toast.error(t('components.knowledgeBase.staffQA.failedToPostQuestion'));
@@ -72,7 +72,7 @@ export default function StaffQA() {
       queryClient.invalidateQueries({ queryKey: ['staff-qa'] });
       setAnsweringId(null);
       setAnswerText('');
-      toast.success('Answer submitted');
+      toast.success(t('toast.knowledge-base.answerSubmitted'));
     },
     onError: () => {
       toast.error(t('components.knowledgeBase.staffQA.failedToSubmitAnswer'));
@@ -138,7 +138,7 @@ export default function StaffQA() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder={t('components.knowledgeBase.staffQA.searchQuestionsAndAnswers')}
-            aria-label="Search questions"
+            aria-label={t('aria.knowledge-base.searchQuestions')}
             className="w-full pl-9 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
           />
         </div>

@@ -18,7 +18,7 @@ import {
   Shield,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface AuditEntry {
   id: number
@@ -71,7 +71,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["admin", "super_admin", "director"].includes(user.role))) {
-      toast.error("Admin access required")
+      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -145,7 +145,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
         }),
       })
       if (!response.ok) throw new Error("Failed to request reversal")
-      toast.success("Reversal request submitted")
+      toast.success(t('toast.staffAuditReversal.reversalRequestSubmitted'))
       setShowReversalModal(false)
       setSelectedEntry(null)
       setReversalReason("")
@@ -186,7 +186,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
         body: JSON.stringify({ notes: "Rejected" }),
       })
       if (!response.ok) throw new Error("Failed to reject")
-      toast.success("Reversal rejected")
+      toast.success(t('toast.staffAuditReversal.reversalRejected'))
       fetchReversalRequests()
     } catch (_error: unknown) {
       toast.error(t('staffAuditReversal.failedToRejectReversal'))
@@ -453,7 +453,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                 <Shield className="w-5 h-5" />
                 Request Reversal
               </h3>
-              <button onClick={() => setShowReversalModal(false)} className="p-1" aria-label="Close">
+              <button onClick={() => setShowReversalModal(false)} className="p-1" aria-label={t('aria.authModals.close')}>
                 <X className="w-5 h-5" />
               </button>
             </div>

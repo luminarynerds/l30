@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
 import { StaffLayout } from '../components/staff/StaffLayout'
@@ -108,7 +108,7 @@ export default function PartnershipTierManagementPage() {
       )
 
       if (response.ok) {
-        toast.success(`Successfully upgraded ${selectedSchool.schoolName} to ${selectedNewTier}`)
+        toast.success(t('toast.partnershipTierManagement.successfullyUpgradedSchoolnameToSelectednewtier', { schoolName: selectedSchool.schoolName, selectedNewTier: selectedNewTier }))
         setShowUpgradeModal(false)
         setSelectedSchool(null)
         setSelectedNewTier('')
@@ -134,7 +134,7 @@ export default function PartnershipTierManagementPage() {
       )
 
       if (response.ok) {
-        toast.success(`Approved upgrade request for ${request.schoolName}`)
+        toast.success(t('toast.partnershipTierManagement.approvedUpgradeRequestForSchoolname', { schoolName: request.schoolName }))
         fetchUpgradeRequests()
         fetchSchools()
       }
@@ -156,7 +156,7 @@ export default function PartnershipTierManagementPage() {
       )
 
       if (response.ok) {
-        toast.success(`Rejected upgrade request for ${request.schoolName}`)
+        toast.success(t('toast.partnershipTierManagement.rejectedUpgradeRequestForSchoolname', { schoolName: request.schoolName }))
         fetchUpgradeRequests()
       }
     } catch (error) {

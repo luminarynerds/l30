@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Users, Mail, Phone, Ticket } from "lucide-react";
 import { clean } from '@/lib/utils';
+import { t } from '@/i18n'
 
 interface GuestPassFormProps {
   onSubmit: (data: GuestPassFormData) => void;
@@ -76,7 +77,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
             onChange={(e) =>
               setFormData({ ...formData, guest_name: e.target.value })
             }
-            placeholder="Full name"
+            placeholder={t('placeholder.guestPassForm.fullName')}
             className="w-full pl-10 pr-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-700 dark:text-earth-100"
             required
           />
@@ -96,7 +97,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
             onChange={(e) =>
               setFormData({ ...formData, guest_email: e.target.value })
             }
-            placeholder="email@example.com"
+            placeholder={t('placeholder.guestPassForm.emailexamplecom')}
             className="w-full pl-10 pr-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-700 dark:text-earth-100"
           />
         </div>
@@ -115,7 +116,7 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
             onChange={(e) =>
               setFormData({ ...formData, guest_phone: e.target.value })
             }
-            placeholder="(555) 123-4567"
+            placeholder={t('placeholder.guestPassForm.5551234567')}
             className="w-full pl-10 pr-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-700 dark:text-earth-100"
           />
         </div>

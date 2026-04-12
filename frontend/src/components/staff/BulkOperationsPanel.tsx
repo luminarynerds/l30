@@ -23,6 +23,7 @@ import {
   AlertTriangle,
   X,
 } from 'lucide-react'
+import { t } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -332,7 +333,7 @@ export default function BulkOperationsPanel<T = unknown>({
             <button
               onClick={handleClearSelection}
               className="p-0.5 rounded hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors"
-              aria-label="Clear selection"
+              aria-label={t('aria.staff.clearSelection')}
             >
               <X className="w-3.5 h-3.5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
             </button>
@@ -382,7 +383,7 @@ export default function BulkOperationsPanel<T = unknown>({
             {isDropdownOpen && !isExecuting && (
               <div
                 role="menu"
-                aria-label="Bulk actions"
+                aria-label={t('aria.staff.bulkActions')}
                 className="absolute right-0 top-full mt-2 w-64 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-2 z-50"
               >
                 {actions.map((action) => {
@@ -531,7 +532,7 @@ export default function BulkOperationsPanel<T = unknown>({
                   ? 'text-green-600 dark:text-green-400'
                   : 'text-red-600 dark:text-red-400'
               }`}
-              aria-label="Dismiss"
+              aria-label={t('aria.account.dismiss')}
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>

@@ -25,6 +25,7 @@ import {
   type DayHours, type HoursOverride, type LibraryHoursResponse,
 } from '@/api/domains/content/homepage-content-api'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 // ─── Icon registry ───────────────────────────────────────────────
 
@@ -87,7 +88,7 @@ function Toast({ message, type, onDismiss }: { message: string; type: ToastType;
     )}>
       {type === 'success' ? <Check className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
       {message}
-      <button onClick={onDismiss} className="ml-2 p-0.5 hover:bg-white/20 rounded" aria-label="Dismiss">
+      <button onClick={onDismiss} className="ml-2 p-0.5 hover:bg-white/20 rounded" aria-label={t('aria.account.dismiss')}>
         <X className="w-3.5 h-3.5" />
       </button>
     </div>
@@ -476,7 +477,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               onClick={() => moveLink(link.id, 'up')}
                               disabled={idx === 0}
                               className="p-0.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded disabled:opacity-30"
-                              aria-label="Move up"
+                              aria-label={t('aria.indieReadingList.moveUp')}
                             >
                               <ArrowUp className="w-3.5 h-3.5 text-lsc-dark/60 dark:text-lsc-cream/60" />
                             </button>
@@ -484,7 +485,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               onClick={() => moveLink(link.id, 'down')}
                               disabled={idx === sortedLinks.length - 1}
                               className="p-0.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded disabled:opacity-30"
-                              aria-label="Move down"
+                              aria-label={t('aria.indieReadingList.moveDown')}
                             >
                               <ArrowDown className="w-3.5 h-3.5 text-lsc-dark/60 dark:text-lsc-cream/60" />
                             </button>
@@ -495,7 +496,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                             <button
                               onClick={() => openQlEdit(link)}
                               className="p-1.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded-lg transition-colors"
-                              aria-label="Edit"
+                              aria-label={t('aria.staffEditorialManager.edit')}
                             >
                               <Pencil className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
                             </button>
@@ -518,7 +519,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               <button
                                 onClick={() => setQlDeleteId(link.id)}
                                 className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                                aria-label="Delete"
+                                aria-label={t('aria.ui.delete')}
                               >
                                 <Trash2 className="w-4 h-4 text-red-500" />
                               </button>
@@ -677,7 +678,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                             <button
                               onClick={() => openOverrideEdit(o)}
                               className="p-1.5 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded-lg transition-colors"
-                              aria-label="Edit"
+                              aria-label={t('aria.staffEditorialManager.edit')}
                             >
                               <Pencil className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
                             </button>
@@ -700,7 +701,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                               <button
                                 onClick={() => setOverrideDeleteId(o.id)}
                                 className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                                aria-label="Delete"
+                                aria-label={t('aria.ui.delete')}
                               >
                                 <Trash2 className="w-4 h-4 text-red-500" />
                               </button>
@@ -731,7 +732,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
               <h2 id="ql-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {qlEditId ? 'Edit Quick Link' : 'New Quick Link'}
               </h2>
-              <button onClick={closeQlModal} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label="Close">
+              <button onClick={closeQlModal} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label={t('aria.authModals.close')}>
                 <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
               </button>
             </div>
@@ -743,7 +744,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                 <input
                   value={qlForm.label}
                   onChange={(e) => setQlForm({ ...qlForm, label: e.target.value })}
-                  placeholder="e.g. Print Services"
+                  placeholder={t('placeholder.staffHomepageManager.egPrintServices')}
                   className={inputCls}
                 />
               </div>
@@ -789,7 +790,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                 <input
                   value={qlForm.url}
                   onChange={(e) => setQlForm({ ...qlForm, url: e.target.value })}
-                  placeholder="e.g. /services/printing or https://..."
+                  placeholder={t('placeholder.staffHomepageManager.egServicesprintingOrHttps')}
                   className={inputCls}
                 />
               </div>
@@ -835,7 +836,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
               <h2 id="override-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {overrideEditId ? 'Edit Override' : 'New Override'}
               </h2>
-              <button onClick={closeOverrideModal} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label="Close">
+              <button onClick={closeOverrideModal} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-600 rounded" aria-label={t('aria.authModals.close')}>
                 <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
               </button>
             </div>
@@ -893,7 +894,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
                 <input
                   value={overrideForm.reason}
                   onChange={(e) => setOverrideForm({ ...overrideForm, reason: e.target.value })}
-                  placeholder="e.g. Independence Day, Staff Training..."
+                  placeholder={t('placeholder.staffHomepageManager.egIndependenceDayStaff')}
                   className={inputCls}
                 />
               </div>

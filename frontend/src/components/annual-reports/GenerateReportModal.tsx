@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface GenerateReportModalProps {
   onClose: () => void
@@ -113,7 +113,7 @@ export default function GenerateReportModal({
               value={libraryName}
               onChange={(e) => setLibraryName(e.target.value)}
               disabled={isLoading}
-              placeholder="Enter library name"
+              placeholder={t('placeholder.annual-reports.enterLibraryName')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             />
           </div>

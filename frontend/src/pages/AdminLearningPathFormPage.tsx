@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import api from "../api/api";
 import { Save, Route } from "lucide-react";
 import { AdminShell } from '../components/shells';
+import { t } from '@/i18n'
 
 export default function AdminLearningPathFormPage() {
   const { id } = useParams<{ id?: string }>();
@@ -68,7 +69,7 @@ export default function AdminLearningPathFormPage() {
       }
       navigate("/staff/admin/learning-paths");
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to save");
+      toast.error(err instanceof Error ? err.message : t('toast.saveFailed'));
       setSaving(false);
     }
   };
@@ -171,7 +172,7 @@ export default function AdminLearningPathFormPage() {
             type="text"
             value={formData.tags}
             onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-            placeholder="getting-started, explore-the-catalog, learn-at-your-pace"
+            placeholder={t('placeholder.adminLearningPathForm.gettingstartedExplorethecatalogLearnatyourpace')}
             className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
         </div>

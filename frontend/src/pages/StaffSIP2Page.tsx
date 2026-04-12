@@ -41,7 +41,7 @@ import {
   WifiOff,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 type ViewMode = "terminals" | "transactions"
@@ -108,7 +108,7 @@ export default function StaffSIP2Page(): React.ReactElement {
   // Auth check
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -143,7 +143,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       setTerminals(response.terminals)
       setTerminalTotal(response.total)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load terminals")
+      toast.error(error instanceof Error ? error.message : t('toast.staffSIP2.failedToLoadTerminals'))
     } finally {
       setIsLoading(false)
     }
@@ -164,7 +164,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       setTransactions(response.transactions)
       setTransactionTotal(response.total)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load transactions")
+      toast.error(error instanceof Error ? error.message : t('toast.acquisition.failedToLoadTransactions'))
     } finally {
       setIsLoading(false)
     }
@@ -207,7 +207,7 @@ export default function StaffSIP2Page(): React.ReactElement {
           allow_renewal: terminalForm.allow_renewal,
           allow_patron_info: terminalForm.allow_patron_info,
         }))
-        toast.success("Terminal updated successfully")
+        toast.success(t('toast.staffSIP2.terminalUpdatedSuccessfully'))
       } else {
         await createTerminal(token, clean({
           terminal_id: terminalForm.terminal_id.trim(),
@@ -222,14 +222,14 @@ export default function StaffSIP2Page(): React.ReactElement {
           allow_renewal: terminalForm.allow_renewal,
           allow_patron_info: terminalForm.allow_patron_info,
         }))
-        toast.success("Terminal created successfully")
+        toast.success(t('toast.staffSIP2.terminalCreatedSuccessfully'))
       }
       setModalType(null)
       resetTerminalForm()
       fetchTerminals()
       fetchStats()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to save terminal")
+      toast.error(error instanceof Error ? error.message : t('toast.staffSIP2.failedToSaveTerminal'))
     } finally {
       setIsSaving(false)
     }
@@ -240,13 +240,13 @@ export default function StaffSIP2Page(): React.ReactElement {
     setIsDeleting(true)
     try {
       await deleteTerminal(token, deletingTerminal.terminal_id)
-      toast.success("Terminal deleted successfully")
+      toast.success(t('toast.staffSIP2.terminalDeletedSuccessfully'))
       setShowDeleteConfirm(false)
       setDeletingTerminal(null)
       fetchTerminals()
       fetchStats()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to delete terminal")
+      toast.error(error instanceof Error ? error.message : t('toast.staffSIP2.failedToDeleteTerminal'))
     } finally {
       setIsDeleting(false)
     }
@@ -256,11 +256,11 @@ export default function StaffSIP2Page(): React.ReactElement {
     if (!token) return
     try {
       await updateTerminal(token, terminal.terminal_id, { is_active: !terminal.is_active })
-      toast.success(terminal.is_active ? "Terminal deactivated" : "Terminal activated")
+      toast.success(terminal.is_active ? t('toast.staffSIP2.terminalDeactivated') : t('toast.staffSIP2.terminalActivated'))
       fetchTerminals()
       fetchStats()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to update terminal")
+      toast.error(error instanceof Error ? error.message : t('toast.staffSIP2.failedToUpdateTerminal'))
     }
   }
 
@@ -444,8 +444,8 @@ export default function StaffSIP2Page(): React.ReactElement {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
                   <input
                     type="text"
-                    placeholder="Search terminals..."
-                    aria-label="Search terminals"
+                    placeholder={t('placeholder.staffSIP2.searchTerminals')}
+                    aria-label={t('aria.staffSIP2.searchTerminals')}
                     value={terminalSearch}
                     onChange={(e) => setTerminalSearch(e.target.value)}
                     className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -780,7 +780,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     value={terminalForm.terminal_id}
                     onChange={(e) => setTerminalForm({ ...terminalForm, terminal_id: e.target.value })}
                     disabled={isEditing}
-                    placeholder="e.g., SC-001"
+                    placeholder={t('placeholder.staffSIP2.egSc001')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
                   />
                 </div>
@@ -792,7 +792,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     type="text"
                     value={terminalForm.name}
                     onChange={(e) => setTerminalForm({ ...terminalForm, name: e.target.value })}
-                    placeholder="e.g., Main Entrance Checkout"
+                    placeholder={t('placeholder.staffSIP2.egMainEntranceCheckout')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
@@ -805,7 +805,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                   type="text"
                   value={terminalForm.description}
                   onChange={(e) => setTerminalForm({ ...terminalForm, description: e.target.value })}
-                  placeholder="Optional description..."
+                  placeholder={t('placeholder.staffPatronSegmentation.optionalDescription')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -818,7 +818,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     type="text"
                     value={terminalForm.location}
                     onChange={(e) => setTerminalForm({ ...terminalForm, location: e.target.value })}
-                    placeholder="e.g., First Floor"
+                    placeholder={t('placeholder.staffSIP2.egFirstFloor')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
@@ -830,7 +830,7 @@ export default function StaffSIP2Page(): React.ReactElement {
                     type="text"
                     value={terminalForm.institution_id}
                     onChange={(e) => setTerminalForm({ ...terminalForm, institution_id: e.target.value })}
-                    placeholder="Optional"
+                    placeholder={t('placeholder.cashDrawer.optional')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>

@@ -4,6 +4,7 @@ import { screen, waitFor } from "@testing-library/react"
 import { axe } from 'jest-axe'
 import userEvent from '@testing-library/user-event'
 import { Component, ReactNode } from 'react'
+import { t } from '@/i18n'
 
 // ErrorBoundary component interface - to be implemented
 interface ErrorBoundaryProps {
@@ -63,14 +64,14 @@ const DefaultErrorUI = ({ error, onReset, onGoHome }: {
           <button
             onClick={onReset}
             className="primary-button"
-            aria-label="Try again - reload the page"
+            aria-label={t('aria.__tests__.tryAgainReloadThePage')}
           >
             Try Again
           </button>
           <button
             onClick={onGoHome}
             className="secondary-button"
-            aria-label="Go to home page"
+            aria-label={t('aria.__tests__.goToHomePage')}
           >
             Go Home
           </button>

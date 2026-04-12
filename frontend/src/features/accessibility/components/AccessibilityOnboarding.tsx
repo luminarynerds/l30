@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useAccessibility } from '../hooks/useAccessibility';
 import type { AccessibilitySettings } from '../types/accessibility.types';
+import { t } from '@/i18n'
 
 interface OnboardingStep {
   id: string;
@@ -352,7 +353,7 @@ export function AccessibilityOnboarding({
           <button
             onClick={handleSkip}
             className="p-2 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 rounded-lg transition-colors"
-            aria-label="Skip onboarding"
+            aria-label={t('aria.accessibility.skipOnboarding')}
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -461,7 +462,7 @@ export function AccessibilityOnboarding({
               : 'text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800'
             }
           `}
-          aria-label="Go back"
+          aria-label={t('aria.accessibility.goBack')}
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           Back

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { Link } from 'react-router-dom'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
@@ -351,7 +351,7 @@ export default function GutenbergPage(): React.ReactElement {
                 <input
                   type="text"
                   placeholder={t('gutenberg.searchByTitleAuthorOr')}
-                  aria-label="Search Project Gutenberg"
+                  aria-label={t('aria.gutenberg.searchProjectGutenberg')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"

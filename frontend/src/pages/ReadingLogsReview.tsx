@@ -5,7 +5,7 @@ import { StaffLayout } from '../components/staff/StaffLayout'
 import { Book, CheckCircle, XCircle, Loader2, RefreshCw, Clock, User, Users, Trophy, Calendar } from "lucide-react"
 import toast from "react-hot-toast"
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface ReadingLog {
   id: number
@@ -109,7 +109,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
       
       if (!res.ok) throw new Error("Failed to review")
       
-      toast.success(approved ? "Reading log approved!" : "Reading log rejected")
+      toast.success(approved ? t('toast.readingLogsReview.readingLogApproved') : t('toast.readingLogsReview.readingLogRejected'))
       setShowRejectModal(null)
       setRejectionReason("")
       fetchData()
@@ -439,7 +439,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
             <textarea
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
-              placeholder="e.g., Please try to include what book you read next time!"
+              placeholder={t('placeholder.readingLogsReview.egPleaseTryTo')}
               rows={3}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none mb-4"
             />

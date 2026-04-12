@@ -35,7 +35,7 @@ import {
   Home,
 } from 'lucide-react';
 import { fetchApi } from '@/lib/api-client';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Types
 interface MedicalEmergencyAlert {
@@ -567,7 +567,7 @@ function EmergencyTriggerForm({ onSuccess }: { onSuccess: () => void }) {
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g., Main Branch - Reading Room 3A"
+              placeholder={t('placeholder.staffMedicalEmergency.egMainBranchReading')}
               className="w-full border rounded px-3 py-2"
             />
           </div>
@@ -677,16 +677,16 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: MedicalEmergencyAler
   const call911Mutation = useMutation({
     mutationFn: () => api.callEmergencyServices(alert.id, 5),
     onSuccess: () => {
-      toast.success('911 called - ETA 5 minutes');
+      toast.success(t('toast.staffMedicalEmergency.911CalledEta5Minutes'));
       onRefresh();
     },
-    onError: () => toast.error('Failed to call 911'),
+    onError: () => toast.error(t('toast.staffMedicalEmergency.failedToCall911')),
   });
 
   const resolveMutation = useMutation({
     mutationFn: (status: string) => api.resolveEmergency(alert.id, status),
     onSuccess: () => {
-      toast.success('Emergency resolved');
+      toast.success(t('toast.staffMedicalEmergency.emergencyResolved'));
       setShowResolve(false);
       onRefresh();
     },

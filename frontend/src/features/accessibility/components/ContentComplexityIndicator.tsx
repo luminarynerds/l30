@@ -9,6 +9,7 @@
 
 import { useMemo } from 'react';
 import { Clock, Brain, Volume2, Zap, Eye, AlertTriangle } from 'lucide-react';
+import { t } from '@/i18n'
 
 type ComplexityLevel = 'simple' | 'moderate' | 'complex';
 
@@ -176,7 +177,7 @@ export function ContentComplexityIndicator({
     <div
       className={`p-4 rounded-lg border ${complexityStyles.border} ${complexityStyles.bg} ${className}`}
       role="region"
-      aria-label="Content information"
+      aria-label={t('aria.accessibility.contentInformation')}
     >
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2">

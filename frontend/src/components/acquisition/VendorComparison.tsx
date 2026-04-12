@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { API_BASE } from "@/api/types"
+import { t } from '@/i18n'
 
 interface Vendor {
   id: number
@@ -76,7 +77,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
         const data: VendorPerformance = await res.json()
         setPerformances((prev) => ({ ...prev, [vendorId]: data }))
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to load vendor performance")
+        toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadVendorPerformance'))
       } finally {
         setLoading((prev) => ({ ...prev, [vendorId]: false }))
       }

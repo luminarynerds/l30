@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export interface EventFormData {
   title: string
@@ -211,7 +211,7 @@ export default function EventForm({
           htmlFor="title"
           className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
         >
-          Event Title <span className="text-red-600" aria-label="required">*</span>
+          Event Title <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
         </label>
         <input
           type="text"
@@ -313,7 +313,7 @@ export default function EventForm({
           value={formData.location}
           onChange={handleChange}
           className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-          placeholder="Main Reading Room"
+          placeholder={t('placeholder.eventForm.mainReadingRoom')}
         />
       </div>
 
@@ -323,7 +323,7 @@ export default function EventForm({
             htmlFor="start_time"
             className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
           >
-            Start Time <span className="text-red-600" aria-label="required">*</span>
+            Start Time <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <input
             type="datetime-local"
@@ -406,7 +406,7 @@ export default function EventForm({
             aria-invalid={touched.max_attendees && !!errors.max_attendees}
             aria-describedby={touched.max_attendees && errors.max_attendees ? 'max-attendees-error' : undefined}
             className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-            placeholder="25"
+            placeholder={t('placeholder.eventForm.25')}
           />
           {touched.max_attendees && errors.max_attendees && (
             <p id="max-attendees-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">

@@ -45,6 +45,7 @@ import {
   type EarningsTimeseries,
   type EventPerformance,
 } from '@/api/domains/content/indie-engagement-api'
+import { t } from '@/i18n'
 
 type Period = 'day' | 'week' | 'month'
 type TopBookSort = 'borrows' | 'favorites' | 'earnings'
@@ -174,7 +175,7 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
         </h1>
 
         {/* Period selector */}
-        <div className="flex gap-2" role="group" aria-label="Time period">
+        <div className="flex gap-2" role="group" aria-label={t('aria.indieAuthorAnalytics.timePeriod')}>
           {(['day', 'week', 'month'] as const).map((p) => (
             <button
               key={p}
@@ -350,7 +351,7 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
 
       {/* Top books table */}
       <ChartSection title="Top Books" icon={TrendingUp}>
-        <div className="flex gap-2 mb-4" role="group" aria-label="Sort top books by">
+        <div className="flex gap-2 mb-4" role="group" aria-label={t('aria.indieAuthorAnalytics.sortTopBooksBy')}>
           {(['borrows', 'favorites', 'earnings'] as const).map((s) => (
             <button
               key={s}

@@ -12,6 +12,7 @@ import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
 import { TouchTarget, touchTargetClass } from '../TouchTarget'
 import { X } from 'lucide-react'
+import { t } from '@/i18n'
 
 describe('TouchTarget Component', () => {
   describe('Rendering', () => {
@@ -236,7 +237,7 @@ describe('TouchTarget Component', () => {
       render(
         <TouchTarget
           as="button"
-          aria-label="Close dialog"
+          aria-label={t('aria.responseComposerDialog.closeDialog')}
           aria-pressed="false"
           data-testid="target"
         >
@@ -367,7 +368,7 @@ describe('TouchTarget Component', () => {
   describe('Use Cases', () => {
     it('wraps small close button', () => {
       render(
-        <TouchTarget as="button" aria-label="Close" data-testid="target">
+        <TouchTarget as="button" aria-label={t('aria.authModals.close')} data-testid="target">
           <X size={16} />
         </TouchTarget>
       )
@@ -388,7 +389,7 @@ describe('TouchTarget Component', () => {
 
     it('wraps small icon button', () => {
       render(
-        <TouchTarget as="button" aria-label="Delete" data-testid="target">
+        <TouchTarget as="button" aria-label={t('aria.ui.delete')} data-testid="target">
           <X size={20} />
         </TouchTarget>
       )
@@ -403,7 +404,7 @@ describe('TouchTarget Component', () => {
           as="div"
           role="button"
           tabIndex={0}
-          aria-label="Custom control"
+          aria-label={t('aria.ui.customControl')}
           data-testid="target"
         >
           <span>🎯</span>
@@ -456,7 +457,7 @@ describe('TouchTarget Component', () => {
 
     it('has no accessibility violations as button with icon', async () => {
       const { container } = render(
-        <TouchTarget as="button" aria-label="Close">
+        <TouchTarget as="button" aria-label={t('aria.authModals.close')}>
           <X size={16} />
         </TouchTarget>
       )
@@ -508,7 +509,7 @@ describe('TouchTarget Component', () => {
         <div className="card">
           <div className="card-header">
             <h3>Card Title</h3>
-            <TouchTarget as="button" aria-label="Close card" data-testid="close">
+            <TouchTarget as="button" aria-label={t('aria.ui.closeCard')} data-testid="close">
               <X size={16} />
             </TouchTarget>
           </div>

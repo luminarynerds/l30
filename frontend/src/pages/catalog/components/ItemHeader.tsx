@@ -12,6 +12,7 @@ import {
   getContentTones,
 } from '../utils/catalogItemUtils'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
+import { t } from '@/i18n'
 
 interface ItemHeaderProps {
   item: CatalogItem
@@ -76,14 +77,14 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
                     <button
                       onClick={() => setCurrentImageIndex((safeIndex - 1 + allImages.length) % allImages.length)}
                       className="absolute left-1 top-1/2 -translate-y-1/2 p-1 bg-black/40 hover:bg-black/60 text-white rounded-full transition-colors"
-                      aria-label="Previous image"
+                      aria-label={t('aria.itemHeader.previousImage')}
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => setCurrentImageIndex((safeIndex + 1) % allImages.length)}
                       className="absolute right-1 top-1/2 -translate-y-1/2 p-1 bg-black/40 hover:bg-black/60 text-white rounded-full transition-colors"
-                      aria-label="Next image"
+                      aria-label={t('aria.itemHeader.nextImage')}
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>

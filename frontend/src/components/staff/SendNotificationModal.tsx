@@ -11,6 +11,7 @@ import type { Patron } from '@/api/staff-api'
 import type { NotificationTemplate } from '@/api/staff-api'
 import toast from 'react-hot-toast'
 import { Modal } from '../ui/Modal'
+import { t } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -104,10 +105,10 @@ export default function SendNotificationModal({
         await new Promise(resolve => setTimeout(resolve, 1000))
       }
 
-      toast.success(`Notification sent to ${patron.first_name} ${patron.last_name}`)
+      toast.success(t('toast.staff.notificationSentToFirstnameLastname', { firstname: patron.first_name, lastname: patron.last_name }))
       onClose()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Failed to send notification')
+      toast.error(error instanceof Error ? error.message : t('toast.staff.failedToSendNotification'))
     } finally {
       setIsLoading(false)
     }
@@ -218,7 +219,7 @@ export default function SendNotificationModal({
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder="Email subject..."
+                    placeholder={t('placeholder.staff.emailSubject')}
                     className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
@@ -236,7 +237,7 @@ export default function SendNotificationModal({
                   id="notification-message"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Enter your message..."
+                  placeholder={t('placeholder.staff.enterYourMessage')}
                   rows={4}
                   className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                 />

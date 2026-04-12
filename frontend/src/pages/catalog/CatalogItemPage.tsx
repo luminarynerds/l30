@@ -23,6 +23,7 @@ import { ItemActions } from './components/ItemActions'
 import { ItemReviews } from './components/ItemReviews'
 import { PlaceHoldModal } from './components/PlaceHoldModal'
 import { WayfindingModal } from './components/WayfindingModal'
+import { t } from '@/i18n'
 
 // Text-to-Speech utilities
 function speakText(text: string, onEnd?: () => void): void {
@@ -213,7 +214,7 @@ export default function CatalogItemPage(): React.ReactElement {
     setIsBorrowing(true)
     try {
       const result = await borrowEbookByCatalogItem(item.id)
-      toast.success(`Borrowed "${result.ebook_title}" — check My Books to download`)
+      toast.success(t('toast.catalogItem.borrowedEbooktitleCheckMyBooks', { ebooktitle: result.ebook_title }))
       announceToScreenReader(`Ebook borrowed successfully`)
       refetch()
     } catch (error: unknown) {
@@ -268,7 +269,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]" role="status" aria-label="Loading item details">
+      <div className="flex items-center justify-center min-h-[400px]" role="status" aria-label={t('aria.catalogItem.loadingItemDetails')}>
         <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
       </div>
     )
@@ -404,7 +405,7 @@ export default function CatalogItemPage(): React.ReactElement {
                     <div
                       className="absolute top-full mt-2 left-0 w-56 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-10 py-1"
                       role="listbox"
-                      aria-label="Select reading shelf"
+                      aria-label={t('aria.catalogItem.selectReadingShelf')}
                     >
                       {(Object.entries(readingStatus.SHELF_LABELS) as [ShelfStatus, string][]).map(([value, label]) => (
                         <button
@@ -451,7 +452,7 @@ export default function CatalogItemPage(): React.ReactElement {
                   <div
                     className="flex items-center gap-0.5"
                     role="radiogroup"
-                    aria-label="Your rating"
+                    aria-label={t('aria.catalogItem.yourRating')}
                     onMouseLeave={() => setHoverRating(0)}
                   >
                     {[1, 2, 3, 4, 5].map((star) => {
@@ -487,7 +488,7 @@ export default function CatalogItemPage(): React.ReactElement {
                       className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-500 dark:hover:text-red-400"
                       onClick={reviews.handleDeleteRating}
                       disabled={reviews.isSubmitting}
-                      aria-label="Remove your rating"
+                      aria-label={t('aria.catalogItem.removeYourRating')}
                     >
                       Clear
                     </button>
@@ -638,7 +639,7 @@ export default function CatalogItemPage(): React.ReactElement {
               <button
                 onClick={() => formatTabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
                 className="px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
-                aria-label="Scroll to item details"
+                aria-label={t('aria.catalogItem.scrollToItemDetails')}
               >
                 View details
               </button>

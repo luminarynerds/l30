@@ -12,6 +12,7 @@ import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
 import { Button } from '../Button'
 import { Home, ChevronRight } from 'lucide-react'
+import { t } from '@/i18n'
 
 describe('Button Component', () => {
   describe('Rendering', () => {
@@ -310,7 +311,7 @@ describe('Button Component', () => {
 
     it('accepts custom aria attributes', () => {
       render(
-        <Button aria-label="Custom label" aria-describedby="description">
+        <Button aria-label={t('aria.ui.customLabel')} aria-describedby="description">
           Text
         </Button>
       )

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { useOnboarding, ChecklistItem } from '../../contexts/OnboardingContext';
 import clsx from 'clsx';
+import { t } from '@/i18n'
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   user: <User className="w-5 h-5" />,
@@ -307,7 +308,7 @@ function InlineChecklist({
           <button
             onClick={onDismiss}
             className="p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
-            aria-label="Dismiss"
+            aria-label={t('aria.account.dismiss')}
           >
             <X className="w-4 h-4" />
           </button>

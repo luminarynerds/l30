@@ -39,7 +39,7 @@ import {
   NotificationType,
   NotificationChannel,
 } from "../api/staff-outreach-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type TabId = "overview" | "partners" | "visits" | "checkouts" | "deposits" | "cards" | "templates" | "reports"
 
@@ -93,7 +93,7 @@ export default function StaffOutreachPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, user, navigate])
@@ -140,7 +140,7 @@ export default function StaffOutreachPage(): React.ReactElement {
     mutationFn: ({ ids, status }: { ids: number[]; status: PartnerStatus }) =>
       bulkUpdatePartnerStatus(ids, status),
     onSuccess: (data) => {
-      toast.success(`Updated ${data.updated_count} partner(s) to ${data.new_status}`)
+      toast.success(t('toast.staffOutreach.updatedUpdatedcountPartnersToNewstatus', { updatedcount: data.updated_count, newstatus: data.new_status }))
       setShowBulkActionModal(false)
       setSelectedPartners([])
       refetchEngagement()
@@ -186,7 +186,7 @@ export default function StaffOutreachPage(): React.ReactElement {
   const createTemplateMutation = useMutation({
     mutationFn: createNotificationTemplate,
     onSuccess: () => {
-      toast.success("Template created")
+      toast.success(t('toast.adminBanTracker.templateCreated'))
       setShowTemplateModal(false)
       setTemplateForm({
         name: "",
@@ -206,7 +206,7 @@ export default function StaffOutreachPage(): React.ReactElement {
     mutationFn: ({ id, data }: { id: number; data: Parameters<typeof updateNotificationTemplate>[1] }) =>
       updateNotificationTemplate(id, data),
     onSuccess: () => {
-      toast.success("Template updated")
+      toast.success(t('toast.adminBanTracker.templateUpdated'))
       setShowTemplateModal(false)
       setSelectedTemplate(null)
       refetchTemplates()
@@ -217,7 +217,7 @@ export default function StaffOutreachPage(): React.ReactElement {
   const deleteTemplateMutation = useMutation({
     mutationFn: deleteNotificationTemplate,
     onSuccess: () => {
-      toast.success("Template deleted")
+      toast.success(t('toast.adminBanTracker.templateDeleted'))
       refetchTemplates()
     },
     onError: (error: Error) => toast.error(error.message),
@@ -236,7 +236,7 @@ export default function StaffOutreachPage(): React.ReactElement {
     mutationFn: ({ start, end }: { start: string; end: string }) =>
       regenerateStatistics(start, end),
     onSuccess: () => {
-      toast.success("Statistics regenerated")
+      toast.success(t('toast.staffOutreach.statisticsRegenerated'))
       setShowReportModal(false)
     },
     onError: (error: Error) => toast.error(error.message),
@@ -321,7 +321,7 @@ export default function StaffOutreachPage(): React.ReactElement {
     }
     if (url) {
       window.open(url, "_blank", "noopener,noreferrer")
-      toast.success(`Exporting ${type}...`)
+      toast.success(t('toast.staffOutreach.exportingType', { type: type }))
     }
     setShowExportModal(false)
   }
@@ -612,8 +612,8 @@ export default function StaffOutreachPage(): React.ReactElement {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
                     <input
                       type="text"
-                      placeholder="Search partners..."
-                      aria-label="Search partners"
+                      placeholder={t('placeholder.staffOutreach.searchPartners')}
+                      aria-label={t('aria.staffOutreach.searchPartners')}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream"
@@ -1193,7 +1193,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     <textarea
                       value={cancellationReason}
                       onChange={(e) => setCancellationReason(e.target.value)}
-                      placeholder="Cancellation reason..."
+                      placeholder={t('placeholder.staffOutreach.cancellationReason')}
                       rows={3}
                       className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     />
@@ -1229,7 +1229,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                     <textarea
                       value={forfeitReason}
                       onChange={(e) => setForfeitReason(e.target.value)}
-                      placeholder="Reason for forfeiture..."
+                      placeholder={t('placeholder.staffOutreach.reasonForForfeiture')}
                       rows={3}
                       className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
                     />

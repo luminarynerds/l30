@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { BoardMeeting } from './MeetingsSection'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface MeetingFormProps {
   meeting?: BoardMeeting | null
@@ -133,7 +133,7 @@ export default function MeetingForm({
               onClick={onCancel}
               disabled={isLoading}
               className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-              aria-label="Close meeting form"
+              aria-label={t('aria.board.closeMeetingForm')}
             >
               <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
             </button>
@@ -144,7 +144,7 @@ export default function MeetingForm({
           {/* Title */}
           <div>
             <label htmlFor="meeting-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Meeting Title <span className="text-red-600" aria-label="required">*</span>
+              Meeting Title <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
             </label>
             <input
               ref={titleInputRef}
@@ -162,7 +162,7 @@ export default function MeetingForm({
                   ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                   : 'border-earth-200 dark:border-earth-700'
               } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
-              placeholder="Board Meeting - January 2026"
+              placeholder={t('placeholder.board.boardMeetingJanuary2026')}
             />
             {errors.title && (
               <p id="meeting-title-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.title}</p>
@@ -189,7 +189,7 @@ export default function MeetingForm({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="meeting-scheduled-date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Date <span className="text-red-600" aria-label="required">*</span>
+                Date <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <input
                 type="date"
@@ -287,7 +287,7 @@ export default function MeetingForm({
               disabled={isLoading}
               rows={3}
               className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-              placeholder="1. Opening remarks&#10;2. Approval of minutes&#10;3. Reports..."
+              placeholder={t('placeholder.board.1OpeningRemarks102Approval')}
             />
           </div>
 

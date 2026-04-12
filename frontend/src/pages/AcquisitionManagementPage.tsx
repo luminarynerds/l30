@@ -5,7 +5,7 @@ import { Plus, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { API_BASE as API_ROOT } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface Vendor {
@@ -66,7 +66,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
 
   useEffect(() => {
     if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
-      toast.error('Staff access required')
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       return
     }
     loadData()
@@ -124,7 +124,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
       const url = editingVendor ? `${API_BASE}/vendors/${editingVendor}` : `${API_BASE}/vendors`
       const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(vendorForm) })
       if (res.ok) {
-        toast.success(editingVendor ? 'Vendor updated' : 'Vendor added')
+        toast.success(editingVendor ? t('toast.acquisitionVendors.vendorUpdated') : t('toast.acquisitionManagement.vendorAdded'))
         setShowForm(false)
         loadData()
       }
@@ -139,7 +139,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
     if (!token) return
     try {
       await fetch(`${API_BASE}/vendors/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
-      toast.success('Vendor deleted')
+      toast.success(t('toast.acquisitionManagement.vendorDeleted'))
       setDeleteVendorConfirm(null)
       loadData()
     } catch {
@@ -168,7 +168,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
       const url = editingOrder ? `${API_BASE}/purchase-orders/${editingOrder}` : `${API_BASE}/purchase-orders`
       const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(orderForm) })
       if (res.ok) {
-        toast.success(editingOrder ? 'Order updated' : 'Order created')
+        toast.success(editingOrder ? t('toast.acquisitionManagement.orderUpdated') : t('toast.acquisitionManagement.orderCreated'))
         setShowForm(false)
         loadData()
       }
@@ -183,7 +183,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
     if (!token) return
     try {
       await fetch(`${API_BASE}/purchase-orders/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
-      toast.success('Order deleted')
+      toast.success(t('toast.acquisitionManagement.orderDeleted'))
       setDeleteOrderConfirm(null)
       loadData()
     } catch {
@@ -212,7 +212,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
       const url = editingFund ? `${API_BASE}/funds/${editingFund}` : `${API_BASE}/funds`
       const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(fundForm) })
       if (res.ok) {
-        toast.success(editingFund ? 'Fund updated' : 'Fund created')
+        toast.success(editingFund ? t('toast.acquisitionFunds.fundUpdated') : t('toast.acquisitionFunds.fundCreated'))
         setShowForm(false)
         loadData()
       }
@@ -260,10 +260,10 @@ export default function AcquisitionManagementPage(): React.ReactElement {
         ) : activeTab === 'vendors' ? (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-              <input type="text" placeholder="Search vendors..." value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} aria-label="Search vendors" className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+              <input type="text" placeholder={t('placeholder.acquisitionManagement.searchVendors')} value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} aria-label={t('aria.acquisitionManagement.searchVendors')} className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full" aria-label="Vendors list">
+              <table className="w-full" aria-label={t('aria.acquisitionManagement.vendorsList')}>
                 <thead className="bg-lsc-cream dark:bg-lsc-brown">
                   <tr>
                     <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Name</th>
@@ -368,18 +368,18 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {activeTab === 'vendors' ? `${editingVendor ? 'Edit' : 'Add'} Vendor` : activeTab === 'orders' ? `${editingOrder ? 'Edit' : 'Create'} Order` : `${editingFund ? 'Edit' : 'Create'} Fund`}
               </h2>
-              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full" aria-label="Close">
+              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full" aria-label={t('aria.authModals.close')}>
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={(e) => { e.preventDefault(); activeTab === 'vendors' ? saveVendor() : activeTab === 'orders' ? saveOrder() : saveFund(); }} className="p-6 space-y-4">
               {activeTab === 'vendors' && (
                 <>
-                  <input type="text" placeholder="Name *" value={vendorForm.name} onChange={(e) => setVendorForm({ ...vendorForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <input type="email" placeholder="Email *" value={vendorForm.email} onChange={(e) => setVendorForm({ ...vendorForm, email: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <input type="tel" placeholder="Phone" value={vendorForm.phone} onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
-                  <input type="text" placeholder="Address" value={vendorForm.address} onChange={(e) => setVendorForm({ ...vendorForm, address: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
-                  <select id="vendor-status-select" aria-label="Vendor status" value={vendorForm.status} onChange={(e) => setVendorForm({ ...vendorForm, status: e.target.value as 'active' | 'inactive' })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <input type="text" placeholder={t('placeholder.acquisitionManagement.name')} value={vendorForm.name} onChange={(e) => setVendorForm({ ...vendorForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <input type="email" placeholder={t('placeholder.acquisitionManagement.email')} value={vendorForm.email} onChange={(e) => setVendorForm({ ...vendorForm, email: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <input type="tel" placeholder={t('placeholder.acquisitionManagement.phone')} value={vendorForm.phone} onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="text" placeholder={t('placeholder.acquisitionManagement.address')} value={vendorForm.address} onChange={(e) => setVendorForm({ ...vendorForm, address: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <select id="vendor-status-select" aria-label={t('aria.acquisitionManagement.vendorStatus')} value={vendorForm.status} onChange={(e) => setVendorForm({ ...vendorForm, status: e.target.value as 'active' | 'inactive' })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                   </select>
@@ -387,8 +387,8 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               )}
               {activeTab === 'orders' && (
                 <>
-                  <input type="text" placeholder="PO Number *" value={orderForm.po_number} onChange={(e) => setOrderForm({ ...orderForm, po_number: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <select id="order-vendor-select" aria-label="Order vendor" value={orderForm.vendor_id} onChange={(e) => setOrderForm({ ...orderForm, vendor_id: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <input type="text" placeholder={t('placeholder.acquisitionManagement.poNumber')} value={orderForm.po_number} onChange={(e) => setOrderForm({ ...orderForm, po_number: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <select id="order-vendor-select" aria-label={t('aria.acquisitionManagement.orderVendor')} value={orderForm.vendor_id} onChange={(e) => setOrderForm({ ...orderForm, vendor_id: parseInt(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value={0}>Select Vendor</option>
                     {vendors.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -396,8 +396,8 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                       </option>
                     ))}
                   </select>
-                  <input type="number" placeholder="Total Amount *" value={orderForm.total_amount || ''} onChange={(e) => setOrderForm({ ...orderForm, total_amount: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <select id="order-status-select" aria-label="Order status" value={orderForm.status} onChange={(e) => setOrderForm({ ...orderForm, status: e.target.value as 'pending' | 'approved' | 'draft' | 'received' })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <input type="number" placeholder={t('placeholder.acquisitionManagement.totalAmount')} value={orderForm.total_amount || ''} onChange={(e) => setOrderForm({ ...orderForm, total_amount: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <select id="order-status-select" aria-label={t('aria.acquisitionManagement.orderStatus')} value={orderForm.status} onChange={(e) => setOrderForm({ ...orderForm, status: e.target.value as 'pending' | 'approved' | 'draft' | 'received' })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                     <option value="draft">Draft</option>
                     <option value="pending">Pending</option>
                     <option value="approved">Approved</option>
@@ -407,9 +407,9 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               )}
               {activeTab === 'funds' && (
                 <>
-                  <input type="text" placeholder="Fund Name *" value={fundForm.name} onChange={(e) => setFundForm({ ...fundForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
-                  <input type="number" placeholder="Balance" value={fundForm.balance || ''} onChange={(e) => setFundForm({ ...fundForm, balance: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
-                  <input type="number" placeholder="Allocated" value={fundForm.allocated || ''} onChange={(e) => setFundForm({ ...fundForm, allocated: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="text" placeholder={t('placeholder.acquisitionManagement.fundName')} value={fundForm.name} onChange={(e) => setFundForm({ ...fundForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <input type="number" placeholder={t('placeholder.acquisitionManagement.balance')} value={fundForm.balance || ''} onChange={(e) => setFundForm({ ...fundForm, balance: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="number" placeholder={t('placeholder.acquisitionManagement.allocated')} value={fundForm.allocated || ''} onChange={(e) => setFundForm({ ...fundForm, allocated: parseFloat(e.target.value) })} className="w-full px-4 py-2 rounded-xl border border-lsc-border bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
                 </>
               )}
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border">

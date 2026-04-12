@@ -14,7 +14,7 @@ import {
   Plus,
   ArrowRight,
 } from 'lucide-react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Equipment {
   id: string
@@ -162,7 +162,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
 
   const handleReservationSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    toast.success('Visit the main Makerspace page to book equipment')
+    toast.success(t('toast.youthMakerspace.visitTheMainMakerspacePage'))
     setShowReservationForm(false)
   }
 

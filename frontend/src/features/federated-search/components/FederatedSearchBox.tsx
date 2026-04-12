@@ -22,6 +22,7 @@ import * as api from '../services/federatedSearchApi'
 import { useRecentSearches } from '@/hooks/useRecentSearches'
 import { SuggestionsSkeleton } from './SuggestionsSkeleton'
 import type { SearchSource } from '../types/federated-search.types'
+import { t } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -290,7 +291,7 @@ export function FederatedSearchBox({
                 'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent',
                 'placeholder:text-earth-600 dark:text-earth-300 dark:placeholder:text-earth-400'
               )}
-              aria-label="Search query"
+              aria-label={t('aria.federated-search.searchQuery')}
               aria-autocomplete="list"
               aria-controls={showSuggestionsDropdown ? 'search-suggestions' : undefined}
               aria-expanded={showSuggestionsDropdown}
@@ -307,7 +308,7 @@ export function FederatedSearchBox({
                 type="button"
                 onClick={handleClear}
                 className="absolute right-3 p-1 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange rounded"
-                aria-label="Clear search query"
+                aria-label={t('aria.federated-search.clearSearchQuery')}
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>

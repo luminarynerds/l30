@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Shield, AlertTriangle, CheckCircle, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { submitDmcaNotice, type DmcaNoticeResponse } from '@/api/dmca-api'
 // StaffLayout removed — this is a public-facing page at /indie/dmca
 
@@ -190,7 +190,7 @@ export default function DmcaNoticePage() {
               name="original_work_url"
               value={form.original_work_url}
               onChange={handleChange}
-              placeholder="https://"
+              placeholder={t('placeholder.admin.https')}
               className={inputClass}
             />
           </div>

@@ -32,7 +32,7 @@ import {
   type PatronMessage,
 } from "../../../../api/patron-communication-api"
 import type { CommunicationSubTab } from "../types"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface PatronCommunicationTabProps {
   patronId: number
@@ -161,7 +161,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
               <textarea
                 value={comm.noteContent}
                 onChange={(e) => comm.setNoteContent(e.target.value)}
-                placeholder="Enter note content..."
+                placeholder={t('placeholder.patronCommunicationTab.enterNoteContent')}
                 rows={4}
                 className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent resize-none"
               />
@@ -449,7 +449,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
               type="text"
               value={comm.messageSubject}
               onChange={(e) => comm.setMessageSubject(e.target.value)}
-              placeholder="Message subject..."
+              placeholder={t('placeholder.staffPatronSegmentation.messageSubject')}
               className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent"
             />
           </div>
@@ -462,7 +462,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
             <textarea
               value={comm.messageBody}
               onChange={(e) => comm.setMessageBody(e.target.value)}
-              placeholder="Type your message..."
+              placeholder={t('placeholder.askLibrarian.typeYourMessage')}
               rows={6}
               className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:ring-2 focus:ring-lsc-accent focus:border-transparent resize-none"
             />

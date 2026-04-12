@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { learningAPI, type QuizQuestion, type QuizResult } from '@/api/learning-api';
 import { CheckCircle, XCircle, AlertCircle } from 'lucide-react';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface QuizComponentProps {
   lessonId: number;
@@ -62,7 +62,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
       setState('results');
       onSuccess?.(response.score, response.percentage, response.passed);
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Failed to submit quiz');
+      toast.error(error instanceof Error ? error.message : t('toast.learning.failedToSubmitQuiz'));
     } finally {
       setSubmitting(false);
     }

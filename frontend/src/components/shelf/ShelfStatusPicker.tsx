@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { BookOpen, Clock, Pause, CheckCircle, XCircle, Trash2 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
+import { t } from '@/i18n'
 
 const STATUS_OPTIONS: { key: ShelfStatus; label: string; icon: typeof Clock; color: string }[] = [
   { key: 'want_to_read', label: 'Want to Read', icon: Clock, color: 'text-blue-500 dark:text-blue-400' },
@@ -65,7 +66,7 @@ export default function ShelfStatusPicker({
       <div
         ref={ref}
         role="listbox"
-        aria-label="Choose shelf status"
+        aria-label={t('aria.shelf.chooseShelfStatus')}
         className={clsx(
           isSheet
             ? 'fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-lsc-white dark:bg-earth-800 shadow-lg p-4 pb-8 animate-slide-up'

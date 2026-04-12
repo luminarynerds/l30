@@ -6,6 +6,7 @@ import { useFormModal } from '../hooks/useFormModal'
 import { Modal } from './ui/Modal'
 import { USER_ROLES, USER_STATUS_OPTIONS } from '../constants/userManagement'
 import { notifySuccess, TOAST_MESSAGES } from '../utils/toastNotifications'
+import { t } from '@/i18n'
 
 interface EditUserModalProps {
   user: AdminUser
@@ -97,7 +98,7 @@ export default function EditUserModal({
             name="first_name"
             value={form.formData.first_name}
             onChange={form.handleChange}
-            placeholder="John"
+            placeholder={t('placeholder.addUserModal.john')}
             className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
           />
         </div>
@@ -113,7 +114,7 @@ export default function EditUserModal({
             name="last_name"
             value={form.formData.last_name}
             onChange={form.handleChange}
-            placeholder="Doe"
+            placeholder={t('placeholder.addUserModal.doe')}
             className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
           />
         </div>
@@ -121,7 +122,7 @@ export default function EditUserModal({
         {/* Role */}
         <div>
           <label htmlFor="edit-user-role" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-            Role <span className="text-red-600" aria-label="required">*</span>
+            Role <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
           </label>
           <select
             id="edit-user-role"

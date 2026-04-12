@@ -9,6 +9,7 @@ import type { FormatVariant } from '../hooks/useRelatedFormats'
 import type { HoldPositionInfo } from '../hooks/useHoldPosition'
 import { getStatusConfig } from '../utils/catalogItemUtils'
 import { WaitlistTimeline } from './WaitlistTimeline'
+import { t } from '@/i18n'
 
 interface FormatTabsProps {
   currentItem: CatalogItem
@@ -84,7 +85,7 @@ export function FormatTabs({
 
   const handlePlaceHoldOrWaitlist = useCallback(() => {
     if (!isLoggedIn) {
-      toast.error('Sign in to place a hold or join the waitlist')
+      toast.error(t('toast.formatTabs.signInToPlaceA'))
       return
     }
     onPlaceHold()
@@ -92,7 +93,7 @@ export function FormatTabs({
 
   const handleBorrowEbook = useCallback(() => {
     if (!isLoggedIn) {
-      toast.error('Sign in to borrow this ebook')
+      toast.error(t('toast.formatTabs.signInToBorrowThis'))
       return
     }
     onBorrowEbook()
@@ -113,7 +114,7 @@ export function FormatTabs({
       {!singleFormat && (
         <div
           role="tablist"
-          aria-label="Available formats"
+          aria-label={t('aria.formatTabs.availableFormats')}
           className="flex gap-1 border-b border-lsc-border dark:border-earth-700 mb-4 overflow-x-auto"
         >
           {formats.map((format, idx) => (
@@ -136,7 +137,7 @@ export function FormatTabs({
             >
               {format.label}
               {format.status === 'available' && (
-                <span className="ml-1.5 inline-block w-2 h-2 bg-green-500 rounded-full" aria-label="available" />
+                <span className="ml-1.5 inline-block w-2 h-2 bg-green-500 rounded-full" aria-label={t('aria.formatTabs.available')} />
               )}
             </button>
           ))}

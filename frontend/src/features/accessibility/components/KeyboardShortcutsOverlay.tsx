@@ -10,6 +10,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import FocusTrap from 'focus-trap-react';
 import { X, Keyboard } from 'lucide-react';
+import { t } from '@/i18n'
 
 interface KeyboardShortcut {
   keys: string[];
@@ -163,7 +164,7 @@ export function KeyboardShortcutsOverlay({
             type="button"
             onClick={handleClose}
             className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 rounded-lg transition-colors"
-            aria-label="Close keyboard shortcuts"
+            aria-label={t('aria.accessibility.closeKeyboardShortcuts')}
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>

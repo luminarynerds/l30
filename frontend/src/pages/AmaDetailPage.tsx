@@ -30,6 +30,7 @@ import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { fetchApi, type RequestOptions } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
+import { t } from '@/i18n'
 
 // ---------------------------------------------------------------------------
 // Types — mirrors MetisLib Pydantic schemas
@@ -364,12 +365,12 @@ function QuestionForm({
     mutationFn: () => submitQuestion(sessionId, text.trim(), user?.first_name),
     onSuccess: () => {
       setText('')
-      toast.success('Question submitted')
+      toast.success(t('toast.amaDetail.questionSubmitted'))
       onSubmitted()
       if (textareaRef.current) textareaRef.current.focus()
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Could not submit question')
+      toast.error(err.message || t('toast.amaDetail.couldNotSubmitQuestion'))
     },
   })
 
@@ -412,7 +413,7 @@ function QuestionForm({
         id="ama-question"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="What would you like to ask?"
+        placeholder={t('placeholder.amaDetail.whatWouldYouLike')}
         maxLength={maxLength}
         rows={3}
         className={clsx(
@@ -592,7 +593,7 @@ export default function AmaDetailPage(): React.ReactElement {
   const handleUpvote = useCallback(
     async (questionId: number) => {
       if (!user) {
-        toast.error('Sign in to upvote')
+        toast.error(t('toast.amaDetail.signInToUpvote'))
         return
       }
       setUpvotingId(questionId)
@@ -601,7 +602,7 @@ export default function AmaDetailPage(): React.ReactElement {
         // Refetch to get updated state
         await refetch()
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Could not toggle upvote')
+        toast.error(err instanceof Error ? err.message : t('toast.amaDetail.couldNotToggleUpvote'))
       } finally {
         setUpvotingId(null)
       }
@@ -792,7 +793,7 @@ export default function AmaDetailPage(): React.ReactElement {
 
       {/* Question form (only when accepting questions) */}
       {canAsk && (
-        <section aria-label="Submit a question">
+        <section aria-label={t('aria.amaDetail.submitAQuestion')}>
           <QuestionForm
             sessionId={id}
             user={user}
@@ -803,7 +804,7 @@ export default function AmaDetailPage(): React.ReactElement {
       )}
 
       {/* Questions list */}
-      <section aria-label="Questions and answers">
+      <section aria-label={t('aria.amaDetail.questionsAndAnswers')}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             Questions

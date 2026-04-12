@@ -28,7 +28,7 @@ import {
   type ProgramSummary,
   type EventSummary,
 } from '@/api/marketing-hub-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface AIContentGeneratorProps {
@@ -130,7 +130,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
       try {
         await navigator.clipboard.writeText(result.generated_text)
         setCopied(true)
-        toast.success('Copied to clipboard')
+        toast.success(t('toast.copiedToClipboard'))
         setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION_MS)
       } catch {
         toast.error(t('components.marketing.aIContentGenerator.failedToCopyToClipboard'))

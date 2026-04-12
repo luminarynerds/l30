@@ -16,7 +16,7 @@ import {
   type Relationship,
   type TimelineEvent,
 } from '@/api/genealogy-research-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface FamilyTreePageProps {
   projectId: number
@@ -92,7 +92,7 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
   async function handleDeleteRelationship(relId: number) {
     try {
       await relationshipsApi.delete(projectId, relId)
-      toast.success('Relationship removed')
+      toast.success(t('toast.familyTree.relationshipRemoved'))
       loadTree()
     } catch {
       toast.error(t('familyTree.failedToRemoveRelationship'))
@@ -780,7 +780,7 @@ function EditPersonModal({ projectId, person, onClose, onSaved }: {
     try {
       setSaving(true)
       await personsApi.update(projectId, person.id, formData as Partial<Person>)
-      toast.success('Person updated')
+      toast.success(t('toast.familyTree.personUpdated'))
       onSaved()
     } catch {
       toast.error(t('familyTree.failedToUpdatePerson'))
@@ -906,7 +906,7 @@ function AddRelationshipModal({ projectId, anchorPersonId, persons, onClose, onC
         ...(relationshipType === 'spouse' && marriageDate ? { marriage_date: marriageDate } : {}),
         ...(relationshipType === 'spouse' && marriagePlace ? { marriage_place: marriagePlace } : {}),
       })
-      toast.success('Relationship created')
+      toast.success(t('toast.familyTree.relationshipCreated'))
       onCreated()
     } catch {
       toast.error(t('familyTree.failedToCreateRelationship'))
@@ -962,7 +962,7 @@ function AddRelationshipModal({ projectId, anchorPersonId, persons, onClose, onC
               <div>
                 <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Marriage Date</label>
                 <input type="text" value={marriageDate} onChange={e => setMarriageDate(e.target.value)}
-                  placeholder="e.g., 12 Jun 1878"
+                  placeholder={t('placeholder.familyTree.eg12Jun1878')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
               </div>
               <div>
@@ -1044,27 +1044,27 @@ function AddTimelineEventModal({ projectId, personId, onClose, onCreated }: {
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Title *</label>
             <input type="text" value={formData.title} onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
-              placeholder="e.g., Born in County Kerry, Ireland"
+              placeholder={t('placeholder.familyTree.egBornInCounty')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Date</label>
               <input type="text" value={formData.event_date} onChange={e => setFormData(p => ({ ...p, event_date: e.target.value }))}
-                placeholder="e.g., 15 Mar 1845"
+                placeholder={t('placeholder.familyTree.eg15Mar1845')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Location</label>
               <input type="text" value={formData.location} onChange={e => setFormData(p => ({ ...p, location: e.target.value }))}
-                placeholder="City, County, Country"
+                placeholder={t('placeholder.familyTree.cityCountyCountry')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Description</label>
             <textarea value={formData.description} onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
-              rows={2} placeholder="Additional details..."
+              rows={2} placeholder={t('placeholder.familyTree.additionalDetails')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
           </div>
         </div>

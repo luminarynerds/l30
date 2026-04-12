@@ -31,6 +31,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { fetchApi } from '@/lib/api-client'
+import { t } from '@/i18n'
 
 interface ResolutionAction {
   action_type: string
@@ -133,7 +134,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
 
   const handleActionClick = async (action: ResolutionAction) => {
     if (action.required_input && !inputValue && !inputAmount) {
-      toast.error(`Please enter ${action.required_input}`)
+      toast.error(t('toast.circulation.pleaseEnterRequiredinput', { requiredinput: action.required_input }))
       return
     }
 
@@ -155,10 +156,10 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
         setInputValue('')
         setInputAmount(null)
       } else {
-        toast.error(result.message || 'Action failed')
+        toast.error(result.message || t('toast.circulation.actionFailed'))
       }
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Action failed')
+      toast.error(error instanceof Error ? error.message : t('toast.circulation.actionFailed'))
     } finally {
       setActionLoading(null)
     }
@@ -320,7 +321,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                       <input
                         type="number"
                         step="0.01"
-                        placeholder="$0.00"
+                        placeholder={t('placeholder.circulation.000')}
                         value={inputAmount ?? ''}
                         onChange={(e) =>
                           setInputAmount(
@@ -338,7 +339,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g., Library error, Hardship"
+                        placeholder={t('placeholder.circulation.egLibraryErrorHardship')}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
                         className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
@@ -352,7 +353,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g., Staff discretion, Exception approved"
+                        placeholder={t('placeholder.circulation.egStaffDiscretionException')}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
                         className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
@@ -366,7 +367,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g., ID verified, Renewal processed"
+                        placeholder={t('placeholder.circulation.egIdVerifiedRenewal')}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
                         className="w-full px-2 py-1 text-sm border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"

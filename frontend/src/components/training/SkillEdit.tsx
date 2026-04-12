@@ -3,7 +3,7 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import type { Skill, ProficiencyLevel } from './types';
 import { skillsApi } from './api';
 import { Modal } from '../ui/Modal';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Props {
   isOpen: boolean;
@@ -166,7 +166,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, name: e.target.value }))
               }
-              placeholder="e.g., Reference Interview Techniques"
+              placeholder={t('placeholder.training.egReferenceInterviewTechniques')}
               className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             {errors.name && (
@@ -201,7 +201,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, category: e.target.value }))
               }
-              placeholder="e.g., Circulation, Reference, Technical Services"
+              placeholder={t('placeholder.training.egCirculationReferenceTechnical')}
               className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             {errors.category && (

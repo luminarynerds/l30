@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import React, { useRef, useState } from 'react'
 import { usePanicAlert } from '@/contexts/PanicAlertContext'
+import { t } from '@/i18n'
 
 interface DiscretePanicButtonProps {
   /**
@@ -168,7 +169,7 @@ export const DiscretePanicButton: React.FC<DiscretePanicButtonProps> = ({
       onTouchEnd={handleTouchEnd}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleMouseDown() } }}
       onKeyUp={(e) => { if (e.key === 'Enter' || e.key === ' ') handleMouseUp() }}
-      aria-label="Help"
+      aria-label={t('aria.discretePanicButton.help')}
       title={
         requireHold
           ? 'Hold this button to request help'

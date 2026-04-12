@@ -6,7 +6,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { validateRegistration, validateEmail, validatePassword, validateName, validatePhone } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import GoogleSignInButton from '@/components/GoogleSignInButton'
 import { getAccessToken } from '@/utils/tokenStore'
@@ -508,7 +508,7 @@ export default function RegisterPage(): React.ReactElement {
           /* Registration Form */
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
             {/* Step Indicator */}
-            <nav aria-label="Registration progress" className="flex items-center justify-center gap-3 mb-6">
+            <nav aria-label={t('aria.register.registrationProgress')} className="flex items-center justify-center gap-3 mb-6">
               <div
                 className={`flex items-center gap-2 ${registrationStep === 1 ? 'text-lsc-orange font-medium' : 'text-green-600'}`}
                 {...(registrationStep === 1 ? { 'aria-current': 'step' as const } : {})}
@@ -559,7 +559,7 @@ export default function RegisterPage(): React.ReactElement {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-                    {t('auth.firstName')} <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.firstName')} <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -592,7 +592,7 @@ export default function RegisterPage(): React.ReactElement {
 
                 <div>
                   <label htmlFor="last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-                    {t('auth.lastName')} <span className="text-red-600" aria-label="required">*</span>
+                    {t('auth.lastName')} <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -626,7 +626,7 @@ export default function RegisterPage(): React.ReactElement {
               {/* Email */}
               <div>
                 <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-                  {t('auth.emailAddress')} <span className="text-red-600" aria-label="required">*</span>
+                  {t('auth.emailAddress')} <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -692,7 +692,7 @@ export default function RegisterPage(): React.ReactElement {
               {/* Password */}
               <div>
                 <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-                  {t('auth.createPassword')} <span className="text-red-600" aria-label="required">*</span>
+                  {t('auth.createPassword')} <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <div className="relative">
                   <input

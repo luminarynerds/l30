@@ -6,7 +6,7 @@ import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface PlatformSettings {
   commission_rate: number
@@ -57,11 +57,11 @@ export default function AdminIndieSettingsPage() {
     mutationFn: (updates: Partial<typeof form>) =>
       api.put(`${API_BASE}/indie/admin/settings`, updates),
     onSuccess: () => {
-      toast.success('Settings updated')
+      toast.success(t('toast.settingsUpdated'))
       queryClient.invalidateQueries({ queryKey: ['indie-admin-settings'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update settings')
+      toast.error(err instanceof Error ? err.message : t('toast.adminSiteSettings.failedToUpdateSettings'))
     },
   })
 

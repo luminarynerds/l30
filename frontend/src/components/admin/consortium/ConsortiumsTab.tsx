@@ -17,6 +17,7 @@ import {
   type ConsortiumCreate,
   type ConsortiumDetail,
 } from '../../../api/consortium-api'
+import { t } from '@/i18n'
 
 function ConsortiumsTab({
   token,
@@ -49,7 +50,7 @@ function ConsortiumsTab({
       const data = await listConsortiums(false)
       setConsortiums(data)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load consortiums')
+      toast.error(err instanceof Error ? err.message : t('toast.admin.failedToLoadConsortiums'))
     } finally {
       setLoading(false)
     }
@@ -67,17 +68,17 @@ function ConsortiumsTab({
     try {
       if (editingId) {
         await updateConsortium(token, editingId, formData)
-        toast.success('Consortium updated')
+        toast.success(t('toast.admin.consortiumUpdated'))
       } else {
         await createConsortium(token, formData)
-        toast.success('Consortium created')
+        toast.success(t('toast.admin.consortiumCreated'))
       }
       setShowForm(false)
       setEditingId(null)
       setFormData({ code: '', name: '' })
       loadConsortiums()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save consortium')
+      toast.error(err instanceof Error ? err.message : t('toast.admin.failedToSaveConsortium'))
     } finally {
       setIsSubmitting(false)
     }
@@ -105,7 +106,7 @@ function ConsortiumsTab({
       const details = await getConsortium(consortiumId)
       onSelectConsortium(details)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load consortium details')
+      toast.error(err instanceof Error ? err.message : t('toast.admin.failedToLoadConsortiumDetails'))
     }
   }
 
@@ -193,7 +194,7 @@ function ConsortiumsTab({
                 <button
                   onClick={() => handleEdit(consortium)}
                   className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
-                  aria-label="Edit consortium"
+                  aria-label={t('aria.admin.editConsortium')}
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
@@ -291,7 +292,7 @@ function ConsortiumsTab({
                   value={formData.website || ''}
                   onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                   className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                  placeholder="https://"
+                  placeholder={t('placeholder.admin.https')}
                 />
               </div>
               <div>

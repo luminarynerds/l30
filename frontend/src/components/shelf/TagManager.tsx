@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { X, Pencil, Trash2, Check } from 'lucide-react'
+import { t } from '@/i18n'
 
 interface TagManagerProps {
   tags: string[]
@@ -43,7 +44,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
       {/* Panel */}
       <div
         role="dialog"
-        aria-label="Manage tags"
+        aria-label={t('aria.shelf.manageTags')}
         className="fixed bottom-0 left-0 right-0 z-50 bg-lsc-white dark:bg-earth-800 rounded-t-2xl shadow-lg max-h-[70vh] overflow-y-auto sm:max-w-md sm:mx-auto sm:bottom-8 sm:rounded-xl"
       >
         {/* Header */}
@@ -53,7 +54,7 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
           </h2>
           <button
             onClick={onClose}
-            aria-label="Close tag manager"
+            aria-label={t('aria.shelf.closeTagManager')}
             className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -85,14 +86,14 @@ export default function TagManager({ tags, open, onClose, onRename, onDelete }: 
                       />
                       <button
                         onClick={submitEdit}
-                        aria-label="Save tag name"
+                        aria-label={t('aria.shelf.saveTagName')}
                         className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-700"
                       >
                         <Check className="w-4 h-4" aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => setEditingTag(null)}
-                        aria-label="Cancel editing"
+                        aria-label={t('aria.shelf.cancelEditing')}
                         className="text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
                       >
                         <X className="w-4 h-4" aria-hidden="true" />

@@ -24,7 +24,7 @@ import {
   AccessibleChartWrapper,
 } from "../components/charts/AccessibleChartWrapper"
 import { useMakerspaceColors, useChartColors, useChartTooltipStyle, getColor } from "../hooks/useChartColors"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Resource types for filtering
 const RESOURCE_TYPES = [
@@ -101,7 +101,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
 
   const handleApplyFilters = () => {
     setAppliedFilters({ ...filters })
-    toast.success("Filters applied")
+    toast.success(t('toast.circulationReports.filtersApplied'))
   }
 
   const handleResetFilters = () => {
@@ -112,7 +112,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
     }
     setFilters(defaultFilters)
     setAppliedFilters(defaultFilters)
-    toast.success("Filters reset")
+    toast.success(t('toast.circulationReports.filtersReset'))
   }
 
   const removeFilter = (filterKey: keyof Filters) => {

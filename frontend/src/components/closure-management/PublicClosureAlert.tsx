@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import React, { useEffect, useState } from 'react'
 import { AlertCircle, X } from 'lucide-react'
+import { t } from '@/i18n'
 
 interface BranchClosure {
   id: number
@@ -84,7 +85,7 @@ export const PublicClosureAlert: React.FC<PublicClosureAlertProps> = ({
           <button
             onClick={() => setIsVisible(false)}
             className="text-red-100 hover:text-white transition flex-shrink-0"
-            aria-label="Dismiss"
+            aria-label={t('aria.account.dismiss')}
           >
             <X className="w-5 h-5" />
           </button>

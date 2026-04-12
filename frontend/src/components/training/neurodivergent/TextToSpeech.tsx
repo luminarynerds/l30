@@ -5,7 +5,7 @@
 import { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { Volume2, VolumeX, Play, Pause, RotateCcw } from 'lucide-react';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface TextToSpeechProps {
   text: string;
@@ -66,7 +66,7 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
       <button
         onClick={() => onToggle?.(true)}
         className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-cream/90 dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream rounded-xl transition-colors"
-        aria-label="Enable text-to-speech"
+        aria-label={t('aria.training.enableTexttospeech')}
       >
         <VolumeX aria-hidden="true" className="w-4 h-4" />
         <span>Enable Read-Aloud</span>
@@ -93,7 +93,7 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
       </button>
 
       {isPlaying && (
-        <button onClick={stop} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl transition-colors" aria-label="Stop">
+        <button onClick={stop} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl transition-colors" aria-label={t('aria.training.stop')}>
           <RotateCcw aria-hidden="true" className="w-4 h-4" />
         </button>
       )}
@@ -101,7 +101,7 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
       <button
         onClick={() => { stop(); onToggle?.(false); }}
         className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl transition-colors"
-        aria-label="Disable text-to-speech"
+        aria-label={t('aria.training.disableTexttospeech')}
       >
         <VolumeX aria-hidden="true" className="w-4 h-4" />
       </button>

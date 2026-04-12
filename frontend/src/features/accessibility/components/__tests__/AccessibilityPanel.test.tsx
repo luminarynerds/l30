@@ -3,6 +3,7 @@ import { render } from "@testing-library/react"
 import { screen, within } from "@testing-library/react"
 import { axe } from 'jest-axe'
 import userEvent from '@testing-library/user-event'
+import { t } from '@/i18n'
 
 // Component interfaces - to be implemented
 interface KeyboardShortcut {
@@ -37,7 +38,7 @@ const AccessibilityPanel = ({
   return (
     <div
       role="dialog"
-      aria-label="Keyboard Shortcuts"
+      aria-label={t('aria.accessibility.keyboardShortcuts')}
       aria-modal="true"
       className="accessibility-panel"
     >
@@ -46,7 +47,7 @@ const AccessibilityPanel = ({
           <h2 id="shortcuts-title">Keyboard Shortcuts</h2>
           <button
             onClick={onClose}
-            aria-label="Close keyboard shortcuts panel"
+            aria-label={t('aria.accessibility.closeKeyboardShortcutsPanel')}
             className="close-button"
           >
             ×

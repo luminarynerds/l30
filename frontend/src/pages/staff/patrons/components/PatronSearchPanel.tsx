@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 import { Search, Filter, Loader2 } from "lucide-react"
 import { useAdaptiveDebounce } from "../../../../hooks/useAdaptiveDebounce"
 import type { StatusFilter } from "../types"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface PatronSearchPanelProps {
   searchQuery: string
@@ -57,7 +57,7 @@ export function PatronSearchPanel({
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
             placeholder={t('patronSearchPanel.searchByNameEmailOr')}
-            aria-label="Search patrons"
+            aria-label={t('aria.homeDeliveryManagement.searchPatrons')}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
           />
           {isSearching && (

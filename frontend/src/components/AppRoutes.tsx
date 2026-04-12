@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 import ErrorBoundary from './ErrorBoundary'
 import Layout from './Layout'
 import ScrollToTop from './ScrollToTop'
@@ -27,7 +27,7 @@ function RouteLoadingFallback() {
   const { t } = useTranslation()
 
   return (
-    <div className="min-h-[50vh] px-4 py-8 max-w-5xl mx-auto" role="status" aria-label="Loading page" aria-live="polite">
+    <div className="min-h-[50vh] px-4 py-8 max-w-5xl mx-auto" role="status" aria-label={t('aria.appRoutes.loadingPage')} aria-live="polite">
       <div className="h-8 w-64 bg-earth-200 dark:bg-earth-700 rounded-lg mb-6 motion-safe:animate-pulse" aria-hidden="true" />
       <div className="space-y-4" aria-hidden="true">
         <div className="h-4 w-full bg-earth-100 dark:bg-earth-800 rounded motion-safe:animate-pulse" />

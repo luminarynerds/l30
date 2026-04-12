@@ -8,7 +8,7 @@ import type { AgeGroupLimits, AgeGroupLimitConfig } from '../api/organization-fe
 import { applyFeaturePreset } from '../api/organization-features-api';
 import { StaffLayout } from '../components/staff/StaffLayout';
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function AdminOrganizationFeaturesPage() {
   const { t } = useTranslation()
@@ -31,9 +31,9 @@ export default function AdminOrganizationFeaturesPage() {
       setApplyingPreset(true);
       await applyFeaturePreset(preset);
       await refetch();
-      toast.success(`"${label}" preset applied successfully`);
+      toast.success(t('toast.adminOrganizationFeatures.labelPresetAppliedSuccessfully', { label: label }));
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Failed to apply preset');
+      toast.error(error instanceof Error ? error.message : t('toast.adminOrganizationFeatures.failedToApplyPreset'));
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setApplyingPreset(false);
@@ -92,7 +92,7 @@ export default function AdminOrganizationFeaturesPage() {
       toast.success(t('admin.adminOrganizationFeatures.organizationFeaturesUpdatedSuccessfully'));
       setReason('');
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update organization features');
+      toast.error(error instanceof Error ? error.message : t('toast.adminOrganizationFeatures.failedToUpdateOrganizationFeatures'));
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setSaving(false);

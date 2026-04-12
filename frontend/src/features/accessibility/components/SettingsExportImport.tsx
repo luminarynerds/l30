@@ -13,6 +13,7 @@ import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
 import { COPY_FEEDBACK_DURATION_MS, SUCCESS_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
+import { t } from '@/i18n'
 
 interface SettingsExportImportProps {
   /** Callback when settings are imported */
@@ -232,7 +233,7 @@ export function SettingsExportImport({
         <button
           onClick={handleExport}
           className="flex items-center gap-2 px-3 py-2 text-sm bg-earth-100 dark:bg-earth-800 hover:bg-earth-200 dark:hover:bg-earth-700 rounded-lg transition-colors"
-          aria-label="Export accessibility settings"
+          aria-label={t('aria.accessibility.exportAccessibilitySettings')}
         >
           <Download className="w-4 h-4" aria-hidden="true" />
           Export
@@ -247,7 +248,7 @@ export function SettingsExportImport({
             accept=".json"
             onChange={handleFileImport}
             className="sr-only"
-            aria-label="Import accessibility settings file"
+            aria-label={t('aria.accessibility.importAccessibilitySettingsFile')}
           />
         </label>
       </div>
@@ -269,7 +270,7 @@ export function SettingsExportImport({
         <button
           onClick={handleExport}
           className="flex items-center gap-2 px-4 py-2 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 rounded-lg transition-colors text-sm font-medium"
-          aria-label="Export accessibility settings to file"
+          aria-label={t('aria.accessibility.exportAccessibilitySettingsToFile')}
         >
           <Download className="w-4 h-4" aria-hidden="true" />
           Export to File
@@ -285,7 +286,7 @@ export function SettingsExportImport({
             accept=".json"
             onChange={handleFileImport}
             className="sr-only"
-            aria-label="Select accessibility settings file to import"
+            aria-label={t('aria.accessibility.selectAccessibilitySettingsFileTo')}
           />
         </label>
 

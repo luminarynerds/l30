@@ -9,7 +9,7 @@ import {
   FileText, Video, HelpCircle, Beaker, FlaskConical,
   GripVertical, Check, X
 } from "lucide-react";
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells';
 
 type LessonType = 'article' | 'video' | 'quiz' | 'sandbox' | 'lab';
@@ -169,11 +169,11 @@ export default function AdminLessonEditorPage() {
         await saveQuizQuestions();
       }
 
-      toast.success("Lesson saved");
+      toast.success(t('toast.adminLessonEditor.lessonSaved'));
       navigate(`/admin/courses/${courseId}/edit`);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { detail?: string } } };
-      toast.error(error.response?.data?.detail || "Failed to save lesson");
+      toast.error(error.response?.data?.detail || t('toast.adminLessonEditor.failedToSaveLesson'));
     } finally {
       setSaving(false);
     }
@@ -384,7 +384,7 @@ export default function AdminLessonEditorPage() {
                 type="text"
                 value={lesson.sensory_notes}
                 onChange={(e) => setLesson({ ...lesson, sensory_notes: e.target.value })}
-                placeholder="e.g., loud audio"
+                placeholder={t('placeholder.adminLessonEditor.egLoudAudio')}
                 className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
@@ -436,7 +436,7 @@ export default function AdminLessonEditorPage() {
                   type="url"
                   value={(lesson.content.video_url as string) || ''}
                   onChange={(e) => updateContent('video_url', e.target.value)}
-                  placeholder="https://youtube.com/watch?v=... or https://vimeo.com/..."
+                  placeholder={t('placeholder.adminLessonEditor.httpsyoutubecomwatchvOrHttpsvimeocom')}
                   className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -501,7 +501,7 @@ export default function AdminLessonEditorPage() {
                             rows={2}
                             value={question.question_text}
                             onChange={(e) => updateQuestion(qIndex, 'question_text', e.target.value)}
-                            placeholder="Enter your question..."
+                            placeholder={t('placeholder.adminLessonEditor.enterYourQuestion')}
                             className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                           />
                         </div>
@@ -604,7 +604,7 @@ export default function AdminLessonEditorPage() {
                   rows={8}
                   value={(lesson.content.starter_code as string) || ''}
                   onChange={(e) => updateContent('starter_code', e.target.value)}
-                  placeholder="// Starter code or template..."
+                  placeholder={t('placeholder.adminLessonEditor.starterCodeOrTemplate')}
                   className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
                 />
               </div>
@@ -616,7 +616,7 @@ export default function AdminLessonEditorPage() {
                   rows={8}
                   value={(lesson.content.solution as string) || ''}
                   onChange={(e) => updateContent('solution', e.target.value)}
-                  placeholder="// Expected solution..."
+                  placeholder={t('placeholder.adminLessonEditor.expectedSolution')}
                   className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
                 />
               </div>
@@ -651,7 +651,7 @@ export default function AdminLessonEditorPage() {
                   type="url"
                   value={lesson.visual_aid_url}
                   onChange={(e) => setLesson({ ...lesson, visual_aid_url: e.target.value })}
-                  placeholder="https://..."
+                  placeholder={t('placeholder.admin.https1')}
                   className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -663,7 +663,7 @@ export default function AdminLessonEditorPage() {
                   type="url"
                   value={lesson.audio_narration_url}
                   onChange={(e) => setLesson({ ...lesson, audio_narration_url: e.target.value })}
-                  placeholder="https://..."
+                  placeholder={t('placeholder.admin.https1')}
                   className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>

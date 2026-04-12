@@ -14,6 +14,7 @@ import {
   type OrderHistoryResponse,
 } from '@/api/domains/content/procurement-api'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 interface ContentItem {
   id: number
@@ -88,7 +89,7 @@ export default function AdminIndieContentPage() {
     mutationFn: ({ id, decision, notes, content_rating_override }: { id: number; decision: string; notes?: string; content_rating_override?: string }) =>
       api.post(`${API_BASE}/indie/admin/content/${id}/review`, { decision, notes, ...(content_rating_override ? { content_rating_override } : {}) }),
     onSuccess: (_, { decision }) => {
-      toast.success(`Content ${decision === 'approve' ? 'approved' : decision === 'decline' ? 'declined' : 'returned for revision'}`)
+      toast.success(t('toast.adminIndieContent.contentDecisionapproveapproveddecisiondeclinedeclinedreturnedforrevision', { decisionapproveapproveddecisiondeclinedeclinedreturnedforrevision: decision === 'approve' ? 'approved' : decision === 'decline' ? 'declined' : 'returned for revision' }))
       setReviewingId(null)
       setReviewNotes('')
       setRatingOverride('')
@@ -96,7 +97,7 @@ export default function AdminIndieContentPage() {
       queryClient.invalidateQueries({ queryKey: ['indie-content-stats'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Review failed')
+      toast.error(err instanceof Error ? err.message : t('toast.dNALinksTab.reviewFailed'))
     },
   })
 
@@ -112,14 +113,14 @@ export default function AdminIndieContentPage() {
   const purchaseMutation = useMutation({
     mutationFn: purchaseCopies,
     onSuccess: (res) => {
-      toast.success(`Order ${res.order_number} placed — ${res.copies} copies for $${res.amount.toFixed(2)}`)
+      toast.success(t('toast.adminIndieContent.orderOrdernumberPlacedCopiesCopies', { ordernumber: res.order_number, copies: res.copies, toFixed2: res.amount.toFixed(2) }))
       setPurchaseTarget(null)
       setPoNumber('')
       queryClient.invalidateQueries({ queryKey: ['procurement-catalog'] })
       queryClient.invalidateQueries({ queryKey: ['purchase-history'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Purchase failed')
+      toast.error(err instanceof Error ? err.message : t('toast.indie.purchaseFailed'))
     },
   })
 
@@ -225,7 +226,7 @@ export default function AdminIndieContentPage() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-600" />
                 <input
-                  type="text" placeholder="Search titles..."
+                  type="text" placeholder={t('placeholder.adminIndieContent.searchTitles')}
                   value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }}
                   className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
                 />
@@ -291,7 +292,7 @@ export default function AdminIndieContentPage() {
                             )}
                             <textarea
                               value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)}
-                              placeholder="Notes (optional)"
+                              placeholder={t('placeholder.adminIndieContent.notesOptional')}
                               className="text-sm rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-2 py-1 w-48 text-lsc-header dark:text-earth-100"
                               rows={2}
                             />
@@ -337,7 +338,7 @@ export default function AdminIndieContentPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-600" />
               <input
                 type="text"
-                placeholder="Search indie catalog..."
+                placeholder={t('placeholder.adminIndieContent.searchIndieCatalog')}
                 value={catalogSearch}
                 onChange={(e) => { setCatalogSearch(e.target.value); setCatalogPage(1) }}
                 className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
@@ -490,7 +491,7 @@ export default function AdminIndieContentPage() {
                   type="text"
                   value={poNumber}
                   onChange={(e) => setPoNumber(e.target.value)}
-                  placeholder="e.g., PO-2026-001"
+                  placeholder={t('placeholder.adminIndieContent.egPo2026001')}
                   className="w-full rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-header dark:text-earth-100"
                 />
               </div>

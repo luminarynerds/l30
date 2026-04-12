@@ -23,7 +23,7 @@ import {
   X,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function StaffAuditLogPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -63,7 +63,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
   // Auth check
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -85,7 +85,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
       setTotal(response.total)
       setTotalPages(response.total_pages)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : "Failed to load audit logs")
+      toast.error(error instanceof Error ? error.message : t('toast.staffAuditLog.failedToLoadAuditLogs'))
     } finally {
       setIsLoading(false)
     }
@@ -304,7 +304,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
                   ref={auditTableRef}
                   className="h-[400px] overflow-auto"
                   role="table"
-                  aria-label="Audit logs"
+                  aria-label={t('aria.staffAuditLog.auditLogs')}
                 >
                   <div
                     style={{

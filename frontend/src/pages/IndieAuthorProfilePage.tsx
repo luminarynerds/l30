@@ -41,6 +41,7 @@ import {
   getAuthorUpdates,
 } from '@/api/domains/content/indie-engagement-api'
 import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
+import { t } from '@/i18n'
 
 function isSafeUrl(url: string): boolean {
   try {
@@ -182,7 +183,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['follow-status', author?.id] })
       queryClient.invalidateQueries({ queryKey: ['follower-count', author?.id] })
     },
-    onError: () => toast.error('Could not update follow'),
+    onError: () => toast.error(t('toast.indieAuthorProfile.couldNotUpdateFollow')),
   })
 
   // Set page title
@@ -197,7 +198,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
     if (!author) return
     const embedCode = `<iframe src="${window.location.origin}${getAuthorEmbedUrl(author.id)}" width="350" height="120" frameborder="0"></iframe>`
     navigator.clipboard.writeText(embedCode)
-    toast.success('Embed code copied!')
+    toast.success(t('toast.indieAuthorProfile.embedCodeCopied'))
   }
 
   if (isLoading) {
@@ -262,7 +263,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   {author.pen_name}
                 </h1>
                 {author.verified && (
-                  <ShieldCheck className="w-6 h-6 text-earth-600" aria-label="Verified Author" />
+                  <ShieldCheck className="w-6 h-6 text-earth-600" aria-label={t('aria.indieAuthorProfile.verifiedAuthor')} />
                 )}
               </div>
 
@@ -294,7 +295,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
               <div className="flex justify-center md:justify-start mb-4">
                 <button
                   onClick={() => {
-                    if (!user) { toast.error('Sign in to follow authors'); return }
+                    if (!user) { toast.error(t('toast.indieAuthorProfile.signInToFollowAuthors')); return }
                     followMutation.mutate()
                   }}
                   disabled={followMutation.isPending}

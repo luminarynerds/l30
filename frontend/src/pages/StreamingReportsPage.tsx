@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { useAuth } from '../contexts/AuthContext'
 import {
   getCollectionDevelopmentReport,
@@ -49,7 +49,7 @@ export default function StreamingReportsPage() {
       setReport(data)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(error instanceof Error ? error.message : 'Failed to load report')
+      toast.error(error instanceof Error ? error.message : t('toast.streamingReports.failedToLoadReport'))
     } finally {
       setLoading(false)
     }
@@ -72,7 +72,7 @@ export default function StreamingReportsPage() {
     link.click()
     document.body.removeChild(link)
 
-    toast.success('Report exported successfully')
+    toast.success(t('toast.lostDamagedReports.reportExportedSuccessfully'))
   }
 
   if (!user || !['staff', 'admin', 'super_admin'].includes(user.role)) {

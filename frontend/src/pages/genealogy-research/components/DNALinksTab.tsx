@@ -5,7 +5,7 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function RecordLinksTab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
@@ -41,10 +41,10 @@ export default function RecordLinksTab({ projectId }: { projectId: number }) {
       setAnalyzing(true)
       const { recordLinkingApi } = await import('@/api/genealogy-research-api')
       const newLinks = await recordLinkingApi.analyze(projectId)
-      toast.success(`Found ${newLinks.length} potential matches`)
+      toast.success(t('toast.genealogyDocuments.foundLengthPotentialMatches', { length: newLinks.length }))
       loadLinks()
     } catch {
-      toast.error('Analysis failed')
+      toast.error(t('toast.genealogyDocuments.analysisFailed'))
     } finally {
       setAnalyzing(false)
     }
@@ -57,7 +57,7 @@ export default function RecordLinksTab({ projectId }: { projectId: number }) {
       toast.success(status === 'confirmed' ? 'Link confirmed' : 'Link rejected')
       loadLinks()
     } catch {
-      toast.error('Review failed')
+      toast.error(t('toast.dNALinksTab.reviewFailed'))
     }
   }
 

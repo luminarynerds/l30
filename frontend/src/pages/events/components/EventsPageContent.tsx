@@ -80,7 +80,7 @@ export default function EventsPage(): React.ReactElement {
     onSuccess: (_, { eventId }) => {
       personalization.removeRegistration(eventId)
       queryClient.invalidateQueries({ queryKey: ['events'] })
-      toast.success('Registration cancelled successfully')
+      toast.success(t('toast.eventsContent.registrationCancelledSuccessfully'))
     },
     onError: () => {
       toast.error(t('eventsPageContent.failedToCancelRegistrationPlease'))

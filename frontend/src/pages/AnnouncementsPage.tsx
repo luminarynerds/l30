@@ -25,7 +25,7 @@ import {
 } from '@/api/announcements-api'
 import { useAuth } from '@/contexts/AuthContext'
 import ConfirmDialog from '@/components/ConfirmDialog'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 const PRIORITIES = [
@@ -71,7 +71,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const createMutation = useMutation({
     mutationFn: createAnnouncement,
     onSuccess: () => {
-      toast.success('Announcement created')
+      toast.success(t('toast.announcements.announcementCreated'))
       queryClient.invalidateQueries({ queryKey: ['announcements'] })
       setShowModal(false)
       resetForm()
@@ -82,7 +82,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<AnnouncementCreateData> }) => updateAnnouncement(id, data),
     onSuccess: () => {
-      toast.success('Announcement updated')
+      toast.success(t('toast.announcements.announcementUpdated'))
       queryClient.invalidateQueries({ queryKey: ['announcements'] })
       setShowModal(false)
       setEditingAnnouncement(null)
@@ -107,7 +107,7 @@ export default function AnnouncementsPage(): React.ReactElement {
       return { previous, queryKey }
     },
     onSuccess: () => {
-      toast.success('Announcement deleted')
+      toast.success(t('toast.announcements.announcementDeleted'))
       setDeleteConfirm(null)
     },
     onError: (_err, _id, context) => {

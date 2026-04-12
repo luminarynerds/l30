@@ -6,6 +6,7 @@ import { useStaffCataloging } from "./useStaffCataloging"
 import CatalogResultsTable from "./CatalogResultsTable"
 import CatalogItemFormModal from "./CatalogItemFormModal"
 import BulkActionModal from "./BulkActionModal"
+import { t } from '@/i18n'
 
 export default function StaffCatalogingPage(): React.ReactElement {
   const cataloging = useStaffCataloging()
@@ -34,8 +35,8 @@ export default function StaffCatalogingPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
             <form onSubmit={cataloging.handleSearchSubmit} className="flex gap-2">
               <input type="text" value={cataloging.searchQuery} onChange={(e) => cataloging.setSearchQuery(e.target.value)}
-                placeholder="Search by title, author, ISBN, or barcode..."
-                aria-label="Search by title, author, ISBN, or barcode"
+                placeholder={t('placeholder.staffCataloging.searchByTitleAuthor')}
+                aria-label={t('aria.staffCataloging.searchByTitleAuthorIsbn')}
                 className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:outline-none" />
               <button type="submit" disabled={cataloging.isSearching}
                 className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium flex items-center gap-2 transition-colors">

@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { generateSlug } from '@/api/domains/content/indie-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface ActiveBorrow {
   id: number
@@ -35,11 +35,11 @@ export default function IndieMyBorrowsPage() {
     mutationFn: (borrowId: number) =>
       api.post(`${API_BASE}/indie/lending/borrows/${borrowId}/return`, {}),
     onSuccess: () => {
-      toast.success('Book returned')
+      toast.success(t('toast.indieMyBorrows.bookReturned'))
       queryClient.invalidateQueries({ queryKey: ['indie-my-borrows'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to return book')
+      toast.error(err instanceof Error ? err.message : t('toast.indieMyBorrows.failedToReturnBook'))
     },
   })
 
@@ -138,9 +138,9 @@ export default function IndieMyBorrowsPage() {
                           a.download = `${b.ebook_title}.epub`
                           a.click()
                           URL.revokeObjectURL(url)
-                          toast.success('Download started')
+                          toast.success(t('toast.indieMyBorrows.downloadStarted'))
                         } catch (err) {
-                          toast.error(err instanceof Error ? err.message : 'Download failed')
+                          toast.error(err instanceof Error ? err.message : t('toast.myEbooks.downloadFailed'))
                         }
                       }}
                       className="flex items-center gap-1 px-3 py-1.5 text-xs bg-lsc-blue text-white rounded-lg hover:bg-lsc-blue/90"
@@ -184,11 +184,11 @@ export function IndieBorrowsTab() {
     mutationFn: (borrowId: number) =>
       api.post(`${API_BASE}/indie/lending/borrows/${borrowId}/return`, {}),
     onSuccess: () => {
-      toast.success('Book returned')
+      toast.success(t('toast.indieMyBorrows.bookReturned'))
       queryClient.invalidateQueries({ queryKey: ['indie-my-borrows'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to return book')
+      toast.error(err instanceof Error ? err.message : t('toast.indieMyBorrows.failedToReturnBook'))
     },
   })
 

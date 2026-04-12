@@ -9,6 +9,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { Clock, Coffee, X, Pause, Play } from 'lucide-react';
+import { t } from '@/i18n'
 
 interface SessionTimeAwarenessProps {
   /** Override break reminder setting */
@@ -205,7 +206,7 @@ export function SessionTimeAwareness({
             <button
               onClick={() => setShowSessionInfo(false)}
               className="text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
-              aria-label="Close session info"
+              aria-label={t('aria.accessibility.closeSessionInfo')}
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -275,7 +276,7 @@ export function SessionTimeAwareness({
             <button
               onClick={dismissReminder}
               className="px-3 py-1 bg-white dark:bg-earth-800/20 rounded-full text-sm hover:bg-white/30 transition-colors"
-              aria-label="Remind me later"
+              aria-label={t('aria.accessibility.remindMeLater')}
             >
               Later
             </button>
@@ -288,7 +289,7 @@ export function SessionTimeAwareness({
         <div
           className="fixed inset-0 z-[9995] bg-gradient-to-b from-green-50 to-green-100 dark:from-green-900/30 dark:to-green-950/50 flex items-center justify-center"
           role="dialog"
-          aria-label="Break time"
+          aria-label={t('aria.accessibility.breakTime')}
         >
           <div className="text-center max-w-md p-8">
             <div className="w-20 h-20 mx-auto mb-6 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center">

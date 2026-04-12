@@ -5,7 +5,7 @@ import { Plus, Edit2, Trash2, Star, Loader2 } from "lucide-react";
 import api from "../../api/api";
 import toast from "react-hot-toast";
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../../components/staff/StaffLayout'
 
 interface ReportTemplate {
@@ -58,7 +58,7 @@ export default function BoardReportTemplatesPage() {
     try {
       setDeleting(pendingDeleteId);
       await api.delete(`${API_BASE}/board/reports/templates/${pendingDeleteId}`);
-      toast.success("Template deleted");
+      toast.success(t('toast.adminBanTracker.templateDeleted'));
       fetchTemplates();
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -272,10 +272,10 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
 
       if (templateId) {
         await api.put(`${API_BASE}/board/reports/templates/${templateId}`, formData);
-        toast.success("Template updated");
+        toast.success(t('toast.adminBanTracker.templateUpdated'));
       } else {
         await api.post(`${API_BASE}/board/reports/templates`, formData);
-        toast.success("Template created");
+        toast.success(t('toast.adminBanTracker.templateCreated'));
       }
 
       onSuccess();

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import api from '@/lib/api-client'
 import { useOnboarding } from '@/contexts/OnboardingContext'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Branch {
   id: number
@@ -190,7 +190,7 @@ export default function BranchPage(): React.ReactElement {
         </div>
 
         {/* Progress dots */}
-        <div className="flex items-center justify-center gap-2" aria-label="Step 3 of 5">
+        <div className="flex items-center justify-center gap-2" aria-label={t('aria.branch.step3Of5')}>
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
           <div className="w-2.5 h-2.5 rounded-full bg-lsc-orange" />

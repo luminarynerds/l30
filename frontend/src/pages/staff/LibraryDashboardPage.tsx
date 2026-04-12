@@ -18,6 +18,7 @@ import ThemeVelocityChart from '@/components/staff/dashboard/ThemeVelocityChart'
 import HoldQueueStatus from '@/components/staff/dashboard/HoldQueueStatus';
 import SystemAlertsPanel from '@/components/staff/dashboard/SystemAlertsPanel';
 import EmotionalSupportPanel from '@/components/staff/dashboard/EmotionalSupportPanel';
+import { t } from '@/i18n'
 
 /**
  * Main dashboard container page.
@@ -131,7 +132,7 @@ const LibraryDashboardPage: React.FC = () => {
               <button
                 onClick={() => setCustomizeOpen(!customizeOpen)}
                 className="flex items-center gap-2 px-4 py-2 bg-earth-100 hover:bg-earth-200 dark:bg-earth-700 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 rounded-xl font-medium transition-colors"
-                aria-label="Customize dashboard"
+                aria-label={t('aria.libraryDashboard.customizeDashboard')}
                 aria-expanded={customizeOpen}
               >
                 <Settings className="h-4 w-4" />
@@ -202,7 +203,7 @@ const LibraryDashboardPage: React.FC = () => {
             <button
               onClick={handleManualRefresh}
               className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
-              aria-label="Refresh dashboard"
+              aria-label={t('aria.analyticsDashboard.refreshDashboard')}
             >
               <RefreshCw className="h-4 w-4" />
               <span className="hidden sm:inline">Refresh</span>
@@ -212,7 +213,7 @@ const LibraryDashboardPage: React.FC = () => {
             <button
               onClick={handleExport}
               className="flex items-center gap-2 px-4 py-2 bg-earth-600 hover:bg-earth-700 dark:bg-earth-700 dark:hover:bg-earth-600 text-white rounded-xl font-medium transition-colors"
-              aria-label="Export dashboard data"
+              aria-label={t('aria.libraryDashboard.exportDashboardData')}
             >
               <Download className="h-4 w-4" />
               <span className="hidden sm:inline">Export</span>

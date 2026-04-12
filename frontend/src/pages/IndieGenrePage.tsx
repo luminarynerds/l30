@@ -25,6 +25,7 @@ import {
   type BookCard as BookCardType,
   type ContentRating,
 } from '@/api/indie-api'
+import { t } from '@/i18n'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; description: string; color: string }> = {
   g: { label: 'All Ages', description: 'Content rating: All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -187,7 +188,7 @@ export default function IndieGenrePage(): React.ReactElement {
     
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
-        <nav aria-label="Indie section navigation" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <nav aria-label={t('aria.indieGenre.indieSectionNavigation')} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           <Link to="/indie" className="text-lsc-orange underline hover:text-lsc-orange/80">Indie Books</Link>
           <span className="mx-2">/</span>
           <Link to="/indie/discover" className="text-lsc-orange underline hover:text-lsc-orange/80">Discover</Link>
@@ -249,7 +250,7 @@ export default function IndieGenrePage(): React.ReactElement {
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Sort by:</span>
-            <div role="group" aria-label="Sort by" className="flex gap-1">
+            <div role="group" aria-label={t('aria.indieGenre.sortBy')} className="flex gap-1">
               {[
                 { value: 'popular', label: 'Popular' },
                 { value: 'new', label: 'Newest' },

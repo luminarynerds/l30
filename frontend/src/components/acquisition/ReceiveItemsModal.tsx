@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { X, Package, AlertCircle, CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface POItem {
   id: number
@@ -95,11 +95,11 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
         method: "PATCH",
         body: JSON.stringify({ items }),
       })
-      toast.success("Items received successfully")
+      toast.success(t('toast.itemsReceived'))
       onSuccess()
       onClose()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to receive items")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToReceiveItems'))
     } finally {
       setIsSubmitting(false)
     }
@@ -120,7 +120,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{po.po_number} - {po.vendor_name}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg transition-colors" aria-label="Close">
+          <button onClick={onClose} className="p-1.5 hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg transition-colors" aria-label={t('aria.authModals.close')}>
             <X className="w-5 h-5" />
           </button>
         </div>

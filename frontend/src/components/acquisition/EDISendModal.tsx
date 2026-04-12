@@ -6,6 +6,7 @@ import {
   sendEDIOrder,
   type VendorEDIProfile,
 } from "@/api/domains/admin/edi-api"
+import { t } from '@/i18n'
 
 interface EDISendModalProps {
   isOpen: boolean
@@ -74,18 +75,14 @@ export default function EDISendModal({
     try {
       const result = await sendEDIOrder(poId)
       if (result.success) {
-        toast.success(
-          `EDI order sent successfully (ICN: ${result.interchange_control_number ?? "N/A"})`
-        )
+        toast.success(t('toast.acquisition.ediOrderSentSuccessfullyIcn', { interchangecontrolnumberNA: result.interchange_control_number ?? "N/A" }))
         onSuccess()
         onClose()
       } else {
         toast.error(result.error ?? result.message ?? "Failed to send EDI order")
       }
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to send EDI order"
-      )
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToSendEdiOrder'))
     } finally {
       setSending(false)
     }

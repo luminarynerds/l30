@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { BookOpen, Clock, TrendingUp, Users, X } from 'lucide-react'
 import { ReadingProgram, ReadingRegistration } from '@/api/api'
 import { getProgramTypeConfig } from '@/config/program-types'
+import { t } from '@/i18n'
 
 interface ProgramDetailModalProps {
   program: ReadingProgram
@@ -50,7 +51,7 @@ export default function ProgramDetailModal({
           <button
             onClick={onClose}
             className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors touch-manipulation"
-            aria-label="Close"
+            aria-label={t('aria.authModals.close')}
           >
             <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
           </button>

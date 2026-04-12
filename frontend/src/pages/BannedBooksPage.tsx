@@ -19,7 +19,7 @@ import {
   type ChallengeReason,
   type ReconsiderationRequest,
 } from '../api/api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const INITIAL_FORM: ReconsiderationRequest = {
   title: '',
@@ -60,7 +60,7 @@ export default function BannedBooksPage() {
       setShowForm(false)
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to submit request')
+      toast.error(error.message || t('toast.bannedBooks.failedToSubmitRequest'))
     },
   })
 
@@ -440,7 +440,7 @@ export default function BannedBooksPage() {
                     value={form.title}
                     onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
-                    placeholder="e.g. The Catcher in the Rye"
+                    placeholder={t('placeholder.bannedBooks.egTheCatcherIn')}
                   />
                 </div>
                 <div>
@@ -453,7 +453,7 @@ export default function BannedBooksPage() {
                     value={form.author || ''}
                     onChange={e => setForm(f => ({ ...f, author: e.target.value || null }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
-                    placeholder="e.g. J.D. Salinger"
+                    placeholder={t('placeholder.bannedBooks.egJdSalinger')}
                   />
                 </div>
               </div>
@@ -469,7 +469,7 @@ export default function BannedBooksPage() {
                     value={form.isbn || ''}
                     onChange={e => setForm(f => ({ ...f, isbn: e.target.value || null }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
-                    placeholder="e.g. 978-0-316-76948-0"
+                    placeholder={t('placeholder.bannedBooks.eg9780316769480')}
                   />
                 </div>
                 <div>
@@ -519,7 +519,7 @@ export default function BannedBooksPage() {
                     value={form.challenger_name}
                     onChange={e => setForm(f => ({ ...f, challenger_name: e.target.value }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange"
-                    placeholder="Your full name"
+                    placeholder={t('placeholder.bannedBooks.yourFullName')}
                   />
                 </div>
                 <div>

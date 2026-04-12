@@ -10,7 +10,7 @@ import api from '../api/api';
 import { logger } from '@/utils/logger';
 import { UserStatsCard, GentleProgress, CourseThumbnail } from '../components/training';
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import type { EnrolledCourse, RecentlyViewedCourse, RecommendedCourse, LearningPath, LastLesson } from '../types/learning';
 import { getRecentlyViewed, getLastLesson } from '../services/learning-storage';
 
@@ -322,7 +322,7 @@ export default function LearnPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               <input
                 type="text"
-                placeholder="Search your courses..."
+                placeholder={t('placeholder.learn.searchYourCourses')}
                 aria-label={t('learn.searchYourEnrolledCourses')}
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}

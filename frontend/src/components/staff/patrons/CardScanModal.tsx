@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react"
 import { X, Barcode, Loader2, AlertCircle } from "lucide-react"
 import { PatronContextCard } from "./PatronContextCard"
 import { fetchApi } from '@/lib/api-client'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface CardScanModalProps {
   isOpen: boolean
@@ -82,7 +82,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
           <button
             onClick={onClose}
             className="p-1 hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={t('aria.authModals.close')}
           >
             <X className="w-6 h-6" />
           </button>

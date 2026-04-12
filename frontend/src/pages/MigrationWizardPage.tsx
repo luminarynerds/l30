@@ -7,7 +7,7 @@ import * as Sentry from "@sentry/browser"
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle, Upload, RefreshCw } from 'lucide-react'
 import { migrationApi, type AnalysisReport, type DryRunReport, type MigrationJob } from '../api/migration-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type WizardStep = 'upload' | 'analyzing' | 'map' | 'preview' | 'dry_run' | 'executing' | 'done'
 
@@ -230,7 +230,7 @@ export default function MigrationWizardPage() {
                     type="text"
                     value={fieldMapping[col] || ''}
                     onChange={(e) => handleFieldMappingChange(col, e.target.value)}
-                    placeholder="L30 field name"
+                    placeholder={t('placeholder.migrationWizard.l30FieldName')}
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
                   />
                 </div>

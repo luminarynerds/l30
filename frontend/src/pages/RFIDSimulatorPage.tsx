@@ -10,7 +10,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import * as rfidSimulatorApi from "../api/rfid-simulator-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const API_BASE = `${API_ROOT}/rfid`
 
@@ -147,7 +147,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
       setReaders(readersData.items)
       setSessions(sessionsData.items)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to load data")
+      toast.error(_err instanceof Error ? _err.message : t('toast.rFIDSimulator.failedToLoadData'))
     } finally {
       setIsLoading(false)
     }
@@ -178,12 +178,12 @@ export default function RFIDSimulatorPage(): React.ReactElement {
     setIsLoading(true)
     try {
       const result = await rfidSimulatorApi.createSimulatedReader(token, createReaderForm)
-      toast.success(`Created reader: ${result.name} (${result.serial_number})`)
+      toast.success(t('toast.rFIDSimulator.createdReaderNameSerialnumber', { name: result.name, serialnumber: result.serial_number }))
       setShowCreateReaderForm(false)
       setCreateReaderForm({ name: "Test Reader", reader_type: "circulation_desk", location: "Test Location" })
       loadData()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to create reader")
+      toast.error(_err instanceof Error ? _err.message : t('toast.rFIDSimulator.failedToCreateReader'))
     } finally {
       setIsLoading(false)
     }
@@ -203,9 +203,9 @@ export default function RFIDSimulatorPage(): React.ReactElement {
         signal_strength: tagSimForm.signal_strength,
         ...(tagSimForm.found_at_location ? { found_at_location: tagSimForm.found_at_location } : {}),})
       setScanResults(prev => [result, ...prev].slice(0, 50))
-      toast.success(`Tag scanned: ${result.item_title || result.tag_id}`)
+      toast.success(t('toast.rFIDSimulator.tagScannedTagid', { tagid: result.item_title || result.tag_id }))
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to simulate scan")
+      toast.error(_err instanceof Error ? _err.message : t('toast.rFIDSimulator.failedToSimulateScan'))
     } finally {
       setIsLoading(false)
     }
@@ -226,7 +226,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
       setScanResults(prev => [...result.scans, ...prev].slice(0, 100))
       toast.success(result.message)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to simulate batch scan")
+      toast.error(_err instanceof Error ? _err.message : t('toast.rFIDSimulator.failedToSimulateBatchScan'))
     } finally {
       setIsLoading(false)
     }
@@ -246,9 +246,9 @@ export default function RFIDSimulatorPage(): React.ReactElement {
         use_registered_tag: securityForm.use_registered_tag
       })
       setSecurityAlerts(prev => [result, ...prev].slice(0, 50))
-      toast.success(`Security alert triggered: ${result.alert_type}`)
+      toast.success(t('toast.rFIDSimulator.securityAlertTriggeredAlerttype', { alerttype: result.alert_type }))
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to simulate security alert")
+      toast.error(_err instanceof Error ? _err.message : t('toast.rFIDSimulator.failedToSimulateSecurityAlert'))
     } finally {
       setIsLoading(false)
     }
@@ -267,10 +267,10 @@ export default function RFIDSimulatorPage(): React.ReactElement {
         status: statusForm.status,
         ...(statusForm.error_message ? { error_message: statusForm.error_message } : {}),})
       setStatusChanges(prev => [result, ...prev].slice(0, 50))
-      toast.success(`Reader ${result.name}: ${result.previous_status} -> ${result.new_status}`)
+      toast.success(t('toast.rFIDSimulator.readerNamePreviousstatusNewstatus', { name: result.name, previousstatus: result.previous_status, newstatus: result.new_status }))
       loadData()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to simulate status change")
+      toast.error(_err instanceof Error ? _err.message : t('toast.rFIDSimulator.failedToSimulateStatusChange'))
     } finally {
       setIsLoading(false)
     }
@@ -291,7 +291,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
       toast.success(result.message)
       loadAutoScanStatus()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to start auto-scan")
+      toast.error(_err instanceof Error ? _err.message : t('toast.rFIDSimulator.failedToStartAutoscan'))
     } finally {
       setIsLoading(false)
     }
@@ -302,10 +302,10 @@ export default function RFIDSimulatorPage(): React.ReactElement {
     if (!token) return
     try {
       await rfidSimulatorApi.stopAutoScan(token, sessionId)
-      toast.success(`Auto-scan stopped for session ${sessionId}`)
+      toast.success(t('toast.rFIDSimulator.autoscanStoppedForSessionSessionid', { sessionId: sessionId }))
       loadAutoScanStatus()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to stop auto-scan")
+      toast.error(_err instanceof Error ? _err.message : t('toast.rFIDSimulator.failedToStopAutoscan'))
     }
   }
 
@@ -314,10 +314,10 @@ export default function RFIDSimulatorPage(): React.ReactElement {
     if (!token) return
     try {
       await rfidSimulatorApi.stopAllAutoScans(token)
-      toast.success("All auto-scans stopped")
+      toast.success(t('toast.rFIDSimulator.allAutoscansStopped'))
       loadAutoScanStatus()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to stop auto-scans")
+      toast.error(_err instanceof Error ? _err.message : t('toast.rFIDSimulator.failedToStopAutoscans'))
     }
   }
 
@@ -333,7 +333,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
       setCreatedTags(prev => [...result.tags, ...prev].slice(0, 100))
       toast.success(result.message)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to create test tags")
+      toast.error(_err instanceof Error ? _err.message : t('toast.rFIDSimulator.failedToCreateTestTags'))
     } finally {
       setIsLoading(false)
     }
@@ -533,7 +533,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                         type="text"
                         value={statusForm.error_message}
                         onChange={(e) => setStatusForm({ ...statusForm, error_message: e.target.value })}
-                        placeholder="Connection timeout..."
+                        placeholder={t('placeholder.rFIDSimulator.connectionTimeout')}
                         className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
@@ -576,7 +576,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                         type="text"
                         value={tagSimForm.tag_id}
                         onChange={(e) => setTagSimForm({ ...tagSimForm, tag_id: e.target.value })}
-                        placeholder="E200123456789012"
+                        placeholder={t('placeholder.rFIDSimulator.e200123456789012')}
                         className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono"
                       />
                     </div>
@@ -597,7 +597,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                         type="text"
                         value={tagSimForm.found_at_location}
                         onChange={(e) => setTagSimForm({ ...tagSimForm, found_at_location: e.target.value })}
-                        placeholder="Fiction Section A3"
+                        placeholder={t('placeholder.rFIDSimulator.fictionSectionA3')}
                         className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
@@ -1040,7 +1040,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                   type="text"
                   value={createReaderForm.name}
                   onChange={(e) => setCreateReaderForm({ ...createReaderForm, name: e.target.value })}
-                  placeholder="Test Reader 1"
+                  placeholder={t('placeholder.rFIDSimulator.testReader1')}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
@@ -1062,7 +1062,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
                   type="text"
                   value={createReaderForm.location}
                   onChange={(e) => setCreateReaderForm({ ...createReaderForm, location: e.target.value })}
-                  placeholder="Test Location"
+                  placeholder={t('placeholder.rFIDSimulator.testLocation')}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                 />
               </div>

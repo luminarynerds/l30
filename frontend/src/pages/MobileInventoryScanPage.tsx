@@ -31,8 +31,9 @@ import { getInventoryAudits, startInventoryAudit, completeInventoryAudit } from 
 import { useInventoryScanner } from '@/hooks/useInventoryScanner'
 import type { ScanRecord } from '@/hooks/useInventoryScanner'
 import type { SectionItem, InventorySection } from '@/api/mobile-scanning-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 // ==================== Format Helpers ====================
 
@@ -141,7 +142,7 @@ function SectionPicker({
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search sections..."
+          placeholder={t('placeholder.mobileInventoryScan.searchSections')}
           className="w-full pl-10 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 text-lg"
           autoFocus
         />
@@ -186,7 +187,7 @@ function ScanFeed({
       <div className="bg-white dark:bg-earth-800 rounded-t-xl sm:rounded-xl w-full sm:max-w-lg max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-earth-200 dark:border-earth-700">
           <h3 className="font-semibold text-earth-900 dark:text-earth-100">Scan History</h3>
-          <button onClick={onClose} className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label="Close scan history">
+          <button onClick={onClose} className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label={t('aria.mobileInventoryScan.closeScanHistory')}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -205,7 +206,7 @@ function ScanFeed({
                 <div className="flex items-center gap-2 flex-shrink-0 ml-2">
                   <ScanStatusBadge status={record.status} />
                   {!record.synced && (
-                    <CloudOff className="w-3 h-3 text-yellow-500" aria-label="Pending sync" />
+                    <CloudOff className="w-3 h-3 text-yellow-500" aria-label={t('aria.mobileInventoryScan.pendingSync')} />
                   )}
                 </div>
               </div>
@@ -234,7 +235,7 @@ function MissingItemsPanel({
           <h3 className="font-semibold text-red-600 dark:text-red-400">
             Missing Items ({items.length})
           </h3>
-          <button onClick={onClose} className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label="Close missing items">
+          <button onClick={onClose} className="p-2 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300" aria-label={t('aria.mobileInventoryScan.closeMissingItems')}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -282,7 +283,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
   // Redirect non-staff
   useEffect(() => {
     if (!authLoading && (!user || user.role === 'patron')) {
-      toast.error('Staff access required')
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate('/account')
     }
   }, [authLoading, user, navigate])
@@ -416,7 +417,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
               <button
                 onClick={handleBack}
                 className="p-2 -ml-2 text-earth-600 hover:text-earth-900 dark:text-earth-300 dark:hover:text-earth-100"
-                aria-label="Back to sections"
+                aria-label={t('aria.mobileInventoryScan.backToSections')}
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -435,9 +436,9 @@ export default function MobileInventoryScanPage(): React.ReactElement {
           <div className="flex items-center gap-2">
             {/* Online indicator */}
             {scanner.isOnline ? (
-              <Wifi className="w-4 h-4 text-green-500" aria-label="Online" />
+              <Wifi className="w-4 h-4 text-green-500" aria-label={t('aria.mobileInventoryScan.online')} />
             ) : (
-              <WifiOff className="w-4 h-4 text-red-500" aria-label="Offline" />
+              <WifiOff className="w-4 h-4 text-red-500" aria-label={t('aria.mobileInventoryScan.offline')} />
             )}
 
             {/* Pending sync count */}
@@ -554,7 +555,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
                       disabled={scanner.isPaused}
                       autoFocus
                       className="w-full pl-12 pr-4 py-4 rounded-lg border-2 border-lsc-orange/50 focus:border-lsc-orange bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 text-lg font-mono disabled:opacity-50 disabled:cursor-not-allowed"
-                      aria-label="Barcode input"
+                      aria-label={t('aria.mobileInventoryScan.barcodeInput')}
                     />
                   </div>
                 </form>

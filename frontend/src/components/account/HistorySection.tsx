@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { Checkout } from '../../api/api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface HistorySectionProps {
   history: Checkout[]
@@ -131,13 +131,13 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-sage/20 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/60 dark:placeholder:text-lsc-cream/60 focus:border-sage focus:outline-none transition-colors"
-              aria-label="Search checkout history"
+              aria-label={t('aria.account.searchCheckoutHistory')}
             />
             {searchQuery && (
               <button
                 onClick={() => handleSearchChange('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
-                aria-label="Clear search"
+                aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -232,7 +232,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
                 className="p-2 rounded-full hover:bg-sage/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                aria-label="Previous page"
+                aria-label={t('aria.account.previousPage')}
               >
                 <ChevronLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
               </button>
@@ -272,7 +272,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
                 className="p-2 rounded-full hover:bg-sage/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                aria-label="Next page"
+                aria-label={t('aria.account.nextPage')}
               >
                 <ChevronRight className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
               </button>

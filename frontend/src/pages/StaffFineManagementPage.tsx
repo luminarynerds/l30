@@ -15,8 +15,9 @@ import type {
   PaymentPlan, FineAnalytics,
 } from "../api/fines-api"
 import * as finesApi from "../api/fines-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 // ============ Constants ============
 
@@ -308,7 +309,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
       return
     }
     if (cents > fine.balance) {
-      toast.error("Amount exceeds balance")
+      toast.error(t('toast.staffFineManagement.amountExceedsBalance'))
       return
     }
     setSubmitting(true)
@@ -395,13 +396,13 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
 
   const handleSubmit = async () => {
     if (!reason.trim()) {
-      toast.error("Reason is required")
+      toast.error(t('toast.reasonRequired'))
       return
     }
     setSubmitting(true)
     try {
       await finesApi.waiveFine(token, fine.id, reason.trim())
-      toast.success("Fine waived")
+      toast.success(t('toast.staffFineManagement.fineWaived'))
       onSuccess()
     } catch (e: unknown) {
       toast.error((e instanceof Error ? e.message : null) || "Waive failed")
@@ -507,7 +508,7 @@ function PatronPlanSearch({ token }: { token: string }) {
           type="number"
           value={patronId}
           onChange={e => setPatronId(e.target.value)}
-          placeholder="Patron ID"
+          placeholder={t('placeholder.staffFineManagement.patronId')}
           className="border border-earth-300 dark:border-earth-600 rounded-lg px-3 py-2 bg-white dark:bg-earth-900 text-earth-800 dark:text-earth-100 w-40"
           onKeyDown={e => e.key === "Enter" && search()}
         />
@@ -805,7 +806,7 @@ export default function StaffFineManagementPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, user, navigate])

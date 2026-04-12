@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import type { StaffCertification, StaffCertificationCreate } from '@/types/compliance';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type CertificationType = StaffCertification['certification_type'];
 type SortField = 'expiration_date' | 'certification_name' | 'staff_name';
@@ -189,7 +189,7 @@ export default function StaffCertifications(): React.ReactElement {
                 placeholder={t('staffCertifications.searchStaffOrCertifications')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search certifications"
+                aria-label={t('aria.staffCertifications.searchCertifications')}
                 className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
@@ -211,7 +211,7 @@ export default function StaffCertifications(): React.ReactElement {
               value={statusFilter}
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              aria-label="Filter by status"
+              aria-label={t('aria.acquisition.filterByStatus')}
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="all">All Status</option>
@@ -226,7 +226,7 @@ export default function StaffCertifications(): React.ReactElement {
                 setSortField(field as SortField);
                 setSortDirection(direction as SortDirection);
               }}
-              aria-label="Sort certifications"
+              aria-label={t('aria.staffCertifications.sortCertifications')}
               className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="expiration_date:asc">Expiration (Soonest)</option>

@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
@@ -74,7 +74,7 @@ export default function StaffStreamingPage() {
     setRefreshing(true)
     await fetchData()
     setRefreshing(false)
-    toast.success('Data refreshed')
+    toast.success(t('toast.staffStreaming.dataRefreshed'))
   }
 
   if (loading) {

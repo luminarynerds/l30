@@ -9,7 +9,7 @@ import {
   PurchaseRequest, PurchaseRequestCreate, PurchaseRequestStatus, RequestMaterialType,
   DuplicateCheckResult
 } from '@/api/purchase-requests-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 const MATERIAL_TYPES: { value: RequestMaterialType; label: string }[] = [
@@ -148,7 +148,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
     if (!confirm('Are you sure you want to cancel this request?')) return
     try {
       await cancelMyRequest(id, token)
-      toast.success('Request cancelled')
+      toast.success(t('toast.interlibraryLoan.requestCancelled'))
       loadRequests()
     } catch {
       toast.error(t('purchaseRequest.failedToCancelRequest'))
@@ -208,7 +208,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 value={form.title}
                 onChange={(e) => { setForm({ ...form, title: e.target.value }); setDupCheck(null) }}
                 onBlur={handleDuplicateCheck}
-                placeholder="e.g., The Great Gatsby"
+                placeholder={t('placeholder.readingLogEntryForm.egTheGreatGatsby')}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>
@@ -221,7 +221,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 value={form.author}
                 onChange={(e) => { setForm({ ...form, author: e.target.value }); setDupCheck(null) }}
                 onBlur={handleDuplicateCheck}
-                placeholder="e.g., F. Scott Fitzgerald"
+                placeholder={t('placeholder.readingLogEntryForm.egFScottFitzgerald')}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>
@@ -234,7 +234,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 value={form.isbn}
                 onChange={(e) => { setForm({ ...form, isbn: e.target.value }); setDupCheck(null) }}
                 onBlur={handleDuplicateCheck}
-                placeholder="e.g., 978-0-7432-7356-5"
+                placeholder={t('placeholder.purchaseRequest.eg9780743273565')}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>
@@ -259,7 +259,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 maxLength={255}
                 value={form.publisher}
                 onChange={(e) => setForm({ ...form, publisher: e.target.value })}
-                placeholder="Optional"
+                placeholder={t('placeholder.cashDrawer.optional')}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>
@@ -272,7 +272,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 max={2100}
                 value={form.publication_year || ''}
                 onChange={(e) => setForm({ ...form, ...(e.target.value ? { publication_year: parseInt(e.target.value) } : {}) })}
-                placeholder="Optional"
+                placeholder={t('placeholder.cashDrawer.optional')}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />
             </div>

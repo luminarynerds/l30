@@ -36,7 +36,7 @@ import LegalCollectionCard from '../components/legal/LegalCollectionCard'
 import ExpandableGuideCard from '../components/legal/ExpandableGuideCard'
 import ExpandableFormCard from '../components/legal/ExpandableFormCard'
 import Breadcrumb from '../components/legal/Breadcrumb'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type TabId = 'resources' | 'clinics' | 'forms' | 'privacy'
 
@@ -290,7 +290,7 @@ export default function LegalResourcesPage(): React.ReactElement {
 
       {/* Disclaimer */}
       <div className="max-w-6xl mx-auto px-4 pt-6">
-        <div role="note" aria-label="Legal disclaimer" className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4">
+        <div role="note" aria-label={t('aria.legalResources.legalDisclaimer')} className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4">
           <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
             <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
             For specific legal matters, please consult with a qualified attorney or legal aid service.
@@ -400,7 +400,7 @@ export default function LegalResourcesPage(): React.ReactElement {
 
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <div role="tablist" aria-label="Legal resource sections" className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto scrollbar-hide">
+          <div role="tablist" aria-label={t('aria.legalResources.legalResourceSections')} className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto scrollbar-hide">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -433,7 +433,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                   <input
                     type="text"
                     placeholder={t('legalResources.searchLegalGuidesAndResources')}
-                    aria-label="Search legal resources"
+                    aria-label={t('aria.legalResources.searchLegalResources')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 text-base border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -448,7 +448,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : topics.length > 0 && (
-              <div role="group" aria-label="Filter by topic" className="flex flex-wrap gap-2 sm:gap-3 mb-8">
+              <div role="group" aria-label={t('aria.legalResources.filterByTopic')} className="flex flex-wrap gap-2 sm:gap-3 mb-8">
                 <button
                   onClick={() => setActiveCategory(null)}
                   aria-pressed={activeCategory === null}
@@ -649,8 +649,8 @@ export default function LegalResourcesPage(): React.ReactElement {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
                   <input
                     type="text"
-                    placeholder="Search legal forms..."
-                    aria-label="Search legal forms"
+                    placeholder={t('placeholder.legalResources.searchLegalForms')}
+                    aria-label={t('aria.legalResources.searchLegalForms')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"

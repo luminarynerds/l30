@@ -16,8 +16,9 @@ import type {
   WeedingStatus, WeedingReason, DisposalMethod,
 } from "../api/weeding-api"
 import * as weedingApi from "../api/weeding-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 // ============ Constants ============
 
@@ -108,10 +109,10 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
     setAnalyzing(true)
     try {
       const result = await weedingApi.runAnalysis(token, { min_crew_score: 40, max_results: 200 })
-      toast.success(`Analysis complete: ${result.items.length} new candidates found`)
+      toast.success(t('toast.staffWeeding.analysisCompleteLengthNewCandidates', { length: result.items.length }))
       onRefresh()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Analysis failed")
+      toast.error(err instanceof Error ? err.message : t('toast.genealogyDocuments.analysisFailed'))
     } finally {
       setAnalyzing(false)
     }
@@ -251,7 +252,7 @@ function CandidatesTab({ token }: { token: string }) {
       setCandidates(result.items)
       setTotal(result.total)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to load candidates")
+      toast.error(err instanceof Error ? err.message : t('toast.staffWeeding.failedToLoadCandidates'))
     } finally {
       setLoading(false)
     }
@@ -262,10 +263,10 @@ function CandidatesTab({ token }: { token: string }) {
   const handleReview = async (id: number, action: "approve" | "reject") => {
     try {
       await weedingApi.reviewCandidate(token, id, { action })
-      toast.success(action === "approve" ? "Candidate approved" : "Candidate rejected")
+      toast.success(action === "approve" ? t('toast.staffWeeding.candidateApproved') : t('toast.staffWeeding.candidateRejected'))
       load()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Review failed")
+      toast.error(err instanceof Error ? err.message : t('toast.dNALinksTab.reviewFailed'))
     }
   }
 
@@ -275,7 +276,7 @@ function CandidatesTab({ token }: { token: string }) {
       toast.success(t('staffWeeding.itemWithdrawnFromCollection'))
       load()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Withdraw failed")
+      toast.error(err instanceof Error ? err.message : t('toast.staffWeeding.withdrawFailed'))
     }
   }
 
@@ -283,11 +284,11 @@ function CandidatesTab({ token }: { token: string }) {
     if (selected.size === 0) return
     try {
       const result = await weedingApi.batchApprove(token, Array.from(selected))
-      toast.success(`${result.approved} candidates approved`)
+      toast.success(t('toast.staffWeeding.approvedCandidatesApproved', { approved: result.approved }))
       setSelected(new Set())
       load()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Batch approve failed")
+      toast.error(err instanceof Error ? err.message : t('toast.staffWeeding.batchApproveFailed'))
     }
   }
 
@@ -295,11 +296,11 @@ function CandidatesTab({ token }: { token: string }) {
     if (selected.size === 0) return
     try {
       const result = await weedingApi.batchWithdraw(token, Array.from(selected), method)
-      toast.success(`${result.withdrawn} items withdrawn`)
+      toast.success(t('toast.staffWeeding.withdrawnItemsWithdrawn', { withdrawn: result.withdrawn }))
       setSelected(new Set())
       load()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Batch withdraw failed")
+      toast.error(err instanceof Error ? err.message : t('toast.staffWeeding.batchWithdrawFailed'))
     }
   }
 
@@ -379,10 +380,10 @@ function CandidatesTab({ token }: { token: string }) {
             onClick={async () => {
               try {
                 const result = await weedingApi.runAnalysis(token, { min_crew_score: 40, max_results: 200 })
-                toast.success(`Analysis complete: ${result.items.length} new candidates found`)
+                toast.success(t('toast.staffWeeding.analysisCompleteLengthNewCandidates', { length: result.items.length }))
                 load()
               } catch (err: unknown) {
-                toast.error(err instanceof Error ? err.message : "Analysis failed")
+                toast.error(err instanceof Error ? err.message : t('toast.genealogyDocuments.analysisFailed'))
               }
             }}
             className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-green-700 transition-colors"
@@ -781,7 +782,7 @@ export default function StaffWeedingPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, user, navigate])

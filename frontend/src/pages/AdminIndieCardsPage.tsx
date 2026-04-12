@@ -6,6 +6,7 @@ import { StaffLayout } from '../components/staff/StaffLayout'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { useAuth } from '@/contexts/AuthContext'
+import { t } from '@/i18n'
 
 interface CollectibleCard {
   id: number
@@ -66,7 +67,7 @@ export default function AdminIndieCardsPage() {
     mutationFn: (body: { ebook_id: number; owner_id?: number; edition: string; is_signed: boolean }) =>
       api.post(`${API_BASE}/indie/collectible-cards/admin`, body),
     onSuccess: () => {
-      toast.success('Card issued')
+      toast.success(t('toast.adminIndieCards.cardIssued'))
       setShowCreate(false)
       setEbookId('')
       setOwnerId('')
@@ -75,14 +76,14 @@ export default function AdminIndieCardsPage() {
       queryClient.invalidateQueries({ queryKey: ['indie-cards-admin'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to create card')
+      toast.error(err instanceof Error ? err.message : t('toast.adminIndieCards.failedToCreateCard'))
     },
   })
 
   const handleCreate = () => {
     const ebook_id = parseInt(ebookId, 10)
     if (!ebookId || isNaN(ebook_id)) {
-      toast.error('Ebook ID is required')
+      toast.error(t('toast.adminIndieCards.ebookIdIsRequired'))
       return
     }
     createMutation.mutate({
@@ -97,12 +98,12 @@ export default function AdminIndieCardsPage() {
   const deleteMutation = useMutation({
     mutationFn: (cardId: number) => api.delete(`${API_BASE}/indie/collectible-cards/admin/${cardId}`),
     onSuccess: () => {
-      toast.success('Card deleted')
+      toast.success(t('toast.adminIndieCards.cardDeleted'))
       setConfirmDeleteId(null)
       queryClient.invalidateQueries({ queryKey: ['indie-cards-admin'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Delete failed')
+      toast.error(err instanceof Error ? err.message : t('toast.adminIndieCards.deleteFailed'))
     },
   })
 
@@ -121,10 +122,10 @@ export default function AdminIndieCardsPage() {
         const body = await res.json().catch(() => ({}))
         throw new Error(body.detail || `Upload failed (${res.status})`)
       }
-      toast.success('Art uploaded')
+      toast.success(t('toast.adminIndieCards.artUploaded'))
       queryClient.invalidateQueries({ queryKey: ['indie-cards-admin'] })
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Upload failed')
+      toast.error(err instanceof Error ? err.message : t('toast.adminIndieCards.uploadFailed'))
     } finally {
       setUploadingCardId(null)
     }
@@ -159,7 +160,7 @@ export default function AdminIndieCardsPage() {
                   type="number"
                   value={ebookId}
                   onChange={(e) => setEbookId(e.target.value)}
-                  placeholder="e.g. 42"
+                  placeholder={t('placeholder.adminIndieCards.eg42')}
                   className="w-full rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-header dark:text-earth-100"
                 />
               </div>
@@ -169,7 +170,7 @@ export default function AdminIndieCardsPage() {
                   type="number"
                   value={ownerId}
                   onChange={(e) => setOwnerId(e.target.value)}
-                  placeholder="patron user id"
+                  placeholder={t('placeholder.adminIndieCards.patronUserId')}
                   className="w-full rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-header dark:text-earth-100"
                 />
               </div>
@@ -215,7 +216,7 @@ export default function AdminIndieCardsPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-earth-600" />
           <input
             type="text"
-            placeholder="Search by title, author, or serial..."
+            placeholder={t('placeholder.adminIndieCards.searchByTitleAuthor')}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1) }}
             className="w-full pl-9 pr-3 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"

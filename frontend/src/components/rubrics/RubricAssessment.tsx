@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import type { Rubric, RubricAssessment as RubricAssessmentType, RubricCriterion } from './types';
 import { rubricsApi } from './api';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface Props {
@@ -215,7 +215,7 @@ export const RubricAssessment: React.FC<Props> = ({
               type="text"
               value={targetIdentifier}
               onChange={(e) => setTargetIdentifier(e.target.value)}
-              placeholder="e.g., ChatGPT, Copilot, My AI Project"
+              placeholder={t('placeholder.rubrics.egChatgptCopilotMy')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg shadow-sm focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light dark:bg-earth-800 dark:text-white"
             />
           </div>

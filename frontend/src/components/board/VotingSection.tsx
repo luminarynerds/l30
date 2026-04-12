@@ -13,7 +13,7 @@ import ConfirmDialog from '../ConfirmDialog'
 import VotingForm from './VotingForm'
 import VotingDetailModal from './VotingDetailModal'
 import api from '../../api/api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export interface VoteItem {
   id: number
@@ -99,7 +99,7 @@ export default function VotingSection({
     try {
       setSubmitting(true)
       await api.delete(`${API_BASE}/board/votes/${deleteConfirm.id}`)
-      toast.success('Vote deleted successfully')
+      toast.success(t('toast.board.voteDeletedSuccessfully'))
       setDeleteConfirm(null)
       await fetchVotes()
     } catch (_err) {

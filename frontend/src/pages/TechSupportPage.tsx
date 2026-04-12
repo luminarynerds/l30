@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { getUpcomingClasses, getTechHelpOptions, getQuickAccessSections, getTechResources, TechClass, TechHelpOption, QuickAccessSection, TechResource } from '@/api/tech-support-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type TabId = 'resources' | 'classes' | 'help'
 
@@ -203,7 +203,7 @@ export default function TechSupportPage(): React.ReactElement {
 
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <nav className="flex gap-6" role="tablist" aria-label="Tech support sections">
+          <nav className="flex gap-6" role="tablist" aria-label={t('aria.techSupport.techSupportSections')}>
             {tabs.map((tab, idx) => (
               <button
                 key={tab.id}
@@ -238,7 +238,7 @@ export default function TechSupportPage(): React.ReactElement {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
                   <input
                     type="text"
-                    placeholder="Search tech resources..." aria-label="Search tech resources"
+                    placeholder={t('placeholder.techSupport.searchTechResources')} aria-label={t('aria.techSupport.searchTechResources')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -248,7 +248,7 @@ export default function TechSupportPage(): React.ReactElement {
             </div>
 
             {/* Categories */}
-            <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label="Filter by topic">
+            <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label={t('aria.legalResources.filterByTopic')}>
               {categories.map((cat) => (
                 <button
                   key={cat.id}

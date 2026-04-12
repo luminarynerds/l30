@@ -7,7 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { searchPatrons, getPatronCheckouts, type Patron } from '../api/staff-api/patrons';
 import { staffCheckoutItem, staffCheckinItem } from '../api/staff-api/circulation';
 import { getPatronFineHistory } from '../api/staff-api/fines';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface CheckoutItem {
@@ -172,7 +172,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
   const handleNameSearch = async () => {
     if (!nameQuery.trim()) return;
     if (!token) {
-      toast.error('Authentication required');
+      toast.error(t('toast.authenticationRequired'));
       return;
     }
     setIsSearchingByName(true);
@@ -558,7 +558,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                     value={currentBarcode}
                     onChange={handleBarcodeChange}
                     onKeyDown={handleBarcodeKeyDown}
-                    placeholder="Scan patron card..."
+                    placeholder={t('placeholder.streamlinedCheckout.scanPatronCard')}
                     disabled={isProcessing}
                     className="w-full px-6 py-4 text-xl border-2 border-earth-200 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
                     autoFocus
@@ -720,7 +720,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                   value={currentBarcode}
                   onChange={handleBarcodeChange}
                   onKeyDown={handleBarcodeKeyDown}
-                  placeholder="Scan item barcode..."
+                  placeholder={t('placeholder.streamlinedCheckout.scanItemBarcode')}
                   disabled={isProcessing}
                   className="w-full px-6 py-6 text-2xl font-bold text-center border-2 border-earth-200 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
                   autoFocus

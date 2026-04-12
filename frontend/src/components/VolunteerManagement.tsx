@@ -30,7 +30,8 @@ import { volunteerApi } from '@/api/domains/admin/volunteer-api';
 import { useQuery } from '@tanstack/react-query'
 import { getVolunteerRoles, getSkillLevels } from '@/api/staff-api/volunteers';
 import type { VolunteerRoleOption, SkillLevelOption } from '@/api/staff-api/volunteers';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
+import { t } from '@/i18n'
 
 // ============================================================================
 // TypeScript Interfaces
@@ -411,7 +412,7 @@ const ShiftSignupDialog: React.FC<ShiftSignupDialogProps> = ({
         <div className="space-y-4">
           <Select value={roleFilter} onValueChange={setRoleFilter}>
             <SelectTrigger>
-              <SelectValue placeholder="Filter by role..." />
+              <SelectValue placeholder={t('placeholder.volunteerManagement.filterByRole')} />
             </SelectTrigger>
             <SelectContent>
               {availableRoles.length > 0 ? (
@@ -544,7 +545,7 @@ const HourLogDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => 
             <label className="text-sm font-medium">Hours</label>
             <Input
               type="number"
-              placeholder="3"
+              placeholder={t('placeholder.volunteerManagement.3')}
               step="0.5"
               value={formData.hours}
               onChange={(e) => setFormData({ ...formData, hours: e.target.value })}
@@ -711,7 +712,7 @@ const AddSkillDialog: React.FC<AddSkillDialogProps> = ({
           <DialogTitle>Add a Skill</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <Input placeholder="Skill name..." />
+          <Input placeholder={t('placeholder.volunteerManagement.skillName')} />
           <Select defaultValue="intermediate">
             <SelectTrigger>
               <SelectValue />
@@ -733,7 +734,7 @@ const AddSkillDialog: React.FC<AddSkillDialogProps> = ({
               )}
             </SelectContent>
           </Select>
-          <Textarea placeholder="Describe your experience..." />
+          <Textarea placeholder={t('placeholder.volunteerManagement.describeYourExperience')} />
           <Button className="w-full">Add Skill</Button>
         </div>
       </DialogContent>

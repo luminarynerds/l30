@@ -16,7 +16,7 @@ import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle, BookOpen } from 'lucide-react';
 import type { TrainingModule } from '@/api/staff-api';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface TrainingAssignment {
   id: number
@@ -68,14 +68,14 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
     mutationFn: (data: AssignTrainingData) =>
       onboardingApi.assignTrainingModule(onboardingId, data),
     onSuccess: () => {
-      toast.success('Training module assigned');
+      toast.success(t('toast.staff.trainingModuleAssigned'));
       setSelectedModuleId('');
       setDueDate('');
       setShowNewForm(false);
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast.error(error.response?.data?.detail || 'Failed to assign training');
+      toast.error(error.response?.data?.detail || t('toast.staff.failedToAssignTraining'));
     },
   });
 
@@ -143,7 +143,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                   onValueChange={setSelectedModuleId}
                 >
                   <SelectTrigger id="module_select">
-                    <SelectValue placeholder="Select a module..." />
+                    <SelectValue placeholder={t('placeholder.staff.selectAModule')} />
                   </SelectTrigger>
                   <SelectContent>
                     {availableModules.length > 0 ? (

@@ -37,7 +37,7 @@ import {
   ReportsTab,
   BulkOperationsTab,
 } from "../components/staff-lost-damaged"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type TabId = "lost" | "damaged" | "claims" | "mending" | "reports" | "bulk"
 
@@ -89,7 +89,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, user, navigate])
@@ -198,7 +198,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
       return await processFoundItem(token, data)
     },
     onSuccess: (result) => {
-      toast.success(result.message || "Item marked as found")
+      toast.success(result.message || t('toast.staffLostDamaged.itemMarkedAsFound'))
       queryClient.invalidateQueries({ queryKey: ["staff-lost-items"] })
       setShowFoundModal(false)
       setSelectedLostItem(null)
@@ -213,7 +213,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
       return await writeOffLostItem(token, recordId, notes)
     },
     onSuccess: (result) => {
-      toast.success(result.message || "Item written off")
+      toast.success(result.message || t('toast.staffLostDamaged.itemWrittenOff'))
       queryClient.invalidateQueries({ queryKey: ["staff-lost-items"] })
       setShowWriteOffModal(false)
       setSelectedLostItem(null)
@@ -229,9 +229,9 @@ export default function StaffLostDamagedPage(): React.ReactElement {
     },
     onSuccess: (result) => {
       if (result.dry_run) {
-        toast.success(`Preview: ${result.processed_count} items would be converted`)
+        toast.success(t('toast.staffLostDamaged.previewProcessedcountItemsWouldBe', { processedcount: result.processed_count }))
       } else {
-        toast.success(`Converted ${result.processed_count} items to lost`)
+        toast.success(t('toast.staffLostDamaged.convertedProcessedcountItemsToLost', { processedcount: result.processed_count }))
         queryClient.invalidateQueries({ queryKey: ["staff-lost-items"] })
       }
       setShowAutoConvertModal(false)
@@ -245,7 +245,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
       return await sendToMending(token, data)
     },
     onSuccess: (result) => {
-      toast.success(result.message || "Item sent to mending")
+      toast.success(result.message || t('toast.staffLostDamaged.itemSentToMending'))
       queryClient.invalidateQueries({ queryKey: ["staff-damaged-items"] })
       queryClient.invalidateQueries({ queryKey: ["staff-mending-queue"] })
       setShowMendingModal(false)
@@ -260,7 +260,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
       return await completeRepair(token, data)
     },
     onSuccess: (result) => {
-      toast.success(result.message || "Repair completed")
+      toast.success(result.message || t('toast.staffLostDamaged.repairCompleted'))
       queryClient.invalidateQueries({ queryKey: ["staff-mending-queue"] })
       queryClient.invalidateQueries({ queryKey: ["staff-damaged-items"] })
     },
@@ -273,7 +273,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
       return await resolveClaim(token, data)
     },
     onSuccess: (result) => {
-      toast.success(result.message || "Claim resolved")
+      toast.success(result.message || t('toast.staffLostDamaged.claimResolved'))
       queryClient.invalidateQueries({ queryKey: ["staff-claims"] })
       setShowResolveClaimModal(false)
       setSelectedClaim(null)
@@ -288,7 +288,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
       return await bulkWriteOffLostItems(token, data)
     },
     onSuccess: (result) => {
-      toast.success(`Wrote off ${result.success_count} items (${result.failure_count} failed)`)
+      toast.success(t('toast.staffLostDamaged.wroteOffSuccesscountItemsFailurecount', { successcount: result.success_count, failurecount: result.failure_count }))
       queryClient.invalidateQueries({ queryKey: ["staff-lost-items"] })
       setShowBulkWriteOffModal(false)
       setSelectedLostItems([])
@@ -304,7 +304,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
       return await bulkAssignMending(token, data)
     },
     onSuccess: (result) => {
-      toast.success(`Assigned ${result.success_count} items (${result.failure_count} failed)`)
+      toast.success(t('toast.staffLostDamaged.assignedSuccesscountItemsFailurecountFailed', { successcount: result.success_count, failurecount: result.failure_count }))
       queryClient.invalidateQueries({ queryKey: ["staff-mending-queue"] })
       setShowBulkAssignModal(false)
       setSelectedMendingItems([])
@@ -517,7 +517,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     onChange={(e) => setWriteOffNotes(e.target.value)}
                     rows={3}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                    placeholder="Reason for write-off..."
+                    placeholder={t('placeholder.staffLostDamaged.reasonForWriteoff')}
                   />
                 </div>
                 <div className="flex gap-3 mt-6">

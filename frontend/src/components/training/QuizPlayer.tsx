@@ -12,6 +12,7 @@ import {
   Trophy, RefreshCw, ArrowLeft, Clock, Award
 } from "lucide-react";
 import clsx from "clsx";
+import { t } from '@/i18n'
 
 interface QuizOption {
   text: string;
@@ -185,7 +186,7 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
   // Loading state
   if (phase === "loading") {
     return (
-      <div className="min-h-[400px] flex items-center justify-center" role="status" aria-live="polite" aria-label="Loading quiz">
+      <div className="min-h-[400px] flex items-center justify-center" role="status" aria-live="polite" aria-label={t('aria.training.loadingQuiz')}>
         <div className="flex flex-col items-center gap-4">
           <div className="w-10 h-10 border-4 border-earth-500 border-t-transparent rounded-full motion-safe:animate-spin" aria-hidden="true" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading quiz...</p>

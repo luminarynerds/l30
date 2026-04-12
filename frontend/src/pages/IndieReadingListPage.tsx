@@ -30,6 +30,7 @@ import {
   type ReadingListItemResponse,
 } from '@/api/domains/content/indie-engagement-api'
 import toast from 'react-hot-toast'
+import { t } from '@/i18n'
 
 export default function IndieReadingListPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>()
@@ -62,18 +63,18 @@ export default function IndieReadingListPage(): React.ReactElement {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reading-list', listId] })
       setEditing(false)
-      toast.success('List updated')
+      toast.success(t('toast.indieReadingList.listUpdated'))
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to update'),
+    onError: (err: Error) => toast.error(err.message || t('toast.failedToUpdate')),
   })
 
   const removeMutation = useMutation({
     mutationFn: (ebookId: number) => removeFromReadingList(listId, ebookId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reading-list', listId] })
-      toast.success('Book removed')
+      toast.success(t('toast.indieReadingList.bookRemoved'))
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to remove'),
+    onError: (err: Error) => toast.error(err.message || t('toast.shelf.failedToRemove')),
   })
 
   const reorderMutation = useMutation({
@@ -105,7 +106,7 @@ export default function IndieReadingListPage(): React.ReactElement {
     if (!list?.share_token) return
     const url = `${window.location.origin}/indie/lists/${list.share_token}`
     navigator.clipboard.writeText(url)
-    toast.success('Share link copied!')
+    toast.success(t('toast.indieReadingList.shareLinkCopied'))
   }
 
   if (!user) {
@@ -167,15 +168,15 @@ export default function IndieReadingListPage(): React.ReactElement {
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-              aria-label="List name"
+              aria-label={t('aria.indieReadingList.listName')}
             />
             <textarea
               value={editDesc}
               onChange={(e) => setEditDesc(e.target.value)}
               rows={2}
-              placeholder="Description (optional)"
+              placeholder={t('placeholder.indieReadingList.descriptionOptional')}
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-              aria-label="List description"
+              aria-label={t('aria.indieReadingList.listDescription')}
             />
             <div className="flex gap-2">
               <button
@@ -211,7 +212,7 @@ export default function IndieReadingListPage(): React.ReactElement {
               <button
                 onClick={() => setEditing(true)}
                 className="p-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
-                aria-label="Edit list"
+                aria-label={t('aria.indieReadingList.editList')}
               >
                 <Edit3 className="w-4 h-4" />
               </button>
@@ -241,7 +242,7 @@ export default function IndieReadingListPage(): React.ReactElement {
                 <button
                   onClick={handleCopyShareLink}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600"
-                  aria-label="Copy share link"
+                  aria-label={t('aria.indieReadingList.copyShareLink')}
                 >
                   <Copy className="w-4 h-4" />
                   Copy Link
@@ -300,7 +301,7 @@ export default function IndieReadingListPage(): React.ReactElement {
                     onClick={() => handleMove(list.items, index, 'up')}
                     disabled={index === 0}
                     className="p-1.5 rounded hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-30"
-                    aria-label="Move up"
+                    aria-label={t('aria.indieReadingList.moveUp')}
                   >
                     <ArrowUp className="w-4 h-4" />
                   </button>
@@ -308,7 +309,7 @@ export default function IndieReadingListPage(): React.ReactElement {
                     onClick={() => handleMove(list.items, index, 'down')}
                     disabled={index === list.items.length - 1}
                     className="p-1.5 rounded hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-30"
-                    aria-label="Move down"
+                    aria-label={t('aria.indieReadingList.moveDown')}
                   >
                     <ArrowDown className="w-4 h-4" />
                   </button>

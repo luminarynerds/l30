@@ -20,7 +20,7 @@ import {
   type Fund,
   type FundCreateData,
 } from '@/api/api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function AcquisitionFundsPage(): React.ReactElement {
@@ -57,7 +57,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
   const createMutation = useMutation({
     mutationFn: createFund,
     onSuccess: () => {
-      toast.success('Fund created')
+      toast.success(t('toast.acquisitionFunds.fundCreated'))
       queryClient.invalidateQueries({ queryKey: ['acquisition', 'funds'] })
       setShowModal(false)
       resetForm()
@@ -68,7 +68,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<FundCreateData> }) => updateFund(id, data),
     onSuccess: () => {
-      toast.success('Fund updated')
+      toast.success(t('toast.acquisitionFunds.fundUpdated'))
       queryClient.invalidateQueries({ queryKey: ['acquisition', 'funds'] })
       setShowModal(false)
       setEditingFund(null)
@@ -80,7 +80,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
   const rolloverMutation = useMutation({
     mutationFn: rolloverFunds,
     onSuccess: (data) => {
-      toast.success(`${data.funds_created} funds rolled over to FY${rolloverTarget}`)
+      toast.success(t('toast.acquisitionFunds.fundscreatedFundsRolledOverTo', { fundscreated: data.funds_created, rolloverTarget: rolloverTarget }))
       queryClient.invalidateQueries({ queryKey: ['acquisition', 'funds'] })
       setShowRolloverModal(false)
     },
@@ -192,7 +192,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
           </select>
           <select
             id="funds-status-filter"
-            aria-label="Filter by status"
+            aria-label={t('aria.acquisition.filterByStatus')}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
@@ -365,7 +365,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         value={formData.code}
                         onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                         required
-                        placeholder="e.g., ADULT-FIC"
+                        placeholder={t('placeholder.acquisitionFunds.egAdultfic')}
                         className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                     </div>

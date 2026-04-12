@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2 } from 'lucide-react';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface CreateOnboardingData {
@@ -53,12 +53,12 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
   const createMutation = useMutation({
     mutationFn: (data: CreateOnboardingData) => onboardingApi.createOnboarding(data),
     onSuccess: (_data) => {
-      toast.success('Onboarding created successfully');
+      toast.success(t('toast.staff.onboardingCreatedSuccessfully'));
       onSuccess?.();
       navigate('/staff');
     },
     onError: (error: ApiError) => {
-      toast.error(error.response?.data?.detail || 'Failed to create onboarding');
+      toast.error(error.response?.data?.detail || t('toast.staff.failedToCreateOnboarding'));
     },
   });
 
@@ -118,7 +118,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
               </Label>
               <Input
                 id="position"
-                placeholder="e.g., Librarian, Reference Assistant"
+                placeholder={t('placeholder.staff.egLibrarianReferenceAssistant')}
                 value={formData.position}
                 onChange={(e) => handleChange('position', e.target.value)}
                 required
@@ -134,7 +134,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
               </Label>
               <Input
                 id="department"
-                placeholder="e.g., Circulation, Reference"
+                placeholder={t('placeholder.staff.egCirculationReference')}
                 value={formData.department}
                 onChange={(e) => handleChange('department', e.target.value)}
                 required

@@ -18,7 +18,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface OptionConfig {
   id: string;
   value: string;
@@ -335,7 +335,7 @@ export default function AdminPersonalizationConfigPage() {
       setReason('');
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update personalization settings');
+      toast.error(err.response?.data?.detail || t('toast.adminPersonalizationConfig.failedToUpdatePersonalizationSettings'));
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setSaving(false);
@@ -492,7 +492,7 @@ export default function AdminPersonalizationConfigPage() {
                             <button
                               onClick={() => {
                                 handleRemoveOption(config.key, option.value);
-                                toast.success(`${option.value} removed`);
+                                toast.success(t('toast.adminPersonalizationConfig.valueRemoved', { value: option.value }));
                               }}
                               className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded transition-colors"
                               title="Remove option"

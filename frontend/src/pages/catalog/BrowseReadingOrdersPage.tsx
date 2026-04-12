@@ -10,6 +10,7 @@ import {
 import { clsx } from '@/utils/helpers'
 import { useDebounce } from '@/hooks/useDebounce'
 import { Button } from '@/components/ui/Button'
+import { t } from '@/i18n'
 
 interface ReadingOrder {
   id: string
@@ -142,15 +143,15 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               maxLength={1000}
-              placeholder="Search by event name, series, or type..."
-              aria-label="Search reading orders"
+              placeholder={t('placeholder.browseReadingOrders.searchByEventName')}
+              aria-label={t('aria.browseReadingOrders.searchReadingOrders')}
               className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             {searchQuery && (
               <Button variant="secondary" size="sm"
                 type="button"
                 onClick={handleClearSearch}
-                aria-label="Clear search"
+                aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </Button>

@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { useBreadcrumbs } from '../hooks/useBreadcrumbs'
+import { t } from '@/i18n'
 
 /**
  * Breadcrumb navigation component
  * WCAG 2.4.8 Location (AAA) - Helps users understand their location
  * Implements WAI-ARIA breadcrumb pattern:
- * - nav with aria-label="Breadcrumb"
+ * - nav with aria-label={t('aria.breadcrumb.breadcrumb')}
  * - ol element with appropriate structure
  * - aria-current="page" on current page
  * - "Back to [Parent]" shortcut for deep pages (3+ levels)
@@ -20,7 +21,7 @@ export default function Breadcrumbs(): React.ReactElement | null {
   }
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-6 py-2">
+    <nav aria-label={t('aria.breadcrumb.breadcrumb')} className="mb-6 py-2">
       <ol className="flex flex-wrap items-center gap-2 text-sm">
         {breadcrumbs.map((crumb, index) => (
           <li key={crumb.path} className="flex items-center gap-2">

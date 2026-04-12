@@ -6,7 +6,7 @@ import {
   Upload, FileJson, ArrowLeft, Loader2, Check, X,
   BookOpen, FileText, AlertCircle, Download
 } from "lucide-react";
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { AdminShell } from '@/components/shells'
 
 interface ImportLesson {
@@ -122,7 +122,7 @@ export default function AdminCourseBulkImportPage() {
       }
 
       setParsedCourses(courses);
-      toast.success(`Validated ${courses.length} course(s)`);
+      toast.success(t('toast.adminCourseBulkImport.validatedLengthCourses', { length: courses.length }));
     } catch (_err) {
       const error = _err as Error;
       setParseError(error.message);
@@ -196,11 +196,11 @@ export default function AdminCourseBulkImportPage() {
 
     const successCount = importResults.filter(r => r.success).length;
     if (successCount === importResults.length) {
-      toast.success(`Successfully imported ${successCount} course(s)`);
+      toast.success(t('toast.adminCourseBulkImport.successfullyImportedSuccesscountCourses', { successCount: successCount }));
     } else if (successCount > 0) {
-      toast.success(`Imported ${successCount} of ${importResults.length} courses`);
+      toast.success(t('toast.adminCourseBulkImport.importedSuccesscountOfLengthCourses', { successCount: successCount, length: importResults.length }));
     } else {
-      toast.error("Import failed");
+      toast.error(t('toast.adminCourseBulkImport.importFailed'));
     }
   };
 

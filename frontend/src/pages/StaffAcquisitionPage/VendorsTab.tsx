@@ -4,6 +4,7 @@ import toast from "react-hot-toast"
 import AcquisitionErrorBoundary from "../../components/acquisition/AcquisitionErrorBoundary"
 import VendorComparison from "../../components/acquisition/VendorComparison"
 import { type Vendor, apiFetch, formatMoney } from "./types"
+import { t } from '@/i18n'
 
 interface VendorsTabProps {
   token: string
@@ -22,16 +23,16 @@ export default function VendorsTab({ token, vendors, loadData }: VendorsTabProps
     try {
       if (editingVendor) {
         await apiFetch(token, "/vendors/" + editingVendor.id, { method: "PATCH", body: JSON.stringify(vendorForm) })
-        toast.success("Vendor updated")
+        toast.success(t('toast.acquisitionVendors.vendorUpdated'))
       } else {
         await apiFetch(token, "/vendors", { method: "POST", body: JSON.stringify(vendorForm) })
-        toast.success("Vendor created")
+        toast.success(t('toast.acquisitionVendors.vendorCreated'))
       }
       setShowVendorForm(false)
       setEditingVendor(null)
       loadData()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.fundsTab.failed'))
     }
   }
 
@@ -45,7 +46,7 @@ export default function VendorsTab({ token, vendors, loadData }: VendorsTabProps
         </AcquisitionErrorBoundary>
       </div>
 
-      {showVendorForm && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"><div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md"><div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between"><h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingVendor ? "Edit Vendor" : "Add Vendor"}</h2><button onClick={() => setShowVendorForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-xl" aria-label="Close vendor form"><X aria-hidden="true" className="w-5 h-5" /></button></div><form onSubmit={handleSaveVendor} className="p-6 space-y-4"><div><label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Name *</label><input type="text" value={vendorForm.name} onChange={(e) => setVendorForm({ ...vendorForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Contact</label><input type="text" value={vendorForm.contact_name} onChange={(e) => setVendorForm({ ...vendorForm, contact_name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Email</label><input type="email" value={vendorForm.email} onChange={(e) => setVendorForm({ ...vendorForm, email: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Phone</label><input type="tel" value={vendorForm.phone} onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div><div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700"><button type="button" onClick={() => setShowVendorForm(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button><button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Check aria-hidden="true" className="w-4 h-4" />Save</button></div></form></div></div>}
+      {showVendorForm && <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"><div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md"><div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between"><h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingVendor ? "Edit Vendor" : "Add Vendor"}</h2><button onClick={() => setShowVendorForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark/70 rounded-xl" aria-label={t('aria.vendorsTab.closeVendorForm')}><X aria-hidden="true" className="w-5 h-5" /></button></div><form onSubmit={handleSaveVendor} className="p-6 space-y-4"><div><label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Name *</label><input type="text" value={vendorForm.name} onChange={(e) => setVendorForm({ ...vendorForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Contact</label><input type="text" value={vendorForm.contact_name} onChange={(e) => setVendorForm({ ...vendorForm, contact_name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Email</label><input type="email" value={vendorForm.email} onChange={(e) => setVendorForm({ ...vendorForm, email: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div><div><label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Phone</label><input type="tel" value={vendorForm.phone} onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div><div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700"><button type="button" onClick={() => setShowVendorForm(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button><button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Check aria-hidden="true" className="w-4 h-4" />Save</button></div></form></div></div>}
     </>
   )
 }

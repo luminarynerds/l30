@@ -8,7 +8,7 @@ import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation, t} from '@/i18n'
 
 interface FinancialStats {
   total_revenue: number
@@ -70,12 +70,12 @@ export default function AdminIndieFinancialsPage() {
 
   const handleExportCSV = () => {
     window.open(`${API_BASE}/indie/admin/financials/export/csv`, '_blank', 'noopener,noreferrer')
-    toast.success('CSV export started')
+    toast.success(t('toast.adminIndieFinancials.csvExportStarted'))
   }
 
   const handleExportSummary = () => {
     window.open(`${API_BASE}/indie/admin/financials/export/summary-csv`, '_blank', 'noopener,noreferrer')
-    toast.success('Author summary export started')
+    toast.success(t('toast.adminIndieFinancials.authorSummaryExportStarted'))
   }
 
   const handleExportPDF = () => {

@@ -42,7 +42,7 @@ const ContentDensitySelector = () => {
         id="density-select"
         value={density}
         onChange={(e) => setDensity(e.target.value as ContentDensity)}
-        aria-label="Select content density"
+        aria-label={t('aria.common.selectContentDensity')}
       >
         <option value="spacious">Spacious - Extra spacing for readability</option>
         <option value="comfortable">Comfortable - Default spacing</option>
@@ -441,3 +441,4 @@ describe('Content Density', () => {
 
 // Import for type safety
 import { within } from '@testing-library/react'
+import { t } from '@/i18n'

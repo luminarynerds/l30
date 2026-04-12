@@ -61,7 +61,7 @@ import { SessionModal } from "./staff/book-drops/components/SessionModal"
 import { ResolveExceptionModal } from "./staff/book-drops/components/ResolveExceptionModal"
 import type { CheckInException } from "@/api/book-drop-api"
 import { DeleteConfirmModal } from "./staff/book-drops/components/DeleteConfirmModal"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type ViewMode = "locations" | "sessions" | "process" | "exceptions" | "statistics"
 type ModalType = "bookdrop" | "session" | "resolve" | null
@@ -89,7 +89,7 @@ export default function BookDropManagementPage(): React.ReactElement {
   // Auth check
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])

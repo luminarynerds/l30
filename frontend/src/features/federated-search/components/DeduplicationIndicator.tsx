@@ -9,6 +9,7 @@ import React from 'react'
 import { Merge } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { DeduplicationInfo } from '../types/federated-search.types'
+import { t } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -86,7 +87,7 @@ export function DeduplicationIndicator({
               'absolute z-10 mt-1 bg-white dark:bg-earth-900 rounded-lg shadow-lg border border-earth-200 dark:border-earth-700 p-3 min-w-max'
             )}
             role="region"
-            aria-label="Deduplication details"
+            aria-label={t('aria.federated-search.deduplicationDetails')}
           >
             {/* Confidence Score */}
             <div className="mb-3 pb-3 border-b border-earth-200 dark:border-earth-700">

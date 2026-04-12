@@ -14,7 +14,7 @@ import { AdminShell } from '../components/shells'
 import { useAuth } from '@/contexts/AuthContext'
 import AdminProgramForm from '@/components/AdminProgramForm'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function AdminReadingProgramsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -251,7 +251,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
             setEditingProgram(null)
           }}
           className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
-          aria-label="Close"
+          aria-label={t('aria.authModals.close')}
         >
           <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
         </button>

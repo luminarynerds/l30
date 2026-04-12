@@ -28,6 +28,7 @@ import {
 } from '../types/undo-actions'
 import { useNeurodivergentUX } from './useNeurodivergentUX'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
+import { t } from '@/i18n'
 
 export function useUndoableAction(): UseUndoableActionReturn {
   const [lastAction, setLastAction] = useState<UndoableAction | null>(null)
@@ -52,7 +53,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
           return await action()
         } catch (error: unknown) {
           Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-          toast.error("That action didn't go through. Please try again.")
+          toast.error(t('toast.common.thatActionDidntGoThrough'))
           return null
         } finally {
           setIsLoading(false)
@@ -141,12 +142,12 @@ export function useUndoableAction(): UseUndoableActionReturn {
         if (config.onUndo) {
           await config.onUndo()
         }
-        toast.success('Action undone')
+        toast.success(t('toast.common.actionUndone'))
         setLastAction(null)
         toastIdRef.current = null
       } catch (error: unknown) {
         Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-        toast.error("We couldn't undo that action. Please try again or contact staff for help.")
+        toast.error(t('toast.common.weCouldntUndoThatAction'))
       } finally {
         setIsLoading(false)
       }
@@ -156,7 +157,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
 
   const undo = useCallback(async () => {
     if (!lastAction) {
-      toast.error("There's nothing to undo right now.")
+      toast.error(t('toast.common.theresNothingToUndoRight'))
       return
     }
 

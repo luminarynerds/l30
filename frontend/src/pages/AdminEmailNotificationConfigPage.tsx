@@ -17,7 +17,7 @@ import {
   Bell,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface NotificationConfig {
   notifications_enabled: boolean;
   courtesy_notice_enabled: boolean;
@@ -216,7 +216,7 @@ export default function AdminEmailNotificationConfigPage() {
       setReason('');
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update notification settings');
+      toast.error(err.response?.data?.detail || t('toast.adminEmailNotificationConfig.failedToUpdateNotificationSettings'));
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setSaving(false);
@@ -242,10 +242,10 @@ export default function AdminEmailNotificationConfigPage() {
         email: config.test_email_address,
         template_id: 'test_notification',
       });
-      toast.success(`Test email sent to ${config.test_email_address}`);
+      toast.success(t('toast.adminEmailNotificationConfig.testEmailSentToTestemailaddress', { testemailaddress: config.test_email_address }));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to send test email');
+      toast.error(err.response?.data?.detail || t('toast.adminEmailNotificationConfig.failedToSendTestEmail'));
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setTestingEmail(false);
@@ -764,7 +764,7 @@ export default function AdminEmailNotificationConfigPage() {
               type="email"
               value={config.test_email_address || ''}
               onChange={(e) => handleConfigChange('test_email_address', e.target.value)}
-              placeholder="admin@library.org"
+              placeholder={t('placeholder.adminEmailNotificationConfig.adminlibraryorg')}
               className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-500"
             />
             <button

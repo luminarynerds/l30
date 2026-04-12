@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useCallback } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { X } from 'lucide-react'
+import { t } from '@/i18n'
 
 export interface ModalProps {
   isOpen: boolean
@@ -110,7 +111,7 @@ export function Modal({
                 <button
                   onClick={onClose}
                   className="p-2 rounded-full text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-                  aria-label="Close modal"
+                  aria-label={t('aria.addRoleModal.closeModal')}
                 >
                   <X aria-hidden="true" className="w-5 h-5" />
                 </button>

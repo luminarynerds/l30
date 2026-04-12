@@ -8,6 +8,7 @@ import DOMPurify from "dompurify";
 import {
   Bold, Italic, List, ListOrdered, Link, Eye, Edit3, Undo, Redo
 } from "lucide-react";
+import { t } from '@/i18n'
 
 // Security: Strict DOMPurify config
 const DOMPURIFY_CONFIG = {
@@ -133,7 +134,7 @@ export default function RichTextEditor({
             onClick={handleBold}
             className={toolbarButtonClass}
             title="Bold (Ctrl+B)"
-            aria-label="Bold"
+            aria-label={t('aria.richTextEditor.bold')}
           >
             <Bold className="h-4 w-4" />
           </button>
@@ -142,7 +143,7 @@ export default function RichTextEditor({
             onClick={handleItalic}
             className={toolbarButtonClass}
             title="Italic (Ctrl+I)"
-            aria-label="Italic"
+            aria-label={t('aria.richTextEditor.italic')}
           >
             <Italic className="h-4 w-4" />
           </button>
@@ -154,7 +155,7 @@ export default function RichTextEditor({
             onClick={handleBulletList}
             className={toolbarButtonClass}
             title="Bullet list"
-            aria-label="Bullet list"
+            aria-label={t('aria.richTextEditor.bulletList')}
           >
             <List className="h-4 w-4" />
           </button>
@@ -163,7 +164,7 @@ export default function RichTextEditor({
             onClick={handleNumberedList}
             className={toolbarButtonClass}
             title="Numbered list"
-            aria-label="Numbered list"
+            aria-label={t('aria.richTextEditor.numberedList')}
           >
             <ListOrdered className="h-4 w-4" />
           </button>
@@ -175,7 +176,7 @@ export default function RichTextEditor({
             onClick={handleLink}
             className={toolbarButtonClass}
             title="Insert link"
-            aria-label="Insert link"
+            aria-label={t('aria.richTextEditor.insertLink')}
           >
             <Link className="h-4 w-4" />
           </button>
@@ -187,7 +188,7 @@ export default function RichTextEditor({
             onClick={handleUndo}
             className={toolbarButtonClass}
             title="Undo (Ctrl+Z)"
-            aria-label="Undo"
+            aria-label={t('aria.richTextEditor.undo')}
           >
             <Undo className="h-4 w-4" />
           </button>
@@ -196,7 +197,7 @@ export default function RichTextEditor({
             onClick={handleRedo}
             className={toolbarButtonClass}
             title={'Redo (Ctrl+Shift+Z)'}
-            aria-label="Redo"
+            aria-label={t('aria.richTextEditor.redo')}
           >
             <Redo className="h-4 w-4" />
           </button>

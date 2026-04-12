@@ -6,6 +6,7 @@
  */
 import { Link } from 'react-router-dom';
 import { Clock, Zap, BookOpen, ChevronRight, Play, CheckCircle } from 'lucide-react';
+import { t } from '@/i18n'
 
 export interface MicroLesson {
   id: number;
@@ -102,7 +103,7 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
             {lesson.difficulty}
           </span>
           {lesson.isCompleted && (
-            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" aria-label="Completed" />
+            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" aria-label={t('aria.training.completed')} />
           )}
         </div>
       </div>

@@ -35,6 +35,7 @@ import {
   ReviewQueueCard,
   ReviewDetailPanel,
 } from '@/components/staff/indie-review'
+import { t } from '@/i18n'
 
 export default function StaffIndieReviewPage(): React.ReactElement {
   const { user } = useAuth()
@@ -66,11 +67,11 @@ export default function StaffIndieReviewPage(): React.ReactElement {
   const overrideMutation = useMutation({
     mutationFn: overrideAutoReturn,
     onSuccess: () => {
-      toast.success('Moved to staff review queue')
+      toast.success(t('toast.staffIndieReview.movedToStaffReviewQueue'))
       queryClient.invalidateQueries({ queryKey: ['auto-returned-queue'] })
       queryClient.invalidateQueries({ queryKey: ['staff-review-queue'] })
     },
-    onError: () => toast.error('Failed to override'),
+    onError: () => toast.error(t('toast.staffIndieReview.failedToOverride')),
   })
 
   // Fetch pending author verifications
@@ -95,11 +96,11 @@ export default function StaffIndieReviewPage(): React.ReactElement {
       return verifyAuthor(authorId, data)
     },
     onSuccess: (_, { decision }) => {
-      toast.success(decision === 'verified' ? 'Author verified!' : 'Author returned')
+      toast.success(decision === 'verified' ? t('toast.staffIndieReview.authorVerified') : t('toast.staffIndieReview.authorReturned'))
       queryClient.invalidateQueries({ queryKey: ['pending-author-verifications'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update author')
+      toast.error(err instanceof Error ? err.message : t('toast.staffIndieReview.failedToUpdateAuthor'))
     },
   })
 
@@ -397,9 +398,9 @@ export default function StaffIndieReviewPage(): React.ReactElement {
                       a.download = `marc_export_${new Date().toISOString().slice(0, 10)}.mrc`
                       a.click()
                       window.URL.revokeObjectURL(url)
-                      toast.success(`Exported ${selectedForExport.length} MARC records`)
+                      toast.success(t('toast.staffIndieReview.exportedLengthMarcRecords', { length: selectedForExport.length }))
                     } catch (err: unknown) {
-                      toast.error(err instanceof Error ? err.message : 'Export failed')
+                      toast.error(err instanceof Error ? err.message : t('toast.adminMaterialCosts.exportFailed'))
                     }
                   }}
                   className="px-3 py-1.5 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2"

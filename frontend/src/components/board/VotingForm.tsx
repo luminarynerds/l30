@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import type { VoteItem } from './VotingSection'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface VotingFormProps {
   vote?: VoteItem | null
@@ -102,7 +102,7 @@ export default function VotingForm({
                   ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                   : 'border-earth-200 dark:border-earth-700'
               } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
-              placeholder="e.g., Approve 2026 Budget"
+              placeholder={t('placeholder.board.egApprove2026Budget')}
             />
             {errors.title && (
               <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.title}</p>

@@ -5,7 +5,7 @@
  */
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
-import { Language, getTranslation, isRTL, loadLanguage, isLanguageLoaded } from './translations'
+import { Language, getTranslation, isRTL, loadLanguage, isLanguageLoaded, setCurrentLanguage } from './translations'
 
 interface I18nContextType {
   language: Language
@@ -40,7 +40,7 @@ function getInitialLanguage(): Language {
 }
 
 function isValidLanguage(lang: string): boolean {
-  return ['en', 'es', 'fr'].includes(lang)
+  return ['en', 'es', 'fr', 'de', 'zh', 'ar', 'ru'].includes(lang)
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -94,10 +94,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [language]
   )
 
-  // Set initial document properties
+  // Set initial document properties and sync module-level language
   useEffect(() => {
     document.documentElement.lang = language
     document.documentElement.dir = rtl ? 'rtl' : 'ltr'
+    setCurrentLanguage(language)
   }, [language, rtl])
 
   return (

@@ -8,7 +8,7 @@ import {
   Download, Printer, QrCode, Users
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface ReadingBalance {
   minutes_owed: number
@@ -137,7 +137,7 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
       if (!res.ok) throw new Error("Failed to export")
       const data = await res.json()
       setExportData(data)
-      toast.success("Report generated!")
+      toast.success(t('toast.readToReduce.reportGenerated'))
     } catch { toast.error(t('readToReduce.failedToGenerateReport')) } finally { setIsExporting(false) }
   }
 
@@ -155,8 +155,8 @@ function ExportModal({ isOpen, onClose, token }: { isOpen: boolean; onClose: () 
                 <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">From Date</label><input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
                 <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">To Date</label><input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
               </div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Teacher Name (optional)</label><input type="text" value={teacherName} onChange={(e) => setTeacherName(e.target.value)} placeholder="Mrs. Johnson" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">School Name (optional)</label><input type="text" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} placeholder="Schitt's Creek Elementary" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Teacher Name (optional)</label><input type="text" value={teacherName} onChange={(e) => setTeacherName(e.target.value)} placeholder={t('placeholder.readToReduce.mrsJohnson')} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">School Name (optional)</label><input type="text" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} placeholder={t('placeholder.readToReduce.schittsCreekElementary')} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500" /></div>
             </div>
             <div className="flex justify-end gap-2 mt-6">
               <button onClick={onClose} className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-xl transition-colors">Cancel</button>
@@ -249,7 +249,7 @@ export default function ReadToReducePage(): React.ReactElement {
       setAchievements(achievementsRes)
       setLogs(logsRes)
       setCommunity(communityRes)
-    } catch (err: unknown) { Sentry.captureException(err instanceof Error ? err : new Error(String(err))); toast.error("Failed to load reading data") } finally { setIsLoading(false) }
+    } catch (err: unknown) { Sentry.captureException(err instanceof Error ? err : new Error(String(err))); toast.error(t('toast.readToReduce.failedToLoadReadingData')) } finally { setIsLoading(false) }
   }, [token])
 
   useEffect(() => {
@@ -276,7 +276,7 @@ export default function ReadToReducePage(): React.ReactElement {
       if (data.badges_earned?.length > 0) { data.badges_earned.forEach((badge: BadgeEarned) => { toast.success(`Badge earned: ${badge.name}!`, { duration: 5000 }) }) }
       else { toast.success(t('readToReduce.readingLoggedKeepItUp')) }
       setMinutes(15); setBookTitle(""); setBookAuthor(""); setNotes(""); fetchData()
-    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : "Failed to submit reading log") } finally { setIsSubmitting(false) }
+    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : t('toast.readToReduce.failedToSubmitReadingLog')) } finally { setIsSubmitting(false) }
   }
 
   const getStatusBadge = (status: string) => {
@@ -342,9 +342,9 @@ export default function ReadToReducePage(): React.ReactElement {
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">{t('readToReduce.howManyMinutesDidYou')}</label>
               <div className="flex items-center gap-3"><input type="range" min={5} max={120} step={5} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl appearance-none cursor-pointer accent-lsc-orange" /><span className="w-16 text-center text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{minutes} min</span></div>
             </div>
-            <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What book?</label><input type="text" value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} placeholder="e.g., Harry Potter" className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500" /></div>
+            <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What book?</label><input type="text" value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} placeholder={t('placeholder.readToReduce.egHarryPotter')} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500" /></div>
             <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">When?</label><input type="date" value={readingDate} onChange={(e) => setReadingDate(e.target.value)} max={new Date().toISOString().split("T")[0]} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /></div>
-            <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What happened? (optional)</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Favorite part?" rows={2} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none" /></div>
+            <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">What happened? (optional)</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('placeholder.readToReduce.favoritePart')} rows={2} className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none" /></div>
             <button type="submit" disabled={isSubmitting} className="w-full py-3 px-4 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-border text-white disabled:text-lsc-dark/50 dark:text-lsc-cream/50 font-medium rounded-xl flex items-center justify-center gap-2 transition-colors">{isSubmitting ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Send className="w-5 h-5" />}Log Reading</button>
           </form>
         </div>

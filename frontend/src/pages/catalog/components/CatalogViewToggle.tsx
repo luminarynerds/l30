@@ -1,5 +1,6 @@
 import { List, LayoutGrid } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { t } from '@/i18n'
 
 interface CatalogViewToggleProps {
   viewMode: 'list' | 'grid'
@@ -15,7 +16,7 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
         disabled && 'opacity-40 pointer-events-none'
       )}
       role="tablist"
-      aria-label="View mode"
+      aria-label={t('aria.boardMembers.viewMode')}
     >
       <span className="text-xs font-bold text-lsc-dark/50 dark:text-lsc-cream/60 uppercase tracking-wide select-none" aria-hidden="true">View</span>
       <button
@@ -27,7 +28,7 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
         )}
         role="tab"
         aria-selected={viewMode === 'list'}
-        aria-label="List view"
+        aria-label={t('aria.notifications.listView')}
         onClick={() => onViewChange('list')}
       >
         <List className="w-4 h-4" aria-hidden="true" />
@@ -42,7 +43,7 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
         )}
         role="tab"
         aria-selected={viewMode === 'grid'}
-        aria-label="Grid view"
+        aria-label={t('aria.catalogViewToggle.gridView')}
         onClick={() => onViewChange('grid')}
       >
         <LayoutGrid className="w-4 h-4" aria-hidden="true" />

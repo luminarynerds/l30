@@ -17,7 +17,8 @@ import {
   generateGoogleCalendarUrl,
   generateOutlookCalendarUrl,
 } from '@/utils/calendarExport'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
+import { t } from '@/i18n'
 
 interface EventAgendaViewProps {
   events: Event[]
@@ -237,7 +238,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
               className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-sm font-medium bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               aria-expanded={showCalendarMenu}
               aria-haspopup="menu"
-              aria-label="Add to calendar"
+              aria-label={t('aria.eventAgendaView.addToCalendar')}
             >
               <Calendar className="w-4 h-4" aria-hidden="true" />
               <span className="hidden sm:inline">Add to Cal</span>
@@ -259,7 +260,7 @@ const AgendaEventCard = React.memo(function AgendaEventCard({
                   ref={calendarMenuRef}
                   className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[180px]"
                   role="menu"
-                  aria-label="Calendar options"
+                  aria-label={t('aria.eventAgendaView.calendarOptions')}
                   onKeyDown={handleCalendarMenuKeyDown}
                 >
                   <button
