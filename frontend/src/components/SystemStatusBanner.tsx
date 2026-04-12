@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { getHealthSummary, getSystemStatus, getRecentRecoveries } from '@/api/system-status-api'
 import type { HealthLevel } from '@/api/system-status-api'
+import { t } from '@/i18n'
 
 // Polling interval: 30 seconds when there are issues, 2 minutes when healthy
 const HEALTHY_POLL_INTERVAL = 120_000
@@ -117,7 +118,7 @@ export default function SystemStatusBanner() {
           <button
             onClick={() => setDismissed(true)}
             className="text-green-600 hover:text-green-800 dark:text-green-300 p-1"
-            aria-label="Dismiss recovery notification"
+            aria-label={t('aria.systemStatusBanner.dismissRecoveryNotification')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -173,7 +174,7 @@ export default function SystemStatusBanner() {
             <button
               onClick={() => setDismissed(true)}
               className={`${bannerConfig.subtextColor} hover:${bannerConfig.textColor} p-1`}
-              aria-label="Dismiss status notification"
+              aria-label={t('aria.systemStatusBanner.dismissStatusNotification')}
             >
               <X className="w-4 h-4" />
             </button>

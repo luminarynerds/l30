@@ -16,7 +16,7 @@ import {
   ValidationResponse,
 } from '../../api/annual-reports-api'
 import { useAuth } from '../../contexts/AuthContext'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Type helper to safely access metric properties
 function getMetric(report: AnnualReport, key: string): number | undefined {
@@ -63,9 +63,9 @@ export default function ReportDetailsModal({
       const data = await validateAnnualReport(token, report.id)
       setValidationData(data)
       if (data.is_valid) {
-        toast.success('Report is valid!')
+        toast.success(t('toast.annual-reports.reportIsValid'))
       } else {
-        toast.error(`Report has ${data.error_count} validation error(s)`)
+        toast.error(t('toast.annual-reports.reportHasErrorcountValidationErrors', { errorcount: data.error_count }))
       }
     } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))

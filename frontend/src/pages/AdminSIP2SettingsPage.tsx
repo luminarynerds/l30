@@ -14,7 +14,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface SIP2Config {
   sip2_enabled: boolean;
   sip2_host: string;
@@ -90,7 +90,7 @@ export default function AdminSIP2SettingsPage() {
       toast.success(t('admin.adminSIP2Settings.sipSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update SIP2 settings');
+      toast.error(err.response?.data?.detail || t('toast.adminSIP2Settings.failedToUpdateSip2Settings'));
     } finally {
       setSaving(false);
     }
@@ -321,7 +321,7 @@ export default function AdminSIP2SettingsPage() {
                   type="text"
                   value={config.sip2_tls_cert}
                   onChange={(e) => handleStringChange('sip2_tls_cert', e.target.value)}
-                  placeholder="/etc/ssl/certs/sip2.crt"
+                  placeholder={t('placeholder.adminSIP2Settings.etcsslcertssip2crt')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
               </div>
@@ -334,7 +334,7 @@ export default function AdminSIP2SettingsPage() {
                   type="text"
                   value={config.sip2_tls_key}
                   onChange={(e) => handleStringChange('sip2_tls_key', e.target.value)}
-                  placeholder="/etc/ssl/private/sip2.key"
+                  placeholder={t('placeholder.adminSIP2Settings.etcsslprivatesip2key')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
               </div>

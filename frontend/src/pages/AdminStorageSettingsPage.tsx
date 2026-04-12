@@ -12,7 +12,7 @@ import {
   Info,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface StorageConfig {
   storage_backend: string;
   storage_local_path: string;
@@ -74,7 +74,7 @@ export default function AdminStorageSettingsPage() {
       toast.success(t('admin.adminStorageSettings.storageSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update storage settings');
+      toast.error(err.response?.data?.detail || t('toast.adminStorageSettings.failedToUpdateStorageSettings'));
     } finally {
       setSaving(false);
     }
@@ -181,7 +181,7 @@ export default function AdminStorageSettingsPage() {
                   type="text"
                   value={config.s3_bucket}
                   onChange={(e) => handleStringChange('s3_bucket', e.target.value)}
-                  placeholder="lsc-library-uploads"
+                  placeholder={t('placeholder.adminStorageSettings.lsclibraryuploads')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
               </div>
@@ -209,7 +209,7 @@ export default function AdminStorageSettingsPage() {
                   type="text"
                   value={config.s3_endpoint_url}
                   onChange={(e) => handleStringChange('s3_endpoint_url', e.target.value)}
-                  placeholder="https://s3.custom-provider.com"
+                  placeholder={t('placeholder.adminStorageSettings.httpss3customprovidercom')}
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
                 <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminStorageSettings.forSCompatibleServicesMinio')}</p>

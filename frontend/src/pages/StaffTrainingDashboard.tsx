@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type StatusFilter = 'all' | 'completed' | 'in_progress' | 'not_started';
 type SortField = 'title' | 'progress' | 'enrolled_at' | 'status';
@@ -197,9 +197,9 @@ export default function StaffTrainingDashboard(): React.ReactElement {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["my-courses"] });
       queryClient.invalidateQueries({ queryKey: ["all-courses"] });
-      toast.success("Enrolled successfully!");
+      toast.success(t('toast.staffTrainingDashboard.enrolledSuccessfully'));
     },
-    onError: (err: unknown) => toast.error(err instanceof Error ? err.message : "Failed to enroll"),
+    onError: (err: unknown) => toast.error(err instanceof Error ? err.message : t('toast.staffTrainingDashboard.failedToEnroll')),
   });
 
   const availableCourses = useMemo(() => {
@@ -213,7 +213,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   }, [allCourses, courses]);
   useEffect(() => {
     if (!authLoading && (!user || user.role === 'patron')) {
-      toast.error('Staff access required');
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'));
       navigate('/account');
     }
   }, [authLoading, isAuthenticated, user, navigate]);
@@ -551,7 +551,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
                     </div>
                     <div className="flex items-center gap-2">
                       <button onClick={() => navigate(`/learn/course/${alert.courseId}`)} className={clsx('px-3 py-1.5 text-sm font-medium rounded-xl transition-colors', alert.type === 'overdue' ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white')}>Resume</button>
-                      <button onClick={() => dismissAlert(alert.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown" aria-label="Dismiss alert"><X aria-hidden="true" className="w-4 h-4" /></button>
+                      <button onClick={() => dismissAlert(alert.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown" aria-label={t('aria.staff.dismissAlert')}><X aria-hidden="true" className="w-4 h-4" /></button>
                     </div>
                   </div>
                 ))}
@@ -564,12 +564,12 @@ export default function StaffTrainingDashboard(): React.ReactElement {
               <div className="flex flex-col sm:flex-row gap-4">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <input type="text" placeholder="Search trainings..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search trainings" className="w-full pl-10 pr-4 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
+                  <input type="text" placeholder={t('placeholder.staffTrainingDashboard.searchTrainings')} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label={t('aria.staffTrainingDashboard.searchTrainings')} className="w-full pl-10 pr-4 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange" />
                 </div>
                 <div className="flex items-center gap-2">
                   <label htmlFor="status-filter" className="sr-only">Filter by status</label>
                   <Filter aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <select id="status-filter" aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange">
+                  <select id="status-filter" aria-label={t('aria.acquisition.filterByStatus')} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange">
                     <option value="all">All Status</option>
                     <option value="completed">Completed</option>
                     <option value="in_progress">In Progress</option>

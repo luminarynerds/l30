@@ -21,6 +21,7 @@ import {
   Monitor,
 } from 'lucide-react';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
+import { t } from '@/i18n'
 
 interface QuickToggleProps {
   label: string;
@@ -168,7 +169,7 @@ export function QuickAccessibilityWidget({
         <button
           onClick={() => setIsOpen(true)}
           className="p-3 bg-amber-500 hover:bg-amber-600 text-white rounded-full shadow-lg hover:shadow-lg transition-all"
-          aria-label="Open accessibility quick settings"
+          aria-label={t('aria.accessibility.openAccessibilityQuickSettings')}
           aria-expanded={isOpen}
         >
           <Settings className="w-6 h-6" aria-hidden="true" />
@@ -184,7 +185,7 @@ export function QuickAccessibilityWidget({
             ${isMinimized ? 'h-14' : ''}
           `}
           role="dialog"
-          aria-label="Quick accessibility settings"
+          aria-label={t('aria.accessibility.quickAccessibilitySettings')}
         >
           {/* Header */}
           <div className="flex items-center justify-between p-3 border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
@@ -208,7 +209,7 @@ export function QuickAccessibilityWidget({
               <button
                 onClick={() => setIsOpen(false)}
                 className="p-1.5 text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-300 rounded-lg hover:bg-earth-200 dark:bg-earth-600 dark:hover:bg-earth-700 transition-colors"
-                aria-label="Close quick settings"
+                aria-label={t('aria.accessibility.closeQuickSettings')}
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>

@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
 
@@ -146,7 +146,7 @@ export default function TeacherReadingListsPage() {
       })
 
       if (response.ok) {
-        toast.success(`Reading list requested: ${selectedList.title}`)
+        toast.success(t('toast.teacherReadingLists.readingListRequestedTitle', { title: selectedList.title }))
         setShowRequestModal(false)
         setRequestCopies(1)
         fetchListRequests()
@@ -246,8 +246,8 @@ export default function TeacherReadingListsPage() {
               </label>
               <input
                 type="text"
-                placeholder="Search lists..."
-                aria-label="Search lists"
+                placeholder={t('placeholder.teacherReadingLists.searchLists')}
+                aria-label={t('aria.teacherReadingLists.searchLists')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"

@@ -14,7 +14,7 @@ import {
   type ConsortiumMember,
   type ConsortiumWhiteLabel,
 } from '../../../api/consortium-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 function WhiteLabelTab({
   token,
@@ -66,7 +66,7 @@ function WhiteLabelTab({
       setIsEditing(false)
       toast.success(t('components.admin.whiteLabelTab.whiteLabelSettingsSaved'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save settings')
+      toast.error(err instanceof Error ? err.message : t('toast.admin.failedToSaveSettings'))
     } finally {
       setIsSubmitting(false)
     }
@@ -186,7 +186,7 @@ function WhiteLabelTab({
                         onChange={(e) =>
                           setFormData({ ...formData, custom_domain: e.target.value || null })
                         }
-                        placeholder="library.example.com"
+                        placeholder={t('placeholder.admin.libraryexamplecom')}
                         className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     ) : (
@@ -206,7 +206,7 @@ function WhiteLabelTab({
                         onChange={(e) =>
                           setFormData({ ...formData, subdomain: e.target.value || null })
                         }
-                        placeholder="mylibrary"
+                        placeholder={t('placeholder.admin.mylibrary')}
                         className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     ) : (
@@ -235,7 +235,7 @@ function WhiteLabelTab({
                         onChange={(e) =>
                           setFormData({ ...formData, logo_url: e.target.value || null })
                         }
-                        placeholder="https://..."
+                        placeholder={t('placeholder.admin.https1')}
                         className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     ) : whiteLabel?.logo_url ? (
@@ -262,7 +262,7 @@ function WhiteLabelTab({
                         onChange={(e) =>
                           setFormData({ ...formData, banner_url: e.target.value || null })
                         }
-                        placeholder="https://..."
+                        placeholder={t('placeholder.admin.https1')}
                         className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                       />
                     ) : whiteLabel?.banner_url ? (

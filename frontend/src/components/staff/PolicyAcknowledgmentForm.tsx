@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, CheckCircle2, AlertCircle, FileText } from 'lucide-react';
+import { t } from '@/i18n'
 
 interface PolicyAcknowledgment {
   id: number
@@ -50,11 +51,11 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
     mutationFn: (policyId: number) =>
       onboardingApi.acknowledgePolicy(onboardingId, policyId),
     onSuccess: (_data) => {
-      toast.success('Policy acknowledged successfully');
+      toast.success(t('toast.staff.policyAcknowledgedSuccessfully'));
       onSuccess?.();
     },
     onError: (error: ApiError) => {
-      toast.error(error.response?.data?.detail || 'Failed to acknowledge policy');
+      toast.error(error.response?.data?.detail || t('toast.staff.failedToAcknowledgePolicy'));
     },
   });
 

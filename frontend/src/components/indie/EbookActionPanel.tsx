@@ -14,7 +14,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   borrowEbook,
@@ -58,23 +58,23 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
   const borrowMutation = useMutation({
     mutationFn: borrowEbook,
     onSuccess: () => toast.success(t('indieBookDetail.borrowSuccess')),
-    onError: (error: Error) => toast.error(error.message || 'Failed to borrow ebook'),
+    onError: (error: Error) => toast.error(error.message || t('toast.indie.failedToBorrowEbook')),
   })
 
   const waitlistMutation = useMutation({
     mutationFn: joinWaitlist,
     onSuccess: () => toast.success(t('indieBookDetail.holdSuccess')),
-    onError: (error: Error) => toast.error(error.message || 'Failed to join waitlist'),
+    onError: (error: Error) => toast.error(error.message || t('toast.indie.failedToJoinWaitlist')),
   })
 
   const holdMutation = useMutation({
     mutationFn: (catalogItemId: number) => placeIndieHold(catalogItemId),
     onSuccess: () => {
-      toast.success('Hold placed successfully!')
+      toast.success(t('toast.indie.holdPlacedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['indie-ebook'] })
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to place hold')
+      toast.error(err.message || t('toast.holdFailed'))
     },
   })
 
@@ -82,9 +82,9 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
     mutationFn: () => purchaseDigitalAccess(book.id, utmSource, utmMedium, utmCampaign),
     onSuccess: (data) => {
       const serial = data.collectible_card_serial ? ` Collectible card: ${data.collectible_card_serial}` : ''
-      toast.success(`Purchase complete!${serial}`)
+      toast.success(t('toast.indie.purchaseCompleteserial', { serial: serial }))
     },
-    onError: (error: Error) => toast.error(error.message || 'Purchase failed'),
+    onError: (error: Error) => toast.error(error.message || t('toast.indie.purchaseFailed')),
   })
 
   const isLoading = patronQuery.isLoading || buyNowQuery.isLoading
@@ -279,7 +279,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
               <button
                 onClick={() => {
                   if (!user) {
-                    toast.error('Please sign in to purchase')
+                    toast.error(t('toast.indie.pleaseSignInToPurchase'))
                     return
                   }
                   purchaseMutation.mutate()

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import * as Sentry from '@sentry/browser'
 import toast from 'react-hot-toast'
 import { Modal } from '@/components/Modal'
+import { t } from '@/i18n'
 
 interface RegistrationFormData {
   childName: string
@@ -53,7 +54,7 @@ export default function ChildcareRegistrationModal({
     setSubmitting(true)
     try {
       onSubmit(form)
-      toast.success('Registration submitted')
+      toast.success(t('toast.parent-onboarding.registrationSubmitted'))
       setForm({
         childName: '',
         childAge: null,
@@ -64,7 +65,7 @@ export default function ChildcareRegistrationModal({
       onClose()
     } catch (err) {
       Sentry.captureException(err)
-      toast.error('Failed to register')
+      toast.error(t('toast.parent-onboarding.failedToRegister'))
     } finally {
       setSubmitting(false)
     }
@@ -82,7 +83,7 @@ export default function ChildcareRegistrationModal({
             value={form.childName}
             onChange={e => update('childName', e.target.value)}
             className={INPUT_CLASSES}
-            placeholder="Enter child's name"
+            placeholder={t('placeholder.parent-onboarding.enterChildsName')}
             required
           />
         </div>
@@ -98,7 +99,7 @@ export default function ChildcareRegistrationModal({
             value={form.childAge ?? ''}
             onChange={e => update('childAge', e.target.value ? Number(e.target.value) : null)}
             className={INPUT_CLASSES}
-            placeholder="e.g. 18"
+            placeholder={t('placeholder.parent-onboarding.eg18')}
             required
           />
         </div>
@@ -112,7 +113,7 @@ export default function ChildcareRegistrationModal({
             onChange={e => update('specialNeeds', e.target.value)}
             rows={2}
             className={INPUT_CLASSES}
-            placeholder="Note any special needs, allergies, or accommodations"
+            placeholder={t('placeholder.parent-onboarding.noteAnySpecialNeeds')}
           />
         </div>
 
@@ -125,7 +126,7 @@ export default function ChildcareRegistrationModal({
             value={form.emergencyContactName}
             onChange={e => update('emergencyContactName', e.target.value)}
             className={INPUT_CLASSES}
-            placeholder="Emergency contact full name"
+            placeholder={t('placeholder.parent-onboarding.emergencyContactFullName')}
             required
           />
         </div>
@@ -139,7 +140,7 @@ export default function ChildcareRegistrationModal({
             value={form.emergencyContactPhone}
             onChange={e => update('emergencyContactPhone', e.target.value)}
             className={INPUT_CLASSES}
-            placeholder="(555) 123-4567"
+            placeholder={t('placeholder.guestPassForm.5551234567')}
             required
           />
         </div>

@@ -29,9 +29,10 @@ import type {
   AgentConversation,
 } from '../api/library-agents-api'
 import { useAuth } from '../contexts/AuthContext'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { AdminShell } from '../components/shells'
+import { t } from '@/i18n'
 
 // ==================== Helpers ====================
 
@@ -150,7 +151,7 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
           <button
             onClick={onClose}
             className="p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors"
-            aria-label="Close"
+            aria-label={t('aria.authModals.close')}
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -167,18 +168,18 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="agent-name" className={labelClass}>Name *</label>
-              <input id="agent-name" type="text" value={form.name} onChange={e => setField('name', e.target.value)} className={inputClass} placeholder="e.g. Marlene" required />
+              <input id="agent-name" type="text" value={form.name} onChange={e => setField('name', e.target.value)} className={inputClass} placeholder={t('placeholder.adminLibraryAgents.egMarlene')} required />
             </div>
             <div>
               <label htmlFor="agent-nickname" className={labelClass}>Nickname</label>
-              <input id="agent-nickname" type="text" value={form.nickname || ''} onChange={e => setField('nickname', e.target.value)} className={inputClass} placeholder="e.g. The Director" />
+              <input id="agent-nickname" type="text" value={form.nickname || ''} onChange={e => setField('nickname', e.target.value)} className={inputClass} placeholder={t('placeholder.adminLibraryAgents.egTheDirector')} />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="agent-role" className={labelClass}>Role *</label>
-              <input id="agent-role" type="text" value={form.role} onChange={e => setField('role', e.target.value)} className={inputClass} placeholder="e.g. Library Director" required />
+              <input id="agent-role" type="text" value={form.role} onChange={e => setField('role', e.target.value)} className={inputClass} placeholder={t('placeholder.adminLibraryAgents.egLibraryDirector')} required />
             </div>
             <div>
               <label htmlFor="agent-department" className={labelClass}>Department *</label>
@@ -214,18 +215,18 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
             </div>
             <div>
               <label htmlFor="agent-tone" className={labelClass}>Tone</label>
-              <input id="agent-tone" type="text" value={form.tone || ''} onChange={e => setField('tone', e.target.value)} className={inputClass} placeholder="e.g. warm and conversational" />
+              <input id="agent-tone" type="text" value={form.tone || ''} onChange={e => setField('tone', e.target.value)} className={inputClass} placeholder={t('placeholder.adminLibraryAgents.egWarmAndConversational')} />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="agent-emoji" className={labelClass}>Emoji Avatar</label>
-              <input id="agent-emoji" type="text" value={form.emoji || ''} onChange={e => setField('emoji', e.target.value)} className={inputClass} placeholder="e.g. a book icon" maxLength={4} />
+              <input id="agent-emoji" type="text" value={form.emoji || ''} onChange={e => setField('emoji', e.target.value)} className={inputClass} placeholder={t('placeholder.adminLibraryAgents.egABookIcon')} maxLength={4} />
             </div>
             <div>
               <label htmlFor="agent-initials" className={labelClass}>Initials</label>
-              <input id="agent-initials" type="text" value={form.initials || ''} onChange={e => setField('initials', e.target.value)} className={inputClass} placeholder="e.g. MH" maxLength={3} />
+              <input id="agent-initials" type="text" value={form.initials || ''} onChange={e => setField('initials', e.target.value)} className={inputClass} placeholder={t('placeholder.adminLibraryAgents.egMh')} maxLength={3} />
             </div>
             <div>
               <label htmlFor="agent-color" className={labelClass}>Avatar Color</label>
@@ -259,7 +260,7 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
                 onChange={e => setSpecialtyInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addSpecialty())}
                 className={inputClass}
-                placeholder="Add a specialty..."
+                placeholder={t('placeholder.adminLibraryAgents.addASpecialty')}
               />
               <button type="button" onClick={addSpecialty} className="px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 transition-colors whitespace-nowrap">
                 Add
@@ -380,7 +381,7 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream text-lg">
             Add Knowledge Base Entry
           </h2>
-          <button onClick={onClose} className="p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors" aria-label="Close">
+          <button onClick={onClose} className="p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors" aria-label={t('aria.authModals.close')}>
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
@@ -414,7 +415,7 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
 
           <div>
             <label htmlFor="kb-question" className={labelClass}>Question *</label>
-            <input id="kb-question" type="text" value={form.question} onChange={e => setForm(p => ({ ...p, question: e.target.value }))} className={inputClass} placeholder="e.g. What are the library hours?" required />
+            <input id="kb-question" type="text" value={form.question} onChange={e => setForm(p => ({ ...p, question: e.target.value }))} className={inputClass} placeholder={t('placeholder.adminLibraryAgents.egWhatAreThe')} required />
           </div>
 
           <div>
@@ -425,7 +426,7 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
           <div>
             <label className={labelClass}>Tags</label>
             <div className="flex gap-2 mb-2">
-              <input type="text" value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addTag())} className={inputClass} placeholder="Add a tag..." />
+              <input type="text" value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addTag())} className={inputClass} placeholder={t('placeholder.adminLibraryAgents.addATag')} />
               <button type="button" onClick={addTag} className="px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 transition-colors">Add</button>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -773,8 +774,8 @@ function KnowledgeTab({
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search knowledge base..."
-            aria-label="Search knowledge base"
+            placeholder={t('placeholder.adminLibraryAgents.searchKnowledgeBase')}
+            aria-label={t('aria.adminLibraryAgents.searchKnowledgeBase')}
             className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-orange"
           />
           <button type="submit" disabled={isSearching || query.length < 2} className="px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors">
@@ -814,7 +815,7 @@ function KnowledgeTab({
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   {entry.is_frequently_asked && (
-                    <Star className="w-3.5 h-3.5 text-lsc-orange flex-shrink-0" aria-label="Frequently asked" />
+                    <Star className="w-3.5 h-3.5 text-lsc-orange flex-shrink-0" aria-label={t('aria.adminLibraryAgents.frequentlyAsked')} />
                   )}
                   <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70">
                     {entry.category}
@@ -1082,7 +1083,7 @@ export default function AdminLibraryAgentsPage(): React.ReactElement {
         <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
           <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           {globalError}
-          <button onClick={() => setGlobalError(null)} className="ml-auto text-red-400 hover:text-red-600" aria-label="Dismiss error">
+          <button onClick={() => setGlobalError(null)} className="ml-auto text-red-400 hover:text-red-600" aria-label={t('aria.adminLibraryAgents.dismissError')}>
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -1095,7 +1096,7 @@ export default function AdminLibraryAgentsPage(): React.ReactElement {
       )}
 
       {/* Tabs */}
-      <nav className="flex gap-1 border-b border-lsc-border dark:border-earth-700" aria-label="Admin sections">
+      <nav className="flex gap-1 border-b border-lsc-border dark:border-earth-700" aria-label={t('aria.adminLibraryAgents.adminSections')}>
         {tabs.map(tab => {
           const Icon = tab.icon
           return (

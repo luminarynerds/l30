@@ -16,6 +16,7 @@ import {
 } from '@/api/domains/content/indie-engagement-api'
 import { getMyEbooks, type IndieEbook } from '@/api/indie-api'
 import toast from 'react-hot-toast'
+import { t } from '@/i18n'
 
 interface AuthorUpdateFormProps {
   isOpen: boolean
@@ -91,14 +92,14 @@ export default function AuthorUpdateForm({
       )
     },
     onSuccess: (_, publish) => {
-      toast.success(publish ? 'Update published!' : 'Draft saved!')
+      toast.success(publish ? t('toast.indie.updatePublished') : t('toast.indie.draftSaved'))
       queryClient.invalidateQueries({ queryKey: ['indie-my-updates'] })
       queryClient.invalidateQueries({ queryKey: ['indie-updates'] })
       onSaved()
       onClose()
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to save update')
+      toast.error(err.message || t('toast.indie.failedToSaveUpdate'))
     },
   })
 
@@ -120,7 +121,7 @@ export default function AuthorUpdateForm({
           <button
             onClick={onClose}
             className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-earth-700"
-            aria-label="Close"
+            aria-label={t('aria.authModals.close')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -165,7 +166,7 @@ export default function AuthorUpdateForm({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={200}
-              placeholder="Give your update a title..."
+              placeholder={t('placeholder.indie.giveYourUpdateA')}
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40"
             />
           </div>
@@ -184,7 +185,7 @@ export default function AuthorUpdateForm({
               onChange={(e) => setBody(e.target.value)}
               maxLength={maxLen}
               rows={5}
-              placeholder="What would you like to tell your readers?"
+              placeholder={t('placeholder.indie.whatWouldYouLike')}
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 resize-y"
             />
             <div
@@ -213,7 +214,7 @@ export default function AuthorUpdateForm({
                 type="url"
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://example.com/image.jpg"
+                placeholder={t('placeholder.indie.httpsexamplecomimagejpg')}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40"
               />
             </div>

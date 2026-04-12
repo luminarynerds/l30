@@ -20,6 +20,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { clsx } from '../../../utils/helpers';
+import { t } from '@/i18n'
 
 /**
  * Props for BlindersOverlay component
@@ -204,7 +205,7 @@ export function BlindersOverlay({
           type="button"
           className="underline underline-offset-2 hover:no-underline focus-visible:outline-none"
           onClick={() => updateSetting('blinders', false)}
-          aria-label="Turn off blinders mode"
+          aria-label={t('aria.accessibility.turnOffBlindersMode')}
         >
           Turn off
         </button>

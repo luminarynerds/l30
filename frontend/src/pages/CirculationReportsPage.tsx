@@ -18,7 +18,7 @@ import type {
   TrendDataPoint,
   InventorySummary,
 } from "../api/reports-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Item types available for filtering
 const ITEM_TYPES = [
@@ -161,7 +161,7 @@ export default function CirculationReportsPage(): React.ReactElement {
 
   const handleApplyFilters = () => {
     setAppliedFilters({ ...filters })
-    toast.success("Filters applied")
+    toast.success(t('toast.circulationReports.filtersApplied'))
   }
 
   const handleResetFilters = () => {
@@ -173,7 +173,7 @@ export default function CirculationReportsPage(): React.ReactElement {
     }
     setFilters(emptyFilters)
     setAppliedFilters(emptyFilters)
-    toast.success("Filters reset")
+    toast.success(t('toast.circulationReports.filtersReset'))
   }
 
   const removeFilter = (filterKey: keyof AdvancedFilters) => {
@@ -221,7 +221,7 @@ export default function CirculationReportsPage(): React.ReactElement {
           {/* Header */}
           <div className="flex items-center justify-end">
             <div className="flex items-center gap-2">
-              <select aria-label="Select time range"
+              <select aria-label={t('aria.circulationReports.selectTimeRange')}
                 value={trendDays}
                 onChange={(e) => setTrendDays(Number(e.target.value))}
                 className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
@@ -302,7 +302,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                     </label>
                     <input
                       type="text"
-                      placeholder="Name or email..."
+                      placeholder={t('placeholder.circulationReports.nameOrEmail')}
                       value={filters.patronSearch}
                       onChange={(e) => setFilters({ ...filters, patronSearch: e.target.value })}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -386,7 +386,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   <button
                     onClick={() => removeFilter("patronSearch")}
                     className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
-                    aria-label="Remove patron filter"
+                    aria-label={t('aria.circulationReports.removePatronFilter')}
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -401,7 +401,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   <button
                     onClick={() => removeFilter("itemCategory")}
                     className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
-                    aria-label="Remove category filter"
+                    aria-label={t('aria.circulationReports.removeCategoryFilter')}
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -516,7 +516,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                         ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
                         : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                     }`}
-                    aria-label="No comparison"
+                    aria-label={t('aria.circulationReports.noComparison')}
                   >
                     None
                   </button>

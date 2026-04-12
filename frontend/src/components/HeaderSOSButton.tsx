@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useRef, useEffect } from 'react'
 import { triggerPanicAlert, resolvePanicAlert } from '@/api/panic-alert-api'
 import { ShieldAlert, X } from 'lucide-react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 type State = 'idle' | 'menu' | 'sending' | 'sent' | 'cancelling'
@@ -137,7 +137,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
         className="relative flex items-center justify-center w-9 h-9 rounded-full text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 hover:text-[#111111] dark:hover:text-[#F5F5F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
         aria-expanded={state === 'menu'}
         aria-haspopup="true"
-        aria-label="Help"
+        aria-label={t('aria.discretePanicButton.help')}
         title="Help"
       >
         <span className="text-base font-bold">?</span>
@@ -149,7 +149,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
           ref={panelRef}
           className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-lsc-border/80 dark:border-earth-700 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[8px] shadow-lg p-4 z-50"
           role="dialog"
-          aria-label="Emergency alert"
+          aria-label={t('aria.headerSOSButton.emergencyAlert')}
         >
           <div className="flex items-center gap-2 mb-3">
             <div className="flex items-center justify-center w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/40">

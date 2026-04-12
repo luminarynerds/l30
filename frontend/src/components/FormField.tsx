@@ -5,6 +5,7 @@
 
 import React from 'react'
 import { AlertCircle, Check } from 'lucide-react'
+import { t } from '@/i18n'
 
 interface FormFieldProps {
   id: string
@@ -64,7 +65,7 @@ export function FormField({
     <div>
       <label htmlFor={id} className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
         {label}
-        {required && <span className="text-red-500 ml-1" aria-label="required">*</span>}
+        {required && <span className="text-red-500 ml-1" aria-label={t('aria.addRoleModal.required')}>*</span>}
       </label>
 
       <div className="relative">

@@ -9,6 +9,7 @@ import {
   type AmaSessionStatus,
 } from '@/api/domains/content/ama-api'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 const STATUS_LABELS: Record<AmaSessionStatus, string> = {
   live: 'Live',
@@ -57,7 +58,7 @@ function SessionRow({ session, onDelete, onTransition }: {
               onClick={() => onTransition(session.id, 'live')}
               className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-green-500"
               title="Go Live"
-              aria-label="Start live session"
+              aria-label={t('aria.staffAmas.startLiveSession')}
             >
               <Play className="w-4 h-4" />
             </button>
@@ -67,7 +68,7 @@ function SessionRow({ session, onDelete, onTransition }: {
               onClick={() => onTransition(session.id, 'archived')}
               className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500"
               title="End Session"
-              aria-label="End live session"
+              aria-label={t('aria.staffAmas.endLiveSession')}
             >
               <Square className="w-4 h-4" />
             </button>
@@ -77,7 +78,7 @@ function SessionRow({ session, onDelete, onTransition }: {
               onClick={() => onDelete(session.id)}
               className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-500"
               title="Delete"
-              aria-label="Delete session"
+              aria-label={t('aria.staffAmas.deleteSession')}
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -147,14 +148,14 @@ export default function StaffAmasPage(): React.ReactElement {
         </div>
         <button
           className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-gold text-white rounded-lg text-sm font-medium hover:bg-lsc-gold/90 focus:outline-none focus:ring-2 focus:ring-lsc-gold focus:ring-offset-2"
-          aria-label="Create new AMA session"
+          aria-label={t('aria.staffAmas.createNewAmaSession')}
         >
           <Plus className="w-4 h-4" />
           New Session
         </button>
       </div>
 
-      <div className="flex gap-2 mb-4 flex-wrap" role="group" aria-label="Filter by status">
+      <div className="flex gap-2 mb-4 flex-wrap" role="group" aria-label={t('aria.acquisition.filterByStatus')}>
         {[
           { value: undefined, label: 'All' },
           { value: 'upcoming', label: 'Upcoming' },
@@ -176,7 +177,7 @@ export default function StaffAmasPage(): React.ReactElement {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-16" role="status" aria-label="Loading sessions">
+        <div className="flex justify-center py-16" role="status" aria-label={t('aria.staffAmas.loadingSessions')}>
           <Loader2 className="w-8 h-8 animate-spin text-lsc-gold" />
         </div>
       ) : sessions.length === 0 ? (

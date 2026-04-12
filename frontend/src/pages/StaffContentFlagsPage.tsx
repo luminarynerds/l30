@@ -30,7 +30,7 @@ import {
   FlagListResponse,
   FlagsFeedback,
 } from "../api/contentFlagService"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Status badge configuration
 const STATUS_CONFIG: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {
@@ -585,7 +585,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["staff", "admin", "super_admin"].includes(user.role))) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -634,7 +634,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
   const handleResolveFlag = async (flagId: number, feedback: FlagsFeedback) => {
     try {
       await contentFlagService.resolveFlag(flagId, feedback)
-      toast.success("Flag resolved successfully")
+      toast.success(t('toast.staffContentFlags.flagResolvedSuccessfully'))
       fetchFlags()
       fetchStats()
     } catch (error: unknown) {
@@ -651,14 +651,14 @@ export default function StaffContentFlagsPage(): React.ReactElement {
     try {
       await contentFlagService.moderateEventReview(reviewId, action, reason)
       const pastTense: Record<string, string> = { approve: 'approved', reject: 'rejected', remove: 'removed' }
-      toast.success(`Review ${pastTense[action] ?? action} successfully`)
+      toast.success(t('toast.staffContentFlags.reviewPasttenseactionactionSuccessfully', { pastTenseactionaction: pastTense[action] ?? action }))
       await fetchFlags()
       await fetchStats()
       if (selectedFlag) {
         await handleViewDetails(selectedFlag.id)
       }
     } catch (error: unknown) {
-      toast.error(`Failed to ${action} review`)
+      toast.error(t('toast.staffContentFlags.failedToActionReview', { action: action }))
       throw error
     }
   }
@@ -669,7 +669,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
         comment,
         ...(reason && { reason }),
       })
-      toast.success("Review updated successfully")
+      toast.success(t('toast.staffContentFlags.reviewUpdatedSuccessfully'))
       await fetchFlags()
       await fetchStats()
       if (selectedFlag) {

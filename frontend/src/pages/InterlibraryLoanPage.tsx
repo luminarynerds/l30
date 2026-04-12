@@ -46,9 +46,10 @@ import {
   type DueRemindersResponse,
 } from '../api/interlibrary-loan-api'
 import { listBranches, type Branch } from '../api/branch-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 // ==================== Status Styles ====================
 
@@ -157,7 +158,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="w-full rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
-            placeholder="Book title"
+            placeholder={t('placeholder.interlibraryLoan.bookTitle')}
           />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -168,7 +169,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
               className="w-full rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
-              placeholder="Author name"
+              placeholder={t('placeholder.interlibraryLoan.authorName')}
             />
           </div>
           <div>
@@ -178,7 +179,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
               value={isbn}
               onChange={(e) => setIsbn(e.target.value)}
               className="w-full rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
-              placeholder="ISBN (optional)"
+              placeholder={t('placeholder.interlibraryLoan.isbnOptional')}
             />
           </div>
         </div>
@@ -211,7 +212,7 @@ function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIs
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
             className="w-full rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
-            placeholder="Any additional details..."
+            placeholder={t('placeholder.interlibraryLoan.anyAdditionalDetails')}
           />
         </div>
 
@@ -281,7 +282,7 @@ function PatronRequestCard({
   const cancelMutation = useMutation({
     mutationFn: () => cancelILLRequest(token, request.id),
     onSuccess: () => {
-      toast.success('Request cancelled')
+      toast.success(t('toast.interlibraryLoan.requestCancelled'))
       queryClient.invalidateQueries({ queryKey: ['ill-my-requests'] })
     },
     onError: (err: Error) => toast.error(err.message),
@@ -471,7 +472,7 @@ function StaffRequestRow({
   const renewMutation = useMutation({
     mutationFn: () => staffRenewILLRequest(token, request.id),
     onSuccess: () => {
-      toast.success('Renewal approved')
+      toast.success(t('toast.interlibraryLoan.renewalApproved'))
       queryClient.invalidateQueries({ queryKey: ['ill-staff-requests'] })
     },
     onError: (err: Error) => toast.error(err.message),
@@ -480,7 +481,7 @@ function StaffRequestRow({
   const printLabelMutation = useMutation({
     mutationFn: () => getReturnShippingLabel(token, request.id),
     onSuccess: (data) => {
-      toast.success(`Shipping label generated for ${data.to_library}`)
+      toast.success(t('toast.interlibraryLoan.shippingLabelGeneratedForTolibrary', { tolibrary: data.to_library }))
     },
     onError: (err: Error) => toast.error(err.message),
   })
@@ -488,7 +489,7 @@ function StaffRequestRow({
   const advanceStatus = (newStatus: ILLRequestStatus) => {
     staffUpdateILLRequest(token, request.id, { status: newStatus })
       .then(() => {
-        toast.success(`Status updated to ${newStatus.replace(/_/g, ' ')}`)
+        toast.success(t('toast.interlibraryLoan.statusUpdatedToReplaceg', { replaceg: newStatus.replace(/_/g, ' ') }))
         queryClient.invalidateQueries({ queryKey: ['ill-staff-requests'] })
       })
       .catch((err: Error) => toast.error(err.message))
@@ -721,7 +722,7 @@ export default function InterlibraryLoanPage() {
 
       {/* Tabs */}
       <div className="border-b border-earth-200 dark:border-earth-700 mb-6">
-        <nav aria-label="Interlibrary loan sections" className="flex gap-6 -mb-px">
+        <nav aria-label={t('aria.interlibraryLoan.interlibraryLoanSections')} className="flex gap-6 -mb-px">
           {tabs.map((tab) => (
             <button
               key={tab.id}

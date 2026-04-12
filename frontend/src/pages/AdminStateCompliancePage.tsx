@@ -20,7 +20,7 @@ import {
   Bell,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface StateConfig {
   state_code: string
@@ -65,7 +65,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["staff", "admin", "super_admin", "director"].includes(user.role))) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -159,7 +159,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
         body: JSON.stringify({ resolution_notes: "Resolved by staff" }),
       })
       if (!response.ok) throw new Error("Failed to resolve alert")
-      toast.success("Alert resolved")
+      toast.success(t('toast.adminLinkHealth.alertResolved'))
       fetchAlerts()
     } catch (_error: unknown) {
       toast.error(t('admin.adminStateCompliance.failedToResolveAlert'))

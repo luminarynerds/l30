@@ -18,7 +18,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface SyncItem {
   id: number
@@ -98,7 +98,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
     try {
       setIsSyncing(true)
       await emergencyOperationsAPI.dataSync.markSyncComplete(itemId)
-      toast.success("Sync item completed")
+      toast.success(t('toast.emergencyOperationsDataSync.syncItemCompleted'))
       loadSyncData()
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -117,7 +117,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
         await emergencyOperationsAPI.dataSync.markSyncComplete(item.id)
       }
 
-      toast.success(`Synced ${pending.length} items`)
+      toast.success(t('toast.emergencyOperationsDataSync.syncedLengthItems', { length: pending.length }))
       loadSyncData()
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))

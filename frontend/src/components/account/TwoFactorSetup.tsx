@@ -24,7 +24,7 @@ import {
   type TwoFactorSetupResponse,
 } from '@/api/account-security-api'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface TwoFactorSetupProps {
   enabled: boolean
@@ -121,7 +121,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
       setCopiedCodes(true)
       setTimeout(() => setCopiedCodes(false), 2000)
     } catch {
-      toast.error('Could not copy to clipboard. Please select and copy the codes manually.')
+      toast.error(t('toast.account.couldNotCopyToClipboard'))
     }
   }
 

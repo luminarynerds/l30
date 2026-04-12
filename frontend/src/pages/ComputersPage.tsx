@@ -8,6 +8,7 @@ import { BookingCalendar } from '../features/computers/BookingCalendar'
 import { ActiveSession } from '../features/computers/ActiveSession'
 import { WaitlistStatus } from '../features/computers/WaitlistStatus'
 import { ReservationCard } from '../features/computers/ReservationCard'
+import { t } from '@/i18n'
 
 type Tab = 'stations' | 'book' | 'session'
 
@@ -32,25 +33,25 @@ export default function ComputersPage() {
 
   const handleSlotSelect = async (startTime: string) => {
     if (!selectedComputer) {
-      toast.error('Select a computer first from the stations tab')
+      toast.error(t('toast.computers.selectAComputerFirstFrom'))
       return
     }
     try {
       await createReservation(selectedComputer, startTime, 60)
-      toast.success('Reservation created!')
+      toast.success(t('toast.computers.reservationCreated'))
       await fetchReservations()
       setTab('session')
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create reservation')
+      toast.error(err instanceof Error ? err.message : t('toast.computers.failedToCreateReservation'))
     }
   }
 
   const handleCancel = async (id: number) => {
     try {
       await cancelReservation(id)
-      toast.success('Reservation cancelled')
+      toast.success(t('toast.computers.reservationCancelled'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to cancel reservation')
+      toast.error(err instanceof Error ? err.message : t('toast.computers.failedToCancelReservation'))
     }
   }
 

@@ -19,6 +19,7 @@ import { useState, ReactNode } from 'react';
 import { HelpCircle, TrendingUp, ChevronDown, ChevronUp, Lightbulb } from 'lucide-react';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { clsx } from '../../../utils/helpers';
+import { t } from '@/i18n'
 
 /**
  * Hint type classification
@@ -227,7 +228,7 @@ export function DecisionHelpHint({
       <button
         type="button"
         className="text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-full"
-        aria-label="Show hint"
+        aria-label={t('aria.accessibility.showHint')}
         onMouseEnter={() => setIsExpanded(true)}
         onMouseLeave={() => setIsExpanded(false)}
         onFocus={() => setIsExpanded(true)}
@@ -346,7 +347,7 @@ export function FieldWithHint({
       <label className="block">
         <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
           {label}
-          {required && <span className="text-red-500 ml-1" aria-label="required">*</span>}
+          {required && <span className="text-red-500 ml-1" aria-label={t('aria.addRoleModal.required')}>*</span>}
         </span>
 
         {description && (

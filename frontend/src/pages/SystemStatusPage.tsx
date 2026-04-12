@@ -47,7 +47,7 @@ import type {
   SystemStatusLevel,
 } from '@/api/system-status-api'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const STATUS_POLL_INTERVAL = 30_000
 
@@ -264,7 +264,7 @@ function ActiveIssuesSection({
                   <div className="space-y-2">
                     <textarea
                       className="w-full border rounded px-3 py-2 text-sm"
-                      placeholder="Resolution notes..."
+                      placeholder={t('placeholder.systemStatus.resolutionNotes')}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       rows={2}
@@ -365,7 +365,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
   const ackMutation = useMutation({
     mutationFn: async (id: number) => acknowledgeNotification(token, id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff-status-notifications'] }),
-    onError: () => toast.error('Failed to acknowledge alert'),
+    onError: () => toast.error(t('toast.systemStatus.failedToAcknowledgeAlert')),
   })
 
   if (!data?.notifications || data.notifications.length === 0) return null
@@ -595,7 +595,7 @@ function OfflineModeSection({
   const endMutation = useMutation({
     mutationFn: async () => endOfflineMode(token, offlineStatus?.session_id || 0),
     onSuccess: (data) => {
-      toast.success(`Offline mode ended (${data.duration_minutes} minutes). Time to enter paper transactions.`)
+      toast.success(t('toast.systemStatus.offlineModeEndedDurationminutesMinutes', { durationminutes: data.duration_minutes }))
       queryClient.invalidateQueries({ queryKey: ['offline-mode-status'] })
     },
   })

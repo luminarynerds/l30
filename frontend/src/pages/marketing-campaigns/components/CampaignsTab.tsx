@@ -33,6 +33,7 @@ import {
 import { clean } from '@/lib/utils'
 import CampaignForm from './CampaignForm'
 import CampaignViewModal from './CampaignViewModal'
+import { t } from '@/i18n'
 
 export default function CampaignsTab({ token }: { token: string }): React.ReactElement {
   const queryClient = useQueryClient()
@@ -58,7 +59,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
   const createMutation = useMutation({
     mutationFn: (data: CampaignCreate) => createCampaign(token, data),
     onSuccess: () => {
-      toast.success('Campaign created successfully')
+      toast.success(t('toast.marketingCampaigns.campaignCreatedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['marketing-campaigns'] })
       setShowForm(false)
     },
@@ -68,7 +69,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: CampaignUpdate }) => updateCampaign(token, id, data),
     onSuccess: () => {
-      toast.success('Campaign updated successfully')
+      toast.success(t('toast.marketingCampaigns.campaignUpdatedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['marketing-campaigns'] })
       setShowForm(false)
       setEditingCampaign(null)
@@ -79,7 +80,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteCampaign(token, id),
     onSuccess: () => {
-      toast.success('Campaign deleted successfully')
+      toast.success(t('toast.marketingCampaigns.campaignDeletedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['marketing-campaigns'] })
       setDeleteConfirm(null)
     },
@@ -89,7 +90,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
   const sendMutation = useMutation({
     mutationFn: (id: number) => sendCampaign(token, id),
     onSuccess: (data) => {
-      toast.success(`Campaign sent to ${data.recipients} recipients`)
+      toast.success(t('toast.marketingCampaigns.campaignSentToRecipientsRecipients', { recipients: data.recipients }))
       queryClient.invalidateQueries({ queryKey: ['marketing-campaigns'] })
     },
     onError: (error: Error) => toast.error(error.message),
@@ -150,7 +151,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
             <input
               type="text"
-              placeholder="Search campaigns..."
+              placeholder={t('placeholder.marketingCampaigns.searchCampaigns')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"

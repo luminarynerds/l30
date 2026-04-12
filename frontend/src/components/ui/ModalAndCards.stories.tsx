@@ -11,6 +11,7 @@ import { Modal } from './Modal';
 import { StatCard } from './StatCard';
 import { Button } from './Button';
 import { BookOpen, Users, Calendar, TrendingUp, Heart, Download } from 'lucide-react';
+import { t } from '@/i18n'
 
 /* ===============================================
    MODAL STORIES
@@ -309,7 +310,7 @@ export const FormExample: StoryObj<typeof Modal> = {
               <input
                 type="text"
                 className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                placeholder="Enter book title"
+                placeholder={t('placeholder.ui.enterBookTitle')}
               />
             </div>
             <div>
@@ -319,7 +320,7 @@ export const FormExample: StoryObj<typeof Modal> = {
               <input
                 type="text"
                 className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                placeholder="Enter author name"
+                placeholder={t('placeholder.ui.enterAuthorName')}
               />
             </div>
             <div>
@@ -329,7 +330,7 @@ export const FormExample: StoryObj<typeof Modal> = {
               <input
                 type="text"
                 className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                placeholder="Enter ISBN"
+                placeholder={t('placeholder.ui.enterIsbn')}
               />
             </div>
           </form>

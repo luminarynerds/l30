@@ -7,7 +7,7 @@ import {
 
 import { useGenealogyProjects } from '@/pages/genealogy-research/hooks/useGenealogyProjects'
 import { GENEALOGY_TABS, type TabId } from '@/pages/genealogy-research/utils/genealogyTabs'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import ProjectDashboardTab from './DashboardTab'
 import FamilyTreeTab from './FamilyTreeTab'
 import DocumentsTab from './DocumentsTab'
@@ -202,7 +202,7 @@ function CreateProjectModal({ onClose, onCreate }: {
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="e.g., Johnson Family Research"
+              placeholder={t('placeholder.genealogyResearchContent.egJohnsonFamilyResearch')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
           </div>

@@ -20,6 +20,7 @@ import type {
   CareCheckIn,
   RiskLevel,
 } from '@/api/domains/services/parent-onboarding-api'
+import { t } from '@/i18n'
 
 interface CareCoordinatorPanelProps {
   assignmentId: number
@@ -64,7 +65,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
         setCheckIns(c.check_ins)
       } catch (err) {
         Sentry.captureException(err)
-        toast.error('Failed to load care assignment')
+        toast.error(t('toast.parent-onboarding.failedToLoadCareAssignment'))
       } finally {
         if (!cancelled) setLoading(false)
       }

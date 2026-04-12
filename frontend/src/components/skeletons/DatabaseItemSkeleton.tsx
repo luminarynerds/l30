@@ -4,13 +4,14 @@
  */
 
 import React from 'react'
+import { t } from '@/i18n'
 
 export function DatabaseItemSkeleton(): React.ReactElement {
   return (
     <div
       className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 motion-safe:animate-pulse motion-reduce:animate-none"
       role="status"
-      aria-label="Loading database item"
+      aria-label={t('aria.skeletons.loadingDatabaseItem')}
     >
       <div className="flex items-center gap-4">
         {/* Logo/Icon placeholder */}
@@ -51,7 +52,7 @@ export function DatabaseCardSkeleton(): React.ReactElement {
     <div
       className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 motion-safe:animate-pulse motion-reduce:animate-none"
       role="status"
-      aria-label="Loading database"
+      aria-label={t('aria.skeletons.loadingDatabase')}
     >
       <div className="flex items-start gap-3">
         {/* Logo placeholder */}

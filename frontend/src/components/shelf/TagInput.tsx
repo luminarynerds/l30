@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import { X } from 'lucide-react'
+import { t } from '@/i18n'
 
 interface TagInputProps {
   tags: string[]
@@ -96,7 +97,7 @@ export default function TagInput({
             onKeyDown={handleKeyDown}
             placeholder={tags.length === 0 ? 'Add tag...' : ''}
             maxLength={maxLength}
-            aria-label="Add a tag"
+            aria-label={t('aria.shelf.addATag')}
             className="flex-1 min-w-[60px] text-xs bg-transparent text-lsc-dark dark:text-lsc-cream outline-none placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40"
           />
         )}

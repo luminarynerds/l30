@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Heart, BookOpen, Star } from 'lucide-react'
 import type { BookCard } from '@/api/indie-api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { t } from '@/i18n'
 
 interface StaffPicksSectionProps {
   books: BookCard[]
@@ -136,7 +137,7 @@ export default function StaffPicksSection({
   if (books.length === 0) return null
 
   return (
-    <section role="region" aria-label="Staff picks">
+    <section role="region" aria-label={t('aria.indie.staffPicks')}>
       {/* Section header */}
       <div className="flex items-center gap-2 mb-4">
         <Heart className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
@@ -152,7 +153,7 @@ export default function StaffPicksSection({
           <button
             onClick={() => scroll('left')}
             className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -ml-3"
-            aria-label="Scroll staff picks left"
+            aria-label={t('aria.indie.scrollStaffPicksLeft')}
           >
             <ChevronLeft className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -163,7 +164,7 @@ export default function StaffPicksSection({
           <button
             onClick={() => scroll('right')}
             className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -mr-3"
-            aria-label="Scroll staff picks right"
+            aria-label={t('aria.indie.scrollStaffPicksRight')}
           >
             <ChevronRight className="w-5 h-5" aria-hidden="true" />
           </button>

@@ -36,7 +36,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../contexts/AuthContext'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/lib/api-client'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // ============================================================================
 // TYPES
@@ -430,7 +430,7 @@ export default function AdminBanTrackerPage() {
     setReportSubmitting(true)
     try {
       await api.post(`${API_BASE}/ban-tracker/reports`, reportForm)
-      toast.success('Report added successfully')
+      toast.success(t('toast.adminBanTracker.reportAddedSuccessfully'))
       setShowReportForm(false)
       setReportForm(EMPTY_REPORT_FORM)
       fetchReports()
@@ -453,10 +453,10 @@ export default function AdminBanTrackerPage() {
     try {
       if (editingTemplateId) {
         await api.put(`${API_BASE}/advocacy/letter-templates/${editingTemplateId}`, templateForm)
-        toast.success('Template updated')
+        toast.success(t('toast.adminBanTracker.templateUpdated'))
       } else {
         await api.post(`${API_BASE}/advocacy/letter-templates`, templateForm)
-        toast.success('Template created')
+        toast.success(t('toast.adminBanTracker.templateCreated'))
       }
       setShowTemplateForm(false)
       setEditingTemplateId(null)
@@ -474,7 +474,7 @@ export default function AdminBanTrackerPage() {
     if (!confirm('Delete this letter template? This cannot be undone.')) return
     try {
       await api.delete(`${API_BASE}/advocacy/letter-templates/${id}`)
-      toast.success('Template deleted')
+      toast.success(t('toast.adminBanTracker.templateDeleted'))
       fetchTemplates()
     } catch (err: unknown) {
       const message = (err as { message?: string })?.message || 'Failed to delete template'
@@ -512,7 +512,7 @@ export default function AdminBanTrackerPage() {
     setSyncing(true)
     try {
       await api.post(`${API_BASE}/ban-tracker/sync`)
-      toast.success('Sync started')
+      toast.success(t('toast.adminBanTracker.syncStarted'))
       // Poll for completion
       setTimeout(async () => {
         await fetchSyncStatus()

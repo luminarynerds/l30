@@ -23,7 +23,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import * as techBookingAPI from '@/api/tech-booking-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface ResourceDistributionPanelProps {
   booking: techBookingAPI.BookingDetailResponse
@@ -90,7 +90,7 @@ export function ResourceDistributionPanel({
       setIsAddingNew(false)
     },
     onError: (error: Error) => {
-      toast.error(error?.message || 'Failed to add resource')
+      toast.error(error?.message || t('toast.tech-booking.failedToAddResource'))
     },
   })
 
@@ -102,7 +102,7 @@ export function ResourceDistributionPanel({
       onResourcesSent()
     },
     onError: (error: Error) => {
-      toast.error(error?.message || 'Failed to send resources')
+      toast.error(error?.message || t('toast.tech-booking.failedToSendResources'))
     },
   })
 
@@ -177,7 +177,7 @@ export function ResourceDistributionPanel({
                   onChange={(e) =>
                     setNewResource({ ...newResource, title: e.target.value })
                   }
-                  placeholder="Resource title"
+                  placeholder={t('placeholder.tech-booking.resourceTitle')}
                   className="mt-1 text-sm"
                 />
               </div>
@@ -189,7 +189,7 @@ export function ResourceDistributionPanel({
                   onChange={(e) =>
                     setNewResource({ ...newResource, description: e.target.value })
                   }
-                  placeholder="Brief description"
+                  placeholder={t('placeholder.tech-booking.briefDescription')}
                   rows={2}
                   className="mt-1 text-sm"
                 />
@@ -202,7 +202,7 @@ export function ResourceDistributionPanel({
                   onChange={(e) =>
                     setNewResource({ ...newResource, resource_url: e.target.value })
                   }
-                  placeholder="https://..."
+                  placeholder={t('placeholder.admin.https1')}
                   className="mt-1 text-sm"
                 />
               </div>

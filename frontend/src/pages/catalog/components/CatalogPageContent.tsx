@@ -211,7 +211,7 @@ export default function CatalogPage(): React.ReactElement {
                 id="sort-select"
                 value={currentSortValue}
                 onChange={(e) => handleSortChange(e.target.value)}
-                aria-label="Sort results by"
+                aria-label={t('aria.catalogContent.sortResultsBy')}
                 className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange cursor-pointer"
               >
                 {SORT_OPTIONS.map((option) => (

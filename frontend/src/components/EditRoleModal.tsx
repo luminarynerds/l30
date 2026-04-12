@@ -6,6 +6,7 @@ import { useFormModal } from '../hooks/useFormModal'
 import { notifySuccess, notifyError, TOAST_MESSAGES } from '../utils/toastNotifications'
 import { AccessibleModal } from './training/AccessibleModal'
 import ConfirmDialog from './ConfirmDialog'
+import { t } from '@/i18n'
 
 interface EditRoleModalProps {
   role: Role
@@ -95,7 +96,7 @@ export default function EditRoleModal({
               <button
                 onClick={onClose}
                 className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
-                aria-label="Close modal"
+                aria-label={t('aria.addRoleModal.closeModal')}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -113,7 +114,7 @@ export default function EditRoleModal({
               {/* Role Name */}
               <div>
                 <label htmlFor="edit-role-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Role Name <span className="text-red-600" aria-label="required">*</span>
+                  Role Name <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
                 </label>
                 <input
                   id="edit-role-name"

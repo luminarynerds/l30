@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Flag, CheckCircle, XCircle, AlertTriangle, Clock, Eye } from 'lucide-react';
 import api from '../../api/api';
 import toast from 'react-hot-toast';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface ContentFlag {
   id: number;
@@ -62,7 +62,7 @@ export default function ContentFlagsReview() {
       queryClient.invalidateQueries({ queryKey: ['content-flags'] });
       setResolvingId(null);
       setReviewerNotes('');
-      toast.success('Flag resolved');
+      toast.success(t('toast.knowledge-base.flagResolved'));
     },
     onError: () => {
       toast.error(t('components.knowledgeBase.contentFlagsReview.failedToResolveFlag'));

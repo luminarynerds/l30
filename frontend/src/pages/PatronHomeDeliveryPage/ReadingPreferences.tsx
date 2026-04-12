@@ -10,7 +10,7 @@ import {
   updateMyReadingPreferences,
   type HomeDeliveryEnrollment,
 } from "@/api/homeDeliveryApi"
-import { useTranslation } from "@/i18n"
+import { useTranslation} from "@/i18n"
 import { clean } from "@/lib/utils"
 import { GENRE_OPTIONS } from "./types"
 
@@ -58,9 +58,9 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
         prefers_short_books: shortBooks,
         notes: notes.trim() || undefined,
       }))
-      toast.success("Reading preferences saved.")
+      toast.success(t('toast.readingPreferences.readingPreferencesSaved'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save preferences.")
+      toast.error(err instanceof Error ? err.message : t('toast.readingPreferences.failedToSavePreferences'))
     } finally {
       setSaving(false)
     }
@@ -127,13 +127,13 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
             onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addAuthor() } }}
             className={inputCls}
             placeholder={t("patronHomeDelivery.typeAnAuthorNameAnd")}
-            aria-label="Add favorite author"
+            aria-label={t('aria.readingPreferences.addFavoriteAuthor')}
           />
           <button
             type="button"
             onClick={addAuthor}
             className="bg-sage text-white px-4 py-2 rounded-lg font-medium hover:bg-sage/90 transition-colors min-h-[44px] shrink-0"
-            aria-label="Add author"
+            aria-label={t('aria.readingPreferences.addAuthor')}
           >
             <Plus className="w-4 h-4" />
           </button>
@@ -232,7 +232,7 @@ export function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollm
         type="submit"
         disabled={saving}
         className="bg-sage text-white px-6 py-3 rounded-lg font-medium hover:bg-sage/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] flex items-center gap-2"
-        aria-label="Save reading preferences"
+        aria-label={t('aria.readingPreferences.saveReadingPreferences')}
       >
         {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
         {saving ? "Saving..." : "Save Preferences"}

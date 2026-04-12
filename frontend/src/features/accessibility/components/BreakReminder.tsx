@@ -20,6 +20,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Coffee, X, Clock } from 'lucide-react';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { clsx } from '../../../utils/helpers';
+import { t } from '@/i18n'
 
 /**
  * Props for BreakReminder component
@@ -227,7 +228,7 @@ export function BreakReminder({
           <button
             onClick={handleDismiss}
             className="absolute top-3 right-3 text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
-            aria-label="Dismiss break reminder"
+            aria-label={t('aria.accessibility.dismissBreakReminder')}
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -268,7 +269,7 @@ export function BreakReminder({
                   'hover:bg-lsc-cream/80 dark:hover:bg-earth-600 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
                   'transition-colors'
                 )}
-                aria-label="Snooze for 5 minutes"
+                aria-label={t('aria.accessibility.snoozeFor5Minutes')}
               >
                 5 min
               </button>
@@ -280,7 +281,7 @@ export function BreakReminder({
                   'hover:bg-lsc-cream/80 dark:hover:bg-earth-600 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
                   'transition-colors'
                 )}
-                aria-label="Snooze for 10 minutes"
+                aria-label={t('aria.accessibility.snoozeFor10Minutes')}
               >
                 10 min
               </button>

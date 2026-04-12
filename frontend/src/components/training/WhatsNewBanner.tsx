@@ -18,7 +18,7 @@ import {
   Bell,
   ArrowRight,
 } from 'lucide-react';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export type AnnouncementType = 'new_course' | 'new_feature' | 'content_update' | 'tip' | 'announcement';
 
@@ -182,7 +182,7 @@ export function WhatsNewBanner({
           <button
             onClick={() => handleDismiss(announcement.id)}
             className="flex-shrink-0 p-1.5 rounded-lg text-lsc-dark/70 hover:text-lsc-dark hover:bg-lsc-dark/10 dark:text-lsc-cream/70 dark:hover:text-lsc-cream dark:hover:bg-lsc-cream/10 transition-colors"
-            aria-label="Dismiss this announcement"
+            aria-label={t('aria.training.dismissThisAnnouncement')}
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>

@@ -12,7 +12,7 @@ import {
   type DNAMatch,
   type PersonSummary,
 } from '@/api/genealogy-research-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface GenealogyDNAPageProps {
   projectId: number
@@ -568,7 +568,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
         consent_given: formData.consent_given,
         consent_scope: formData.consent_scope || undefined,
       } as Partial<DNAProfile>)
-      toast.success('DNA profile added')
+      toast.success(t('toast.genealogyDNA.dnaProfileAdded'))
       onCreated()
     } catch {
       toast.error(t('genealogyDNA.failedToAddDnaProfile'))
@@ -614,7 +614,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Kit Number</label>
               <input type="text" value={formData.kit_number} onChange={e => setFormData(p => ({ ...p, kit_number: e.target.value }))}
-                placeholder="e.g., A123456"
+                placeholder={t('placeholder.genealogyDNA.egA123456')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
@@ -627,14 +627,14 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Haplogroup</label>
               <input type="text" value={formData.haplogroup} onChange={e => setFormData(p => ({ ...p, haplogroup: e.target.value }))}
-                placeholder="e.g., R-M269 or H1a"
+                placeholder={t('placeholder.genealogyDNA.egRm269OrH1a')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm font-mono" />
             </div>
           </div>
           <div>
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Ethnicity Estimate</label>
             <textarea value={formData.ethnicity_estimate} onChange={e => setFormData(p => ({ ...p, ethnicity_estimate: e.target.value }))}
-              rows={2} placeholder="e.g., Ireland 45%, Scotland 30%, England/Wales 25%"
+              rows={2} placeholder={t('placeholder.genealogyDNA.egIreland45Scotland')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm resize-none" />
           </div>
           <label className="flex items-start gap-3 p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50 cursor-pointer">
@@ -695,7 +695,7 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
         notes: formData.notes || undefined,
         status: 'pending',
       } as Partial<DNAMatch>)
-      toast.success('DNA match recorded')
+      toast.success(t('toast.genealogyDNA.dnaMatchRecorded'))
       onCreated()
     } catch {
       toast.error(t('genealogyDNA.failedToRecordMatch'))
@@ -729,21 +729,21 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Shared cM</label>
               <input type="number" min="0" step="0.1" value={formData.shared_centimorgans}
                 onChange={e => setFormData(p => ({ ...p, shared_centimorgans: e.target.value }))}
-                placeholder="e.g., 847.2"
+                placeholder={t('placeholder.genealogyDNA.eg8472')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Segments</label>
               <input type="number" min="0" value={formData.shared_segments}
                 onChange={e => setFormData(p => ({ ...p, shared_segments: e.target.value }))}
-                placeholder="e.g., 24"
+                placeholder={t('placeholder.genealogyDNA.eg24')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
             <div>
               <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Longest (cM)</label>
               <input type="number" min="0" step="0.1" value={formData.longest_segment}
                 onChange={e => setFormData(p => ({ ...p, longest_segment: e.target.value }))}
-                placeholder="e.g., 64.5"
+                placeholder={t('placeholder.genealogyDNA.eg645')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
             </div>
           </div>
@@ -751,7 +751,7 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
             <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Predicted Relationship</label>
             <input type="text" value={formData.predicted_relationship}
               onChange={e => setFormData(p => ({ ...p, predicted_relationship: e.target.value }))}
-              placeholder="e.g., 2nd Cousin, Grandparent/Grandchild"
+              placeholder={t('placeholder.genealogyDNA.eg2ndCousinGrandparentgrandchild')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
           </div>
           <div>

@@ -3,6 +3,7 @@ import { Search, X, Filter, History, Tag, ChevronDown, Users, Layers } from 'luc
 import { useTranslation } from '@/i18n/I18nContext'
 import type { EventFilters } from '@/api/api'
 import { getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
+import { t } from '@/i18n'
 
 function deduplicateCategories(categories: string[]): { display: string; value: string }[] {
   const seen = new Map<string, string>()
@@ -76,7 +77,7 @@ function FilterSection({ title, icon, children, isExpanded, onToggle, hasActiveF
           <span className="text-lsc-orange dark:text-lsc-orange-light">{icon}</span>
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{title}</span>
           {hasActiveFilter && (
-            <span className="w-2 h-2 rounded-full bg-lsc-orange animate-pulse" aria-label="Filter active" />
+            <span className="w-2 h-2 rounded-full bg-lsc-orange animate-pulse" aria-label={t('aria.eventFilters.filterActive')} />
           )}
         </div>
         <ChevronDown
@@ -281,7 +282,7 @@ export default function EventFilters({
           <button
             onClick={() => clearFilter('search')}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
-            aria-label="Clear search"
+            aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
           >
             <X className="w-4 h-4" />
           </button>

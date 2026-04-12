@@ -5,6 +5,7 @@ import { MessageCircle, Radio, Clock, Archive, Users, MessageSquare, AlertCircle
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { getAmaSessions, type AmaSession, type AmaSessionStatus } from '@/api/domains/content/ama-api'
+import { t } from '@/i18n'
 
 type StatusFilter = 'all' | 'live' | 'upcoming' | 'archived'
 
@@ -281,7 +282,7 @@ function AmasPageContent() {
       <div
         className="flex flex-wrap items-center gap-2"
         role="radiogroup"
-        aria-label="Filter AMA sessions by status"
+        aria-label={t('aria.amas.filterAmaSessionsByStatus')}
       >
         {STATUS_FILTERS.map(({ value, label, icon: Icon }) => {
           const isActive = filter === value

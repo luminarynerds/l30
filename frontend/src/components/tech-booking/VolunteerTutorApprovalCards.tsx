@@ -27,7 +27,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import * as techBookingAPI from '@/api/tech-booking-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface VolunteerTutorApprovalCardsProps {
   tutors: techBookingAPI.TechVolunteerTutor[]
@@ -46,11 +46,11 @@ export function VolunteerTutorApprovalCards({
     mutationFn: (tutorId: number) =>
       techBookingAPI.approveVolunteerTutor(tutorId),
     onSuccess: () => {
-      toast.success('Tutor approved!')
+      toast.success(t('toast.tech-booking.tutorApproved'))
       onApprovalChange()
     },
     onError: (error: Error) => {
-      toast.error(error?.message || 'Failed to approve tutor')
+      toast.error(error?.message || t('toast.tech-booking.failedToApproveTutor'))
     },
   })
 

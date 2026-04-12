@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import api from '@/lib/api-client'
 import { useOnboarding } from '@/contexts/OnboardingContext'
+import { t } from '@/i18n'
 
 const GENRES = [
   { id: 'fiction', label: 'Fiction', icon: BookOpen },
@@ -223,7 +224,7 @@ export default function PreferencesPage(): React.ReactElement {
         </div>
 
         {/* Progress dots */}
-        <div className="flex items-center justify-center gap-2" aria-label="Step 2 of 5">
+        <div className="flex items-center justify-center gap-2" aria-label={t('aria.preferences.step2Of5')}>
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
           <div className="w-2.5 h-2.5 rounded-full bg-lsc-orange" />
           <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />

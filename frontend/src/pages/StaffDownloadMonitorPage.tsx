@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import {
   downloadsApi, watermarkApi, accessibilityApi,
   type DownloadAnomaly, type WatermarkTraceResult, type AccessibilityReport,
@@ -323,7 +323,7 @@ function AccessibilityTab() {
   const recheckMutation = useMutation({
     mutationFn: () => accessibilityApi.recheck(validId!),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['accessibility-report', ebookId] }),
-    onError: () => toast.error('Failed to recheck download'),
+    onError: () => toast.error(t('toast.staffDownloadMonitor.failedToRecheckDownload')),
   })
 
   const overrideMutation = useMutation({
@@ -404,7 +404,7 @@ function AccessibilityTab() {
               </h4>
               <input
                 type="number" min="0" max="100"
-                placeholder="Score (0-100)"
+                placeholder={t('placeholder.staffDownloadMonitor.score0100')}
                 value={overrideScore}
                 onChange={(e) => setOverrideScore(e.target.value)}
                 className="w-32 text-sm p-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-800 dark:text-earth-100"

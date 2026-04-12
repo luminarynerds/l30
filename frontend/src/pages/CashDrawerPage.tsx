@@ -39,8 +39,9 @@ import {
   type TransactionCategory,
   type TransactionDirection,
 } from "@/api/domains/staff/cash-drawer-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 /** Safely coerce numeric DB values (may arrive as strings from NUMERIC columns) */
 const num = (v: unknown): number => Number(v) || 0
@@ -105,7 +106,7 @@ function DenominationGrid({
                 onChange({ ...values, [d.key]: parseInt(e.target.value) || 0 })
               }
               className="w-full px-2 py-1.5 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
-              placeholder="0"
+              placeholder={t('placeholder.readingLogEntryForm.0')}
             />
           </div>
         ))}
@@ -140,7 +141,7 @@ function TransactionForm({
         description: description || undefined,
       })),
     onSuccess: () => {
-      toast.success("Transaction recorded")
+      toast.success(t('toast.cashDrawer.transactionRecorded'))
       setAmount("")
       setAmountTendered("")
       setDescription("")
@@ -209,7 +210,7 @@ function TransactionForm({
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
-            placeholder="0.00"
+            placeholder={t('placeholder.staff.000')}
           />
         </div>
         <div>
@@ -223,7 +224,7 @@ function TransactionForm({
             value={amountTendered}
             onChange={(e) => setAmountTendered(e.target.value)}
             className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
-            placeholder="Optional"
+            placeholder={t('placeholder.cashDrawer.optional')}
           />
         </div>
       </div>
@@ -236,7 +237,7 @@ function TransactionForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-sm"
-          placeholder="Optional note"
+          placeholder={t('placeholder.cashDrawer.optionalNote')}
           maxLength={1000}
         />
       </div>
@@ -311,7 +312,7 @@ export default function CashDrawerPage() {
         opening_float: parseFloat(openFloat) || num(selectedDrawer?.default_float) || 100,
       }),
     onSuccess: () => {
-      toast.success("Drawer session opened")
+      toast.success(t('toast.cashDrawer.drawerSessionOpened'))
       setOpenFloat("")
       queryClient.invalidateQueries({ queryKey: ["cash-drawer-session"] })
     },
@@ -329,7 +330,7 @@ export default function CashDrawerPage() {
       if (data.status === "pending_approval") {
         toast(t('cashDrawer.sessionNeedsManagerApprovalDiscrepancy'), { icon: "⚠️" })
       } else {
-        toast.success("Session closed successfully")
+        toast.success(t('toast.cashDrawer.sessionClosedSuccessfully'))
       }
       setShowReconcile(false)
       setCountedTotal("")
@@ -344,7 +345,7 @@ export default function CashDrawerPage() {
   const approveMutation = useMutation({
     mutationFn: (sessionId: number) => approveSession(sessionId, {}),
     onSuccess: () => {
-      toast.success("Session approved")
+      toast.success(t('toast.cashDrawer.sessionApproved'))
       queryClient.invalidateQueries({ queryKey: ["cash-drawer-session"] })
       queryClient.invalidateQueries({ queryKey: ["cash-drawer-history"] })
     },
@@ -355,7 +356,7 @@ export default function CashDrawerPage() {
     mutationFn: ({ sessionId, txnId }: { sessionId: number; txnId: number }) =>
       voidTransaction(sessionId, txnId),
     onSuccess: () => {
-      toast.success("Transaction voided")
+      toast.success(t('toast.cashDrawer.transactionVoided'))
       queryClient.invalidateQueries({ queryKey: ["cash-drawer-txns"] })
       queryClient.invalidateQueries({ queryKey: ["cash-drawer-session"] })
     },
@@ -622,7 +623,7 @@ export default function CashDrawerPage() {
                               category: cat,
                               amount: parseFloat(amt),
                             }).then(() => {
-                              toast.success(`${CATEGORY_LABELS[cat]} recorded`)
+                              toast.success(t('toast.cashDrawer.categorylabelscatRecorded', { CATEGORYLABELScat: CATEGORY_LABELS[cat] }))
                               refreshAll()
                             })
                           }
@@ -767,7 +768,7 @@ export default function CashDrawerPage() {
                           value={countedTotal}
                           onChange={(e) => setCountedTotal(e.target.value)}
                           className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-lg"
-                          placeholder="0.00"
+                          placeholder={t('placeholder.staff.000')}
                         />
                       )}
                     </div>

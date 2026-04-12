@@ -18,7 +18,7 @@ import {
   Search, Star, Clock, Target, Loader2, BookOpen, X
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
@@ -204,7 +204,7 @@ function TemplateLibraryTab({
   const deleteMutation = useMutation({
     mutationFn: deleteTemplate,
     onSuccess: () => {
-      toast.success('Template deactivated')
+      toast.success(t('toast.programPlanning.templateDeactivated'))
       queryClient.invalidateQueries({ queryKey: ['program-templates'] })
     },
     onError: () => toast.error(t('programPlanning.failedToDeleteTemplate')),
@@ -222,7 +222,7 @@ function TemplateLibraryTab({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
           <input
             type="text"
-            placeholder="Search templates..."
+            placeholder={t('placeholder.programPlanning.searchTemplates')}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
@@ -523,7 +523,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
   const createMutation = useMutation({
     mutationFn: (data: Parameters<typeof createTemplate>[0]) => createTemplate(data),
     onSuccess: () => {
-      toast.success('Template created')
+      toast.success(t('toast.adminBanTracker.templateCreated'))
       queryClient.invalidateQueries({ queryKey: ['program-templates'] })
       onClose()
     },
@@ -632,7 +632,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                 min={1}
                 value={formData.recommended_capacity}
                 onChange={e => setFormData(d => ({ ...d, recommended_capacity: e.target.value }))}
-                placeholder="Unlimited"
+                placeholder={t('placeholder.programPlanning.unlimited')}
                 className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
@@ -644,7 +644,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                 step="0.01"
                 value={formData.estimated_budget}
                 onChange={e => setFormData(d => ({ ...d, estimated_budget: e.target.value }))}
-                placeholder="0.00"
+                placeholder={t('placeholder.staff.000')}
                 className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
@@ -737,7 +737,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
               min={1}
               value={programId}
               onChange={e => setProgramId(e.target.value)}
-              placeholder="Enter program ID"
+              placeholder={t('placeholder.programPlanning.enterProgramId')}
               className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
@@ -748,7 +748,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
               required
               value={templateName}
               onChange={e => setTemplateName(e.target.value)}
-              placeholder="e.g., Summer Reading 2026 Template"
+              placeholder={t('placeholder.programPlanning.egSummerReading2026')}
               className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             />
           </div>

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Upload, CheckCircle2, Loader } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function ArchiveSubmissionFormPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -269,7 +269,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 value={formData.title}
                 onChange={handleChange}
                 required
-                placeholder="e.g., 'Main Street in the 1950s' or 'Town Council Meeting Photos'"
+                placeholder={t('placeholder.archiveSubmissionForm.egMainStreetIn')}
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
@@ -301,7 +301,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                   name="dateOrPeriod"
                   value={formData.dateOrPeriod}
                   onChange={handleChange}
-                  placeholder="e.g., '1950s' or 'January 15, 1987'"
+                  placeholder={t('placeholder.archiveSubmissionForm.eg1950sOrJanuary')}
                   className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
@@ -316,7 +316,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                   name="location"
                   value={formData.location}
                   onChange={handleChange}
-                  placeholder="e.g., 'Main Street', 'Town Hall'"
+                  placeholder={t('placeholder.archiveSubmissionForm.egMainStreetTown')}
                   className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>

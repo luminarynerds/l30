@@ -45,7 +45,8 @@ import {
   type SubscriptionStatus,
   type DatabaseCategory,
 } from '../api/databases-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
+import { t } from '@/i18n'
 
 type TabType = 'dashboard' | 'subscriptions' | 'vendors' | 'proxy'
 
@@ -99,7 +100,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['database-subscriptions'] })
       queryClient.invalidateQueries({ queryKey: ['database-dashboard'] })
-      toast.success('Subscription deleted')
+      toast.success(t('toast.adminDatabases.subscriptionDeleted'))
     },
     onError: () => {
       toast.error(t('admin.adminDatabases.failedToDeleteSubscription'))
@@ -349,8 +350,8 @@ function SubscriptionsTab({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-600 dark:text-earth-300" />
           <input
             type="text"
-            placeholder="Search subscriptions..."
-            aria-label="Search subscriptions"
+            placeholder={t('placeholder.adminDatabases.searchSubscriptions')}
+            aria-label={t('aria.adminDatabases.searchSubscriptions')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"

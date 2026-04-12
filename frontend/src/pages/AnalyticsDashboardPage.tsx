@@ -23,7 +23,7 @@ import {
 } from '@/api/api'
 import { StatCard } from '@/components/ui/StatCard'
 import { StatGrid } from '@/components/ui/StatGrid'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 function SectionHeader({ title, icon: Icon }: { title: string; icon: React.ElementType }) {
@@ -119,7 +119,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
             </select>
             <button
               onClick={() => queryClient.invalidateQueries({ queryKey: ['analytics'] })}
-              aria-label="Refresh dashboard"
+              aria-label={t('aria.analyticsDashboard.refreshDashboard')}
               className="p-2 rounded-lg bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
             >
               <RefreshCw className="w-5 h-5" />

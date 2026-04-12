@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -43,6 +43,7 @@ import {
   type EmbeddingHealthResponse,
 } from '@/api/domains/catalog/semantic-search-api'
 import { clsx } from '@/utils/helpers'
+import { t } from '@/i18n'
 
 // ==================== Constants ====================
 
@@ -449,7 +450,7 @@ function AutocompleteDropdown({
     <div
       className="absolute z-50 w-full mt-1 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-xl shadow-lg max-h-80 overflow-y-auto"
       role="listbox"
-      aria-label="Search suggestions"
+      aria-label={t('aria.headerSearch.searchSuggestions')}
     >
       <div className="p-2 border-b border-earth-100 dark:border-earth-700 flex items-center justify-between">
         <span className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-1">
@@ -459,7 +460,7 @@ function AutocompleteDropdown({
         <button
           onClick={onClose}
           className="p-1 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded"
-          aria-label="Close suggestions"
+          aria-label={t('aria.semanticSearch.closeSuggestions')}
         >
           <X className="w-3 h-3 text-earth-600 dark:text-earth-300" />
         </button>
@@ -1100,7 +1101,7 @@ export default function SemanticSearchPage() {
                     : 'Search by title, author, topic, or concept...'
                 }
                 className="w-full pl-10 pr-4 py-3 border border-earth-300 dark:border-earth-500 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:text-earth-100 text-sm"
-                aria-label="Search query"
+                aria-label={t('aria.federated-search.searchQuery')}
                 aria-autocomplete="list"
                 aria-controls="autocomplete-list"
                 aria-expanded={showSuggestions}
@@ -1116,7 +1117,7 @@ export default function SemanticSearchPage() {
                 onKeyDown={handleKeyDown}
                 placeholder='Enter an author name, e.g. "Isaac Asimov" or "Ursula K. Le Guin"'
                 className="w-full pl-10 pr-4 py-3 border border-earth-300 dark:border-earth-500 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 bg-white dark:bg-earth-800 dark:text-earth-100 text-sm"
-                aria-label="Author name"
+                aria-label={t('aria.semanticSearch.authorName')}
               />
             )}
 
@@ -1129,7 +1130,7 @@ export default function SemanticSearchPage() {
                 onKeyDown={handleKeyDown}
                 placeholder='Filter by subject, e.g. "science fiction" — or leave blank for all genres'
                 className="w-full pl-10 pr-4 py-3 border border-earth-300 dark:border-earth-500 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white dark:bg-earth-800 dark:text-earth-100 text-sm"
-                aria-label="Subject filter"
+                aria-label={t('aria.semanticSearch.subjectFilter')}
               />
             )}
           </div>
@@ -1158,7 +1159,7 @@ export default function SemanticSearchPage() {
                 : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700 text-earth-600 dark:text-earth-300 hover:border-earth-300'
             )}
             aria-expanded={showOptions}
-            aria-label="Toggle search options"
+            aria-label={t('aria.semanticSearch.toggleSearchOptions')}
           >
             <Settings className="w-4 h-4" />
           </button>
@@ -1205,7 +1206,7 @@ export default function SemanticSearchPage() {
                 value={minSimilarity}
                 onChange={(e) => setMinSimilarity(parseFloat(e.target.value))}
                 className="flex-1 h-1.5 accent-purple-600"
-                aria-label="Minimum similarity threshold"
+                aria-label={t('aria.semanticSearch.minimumSimilarityThreshold')}
               />
             </div>
           )}

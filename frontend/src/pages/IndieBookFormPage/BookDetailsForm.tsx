@@ -1,7 +1,7 @@
 import React from 'react'
 import { Save, Loader2, X, Plus } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import type { ContentRating } from '@/api/indie-api'
 
 const GENRE_KEYS: { value: string; labelKey: string }[] = [
@@ -358,7 +358,7 @@ export default function BookDetailsForm({
             onChange={(e) => setPurchaseUrl(e.target.value)}
             disabled={!canEdit}
             className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
-            placeholder="https://www.amazon.com/dp/..."
+            placeholder={t('placeholder.bookDetailsForm.httpswwwamazoncomdp')}
           />
         </div>
       </div>

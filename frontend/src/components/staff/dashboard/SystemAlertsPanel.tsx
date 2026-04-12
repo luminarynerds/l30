@@ -7,7 +7,7 @@
 import React, { useState, useEffect } from 'react';
 import { AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 import { useSystemAlerts } from '@/hooks/useDashboardMetrics';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const SystemAlertsPanel: React.FC = () => {
   const { t } = useTranslation()
@@ -131,7 +131,7 @@ const SystemAlertsPanel: React.FC = () => {
             <button
               onClick={() => handleDismiss(alert.id)}
               className="text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200 flex-shrink-0 mt-0.5"
-              aria-label="Dismiss alert"
+              aria-label={t('aria.staff.dismissAlert')}
               title="Dismiss this alert"
             >
               <X className="h-4 w-4" />

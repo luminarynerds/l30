@@ -5,6 +5,7 @@
  */
 
 import React, { useState } from 'react'
+import { t } from '@/i18n'
 
 export interface Notification {
   id: number
@@ -60,7 +61,7 @@ export const ShiftSwapNotifications: React.FC<Props> = ({
       <button
         className="notifications-button"
         onClick={() => setShowPanel(!showPanel)}
-        aria-label="Notifications"
+        aria-label={t('aria.notificationsDropdown.notifications')}
       >
         🔔
         {unreadCount > 0 && (

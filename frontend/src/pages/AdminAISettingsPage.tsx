@@ -10,7 +10,7 @@ import {
 import api from "../api/api";
 import toast from "react-hot-toast";
 import { AdminShell } from "../components/shells";
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // ============================================================================
 // Types
@@ -594,7 +594,7 @@ export default function AdminAISettingsPage() {
             <InputField
               value={pullModelName}
               onChange={(e) => setPullModelName(e.target.value)}
-              placeholder="e.g., llama3.2:3b, mistral:7b"
+              placeholder={t('placeholder.adminAISettings.egLlama323bMistral7b')}
             />
             <SecondaryButton onClick={pullModel} disabled={pulling || !pullModelName.trim()}>
               {pulling ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Download className="h-4 w-4" />}
@@ -808,7 +808,7 @@ export default function AdminAISettingsPage() {
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <Label>Name</Label>
-                <InputField value={editingGuardrail.name || ""} onChange={(e) => setEditingGuardrail({ ...editingGuardrail, name: e.target.value })} placeholder="e.g., Block Political Topics" />
+                <InputField value={editingGuardrail.name || ""} onChange={(e) => setEditingGuardrail({ ...editingGuardrail, name: e.target.value })} placeholder={t('placeholder.adminAISettings.egBlockPoliticalTopics')} />
               </div>
               <div>
                 <Label>Rule Type</Label>
@@ -848,7 +848,7 @@ export default function AdminAISettingsPage() {
                       ...editingGuardrail,
                       rule_config: { ...editingGuardrail.rule_config, keywords: e.target.value.split(",").map(k => k.trim()).filter(Boolean) }
                     })}
-                    placeholder="politics, religion, violence"
+                    placeholder={t('placeholder.adminAISettings.politicsReligionViolence')}
                   />
                 </div>
                 <div>
@@ -999,11 +999,11 @@ export default function AdminAISettingsPage() {
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <Label>{t('admin.adminAISettings.modelNameAsSeenIn')}</Label>
-                <InputField value={editingModel.model_name || ""} onChange={(e) => setEditingModel({ ...editingModel, model_name: e.target.value })} placeholder="llama3.2:3b" disabled={!!editingModel.id} />
+                <InputField value={editingModel.model_name || ""} onChange={(e) => setEditingModel({ ...editingModel, model_name: e.target.value })} placeholder={t('placeholder.adminAISettings.llama323b')} disabled={!!editingModel.id} />
               </div>
               <div>
                 <Label>Display Name</Label>
-                <InputField value={editingModel.display_name || ""} onChange={(e) => setEditingModel({ ...editingModel, display_name: e.target.value })} placeholder="Llama 3.2 (3B)" />
+                <InputField value={editingModel.display_name || ""} onChange={(e) => setEditingModel({ ...editingModel, display_name: e.target.value })} placeholder={t('placeholder.adminAISettings.llama323b1')} />
               </div>
             </div>
             <div>

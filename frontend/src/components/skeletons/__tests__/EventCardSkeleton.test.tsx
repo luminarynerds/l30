@@ -9,11 +9,12 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render } from "@testing-library/react"
 import { screen } from "@testing-library/react"
 import { axe } from 'jest-axe'
+import { t } from '@/i18n'
 
 // Mock component - replace with actual import when component exists
 const EventCardSkeleton = ({ count = 1 }: { count?: number }) => {
   return (
-    <div aria-label="Loading events..." role="status">
+    <div aria-label={t('aria.skeletons.loadingEvents')} role="status">
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { X, Target } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { t } from '@/i18n'
 
 interface ReadingGoalModalProps {
   year: number
@@ -60,7 +61,7 @@ export default function ReadingGoalModal({
             </h2>
             <button
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t('aria.authModals.close')}
               className="text-lsc-dark/40 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
             >
               <X className="w-5 h-5" />
@@ -82,7 +83,7 @@ export default function ReadingGoalModal({
               max={500}
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder="e.g. 24"
+              placeholder={t('placeholder.shelf.eg24')}
               className="w-full px-4 py-3 text-lg rounded-xl border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
             />
             <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">

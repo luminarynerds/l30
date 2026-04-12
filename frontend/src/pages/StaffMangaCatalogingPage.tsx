@@ -26,6 +26,7 @@ import {
 import toast from "react-hot-toast"
 import { clean } from '@/lib/utils'
 import { formatGenre } from '@/utils/format-utils'
+import { t } from '@/i18n'
 
 type ActiveTab = "quick-add" | "templates" | "batch" | "volumes" | "stats"
 
@@ -128,10 +129,10 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
         publisher: (info.auto_populate_info.publisher as string) || prev.publisher,
         original_language: (info.auto_populate_info.original_language as string) || prev.original_language,
       }))
-      toast.success(`Series found: ${info.total_volumes} volumes`)
+      toast.success(t('toast.staffMangaCataloging.seriesFoundTotalvolumesVolumes', { totalvolumes: info.total_volumes }))
     } catch {
       setSeriesInfo(null)
-      toast.error("Series not found - will create new template")
+      toast.error(t('toast.staffMangaCataloging.seriesNotFoundWillCreate'))
     }
     setIsLoading(false)
   }
@@ -152,12 +153,12 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
           publisher: result.publisher || prev.publisher,
           publication_date: result.publish_date || prev.publication_date,
         }))
-        toast.success(`ISBN found: ${result.title}`)
+        toast.success(t('toast.staffMangaCataloging.isbnFoundTitle', { title: result.title }))
       } else {
-        toast.error("ISBN not found in external databases")
+        toast.error(t('toast.acquisition.isbnNotFoundInExternal'))
       }
     } catch {
-      toast.error("ISBN lookup failed")
+      toast.error(t('toast.staffMangaCataloging.isbnLookupFailed'))
     }
     setIsLookingUp(false)
   }
@@ -165,7 +166,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
   // Quick Add Volume
   const handleQuickAdd = async () => {
     if (!seriesTitle.trim() || !quickAddForm.title.trim()) {
-      toast.error("Series title and volume title are required")
+      toast.error(t('toast.staffMangaCataloging.seriesTitleAndVolumeTitle'))
       return
     }
     setIsSaving(true)
@@ -182,7 +183,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
         template_id: quickAddForm.template_id,
         auto_fetch_cover: quickAddForm.auto_fetch_cover,
       }))
-      toast.success(`Volume ${quickAddForm.volume_number} added to ${seriesTitle}`)
+      toast.success(t('toast.staffMangaCataloging.volumeVolumenumberAddedToSeriestitle', { volumenumber: quickAddForm.volume_number, seriesTitle: seriesTitle }))
       // Increment for next volume
       setQuickAddForm(prev => ({
         ...prev,
@@ -202,7 +203,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
   // Create Template
   const handleCreateTemplate = async () => {
     if (!templateForm.name.trim() || !templateForm.series_title.trim()) {
-      toast.error("Template name and series title are required")
+      toast.error(t('toast.staffMangaCataloging.templateNameAndSeriesTitle'))
       return
     }
     setIsSaving(true)
@@ -222,7 +223,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
         auto_fetch_cover: templateForm.auto_fetch_cover,
         auto_populate_series_info: templateForm.auto_populate_series_info,
       } as Partial<MangaCatalogingTemplate>)
-      toast.success("Template created")
+      toast.success(t('toast.adminBanTracker.templateCreated'))
       setShowTemplateForm(false)
       loadTemplates()
     } catch (e: unknown) {
@@ -236,17 +237,17 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
   const handleDeleteTemplate = async (id: number) => {
     try {
       await deleteMangaTemplate(id)
-      toast.success("Template deleted")
+      toast.success(t('toast.adminBanTracker.templateDeleted'))
       loadTemplates()
     } catch {
-      toast.error("Failed to delete template")
+      toast.error(t('toast.staffMangaCataloging.failedToDeleteTemplate'))
     }
   }
 
   // Copy & Increment
   const handleCopyIncrement = async () => {
     if (!copySourceId || !copyNewVolNum) {
-      toast.error("Source volume ID and new volume number are required")
+      toast.error(t('toast.staffMangaCataloging.sourceVolumeIdAndNew'))
       return
     }
     setIsCopying(true)
@@ -256,7 +257,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
         new_volume_number: Number(copyNewVolNum),
         ...(copyNewIsbn ? { isbn: copyNewIsbn } : {}),
       })
-      toast.success(`Volume ${copyNewVolNum} created from copy`)
+      toast.success(t('toast.staffMangaCataloging.volumeCopynewvolnumCreatedFromCopy', { copyNewVolNum: copyNewVolNum }))
       setCopySourceId("")
       setCopyNewVolNum("")
       setCopyNewIsbn("")
@@ -270,7 +271,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
   // Batch Create
   const handleBatchCreate = async () => {
     if (!batchSeriesTitle.trim() || batchVolumes.length === 0) {
-      toast.error("Series title and at least one volume are required")
+      toast.error(t('toast.staffMangaCataloging.seriesTitleAndAtLeast'))
       return
     }
     setIsBatchCreating(true)
@@ -283,9 +284,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
           ...(v.isbn ? { isbn: v.isbn } : {}),
         })),
       })
-      toast.success(`Batch created: ${result.created}/${result.total_volumes} volumes`)
+      toast.success(t('toast.staffMangaCataloging.batchCreatedCreatedtotalvolumesVolumes', { created: result.created, totalvolumes: result.total_volumes }))
       if (result.failed > 0) {
-        toast.error(`${result.failed} volumes failed`)
+        toast.error(t('toast.staffMangaCataloging.failedVolumesFailed', { failed: result.failed }))
       }
       setBatchVolumes([{ volume_number: 1, title: "", isbn: "" }])
     } catch (e: unknown) {
@@ -353,7 +354,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <div className="flex gap-3">
                   <input
                     type="text"
-                    placeholder="Enter series title (e.g., 'One Piece', 'Naruto')"
+                    placeholder={t('placeholder.staffMangaCataloging.enterSeriesTitleEg')}
                     value={seriesTitle}
                     onChange={e => setSeriesTitle(e.target.value)}
                     onKeyDown={e => e.key === "Enter" && handleFetchSeriesInfo()}
@@ -388,7 +389,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <div className="flex gap-3 mb-4">
                   <input
                     type="text"
-                    placeholder="Enter ISBN (e.g., 978-1-4215-0001-5)"
+                    placeholder={t('placeholder.staffMangaCataloging.enterIsbnEg9781421500015')}
                     value={quickAddForm.isbn}
                     onChange={e => setQuickAddForm(prev => ({ ...prev, isbn: e.target.value }))}
                     onKeyDown={e => e.key === "Enter" && handleISBNLookup()}
@@ -473,7 +474,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Publication Date</label>
                     <input
                       type="text"
-                      placeholder="YYYY-MM-DD"
+                      placeholder={t('placeholder.readingOrderTab.yyyymmdd')}
                       value={quickAddForm.publication_date}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, publication_date: e.target.value }))}
                       className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
@@ -533,7 +534,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       type="number"
                       value={copySourceId}
                       onChange={e => setCopySourceId(e.target.value)}
-                      placeholder="e.g., 42"
+                      placeholder={t('placeholder.staffMangaCataloging.eg42')}
                       className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
@@ -543,7 +544,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       type="number"
                       value={copyNewVolNum}
                       onChange={e => setCopyNewVolNum(e.target.value)}
-                      placeholder="e.g., 5"
+                      placeholder={t('placeholder.staffMangaCataloging.eg5')}
                       className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
@@ -553,7 +554,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       type="text"
                       value={copyNewIsbn}
                       onChange={e => setCopyNewIsbn(e.target.value)}
-                      placeholder="978-..."
+                      placeholder={t('placeholder.issuesTab.978')}
                       className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
@@ -592,7 +593,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Template Name</label>
                       <input type="text" value={templateForm.name}
                         onChange={e => setTemplateForm(prev => ({ ...prev, name: e.target.value }))}
-                        placeholder="e.g., Shonen Jump Standard"
+                        placeholder={t('placeholder.staffMangaCataloging.egShonenJumpStandard')}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
                     </div>
                     <div>
@@ -611,7 +612,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Publisher</label>
                       <input type="text" value={templateForm.publisher}
                         onChange={e => setTemplateForm(prev => ({ ...prev, publisher: e.target.value }))}
-                        placeholder="e.g., VIZ Media"
+                        placeholder={t('placeholder.staffMangaCataloging.egVizMedia')}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
                     </div>
                     <div>
@@ -641,7 +642,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Avg. Page Count</label>
                       <input type="number" value={templateForm.page_count_average}
                         onChange={e => setTemplateForm(prev => ({ ...prev, page_count_average: e.target.value }))}
-                        placeholder="e.g., 200"
+                        placeholder={t('placeholder.staffMangaCataloging.eg200')}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
                     </div>
                   </div>
@@ -723,7 +724,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Series Title</label>
                   <input type="text" value={batchSeriesTitle}
                     onChange={e => setBatchSeriesTitle(e.target.value)}
-                    placeholder="e.g., My Hero Academia"
+                    placeholder={t('placeholder.staffMangaCataloging.egMyHeroAcademia')}
                     className="w-full max-w-md px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
                 </div>
 
@@ -745,7 +746,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                         className="col-span-5 px-2 py-1 border rounded text-sm" />
                       <input type="text" value={vol.isbn}
                         onChange={e => updateBatchRow(i, "isbn", e.target.value)}
-                        placeholder="ISBN"
+                        placeholder={t('placeholder.acquisition.isbn')}
                         className="col-span-4 px-2 py-1 border rounded text-sm" />
                       <button onClick={() => removeBatchRow(i)}
                         className="col-span-1 text-red-400 hover:text-red-600 flex items-center justify-center"
@@ -776,8 +777,8 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
               <div className="flex gap-3">
                 <input type="text" value={volumeSearchSeries}
                   onChange={e => setVolumeSearchSeries(e.target.value)}
-                  placeholder="Filter by series title..."
-                  aria-label="Filter by series title"
+                  placeholder={t('placeholder.staffMangaCataloging.filterBySeriesTitle')}
+                  aria-label={t('aria.staffMangaCataloging.filterBySeriesTitle')}
                   className="flex-1 max-w-md px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
                 <button onClick={() => loadVolumes(volumeSearchSeries)}
                   className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2">

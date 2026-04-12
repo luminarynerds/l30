@@ -20,7 +20,7 @@ import {
   updateMyEnrollment,
   type HomeDeliveryEnrollment,
 } from "@/api/homeDeliveryApi"
-import { useTranslation } from "@/i18n"
+import { useTranslation} from "@/i18n"
 import { clean } from "@/lib/utils"
 import { DAY_OPTIONS, statusBadge, formatStatus, formatDate } from "./types"
 
@@ -56,9 +56,9 @@ export function EnrollmentTab({
       }))
       onEnrollmentUpdated(updated)
       setEditing(false)
-      toast.success("Enrollment updated.")
+      toast.success(t('toast.enrollmentManagement.enrollmentUpdated'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to update enrollment.")
+      toast.error(err instanceof Error ? err.message : t('toast.enrollmentManagement.failedToUpdateEnrollment'))
     } finally {
       setSaving(false)
     }
@@ -73,9 +73,9 @@ export function EnrollmentTab({
       onEnrollmentUpdated(updated)
       setShowPauseForm(false)
       setPauseReason("")
-      toast.success("Deliveries paused.")
+      toast.success(t('toast.enrollmentManagement.deliveriesPaused'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to pause enrollment.")
+      toast.error(err instanceof Error ? err.message : t('toast.enrollmentManagement.failedToPauseEnrollment'))
     } finally {
       setSaving(false)
     }
@@ -86,9 +86,9 @@ export function EnrollmentTab({
     try {
       const updated = await resumeMyEnrollment()
       onEnrollmentUpdated(updated)
-      toast.success("Deliveries resumed.")
+      toast.success(t('toast.enrollmentManagement.deliveriesResumed'))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to resume enrollment.")
+      toast.error(err instanceof Error ? err.message : t('toast.enrollmentManagement.failedToResumeEnrollment'))
     } finally {
       setSaving(false)
     }
@@ -172,7 +172,7 @@ export function EnrollmentTab({
                 value={instructions}
                 onChange={e => setInstructions(e.target.value)}
                 className={`${inputCls} min-h-[60px]`}
-                placeholder="e.g. Leave at side door, ring bell twice"
+                placeholder={t('placeholder.enrollmentManagement.egLeaveAtSide')}
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -203,7 +203,7 @@ export function EnrollmentTab({
                 onClick={handleSave}
                 disabled={saving}
                 className="bg-sage text-white px-4 py-2 rounded-lg font-medium hover:bg-sage/90 transition-colors disabled:opacity-50 min-h-[44px] flex items-center gap-2"
-                aria-label="Save enrollment changes"
+                aria-label={t('aria.enrollmentManagement.saveEnrollmentChanges')}
               >
                 {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 Save
@@ -211,7 +211,7 @@ export function EnrollmentTab({
               <button
                 onClick={() => setEditing(false)}
                 className="border border-sage/30 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-lg font-medium hover:bg-sage/10 transition-colors min-h-[44px]"
-                aria-label="Cancel editing"
+                aria-label={t('aria.shelf.cancelEditing')}
               >
                 Cancel
               </button>
@@ -220,7 +220,7 @@ export function EnrollmentTab({
             <button
               onClick={() => setEditing(true)}
               className="border border-sage/30 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-lg font-medium hover:bg-sage/10 transition-colors min-h-[44px] flex items-center gap-2"
-              aria-label="Edit enrollment details"
+              aria-label={t('aria.enrollmentManagement.editEnrollmentDetails')}
             >
               <Pencil className="w-4 h-4" /> Edit Details
             </button>
@@ -233,7 +233,7 @@ export function EnrollmentTab({
                   type="text"
                   value={pauseReason}
                   onChange={e => setPauseReason(e.target.value)}
-                  placeholder="Reason (optional)"
+                  placeholder={t('placeholder.enrollmentManagement.reasonOptional')}
                   className="px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm min-h-[44px]"
                   aria-label={t("patronHomeDelivery.reasonForPausingDeliveries")}
                 />
@@ -241,12 +241,12 @@ export function EnrollmentTab({
                   onClick={handlePause}
                   disabled={saving}
                   className="bg-lsc-orange text-white px-4 py-2 rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 min-h-[44px] flex items-center gap-2"
-                  aria-label="Confirm pause deliveries"
+                  aria-label={t('aria.enrollmentManagement.confirmPauseDeliveries')}
                 >
                   {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Pause className="w-4 h-4" />}
                   Pause
                 </button>
-                <button onClick={() => setShowPauseForm(false)} className="text-lsc-dark/60 dark:text-lsc-cream/60 min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label="Cancel pause">
+                <button onClick={() => setShowPauseForm(false)} className="text-lsc-dark/60 dark:text-lsc-cream/60 min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label={t('aria.enrollmentManagement.cancelPause')}>
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -254,7 +254,7 @@ export function EnrollmentTab({
               <button
                 onClick={() => setShowPauseForm(true)}
                 className="bg-lsc-orange text-white px-4 py-2 rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors min-h-[44px] flex items-center gap-2"
-                aria-label="Pause deliveries"
+                aria-label={t('aria.enrollmentManagement.pauseDeliveries')}
               >
                 <Pause className="w-4 h-4" /> Pause Deliveries
               </button>
@@ -266,7 +266,7 @@ export function EnrollmentTab({
               onClick={handleResume}
               disabled={saving}
               className="bg-sage text-white px-4 py-2 rounded-lg font-medium hover:bg-sage/90 transition-colors disabled:opacity-50 min-h-[44px] flex items-center gap-2"
-              aria-label="Resume deliveries"
+              aria-label={t('aria.enrollmentManagement.resumeDeliveries')}
             >
               {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Play className="w-4 h-4" />}
               Resume Deliveries

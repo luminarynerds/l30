@@ -14,6 +14,7 @@ import {
   UserCheck, UserPlus, Zap, Calendar, BarChart2
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
+import { t } from '@/i18n'
 
 const ICON_MAP: Record<string, React.ElementType> = {
   ArrowRightLeft, Users, BookOpen, Package, BarChart3, TrendingUp,
@@ -346,7 +347,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
       <div
         className="fixed top-[20%] left-1/2 -translate-x-1/2 w-full max-w-xl z-[101] motion-safe:animate-scale-in"
         role="dialog"
-        aria-label="Command palette"
+        aria-label={t('aria.commandPalette.commandPalette')}
         aria-modal="true"
       >
         <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
@@ -368,7 +369,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
             <button
               onClick={onClose}
               className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
-              aria-label="Close command palette"
+              aria-label={t('aria.commandPalette.closeCommandPalette')}
             >
               <X className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
             </button>
@@ -379,7 +380,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
             ref={listRef}
             className="max-h-[360px] overflow-y-auto py-2"
             role="listbox"
-            aria-label="Command results"
+            aria-label={t('aria.commandPalette.commandResults')}
           >
             {filteredCommands.length === 0 ? (
               <div className="px-4 py-8 text-center">

@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/browser'
 import toast from 'react-hot-toast'
 import { CalendarPlus } from 'lucide-react'
 import type { HomeVisitPurpose } from '@/api/domains/services/parent-onboarding-api'
+import { t } from '@/i18n'
 
 interface HomeVisitFormData {
   scheduledDate: string
@@ -51,7 +52,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
     setSubmitting(true)
     try {
       onSchedule(form)
-      toast.success('Home visit scheduled')
+      toast.success(t('toast.parent-onboarding.homeVisitScheduled'))
       setForm({
         scheduledDate: '',
         scheduledTime: '',
@@ -61,7 +62,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
       })
     } catch (err) {
       Sentry.captureException(err)
-      toast.error('Failed to schedule home visit')
+      toast.error(t('toast.parent-onboarding.failedToScheduleHomeVisit'))
     } finally {
       setSubmitting(false)
     }
@@ -129,7 +130,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
             value={form.address}
             onChange={e => update('address', e.target.value)}
             className={INPUT_CLASSES}
-            placeholder="Home address for the visit"
+            placeholder={t('placeholder.parent-onboarding.homeAddressForThe')}
           />
         </div>
 
@@ -142,7 +143,7 @@ export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: 
             onChange={e => update('notes', e.target.value)}
             rows={3}
             className={INPUT_CLASSES}
-            placeholder="Additional notes or instructions for the visit"
+            placeholder={t('placeholder.parent-onboarding.additionalNotesOrInstructions')}
           />
         </div>
 

@@ -6,6 +6,7 @@ import { RubricCard } from '../components/rubrics/RubricCard';
 import { rubricsApi } from '../components/rubrics/api';
 import type { Rubric } from '../components/rubrics/types';
 import { clean } from '@/lib/utils';
+import { t } from '@/i18n'
 
 /**
  * Public page listing all available rubrics for assessment.
@@ -90,8 +91,8 @@ export default function RubricsPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search rubrics..."
-                aria-label="Search rubrics"
+                placeholder={t('placeholder.rubrics.searchRubrics')}
+                aria-label={t('aria.rubrics.searchRubrics')}
                 className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent dark:bg-earth-700 dark:text-white"
               />
             </div>

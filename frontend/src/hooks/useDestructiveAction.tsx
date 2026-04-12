@@ -32,6 +32,7 @@ import {
 } from '../types/undo-actions'
 import { useNeurodivergentUX } from './useNeurodivergentUX'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
+import { t } from '@/i18n'
 
 export function useDestructiveAction(): UseDestructiveActionReturn {
   const [lastAction, setLastAction] = useState<UndoableAction | null>(null)
@@ -124,7 +125,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
 
           // Show undo toast
           toastIdRef.current = toast.custom(
-            (t) => (
+            (toastInstance) => (
               <div
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg max-w-sm ${
                   config.type === 'destructive'
@@ -139,11 +140,11 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
                 </div>
                 <button
                   onClick={async () => {
-                    toast.dismiss(t.id)
+                    toast.dismiss(toastInstance.id)
                     await executeUndo(newAction, config)
                   }}
                   className="px-3 py-1 bg-white/20 hover:bg-white/30 text-white rounded-lg text-sm font-medium transition-colors flex-shrink-0"
-                  aria-label="Undo action button"
+                  aria-label={t('aria.common.undoActionButton')}
                 >
                   Undo
                 </button>
@@ -162,9 +163,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
         resolve(result)
       } catch (error: unknown) {
         Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-        toast.error(
-          error instanceof Error ? error.message : 'Action failed'
-        )
+        toast.error(error instanceof Error ? error.message : t('toast.circulation.actionFailed'))
         resolve(null)
       } finally {
         setIsLoading(false)
@@ -181,12 +180,12 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
         if (config.onUndo) {
           await config.onUndo()
         }
-        toast.success('Action undone')
+        toast.success(t('toast.common.actionUndone'))
         setLastAction(null)
         toastIdRef.current = null
       } catch (error: unknown) {
         Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-        toast.error('Failed to undo action')
+        toast.error(t('toast.common.failedToUndoAction'))
       } finally {
         setIsLoading(false)
       }
@@ -196,7 +195,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
 
   const undo = useCallback(async () => {
     if (!lastAction) {
-      toast.error('Nothing to undo')
+      toast.error(t('toast.common.nothingToUndo'))
       return
     }
 

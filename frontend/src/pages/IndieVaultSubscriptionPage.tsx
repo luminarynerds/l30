@@ -10,6 +10,7 @@ import {
   Users, Pen, TrendingUp,
 } from 'lucide-react'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { t } from '@/i18n'
 
 // Price breakdown bar component
 function PriceBar({ items, total }: { items: { label: string; amount: number; color: string }[]; total: number }) {
@@ -192,7 +193,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
 
       {/* Audience lanes */}
       <section className="space-y-6">
-        <div className="grid md:grid-cols-3 gap-4" role="tablist" aria-label="Choose your perspective">
+        <div className="grid md:grid-cols-3 gap-4" role="tablist" aria-label={t('aria.indieVaultSubscription.chooseYourPerspective')}>
           {([
             {
               id: 'librarian' as Lane,

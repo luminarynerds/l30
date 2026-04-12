@@ -32,7 +32,7 @@ import {
   type CollectionInsightItem,
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 const PRIORITIES = [
@@ -119,7 +119,7 @@ export default function SelectionListPage(): React.ReactElement {
   const removeMutation = useMutation({
     mutationFn: removeFromSelectionList,
     onSuccess: () => {
-      toast.success('Item removed')
+      toast.success(t('toast.selectionList.itemRemoved'))
       queryClient.invalidateQueries({ queryKey: ['acquisition', 'selection-list'] })
       setDeleteConfirm(null)
     },
@@ -129,7 +129,7 @@ export default function SelectionListPage(): React.ReactElement {
   const convertMutation = useMutation({
     mutationFn: convertSelectionToPO,
     onSuccess: (data) => {
-      toast.success(`Purchase order #${data.purchase_order_id} created with ${selectedItems.length} items`)
+      toast.success(t('toast.selectionList.purchaseOrderPurchaseorderidCreatedWith', { purchaseorderid: data.purchase_order_id, length: selectedItems.length }))
       queryClient.invalidateQueries({ queryKey: ['acquisition'] })
       setShowConvertModal(false)
       setSelectedItems([])
@@ -170,7 +170,7 @@ export default function SelectionListPage(): React.ReactElement {
       const results = await searchExternalCatalogs({ q: externalQuery })
       setSearchResults(results.results)
     } catch {
-      toast.error('Search failed')
+      toast.error(t('toast.selectionList.searchFailed'))
     } finally {
       setIsSearching(false)
     }
@@ -639,7 +639,7 @@ export default function SelectionListPage(): React.ReactElement {
                         type="text"
                         value={formData.format}
                         onChange={(e) => setFormData({ ...formData, format: e.target.value })}
-                        placeholder="Hardcover, Paperback..."
+                        placeholder={t('placeholder.selectionList.hardcoverPaperback')}
                         className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                       />
                     </div>

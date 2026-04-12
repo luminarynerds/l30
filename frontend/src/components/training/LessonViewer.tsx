@@ -15,6 +15,7 @@ import clsx from "clsx";
 import { FormatPicker, type ContentFormat } from "./FormatPicker";
 import { TextToSpeech, FocusMode, PomodoroTimer, MicroTasks } from "./neurodivergent";
 import { usePreferences } from "../../contexts/PreferencesContext";
+import { t } from '@/i18n'
 
 // Security: Strict DOMPurify config to limit XSS attack surface
 const DOMPURIFY_CONFIG = {
@@ -171,7 +172,7 @@ export function LessonViewer({
 
   const FocusModeTabs = () => (
     <div className="mb-6">
-      <div className="flex items-center gap-1 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl" role="tablist" aria-label="Focus mode options">
+      <div className="flex items-center gap-1 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl" role="tablist" aria-label={t('aria.training.focusModeOptions')}>
         <button
           role="tab"
           id="focus-tab-quick-scan"
@@ -273,7 +274,7 @@ export function LessonViewer({
         <button
           onClick={dismissBreakReminder}
           className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark/70 dark:hover:text-lsc-border"
-          aria-label="Dismiss reminder"
+          aria-label={t('aria.training.dismissReminder')}
         >
           <X aria-hidden="true" className="w-4 h-4" />
         </button>

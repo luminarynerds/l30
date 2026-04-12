@@ -21,7 +21,7 @@ import {
   getMyAuthorProfile,
   updateMyAuthorProfile,
 } from '@/api/indie-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 export default function IndieAuthorEditProfilePage(): React.ReactElement {
@@ -62,11 +62,11 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
   const updateMutation = useMutation({
     mutationFn: updateMyAuthorProfile,
     onSuccess: () => {
-      toast.success('Profile updated successfully!')
+      toast.success(t('toast.indieAuthorEditProfile.profileUpdatedSuccessfully'))
       navigate('/indie/dashboard')
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to update profile')
+      toast.error(error.message || t('toast.indieAuthorEditProfile.failedToUpdateProfile'))
     },
   })
 
@@ -182,7 +182,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
         <button
           onClick={() => navigate('/indie/dashboard')}
           className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-800 rounded-lg transition-colors"
-          aria-label="Back to dashboard"
+          aria-label={t('aria.indieAuthorEditProfile.backToDashboard')}
         >
           <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
         </button>
@@ -224,7 +224,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             name="pen_name"
             value={formData.pen_name}
             onChange={handleChange}
-            placeholder="Your author name"
+            placeholder={t('placeholder.indieAuthorEditProfile.yourAuthorName')}
             className={clsx(
               'w-full px-4 py-2 rounded-lg border-2 transition-colors',
               'bg-lsc-white dark:bg-earth-700',
@@ -285,7 +285,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             name="profile_image_url"
             value={formData.profile_image_url}
             onChange={handleChange}
-            placeholder="https://example.com/your-photo.jpg"
+            placeholder={t('placeholder.indieAuthorEditProfile.httpsexamplecomyourphotojpg')}
             className={clsx(
               'w-full px-4 py-2 rounded-lg border-2 transition-colors',
               'bg-lsc-white dark:bg-earth-700',
@@ -310,7 +310,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             name="website_url"
             value={formData.website_url}
             onChange={handleChange}
-            placeholder="https://yourwebsite.com"
+            placeholder={t('placeholder.indieAuthorEditProfile.httpsyourwebsitecom')}
             className={clsx(
               'w-full px-4 py-2 rounded-lg border-2 transition-colors',
               'bg-lsc-white dark:bg-earth-700',
@@ -337,7 +337,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             name="goodreads_url"
             value={formData.goodreads_url}
             onChange={handleChange}
-            placeholder="https://goodreads.com/author/show/..."
+            placeholder={t('placeholder.indieAuthorEditProfile.httpsgoodreadscomauthorshow')}
             className={clsx(
               'w-full px-4 py-2 rounded-lg border-2 transition-colors',
               'bg-lsc-white dark:bg-earth-700',
@@ -363,7 +363,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             name="amazon_author_url"
             value={formData.amazon_author_url}
             onChange={handleChange}
-            placeholder="https://amazon.com/author/..."
+            placeholder={t('placeholder.indieAuthorEditProfile.httpsamazoncomauthor')}
             className={clsx(
               'w-full px-4 py-2 rounded-lg border-2 transition-colors',
               'bg-lsc-white dark:bg-earth-700',

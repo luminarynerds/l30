@@ -55,7 +55,7 @@ const MobileMoreMenu = ({
         <button
           onClick={() => setOpen(true)}
           aria-expanded={open}
-          aria-label="Open more menu"
+          aria-label={t('aria.__tests__.openMoreMenu')}
           className="min-h-[44px] min-w-[44px]"
         >
           More
@@ -73,7 +73,7 @@ const MobileMoreMenu = ({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="More menu"
+            aria-label={t('aria.__tests__.moreMenu')}
             className="fixed bottom-0 left-0 right-0 bg-white dark:bg-lsc-dark rounded-t-2xl shadow-lg z-50 p-4"
             data-testid="menu-dialog"
           >
@@ -81,14 +81,14 @@ const MobileMoreMenu = ({
               <h2 className="text-lg font-semibold">More</h2>
               <button
                 onClick={handleClose}
-                aria-label="Close menu"
+                aria-label={t('aria.__tests__.closeMenu')}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation"
               >
                 ✕
               </button>
             </div>
 
-            <nav aria-label="More navigation">
+            <nav aria-label={t('aria.__tests__.moreNavigation')}>
               <ul className="space-y-2">
                 <li>
                   <a
@@ -133,6 +133,7 @@ const MobileMoreMenu = ({
 
 // Add React import for the mock component
 import React from 'react'
+import { t } from '@/i18n'
 
 describe('MobileMoreMenu Component', () => {
   beforeEach(() => {
@@ -149,7 +150,7 @@ describe('MobileMoreMenu Component', () => {
       render(
         <MobileMoreMenu
           trigger={
-            <button aria-label="Custom trigger">Custom</button>
+            <button aria-label={t('aria.__tests__.customTrigger')}>Custom</button>
           }
         />
       )

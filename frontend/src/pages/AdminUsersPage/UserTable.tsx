@@ -16,6 +16,7 @@ import {
 import type { AdminUser } from '../../api/staff-api'
 import RoleBadge from './RoleBadge'
 import UserAvatar from './UserAvatar'
+import { t } from '@/i18n'
 
 interface UserTableProps {
   users: AdminUser[]
@@ -127,7 +128,7 @@ const UserTable: React.FC<UserTableProps> = ({
       <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden shadow-sm">
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto overflow-y-auto max-h-[calc(100vh-200px)]">
-          <table className="w-full" aria-label="User accounts management">
+          <table className="w-full" aria-label={t('aria.userTable.userAccountsManagement')}>
             <thead className="sticky top-0 z-10">
               <tr className="bg-lsc-cream/95 dark:bg-earth-700/95 backdrop-blur-sm border-b border-earth-200 dark:border-earth-700 shadow-sm">
                 <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">

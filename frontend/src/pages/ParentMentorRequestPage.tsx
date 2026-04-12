@@ -5,6 +5,7 @@ import StandardPageLayout from '@/components/StandardPageLayout'
 import { FormInput } from '@/components/ui/FormInput'
 import { Button } from '@/components/ui/Button'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { t } from '@/i18n'
 
 export default function ParentMentorRequestPage(): React.ReactElement {
   usePageTitle('Find a Parent Mentor')
@@ -119,7 +120,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
               htmlFor="babyAge"
               className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2"
             >
-              Baby&apos;s age <span className="text-red-600" aria-label="required"> *</span>
+              Baby&apos;s age <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}> *</span>
             </label>
             <select
               id="babyAge"
@@ -167,7 +168,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
               htmlFor="needs"
               className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2"
             >
-              What do you need most? <span className="text-red-600" aria-label="required"> *</span>
+              What do you need most? <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}> *</span>
             </label>
             <textarea
               id="needs"
@@ -175,7 +176,7 @@ export default function ParentMentorRequestPage(): React.ReactElement {
               onChange={(e) => handleChange('needs', e.target.value)}
               required
               rows={4}
-              placeholder="Just someone to talk to, help navigating services, a friend who gets it..."
+              placeholder={t('placeholder.parentMentorRequest.justSomeoneToTalk')}
               className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
             />
           </div>

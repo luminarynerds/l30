@@ -19,7 +19,7 @@ import {
   type StaffCertificationListItem
 } from "../api/makerspace-api"
 import { fetchApi } from "@/lib/api-client"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type TabId = "queue" | "resources" | "certifications" | "inventory" | "incidents" | "reports"
 
@@ -52,7 +52,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, user, navigate])
@@ -120,7 +120,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
       return await fetchApi(`/staff/makerspace/jobs/${jobId}/start`, { method: "POST", token })
     },
     onSuccess: () => {
-      toast.success("Job started")
+      toast.success(t('toast.staffMakerspace.jobStarted'))
       queryClient.invalidateQueries({ queryKey: ["staff-makerspace-queue"] })
       setSelectedJob(null)
     },
@@ -140,7 +140,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
       })
     },
     onSuccess: () => {
-      toast.success("Job completed")
+      toast.success(t('toast.staffMakerspace.jobCompleted'))
       queryClient.invalidateQueries({ queryKey: ["staff-makerspace-queue"] })
       setSelectedJob(null)
     },
@@ -166,7 +166,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
       return await fetchApi(`/staff/makerspace/jobs/${jobId}/pickup`, { method: "POST", token, body: {} })
     },
     onSuccess: () => {
-      toast.success("Job picked up")
+      toast.success(t('toast.staffMakerspace.jobPickedUp'))
       queryClient.invalidateQueries({ queryKey: ["staff-makerspace-queue"] })
       setSelectedJob(null)
     },
@@ -180,7 +180,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
       return await suspendCertification(token, certId, reason)
     },
     onSuccess: () => {
-      toast.success("Certification suspended")
+      toast.success(t('toast.staffMakerspace.certificationSuspended'))
       queryClient.invalidateQueries({ queryKey: ["staff-makerspace-certifications"] })
       queryClient.invalidateQueries({ queryKey: ["staff-makerspace-expiring-certs"] })
       setSuspendModalCert(null)
@@ -195,7 +195,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
       return await reinstateCertification(token, certId)
     },
     onSuccess: () => {
-      toast.success("Certification reinstated")
+      toast.success(t('toast.staffMakerspace.certificationReinstated'))
       queryClient.invalidateQueries({ queryKey: ["staff-makerspace-certifications"] })
       queryClient.invalidateQueries({ queryKey: ["staff-makerspace-expiring-certs"] })
     },
@@ -675,7 +675,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                         onChange={(e) => setSuspendReason(e.target.value)}
                         className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
                         rows={3}
-                        placeholder="e.g., Safety violation, equipment misuse..."
+                        placeholder={t('placeholder.staffMakerspace.egSafetyViolationEquipment')}
                       />
                     </div>
                     <div className="flex justify-end gap-3">

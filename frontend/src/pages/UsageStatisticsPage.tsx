@@ -27,7 +27,7 @@ import {
   type ExportFormat
 } from "../api/usage-statistics-api"
 import { useUsageStatisticsColors, useChartTooltipStyle } from "../hooks/useChartColors"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function UsageStatisticsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -82,7 +82,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
     setIsExporting(true)
     try {
       const report = await exportStatistics(format, periodStart, periodEnd, format === "pdf")
-      toast.success(`Export started! Report ID: ${report.id}`)
+      toast.success(t('toast.usageStatistics.exportStartedReportIdId', { id: report.id }))
       setTimeout(() => fetchData(), 2000) // Refresh reports list
     } catch (_err) {
       Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
@@ -97,7 +97,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
     try {
       const currentYear = new Date().getFullYear()
       const report = await generateIMLSSurvey(currentYear, branchLocation || undefined)
-      toast.success(`IMLS Survey generated! Report ID: ${report.id}`)
+      toast.success(t('toast.usageStatistics.imlsSurveyGeneratedReportId', { id: report.id }))
       setTimeout(() => fetchData(), 2000)
     } catch (_err) {
       Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
@@ -110,7 +110,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
   const handleDownloadReport = async (reportId: number) => {
     try {
       await downloadReport(reportId)
-      toast.success("Report downloaded successfully")
+      toast.success(t('toast.usageStatistics.reportDownloadedSuccessfully'))
     } catch (_err) {
       Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       toast.error(t('usageStatistics.failedToDownloadReport'))
@@ -199,7 +199,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
                 </label>
                 <input
                   type="text"
-                  placeholder="All branches"
+                  placeholder={t('placeholder.unifiedReports.allBranches')}
                   value={branchLocation}
                   onChange={(e) => setBranchLocation(e.target.value)}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
@@ -393,7 +393,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               <select
                 value={selectedMetric}
                 onChange={(e) => setSelectedMetric(e.target.value)}
-                aria-label="Select trend metric"
+                aria-label={t('aria.usageStatistics.selectTrendMetric')}
                 className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               >
                 <option value="checkouts">Checkouts</option>

@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useReconnectingWebSocket, type WebSocketMessage, type ConnectionState } from "../hooks/useReconnectingWebSocket"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const API_BASE = `${API_ROOT}/rfid`
 
@@ -246,7 +246,7 @@ export default function StaffRFIDPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -258,7 +258,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       const data = await apiFetch<DashboardStats>(token, "/dashboard")
       setDashboardStats(data)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to load dashboard")
+      toast.error(_err instanceof Error ? _err.message : t('toast.acquisition.failedToLoadDashboard'))
     } finally {
       setIsLoading(false)
     }
@@ -271,7 +271,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       const data = await apiFetch<{ items: RFIDReader[] }>(token, "/readers")
       setReaders(data.items)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.fundsTab.failed'))
     } finally {
       setIsLoading(false)
     }
@@ -284,7 +284,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       const data = await apiFetch<{ items: RFIDTag[] }>(token, "/tags")
       setTags(data.items)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.fundsTab.failed'))
     } finally {
       setIsLoading(false)
     }
@@ -297,7 +297,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       const data = await apiFetch<{ items: SecurityAlert[] }>(token, "/security/alerts?is_resolved=false")
       setAlerts(data.items)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.fundsTab.failed'))
     } finally {
       setIsLoading(false)
     }
@@ -396,12 +396,12 @@ export default function StaffRFIDPage(): React.ReactElement {
     if (!token) return
     try {
       await apiFetch(token, "/readers", { method: "POST", body: JSON.stringify(readerForm) })
-      toast.success("Reader registered")
+      toast.success(t('toast.staffRFID.readerRegistered'))
       setShowReaderForm(false)
       setReaderForm({ name: "", serial_number: "", location: "", reader_type: "circulation_desk", protocol: "sip2", ip_address: "", port: 0 })
       loadReaders()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.fundsTab.failed'))
     }
   }
 
@@ -422,7 +422,7 @@ export default function StaffRFIDPage(): React.ReactElement {
         toast.error(result.message)
       }
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.fundsTab.failed'))
     }
   }
 
@@ -451,10 +451,10 @@ export default function StaffRFIDPage(): React.ReactElement {
         body: JSON.stringify({ reader_id: selectedReader, patron_id: parseInt(patronId), tag_ids: scannedTags })
       })
       setCheckoutResults(result.results)
-      toast.success(`Checkout complete: ${result.results.filter(r => r.success).length}/${result.results.length} successful`)
+      toast.success(t('toast.staffRFID.checkoutCompleteLengthlengthSuccessful', { length: result.results.length }))
       setScannedTags([])
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Checkout failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.checkoutFailed'))
     } finally {
       setIsLoading(false)
     }
@@ -472,10 +472,10 @@ export default function StaffRFIDPage(): React.ReactElement {
         body: JSON.stringify({ reader_id: selectedReader, tag_ids: scannedTags })
       })
       setCheckinResults(result.results)
-      toast.success(`Checkin complete: ${result.results.filter(r => r.success).length}/${result.results.length} successful`)
+      toast.success(t('toast.staffRFID.checkinCompleteLengthlengthSuccessful', { length: result.results.length }))
       setScannedTags([])
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Checkin failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.staffRFID.checkinFailed'))
     } finally {
       setIsLoading(false)
     }
@@ -488,12 +488,12 @@ export default function StaffRFIDPage(): React.ReactElement {
         method: "POST",
         body: JSON.stringify({ resolution_notes: resolveNotes })
       })
-      toast.success("Alert resolved")
+      toast.success(t('toast.adminLinkHealth.alertResolved'))
       setShowResolveModal(null)
       setResolveNotes("")
       loadAlerts()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.fundsTab.failed'))
     }
   }
 
@@ -501,10 +501,10 @@ export default function StaffRFIDPage(): React.ReactElement {
     if (!token) return
     try {
       await apiFetch(token, `/tags/${tagId}/security?security_bit=${!currentBit}`, { method: "POST" })
-      toast.success(currentBit ? "Tag desensitized" : "Tag secured")
+      toast.success(currentBit ? t('toast.staffRFID.tagDesensitized') : t('toast.staffRFID.tagSecured'))
       loadTags()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.fundsTab.failed'))
     }
   }
 
@@ -702,7 +702,7 @@ export default function StaffRFIDPage(): React.ReactElement {
                         type="text"
                         value={patronId}
                         onChange={(e) => setPatronId(e.target.value)}
-                        placeholder="Enter patron ID..."
+                        placeholder={t('placeholder.staffRFID.enterPatronId')}
                         className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
                       />
                     </div>
@@ -919,12 +919,12 @@ export default function StaffRFIDPage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Register RFID Reader</h2>
-              <button onClick={() => setShowReaderForm(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl" aria-label="Close reader form"><X aria-hidden="true" className="w-5 h-5" /></button>
+              <button onClick={() => setShowReaderForm(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl" aria-label={t('aria.staffRFID.closeReaderForm')}><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleCreateReader} className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name *</label>
-                <input type="text" value={readerForm.name} onChange={(e) => setReaderForm({ ...readerForm, name: e.target.value })} placeholder="Main Desk Reader 1" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                <input type="text" value={readerForm.name} onChange={(e) => setReaderForm({ ...readerForm, name: e.target.value })} placeholder={t('placeholder.staffRFID.mainDeskReader1')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Serial Number *</label>
@@ -932,7 +932,7 @@ export default function StaffRFIDPage(): React.ReactElement {
               </div>
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Location</label>
-                <input type="text" value={readerForm.location} onChange={(e) => setReaderForm({ ...readerForm, location: e.target.value })} placeholder="Main Entrance Gate 1" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                <input type="text" value={readerForm.location} onChange={(e) => setReaderForm({ ...readerForm, location: e.target.value })} placeholder={t('placeholder.staffRFID.mainEntranceGate1')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -954,11 +954,11 @@ export default function StaffRFIDPage(): React.ReactElement {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">IP Address</label>
-                  <input type="text" value={readerForm.ip_address} onChange={(e) => setReaderForm({ ...readerForm, ip_address: e.target.value })} placeholder="192.168.1.100" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" />
+                  <input type="text" value={readerForm.ip_address} onChange={(e) => setReaderForm({ ...readerForm, ip_address: e.target.value })} placeholder={t('placeholder.staffRFID.1921681100')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Port</label>
-                  <input type="number" value={readerForm.port || ""} onChange={(e) => setReaderForm({ ...readerForm, port: parseInt(e.target.value) || 0 })} placeholder="6001" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="number" value={readerForm.port || ""} onChange={(e) => setReaderForm({ ...readerForm, port: parseInt(e.target.value) || 0 })} placeholder={t('placeholder.staffRFID.6001')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
                 </div>
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">

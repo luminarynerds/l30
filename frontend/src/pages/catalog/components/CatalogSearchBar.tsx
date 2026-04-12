@@ -140,7 +140,7 @@ export default function CatalogSearchBar({
               type="button"
               onClick={onClearSearch}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream p-2 min-w-[44px] min-h-[44px] flex items-center justify-center touch-manipulation"
-              aria-label="Clear search"
+              aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>

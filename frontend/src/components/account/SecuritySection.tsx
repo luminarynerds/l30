@@ -22,7 +22,7 @@ import {
 } from 'lucide-react'
 import { Session } from '../../api/api'
 import ConfirmDialog from '../ConfirmDialog'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { getSecurityOverview, type SecurityOverview } from '@/api/account-security-api'
 import { SecurityChecklist } from './SecurityChecklist'
 import { FinancialSecurityBanner } from './FinancialSecurityBanner'
@@ -372,7 +372,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                       </span>
                     </div>
                   </div>
-                  <ul className="text-xs space-y-0.5 mt-1" aria-label="Password requirements">
+                  <ul className="text-xs space-y-0.5 mt-1" aria-label={t('aria.account.passwordRequirements')}>
                     {requirements.map(r => (
                       <li key={r.label} className={r.met ? 'text-green-600 dark:text-green-400' : 'text-earth-600'}>
                         {r.met ? '✓' : '○'} {r.label}

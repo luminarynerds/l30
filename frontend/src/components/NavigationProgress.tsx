@@ -7,6 +7,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { clsx } from '@/utils/helpers'
+import { t } from '@/i18n'
 
 export default function NavigationProgress(): React.ReactElement | null {
   const location = useLocation()
@@ -61,7 +62,7 @@ export default function NavigationProgress(): React.ReactElement | null {
       aria-valuenow={progress}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label="Page loading"
+      aria-label={t('aria.navigationProgress.pageLoading')}
     >
       <div
         className={clsx(

@@ -7,6 +7,7 @@
 import React, { useState, useCallback } from 'react'
 import { Check, AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { clsx as cn } from '@/utils/helpers'
+import { t } from '@/i18n'
 
 interface ValidatedInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'onBlur'> {
   id: string
@@ -107,7 +108,7 @@ export function ValidatedInput({
       >
         {label}
         {required && (
-          <span className="text-red-500 ml-1" aria-label="required">*</span>
+          <span className="text-red-500 ml-1" aria-label={t('aria.addRoleModal.required')}>*</span>
         )}
       </label>
 

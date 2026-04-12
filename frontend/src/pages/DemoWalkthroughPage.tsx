@@ -10,6 +10,7 @@ import {
   Search, BookOpen, CreditCard, DollarSign, BarChart3, TrendingUp,
 } from 'lucide-react'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { t } from '@/i18n'
 
 type StepId = 'search' | 'discover' | 'card' | 'breakdown' | 'author' | 'library'
 
@@ -218,7 +219,7 @@ export default function DemoWalkthroughPage(): React.ReactElement {
             aria-valuenow={Math.round(progress)}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Step progress"
+            aria-label={t('aria.demoWalkthrough.stepProgress')}
           />
         </div>
 
@@ -227,7 +228,7 @@ export default function DemoWalkthroughPage(): React.ReactElement {
           <button
             onClick={handlePrevious}
             className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-700 dark:text-earth-300 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition-colors"
-            aria-label="Previous step"
+            aria-label={t('aria.demoWalkthrough.previousStep')}
           >
             <ChevronLeft className="w-4 h-4" />
             Previous
@@ -258,7 +259,7 @@ export default function DemoWalkthroughPage(): React.ReactElement {
           <button
             onClick={handleNext}
             className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-700 dark:text-earth-300 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition-colors"
-            aria-label="Next step"
+            aria-label={t('aria.demoWalkthrough.nextStep')}
           >
             Next
             <ChevronRight className="w-4 h-4" />

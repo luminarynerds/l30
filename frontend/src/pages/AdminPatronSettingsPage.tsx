@@ -2,6 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Users, Save, CreditCard, Shield, Bell, UserPlus, Pencil, X, Check } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 const safeInt = (val: string, fallback: number) => { const n = parseInt(val); return isNaN(n) ? fallback : n; };
 
@@ -117,7 +118,7 @@ export default function AdminPatronSettingsPage() {
     setPatronTypes(patronTypes.map(t => t.id === editingType.id ? editingType : t));
     setEditingId(null);
     setEditingType(null);
-    toast.success('Patron type updated');
+    toast.success(t('toast.adminPatronSettings.patronTypeUpdated'));
   };
 
   const handleSave = () => {

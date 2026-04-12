@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation, t} from '@/i18n'
 
 interface CurationItem {
   id: number
@@ -43,9 +43,9 @@ export default function AdminIndieCurationPage() {
       api.put(`${API_BASE}/indie/admin/curation/${ebookId}`, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['indie-admin-curation'] })
-      toast.success('Curation updated')
+      toast.success(t('toast.adminIndieCuration.curationUpdated'))
     },
-    onError: () => toast.error('Failed to update'),
+    onError: () => toast.error(t('toast.failedToUpdate')),
   })
 
   const featured = data?.featured || []
@@ -210,7 +210,7 @@ export default function AdminIndieCurationPage() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600" />
                   <input
                     type="text"
-                    placeholder="Search titles or authors..."
+                    placeholder={t('placeholder.adminIndieCuration.searchTitlesOrAuthors')}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="pl-9 pr-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 placeholder-earth-400 w-64 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"

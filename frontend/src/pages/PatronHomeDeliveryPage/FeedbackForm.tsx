@@ -2,12 +2,13 @@ import { useState } from "react"
 import { Loader2, Send, Star } from "lucide-react"
 import toast from "react-hot-toast"
 import { submitDeliveryFeedback } from "@/api/homeDeliveryApi"
-import { useTranslation } from "@/i18n"
+import { useTranslation} from "@/i18n"
 import { clean } from "@/lib/utils"
+import { t } from '@/i18n'
 
 function StarRating({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   return (
-    <div className="flex gap-1" role="radiogroup" aria-label="Rating">
+    <div className="flex gap-1" role="radiogroup" aria-label={t('aria.feedbackForm.rating')}>
       {[1, 2, 3, 4, 5].map(n => (
         <button
           key={n}
@@ -56,7 +57,7 @@ export function FeedbackForm({
       toast.success(t("patronHomeDelivery.thankYouForYourFeedback"))
       onSubmitted()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to submit feedback.")
+      toast.error(err instanceof Error ? err.message : t('toast.feedbackForm.failedToSubmitFeedback'))
     } finally {
       setSubmitting(false)
     }
@@ -83,7 +84,7 @@ export function FeedbackForm({
           type="submit"
           disabled={submitting}
           className="bg-sage text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-sage/90 transition-colors disabled:opacity-50 min-h-[44px] flex items-center gap-2"
-          aria-label="Submit feedback"
+          aria-label={t('aria.feedbackForm.submitFeedback')}
         >
           {submitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Send className="w-4 h-4" />}
           Submit
@@ -92,7 +93,7 @@ export function FeedbackForm({
           type="button"
           onClick={onCancel}
           className="border border-sage/30 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-lg text-sm font-medium hover:bg-sage/10 transition-colors min-h-[44px]"
-          aria-label="Cancel feedback"
+          aria-label={t('aria.feedbackForm.cancelFeedback')}
         >
           Cancel
         </button>

@@ -31,6 +31,7 @@ import {
 } from '@/api/domains/content/indie-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 const STATUS_BADGES: Record<string, { label: string; color: string }> = {
   submitted: { label: 'New', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
@@ -72,7 +73,7 @@ function ScheduleCallForm({ authorId, onDone }: { authorId: number; onDone: () =
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://meet.google.com/..."
+            placeholder={t('placeholder.staffAuthorApplications.httpsmeetgooglecom')}
             className="w-full px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream"
           />
         </div>
@@ -114,7 +115,7 @@ function CallNotesForm({ authorId, onDone }: { authorId: number; onDone: () => v
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
-          placeholder="How did the call go? Impressions, notes for the record..."
+          placeholder={t('placeholder.staffAuthorApplications.howDidTheCall')}
           className="w-full px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream resize-y"
         />
       </div>
@@ -196,7 +197,7 @@ function DecisionForm({ authorId, onDone }: { authorId: number; onDone: () => vo
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={2}
-          placeholder="Any specific guidance for the author..."
+          placeholder={t('placeholder.staffAuthorApplications.anySpecificGuidanceFor')}
           className="w-full px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream resize-y"
         />
       </div>

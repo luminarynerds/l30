@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { Clock, AlertTriangle, X } from 'lucide-react'
+import { t } from '@/i18n'
 
 interface SessionTimeoutWarningProps {
   /** Time remaining in seconds */
@@ -76,7 +77,7 @@ export default function SessionTimeoutWarning({
             <button
               onClick={onDismiss}
               className="p-1 hover:bg-orange-200 dark:hover:bg-orange-800 rounded transition-colors"
-              aria-label="Dismiss warning"
+              aria-label={t('aria.sessionTimeoutWarning.dismissWarning')}
             >
               <X className="w-4 h-4 text-orange-700 dark:text-orange-300" aria-hidden="true" />
             </button>

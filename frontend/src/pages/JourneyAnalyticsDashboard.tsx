@@ -35,6 +35,7 @@ import {
 import { fetchApi } from '@/lib/api-client'
 import { clsx as cn } from '@/utils/helpers'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 // Journey types
 const JOURNEYS = {
@@ -448,7 +449,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
 
   const handleManualRefresh = useCallback(() => {
     refetch()
-    toast.success('Dashboard refreshed')
+    toast.success(t('toast.journeyAnalyticsDashboard.dashboardRefreshed'))
     setRefreshCountdown(30)
   }, [refetch])
 
@@ -500,7 +501,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
         <div className="flex flex-col sm:flex-row gap-4">
           <Select value={timePeriod} onValueChange={setTimePeriod}>
             <SelectTrigger className="w-full sm:w-48">
-              <SelectValue placeholder="Select time period" />
+              <SelectValue placeholder={t('placeholder.journeyAnalyticsDashboard.selectTimePeriod')} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="1">Last 1 hour</SelectItem>

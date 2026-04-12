@@ -5,6 +5,7 @@ import StandardPageLayout from '@/components/StandardPageLayout'
 import { FormInput } from '@/components/ui/FormInput'
 import { Button } from '@/components/ui/Button'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { t } from '@/i18n'
 
 export default function ParentMentorVolunteerPage(): React.ReactElement {
   usePageTitle('Become a Parent Mentor')
@@ -142,7 +143,7 @@ export default function ParentMentorVolunteerPage(): React.ReactElement {
               htmlFor="bio"
               className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2"
             >
-              Why do you want to be a mentor? <span className="text-red-600" aria-label="required"> *</span>
+              Why do you want to be a mentor? <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}> *</span>
             </label>
             <textarea
               id="bio"
@@ -150,7 +151,7 @@ export default function ParentMentorVolunteerPage(): React.ReactElement {
               onChange={(e) => handleChange('bio', e.target.value)}
               required
               rows={4}
-              placeholder="Tell us a bit about yourself and what draws you to mentoring..."
+              placeholder={t('placeholder.parentMentorVolunteer.tellUsABit')}
               className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
             />
           </div>
@@ -195,7 +196,7 @@ export default function ParentMentorVolunteerPage(): React.ReactElement {
               value={form.experience}
               onChange={(e) => handleChange('experience', e.target.value)}
               rows={3}
-              placeholder="Previous mentoring, volunteering, parenting groups, etc. (optional)"
+              placeholder={t('placeholder.parentMentorVolunteer.previousMentoringVolunteeringParenting')}
               className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
             />
           </div>

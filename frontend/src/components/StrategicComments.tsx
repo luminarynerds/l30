@@ -17,7 +17,7 @@ import {
 import api from "../api/api";
 import toast from "react-hot-toast";
 import ConfirmDialog from "./ConfirmDialog";
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Comment {
   id: number;
@@ -219,7 +219,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                     onChange={(e) => setEditContent(e.target.value)}
                     rows={3}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-                    placeholder="Edit your comment..."
+                    placeholder={t('placeholder.strategicComments.editYourComment')}
                   />
                   <div className="flex gap-2 mt-2">
                     <button
@@ -312,7 +312,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                 onChange={(e) => setReplyContent(e.target.value)}
                 rows={2}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-                placeholder="Write a reply..."
+                placeholder={t('placeholder.strategicComments.writeAReply')}
                 autoFocus
               />
               <div className="flex gap-2 mt-2">
@@ -407,7 +407,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
             onChange={(e) => setNewComment(e.target.value)}
             rows={3}
             className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-            placeholder="Add a comment..."
+            placeholder={t('placeholder.strategicComments.addAComment')}
           />
           <div className="flex justify-end mt-2">
             <button

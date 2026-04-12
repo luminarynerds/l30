@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Loader2 } from "lucide-react"
 import type { StaffRoom, StaffRoomCreate, StaffRoomUpdate } from "../../../../api/staff-rooms-api"
 import { ROOM_TYPES, AMENITIES } from "../constants"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface RoomDetailProps {
   room: StaffRoom | null | undefined
@@ -71,7 +71,7 @@ export function RoomDetail({
                 onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
                 required
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                placeholder="e.g., Study Room A"
+                placeholder={t('placeholder.roomDetail.egStudyRoomA')}
               />
             </div>
 
@@ -114,7 +114,7 @@ export function RoomDetail({
                 value={formData.location}
                 onChange={e => setFormData(prev => ({ ...prev, location: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                placeholder="e.g., Main Floor, West Wing"
+                placeholder={t('placeholder.roomDetail.egMainFloorWest')}
               />
             </div>
 
@@ -127,7 +127,7 @@ export function RoomDetail({
                 value={formData.building}
                 onChange={e => setFormData(prev => ({ ...prev, building: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                placeholder="e.g., Main Library"
+                placeholder={t('placeholder.bookDropDetail.egMainLibrary')}
               />
             </div>
 
@@ -140,7 +140,7 @@ export function RoomDetail({
                 value={formData.floor}
                 onChange={e => setFormData(prev => ({ ...prev, floor: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                placeholder="e.g., 2nd Floor"
+                placeholder={t('placeholder.roomDetail.eg2ndFloor')}
               />
             </div>
           </div>

@@ -1,4 +1,5 @@
 import React from 'react'
+import { t } from '@/i18n'
 
 /**
  * Reusable form input component
@@ -81,7 +82,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
           >
             {label}
             {isRequired && (
-              <span className="text-red-600" aria-label="required">
+              <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>
                 {' '}
                 *
               </span>

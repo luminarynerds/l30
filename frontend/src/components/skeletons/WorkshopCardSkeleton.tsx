@@ -4,13 +4,14 @@
  */
 
 import React from 'react'
+import { t } from '@/i18n'
 
 export function WorkshopCardSkeleton(): React.ReactElement {
   return (
     <div
       className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse motion-reduce:animate-none"
       role="status"
-      aria-label="Loading workshop"
+      aria-label={t('aria.skeletons.loadingWorkshop')}
     >
       <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
         <div className="flex-1 space-y-3">

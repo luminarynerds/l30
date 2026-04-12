@@ -16,7 +16,7 @@ import {
   type HomeDeliveryApplication,
   type HomeDeliveryEnrollment,
 } from "@/api/homeDeliveryApi"
-import { useTranslation } from "@/i18n"
+import { useTranslation} from "@/i18n"
 import type { TabId } from "./types"
 import { ApplyTab } from "./ApplicationForm"
 import { EnrollmentTab } from "./EnrollmentManagement"
@@ -120,7 +120,7 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
         </div>
 
         {/* Tab Bar */}
-        <nav className="flex gap-1 overflow-x-auto border-b border-sage/20 dark:border-earth-700 mb-6" role="tablist" aria-label="Home delivery sections">
+        <nav className="flex gap-1 overflow-x-auto border-b border-sage/20 dark:border-earth-700 mb-6" role="tablist" aria-label={t('aria.index.homeDeliverySections')}>
           {tabs.map(tab => {
             const disabled = tab.requiresEnrollment && !isEnrolled
             const Icon = tab.icon
@@ -156,7 +156,7 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
               applications={applications}
               onApplicationCreated={(app) => {
                 setApplications(prev => [app, ...prev])
-                toast.success("Application submitted successfully!")
+                toast.success(t('toast.index.applicationSubmittedSuccessfully'))
               }}
               isEnrolled={isEnrolled}
               onGoToEnrollment={() => handleTabChange("enrollment")}

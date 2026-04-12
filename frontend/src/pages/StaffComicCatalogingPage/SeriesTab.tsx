@@ -11,6 +11,7 @@ import {
 import toast from "react-hot-toast"
 import { formatGenre } from "@/utils/format-utils"
 import { SeriesTabProps } from "./types"
+import { t } from '@/i18n'
 
 export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
   const [showForm, setShowForm] = useState(false)
@@ -28,17 +29,17 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
 
   const handleSubmit = async () => {
     if (!form.title.trim() || !form.publisher.trim()) {
-      toast.error("Title and publisher are required")
+      toast.error(t('toast.seriesTab.titleAndPublisherAreRequired'))
       return
     }
     setIsSaving(true)
     try {
       if (editSeries) {
         await updateComicSeries(editSeries.id, form)
-        toast.success("Series updated")
+        toast.success(t('toast.seriesTab.seriesUpdated'))
       } else {
         await createComicSeries(form)
-        toast.success(`Series "${form.title}" created`)
+        toast.success(t('toast.seriesTab.seriesTitleCreated', { title: form.title }))
       }
       setShowForm(false)
       setEditSeries(null)
@@ -98,28 +99,28 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Title *</label>
               <input type="text" value={form.title}
                 onChange={e => setForm(prev => ({ ...prev, title: e.target.value }))}
-                placeholder="e.g., The Amazing Spider-Man"
+                placeholder={t('placeholder.seriesTab.egTheAmazingSpiderman')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Sort Title</label>
               <input type="text" value={form.sort_title || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { sort_title: e.target.value } : {}) }))}
-                placeholder="e.g., Amazing Spider-Man, The"
+                placeholder={t('placeholder.seriesTab.egAmazingSpidermanThe')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Publisher *</label>
               <input type="text" value={form.publisher}
                 onChange={e => setForm(prev => ({ ...prev, publisher: e.target.value }))}
-                placeholder="e.g., Marvel Comics"
+                placeholder={t('placeholder.seriesTab.egMarvelComics')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Publisher Imprint</label>
               <input type="text" value={form.publisher_imprint || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { publisher_imprint: e.target.value } : {}) }))}
-                placeholder="e.g., MAX, Vertigo"
+                placeholder={t('placeholder.seriesTab.egMaxVertigo')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
@@ -147,7 +148,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">First Publication Year</label>
               <input type="number" value={form.first_publication_year || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { first_publication_year: Number(e.target.value) } : {}) }))}
-                placeholder="e.g., 1963"
+                placeholder={t('placeholder.seriesTab.eg1963')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div className="flex flex-col gap-2 pt-2">
@@ -169,7 +170,7 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
               <textarea value={form.description || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
                 rows={3}
-                placeholder="Brief description of the series..."
+                placeholder={t('placeholder.seriesTab.briefDescriptionOfThe')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>
@@ -189,8 +190,8 @@ export function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 dark:text-earth-300" />
           <input type="text" value={filterPublisher}
             onChange={e => setFilterPublisher(e.target.value)}
-            placeholder="Filter by publisher..."
-            aria-label="Filter by publisher"
+            placeholder={t('placeholder.seriesTab.filterByPublisher')}
+            aria-label={t('aria.seriesTab.filterByPublisher')}
             className="w-full pl-9 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm" />
         </div>
         <span className="text-sm text-earth-600 dark:text-earth-300 self-center">{filtered.length} series</span>

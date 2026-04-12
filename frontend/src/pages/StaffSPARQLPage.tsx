@@ -17,7 +17,7 @@ import {
   BookOpen,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface SPARQLResults {
   head: { vars: string[] }
@@ -55,7 +55,7 @@ LIMIT 10`)
 
   useEffect(() => {
     if (!authLoading && (!user || !["staff", "admin", "super_admin"].includes(user.role))) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -143,7 +143,7 @@ LIMIT 10`)
   const handleLoadExample = (example: ExampleQuery) => {
     setQuery(example.query)
     setShowExamples(false)
-    toast.success(`Loaded: ${example.name}`)
+    toast.success(t('toast.staffSPARQL.loadedName', { name: example.name }))
   }
 
   if (authLoading) {

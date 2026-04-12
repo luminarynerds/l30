@@ -19,7 +19,7 @@ import {
   Bell,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface SMSConfig {
   provider: string
@@ -67,7 +67,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["admin", "super_admin"].includes(user.role))) {
-      toast.error("Admin access required")
+      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -147,7 +147,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
         }),
       })
       if (!response.ok) throw new Error("Failed to save config")
-      toast.success("Configuration saved")
+      toast.success(t('toast.adminSMSSettings.configurationSaved'))
     } catch (_error: unknown) {
       toast.error(t('admin.adminSMSSettings.failedToSaveConfiguration'))
     } finally {
@@ -170,7 +170,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
         body: JSON.stringify({ phone_number: testNumber }),
       })
       if (!response.ok) throw new Error("Failed to send test SMS")
-      toast.success("Test SMS sent")
+      toast.success(t('toast.adminSMSSettings.testSmsSent'))
     } catch (_error: unknown) {
       toast.error(t('admin.adminSMSSettings.failedToSendTestSms'))
     }
@@ -273,7 +273,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
                             type="tel"
                             value={testNumber}
                             onChange={(e) => setTestNumber(e.target.value)}
-                            placeholder="+1234567890"
+                            placeholder={t('placeholder.adminSMSSettings.1234567890')}
                             className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                           />
                           <button

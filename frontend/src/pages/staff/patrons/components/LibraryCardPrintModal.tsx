@@ -1,5 +1,6 @@
 import { useRef } from "react"
 import { X, Printer, BookOpen } from "lucide-react"
+import { t } from '@/i18n'
 
 interface LibraryCardPrintModalProps {
   isOpen: boolean
@@ -77,7 +78,7 @@ export function LibraryCardPrintModal({ isOpen, onClose, patronName, libraryCard
           <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Print Library Card</h2>
           <button
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('aria.authModals.close')}
             className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
           >
             <X className="w-5 h-5" />

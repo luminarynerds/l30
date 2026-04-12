@@ -2,6 +2,7 @@ import { useMemo } from "react"
 import type { ReactElement } from "react"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 import { PAGE_SIZE_OPTIONS, type PageSize } from "./usePatronDirectory"
+import { t } from '@/i18n'
 
 interface PatronPaginationProps {
   currentPage: number
@@ -70,7 +71,7 @@ export function PatronPagination({
         <select
           value={perPage}
           onChange={(e) => onPerPageChange(Number(e.target.value) as PageSize)}
-          aria-label="Items per page"
+          aria-label={t('aria.patronPagination.itemsPerPage')}
           className="px-2 py-1 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-transparent cursor-pointer"
         >
           {PAGE_SIZE_OPTIONS.map((size) => (
@@ -89,7 +90,7 @@ export function PatronPagination({
             onClick={() => onPageChange(1)}
             disabled={currentPage === 1}
             className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            aria-label="First page"
+            aria-label={t('aria.patronPagination.firstPage')}
           >
             <ChevronsLeft className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -99,7 +100,7 @@ export function PatronPagination({
             onClick={onPrevious}
             disabled={currentPage === 1}
             className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            aria-label="Previous page"
+            aria-label={t('aria.account.previousPage')}
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -137,7 +138,7 @@ export function PatronPagination({
             onClick={onNext}
             disabled={currentPage === totalPages}
             className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            aria-label="Next page"
+            aria-label={t('aria.account.nextPage')}
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -147,7 +148,7 @@ export function PatronPagination({
             onClick={() => onPageChange(totalPages)}
             disabled={currentPage === totalPages}
             className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            aria-label="Last page"
+            aria-label={t('aria.patronPagination.lastPage')}
           >
             <ChevronsRight className="w-4 h-4" aria-hidden="true" />
           </button>

@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { Settings, Save, RefreshCw, BookOpen, DollarSign, Clock, Users, Bell, Layers } from 'lucide-react';
 import { AdminShell } from '../components/shells';
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface SystemSettings {
   id: number;
@@ -144,7 +144,7 @@ export default function AdminSiteSettingsPage() {
       await loadSettings(selectedSystemId);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update settings');
+      toast.error(err.response?.data?.detail || t('toast.adminSiteSettings.failedToUpdateSettings'));
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setSaving(false);
@@ -610,7 +610,7 @@ export default function AdminSiteSettingsPage() {
               type="text"
               value={overdueNoticeDaysInput}
               onChange={(e) => setOverdueNoticeDaysInput(e.target.value)}
-              placeholder="1, 7, 14, 21"
+              placeholder={t('placeholder.adminSiteSettings.171421')}
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
             />
             <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSiteSettings.daysAfterDueDateTo')}</p>

@@ -20,6 +20,7 @@ import { useState, useCallback, ReactNode, FormEvent } from 'react';
 import { ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { clsx } from '../../../utils/helpers';
+import { t } from '@/i18n'
 
 /**
  * Individual step configuration
@@ -274,7 +275,7 @@ export function TaskBreakdownForm({
   return (
     <form onSubmit={handleSubmit} className={className}>
       {/* Progress indicator */}
-      <div className="mb-8" role="region" aria-label="Form progress">
+      <div className="mb-8" role="region" aria-label={t('aria.accessibility.formProgress')}>
         {/* Step indicator dots */}
         <div className="flex items-center justify-center gap-2 mb-4">
           {steps.map((step, index) => {
@@ -325,7 +326,7 @@ export function TaskBreakdownForm({
               aria-valuenow={currentStepIndex + 1}
               aria-valuemin={1}
               aria-valuemax={steps.length}
-              aria-label="Form completion progress"
+              aria-label={t('aria.accessibility.formCompletionProgress')}
             />
           </div>
         </div>

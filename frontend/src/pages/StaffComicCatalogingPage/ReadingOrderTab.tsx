@@ -10,6 +10,7 @@ import {
   Plus, Loader2, X,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { t } from '@/i18n'
 
 export function ReadingOrderTab() {
   const [events, setEvents] = useState<ReadingOrderEvent[]>([])
@@ -27,7 +28,7 @@ export function ReadingOrderTab() {
       const data = await listReadingOrderEvents()
       setEvents(data)
     } catch {
-      toast.error("Failed to load reading order events")
+      toast.error(t('toast.readingOrderTab.failedToLoadReadingOrder'))
     }
     setIsLoading(false)
   }, [])
@@ -38,13 +39,13 @@ export function ReadingOrderTab() {
 
   const handleCreate = async () => {
     if (!form.event_name.trim()) {
-      toast.error("Event name is required")
+      toast.error(t('toast.readingOrderTab.eventNameIsRequired'))
       return
     }
     setIsSaving(true)
     try {
       await createReadingOrderEvent(form)
-      toast.success(`Event "${form.event_name}" created`)
+      toast.success(t('toast.readingOrderTab.eventEventnameCreated', { eventname: form.event_name }))
       setShowForm(false)
       setForm({ event_name: "", event_type: "" })
       loadEvents()
@@ -78,7 +79,7 @@ export function ReadingOrderTab() {
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Event Name *</label>
               <input type="text" value={form.event_name}
                 onChange={e => setForm(prev => ({ ...prev, event_name: e.target.value }))}
-                placeholder="e.g., Secret Wars, Civil War, Infinity Gauntlet"
+                placeholder={t('placeholder.readingOrderTab.egSecretWarsCivil')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
@@ -99,21 +100,21 @@ export function ReadingOrderTab() {
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Total Issues</label>
               <input type="number" value={form.total_issues || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { total_issues: Number(e.target.value) } : {}) }))}
-                placeholder="Total issue count across all series"
+                placeholder={t('placeholder.readingOrderTab.totalIssueCountAcross')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Start Date</label>
               <input type="text" value={form.start_date || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { start_date: e.target.value } : {}) }))}
-                placeholder="YYYY-MM-DD"
+                placeholder={t('placeholder.readingOrderTab.yyyymmdd')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">End Date</label>
               <input type="text" value={form.end_date || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { end_date: e.target.value } : {}) }))}
-                placeholder="YYYY-MM-DD"
+                placeholder={t('placeholder.readingOrderTab.yyyymmdd')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div className="col-span-2">
@@ -121,7 +122,7 @@ export function ReadingOrderTab() {
               <textarea value={form.description || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
                 rows={3}
-                placeholder="Overview of this crossover event..."
+                placeholder={t('placeholder.readingOrderTab.overviewOfThisCrossover')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>

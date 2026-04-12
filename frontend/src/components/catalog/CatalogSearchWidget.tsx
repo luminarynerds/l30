@@ -3,6 +3,7 @@ import { Search, ChevronLeft, ChevronRight, AlertCircle, Loader } from 'lucide-r
 import { fetchApi } from '@/lib/api-client'
 import { getRandomLoadingMessage } from '@/constants/brandMessages'
 import { Button } from '@/components/ui/Button'
+import { t } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -382,11 +383,11 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
               <input
                 type="text"
-                placeholder="Search by title, author, or topic..."
+                placeholder={t('placeholder.catalog.searchByTitleAuthor')}
                 value={filters.keyword}
                 onChange={(e) => handleFilterChange('keyword', e.target.value)}
                 className="w-full pl-12 pr-4 py-3 border-2 border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors font-sans"
-                aria-label="Search catalog by keyword"
+                aria-label={t('aria.catalog.searchCatalogByKeyword')}
               />
             </div>
 
@@ -395,19 +396,19 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
               <div className="flex flex-col sm:flex-row gap-3">
                 <input
                   type="text"
-                  placeholder="Title..."
+                  placeholder={t('placeholder.catalog.title')}
                   value={filters.title}
                   onChange={(e) => handleFilterChange('title', e.target.value)}
                   className="flex-1 px-4 py-2 border border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors text-sm"
-                  aria-label="Filter by title"
+                  aria-label={t('aria.catalog.filterByTitle')}
                 />
                 <input
                   type="text"
-                  placeholder="Author..."
+                  placeholder={t('placeholder.catalog.author')}
                   value={filters.author}
                   onChange={(e) => handleFilterChange('author', e.target.value)}
                   className="flex-1 px-4 py-2 border border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors text-sm"
-                  aria-label="Filter by author"
+                  aria-label={t('aria.catalog.filterByAuthor')}
                 />
               </div>
             )}
@@ -426,7 +427,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
               {hasActiveFilters && (
                 <Button variant="secondary"
                   onClick={handleResetFilters}
-                  aria-label="Clear all filters"
+                  aria-label={t('aria.catalog.clearAllFilters')}
                 >
                   Clear Filters
                 </Button>
@@ -488,9 +489,9 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     max={new Date().getFullYear()}
                     value={filters.year_from}
                     onChange={(e) => handleFilterChange('year_from', e.target.value)}
-                    placeholder="1900"
+                    placeholder={t('placeholder.catalog.1900')}
                     className="w-full px-3 py-2 border border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors text-sm"
-                    aria-label="Publication year from"
+                    aria-label={t('aria.catalog.publicationYearFrom')}
                   />
                 </div>
 
@@ -508,7 +509,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     onChange={(e) => handleFilterChange('year_to', e.target.value)}
                     placeholder={new Date().getFullYear().toString()}
                     className="w-full px-3 py-2 border border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors text-sm"
-                    aria-label="Publication year to"
+                    aria-label={t('aria.catalog.publicationYearTo')}
                   />
                 </div>
               </div>
@@ -657,7 +658,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                 <Button variant="secondary"
                   onClick={handlePrevPage}
                   disabled={currentPage === 1}
-                  aria-label="Previous page"
+                  aria-label={t('aria.account.previousPage')}
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   <span className="hidden sm:inline text-sm font-medium">Previous</span>
@@ -673,7 +674,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                 <Button variant="secondary"
                   onClick={handleNextPage}
                   disabled={currentPage >= searchResults.total_pages}
-                  aria-label="Next page"
+                  aria-label={t('aria.account.nextPage')}
                 >
                   <span className="hidden sm:inline text-sm font-medium">Next</span>
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />

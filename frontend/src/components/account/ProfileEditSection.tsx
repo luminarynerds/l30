@@ -9,7 +9,7 @@ import { Save, Mail, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../contexts/AuthContext'
 import { fetchApi } from '../../api/fetchApi'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export function ProfileEditSection() {
   const { t } = useTranslation()
@@ -30,7 +30,7 @@ export function ProfileEditSection() {
     setIsSaving(true)
     try {
       await updateProfile({ phone, address })
-      toast.success('Profile updated successfully')
+      toast.success(t('toast.account.profileUpdatedSuccessfully'))
     } catch {
       toast.error(t('components.account.profileEditSection.failedToUpdateProfile'))
     } finally {
@@ -58,7 +58,7 @@ export function ProfileEditSection() {
       setNewEmail('')
       setCurrentPassword('')
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to change email')
+      toast.error(err instanceof Error ? err.message : t('toast.account.failedToChangeEmail'))
     } finally {
       setIsChangingEmail(false)
     }
@@ -121,14 +121,14 @@ export function ProfileEditSection() {
               </p>
               <input
                 type="email"
-                placeholder="New email address"
+                placeholder={t('placeholder.account.newEmailAddress')}
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
                 className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800"
               />
               <input
                 type="password"
-                placeholder="Current password"
+                placeholder={t('placeholder.account.currentPassword')}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800"
@@ -154,7 +154,7 @@ export function ProfileEditSection() {
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="(555) 555-5555"
+              placeholder={t('placeholder.account.5555555555')}
               maxLength={50}
               className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange"
             />

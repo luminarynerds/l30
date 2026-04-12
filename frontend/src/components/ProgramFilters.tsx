@@ -1,6 +1,7 @@
 import { Filter, X, Search, ArrowUpDown } from 'lucide-react'
 import { ReadingProgramFilters } from '@/api/api'
 import { PROGRAM_TYPES } from '@/config/program-types'
+import { t } from '@/i18n'
 
 export type SortOption = 'popular' | 'newest' | 'ending_soon' | 'alphabetical'
 
@@ -64,14 +65,14 @@ export default function ProgramFilters({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search by name..."
+              placeholder={t('placeholder.programFilters.searchByName')}
               className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/60 dark:placeholder:text-lsc-cream/60 focus:outline-none focus:ring-2 focus:ring-lsc-orange text-sm"
             />
             {searchQuery && (
               <button
                 onClick={() => onSearchChange('')}
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
-                aria-label="Clear search"
+                aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
               >
                 <X className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/70" />
               </button>

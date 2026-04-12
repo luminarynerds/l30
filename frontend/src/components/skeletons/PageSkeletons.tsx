@@ -21,7 +21,7 @@ function ShimmerBlock({ className }: { className: string }) {
 export function GenericPageSkeleton() {
   const { t } = useTranslation()
   return (
-    <div className="min-h-[50vh] px-4 py-8 max-w-5xl mx-auto" role="status" aria-label="Loading page" aria-live="polite">
+    <div className="min-h-[50vh] px-4 py-8 max-w-5xl mx-auto" role="status" aria-label={t('aria.appRoutes.loadingPage')} aria-live="polite">
       <ShimmerBlock className="h-8 w-64 rounded-lg mb-6" />
       <div className="space-y-4">
         <ShimmerBlock className="h-4 w-full" />
@@ -44,7 +44,7 @@ export function GenericPageSkeleton() {
 export function CatalogPageSkeleton() {
   const { t } = useTranslation()
   return (
-    <div className="min-h-[50vh] px-4 py-8 max-w-5xl mx-auto" role="status" aria-label="Loading catalog" aria-live="polite">
+    <div className="min-h-[50vh] px-4 py-8 max-w-5xl mx-auto" role="status" aria-label={t('aria.skeletons.loadingCatalog')} aria-live="polite">
       {/* Page title */}
       <ShimmerBlock className="h-9 w-48 rounded-lg mb-6" />
       {/* Search bar */}
@@ -76,7 +76,7 @@ export function CatalogPageSkeleton() {
 export function DetailPageSkeleton() {
   const { t } = useTranslation()
   return (
-    <div className="min-h-[50vh] px-4 py-8 max-w-3xl mx-auto" role="status" aria-label="Loading details" aria-live="polite">
+    <div className="min-h-[50vh] px-4 py-8 max-w-3xl mx-auto" role="status" aria-label={t('aria.skeletons.loadingDetails')} aria-live="polite">
       {/* Breadcrumb */}
       <div className="flex gap-2 mb-6">
         <ShimmerBlock className="h-4 w-16" />
@@ -110,7 +110,7 @@ export function DetailPageSkeleton() {
 export function DashboardPageSkeleton() {
   const { t } = useTranslation()
   return (
-    <div className="min-h-[50vh] px-4 py-8 max-w-6xl mx-auto" role="status" aria-label="Loading dashboard" aria-live="polite">
+    <div className="min-h-[50vh] px-4 py-8 max-w-6xl mx-auto" role="status" aria-label={t('aria.skeletons.loadingDashboard')} aria-live="polite">
       {/* Page title */}
       <ShimmerBlock className="h-9 w-56 rounded-lg mb-8" />
       {/* Stat cards */}
@@ -145,7 +145,7 @@ export function DashboardPageSkeleton() {
 export function FormPageSkeleton() {
   const { t } = useTranslation()
   return (
-    <div className="min-h-[50vh] px-4 py-8 max-w-2xl mx-auto" role="status" aria-label="Loading form" aria-live="polite">
+    <div className="min-h-[50vh] px-4 py-8 max-w-2xl mx-auto" role="status" aria-label={t('aria.skeletons.loadingForm')} aria-live="polite">
       <ShimmerBlock className="h-9 w-48 rounded-lg mb-8" />
       <div className="bg-white dark:bg-earth-800 rounded-xl p-6 space-y-6">
         {Array.from({ length: 4 }).map((_, i) => (

@@ -10,6 +10,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { API_BASE } from "@/api/types"
+import { t } from '@/i18n'
 
 interface TemplateSuggestion {
   name: string
@@ -60,7 +61,7 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
       const data = await res.json()
       setSuggestions(Array.isArray(data) ? data : data.suggestions || [])
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load template suggestions")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadTemplateSuggestions'))
     } finally {
       setLoading(false)
     }
@@ -82,10 +83,10 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
         const err = await res.json().catch(() => ({ detail: "Failed to create template" }))
         throw new Error(err.detail || "Failed to create template")
       }
-      toast.success(`Template "${suggestion.name}" created successfully`)
+      toast.success(t('toast.acquisition.templateNameCreatedSuccessfully', { name: suggestion.name }))
       onTemplateCreated()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to create template")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToCreateTemplate'))
     } finally {
       setCreating((prev) => ({ ...prev, [index]: false }))
     }

@@ -20,7 +20,7 @@ import clsx from 'clsx'
 import { useAuth } from '../contexts/AuthContext'
 import { fetchApi } from '../lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 // ==================== Types ====================
@@ -423,7 +423,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
         document.body.removeChild(link)
         window.URL.revokeObjectURL(url)
 
-        toast.success(`${reportType} exported successfully`)
+        toast.success(t('toast.boardTreasurerDashboard.reporttypeExportedSuccessfully', { reportType: reportType }))
       } catch (error: unknown) {
         Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
         toast.error(t('boardTreasurerDashboard.failedToExportReport'))

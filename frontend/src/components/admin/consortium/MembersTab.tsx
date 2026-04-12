@@ -20,6 +20,7 @@ import {
   type ConsortiumMemberDetail,
 } from '../../../api/consortium-api'
 import { STATUS_STYLES, MEMBER_TYPE_LABELS } from './StatusBadges'
+import { t } from '@/i18n'
 
 function MembersTab({
   token,
@@ -45,7 +46,7 @@ function MembersTab({
       const data = await listMembers(selectedConsortium.id, { active_only: false })
       setMembers(data)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load members')
+      toast.error(err instanceof Error ? err.message : t('toast.admin.failedToLoadMembers'))
     } finally {
       setLoading(false)
     }
@@ -66,7 +67,7 @@ function MembersTab({
       setMemberDetails(details)
       setExpandedMemberId(memberId)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load member details')
+      toast.error(err instanceof Error ? err.message : t('toast.admin.failedToLoadMemberDetails'))
     }
   }
 
@@ -75,15 +76,15 @@ function MembersTab({
     try {
       if (actionConfirm.action === 'suspend') {
         await suspendMember(token, actionConfirm.memberId)
-        toast.success('Member suspended')
+        toast.success(t('toast.admin.memberSuspended'))
       } else {
         await activateMember(token, actionConfirm.memberId)
-        toast.success('Member activated')
+        toast.success(t('toast.admin.memberActivated'))
       }
       setActionConfirm(null)
       loadMembers()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update member')
+      toast.error(err instanceof Error ? err.message : t('toast.admin.failedToUpdateMember'))
     }
   }
 

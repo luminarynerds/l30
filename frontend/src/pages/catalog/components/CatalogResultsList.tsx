@@ -117,7 +117,7 @@ export default function CatalogResultsList({
         <ul
           ref={virtualScrollRef as React.RefObject<HTMLUListElement>}
           className="h-[600px] overflow-auto"
-          aria-label="Catalog results"
+          aria-label={t('aria.catalogResultsList.catalogResults')}
         >
           <div
             style={{

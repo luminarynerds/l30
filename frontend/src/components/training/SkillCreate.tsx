@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { ProficiencyLevel, SkillCreatePayload } from './types';
 import { skillsApi } from './api';
 import { Modal } from '../ui/Modal';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Props {
   isOpen: boolean;
@@ -129,7 +129,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
               setFormData((prev) => ({ ...prev, name: e.target.value }))
             }
             onBlur={() => handleFieldBlur('name')}
-            placeholder="e.g., Reference Interview Techniques"
+            placeholder={t('placeholder.training.egReferenceInterviewTechniques')}
             className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
               touched.name && errors.name
                 ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
@@ -173,7 +173,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
               setFormData((prev) => ({ ...prev, category: e.target.value }))
             }
             onBlur={() => handleFieldBlur('category')}
-            placeholder="e.g., Circulation, Reference, Technical Services"
+            placeholder={t('placeholder.training.egCirculationReferenceTechnical')}
             className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
               touched.category && errors.category
                 ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'

@@ -4,7 +4,7 @@ import { ThumbsUp, ThumbsDown } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { submitGuideFeedback } from '@/api/guide-feedback-api'
 import { isApiError } from '@/lib/api-client'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface GuideFeedbackProps {
   guideId: string
@@ -34,7 +34,7 @@ export default function GuideFeedback({
       // Convert guideId from string to number
       const guideIdNum = parseInt(guideId, 10)
       if (isNaN(guideIdNum)) {
-        toast.error('Invalid guide ID')
+        toast.error(t('toast.guideFeedback.invalidGuideId'))
         setIsSubmitting(false)
         return
       }

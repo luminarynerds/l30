@@ -18,7 +18,7 @@ import {
   Star,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const RELEASES_API = `${API_BASE}/releases`
 
@@ -132,7 +132,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       setReleases(data.items)
       setTotal(data.total)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load releases")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadReleases'))
     } finally {
       setIsLoading(false)
     }
@@ -246,10 +246,10 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       })
       if (!res.ok) throw new Error("Failed to refresh")
       const data = await res.json()
-      toast.success(`Refreshed: ${data.books_added ?? 0} added, ${data.books_updated ?? 0} updated`)
+      toast.success(t('toast.acquisition.refreshedBooksadded0AddedBooksupdated0Updated', { booksadded0: data.books_added ?? 0, booksupdated0: data.books_updated ?? 0 }))
       loadReleases()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to refresh")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToRefresh'))
     } finally {
       setIsRefreshing(false)
     }
@@ -278,7 +278,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
 
   const handleOpenPOModal = () => {
     if (selectedReleases.length === 0) {
-      toast.error("Select releases first")
+      toast.error(t('toast.acquisition.selectReleasesFirst'))
       return
     }
     if (vendors.length === 0 || funds.length === 0) {
@@ -576,7 +576,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
                   className="p-2 rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown"
-                  aria-label="Previous page"
+                  aria-label={t('aria.account.previousPage')}
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -587,7 +587,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
                   className="p-2 rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown"
-                  aria-label="Next page"
+                  aria-label={t('aria.account.nextPage')}
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -600,7 +600,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       {/* Release Detail Slide-over */}
       {detailRelease && (
         <FocusTrap active={!!detailRelease} focusTrapOptions={{ escapeDeactivates: true }}>
-        <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Release details">
+        <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={t('aria.acquisition.releaseDetails')}>
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div className="absolute inset-0 bg-black/40" onClick={() => setDetailRelease(null)} />
           <div className="relative w-full max-w-lg bg-lsc-white dark:bg-earth-800 shadow-lg overflow-y-auto">
@@ -611,7 +611,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
               <button
                 onClick={() => setDetailRelease(null)}
                 className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl"
-                aria-label="Close details"
+                aria-label={t('aria.acquisition.closeDetails')}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -791,7 +791,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
               <button
                 onClick={() => setShowPOModal(false)}
                 className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl"
-                aria-label="Close"
+                aria-label={t('aria.authModals.close')}
               >
                 <X className="w-5 h-5" />
               </button>

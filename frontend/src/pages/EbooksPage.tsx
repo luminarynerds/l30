@@ -26,7 +26,7 @@ import {
   getMetisLibFeatured,
   type MetisLibEbook,
 } from '@/api/domains/catalog/metislib-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'normal' | 'large' }): React.ReactElement {
@@ -186,7 +186,7 @@ export default function EbooksPage(): React.ReactElement {
             type="text"
             value={searchQuery}
             onChange={(e) => handleSearch(e.target.value)}
-            placeholder="Search titles, authors..."
+            placeholder={t('placeholder.ebooks.searchTitlesAuthors')}
             className={clsx(
               'w-full pl-12 pr-4 py-3.5 rounded-xl text-lg',
               'bg-white/80 dark:bg-white/5 backdrop-blur-sm',

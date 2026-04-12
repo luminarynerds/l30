@@ -27,7 +27,7 @@ import {
   AccessibleChartWrapper,
 } from "../components/charts/AccessibleChartWrapper"
 import { useLostDamagedColors, useChartColors, useChartTooltipStyle } from "../hooks/useChartColors"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function LostDamagedReportsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -95,19 +95,19 @@ export default function LostDamagedReportsPage(): React.ReactElement {
     a.href = url
     a.download = filename
     a.click()
-    toast.success("Report exported successfully")
+    toast.success(t('toast.lostDamagedReports.reportExportedSuccessfully'))
   }
 
   const handleApplyFilters = () => {
     fetchData()
-    toast.success("Filters applied")
+    toast.success(t('toast.circulationReports.filtersApplied'))
   }
 
   const handleResetFilters = () => {
     setStartDate("")
     setEndDate("")
     setLocation("")
-    toast.success("Filters reset")
+    toast.success(t('toast.circulationReports.filtersReset'))
   }
 
   if (authLoading || isLoading) {
@@ -182,8 +182,8 @@ export default function LostDamagedReportsPage(): React.ReactElement {
                 </label>
                 <input
                   type="text"
-                  placeholder="Filter by location..."
-                  aria-label="Filter by location"
+                  placeholder={t('placeholder.lostDamagedReports.filterByLocation')}
+                  aria-label={t('aria.lostDamagedReports.filterByLocation')}
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -530,7 +530,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
             </div>
             {patronRisk.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full" aria-label="High-risk patrons report">
+                <table className="w-full" aria-label={t('aria.lostDamagedReports.highriskPatronsReport')}>
                   <caption className="sr-only">
                     High-risk patrons table showing patron name, email, lost items count, damaged items count, claims returned count, total charges, outstanding balance, and risk score
                   </caption>

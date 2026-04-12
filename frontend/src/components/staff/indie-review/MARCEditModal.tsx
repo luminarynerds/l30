@@ -20,6 +20,7 @@ import {
   updateEbookMARCData,
   getExportMARCUrl,
 } from '@/api/indie-api'
+import { t } from '@/i18n'
 
 export interface MARCEditModalProps {
   ebookId: number
@@ -59,12 +60,12 @@ export function MARCEditModal({ ebookId, onClose }: MARCEditModalProps): React.R
       return updateEbookMARCData(ebookId, data)
     },
     onSuccess: () => {
-      toast.success('MARC data updated')
+      toast.success(t('toast.staff.marcDataUpdated'))
       queryClient.invalidateQueries({ queryKey: ['marc-data', ebookId] })
       queryClient.invalidateQueries({ queryKey: ['pending-cataloging'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update MARC data')
+      toast.error(err instanceof Error ? err.message : t('toast.staff.failedToUpdateMarcData'))
     },
   })
 
@@ -143,7 +144,7 @@ export function MARCEditModal({ ebookId, onClose }: MARCEditModalProps): React.R
                   value={newSubject}
                   onChange={(e) => setNewSubject(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addSubject())}
-                  placeholder="Add LCSH subject..."
+                  placeholder={t('placeholder.staff.addLcshSubject')}
                   className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
                 <button
@@ -168,7 +169,7 @@ export function MARCEditModal({ ebookId, onClose }: MARCEditModalProps): React.R
                   type="text"
                   value={lcCallNumber}
                   onChange={(e) => setLcCallNumber(e.target.value)}
-                  placeholder="e.g., PS3557.R489"
+                  placeholder={t('placeholder.staff.egPs3557r489')}
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
                 />
               </div>
@@ -180,7 +181,7 @@ export function MARCEditModal({ ebookId, onClose }: MARCEditModalProps): React.R
                   type="text"
                   value={deweyNumber}
                   onChange={(e) => setDeweyNumber(e.target.value)}
-                  placeholder="e.g., 813.54"
+                  placeholder={t('placeholder.staff.eg81354')}
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
                 />
               </div>

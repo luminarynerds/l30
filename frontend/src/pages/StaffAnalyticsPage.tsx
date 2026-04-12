@@ -67,7 +67,7 @@ import {
   type PaymentMethodData,
   type WaivedFineData,
 } from "../api/analytics-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type AnalyticsTab = "circulation" | "popular" | "fines" | "patrons" | "collection"
 
@@ -1177,7 +1177,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, user, navigate])
@@ -1216,7 +1216,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
 
   const handleExport = async () => {
     if (!token) {
-      toast.error("Sign in required")
+      toast.error(t('toast.staffAnalytics.signInRequired'))
       return
     }
 
@@ -1289,7 +1289,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
         )
       }
 
-      toast.success("Export complete")
+      toast.success(t('toast.staffAnalytics.exportComplete'))
     } catch {
       toast.error(t('staffAnalytics.failedToExportAnalyticsData'))
     }

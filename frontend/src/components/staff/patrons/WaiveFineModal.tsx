@@ -4,7 +4,7 @@ import FocusTrap from 'focus-trap-react'
 import { waiveFine } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 /** Waivers above this amount require typing the amount to confirm. */
 const HIGH_VALUE_WAIVER_THRESHOLD = 50.0
@@ -108,7 +108,7 @@ export function WaiveFineModal({
             <button
               onClick={onClose}
               className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
-              aria-label="Close waive modal"
+              aria-label={t('aria.staff.closeWaiveModal')}
             >
               <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
             </button>
@@ -162,7 +162,7 @@ export function WaiveFineModal({
                   onChange={(e) => setReason(e.target.value)}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                   rows={4}
-                  placeholder="e.g., Customer dispute resolved, Librarian discretion, Payment hardship, etc."
+                  placeholder={t('placeholder.staff.egCustomerDisputeResolved')}
                   required
                   aria-required="true"
                 />

@@ -11,6 +11,7 @@ import { clsx } from '@/utils/helpers'
 import toast from 'react-hot-toast'
 import TagInput from './TagInput'
 import WantToReadActions from './WantToReadActions'
+import { t } from '@/i18n'
 
 // Shelf tabs WITHOUT "currently_reading" — that's in the Hero zone
 const TABS: { key: ShelfStatus; label: string; icon: React.ElementType }[] = [
@@ -78,14 +79,14 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
     setOpenDropdown(null)
     try {
       await setReadingStatus(token, catalogItemId, newStatus, undefined, currentTags)
-      toast.success(`Moved to ${SHELF_LABELS[newStatus]}`)
+      toast.success(t('toast.shelf.movedToShelflabelsnewstatus', { SHELFLABELSnewStatus: SHELF_LABELS[newStatus] }))
       announceToScreenReader(`Moved to ${SHELF_LABELS[newStatus]}`)
       queryClient.invalidateQueries({ queryKey: ['reading-statuses'] })
       queryClient.invalidateQueries({ queryKey: ['reading-stats'] })
       queryClient.invalidateQueries({ queryKey: ['reading-activity'] })
       queryClient.invalidateQueries({ queryKey: ['reading-milestones'] })
     } catch {
-      toast.error('Failed to update status')
+      toast.error(t('toast.shelf.failedToUpdateStatus'))
     }
   }
 
@@ -94,12 +95,12 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
     setOpenDropdown(null)
     try {
       await removeReadingStatus(token, catalogItemId)
-      toast.success('Removed from shelves')
+      toast.success(t('toast.shelf.removedFromShelves'))
       announceToScreenReader('Removed from shelves')
       queryClient.invalidateQueries({ queryKey: ['reading-statuses'] })
       queryClient.invalidateQueries({ queryKey: ['reading-stats'] })
     } catch {
-      toast.error('Failed to remove')
+      toast.error(t('toast.shelf.failedToRemove'))
     }
   }
 
@@ -109,7 +110,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
     setSavingNotes((prev: Set<number>) => new Set(prev).add(catalogItemId))
     try {
       await setReadingStatus(token, catalogItemId, status, notes || null, currentTags)
-      toast.success('Notes saved')
+      toast.success(t('toast.shelf.notesSaved'))
       announceToScreenReader('Private notes saved')
       queryClient.invalidateQueries({ queryKey: ['reading-statuses'] })
       setEditingNotes((prev: Record<number, string>) => {
@@ -118,7 +119,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
         return next
       })
     } catch {
-      toast.error('Failed to save notes')
+      toast.error(t('toast.shelf.failedToSaveNotes'))
     } finally {
       setSavingNotes((prev: Set<number>) => {
         const next = new Set(prev)
@@ -146,10 +147,10 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
     if (!token) return
     try {
       await placeHold(token, itemId)
-      toast.success('Hold placed')
+      toast.success(t('toast.shelf.holdPlaced'))
       announceToScreenReader('Hold placed successfully')
     } catch {
-      toast.error('Failed to place hold')
+      toast.error(t('toast.holdFailed'))
     }
   }
 
@@ -161,11 +162,11 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
   }
 
   return (
-    <section aria-label="Book shelves">
+    <section aria-label={t('aria.shelf.bookShelves')}>
       {/* Tab bar */}
       <div
         role="tablist"
-        aria-label="Reading shelves"
+        aria-label={t('aria.shelf.readingShelves')}
         className="flex gap-1 border-b border-lsc-border dark:border-earth-700 mb-6 overflow-x-auto"
       >
         {TABS.map((tab, idx) => {
@@ -283,7 +284,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                           {openDropdown === entry.id && (
                             <ul
                               role="listbox"
-                              aria-label="Move to shelf"
+                              aria-label={t('aria.shelf.moveToShelf')}
                               className="absolute left-0 top-full mt-1 z-20 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg py-1 min-w-[180px]"
                             >
                               {ALL_STATUSES.filter((t) => t.key !== entry.status).map((t) => (
@@ -332,7 +333,7 @@ export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTab
                         id={`notes-${entry.id}`}
                         value={editingNotes[entry.id] ?? ''}
                         onChange={(e) => setEditingNotes((prev) => ({ ...prev, [entry.id]: e.target.value }))}
-                        placeholder="Add private notes..."
+                        placeholder={t('placeholder.shelf.addPrivateNotes')}
                         rows={3}
                         className="w-full text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream p-2.5 resize-y focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
                       />

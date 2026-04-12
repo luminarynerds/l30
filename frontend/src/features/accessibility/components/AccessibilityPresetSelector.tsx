@@ -27,6 +27,7 @@ import {
   type AccessibilityPreset,
 } from '../config/presets.config';
 import type { AccessibilitySettings } from '../types/accessibility.types';
+import { t } from '@/i18n'
 
 // Icon mapping
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -118,7 +119,7 @@ function PresetCard({ preset, isActive, onApply }: PresetCardProps) {
                 {preset.name}
               </h3>
               {isActive && (
-                <Check className="w-4 h-4 text-green-500" aria-label="Active" />
+                <Check className="w-4 h-4 text-green-500" aria-label={t('aria.accessibility.active')} />
               )}
             </div>
             <p
@@ -223,17 +224,17 @@ export function AccessibilityPresetSelector({
         <div className="flex-1">
           <input
             type="search"
-            placeholder="Search presets..."
+            placeholder={t('placeholder.accessibility.searchPresets')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            aria-label="Search accessibility presets"
+            aria-label={t('aria.accessibility.searchAccessibilityPresets')}
           />
         </div>
         <button
           onClick={handleReset}
           className="flex items-center gap-2 px-3 py-2 text-sm text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
-          aria-label="Reset to default settings"
+          aria-label={t('aria.accessibility.resetToDefaultSettings')}
         >
           <RotateCcw className="w-4 h-4" aria-hidden="true" />
           Reset
@@ -248,7 +249,7 @@ export function AccessibilityPresetSelector({
             : 'flex flex-col gap-3'
         }
         role="group"
-        aria-label="Accessibility presets"
+        aria-label={t('aria.accessibility.accessibilityPresets')}
       >
         {filteredPresets.map((preset) => (
           <PresetCard

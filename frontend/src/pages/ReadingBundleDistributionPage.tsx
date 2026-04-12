@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
 import { StaffLayout } from '../components/staff/StaffLayout'
@@ -125,7 +125,7 @@ export default function ReadingBundleDistributionPage() {
       )
 
       if (response.ok) {
-        toast.success('Bundle distributed successfully!')
+        toast.success(t('toast.readingBundleDistribution.bundleDistributedSuccessfully'))
         setShowDistributionModal(false)
         setSelectedBundle(null)
         setStudentName('')
@@ -151,7 +151,7 @@ export default function ReadingBundleDistributionPage() {
       )
 
       if (response.ok) {
-        toast.success('Bundle return recorded')
+        toast.success(t('toast.readingBundleDistribution.bundleReturnRecorded'))
         fetchDistributions()
         fetchBundles()
       }
@@ -431,7 +431,7 @@ export default function ReadingBundleDistributionPage() {
                     type="text"
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
-                    placeholder="Enter student name"
+                    placeholder={t('placeholder.readingBundleDistribution.enterStudentName')}
                     className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
@@ -444,7 +444,7 @@ export default function ReadingBundleDistributionPage() {
                     type="text"
                     value={className}
                     onChange={(e) => setClassName(e.target.value)}
-                    placeholder="e.g., 3rd Grade A"
+                    placeholder={t('placeholder.readingBundleDistribution.eg3rdGradeA')}
                     className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>

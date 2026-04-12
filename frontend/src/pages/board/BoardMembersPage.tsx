@@ -6,6 +6,7 @@ import BoardMemberGallery from "../../components/board/BoardMemberGallery";
 import { API_BASE } from '@/api/types'
 import { CONTACT_EMAIL } from '@/constants/contact'
 import { StaffLayout } from '../../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 interface BoardMember {
   id: number;
@@ -105,7 +106,7 @@ export default function BoardMembersPage() {
           <div
             className="flex items-center gap-1 p-1 bg-lsc-cream dark:bg-earth-700 rounded-lg self-start flex-shrink-0"
             role="group"
-            aria-label="View mode"
+            aria-label={t('aria.boardMembers.viewMode')}
           >
             <button
               onClick={() => setViewMode("gallery")}

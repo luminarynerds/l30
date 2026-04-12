@@ -6,7 +6,7 @@ import {
   ArrowLeft, ChevronDown, ChevronRight, Save, Info, Loader2
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { fetchApi } from '@/lib/api-client'
 import toast from 'react-hot-toast'
 
@@ -129,7 +129,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
       }
     } catch (err) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
-      toast.error('Failed to load notification preferences')
+      toast.error(t('toast.notificationPreferences.failedToLoadNotificationPreferences'))
     } finally {
       setLoading(false)
     }
@@ -175,9 +175,9 @@ export default function NotificationPreferencesPage(): React.ReactElement {
           days: [0, 1, 2, 3, 4, 5, 6],
         }
       })
-      toast.success('Notification preferences saved')
+      toast.success(t('toast.notificationPreferences.notificationPreferencesSaved'))
     } catch (err) {
-      toast.error('Failed to save preferences')
+      toast.error(t('toast.notificationPreferences.failedToSavePreferences'))
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
     } finally {
       setSaving(false)

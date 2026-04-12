@@ -7,7 +7,7 @@ import {
   createInterestCategory,
   type InterestCategoryCreate,
 } from '@/api/marketing-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function InterestsTab({ token }: { token: string }): React.ReactElement {
   const { t } = useTranslation()
@@ -87,7 +87,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
                     }))
                   }}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                  placeholder="Fiction"
+                  placeholder={t('placeholder.marketingCampaigns.fiction')}
                 />
               </div>
               <div>
@@ -100,7 +100,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
                   value={formData.slug}
                   onChange={(e) => setFormData((prev) => ({ ...prev, slug: e.target.value }))}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                  placeholder="fiction"
+                  placeholder={t('placeholder.marketingCampaigns.fiction1')}
                 />
               </div>
             </div>
@@ -126,7 +126,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
                   value={formData.icon}
                   onChange={(e) => setFormData((prev) => ({ ...prev, icon: e.target.value }))}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                  placeholder="book"
+                  placeholder={t('placeholder.marketingCampaigns.book')}
                 />
               </div>
               <div>
@@ -138,7 +138,7 @@ export default function InterestsTab({ token }: { token: string }): React.ReactE
                   value={formData.color}
                   onChange={(e) => setFormData((prev) => ({ ...prev, color: e.target.value }))}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                  placeholder="#3B82F6"
+                  placeholder={t('placeholder.marketingCampaigns.3b82f6')}
                 />
               </div>
             </div>

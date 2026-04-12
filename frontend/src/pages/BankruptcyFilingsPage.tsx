@@ -9,6 +9,7 @@ import {
   type BankruptcyCourt,
   type BankruptcySearchResponse,
 } from '@/api/domains/reference/bankruptcy-api'
+import { t } from '@/i18n'
 
 const DATE_RANGE_OPTIONS = [
   { label: '7 days', value: 7 },
@@ -91,7 +92,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
       icon={Landmark}
     >
       {/* Controls */}
-      <section aria-label="Search controls">
+      <section aria-label={t('aria.bankruptcyFilings.searchControls')}>
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
           <div className="flex flex-col gap-4">
             {/* Search input row */}
@@ -103,8 +104,8 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
                 />
                 <input
                   type="text"
-                  placeholder="Search by party name or case number..."
-                  aria-label="Search bankruptcy filings"
+                  placeholder={t('placeholder.bankruptcyFilings.searchByPartyName')}
+                  aria-label={t('aria.bankruptcyFilings.searchBankruptcyFilings')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -132,7 +133,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
                 <select
                   value={selectedCourt}
                   onChange={(e) => setSelectedCourt(e.target.value)}
-                  aria-label="Filter by court"
+                  aria-label={t('aria.bankruptcyFilings.filterByCourt')}
                   className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 >
                   <option value="">All Courts</option>
@@ -169,7 +170,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
       </section>
 
       {/* Results */}
-      <section aria-label="Search results">
+      <section aria-label={t('aria.bankruptcyFilings.searchResults')}>
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />

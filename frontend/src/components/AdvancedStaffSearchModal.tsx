@@ -19,7 +19,7 @@ import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { Search, Mic, X, Loader2, AlertCircle } from 'lucide-react'
 import { staffSearchService } from '../services/staff-search-service';
 import type { StaffSearchResponse, StaffSearchResult } from '../api/staff-search-api';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 type EntityType = 'patron' | 'item' | 'checkout' | 'event' | 'all';
@@ -266,7 +266,7 @@ export function AdvancedStaffSearchModal({
               <button
                 onClick={() => setQuery('')}
                 className="p-1 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded"
-                aria-label="Clear search"
+                aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
               >
                 <X className="h-5 w-5 text-earth-600 dark:text-earth-300" aria-hidden="true" />
               </button>

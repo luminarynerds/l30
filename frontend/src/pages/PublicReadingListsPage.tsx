@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
 import { clsx } from '@/utils/helpers'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Types for public reading lists
 interface CreatorInfo {
@@ -422,14 +422,14 @@ export default function PublicReadingListsPage() {
                     'flex-1 bg-transparent outline-none text-sm',
                     isDark ? 'text-lsc-cream placeholder:text-earth-600' : 'text-earth-900 dark:text-earth-50 placeholder:text-earth-400'
                   )}
-                  aria-label="Search reading lists"
+                  aria-label={t('aria.publicReadingLists.searchReadingLists')}
                 />
                 {searchInput && (
                   <button
                     type="button"
                     onClick={handleClearSearch}
                     className="text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300 transition-colors"
-                    aria-label="Clear search"
+                    aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
                   >
                     <X className="w-5 h-5" aria-hidden="true" />
                   </button>
@@ -438,7 +438,7 @@ export default function PublicReadingListsPage() {
               <button
                 type="submit"
                 className="px-6 py-2 rounded-lg bg-lsc-orange text-white font-semibold hover:bg-lsc-orange/90 transition-colors"
-                aria-label="Search"
+                aria-label={t('aria.essentialsHomePage.search')}
               >
                 Search
               </button>
@@ -454,7 +454,7 @@ export default function PublicReadingListsPage() {
                     ? 'bg-earth-800 border-earth-600 text-lsc-cream hover:bg-earth-700'
                     : 'bg-white dark:bg-earth-800 border-earth-300 dark:border-earth-500 text-earth-900 dark:text-earth-50 hover:bg-earth-50 dark:hover:bg-earth-800'
                 )}
-                aria-label="Sort options"
+                aria-label={t('aria.publicReadingLists.sortOptions')}
                 aria-expanded={showFilters}
               >
                 <Filter className="w-5 h-5" aria-hidden="true" />
@@ -572,7 +572,7 @@ export default function PublicReadingListsPage() {
                           ? 'bg-earth-800 text-earth-600 dark:text-earth-300 cursor-not-allowed'
                           : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 cursor-not-allowed'
                       )}
-                      aria-label="Previous page"
+                      aria-label={t('aria.account.previousPage')}
                     >
                       Previous
                     </button>
@@ -616,7 +616,7 @@ export default function PublicReadingListsPage() {
                           ? 'bg-earth-800 text-earth-600 dark:text-earth-300 cursor-not-allowed'
                           : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 cursor-not-allowed'
                       )}
-                      aria-label="Next page"
+                      aria-label={t('aria.account.nextPage')}
                     >
                       Next
                     </button>

@@ -35,6 +35,7 @@ import {
   type PublicDatabase,
   type DatabaseCategory,
 } from '../api/databases-api'
+import { t } from '@/i18n'
 
 export default function DatabasesPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState('')
@@ -129,10 +130,10 @@ export default function DatabasesPage(): React.ReactElement {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-600 dark:text-earth-300" />
             <input
               type="text"
-              placeholder="Search databases..."
+              placeholder={t('placeholder.databases.searchDatabases')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search databases"
+              aria-label={t('aria.databases.searchDatabases')}
               className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>
@@ -143,7 +144,7 @@ export default function DatabasesPage(): React.ReactElement {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              aria-label="Filter by category"
+              aria-label={t('aria.training.filterByCategory')}
               className="pl-10 pr-8 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer min-w-[200px]"
             >
               <option value="">All Categories</option>

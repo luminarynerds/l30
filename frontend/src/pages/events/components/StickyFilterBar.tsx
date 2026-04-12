@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Search, X } from 'lucide-react'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { t } from '@/i18n'
 
 interface StickyFilterBarProps {
   filterRef: React.RefObject<HTMLElement>
@@ -57,7 +58,7 @@ export default function StickyFilterBar({
         border-b border-lsc-border dark:border-earth-700
         shadow-soft-sm
         ${reduceMotion ? '' : 'transition-opacity duration-200'}`}
-      aria-label="Event filters"
+      aria-label={t('aria.stickyFilterBar.eventFilters')}
       role="toolbar"
     >
       <button
@@ -91,7 +92,7 @@ export default function StickyFilterBar({
           type="button"
           onClick={handleClear}
           className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-red-600 dark:hover:text-red-400 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1 rounded-lg px-1 py-0.5"
-          aria-label="Clear all filters"
+          aria-label={t('aria.catalog.clearAllFilters')}
         >
           <X className="w-3 h-3" aria-hidden="true" />
           Clear

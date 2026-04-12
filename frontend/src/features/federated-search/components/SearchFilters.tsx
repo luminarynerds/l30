@@ -9,6 +9,7 @@ import { ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import * as api from '../services/federatedSearchApi'
 import type { SearchFilters as SearchFiltersType, SearchSource } from '../types/federated-search.types'
+import { t } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -142,7 +143,7 @@ export function SearchFilters({
   }
 
   return (
-    <aside className={clsx('space-y-4', className)} aria-label="Search filters">
+    <aside className={clsx('space-y-4', className)} aria-label={t('aria.federated-search.searchFilters')}>
       {/* Header with Clear Button */}
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-earth-900 dark:text-white">Filters</h3>
@@ -150,7 +151,7 @@ export function SearchFilters({
           <button
             onClick={clearAllFilters}
             className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange rounded px-1"
-            aria-label="Clear all filters"
+            aria-label={t('aria.catalog.clearAllFilters')}
           >
             Clear all
           </button>
@@ -179,7 +180,7 @@ export function SearchFilters({
                 value={filters.yearFrom || availableFilters.years.min}
                 onChange={(e) => updateFilter('yearFrom', parseInt(e.target.value))}
                 className="w-full accent-blue-600"
-                aria-label="Minimum publication year"
+                aria-label={t('aria.federated-search.minimumPublicationYear')}
               />
             </div>
 
@@ -196,7 +197,7 @@ export function SearchFilters({
                 value={filters.yearTo || availableFilters.years.max}
                 onChange={(e) => updateFilter('yearTo', parseInt(e.target.value))}
                 className="w-full accent-blue-600"
-                aria-label="Maximum publication year"
+                aria-label={t('aria.federated-search.maximumPublicationYear')}
               />
             </div>
           </div>
@@ -314,7 +315,7 @@ export function SearchFilters({
                 updateFilter('minRating', value > 0 ? value : undefined)
               }}
               className="w-full accent-yellow-400"
-              aria-label="Minimum rating"
+              aria-label={t('aria.federated-search.minimumRating')}
             />
           </div>
         </FilterSection>

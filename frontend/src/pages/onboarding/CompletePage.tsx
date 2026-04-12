@@ -10,6 +10,7 @@ import {
 import api from '@/lib/api-client'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
+import { t } from '@/i18n'
 
 const GENRE_LABELS: Record<string, string> = {
   fiction: 'Fiction',
@@ -192,7 +193,7 @@ export default function CompletePage(): React.ReactElement {
         </div>
 
         {/* Progress dots */}
-        <div className="flex items-center justify-center gap-2" aria-label="Step 5 of 5 - Complete">
+        <div className="flex items-center justify-center gap-2" aria-label={t('aria.complete.step5Of5Complete')}>
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
           <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />

@@ -25,7 +25,7 @@ import {
   type VendorCreateData,
 } from '@/api/acquisition-api'
 import { getVendorEDIProfile } from '@/api/domains/admin/edi-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 export default function AcquisitionVendorsPage(): React.ReactElement {
@@ -84,7 +84,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
   const createMutation = useMutation({
     mutationFn: createVendor,
     onSuccess: () => {
-      toast.success('Vendor created')
+      toast.success(t('toast.acquisitionVendors.vendorCreated'))
       queryClient.invalidateQueries({ queryKey: ['acquisition', 'vendors'] })
       setShowModal(false)
       resetForm()
@@ -95,7 +95,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<VendorCreateData> }) => updateVendor(id, data),
     onSuccess: () => {
-      toast.success('Vendor updated')
+      toast.success(t('toast.acquisitionVendors.vendorUpdated'))
       queryClient.invalidateQueries({ queryKey: ['acquisition', 'vendors'] })
       setShowModal(false)
       setEditingVendor(null)
@@ -179,14 +179,14 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search vendors..."
-              aria-label="Search vendors"
+              placeholder={t('placeholder.acquisitionManagement.searchVendors')}
+              aria-label={t('aria.acquisitionManagement.searchVendors')}
               className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
             />
           </div>
           <select
             id="vendors-status-filter"
-            aria-label="Filter by status"
+            aria-label={t('aria.acquisition.filterByStatus')}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
@@ -353,7 +353,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     type="url"
                     value={formData.website}
                     onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                    placeholder="https://www.vendorsite.com"
+                    placeholder={t('placeholder.acquisitionVendors.httpswwwvendorsitecom')}
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>

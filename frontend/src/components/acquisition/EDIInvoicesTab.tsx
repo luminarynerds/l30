@@ -23,7 +23,7 @@ import {
   type EDIInvoiceDetail,
   type EDIInvoiceStatus,
 } from "@/api/domains/admin/edi-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface EDIInvoicesTabProps {
   token: string
@@ -108,9 +108,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
       setInvoices(data.items)
       setTotal(data.total)
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to load invoices"
-      )
+      toast.error(err instanceof Error ? err.message : t('toast.invoiceLoadFailed'))
     } finally {
       setIsLoading(false)
     }
@@ -141,9 +139,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
       toast.success(t('toast.invoiceReconciled'))
       loadInvoices()
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to reconcile invoice"
-      )
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToReconcileInvoice'))
     } finally {
       setActionLoadingId(null)
     }
@@ -156,9 +152,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
       toast.success(t('toast.invoiceApproved'))
       loadInvoices()
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to approve invoice"
-      )
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToApproveInvoice'))
     } finally {
       setActionLoadingId(null)
     }
@@ -171,9 +165,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
       toast.success(t('toast.invoiceBatchReconciled', { total: result.total_processed, matched: result.matched, partial: result.partial_match, disputed: result.disputed }))
       loadInvoices()
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Batch reconcile failed"
-      )
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.batchReconcileFailed'))
     } finally {
       setBatchReconciling(false)
     }
@@ -186,9 +178,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
       toast.success(t('toast.invoiceAutoApproved', { approved: result.approved, processed: result.processed }))
       loadInvoices()
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Auto-approve failed"
-      )
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.autoapproveFailed'))
     } finally {
       setAutoApproving(false)
     }
@@ -200,9 +190,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
       const detail = await getEDIInvoice(invoiceId)
       setDetailInvoice(detail)
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to load invoice details"
-      )
+      toast.error(err instanceof Error ? err.message : t('toast.invoiceDetailLoadFailed'))
     } finally {
       setIsLoadingDetail(false)
     }
@@ -223,9 +211,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
       setDisputeReason("")
       loadInvoices()
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to dispute invoice"
-      )
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToDisputeInvoice'))
     } finally {
       setIsSubmittingDispute(false)
     }
@@ -271,7 +257,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          aria-label="Filter by status"
+          aria-label={t('aria.acquisition.filterByStatus')}
           className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
         >
           {STATUS_OPTIONS.map((opt) => (
@@ -487,7 +473,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Invoice detail"
+          aria-label={t('aria.acquisition.invoiceDetail')}
         >
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
@@ -511,7 +497,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
               <button
                 onClick={() => setDetailInvoice(null)}
                 className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl"
-                aria-label="Close detail"
+                aria-label={t('aria.acquisition.closeDetail')}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -744,7 +730,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Dispute invoice"
+          aria-label={t('aria.acquisition.disputeInvoice')}
         >
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
@@ -759,7 +745,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
               <button
                 onClick={() => setDisputeTarget(null)}
                 className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl"
-                aria-label="Close dispute"
+                aria-label={t('aria.acquisition.closeDispute')}
               >
                 <X className="w-5 h-5" />
               </button>

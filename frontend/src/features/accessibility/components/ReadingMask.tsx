@@ -9,6 +9,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { X, Move, ChevronUp, ChevronDown } from 'lucide-react';
+import { t } from '@/i18n'
 
 interface ReadingMaskProps {
   /** Whether the mask is enabled */
@@ -151,7 +152,7 @@ export function ReadingMask({
       ref={maskRef}
       className="reading-mask-container"
       role="application"
-      aria-label="Reading mask - use arrow keys to move, +/- to resize, Escape to close"
+      aria-label={t('aria.accessibility.readingMaskUseArrowKeys')}
       tabIndex={0}
     >
       {/* Top mask */}
@@ -193,7 +194,7 @@ export function ReadingMask({
         <button
           onClick={() => setPosition((prev) => Math.max(5, prev - 5))}
           className="p-1.5 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded transition-colors"
-          aria-label="Move reading window up"
+          aria-label={t('aria.accessibility.moveReadingWindowUp')}
         >
           <ChevronUp className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -203,7 +204,7 @@ export function ReadingMask({
           onMouseDown={() => setIsDragging(true)}
           onTouchStart={() => setIsDragging(true)}
           className="p-1.5 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded cursor-move transition-colors"
-          aria-label="Drag to move reading window"
+          aria-label={t('aria.accessibility.dragToMoveReadingWindow')}
         >
           <Move className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -212,7 +213,7 @@ export function ReadingMask({
         <button
           onClick={() => setPosition((prev) => Math.min(95, prev + 5))}
           className="p-1.5 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded transition-colors"
-          aria-label="Move reading window down"
+          aria-label={t('aria.accessibility.moveReadingWindowDown')}
         >
           <ChevronDown className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -221,7 +222,7 @@ export function ReadingMask({
         <button
           onClick={onClose}
           className="p-1.5 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded transition-colors mt-1"
-          aria-label="Close reading mask"
+          aria-label={t('aria.accessibility.closeReadingMask')}
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>

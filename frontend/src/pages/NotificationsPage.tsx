@@ -13,7 +13,7 @@ import toast from 'react-hot-toast'
 import { clsx } from '../utils/helpers'
 import { EMPTY_STATE_MESSAGES } from '../constants/brandMessages'
 import { Button } from '@/components/ui/Button'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // View density options for different user preferences
 type ViewDensity = 'comfortable' | 'compact'
@@ -233,7 +233,7 @@ export default function NotificationsPage(): React.ReactElement {
       setNotifications(prev =>
         prev.map(n => (n.id === notification.id ? { ...n, is_read: !n.is_read } : n))
       )
-      toast.success(notification.is_read ? 'Marked as unread' : 'Marked as read')
+      toast.success(notification.is_read ? t('toast.notifications.markedAsUnread') : t('toast.notifications.markedAsRead'))
     } catch {
       toast.error(t('notifications.failedToUpdateNotification'))
     } finally {
@@ -296,7 +296,7 @@ export default function NotificationsPage(): React.ReactElement {
     })
     setTotalCount(prev => prev + 1)
     setDeletedNotification(null)
-    toast.success('Notification restored')
+    toast.success(t('toast.notifications.notificationRestored'))
   }
 
   // Cleanup timeout on unmount
@@ -458,7 +458,7 @@ export default function NotificationsPage(): React.ReactElement {
               <div className="flex items-center bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
                 <Button variant="secondary"
                   onClick={() => setViewMode('list')}
-                  aria-label="List view"
+                  aria-label={t('aria.notifications.listView')}
                   title={t('notifications.listViewSeeAllNotifications')}
                 >
                   <List className="w-4 h-4" />
@@ -466,7 +466,7 @@ export default function NotificationsPage(): React.ReactElement {
                 </Button>
                 <Button variant="secondary"
                   onClick={() => setViewMode('focus')}
-                  aria-label="Focus view"
+                  aria-label={t('aria.notifications.focusView')}
                   title={t('notifications.focusViewOneNotificationAt')}
                 >
                   <Eye className="w-4 h-4" />
@@ -491,7 +491,7 @@ export default function NotificationsPage(): React.ReactElement {
               <Link
                 to="/account?tab=notifications"
                 className="p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
-                aria-label="Notification settings"
+                aria-label={t('aria.notifications.notificationSettings')}
                 title="Manage notification preferences"
               >
                 <Settings className="w-4 h-4" />
@@ -588,7 +588,7 @@ export default function NotificationsPage(): React.ReactElement {
               <Button variant="secondary"
                 onClick={fetchNotifications}
                 disabled={loading}
-                aria-label="Refresh notifications"
+                aria-label={t('aria.notifications.refreshNotifications')}
                 title="Refresh (R)"
               >
                 <RefreshCw className={clsx('w-4 h-4', loading && 'motion-safe:animate-spin')} />
@@ -846,7 +846,7 @@ export default function NotificationsPage(): React.ReactElement {
                                         {notification.title}
                                       </h3>
                                       {!notification.is_read && (
-                                        <span className="w-2 h-2 rounded-full bg-lsc-orange flex-shrink-0" aria-label="Unread" />
+                                        <span className="w-2 h-2 rounded-full bg-lsc-orange flex-shrink-0" aria-label={t('aria.notifications.unread')} />
                                       )}
                                     </div>
                                   </Button>
@@ -894,7 +894,7 @@ export default function NotificationsPage(): React.ReactElement {
                                   <Button variant="danger" size="sm"
                                     onClick={() => handleDelete(notification)}
                                     disabled={isProcessing}
-                                    aria-label="Delete notification"
+                                    aria-label={t('aria.notifications.deleteNotification')}
                                     title="Delete notification"
                                   >
                                     {isProcessing ? (

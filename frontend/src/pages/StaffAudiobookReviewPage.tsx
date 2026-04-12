@@ -24,7 +24,7 @@ import toast from 'react-hot-toast'
 import { formatDurationFriendly } from '@/api/indie-audiobook-api'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { formatGenre } from '@/utils/format-utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
@@ -197,7 +197,7 @@ function ReviewCard({ audiobook, onAction }: {
                 <textarea
                   value={approvalNotes}
                   onChange={(e) => setApprovalNotes(e.target.value)}
-                  placeholder="Optional approval notes..."
+                  placeholder={t('placeholder.staffAudiobookReview.optionalApprovalNotes')}
                   className="w-full text-sm p-2 border border-green-200 dark:border-green-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
@@ -279,11 +279,11 @@ export default function StaffAudiobookReviewPage() {
     mutationFn: (data: { audiobook_id: number; notes?: string }) =>
       approveAudiobook(data.audiobook_id, data.notes),
     onSuccess: () => {
-      toast.success('Audiobook approved!')
+      toast.success(t('toast.staffAudiobookReview.audiobookApproved'))
       refetch()
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to approve')
+      toast.error(error.message || t('toast.staffAudiobookReview.failedToApprove'))
     },
   })
 
@@ -291,11 +291,11 @@ export default function StaffAudiobookReviewPage() {
     mutationFn: (data: { audiobook_id: number; reason: string; notes?: string }) =>
       rejectAudiobook(data.audiobook_id, data.reason, data.notes),
     onSuccess: () => {
-      toast.success('Audiobook rejected')
+      toast.success(t('toast.staffAudiobookReview.audiobookRejected'))
       refetch()
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to reject')
+      toast.error(error.message || t('toast.staffAudiobookReview.failedToReject'))
     },
   })
 
@@ -303,11 +303,11 @@ export default function StaffAudiobookReviewPage() {
     mutationFn: (data: { audiobook_id: number; changes: string; notes?: string }) =>
       requestRevision(data.audiobook_id, data.changes, data.notes),
     onSuccess: () => {
-      toast.success('Revision requested')
+      toast.success(t('toast.staffAudiobookReview.revisionRequested'))
       refetch()
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to request revision')
+      toast.error(error.message || t('toast.staffAudiobookReview.failedToRequestRevision'))
     },
   })
 

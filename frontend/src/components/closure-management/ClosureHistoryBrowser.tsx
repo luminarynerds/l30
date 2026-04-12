@@ -9,6 +9,7 @@ import {
   CheckCircle,
   TrendingUp,
 } from 'lucide-react'
+import { t } from '@/i18n'
 
 interface HistoricalClosure {
   id: number
@@ -150,8 +151,8 @@ export const ClosureHistoryBrowser: React.FC<ClosureHistoryBrowserProps> = ({
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-earth-600 dark:text-earth-300" />
           <input
             type="text"
-            placeholder="Search closure reasons..."
-            aria-label="Search closure reasons"
+            placeholder={t('placeholder.closure-management.searchClosureReasons')}
+            aria-label={t('aria.closure-management.searchClosureReasons')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-10 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-700 dark:text-white"

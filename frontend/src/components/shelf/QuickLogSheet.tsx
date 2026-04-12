@@ -3,6 +3,7 @@ import { X, BookOpen } from 'lucide-react'
 import { useReadingStatus } from '@/hooks/useReadingStatus'
 import { useReadingProgress } from '@/hooks/useReadingProgress'
 import type { ReadingStatusRecord } from '@/api/domains/content/reading-status-api'
+import { t } from '@/i18n'
 
 interface QuickLogSheetProps {
   open: boolean
@@ -70,7 +71,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
       {/* Sheet */}
       <div
         role="dialog"
-        aria-label="Quick log reading progress"
+        aria-label={t('aria.shelf.quickLogReadingProgress')}
         className="fixed bottom-0 left-0 right-0 z-50 bg-lsc-white dark:bg-earth-800 rounded-t-2xl shadow-lg max-h-[80vh] overflow-y-auto sm:max-w-md sm:mx-auto sm:bottom-8 sm:rounded-xl"
       >
         {/* Header */}
@@ -80,7 +81,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
           </h2>
           <button
             onClick={resetAndClose}
-            aria-label="Close"
+            aria-label={t('aria.authModals.close')}
             className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -180,7 +181,7 @@ export default function QuickLogSheet({ open, onClose }: QuickLogSheetProps) {
                   maxLength={280}
                   value={noteInput}
                   onChange={(e) => setNoteInput(e.target.value)}
-                  placeholder="What stood out?"
+                  placeholder={t('placeholder.shelf.whatStoodOut')}
                   className="w-full text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
                 />
               </div>

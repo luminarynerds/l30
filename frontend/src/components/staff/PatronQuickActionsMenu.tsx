@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import type { Patron } from '@/api/staff-api'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // ==================== Types ====================
 
@@ -164,7 +164,7 @@ export default function PatronQuickActionsMenu({
         <div
           ref={menuContentRef}
           role="menu"
-          aria-label="Patron actions"
+          aria-label={t('aria.staff.patronActions')}
           className="absolute right-0 top-full mt-1 w-52 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-1 z-50"
         >
           {/* View Profile */}

@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { API_BASE } from "@/api/types"
+import { t } from '@/i18n'
 
 interface FundIntelligence {
   id: number
@@ -62,7 +63,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
       const json = await res.json()
       setData(json)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load budget intelligence")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadBudgetIntelligence'))
     } finally {
       setLoading(false)
     }

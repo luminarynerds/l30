@@ -13,7 +13,7 @@ import {
   Send,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface MailchimpConfig {
   mailchimp_api_key: string;
   mailchimp_server_prefix: string;
@@ -79,7 +79,7 @@ export default function AdminMailchimpSettingsPage() {
       toast.success(t('admin.adminMailchimpSettings.emailMarketingSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update email marketing settings');
+      toast.error(err.response?.data?.detail || t('toast.adminMailchimpSettings.failedToUpdateEmailMarketing'));
     } finally {
       setSaving(false);
     }
@@ -144,7 +144,7 @@ export default function AdminMailchimpSettingsPage() {
                 type="text"
                 value={config.mailchimp_server_prefix}
                 onChange={(e) => handleStringChange('mailchimp_server_prefix', e.target.value)}
-                placeholder="us1"
+                placeholder={t('placeholder.adminMailchimpSettings.us1')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminMailchimpSettings.foundInYourMailchimpApi')}</p>
@@ -158,7 +158,7 @@ export default function AdminMailchimpSettingsPage() {
                 type="text"
                 value={config.mailchimp_list_id}
                 onChange={(e) => handleStringChange('mailchimp_list_id', e.target.value)}
-                placeholder="abc123def4"
+                placeholder={t('placeholder.adminMailchimpSettings.abc123def4')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminMailchimpSettings.defaultAudienceForNewsletterSubscriptions')}</p>
@@ -184,7 +184,7 @@ export default function AdminMailchimpSettingsPage() {
                 type="password"
                 value={config.sendgrid_api_key}
                 onChange={(e) => handleStringChange('sendgrid_api_key', e.target.value)}
-                placeholder="SG...."
+                placeholder={t('placeholder.adminMailchimpSettings.sg')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
             </div>

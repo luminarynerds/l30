@@ -1,4 +1,5 @@
 import { Settings2, X } from 'lucide-react'
+import { t } from '@/i18n'
 
 interface TagFilterBarProps {
   allTags: string[]
@@ -18,13 +19,13 @@ export default function TagFilterBar({
   if (allTags.length === 0) return null
 
   return (
-    <div className="mb-4" role="group" aria-label="Tag filters">
+    <div className="mb-4" role="group" aria-label={t('aria.shelf.tagFilters')}>
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
         {/* Tag manager gear */}
         {onOpenManager && (
           <button
             onClick={onOpenManager}
-            aria-label="Manage tags"
+            aria-label={t('aria.shelf.manageTags')}
             className="shrink-0 w-7 h-7 rounded-full border border-lsc-border dark:border-earth-600 flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:border-lsc-orange transition-colors"
           >
             <Settings2 className="w-3.5 h-3.5" aria-hidden="true" />

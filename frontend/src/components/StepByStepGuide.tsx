@@ -7,6 +7,7 @@
 import React, { useState } from 'react'
 import { Check, ExternalLink } from 'lucide-react'
 import { clsx } from '../utils/helpers'
+import { t } from '@/i18n'
 
 export interface Step {
   id: string
@@ -170,7 +171,7 @@ export function StepByStepGuide({
   return (
     <section
       className="w-full"
-      aria-label="Step-by-step guide"
+      aria-label={t('aria.stepByStepGuide.stepbystepGuide')}
       role="region"
     >
       {/* Progress indicator */}

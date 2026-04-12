@@ -9,7 +9,7 @@ import {
   Layers,
   Key,
 } from 'lucide-react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import {
   PERMISSION_TEMPLATES,
 } from '../../api/staff-api'
@@ -88,7 +88,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                   onClick={() => setShowAddRoleModal(true)}
                   className="p-1.5 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange"
                   title="Create new role"
-                  aria-label="Create new role"
+                  aria-label={t('aria.rolesPermissionsTab.createNewRole')}
                 >
                   <Plus className="w-4 h-4" />
                 </button>

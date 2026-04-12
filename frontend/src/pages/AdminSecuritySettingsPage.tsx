@@ -14,7 +14,7 @@ import {
   UserX,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface SecurityConfig {
   access_token_expire_minutes: number;
   refresh_token_expire_days: number;
@@ -74,7 +74,7 @@ export default function AdminSecuritySettingsPage() {
       toast.success(t('admin.adminSecuritySettings.securitySettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update security settings');
+      toast.error(err.response?.data?.detail || t('toast.adminSecuritySettings.failedToUpdateSecuritySettings'));
     } finally {
       setSaving(false);
     }

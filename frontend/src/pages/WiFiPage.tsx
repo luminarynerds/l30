@@ -2,6 +2,7 @@ import { Wifi, Smartphone, Laptop, Eye, EyeOff, Copy, Check, AlertCircle, HelpCi
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
+import { t } from '@/i18n'
 
 export default function WiFiPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -13,7 +14,7 @@ export default function WiFiPage() {
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text)
     setCopied(label)
-    toast.success(`Copied ${label}!`)
+    toast.success(t('toast.wiFi.copiedLabel', { label: label }))
     setTimeout(() => setCopied(null), COPY_FEEDBACK_DURATION_MS)
   }
 

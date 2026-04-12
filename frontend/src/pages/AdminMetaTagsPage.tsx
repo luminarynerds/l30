@@ -20,7 +20,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import ConfirmDialog from "../components/ConfirmDialog"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface MetaTag {
   id: number
@@ -83,7 +83,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["admin", "super_admin"].includes(user.role))) {
-      toast.error("Admin access required")
+      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -169,7 +169,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
         body: JSON.stringify(formData),
       })
       if (!response.ok) throw new Error("Failed to save meta tag")
-      toast.success(editingTag ? "Meta tag updated" : "Meta tag created")
+      toast.success(editingTag ? t('toast.adminMetaTags.metaTagUpdated') : t('toast.adminMetaTags.metaTagCreated'))
       setShowEditModal(false)
       fetchMetaTags()
     } catch (_error: unknown) {
@@ -188,7 +188,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to delete meta tag")
-      toast.success("Meta tag deleted")
+      toast.success(t('toast.adminMetaTags.metaTagDeleted'))
       fetchMetaTags()
     } catch (_error: unknown) {
       toast.error(t('admin.adminMetaTags.failedToDeleteMetaTag'))
@@ -361,7 +361,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                       type="text"
                       value={formData.page_path}
                       onChange={(e) => setFormData({ ...formData, page_path: e.target.value })}
-                      placeholder="/catalog"
+                      placeholder={t('placeholder.adminMetaTags.catalog')}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
@@ -373,7 +373,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                       type="text"
                       value={formData.page_name}
                       onChange={(e) => setFormData({ ...formData, page_name: e.target.value })}
-                      placeholder="Catalog"
+                      placeholder={t('placeholder.adminMetaTags.catalog1')}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                     />
                   </div>
@@ -410,7 +410,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     type="text"
                     value={formData.keywords}
                     onChange={(e) => setFormData({ ...formData, keywords: e.target.value })}
-                    placeholder="library, books, catalog"
+                    placeholder={t('placeholder.adminMetaTags.libraryBooksCatalog')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -454,7 +454,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     type="url"
                     value={formData.og_image}
                     onChange={(e) => setFormData({ ...formData, og_image: e.target.value })}
-                    placeholder="https://example.com/image.jpg"
+                    placeholder={t('placeholder.indie.httpsexamplecomimagejpg')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -489,7 +489,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     type="url"
                     value={formData.canonical_url}
                     onChange={(e) => setFormData({ ...formData, canonical_url: e.target.value })}
-                    placeholder="https://example.com/page"
+                    placeholder={t('placeholder.adminMetaTags.httpsexamplecompage')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>

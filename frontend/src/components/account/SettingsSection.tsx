@@ -25,7 +25,7 @@ import {
   cancelDeletionRequest,
   DeletionEligibility,
 } from '../../api/privacy-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface SettingsSectionProps {
   user: User | null
@@ -327,11 +327,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
               onChange={async (e) => {
                 try {
                   await onUpdateProfile({ track_reading_history: e.target.checked })
-                  toast.success(
-                    e.target.checked
-                      ? 'Your borrowing history will now be saved'
-                      : 'Your borrowing history will no longer be saved'
-                  )
+                  toast.success(e.target.checked ? t('toast.account.yourBorrowingHistoryWillNow') : t('toast.account.yourBorrowingHistoryWillNo'))
                 } catch (_err) {
                   toast.error(t('components.account.settingsSection.failedToUpdatePrivacySettings'))
                 }
@@ -526,7 +522,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                           type={showDeletePassword ? 'text' : 'password'}
                           value={deletePassword}
                           onChange={(e) => setDeletePassword(e.target.value)}
-                          placeholder="Enter your password"
+                          placeholder={t('placeholder.authModals.enterYourPassword')}
                           className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
                           required
                         />
@@ -552,7 +548,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                         type="text"
                         value={deleteConfirmText}
                         onChange={(e) => setDeleteConfirmText(e.target.value)}
-                        placeholder="Type DELETE"
+                        placeholder={t('placeholder.account.typeDelete')}
                         className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-red-500 focus:border-transparent"
                         required
                       />

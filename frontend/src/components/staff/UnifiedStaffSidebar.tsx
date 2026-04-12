@@ -16,6 +16,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 import { clsx } from '../../utils/helpers'
+import { t } from '@/i18n'
 
 type FeatureFlag = keyof OrganizationFeatures
 
@@ -535,7 +536,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
             <button
               onClick={onClose}
               className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-              aria-label="Close sidebar"
+              aria-label={t('aria.staff.closeSidebar')}
             >
               <X className="w-5 h-5" />
             </button>

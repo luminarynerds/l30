@@ -19,6 +19,7 @@ import useLibraryEvents, {
   type LibraryNotification,
   type ToastNotification,
 } from '../hooks/useLibraryEvents'
+import { t } from '@/i18n'
 
 // ==================== Channel config ====================
 
@@ -106,7 +107,7 @@ function ToastItem({
       <button
         onClick={() => onDismiss(toast.id)}
         className="mt-0.5 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-earth-600 dark:text-earth-300 dark:hover:bg-earth-700 dark:hover:text-earth-300"
-        aria-label="Dismiss notification"
+        aria-label={t('aria.notificationCenter.dismissNotification')}
       >
         <X aria-hidden="true" className="h-4 w-4" />
       </button>
@@ -160,7 +161,7 @@ function NotificationItem({
         <button
           onClick={() => onMarkRead(notification.id)}
           className="mt-1 flex-shrink-0 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-lsc-orange dark:text-earth-300 dark:hover:bg-earth-700"
-          aria-label="Mark as read"
+          aria-label={t('aria.notificationCenter.markAsRead')}
           title="Mark as read"
         >
           <Check aria-hidden="true" className="h-4 w-4" />
@@ -291,7 +292,7 @@ export default function NotificationCenter({
                     <button
                       onClick={reconnect}
                       className="flex items-center gap-1 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
-                      aria-label="Reconnect to notifications"
+                      aria-label={t('aria.notificationCenter.reconnectToNotifications')}
                     >
                       <WifiOff aria-hidden="true" className="h-3 w-3" />
                       <span>Reconnect</span>

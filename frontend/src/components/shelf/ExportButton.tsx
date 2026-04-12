@@ -5,6 +5,7 @@ import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { downloadShelfExport } from '@/api/domains/content/reading-goals-api'
 import { clsx } from '@/utils/helpers'
+import { t } from '@/i18n'
 
 export default function ExportButton() {
   const { token } = useAuth()
@@ -25,7 +26,7 @@ export default function ExportButton() {
       <select
         value={format}
         onChange={(e) => setFormat(e.target.value as 'json' | 'csv')}
-        aria-label="Export format"
+        aria-label={t('aria.shelf.exportFormat')}
         className="text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
       >
         <option value="csv">CSV</option>

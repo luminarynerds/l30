@@ -11,6 +11,7 @@ import {
   DonationRecord, DonationStatus, DonationCreate, DonationProcessRequest, DonationStats,
 } from '@/api/donations-api'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 // ============ Constants ============
 
@@ -136,7 +137,7 @@ export default function StaffDonationsPage(): React.ReactElement {
         setQueueDonations(data)
       }
     } catch {
-      toast.error('Failed to load donation queue')
+      toast.error(t('toast.staffDonations.failedToLoadDonationQueue'))
     } finally {
       setQueueLoading(false)
     }
@@ -149,7 +150,7 @@ export default function StaffDonationsPage(): React.ReactElement {
       const data = await listDonations(token, { page: historyPage, per_page: 20 })
       setHistoryDonations(data)
     } catch {
-      toast.error('Failed to load donation history')
+      toast.error(t('toast.staffDonations.failedToLoadDonationHistory'))
     } finally {
       setHistoryLoading(false)
     }
@@ -195,11 +196,11 @@ export default function StaffDonationsPage(): React.ReactElement {
       if (intakeForm.estimated_value != null) payload.estimated_value = intakeForm.estimated_value
 
       await createDonation(token, payload)
-      toast.success('Donation logged successfully')
+      toast.success(t('toast.staffDonations.donationLoggedSuccessfully'))
       setIntakeForm({ ...EMPTY_FORM })
       loadStats()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to log donation')
+      toast.error(err instanceof Error ? err.message : t('toast.staffDonations.failedToLogDonation'))
     } finally {
       setIsSubmitting(false)
     }
@@ -211,11 +212,11 @@ export default function StaffDonationsPage(): React.ReactElement {
     if (!token) return
     try {
       await reviewDonation(token, id, { action: 'accept' })
-      toast.success('Donation accepted')
+      toast.success(t('toast.staffDonations.donationAccepted'))
       loadQueue()
       loadStats()
     } catch {
-      toast.error('Failed to accept donation')
+      toast.error(t('toast.staffDonations.failedToAcceptDonation'))
     }
   }
 
@@ -226,13 +227,13 @@ export default function StaffDonationsPage(): React.ReactElement {
         action: 'decline',
         decline_reason: declineReason,
       })
-      toast.success('Donation declined')
+      toast.success(t('toast.staffDonations.donationDeclined'))
       setDeclineModal(null)
       setDeclineReason('')
       loadQueue()
       loadStats()
     } catch {
-      toast.error('Failed to decline donation')
+      toast.error(t('toast.staffDonations.failedToDeclineDonation'))
     }
   }
 
@@ -249,13 +250,13 @@ export default function StaffDonationsPage(): React.ReactElement {
         processPayload.location = processForm.location
       }
       await processDonation(token, processModal.id, processPayload)
-      toast.success('Donation processed into catalog')
+      toast.success(t('toast.staffDonations.donationProcessedIntoCatalog'))
       setProcessModal(null)
       setProcessForm({ catalog_item_id: '', create_new: true, location: '' })
       loadQueue()
       loadStats()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to process donation')
+      toast.error(err instanceof Error ? err.message : t('toast.staffDonations.failedToProcessDonation'))
     }
   }
 
@@ -341,7 +342,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                     maxLength={255}
                     value={intakeForm.donor_name || ''}
                     onChange={e => setIntakeForm(f => ({ ...f, donor_name: e.target.value }))}
-                    placeholder="Donor full name"
+                    placeholder={t('placeholder.staffDonations.donorFullName')}
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                   />
                 </div>
@@ -352,7 +353,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                     maxLength={255}
                     value={intakeForm.donor_email || ''}
                     onChange={e => setIntakeForm(f => ({ ...f, donor_email: e.target.value }))}
-                    placeholder="donor@example.com"
+                    placeholder={t('placeholder.staffDonations.donorexamplecom')}
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                   />
                 </div>
@@ -363,7 +364,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                     maxLength={50}
                     value={intakeForm.donor_phone || ''}
                     onChange={e => setIntakeForm(f => ({ ...f, donor_phone: e.target.value }))}
-                    placeholder="(555) 123-4567"
+                    placeholder={t('placeholder.guestPassForm.5551234567')}
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                   />
                 </div>
@@ -373,7 +374,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                     type="text"
                     value={intakeForm.donor_address || ''}
                     onChange={e => setIntakeForm(f => ({ ...f, donor_address: e.target.value }))}
-                    placeholder="Street, City, State ZIP"
+                    placeholder={t('placeholder.staffDonations.streetCityStateZip')}
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                   />
                 </div>
@@ -403,7 +404,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   maxLength={500}
                   value={intakeForm.title || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, title: e.target.value }))}
-                  placeholder="Book/material title"
+                  placeholder={t('placeholder.staffDonations.bookmaterialTitle')}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                 />
               </div>
@@ -414,7 +415,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   maxLength={500}
                   value={intakeForm.author || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, author: e.target.value }))}
-                  placeholder="Author name"
+                  placeholder={t('placeholder.interlibraryLoan.authorName')}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                 />
               </div>
@@ -425,7 +426,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   maxLength={20}
                   value={intakeForm.isbn || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, isbn: e.target.value }))}
-                  placeholder="978-..."
+                  placeholder={t('placeholder.issuesTab.978')}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                 />
               </div>
@@ -464,7 +465,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                       return next
                     })
                   }}
-                  placeholder="0.00"
+                  placeholder={t('placeholder.staff.000')}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                 />
               </div>
@@ -474,7 +475,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   rows={2}
                   value={intakeForm.condition_notes || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, condition_notes: e.target.value }))}
-                  placeholder="Describe physical condition of the donated materials..."
+                  placeholder={t('placeholder.staffDonations.describePhysicalConditionOf')}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                 />
               </div>
@@ -484,7 +485,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   rows={2}
                   value={intakeForm.staff_notes || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, staff_notes: e.target.value }))}
-                  placeholder="Internal notes about this donation..."
+                  placeholder={t('placeholder.staffDonations.internalNotesAboutThis')}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                 />
               </div>
@@ -743,7 +744,7 @@ export default function StaffDonationsPage(): React.ReactElement {
               required
               value={declineReason}
               onChange={e => setDeclineReason(e.target.value)}
-              placeholder="Reason for declining this donation..."
+              placeholder={t('placeholder.staffDonations.reasonForDecliningThis')}
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mb-4"
             />
             <div className="flex justify-end gap-3">
@@ -804,7 +805,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                     min={1}
                     value={processForm.catalog_item_id}
                     onChange={e => setProcessForm(f => ({ ...f, catalog_item_id: e.target.value }))}
-                    placeholder="Catalog Item ID"
+                    placeholder={t('placeholder.staffDonations.catalogItemId')}
                     className="mt-2 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                   />
                 )}
@@ -817,7 +818,7 @@ export default function StaffDonationsPage(): React.ReactElement {
                   type="text"
                   value={processForm.location}
                   onChange={e => setProcessForm(f => ({ ...f, location: e.target.value }))}
-                  placeholder="e.g. Adult Fiction A-3"
+                  placeholder={t('placeholder.staffDonations.egAdultFictionA3')}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                 />
               </div>

@@ -16,7 +16,7 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Submission {
   id: string
@@ -159,13 +159,13 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
 
   const handleSubmissionSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    toast.success('This program is coming soon! Check back later.')
+    toast.success(t('toast.youthCommunityArchives.thisProgramIsComingSoon'))
     setFormData({ title: '', description: '', category: '', type: 'document' })
     setShowSubmissionForm(false)
   }
 
   const deleteSubmission = (id: string) => {
-    toast.success('Submission deleted')
+    toast.success(t('toast.youthCommunityArchives.submissionDeleted'))
     setSubmissions(submissions.filter((s) => s.id !== id))
   }
 
@@ -236,7 +236,7 @@ export default function YouthCommunityArchivesPage(): React.ReactElement {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
                   <input
                     type="text"
-                    placeholder="Search archives..." aria-label="Search archives"
+                    placeholder={t('placeholder.youthCommunityArchives.searchArchives')} aria-label={t('aria.youthCommunityArchives.searchArchives')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"

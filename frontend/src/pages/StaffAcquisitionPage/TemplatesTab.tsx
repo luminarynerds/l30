@@ -15,6 +15,7 @@ import {
   savePOAsTemplate,
 } from "@/api/order-templates-api"
 import { type Fund, type Vendor, formatMoney } from "./types"
+import { t } from '@/i18n'
 
 interface TemplatesTabProps {
   token: string
@@ -71,16 +72,16 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
       }
       if (editingTemplate) {
         await updateOrderTemplate(editingTemplate.id, payload as OrderTemplateUpdate)
-        toast.success("Template updated")
+        toast.success(t('toast.adminBanTracker.templateUpdated'))
       } else {
         await createOrderTemplate(payload as OrderTemplateCreate)
-        toast.success("Template created")
+        toast.success(t('toast.adminBanTracker.templateCreated'))
       }
       setShowTemplateForm(false)
       setEditingTemplate(null)
       loadData()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save template")
+      toast.error(err instanceof Error ? err.message : t('toast.templatesTab.failedToSaveTemplate'))
     }
   }
 
@@ -88,10 +89,10 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
     if (!confirm("Delete this template?")) return
     try {
       await deleteOrderTemplate(id)
-      toast.success("Template deleted")
+      toast.success(t('toast.adminBanTracker.templateDeleted'))
       loadData()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete template")
+      toast.error(err instanceof Error ? err.message : t('toast.staffMangaCataloging.failedToDeleteTemplate'))
     }
   }
 
@@ -109,12 +110,12 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
         vendor_id: templatePOVendorId,
         fund_id: templatePOFundId,
       })
-      toast.success(`PO ${result.po_number} created with ${result.items_added} items`)
+      toast.success(t('toast.templatesTab.poPonumberCreatedWithItemsadded', { ponumber: result.po_number, itemsadded: result.items_added }))
       setShowCreatePOFromTemplate(false)
       setSelectedTemplateForPO(null)
       setActiveTab("orders")
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to create PO from template")
+      toast.error(err instanceof Error ? err.message : t('toast.templatesTab.failedToCreatePoFrom'))
     }
   }
 
@@ -122,10 +123,10 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
     e.preventDefault()
     try {
       await savePOAsTemplate(saveTemplatePOId, saveTemplateForm)
-      toast.success("Saved as template")
+      toast.success(t('toast.templatesTab.savedAsTemplate'))
       setShowSaveAsTemplate(false)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save as template")
+      toast.error(err instanceof Error ? err.message : t('toast.templatesTab.failedToSaveAsTemplate'))
     }
   }
 
@@ -208,7 +209,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingTemplate ? "Edit Template" : "Create Template"}</h2>
-              <button onClick={() => setShowTemplateForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark rounded-xl" aria-label="Close template form"><X aria-hidden="true" className="w-5 h-5" /></button>
+              <button onClick={() => setShowTemplateForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark rounded-xl" aria-label={t('aria.templatesTab.closeTemplateForm')}><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleSaveTemplate} className="p-6 space-y-4">
               <div>
@@ -263,12 +264,12 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
                       <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
                         {templateForm.template_items.map((item, idx) => (
                           <tr key={idx}>
-                            <td className="px-2 py-1"><input type="text" value={item.title} onChange={(e) => updateTemplateItem(idx, "title", e.target.value)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" placeholder="Title" /></td>
-                            <td className="px-2 py-1"><input type="text" value={item.author || ""} onChange={(e) => updateTemplateItem(idx, "author", e.target.value)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" placeholder="Author" /></td>
-                            <td className="px-2 py-1"><input type="text" value={item.isbn || ""} onChange={(e) => updateTemplateItem(idx, "isbn", e.target.value)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" placeholder="ISBN" /></td>
+                            <td className="px-2 py-1"><input type="text" value={item.title} onChange={(e) => updateTemplateItem(idx, "title", e.target.value)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" placeholder={t('placeholder.templatesTab.title')} /></td>
+                            <td className="px-2 py-1"><input type="text" value={item.author || ""} onChange={(e) => updateTemplateItem(idx, "author", e.target.value)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" placeholder={t('placeholder.acquisition.author')} /></td>
+                            <td className="px-2 py-1"><input type="text" value={item.isbn || ""} onChange={(e) => updateTemplateItem(idx, "isbn", e.target.value)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" placeholder={t('placeholder.acquisition.isbn')} /></td>
                             <td className="px-2 py-1"><input type="number" min={1} value={item.quantity} onChange={(e) => updateTemplateItem(idx, "quantity", parseInt(e.target.value) || 1)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" /></td>
                             <td className="px-2 py-1"><input type="number" min={0} step="0.01" value={item.unit_price ?? 0} onChange={(e) => updateTemplateItem(idx, "unit_price", parseFloat(e.target.value) || 0)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" /></td>
-                            <td className="px-2 py-1"><button type="button" onClick={() => removeTemplateItem(idx)} className="p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" aria-label="Remove row"><Trash2 aria-hidden="true" className="w-3.5 h-3.5" /></button></td>
+                            <td className="px-2 py-1"><button type="button" onClick={() => removeTemplateItem(idx)} className="p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" aria-label={t('aria.templatesTab.removeRow')}><Trash2 aria-hidden="true" className="w-3.5 h-3.5" /></button></td>
                           </tr>
                         ))}
                       </tbody>
@@ -291,7 +292,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Create PO from Template</h2>
-              <button onClick={() => setShowCreatePOFromTemplate(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label="Close"><X aria-hidden="true" className="w-5 h-5" /></button>
+              <button onClick={() => setShowCreatePOFromTemplate(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label={t('aria.authModals.close')}><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <div className="p-6 space-y-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
@@ -325,7 +326,7 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Save as Template</h2>
-              <button onClick={() => setShowSaveAsTemplate(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label="Close"><X aria-hidden="true" className="w-5 h-5" /></button>
+              <button onClick={() => setShowSaveAsTemplate(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label={t('aria.authModals.close')}><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleConfirmSaveAsTemplate} className="p-6 space-y-4">
               <div>

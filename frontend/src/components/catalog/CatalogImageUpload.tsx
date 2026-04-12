@@ -6,6 +6,7 @@ import {
   deleteCatalogImage,
   updateCatalogImage,
 } from '@/api/catalog-api'
+import { t } from '@/i18n'
 
 interface CatalogImageUploadProps {
   itemId: number
@@ -130,7 +131,7 @@ export default function CatalogImageUpload({
                     onClick={() => handleSetPrimary(img.id)}
                     className="p-1.5 bg-white/90 rounded-full text-lsc-orange hover:bg-white transition-colors"
                     title="Set as primary"
-                    aria-label="Set as primary image"
+                    aria-label={t('aria.catalog.setAsPrimaryImage')}
                   >
                     <Star className="w-4 h-4" />
                   </button>
@@ -141,7 +142,7 @@ export default function CatalogImageUpload({
                   disabled={deletingId === img.id}
                   className="p-1.5 bg-white/90 rounded-full text-red-600 hover:bg-white transition-colors disabled:opacity-50"
                   title="Delete image"
-                  aria-label="Delete image"
+                  aria-label={t('aria.catalog.deleteImage')}
                 >
                   {deletingId === img.id ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -169,7 +170,7 @@ export default function CatalogImageUpload({
             fileInputRef.current?.click()
           }
         }}
-        aria-label="Upload image - click or drag and drop"
+        aria-label={t('aria.catalog.uploadImageClickOrDrag')}
       >
         <input
           ref={fileInputRef}

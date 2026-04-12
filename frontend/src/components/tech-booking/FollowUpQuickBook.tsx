@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select'
 import { addDays, format } from 'date-fns'
 import * as techBookingAPI from '@/api/tech-booking-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface FollowUpQuickBookProps {
@@ -72,7 +72,7 @@ export function FollowUpQuickBook({
       setShowBooking(false)
     },
     onError: (error: Error) => {
-      toast.error(error?.message || 'Failed to book follow-up')
+      toast.error(error?.message || t('toast.tech-booking.failedToBookFollowup'))
     },
   })
 

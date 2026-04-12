@@ -11,7 +11,7 @@ import {
   Info,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface SearchEngineConfig {
   search_engine: string;
   elasticsearch_url: string;
@@ -77,7 +77,7 @@ export default function AdminSearchEngineSettingsPage() {
       toast.success(t('admin.adminSearchEngineSettings.searchEngineSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update search engine settings');
+      toast.error(err.response?.data?.detail || t('toast.adminSearchEngineSettings.failedToUpdateSearchEngine'));
     } finally {
       setSaving(false);
     }
@@ -163,7 +163,7 @@ export default function AdminSearchEngineSettingsPage() {
                     type="text"
                     value={config.elasticsearch_url}
                     onChange={(e) => handleStringChange('elasticsearch_url', e.target.value)}
-                    placeholder="http://elasticsearch:9200"
+                    placeholder={t('placeholder.adminSearchEngineSettings.httpelasticsearch9200')}
                     className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                   />
                 </div>
@@ -176,7 +176,7 @@ export default function AdminSearchEngineSettingsPage() {
                     type="text"
                     value={config.elasticsearch_index_prefix}
                     onChange={(e) => handleStringChange('elasticsearch_index_prefix', e.target.value)}
-                    placeholder="lsc_"
+                    placeholder={t('placeholder.adminSearchEngineSettings.lsc')}
                     className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                   />
                   <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSearchEngineSettings.prefixForAllElasticsearchIndex')}</p>

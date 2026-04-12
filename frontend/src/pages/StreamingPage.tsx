@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback, useId } from 'react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { useAuth } from '../contexts/AuthContext'
 import {
   getPatronStreamingDashboard,
@@ -202,11 +202,11 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
     setCheckingOut(true)
     try {
       await checkoutStreamingContent(token, item.id)
-      toast.success(`Successfully checked out "${item.title}"`)
+      toast.success(t('toast.streaming.successfullyCheckedOutTitle', { title: item.title }))
       setSelectedItem(null)
       onCheckout()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Checkout failed')
+      toast.error(error instanceof Error ? error.message : t('toast.checkoutFailed'))
     } finally {
       setCheckingOut(false)
     }
@@ -387,7 +387,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
                 <button
                   onClick={() => setSelectedItem(null)}
                   className="text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
-                  aria-label="Close item details"
+                  aria-label={t('aria.streaming.closeItemDetails')}
                 >
                   <X className="w-6 h-6" />
                 </button>
@@ -499,10 +499,10 @@ function CheckoutsTab({
     setReturningId(checkout.id)
     try {
       await returnStreamingContent(token, checkout.id)
-      toast.success('Content returned successfully')
+      toast.success(t('toast.streaming.contentReturnedSuccessfully'))
       onReturn()
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Return failed')
+      toast.error(error instanceof Error ? error.message : t('toast.streaming.returnFailed'))
     } finally {
       setReturningId(null)
     }

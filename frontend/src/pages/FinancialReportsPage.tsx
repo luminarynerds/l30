@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { DollarSign, TrendingUp, TrendingDown, Download, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface FinancialData {
@@ -32,7 +32,7 @@ export default function FinancialReportsPage(): React.ReactElement {
 
   useEffect(() => {
     if (!user || !['admin', 'super_admin'].includes(user.role)) {
-      toast.error('Admin access required')
+      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       return
     }
     loadFinancialData()

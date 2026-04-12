@@ -49,7 +49,8 @@ import {
 import type {
   PurchaseOrderResponse,
 } from '../api/domains/admin/acquisition-po-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
+import { t } from '@/i18n'
 
 // ─── Tab type ───────────────────────────────────────────────────
 type SelectorTab = 'requests' | 'intelligence' | 'selection' | 'orders'
@@ -136,7 +137,7 @@ export default function SelectorDashboardPage(): React.ReactElement {
       </StatGrid>
 
       {/* ─── Tab bar ──────────────────────────────────────────── */}
-      <div className="mt-6 border-b border-earth-200 dark:border-earth-700" role="tablist" aria-label="Selector tabs">
+      <div className="mt-6 border-b border-earth-200 dark:border-earth-700" role="tablist" aria-label={t('aria.selectorDashboard.selectorTabs')}>
         <div className="flex gap-1">
           {TAB_CONFIG.map(({ id, label, icon: Icon }) => (
             <button
@@ -247,18 +248,18 @@ function RequestsPanel({ token }: { token: string | null }) {
       toast.success(t('selectorDashboard.approvedAndAddedToSelection'))
       queryClient.invalidateQueries({ queryKey: ['selectors'] })
     },
-    onError: () => toast.error('Failed to quick-add'),
+    onError: () => toast.error(t('toast.selectorDashboard.failedToQuickadd')),
   })
 
   const declineMut = useMutation({
     mutationFn: () => declineRequest(declineTarget!.id, token!, declineReason),
     onSuccess: () => {
-      toast.success('Request declined')
+      toast.success(t('toast.selectorDashboard.requestDeclined'))
       setDeclineTarget(null)
       setDeclineReason('')
       queryClient.invalidateQueries({ queryKey: ['selectors'] })
     },
-    onError: () => toast.error('Failed to decline'),
+    onError: () => toast.error(t('toast.selectorDashboard.failedToDecline')),
   })
 
   if (isLoading) {
@@ -431,7 +432,7 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
       const result = await searchExternalCatalogs({ q: searchQuery })
       setSearchResults(result.results)
     } catch {
-      toast.error('Search failed')
+      toast.error(t('toast.selectionList.searchFailed'))
     } finally {
       setIsSearching(false)
     }
@@ -455,7 +456,7 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
       toast.success(t('selectorDashboard.addedToSelectionList'))
       queryClient.invalidateQueries({ queryKey: ['selectors', 'selection-list'] })
     },
-    onError: () => toast.error('Failed to add'),
+    onError: () => toast.error(t('toast.indieBookDetail.failedToAdd')),
   })
 
   const buildInsightData = (item: CollectionInsightItem) => {
@@ -680,12 +681,12 @@ function SelectionListPanel() {
   const removeMut = useMutation({
     mutationFn: (id: number) => removeFromSelectionList(id),
     onSuccess: () => {
-      toast.success('Item removed')
+      toast.success(t('toast.selectionList.itemRemoved'))
       setRemoveTarget(null)
       setSelected(prev => { const next = new Set(prev); next.delete(removeMut.variables!); return next })
       queryClient.invalidateQueries({ queryKey: ['selectors'] })
     },
-    onError: () => toast.error('Failed to remove'),
+    onError: () => toast.error(t('toast.shelf.failedToRemove')),
   })
 
   const convertMut = useMutation({
@@ -696,7 +697,7 @@ function SelectionListPanel() {
         fund_id: convertFund!,
       }),
     onSuccess: data => {
-      toast.success(`Purchase order created (PO #${data.purchase_order_id})`)
+      toast.success(t('toast.selectorDashboard.purchaseOrderCreatedPoPurchaseorderid', { purchaseorderid: data.purchase_order_id }))
       setShowConvertModal(false)
       setSelected(new Set())
       setConvertVendor(null)
@@ -963,10 +964,10 @@ function OrdersPanel() {
   const submitForApprovalMut = useMutation({
     mutationFn: (poId: number) => submitPOForApproval(poId),
     onSuccess: () => {
-      toast.success('Submitted for approval')
+      toast.success(t('toast.selectorDashboard.submittedForApproval'))
       queryClient.invalidateQueries({ queryKey: ['selectors', 'orders'] })
     },
-    onError: () => toast.error('Failed to submit'),
+    onError: () => toast.error(t('toast.selectorDashboard.failedToSubmit')),
   })
 
   if (isLoading) {

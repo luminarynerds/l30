@@ -4,6 +4,7 @@ import { useReadingActivity } from '@/hooks/useReadingActivity'
 import { useReadingMilestones } from '@/hooks/useReadingMilestones'
 import { useShelfPreferences } from '@/hooks/useShelfPreferences'
 import MilestoneCard from './MilestoneCard'
+import { t } from '@/i18n'
 
 const PAGE_SIZE = 5
 
@@ -19,7 +20,7 @@ export default function ActivityFeed() {
 
   if (!hasContent && !isLoading) {
     return (
-      <section aria-label="Reading activity" className="mb-8">
+      <section aria-label={t('aria.shelf.readingActivity')} className="mb-8">
         <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
           <Activity className="w-5 h-5" aria-hidden="true" />
           Activity
@@ -34,7 +35,7 @@ export default function ActivityFeed() {
   }
 
   return (
-    <section aria-label="Reading activity" className="mb-8">
+    <section aria-label={t('aria.shelf.readingActivity')} className="mb-8">
       {/* Collapsible header */}
       <button
         onClick={() => setCollapsed(!collapsed)}

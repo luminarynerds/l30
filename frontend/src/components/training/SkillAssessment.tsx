@@ -4,7 +4,7 @@ import type { SkillAssessmentQuestion } from './types';
 import { skillsApi } from './api';
 import { Modal } from '../ui/Modal';
 import ConfirmDialog from '../ConfirmDialog';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Props {
   isOpen: boolean;
@@ -234,7 +234,7 @@ export const SkillAssessment: React.FC<Props> = ({
               onChange={(e) =>
                 setNewQuestion((prev) => ({ ...prev, question: e.target.value }))
               }
-              placeholder="Enter the question..."
+              placeholder={t('placeholder.training.enterTheQuestion')}
               rows={3}
               className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
@@ -334,7 +334,7 @@ export const SkillAssessment: React.FC<Props> = ({
                 <button
                   onClick={() => setDeleteQuestionConfirm({ index, question: question.question })}
                   className="rounded-xl p-2 text-red-600 hover:bg-red-50 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-lsc-brown transition-colors"
-                  aria-label="Delete question"
+                  aria-label={t('aria.training.deleteQuestion')}
                 >
                   <Trash2 className="w-5 h-5" aria-hidden="true" />
                 </button>

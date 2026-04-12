@@ -17,7 +17,7 @@ import {
   Link2,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface LCSHSubject {
   uri: string
@@ -65,7 +65,7 @@ export default function StaffLCSHPage(): React.ReactElement {
         toast("No results found", { icon: "🔍" })
       }
     } catch (_error: unknown) {
-      toast.error("Search failed")
+      toast.error(t('toast.selectionList.searchFailed'))
     } finally {
       setIsSearching(false)
     }
@@ -139,7 +139,7 @@ export default function StaffLCSHPage(): React.ReactElement {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('staffLCSH.searchSubjectHeadingsEG')}
-                aria-label="Search subject headings"
+                aria-label={t('aria.staffLCSH.searchSubjectHeadings')}
                 className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
               />
             </div>

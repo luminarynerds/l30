@@ -3,6 +3,7 @@ import { BookOpen, Search, Bookmark, Calendar, ArrowRight } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { API_BASE } from '@/api/types'
+import { t } from '@/i18n'
 
 const VALUE_PROPS = [
   { icon: Search, label: 'Search our entire catalog' },
@@ -90,7 +91,7 @@ export default function WelcomePage(): React.ReactElement {
           </div>
 
           {/* Progress dots */}
-          <div className="flex items-center justify-center gap-2 pt-2" aria-label="Step 1 of 5">
+          <div className="flex items-center justify-center gap-2 pt-2" aria-label={t('aria.welcome.step1Of5')}>
             <div className="w-2.5 h-2.5 rounded-full bg-lsc-orange" />
             <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
             <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />

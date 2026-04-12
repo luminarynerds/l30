@@ -14,6 +14,7 @@ import {
   type ConsortiumDetail,
   type ConsortiumSettings,
 } from '../../../api/consortium-api'
+import { t } from '@/i18n'
 
 function SharedResourcesTab({
   token,
@@ -41,9 +42,9 @@ function SharedResourcesTab({
       const updated = await updateConsortiumSettings(token, selectedConsortium.id, formData)
       setSettings(updated)
       setIsEditing(false)
-      toast.success('Settings updated')
+      toast.success(t('toast.settingsUpdated'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update settings')
+      toast.error(err instanceof Error ? err.message : t('toast.adminSiteSettings.failedToUpdateSettings'))
     } finally {
       setIsSubmitting(false)
     }

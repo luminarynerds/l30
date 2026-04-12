@@ -23,6 +23,7 @@ import {
   type AuthorUpdateResponse,
 } from '@/api/domains/content/indie-engagement-api'
 import toast from 'react-hot-toast'
+import { t } from '@/i18n'
 
 interface AuthorUpdateCardProps {
   update: AuthorUpdateResponse
@@ -80,7 +81,7 @@ export default function AuthorUpdateCard({
     onError: () => {
       setReacted(reacted)
       setReactionCount(update.reaction_count)
-      toast.error('Could not update reaction')
+      toast.error(t('toast.indie.couldNotUpdateReaction'))
     },
     onSuccess: () => {
       onReact?.(update.id)
@@ -235,7 +236,7 @@ export default function AuthorUpdateCard({
         <button
           onClick={() => {
             if (!user) {
-              toast.error('Sign in to react')
+              toast.error(t('toast.indie.signInToReact'))
               return
             }
             reactMutation.mutate()

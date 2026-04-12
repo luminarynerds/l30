@@ -46,6 +46,7 @@ import ShareButton from '@/components/ShareButton'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 import { getRatingInfo } from '@/utils/content-ratings'
+import { t } from '@/i18n'
 
 function formatGenre(genre: string): string {
   try {
@@ -331,34 +332,34 @@ export default function IndieCatalogPage(): React.ReactElement {
   const borrowMutation = useMutation({
     mutationFn: borrowEbook,
     onSuccess: (data) => {
-      toast.success(`Successfully borrowed "${data.ebook_title}"!`)
+      toast.success(t('toast.indieCatalog.successfullyBorrowedEbooktitle', { ebooktitle: data.ebook_title }))
       queryClient.invalidateQueries({ queryKey: ['indie-catalog'] })
       queryClient.invalidateQueries({ queryKey: ['active-borrows'] })
     },
     onError: (error: unknown) => {
-      toast.error(error instanceof Error ? error.message : 'Failed to borrow ebook')
+      toast.error(error instanceof Error ? error.message : t('toast.indie.failedToBorrowEbook'))
     },
   })
 
   const waitlistMutation = useMutation({
     mutationFn: joinWaitlist,
     onSuccess: (data) => {
-      toast.success(`Added to waitlist for "${data.ebook_title}" (position ${data.position})`)
+      toast.success(t('toast.indieCatalog.addedToWaitlistForEbooktitle', { ebooktitle: data.ebook_title, position: data.position }))
     },
     onError: (error: unknown) => {
-      toast.error(error instanceof Error ? error.message : 'Failed to join waitlist')
+      toast.error(error instanceof Error ? error.message : t('toast.indie.failedToJoinWaitlist'))
     },
   })
 
   const preorderHoldMutation = useMutation({
     mutationFn: (ebookId: number) => placePreorderHold(ebookId),
     onSuccess: (data) => {
-      toast.success(`${data.message}`)
+      toast.success(t('toast.indieCatalog.message', { message: data.message }))
       queryClient.invalidateQueries({ queryKey: ['indie-preorders'] })
       queryClient.invalidateQueries({ queryKey: ['indie-catalog'] })
     },
     onError: (error: unknown) => {
-      toast.error(error instanceof Error ? error.message : 'Failed to place hold')
+      toast.error(error instanceof Error ? error.message : t('toast.holdFailed'))
     },
   })
 
@@ -550,7 +551,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       </div>
 
       {/* Search */}
-      <form onSubmit={handleSearch} role="search" aria-label="Search indie eBooks" className="max-w-2xl mx-auto">
+      <form onSubmit={handleSearch} role="search" aria-label={t('aria.indieCatalog.searchIndieEbooks')} className="max-w-2xl mx-auto">
         <div className="flex gap-2 flex-wrap sm:flex-nowrap">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
@@ -558,8 +559,8 @@ export default function IndieCatalogPage(): React.ReactElement {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search indie eBooks..."
-              aria-label="Search indie eBooks"
+              placeholder={t('placeholder.indieCatalog.searchIndieEbooks')}
+              aria-label={t('aria.indieCatalog.searchIndieEbooks')}
               className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             />
           </div>

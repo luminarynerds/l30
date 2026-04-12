@@ -4,7 +4,7 @@ import { Plus, Search, Edit2, Trash2, X, Loader2, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { listStaff, createStaffMember, updateStaffMember, deleteStaffMember, type StaffMember } from '../api/api'
 import ConfirmDialog from '../components/ConfirmDialog'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 const ROLES = ['staff', 'admin', 'LIBRARIAN', 'CIRCULATION', 'CATALOGING', 'REFERENCE']
@@ -30,7 +30,7 @@ export default function StaffManagementPage(): React.ReactElement {
 
   useEffect(() => {
     if (!user || !['admin', 'super_admin'].includes(user.role)) {
-      toast.error('Admin access required')
+      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       return
     }
     loadStaff()
@@ -44,7 +44,7 @@ export default function StaffManagementPage(): React.ReactElement {
       const result = await listStaff(token, 1, 100, searchQuery ? { search: searchQuery } : undefined)
       setStaff(result.staff || [])
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : 'Failed to load staff')
+      toast.error(_err instanceof Error ? _err.message : t('toast.staffManagement.failedToLoadStaff'))
     } finally {
       setIsLoading(false)
     }
@@ -79,15 +79,15 @@ export default function StaffManagementPage(): React.ReactElement {
     try {
       if (editingId) {
         await updateStaffMember(token, editingId, formData)
-        toast.success('Staff member updated')
+        toast.success(t('toast.staffManagement.staffMemberUpdated'))
       } else {
         await createStaffMember(token, formData)
-        toast.success('Staff member added')
+        toast.success(t('toast.staffManagement.staffMemberAdded'))
       }
       setShowForm(false)
       loadStaff()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : 'Failed to save')
+      toast.error(_err instanceof Error ? _err.message : t('toast.saveFailed'))
     } finally {
       setIsSubmitting(false)
     }
@@ -98,11 +98,11 @@ export default function StaffManagementPage(): React.ReactElement {
 
     try {
       await deleteStaffMember(token, id)
-      toast.success('Staff member deleted')
+      toast.success(t('toast.staffManagement.staffMemberDeleted'))
       setDeleteStaffConfirm(null)
       loadStaff()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : 'Failed to delete')
+      toast.error(_err instanceof Error ? _err.message : t('toast.deleteFailed'))
     }
   }
 
@@ -130,7 +130,7 @@ export default function StaffManagementPage(): React.ReactElement {
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6">
           <div className="flex gap-2">
-            <input type="text" placeholder={t('staffManagement.searchByNameOrEmail')} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search staff" className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+            <input type="text" placeholder={t('staffManagement.searchByNameOrEmail')} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label={t('aria.staffManagement.searchStaff')} className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
             <button onClick={handleSearch} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2">
               <Search className="w-5 h-5" />
               Search
@@ -206,7 +206,7 @@ export default function StaffManagementPage(): React.ReactElement {
               <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingId ? 'Edit Staff Member' : 'Add Staff Member'}
               </h2>
-              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full" aria-label="Close">
+              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full" aria-label={t('aria.authModals.close')}>
                 <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
               </button>
             </div>
@@ -238,7 +238,7 @@ export default function StaffManagementPage(): React.ReactElement {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Department</label>
-                  <input type="text" value={formData.department} onChange={(e) => setFormData({ ...formData, department: e.target.value })} placeholder="e.g., Circulation" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <input type="text" value={formData.department} onChange={(e) => setFormData({ ...formData, department: e.target.value })} placeholder={t('placeholder.staffManagement.egCirculation')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
                 </div>
               </div>
               <div className="flex items-center gap-2">

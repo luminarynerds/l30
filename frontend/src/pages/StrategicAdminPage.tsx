@@ -11,7 +11,7 @@ import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { CommentCountBadge } from "../components/StrategicComments";
 import RichTextEditor, { RichTextDisplay } from "../components/RichTextEditor";
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 interface TimelineEvent {
@@ -565,7 +565,7 @@ export default function StrategicAdminPage() {
                 value={planForm.title}
                 onChange={(e) => setPlanForm({ ...planForm, title: e.target.value })}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                placeholder="2025-2028 Strategic Plan"
+                placeholder={t('placeholder.strategicAdmin.20252028StrategicPlan')}
               />
             </div>
             <div>
@@ -674,7 +674,7 @@ export default function StrategicAdminPage() {
                 value={newValue}
                 onChange={(e) => setNewValue(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addValue()}
-                placeholder="Add a value..."
+                placeholder={t('placeholder.strategicAdmin.addAValue')}
                 className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
               />
               <button
@@ -704,7 +704,7 @@ export default function StrategicAdminPage() {
                   value={planForm.hero_image_url || ""}
                   onChange={(e) => setPlanForm({ ...planForm, hero_image_url: e.target.value })}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                  placeholder="/images/history/library-modern.jpg"
+                  placeholder={t('placeholder.strategicAdmin.imageshistorylibrarymodernjpg')}
                 />
               </div>
 
@@ -945,7 +945,7 @@ export default function StrategicAdminPage() {
                     value={editingEvent.title}
                     onChange={(e) => setEditingEvent({ ...editingEvent, title: e.target.value })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                    placeholder="e.g., Library Founded"
+                    placeholder={t('placeholder.strategicAdmin.egLibraryFounded')}
                   />
                 </div>
               </div>
@@ -966,7 +966,7 @@ export default function StrategicAdminPage() {
                     value={editingEvent.image_url || ""}
                     onChange={(e) => setEditingEvent({ ...editingEvent, image_url: e.target.value })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                    placeholder="/images/history/..."
+                    placeholder={t('placeholder.strategicAdmin.imageshistory')}
                   />
                 </div>
               </div>
@@ -1132,7 +1132,7 @@ export default function StrategicAdminPage() {
                       value={editingGoal.category || ""}
                       onChange={(e) => setEditingGoal({ ...editingGoal, category: e.target.value })}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                      placeholder="Community, Technology, etc."
+                      placeholder={t('placeholder.strategicAdmin.communityTechnologyEtc')}
                     />
                   </div>
                   <div>
@@ -1228,7 +1228,7 @@ export default function StrategicAdminPage() {
                     value={editingMilestone.title}
                     onChange={(e) => setEditingMilestone({ ...editingMilestone, title: e.target.value })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                    placeholder="e.g., 1000 New Library Cards!"
+                    placeholder={t('placeholder.strategicAdmin.eg1000NewLibrary')}
                   />
                 </div>
                 <div>
@@ -1237,7 +1237,7 @@ export default function StrategicAdminPage() {
                     value={editingMilestone.celebration_text || ""}
                     onChange={(value) => setEditingMilestone({ ...editingMilestone, celebration_text: value })}
                     rows={3}
-                    placeholder="Public celebration message..."
+                    placeholder={t('placeholder.strategicAdmin.publicCelebrationMessage')}
                   />
                 </div>
                 <div>
@@ -1246,7 +1246,7 @@ export default function StrategicAdminPage() {
                     value={editingMilestone.impact_story || ""}
                     onChange={(value) => setEditingMilestone({ ...editingMilestone, impact_story: value })}
                     rows={4}
-                    placeholder="Community impact narrative..."
+                    placeholder={t('placeholder.strategicAdmin.communityImpactNarrative')}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -1279,7 +1279,7 @@ export default function StrategicAdminPage() {
                     value={editingMilestone.photo_url || ""}
                     onChange={(e) => setEditingMilestone({ ...editingMilestone, photo_url: e.target.value })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                    placeholder="/images/milestones/..."
+                    placeholder={t('placeholder.strategicAdmin.imagesmilestones')}
                   />
                 </div>
                 <div className="flex gap-6">

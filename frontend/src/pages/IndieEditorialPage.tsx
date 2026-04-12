@@ -10,6 +10,7 @@ import { Newspaper, ChevronLeft, ChevronRight, Loader2, AlertCircle, Filter } fr
 import { clsx } from '@/utils/helpers'
 import EditorialFeatureCard from '@/components/indie/EditorialFeatureCard'
 import { getEditorialFeatures, getEditorialTypes, type EditorialFeatureResponse, type EditorialFeatureTypeResponse } from '@/api/domains/content/indie-engagement-api'
+import { t } from '@/i18n'
 
 export default function IndieEditorialPage(): React.ReactElement {
   const [page, setPage] = useState(1)
@@ -73,7 +74,7 @@ export default function IndieEditorialPage(): React.ReactElement {
         {types && types.length > 0 && (
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
-            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream px-3 py-2 focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange" aria-label="Filter by type">
+            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream px-3 py-2 focus:ring-2 focus:ring-lsc-orange focus:border-lsc-orange" aria-label={t('aria.indieEditorial.filterByType')}>
               <option value="">All Types</option>
               {types.filter((t) => t.is_active).map((t) => (<option key={t.slug} value={t.slug}>{t.label}</option>))}
             </select>
@@ -94,11 +95,11 @@ export default function IndieEditorialPage(): React.ReactElement {
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-4 pt-4">
-          <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className={clsx('flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors', page <= 1 ? 'text-lsc-dark/30 dark:text-lsc-cream/60 cursor-not-allowed' : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700')} aria-label="Previous page">
+          <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className={clsx('flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors', page <= 1 ? 'text-lsc-dark/30 dark:text-lsc-cream/60 cursor-not-allowed' : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700')} aria-label={t('aria.account.previousPage')}>
             <ChevronLeft className="w-4 h-4" /> Previous
           </button>
           <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Page {page} of {totalPages}</span>
-          <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className={clsx('flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors', page >= totalPages ? 'text-lsc-dark/30 dark:text-lsc-cream/60 cursor-not-allowed' : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700')} aria-label="Next page">
+          <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className={clsx('flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors', page >= totalPages ? 'text-lsc-dark/30 dark:text-lsc-cream/60 cursor-not-allowed' : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700')} aria-label={t('aria.account.nextPage')}>
             Next <ChevronRight className="w-4 h-4" />
           </button>
         </div>

@@ -16,7 +16,7 @@ import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
 import toast from 'react-hot-toast';
 import { addToRecentlyViewed, setLastLesson } from '../services/learning-storage';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Security: Strict DOMPurify config to limit XSS attack surface
 const DOMPURIFY_CONFIG = {
@@ -304,7 +304,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
                   value={fillBlankAnswers[blank.id] || ''}
                   onChange={e => setFillBlankAnswers(prev => ({ ...prev, [blank.id]: e.target.value }))}
                   className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-                  placeholder="Type your answer..."
+                  placeholder={t('placeholder.lessonViewer.typeYourAnswer')}
                 />
               )}
             </div>
@@ -555,7 +555,7 @@ export default function LessonViewerPage() {
       setFeedbackSubmitted(true);
       setShowFeedback(false);
       const isReport = !['helpful', 'not_helpful'].includes(type);
-      toast.success(isReport ? 'Issue reported. Thank you!' : 'Thanks for your feedback!');
+      toast.success(isReport ? t('toast.lessonViewer.issueReportedThankYou') : t('toast.lessonViewer.thanksForYourFeedback'));
     } catch (err) {
       Sentry.captureException(err);
       toast.error(t('lessonViewer.unableToSubmitFeedbackPlease'));
@@ -651,7 +651,7 @@ export default function LessonViewerPage() {
             <button
               onClick={() => setShowKeyboardHelp(true)}
               className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-lg"
-              aria-label="Keyboard shortcuts"
+              aria-label={t('aria.lessonViewer.keyboardShortcuts')}
               title="Keyboard shortcuts (?)"
             >
               <Keyboard aria-hidden="true" className="w-5 h-5" />

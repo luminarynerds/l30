@@ -21,7 +21,7 @@ import {
   getFAQs,
   type KnowledgeBaseEntry,
 } from '@/api/knowledge-base-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const ENTRY_TYPES = [
   { value: 'faq', label: 'FAQ', icon: HelpCircle },
@@ -125,8 +125,8 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setPage(1) }}
-                placeholder="Search knowledge base..."
-                aria-label="Search knowledge base"
+                placeholder={t('placeholder.adminLibraryAgents.searchKnowledgeBase')}
+                aria-label={t('aria.adminLibraryAgents.searchKnowledgeBase')}
                 className="w-full pl-12 pr-4 py-3 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               />
             </div>
@@ -184,7 +184,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {/* Articles Grid */}
             {loadingEntries ? (
-              <div className="flex items-center justify-center h-64" role="status" aria-label="Loading articles">
+              <div className="flex items-center justify-center h-64" role="status" aria-label={t('aria.knowledgeBase.loadingArticles')}>
                 <Loader2 aria-hidden="true" className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : (
@@ -321,14 +321,14 @@ export default function KnowledgeBasePage(): React.ReactElement {
                   type="text"
                   value={readAlikeSearch.title}
                   onChange={(e) => setReadAlikeSearch({ ...readAlikeSearch, title: e.target.value })}
-                  placeholder="Book title..."
+                  placeholder={t('placeholder.knowledgeBase.bookTitle')}
                   className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                 />
                 <input
                   type="text"
                   value={readAlikeSearch.author}
                   onChange={(e) => setReadAlikeSearch({ ...readAlikeSearch, author: e.target.value })}
-                  placeholder="Author name..."
+                  placeholder={t('placeholder.knowledgeBase.authorName')}
                   className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                 />
               </div>
@@ -380,7 +380,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                   </span>
                   <span className="text-sm text-earth-600 dark:text-earth-300">{selectedEntry.category}</span>
                 </div>
-                <button onClick={() => setSelectedEntry(null)} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200" aria-label="Close dialog">
+                <button onClick={() => setSelectedEntry(null)} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200" aria-label={t('aria.responseComposerDialog.closeDialog')}>
                   <X aria-hidden="true" className="w-5 h-5" />
                 </button>
               </div>

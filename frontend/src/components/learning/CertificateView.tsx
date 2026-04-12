@@ -15,7 +15,7 @@ import { Download, Share2, Eye, Copy, CheckCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface CertificateViewProps {
   courseId: number;
@@ -71,7 +71,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
       await learningAPI.downloadCertificatePDF(courseId);
       toast.success(t('components.learning.certificateView.yourCertificatePdfIsDownloading'));
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Failed to download certificate');
+      toast.error(error instanceof Error ? error.message : t('toast.learning.failedToDownloadCertificate'));
     } finally {
       setDownloading(false);
     }

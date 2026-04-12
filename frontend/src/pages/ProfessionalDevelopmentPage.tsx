@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
 
@@ -150,7 +150,7 @@ export default function ProfessionalDevelopmentPage() {
         if (module.quizItems) {
           setQuizAnswers(new Array(module.quizItems.length).fill(''))
         }
-        toast.success(`Started: ${module.title}`)
+        toast.success(t('toast.professionalDevelopment.startedTitle', { title: module.title }))
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -186,7 +186,7 @@ export default function ProfessionalDevelopmentPage() {
       if (response.ok) {
         setQuizScore(finalScore)
         setQuizSubmitted(true)
-        toast.success(`Module completed with score: ${finalScore.toFixed(1)}%`)
+        toast.success(t('toast.professionalDevelopment.moduleCompletedWithScoreTofixed1', { toFixed1: finalScore.toFixed(1) }))
         setTimeout(() => {
           setShowModuleModal(false)
           setQuizSubmitted(false)

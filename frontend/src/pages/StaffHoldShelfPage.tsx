@@ -19,7 +19,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from "@/lib/api-client"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface PullListItem {
   hold_id: number
@@ -143,7 +143,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -183,7 +183,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
         }
       }
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to load pull list")
+      toast.error(err instanceof Error ? err.message : t('toast.staffHoldShelf.failedToLoadPullList'))
     } finally {
       setIsLoading(false)
     }
@@ -199,7 +199,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
       )
       setExpiringHolds(response)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to load expiring holds")
+      toast.error(err instanceof Error ? err.message : t('toast.staffHoldShelf.failedToLoadExpiringHolds'))
     } finally {
       setIsLoading(false)
     }
@@ -227,11 +227,11 @@ export default function StaffHoldShelfPage(): React.ReactElement {
       )
       toast.success(t('staffHoldShelf.holdMarkedAsNotPicked'))
       if (response.next_hold_promoted) {
-        toast.success(`Queue advanced to: ${response.next_hold?.patron_name}`)
+        toast.success(t('toast.staffHoldShelf.queueAdvancedToPatronname', { patronname: response.next_hold?.patron_name }))
       }
       await loadPullList()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to mark hold")
+      toast.error(err instanceof Error ? err.message : t('toast.staffHoldShelf.failedToMarkHold'))
     } finally {
       setProcessingHoldId(null)
     }
@@ -255,7 +255,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
         await loadPullList()
       }
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to re-queue hold")
+      toast.error(err instanceof Error ? err.message : t('toast.staffHoldShelf.failedToRequeueHold'))
     } finally {
       setProcessingHoldId(null)
     }
@@ -273,10 +273,10 @@ export default function StaffHoldShelfPage(): React.ReactElement {
           headers: { Authorization: `Bearer ${token}` },
         }
       )
-      toast.success(`Assigned shelf slots to ${response.assigned_count} holds`)
+      toast.success(t('toast.staffHoldShelf.assignedShelfSlotsToAssignedcount', { assignedcount: response.assigned_count }))
       await loadPullList()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to batch assign slots")
+      toast.error(err instanceof Error ? err.message : t('toast.staffHoldShelf.failedToBatchAssignSlots'))
     } finally {
       setBatchAssigning(false)
     }
@@ -371,7 +371,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
         printWindow.print()
       }
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to print slip")
+      toast.error(err instanceof Error ? err.message : t('toast.staffHoldShelf.failedToPrintSlip'))
     }
   }
 

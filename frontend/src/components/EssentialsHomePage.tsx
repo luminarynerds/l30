@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
@@ -106,7 +106,7 @@ export default function EssentialsHomePage() {
               <button
                 type="submit"
                 className="px-5 py-3 bg-[#A86060] hover:bg-[#A53D22] text-white font-medium text-sm rounded-r-xl transition-colors focus-visible:outline-2 focus-visible:outline-[#A86060] focus-visible:outline-offset-2"
-                aria-label="Search"
+                aria-label={t('aria.essentialsHomePage.search')}
               >
                 <Search className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -118,7 +118,7 @@ export default function EssentialsHomePage() {
       {/* Main content: dense, useful links */}
       <div className="max-w-3xl mx-auto px-4 py-8 sm:py-12">
         {/* Quick actions as a simple list with borders */}
-        <nav aria-label="Quick actions">
+        <nav aria-label={t('aria.essentialsHomePage.quickActions')}>
           <div className="border border-[#E2E2DE] dark:border-[#333330] divide-y divide-[#E2E2DE] dark:divide-[#333330] rounded-xl overflow-hidden">
             <a
               href="/catalog"

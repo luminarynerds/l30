@@ -38,7 +38,7 @@ import {
   type BulkWaiveFinesResponse,
   type BulkNotificationResponse,
 } from '@/api/staff-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // ==================== Types ====================
 
@@ -485,7 +485,7 @@ export default function BulkPatronOperations({
                   type="text"
                   value={waiveFinesReason}
                   onChange={(e) => setWaiveFinesReason(e.target.value)}
-                  placeholder="e.g., Amnesty Day, System error, etc."
+                  placeholder={t('placeholder.staff.egAmnestyDaySystem')}
                   className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -598,7 +598,7 @@ export default function BulkPatronOperations({
                   type="text"
                   value={notificationData.subject}
                   onChange={(e) => setNotificationData(prev => ({ ...prev, subject: e.target.value }))}
-                  placeholder="Notification subject..."
+                  placeholder={t('placeholder.staff.notificationSubject')}
                   className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -615,7 +615,7 @@ export default function BulkPatronOperations({
                   id="notification-message"
                   value={notificationData.message}
                   onChange={(e) => setNotificationData(prev => ({ ...prev, message: e.target.value }))}
-                  placeholder="Enter your message..."
+                  placeholder={t('placeholder.staff.enterYourMessage')}
                   rows={4}
                   className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                 />

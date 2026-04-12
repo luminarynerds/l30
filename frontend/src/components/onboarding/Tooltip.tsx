@@ -12,6 +12,7 @@ import { useState, useEffect, useRef, useCallback, ReactNode } from 'react';
 import { X, Lightbulb } from 'lucide-react';
 import { useOnboarding } from '../../contexts/OnboardingContext';
 import clsx from 'clsx';
+import { t } from '@/i18n'
 
 type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
 
@@ -136,7 +137,7 @@ export default function Tooltip({
               <button
                 onClick={handleDismiss}
                 className="p-1 hover:bg-white dark:bg-earth-800/20 rounded-full transition-colors"
-                aria-label="Dismiss tip"
+                aria-label={t('aria.onboarding.dismissTip')}
               >
                 <X className="w-4 h-4" />
               </button>

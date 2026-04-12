@@ -18,7 +18,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface ServicePriority {
   id: number
@@ -414,7 +414,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                     type="text"
                     value={form.service_name}
                     onChange={(e) => setForm({ ...form, service_name: e.target.value })}
-                    placeholder="e.g., Circulation System"
+                    placeholder={t('placeholder.emergencyOperationsServicePriority.egCirculationSystem')}
                     className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   />
                 </div>
@@ -441,7 +441,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
                 <textarea
                   value={form.service_description}
                   onChange={(e) => setForm({ ...form, service_description: e.target.value })}
-                  placeholder="Describe the service..."
+                  placeholder={t('placeholder.emergencyOperationsServicePriority.describeTheService')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                   rows={2}
                 />

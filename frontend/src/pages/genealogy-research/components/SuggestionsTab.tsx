@@ -5,7 +5,7 @@ import {
   Globe,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function GuidanceTab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
@@ -41,7 +41,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
       setGenerating(true)
       const { guidanceApi } = await import('@/api/genealogy-research-api')
       const newSuggestions = await guidanceApi.generate(projectId)
-      toast.success(`Generated ${newSuggestions.length} new suggestions`)
+      toast.success(t('toast.suggestionsTab.generatedLengthNewSuggestions', { length: newSuggestions.length }))
       loadSuggestions()
     } catch {
       toast.error(t('genealogyResearchPageContent.failedToGenerateSuggestions'))
@@ -56,7 +56,7 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
       await guidanceApi.dismiss(projectId, id)
       setSuggestions(prev => prev.filter(s => s.id !== id))
     } catch {
-      toast.error('Failed to dismiss')
+      toast.error(t('toast.suggestionsTab.failedToDismiss'))
     }
   }
 
@@ -65,9 +65,9 @@ export default function GuidanceTab({ projectId }: { projectId: number }) {
       const { guidanceApi } = await import('@/api/genealogy-research-api')
       await guidanceApi.complete(projectId, id)
       setSuggestions(prev => prev.filter(s => s.id !== id))
-      toast.success('Marked as completed')
+      toast.success(t('toast.suggestionsTab.markedAsCompleted'))
     } catch {
-      toast.error('Failed to complete')
+      toast.error(t('toast.suggestionsTab.failedToComplete'))
     }
   }
 

@@ -14,7 +14,7 @@ import {
   Timer,
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface SchedulerConfig {
   scheduler_enabled: boolean;
   scheduler_timezone: string;
@@ -104,7 +104,7 @@ export default function AdminSchedulerSettingsPage() {
       toast.success(t('admin.adminSchedulerSettings.schedulerSettingsUpdatedSuccessfully'));
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update scheduler settings');
+      toast.error(err.response?.data?.detail || t('toast.adminSchedulerSettings.failedToUpdateSchedulerSettings'));
     } finally {
       setSaving(false);
     }
@@ -352,7 +352,7 @@ export default function AdminSchedulerSettingsPage() {
                 type="email"
                 value={config.job_alert_email}
                 onChange={(e) => handleStringChange('job_alert_email', e.target.value)}
-                placeholder="admin@library.com"
+                placeholder={t('placeholder.adminSchedulerSettings.adminlibrarycom')}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{t('admin.adminSchedulerSettings.fallsBackToSystemFrom')}</p>

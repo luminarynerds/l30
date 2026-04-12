@@ -10,7 +10,7 @@ import {
   Users, BookOpen, Clock, Shield, Loader2, Info
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 interface SystemLimitsConfig {
   // Age & Compliance
   coppa_age_threshold: number;
@@ -249,7 +249,7 @@ export default function AdminSystemLimitsPage() {
       await fetchLimits();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || 'Failed to update system limits');
+      toast.error(err.response?.data?.detail || t('toast.adminSystemLimits.failedToUpdateSystemLimits'));
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setSaving(false);

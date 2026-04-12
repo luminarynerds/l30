@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { API_BASE } from "@/api/types"
+import { t } from '@/i18n'
 
 interface FundSummary {
   total_allocated: number
@@ -107,7 +108,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       const json: DashboardData = await res.json()
       setData(json)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load dashboard")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadDashboard'))
     } finally {
       setLoading(false)
     }

@@ -39,6 +39,7 @@ import {
   runComplianceScan,
 } from '@/api/unified-compliance-api';
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 type Tab = 'overview' | 'violations' | 'incidents' | 'audit-trail' | 'reports';
 
@@ -131,12 +132,10 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
     setIsScanning(true);
     try {
       const result = await runComplianceScan();
-      toast.success(
-        `Scan complete: ${result.violations_found} violation(s) found`
-      );
+      toast.success(t('toast.unifiedComplianceAudit.scanCompleteViolationsfoundViolationsFound', { violationsfound: result.violations_found }));
       await fetchDashboard();
     } catch (_err: unknown) {
-      toast.error('Compliance scan failed');
+      toast.error(t('toast.unifiedComplianceAudit.complianceScanFailed'));
     } finally {
       setIsScanning(false);
     }

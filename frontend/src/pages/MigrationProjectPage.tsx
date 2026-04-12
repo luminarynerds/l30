@@ -23,6 +23,7 @@ import {
   migrationProjectApi,
   type MigrationProjectData,
 } from '@/api/migration-project-api'
+import { t } from '@/i18n'
 
 // ── Constants ─────────────────────────────────────────────────────────────
 
@@ -299,7 +300,7 @@ export default function MigrationProjectPage() {
                       type="text"
                       value={formName}
                       onChange={e => setFormName(e.target.value)}
-                      placeholder="e.g., Springfield Public Library Migration"
+                      placeholder={t('placeholder.migrationProject.egSpringfieldPublicLibrary')}
                       className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                     />
                   </div>
@@ -335,7 +336,7 @@ export default function MigrationProjectPage() {
                       type="number"
                       value={formCatalogSize}
                       onChange={e => setFormCatalogSize(e.target.value)}
-                      placeholder="e.g., 50000"
+                      placeholder={t('placeholder.migrationProject.eg50000')}
                       className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                     />
                   </div>
@@ -347,7 +348,7 @@ export default function MigrationProjectPage() {
                       type="number"
                       value={formPatronCount}
                       onChange={e => setFormPatronCount(e.target.value)}
-                      placeholder="e.g., 15000"
+                      placeholder={t('placeholder.migrationProject.eg15000')}
                       className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                     />
                   </div>

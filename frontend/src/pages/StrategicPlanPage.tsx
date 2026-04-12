@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import api from "../api/api";
 import toast from "react-hot-toast";
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Metric {
   name: string;
@@ -158,7 +158,7 @@ export default function StrategicPlanPage() {
         progress: progressUpdate.progress,
         note: progressUpdate.note
       });
-      toast.success("Progress updated");
+      toast.success(t('toast.strategicPlan.progressUpdated'));
       setShowProgressModal(false);
       fetchData();
     } catch (_err) {
@@ -173,7 +173,7 @@ export default function StrategicPlanPage() {
         ...newGoal,
         target_date: newGoal.target_date || null
       });
-      toast.success("Goal created");
+      toast.success(t('toast.strategicPlan.goalCreated'));
       setShowNewGoal(false);
       setNewGoal({ title: "", description: "", category: "", target_date: "", owner: "", priority: 3 });
       fetchData();
@@ -185,7 +185,7 @@ export default function StrategicPlanPage() {
   const updateGoalStatus = async (goalId: number, status: string) => {
     try {
       await api.put(`${API_BASE}/strategic/goals/${goalId}`, { status });
-      toast.success("Status updated");
+      toast.success(t('toast.adminMaterialCosts.statusUpdated'));
       fetchData();
     } catch (_err) {
       toast.error(t('strategicPlan.failedToUpdateStatus'));
@@ -196,7 +196,7 @@ export default function StrategicPlanPage() {
     if (!confirm("Delete this goal?")) return;
     try {
       await api.delete(`${API_BASE}/strategic/goals/${goalId}`);
-      toast.success("Goal deleted");
+      toast.success(t('toast.strategicPlan.goalDeleted'));
       fetchData();
     } catch (_err) {
       toast.error(t('strategicPlan.failedToDeleteGoal'));
@@ -512,7 +512,7 @@ export default function StrategicPlanPage() {
                   onChange={(e) => setProgressUpdate({ ...progressUpdate, note: e.target.value })}
                   rows={3}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown"
-                  placeholder="What was accomplished?"
+                  placeholder={t('placeholder.strategicPlan.whatWasAccomplished')}
                 />
               </div>
             </div>
@@ -547,7 +547,7 @@ export default function StrategicPlanPage() {
                   value={newGoal.title}
                   onChange={(e) => setNewGoal({ ...newGoal, title: e.target.value })}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown"
-                  placeholder="e.g., Increase youth program attendance"
+                  placeholder={t('placeholder.strategicPlan.egIncreaseYouthProgram')}
                 />
               </div>
               <div>
@@ -567,7 +567,7 @@ export default function StrategicPlanPage() {
                     value={newGoal.category}
                     onChange={(e) => setNewGoal({ ...newGoal, category: e.target.value })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown"
-                    placeholder="e.g., Community"
+                    placeholder={t('placeholder.strategicPlan.egCommunity')}
                   />
                 </div>
                 <div>
@@ -602,7 +602,7 @@ export default function StrategicPlanPage() {
                     value={newGoal.owner}
                     onChange={(e) => setNewGoal({ ...newGoal, owner: e.target.value })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown"
-                    placeholder="Who's responsible?"
+                    placeholder={t('placeholder.strategicPlan.whosResponsible')}
                   />
                 </div>
               </div>

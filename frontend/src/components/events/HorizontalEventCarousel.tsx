@@ -11,6 +11,7 @@ import { getCategoryColorClasses, getCategoryDisplayName } from '@/pages/events/
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { ShareButton } from '@/components/ShareButton'
 import EventImagePlaceholder from '@/pages/events/components/EventImagePlaceholder'
+import { t } from '@/i18n'
 
 interface HorizontalEventCarouselProps {
   events: Event[]
@@ -181,13 +182,13 @@ export default function HorizontalEventCarousel({
   if (events.length === 0) return null
 
   return (
-    <div className="relative" role="region" aria-label="Recommended events carousel">
+    <div className="relative" role="region" aria-label={t('aria.events.recommendedEventsCarousel')}>
       {/* Left arrow */}
       {canScrollLeft && (
         <button
           onClick={() => scroll('left')}
           className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -ml-3"
-          aria-label="Scroll left"
+          aria-label={t('aria.events.scrollLeft')}
         >
           <ChevronLeft className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -198,7 +199,7 @@ export default function HorizontalEventCarousel({
         <button
           onClick={() => scroll('right')}
           className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -mr-3"
-          aria-label="Scroll right"
+          aria-label={t('aria.events.scrollRight')}
         >
           <ChevronRight className="w-5 h-5" aria-hidden="true" />
         </button>

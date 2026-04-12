@@ -15,10 +15,11 @@ import {
   type Delivery,
   type UpcomingDeliveriesInfo,
 } from "@/api/homeDeliveryApi"
-import { useTranslation } from "@/i18n"
+import { useTranslation} from "@/i18n"
 import { clean } from "@/lib/utils"
 import { statusBadge, formatStatus, formatDate } from "./types"
 import { FeedbackForm } from "./FeedbackForm"
+import { t } from '@/i18n'
 
 export function DeliveriesTab() {
   const { t } = useTranslation()
@@ -202,7 +203,7 @@ function DeliveryTimeline({ delivery }: { delivery: Delivery }) {
   }
 
   return (
-    <div className="flex items-center gap-1 overflow-x-auto" aria-label="Delivery progress">
+    <div className="flex items-center gap-1 overflow-x-auto" aria-label={t('aria.deliverySchedule.deliveryProgress')}>
       {steps.map((step, i) => (
         <div key={step.label} className="flex items-center gap-1 shrink-0">
           <div className="flex flex-col items-center">

@@ -9,7 +9,7 @@ import React, { useState, useEffect } from 'react'
 import { Loader2, ChevronDown, CheckCircle2, XCircle, AlertTriangle, ArrowRightLeft } from 'lucide-react'
 import { getSecurityActivity, type SecurityActivityItem } from '@/api/account-security-api'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 function timeAgo(dateStr: string): string {
   const date = new Date(dateStr)
@@ -75,7 +75,7 @@ export const SecurityActivity: React.FC = () => {
   return (
     <div>
       {loading ? (
-        <div className="flex justify-center py-8" role="status" aria-label="Loading security activity">
+        <div className="flex justify-center py-8" role="status" aria-label={t('aria.account.loadingSecurityActivity')}>
           <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
         </div>
       ) : error ? (

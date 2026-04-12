@@ -17,7 +17,8 @@ import type {
   KnowledgeBaseEntry,
 } from '../api/library-agents-api'
 import { useAuth } from '../contexts/AuthContext'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
+import { t } from '@/i18n'
 
 // ==================== Types ====================
 
@@ -425,7 +426,7 @@ function ChatModal({
         <button
           onClick={onClose}
           className="absolute right-3 top-3 z-10 p-2 rounded-full bg-earth-100/80 dark:bg-earth-700/80 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
-          aria-label="Close chat"
+          aria-label={t('aria.libraryAgents.closeChat')}
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -637,7 +638,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
-          aria-label="Send message"
+          aria-label={t('aria.bookClubDiscussion.sendMessage')}
           className="px-4 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isLoading ? (
@@ -698,13 +699,13 @@ function KnowledgeBaseSection() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('libraryAgents.searchHoursEventsServices')}
-          aria-label="Search knowledge base"
+          aria-label={t('aria.adminLibraryAgents.searchKnowledgeBase')}
           className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50 text-sm text-earth-700 dark:text-lsc-cream placeholder-earth-400 focus:outline-none focus:border-lsc-orange"
         />
         <button
           type="submit"
           disabled={isSearching || query.length < 2}
-          aria-label="Search"
+          aria-label={t('aria.essentialsHomePage.search')}
           className="px-4 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isSearching ? (
@@ -732,7 +733,7 @@ function KnowledgeBaseSection() {
             >
               <div className="flex items-start gap-2">
                 {entry.is_frequently_asked && (
-                  <Star className="w-3.5 h-3.5 text-lsc-orange flex-shrink-0 mt-0.5" aria-label="Frequently asked" />
+                  <Star className="w-3.5 h-3.5 text-lsc-orange flex-shrink-0 mt-0.5" aria-label={t('aria.adminLibraryAgents.frequentlyAsked')} />
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-earth-700 dark:text-lsc-cream">

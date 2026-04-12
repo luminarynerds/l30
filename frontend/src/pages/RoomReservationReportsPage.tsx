@@ -41,7 +41,7 @@ import {
   AccessibleChartWrapper,
 } from "../components/charts/AccessibleChartWrapper"
 import { useRoomReservationColors } from "../hooks/useChartColors"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Local types that match the actual API response structure
 interface RoomUtilizationSummary {
@@ -290,7 +290,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
     }
     setAppliedStartDate(startDate)
     setAppliedEndDate(endDate)
-    toast.success("Filters applied")
+    toast.success(t('toast.circulationReports.filtersApplied'))
   }
 
   const exportToCSV = (data: Record<string, unknown>[], filename: string) => {
@@ -310,7 +310,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
     a.download = filename
     a.click()
     URL.revokeObjectURL(url)
-    toast.success("Report exported")
+    toast.success(t('toast.roomReservationReports.reportExported'))
   }
 
   const exportUtilizationReport = () => {
@@ -371,7 +371,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
             <button
               onClick={fetchData}
               className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
-              aria-label="Refresh reports"
+              aria-label={t('aria.roomReservationReports.refreshReports')}
             >
               <RefreshCw aria-hidden="true" className="w-4 h-4" />
               Refresh
@@ -492,7 +492,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                 <button
                   onClick={exportUtilizationReport}
                   className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
-                  aria-label="Export utilization report"
+                  aria-label={t('aria.roomReservationReports.exportUtilizationReport')}
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export
@@ -646,7 +646,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                   <button
                     onClick={exportNoShowReport}
                     className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
-                    aria-label="Export no-show report"
+                    aria-label={t('aria.roomReservationReports.exportNoshowReport')}
                   >
                     <Download aria-hidden="true" className="w-4 h-4" />
                     Export

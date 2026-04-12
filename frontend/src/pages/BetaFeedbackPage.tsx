@@ -3,7 +3,7 @@ import { MessageSquare, Bug, Lightbulb, HelpCircle, Heart, Send, CheckCircle } f
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function BetaFeedbackPage() {
   const { t } = useTranslation()
@@ -114,7 +114,7 @@ export default function BetaFeedbackPage() {
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            placeholder="Brief summary..."
+            placeholder={t('placeholder.betaFeedback.briefSummary')}
             maxLength={200}
             required
             className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -149,7 +149,7 @@ export default function BetaFeedbackPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="your@email.com"
+              placeholder={t('placeholder.betaFeedback.youremailcom')}
               className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
           </div>

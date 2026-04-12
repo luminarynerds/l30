@@ -5,7 +5,7 @@ import ConfirmDialog from '../ConfirmDialog'
 import BoardMemberForm from './BoardMemberForm'
 import api from '../../api/api'
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export interface BoardMember {
   id: number
@@ -201,7 +201,7 @@ export default function BoardMembersSection({
           </div>
         ) : (
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)]">
-            <table className="w-full" aria-label="Board members directory">
+            <table className="w-full" aria-label={t('aria.board.boardMembersDirectory')}>
               <thead className="bg-lsc-cream dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
                 <tr>
                   <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">

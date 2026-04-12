@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Author {
   id: number
@@ -57,11 +57,11 @@ export default function AdminIndieAuthorsPage() {
       api.post(`${API_BASE}/indie/admin/authors/${id}/${action}`),
     onSuccess: (_, { action }) => {
       const pastTense: Record<string, string> = { verify: 'verified', suspend: 'suspended', reinstate: 'reinstated' }
-      toast.success(`Author ${pastTense[action] ?? action} successfully`)
+      toast.success(t('toast.adminIndieAuthors.authorPasttenseactionactionSuccessfully', { pastTenseactionaction: pastTense[action] ?? action }))
       queryClient.invalidateQueries({ queryKey: ['indie-admin-authors'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Action failed')
+      toast.error(err instanceof Error ? err.message : t('toast.circulation.actionFailed'))
     },
   })
 
@@ -74,7 +74,7 @@ export default function AdminIndieAuthorsPage() {
 
   const copyId = (id: number) => {
     navigator.clipboard.writeText(String(id))
-    toast.success(`Ebook ID ${id} copied`)
+    toast.success(t('toast.adminIndieAuthors.ebookIdIdCopied', { id: id }))
   }
 
   const statusBadge = (status: string) => {

@@ -31,6 +31,7 @@ import {
   ConfirmationCancelledError,
 } from '../types/undo-actions'
 import { useNeurodivergentUX } from './useNeurodivergentUX'
+import { t } from '@/i18n'
 
 export function useConfirmedAction(): UseConfirmedActionReturn & {
   showConfirm: boolean
@@ -56,9 +57,7 @@ export function useConfirmedAction(): UseConfirmedActionReturn & {
           return await action()
         } catch (error: unknown) {
           Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-          toast.error(
-            error instanceof Error ? error.message : 'Action failed'
-          )
+          toast.error(error instanceof Error ? error.message : t('toast.circulation.actionFailed'))
           return null
         } finally {
           setIsLoading(false)
@@ -84,9 +83,7 @@ export function useConfirmedAction(): UseConfirmedActionReturn & {
             resolve(result)
           } catch (error: unknown) {
             Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-            toast.error(
-              error instanceof Error ? error.message : 'Action failed'
-            )
+            toast.error(error instanceof Error ? error.message : t('toast.circulation.actionFailed'))
             resolve(null)
           } finally {
             setIsLoading(false)

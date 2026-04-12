@@ -6,7 +6,7 @@ import {
   TrendingUp, DollarSign, Users, BookOpen, Shield,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import {
   getReportTypes,
   generateReport,
@@ -75,14 +75,14 @@ export default function UnifiedReportsPage(): React.ReactElement {
       if (selectedFormat === 'json') {
         const data = await generateReport(params)
         setReportData(data as Record<string, unknown>)
-        toast.success('Report generated')
+        toast.success(t('toast.unifiedReports.reportGenerated'))
       } else {
         await downloadReport(params)
-        toast.success(`${selectedFormat.toUpperCase()} download started`)
+        toast.success(t('toast.unifiedReports.touppercaseDownloadStarted', { toUpperCase: selectedFormat.toUpperCase() }))
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(error instanceof Error ? error.message : 'Failed to generate report')
+      toast.error(error instanceof Error ? error.message : t('toast.unifiedReports.failedToGenerateReport'))
     } finally {
       setIsLoading(false)
     }
@@ -91,10 +91,10 @@ export default function UnifiedReportsPage(): React.ReactElement {
   const handleClearCache = useCallback(async () => {
     try {
       const result = await invalidateReportCache(selectedType)
-      toast.success(`Cleared ${result.invalidated} cached entries`)
+      toast.success(t('toast.unifiedReports.clearedInvalidatedCachedEntries', { invalidated: result.invalidated }))
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error('Failed to clear cache')
+      toast.error(t('toast.unifiedReports.failedToClearCache'))
     }
   }, [selectedType])
 
@@ -129,7 +129,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
       </div>
 
       {/* Report Type Selection */}
-      <div role="radiogroup" aria-label="Report type" className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+      <div role="radiogroup" aria-label={t('aria.unifiedReports.reportType')} className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
         {(isTypesLoading ? Object.keys(REPORT_TYPE_CONFIG) as ReportType[] : availableTypes).map((type) => {
           const config = REPORT_TYPE_CONFIG[type]
           if (!config) return null
@@ -162,7 +162,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
       <form
         onSubmit={(e) => { e.preventDefault(); handleGenerate() }}
         className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 mb-8"
-        aria-label="Report filters"
+        aria-label={t('aria.unifiedReports.reportFilters')}
       >
         <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">
           {t('unifiedReports.filters', 'Report Filters')}
@@ -197,7 +197,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
               type="number"
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
-              placeholder="All branches"
+              placeholder={t('placeholder.unifiedReports.allBranches')}
               min={1}
               step={1}
               className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
@@ -242,10 +242,10 @@ export default function UnifiedReportsPage(): React.ReactElement {
                 onClick={() => {
                   setSelectedFormat(fmt)
                   downloadReport({ report_type: selectedType, format: fmt, ...(startDate ? { start_date: startDate } : {}), ...(endDate ? { end_date: endDate } : {}) })
-                    .then(() => toast.success(`${fmt.toUpperCase()} download started`))
+                    .then(() => toast.success(t('toast.unifiedReports.touppercaseDownloadStarted', { toUpperCase: fmt.toUpperCase() })))
                     .catch((err) => {
                       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
-                      toast.error(`Failed to export ${fmt.toUpperCase()}`)
+                      toast.error(t('toast.unifiedReports.failedToExportTouppercase', { toUpperCase: fmt.toUpperCase() }))
                     })
                 }}
                 className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"

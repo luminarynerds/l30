@@ -7,6 +7,7 @@
 import React from 'react'
 import { AlertCircle, HelpCircle, CheckCircle, Info, X } from 'lucide-react'
 import { clsx } from '../utils/helpers'
+import { t } from '@/i18n'
 
 export type ContextualHelpType = 'stuck' | 'info' | 'success' | 'tip'
 
@@ -198,7 +199,7 @@ export function ContextualHelp({
             'flex-shrink-0 p-1 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-current',
             'hover:bg-black/10 dark:hover:bg-white dark:bg-earth-800/10'
           )}
-          aria-label="Dismiss help message"
+          aria-label={t('aria.contextualHelp.dismissHelpMessage')}
           title="Dismiss"
         >
           <X className={clsx('w-4 h-4', styles.icon)} aria-hidden="true" />

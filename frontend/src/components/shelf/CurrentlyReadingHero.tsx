@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import ProgressBar from './ProgressBar'
 import TagInput from './TagInput'
 import type { ReadingStatusRecord } from '@/api/domains/content/reading-status-api'
+import { t } from '@/i18n'
 
 interface CurrentlyReadingHeroProps {
   activeFilters?: string[]
@@ -33,7 +34,7 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
 
   if (currentlyReading.length === 0) {
     return (
-      <section aria-label="Currently reading" className="mb-8">
+      <section aria-label={t('aria.shelf.currentlyReading')} className="mb-8">
         <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
           Currently Reading
         </h2>
@@ -70,7 +71,7 @@ export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] 
   }
 
   return (
-    <section aria-label="Currently reading" className="mb-8">
+    <section aria-label={t('aria.shelf.currentlyReading')} className="mb-8">
       <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
         Currently Reading
       </h2>

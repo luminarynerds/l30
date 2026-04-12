@@ -11,7 +11,7 @@ import {
   Zap,
   TrendingUp,
 } from 'lucide-react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface MentorApplication {
   id: string
@@ -97,14 +97,14 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
 
   const handleApplicationSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    toast.success('This program is coming soon! Check back later.')
+    toast.success(t('toast.youthCommunityArchives.thisProgramIsComingSoon'))
     setShowApplicationForm(false)
     setFormData({ name: '', bio: '', expertise: '', availability: '', hourlyRate: '' })
   }
 
   const handleHourLogSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    toast.success('This program is coming soon! Check back later.')
+    toast.success(t('toast.youthCommunityArchives.thisProgramIsComingSoon'))
     setNewHourLog({ hours: '', description: '' })
   }
 
@@ -279,7 +279,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       required
                       className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder="Your name"
+                      placeholder={t('placeholder.escalationModal.yourName')}
                     />
                   </div>
 
@@ -307,7 +307,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       onChange={(e) => setFormData({ ...formData, expertise: e.target.value })}
                       required
                       className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder="e.g., Python, Web Development, Arduino"
+                      placeholder={t('placeholder.youthTeenMentors.egPythonWebDevelopment')}
                     />
                   </div>
 
@@ -321,7 +321,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       onChange={(e) => setFormData({ ...formData, availability: e.target.value })}
                       required
                       className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder="e.g., Tue, Thu, Sat 2-5 PM"
+                      placeholder={t('placeholder.youthTeenMentors.egTueThuSat')}
                     />
                   </div>
 
@@ -337,7 +337,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       min="0"
                       step="0.5"
                       className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder="Suggested: $10-20/hour"
+                      placeholder={t('placeholder.youthTeenMentors.suggested1020hour')}
                     />
                   </div>
 
@@ -382,7 +382,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
                       min="0.5"
                       step="0.5"
                       className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                      placeholder="e.g., 2"
+                      placeholder={t('placeholder.youthTeenMentors.eg2')}
                     />
                   </div>
                   <div>

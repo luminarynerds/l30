@@ -50,7 +50,7 @@ import {
   getMyReadingLists,
   addToReadingList,
 } from '@/api/domains/content/indie-engagement-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
@@ -193,7 +193,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['fav-status', book?.id] })
       queryClient.invalidateQueries({ queryKey: ['fav-count', book?.id] })
     },
-    onError: () => toast.error('Could not update favorite'),
+    onError: () => toast.error(t('toast.indieBookDetail.couldNotUpdateFavorite')),
   })
   const followMutation = useMutation({
     mutationFn: () =>
@@ -201,15 +201,15 @@ export default function IndieBookDetailPage(): React.ReactElement {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['follow-status', book?.author_id] })
     },
-    onError: () => toast.error('Could not update follow'),
+    onError: () => toast.error(t('toast.indieAuthorProfile.couldNotUpdateFollow')),
   })
   const addToListMutation = useMutation({
     mutationFn: (listId: number) => addToReadingList(listId, book!.id),
     onSuccess: () => {
-      toast.success('Added to list!')
+      toast.success(t('toast.indieBookDetail.addedToList'))
       setShowListDropdown(false)
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to add'),
+    onError: (err: Error) => toast.error(err.message || t('toast.indieBookDetail.failedToAdd')),
   })
 
   const { data: recommendations } = useQuery({
@@ -246,7 +246,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
 
   const handleCopyEmbedCode = () => {
     navigator.clipboard.writeText(embedCode)
-    toast.success('Embed code copied to clipboard!')
+    toast.success(t('toast.indieBookDetail.embedCodeCopiedToClipboard'))
   }
 
   // Set page title
@@ -346,7 +346,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
             <div className="flex gap-2">
               <button
                 onClick={() => {
-                  if (!user) { toast.error('Sign in to favorite'); return }
+                  if (!user) { toast.error(t('toast.indieBookDetail.signInToFavorite')); return }
                   favMutation.mutate()
                 }}
                 disabled={favMutation.isPending}
@@ -365,11 +365,11 @@ export default function IndieBookDetailPage(): React.ReactElement {
               <div className="flex-1 relative">
                 <button
                   onClick={() => {
-                    if (!user) { toast.error('Sign in to add to list'); return }
+                    if (!user) { toast.error(t('toast.indieBookDetail.signInToAddTo')); return }
                     setShowListDropdown(!showListDropdown)
                   }}
                   className="w-full py-2 border border-lsc-border dark:border-earth-700 rounded-lg flex items-center justify-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800"
-                  aria-label="Add to reading list"
+                  aria-label={t('aria.indieBookDetail.addToReadingList')}
                 >
                   <ListPlus className="w-4 h-4" />
                   Add to List
@@ -413,7 +413,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 <User className="w-5 h-5" />
                 {book.author_pen_name}
                 {book.author_verified && (
-                  <ShieldCheck className="w-4 h-4 text-earth-600" aria-label="Verified Author" />
+                  <ShieldCheck className="w-4 h-4 text-earth-600" aria-label={t('aria.indieAuthorProfile.verifiedAuthor')} />
                 )}
               </Link>
             </div>
@@ -478,7 +478,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                         const data = await overflowPurchase(book.id)
                         if (data.checkout_url) window.location.href = data.checkout_url
                       } catch {
-                        toast.error('Purchase unavailable right now')
+                        toast.error(t('toast.ebookDetail.purchaseUnavailableRightNow'))
                       }
                     }}
                     className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors"
@@ -632,7 +632,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 <button
                   onClick={() => setShowEmbedModal(false)}
                   className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
-                  aria-label="Close embed modal"
+                  aria-label={t('aria.indieBookDetail.closeEmbedModal')}
                 >
                   <AlertCircle className="w-5 h-5" />
                 </button>

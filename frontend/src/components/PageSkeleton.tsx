@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /**
  * PageSkeleton Component
  *
@@ -15,7 +16,7 @@
 
 export default function PageSkeleton(): React.ReactElement {
   return (
-    <div role="status" aria-label="Loading page content">
+    <div role="status" aria-label={t('aria.pageSkeleton.loadingPageContent')}>
       <span className="sr-only">Loading...</span>
 
       {/* Title shimmer */}

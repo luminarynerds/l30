@@ -1,7 +1,7 @@
 import { FormEvent, useMemo, useState } from 'react'
 import { Heart, Send } from 'lucide-react'
 import { submitPatronPositivity } from '../api/public-positivity-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 export default function PatronPositivityPage(): React.ReactElement {
@@ -58,8 +58,8 @@ export default function PatronPositivityPage(): React.ReactElement {
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('patronPositivity.whatKindOfExperience')}<select value={entryType} onChange={e => setEntryType(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2">{entryTypeOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('patronPositivity.tellUsAboutIt')}<textarea required minLength={10} value={text} onChange={e => setText(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2 min-h-[120px]" placeholder={t('patronPositivity.whatHappenedHowDidThe')} /></label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">Your name (optional)<input type="text" value={patronName} onChange={e => setPatronName(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2" placeholder="First name" /></label>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">Your email (optional)<input type="email" value={patronEmail} onChange={e => setPatronEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2" placeholder="email@example.com" /></label>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">Your name (optional)<input type="text" value={patronName} onChange={e => setPatronName(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2" placeholder={t('placeholder.patronPositivity.firstName')} /></label>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">Your email (optional)<input type="email" value={patronEmail} onChange={e => setPatronEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-2" placeholder={t('placeholder.guestPassForm.emailexamplecom')} /></label>
             </div>
             <div className="pt-2"><button type="submit" disabled={isSubmitting} className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-lsc-orange text-white px-4 py-3 font-medium hover:bg-lsc-orange-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"><Send className="w-4 h-4" />{isSubmitting ? 'Submitting...' : 'Submit your experience'}</button></div>
           </form>

@@ -7,6 +7,7 @@
 
 import React from 'react'
 import Skeleton from '@/components/Skeleton'
+import { t } from '@/i18n'
 
 interface SuggestionsSkeletonProps {
   /** Number of skeleton items to show */
@@ -24,7 +25,7 @@ export function SuggestionsSkeleton({
   const widths = ['w-3/4', 'w-2/3', 'w-4/5', 'w-1/2', 'w-3/5']
 
   return (
-    <div className="p-2 space-y-1" role="status" aria-label="Loading suggestions">
+    <div className="p-2 space-y-1" role="status" aria-label={t('aria.federated-search.loadingSuggestions')}>
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}

@@ -22,7 +22,7 @@ import {
   ExternalLink,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface BibframeWork {
   id: number
@@ -72,7 +72,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["staff", "admin", "super_admin"].includes(user.role))) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -176,9 +176,9 @@ export default function StaffLinkedDataPage(): React.ReactElement {
       a.download = `work-${selectedWork.id}.${format === "jsonld" ? "jsonld" : "ttl"}`
       a.click()
       URL.revokeObjectURL(url)
-      toast.success("Exported successfully")
+      toast.success(t('toast.staffLinkedData.exportedSuccessfully'))
     } catch (_error: unknown) {
-      toast.error("Failed to export")
+      toast.error(t('toast.staffLinkedData.failedToExport'))
     }
   }
 

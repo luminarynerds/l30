@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Sparkles, BookOpen } from 'lucide-react'
 import type { BookCard } from '@/api/indie-api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
+import { t } from '@/i18n'
 
 interface NewThisWeekSectionProps {
   books: BookCard[]
@@ -101,7 +102,7 @@ export default function NewThisWeekSection({
   if (books.length === 0) return null
 
   return (
-    <section role="region" aria-label="New this week">
+    <section role="region" aria-label={t('aria.indie.newThisWeek')}>
       {/* Section header */}
       <div className="flex items-center gap-2 mb-4">
         <Sparkles className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
@@ -117,7 +118,7 @@ export default function NewThisWeekSection({
           <button
             onClick={() => scroll('left')}
             className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -ml-3"
-            aria-label="Scroll new books left"
+            aria-label={t('aria.indie.scrollNewBooksLeft')}
           >
             <ChevronLeft className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -128,7 +129,7 @@ export default function NewThisWeekSection({
           <button
             onClick={() => scroll('right')}
             className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -mr-3"
-            aria-label="Scroll new books right"
+            aria-label={t('aria.indie.scrollNewBooksRight')}
           >
             <ChevronRight className="w-5 h-5" aria-hidden="true" />
           </button>

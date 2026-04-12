@@ -17,7 +17,7 @@ import ConfirmDialog from '../ConfirmDialog'
 import MinutesForm from './MinutesForm'
 import MinutesDetailModal from './MinutesDetailModal'
 import api from '../../api/api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export interface MeetingMinutes {
   id: number
@@ -404,7 +404,7 @@ export default function MinutesSection({
                       <button
                         onClick={() => setEditingMinutes(minutesItem)}
                         className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
-                        aria-label="Edit minutes"
+                        aria-label={t('aria.board.editMinutes')}
                       >
                         <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
                       </button>
@@ -417,7 +417,7 @@ export default function MinutesSection({
                           })
                         }
                         className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
-                        aria-label="Delete minutes"
+                        aria-label={t('aria.board.deleteMinutes')}
                       >
                         <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
                       </button>
@@ -471,7 +471,7 @@ export default function MinutesSection({
                 value={voteResult}
                 onChange={(e) => setVoteResult(e.target.value)}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
-                placeholder="e.g., Approved 5-0"
+                placeholder={t('placeholder.board.egApproved50')}
               />
             </div>
             <div className="flex gap-3">

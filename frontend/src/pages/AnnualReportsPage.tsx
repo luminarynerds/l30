@@ -10,7 +10,7 @@ import {
 } from '../api/annual-reports-api'
 import GenerateReportModal from '../components/annual-reports/GenerateReportModal'
 import ReportsList from '../components/annual-reports/ReportsList'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 const STATES = [
@@ -37,12 +37,12 @@ export default function AnnualReportsPage(): React.ReactElement {
   // Check authentication
   useEffect(() => {
     if (!user) {
-      toast.error('Authentication required')
+      toast.error(t('toast.authenticationRequired'))
       return
     }
 
     if (!['admin', 'super_admin', 'staff', 'director'].includes(user.role)) {
-      toast.error('Staff access required')
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       return
     }
 
@@ -72,7 +72,7 @@ export default function AnnualReportsPage(): React.ReactElement {
     libraryName: string
   ) => {
     if (!token) {
-      toast.error('Authentication required')
+      toast.error(t('toast.authenticationRequired'))
       return
     }
 
@@ -84,7 +84,7 @@ export default function AnnualReportsPage(): React.ReactElement {
         library_name: libraryName,
       })
 
-      toast.success(`Annual report generated for FY${fiscalYear}`)
+      toast.success(t('toast.annualReports.annualReportGeneratedForFyfiscalyear', { fiscalYear: fiscalYear }))
       setShowGenerateModal(false)
 
       // Refresh the list

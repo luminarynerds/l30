@@ -4,6 +4,7 @@ import { screen } from '@testing-library/dom'
 import { axe } from 'jest-axe'
 import userEvent from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router-dom'
+import { t } from '@/i18n'
 
 // Component to be implemented
 interface BreadcrumbItem {
@@ -20,7 +21,7 @@ const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
   if (items.length === 0) return null
 
   return (
-    <nav aria-label="Breadcrumb">
+    <nav aria-label={t('aria.breadcrumb.breadcrumb')}>
       <ol className="breadcrumb-list" style={{ display: 'flex', listStyle: 'none', padding: 0 }}>
         {items.map((item, index) => {
           const isLast = index === items.length - 1
@@ -61,7 +62,7 @@ describe('Breadcrumbs Accessibility', () => {
   ]
 
   describe('ARIA Navigation Pattern', () => {
-    it('uses nav element with aria-label="Breadcrumb"', () => {
+    it('uses nav element with aria-label', () => {
       renderWithRouter(<Breadcrumbs items={basicBreadcrumbs} />)
       const nav = screen.getByRole('navigation', { name: 'Breadcrumb' })
       expect(nav).toBeInTheDocument()

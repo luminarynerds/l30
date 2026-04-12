@@ -4,6 +4,7 @@
  */
 
 import React from 'react'
+import { t } from '@/i18n'
 
 /**
  * Skeleton for info cards (cookie, ernie sighting sections)
@@ -13,7 +14,7 @@ export function InfoCardSkeleton(): React.ReactElement {
     <div
       className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700 motion-safe:animate-pulse motion-reduce:animate-none"
       role="status"
-      aria-label="Loading content"
+      aria-label={t('aria.skeletons.loadingContent')}
     >
       <div className="space-y-3">
         {/* Title */}
@@ -42,7 +43,7 @@ export function ErnieSightingSkeleton(): React.ReactElement {
     <div
       className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse motion-reduce:animate-none"
       role="status"
-      aria-label="Loading Ernie sighting"
+      aria-label={t('aria.skeletons.loadingErnieSighting')}
     >
       <div className="flex flex-col md:flex-row gap-6">
         {/* Image placeholder */}
@@ -71,7 +72,7 @@ export function StaffBioSkeleton(): React.ReactElement {
     <div
       className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse motion-reduce:animate-none"
       role="status"
-      aria-label="Loading staff bio"
+      aria-label={t('aria.skeletons.loadingStaffBio')}
     >
       <div className="flex gap-4">
         {/* Avatar placeholder */}

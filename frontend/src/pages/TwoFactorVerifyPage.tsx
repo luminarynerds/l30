@@ -11,7 +11,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { verify2FALogin, verify2FARecovery } from '@/api/account-security-api'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface LocationState {
   pendingToken?: string
@@ -108,7 +108,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   value={code}
                   onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
                   className="w-full px-4 py-3 text-2xl text-center font-mono tracking-[0.5em] border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                  placeholder="000000"
+                  placeholder={t('placeholder.twoFactorVerify.000000')}
                   autoFocus
                   required
                 />
@@ -165,7 +165,7 @@ export default function TwoFactorVerifyPage(): React.ReactElement {
                   value={recoveryCode}
                   onChange={e => setRecoveryCode(e.target.value.toUpperCase())}
                   className="w-full px-4 py-3 text-lg text-center font-mono tracking-wider border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                  placeholder="XXXX-XXXX"
+                  placeholder={t('placeholder.twoFactorVerify.xxxxxxxx')}
                   autoFocus
                   required
                 />

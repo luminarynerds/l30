@@ -3,7 +3,7 @@ import {
   FileText, Search, Loader,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function DocumentsTab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
@@ -49,8 +49,8 @@ export default function DocumentsTab({ projectId }: { projectId: number }) {
               value={search}
               onChange={e => setSearch(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && loadDocuments()}
-              placeholder="Search documents..."
-              aria-label="Search documents"
+              placeholder={t('placeholder.board.searchDocuments')}
+              aria-label={t('aria.board.searchDocuments')}
               className="w-full pl-9 pr-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm"
             />
           </div>

@@ -7,7 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import api from '../api/api';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; }
 interface Module { id: number; title: string; description: string | null; lessons: Lesson[]; }
@@ -175,7 +175,7 @@ export default function CourseDetailPage() {
         } else if (detail.toLowerCase().includes('already enrolled')) {
           setIsEnrolled(true);
         } else {
-          toast.error(detail || 'Unable to enroll. Please try again.');
+          toast.error(detail || t('toast.courseDetail.unableToEnrollPleaseTry'));
         }
       } else {
         toast.error(t('courseDetail.unableToEnrollPleaseTry'));
@@ -246,7 +246,7 @@ export default function CourseDetailPage() {
                     : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
                 }`}
                 role="region"
-                aria-label="Course prerequisites"
+                aria-label={t('aria.courseDetail.coursePrerequisites')}
               >
                 <h2 className="flex items-center gap-2 font-medium text-lsc-dark dark:text-lsc-cream mb-3">
                   <Info aria-hidden="true" className="w-5 h-5" />

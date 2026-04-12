@@ -1,8 +1,9 @@
 import React from 'react'
+import { t } from '@/i18n'
 
 export function ProgramCardSkeleton(): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading program">
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 motion-safe:animate-pulse motion-reduce:animate-none" role="status" aria-label={t('aria.skeletons.loadingProgram')}>
       <div className="space-y-3">
         {/* Type badge */}
         <div className="h-5 bg-lsc-cream dark:bg-lsc-brown rounded-full w-28" />

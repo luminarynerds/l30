@@ -14,6 +14,7 @@ import {
   getCommonContrastPairs,
   type WCAGLevel,
 } from '../utils/contrastChecker';
+import { t } from '@/i18n'
 
 interface ContrastCheckerProps {
   /** Initial foreground color */
@@ -129,15 +130,15 @@ export function ContrastChecker({
               value={foreground}
               onChange={(e) => handleForegroundChange(e.target.value)}
               className="w-12 h-12 rounded-lg cursor-pointer border-2 border-earth-200 dark:border-earth-700"
-              aria-label="Select text color"
+              aria-label={t('aria.accessibility.selectTextColor')}
             />
             <input
               type="text"
               value={foreground}
               onChange={(e) => handleForegroundChange(e.target.value)}
               className="flex-1 px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-800 text-sm font-mono"
-              placeholder="#000000"
-              aria-label="Text color hex value"
+              placeholder={t('placeholder.accessibility.000000')}
+              aria-label={t('aria.accessibility.textColorHexValue')}
             />
           </div>
         </div>
@@ -152,15 +153,15 @@ export function ContrastChecker({
               value={background}
               onChange={(e) => handleBackgroundChange(e.target.value)}
               className="w-12 h-12 rounded-lg cursor-pointer border-2 border-earth-200 dark:border-earth-700"
-              aria-label="Select background color"
+              aria-label={t('aria.accessibility.selectBackgroundColor')}
             />
             <input
               type="text"
               value={background}
               onChange={(e) => handleBackgroundChange(e.target.value)}
               className="flex-1 px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-800 text-sm font-mono"
-              placeholder="#ffffff"
-              aria-label="Background color hex value"
+              placeholder={t('placeholder.accessibility.ffffff')}
+              aria-label={t('aria.accessibility.backgroundColorHexValue')}
             />
           </div>
         </div>
@@ -170,7 +171,7 @@ export function ContrastChecker({
       <button
         onClick={handleSwapColors}
         className="w-full py-2 text-sm text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
-        aria-label="Swap foreground and background colors"
+        aria-label={t('aria.accessibility.swapForegroundAndBackgroundColors')}
       >
         ↔ Swap Colors
       </button>

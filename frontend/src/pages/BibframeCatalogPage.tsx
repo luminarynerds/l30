@@ -53,6 +53,7 @@ import {
 import { useDebounce } from '@/hooks/useDebounce'
 import { clsx } from '@/utils/helpers'
 import { formatGenre } from '@/utils/format-utils'
+import { t } from '@/i18n'
 
 // ==================== Constants ====================
 
@@ -309,7 +310,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
         type="button"
         className="absolute inset-0 bg-black/40 dark:bg-black/60 cursor-default"
         onClick={onClose}
-        aria-label="Close work details"
+        aria-label={t('aria.bibframeCatalog.closeWorkDetails')}
         tabIndex={-1}
       />
 
@@ -325,7 +326,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
             type="button"
             onClick={onClose}
             className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-            aria-label="Close panel"
+            aria-label={t('aria.bibframeCatalog.closePanel')}
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -334,7 +335,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
         {/* Loading */}
         {isLoading && (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-label="Loading work details" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-label={t('aria.bibframeCatalog.loadingWorkDetails')} />
           </div>
         )}
 
@@ -787,8 +788,8 @@ export default function BibframeCatalogPage(): React.ReactElement {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               maxLength={500}
-              placeholder="Search titles, subjects… Press / to focus"
-              aria-label="Search BIBFRAME catalog"
+              placeholder={t('placeholder.bibframeCatalog.searchTitlesSubjectsPress')}
+              aria-label={t('aria.bibframeCatalog.searchBibframeCatalog')}
               className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
             {query && (
@@ -796,7 +797,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 type="button"
                 onClick={handleClearSearch}
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
-                aria-label="Clear search"
+                aria-label={t('aria.advancedStaffSearchModal.clearSearch')}
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -807,7 +808,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             disabled={isLoading}
             className="px-5 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold shadow-sm disabled:opacity-50 transition-colors"
           >
-            {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label="Searching" /> : 'Search'}
+            {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label={t('aria.bibframeCatalog.searching')} /> : 'Search'}
           </button>
           <button
             type="button"
@@ -837,7 +838,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
         <div
           id="bibframe-filter-panel"
           role="region"
-          aria-label="BIBFRAME search filters"
+          aria-label={t('aria.bibframeCatalog.bibframeSearchFilters')}
           className="bg-lsc-cream/60 dark:bg-earth-800/60 rounded-xl border border-lsc-orange/20 dark:border-lsc-orange/10 p-5 space-y-4"
         >
           <div className="flex items-center justify-between">
@@ -868,7 +869,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 value={filters.title}
                 onChange={(e) => handleFilterChange('title', e.target.value)}
                 maxLength={200}
-                placeholder="Filter by title"
+                placeholder={t('placeholder.bibframeCatalog.filterByTitle')}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
@@ -884,7 +885,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 value={filters.author}
                 onChange={(e) => handleFilterChange('author', e.target.value)}
                 maxLength={200}
-                placeholder="Filter by author"
+                placeholder={t('placeholder.bibframeCatalog.filterByAuthor')}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
@@ -900,7 +901,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 value={filters.subject}
                 onChange={(e) => handleFilterChange('subject', e.target.value)}
                 maxLength={200}
-                placeholder="Filter by subject"
+                placeholder={t('placeholder.bibframeCatalog.filterBySubject')}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
@@ -916,7 +917,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 value={filters.genre}
                 onChange={(e) => handleFilterChange('genre', e.target.value)}
                 maxLength={200}
-                placeholder="e.g. Fiction, Biography"
+                placeholder={t('placeholder.bibframeCatalog.egFictionBiography')}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               />
             </div>
@@ -956,8 +957,8 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   }}
                   min={1000}
                   max={CURRENT_YEAR + 5}
-                  placeholder="From"
-                  aria-label="Year from"
+                  placeholder={t('placeholder.bibframeCatalog.from')}
+                  aria-label={t('aria.bibframeCatalog.yearFrom')}
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
                 <span className="text-lsc-dark/50 dark:text-lsc-cream/70 text-xs flex-shrink-0">—</span>
@@ -972,8 +973,8 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   }}
                   min={1000}
                   max={CURRENT_YEAR + 5}
-                  placeholder="To"
-                  aria-label="Year to"
+                  placeholder={t('placeholder.bibframeCatalog.to')}
+                  aria-label={t('aria.bibframeCatalog.yearTo')}
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
@@ -1032,7 +1033,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
       <div aria-live="polite" aria-atomic="false">
         {/* Loading skeleton */}
         {isLoading && (
-          <div className="space-y-4" aria-label="Loading BIBFRAME works">
+          <div className="space-y-4" aria-label={t('aria.bibframeCatalog.loadingBibframeWorks')}>
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
@@ -1116,7 +1117,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
 
       {/* ── Pagination ── */}
       {!isLoading && totalPages > 1 && (
-        <nav aria-label="BIBFRAME catalog pagination" className="flex items-center justify-center gap-2 pt-2">
+        <nav aria-label={t('aria.bibframeCatalog.bibframeCatalogPagination')} className="flex items-center justify-center gap-2 pt-2">
           <button
             type="button"
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}

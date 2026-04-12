@@ -6,7 +6,7 @@ import { Loader2, DollarSign, Users, Search, Package, Calendar, FileText, Layout
 import toast from "react-hot-toast"
 import AcquisitionReleasesTab from "../../components/acquisition/AcquisitionReleasesTab"
 import WorkflowNextStep from "../../components/WorkflowNextStep"
-import { useTranslation } from "@/i18n"
+import { useTranslation} from "@/i18n"
 import { getOrderTemplates } from "@/api/order-templates-api"
 import { type Fund, type Vendor, type SelectionItem, type PurchaseOrder, type OrderTemplate, apiFetch, formatMoney, RELEASES_API } from "./types"
 import DashboardTab from "./DashboardTab"
@@ -44,7 +44,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -91,7 +91,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
         setFunds(fundsData.items)
       }
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Unable to load data. Please try again.")
+      toast.error(_err instanceof Error ? _err.message : t('toast.index.unableToLoadDataPlease'))
     } finally {
       setIsLoading(false)
     }
@@ -109,10 +109,10 @@ export default function StaffAcquisitionPage(): React.ReactElement {
         RELEASES_API + "/librarian/create-po",
         { method: "POST", body: JSON.stringify({ tracker_book_ids: selectedIds, vendor_id: vendorId, fund_id: fundId }) }
       )
-      toast.success(`PO ${data.po_number} created with ${data.items_added} items`)
+      toast.success(t('toast.templatesTab.poPonumberCreatedWithItemsadded', { ponumber: data.po_number, itemsadded: data.items_added }))
       loadData()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to create purchase order")
+      toast.error(err instanceof Error ? err.message : t('toast.index.failedToCreatePurchaseOrder'))
       throw err
     }
   }

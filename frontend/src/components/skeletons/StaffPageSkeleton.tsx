@@ -10,6 +10,7 @@
  */
 
 import React from 'react'
+import { t } from '@/i18n'
 
 /**
  * Skeleton for staff stats cards (used in dashboards)
@@ -70,7 +71,7 @@ export function StaffListItemSkeleton(): React.ReactElement {
  */
 export function StaffListSkeleton({ count = 5 }: { count?: number }): React.ReactElement {
   return (
-    <div className="space-y-3" role="status" aria-label="Loading items">
+    <div className="space-y-3" role="status" aria-label={t('aria.account.loadingItems')}>
       {Array.from({ length: count }).map((_, index) => (
         <StaffListItemSkeleton key={index} />
       ))}
@@ -84,7 +85,7 @@ export function StaffListSkeleton({ count = 5 }: { count?: number }): React.Reac
  */
 export function StaffPageWithTabsSkeleton(): React.ReactElement {
   return (
-    <div className="space-y-6" role="status" aria-label="Loading page">
+    <div className="space-y-6" role="status" aria-label={t('aria.appRoutes.loadingPage')}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="h-8 w-64 bg-lsc-cream dark:bg-earth-700 rounded-xl motion-safe:animate-pulse motion-reduce:animate-none" />

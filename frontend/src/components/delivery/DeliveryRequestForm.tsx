@@ -17,6 +17,7 @@ import {
   DeliveryRequest,
 } from '@/api/delivery-request-api'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 interface DeliveryRequestFormProps {
   itemId: number
@@ -117,7 +118,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             type="text"
             value={preferredWindow}
             onChange={(e) => setPreferredWindow(e.target.value)}
-            placeholder="e.g., morning, afternoon, 9am-12pm"
+            placeholder={t('placeholder.delivery.egMorningAfternoon9am12pm')}
             className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500"
           />
         </div>
@@ -129,7 +130,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
           <textarea
             value={deliveryNotes}
             onChange={(e) => setDeliveryNotes(e.target.value)}
-            placeholder="e.g., Please leave at side door, special handling instructions"
+            placeholder={t('placeholder.delivery.egPleaseLeaveAt')}
             maxLength={500}
             rows={3}
             className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none"
@@ -234,7 +235,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
             type="text"
             value={preferredWindow}
             onChange={(e) => setPreferredWindow(e.target.value)}
-            placeholder="e.g., morning, afternoon, 9am-12pm"
+            placeholder={t('placeholder.delivery.egMorningAfternoon9am12pm')}
             className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500"
           />
         </div>
@@ -246,7 +247,7 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
           <textarea
             value={deliveryNotes}
             onChange={(e) => setDeliveryNotes(e.target.value)}
-            placeholder="e.g., Please leave at side door, large print edition preferred, accessible entrance required"
+            placeholder={t('placeholder.delivery.egPleaseLeaveAt1')}
             maxLength={500}
             rows={4}
             className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none"

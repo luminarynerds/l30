@@ -28,8 +28,9 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import api from '@/lib/api-client'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 // ==================== TypeScript Interfaces ====================
 
@@ -436,7 +437,7 @@ function StateMap({
           <button
             onClick={() => onStateClick('')}
             className="inline-flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
-            aria-label="Clear state filter"
+            aria-label={t('aria.publicBanTracker.clearStateFilter')}
           >
             <X className="w-3 h-3" aria-hidden="true" />
             Clear
@@ -490,7 +491,7 @@ function FilterBar({
           <button
             onClick={onClearFilters}
             className="ml-auto inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
-            aria-label="Clear all filters"
+            aria-label={t('aria.catalog.clearAllFilters')}
           >
             <X className="w-3 h-3" aria-hidden="true" />
             Clear all
@@ -520,7 +521,7 @@ function FilterBar({
           value={selectedState}
           onChange={(e) => onStateChange(e.target.value)}
           className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-          aria-label="Filter by state"
+          aria-label={t('aria.publicBanTracker.filterByState')}
         >
           <option value="">All States</option>
           {states
@@ -569,7 +570,7 @@ function FilterBar({
           value={selectedSource}
           onChange={(e) => onSourceChange(e.target.value)}
           className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-          aria-label="Filter by source"
+          aria-label={t('aria.publicBanTracker.filterBySource')}
         >
           <option value="">All Sources</option>
           {Object.entries(SOURCE_LABELS).map(([value, label]) => (
@@ -681,7 +682,7 @@ function Pagination({
   return (
     <nav
       className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6"
-      aria-label="Pagination"
+      aria-label={t('aria.publicBanTracker.pagination')}
     >
       <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
         Showing page {page} of {totalPages} ({formatNumber(total)} total reports)
@@ -692,7 +693,7 @@ function Pagination({
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
           className="p-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-          aria-label="Previous page"
+          aria-label={t('aria.account.previousPage')}
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -727,7 +728,7 @@ function Pagination({
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
           className="p-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-          aria-label="Next page"
+          aria-label={t('aria.account.nextPage')}
         >
           <ChevronRight className="w-4 h-4" aria-hidden="true" />
         </button>

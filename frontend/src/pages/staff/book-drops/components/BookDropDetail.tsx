@@ -3,6 +3,7 @@ import { Loader2, X, Save } from "lucide-react"
 import { BookDropStatus, BOOK_DROP_STATUSES, BACKDATE_MODES, BackdateMode } from "@/api/book-drop-api"
 import { BookDropFormState } from "../hooks/useBookDrops"
 import { clean } from '@/lib/utils'
+import { t } from '@/i18n'
 
 interface BookDropDetailProps {
   form: BookDropFormState
@@ -45,7 +46,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 type="text"
                 value={form.name}
                 onChange={(e) => onFormChange({ ...form, name: e.target.value })}
-                placeholder="e.g., Main Entrance Book Drop"
+                placeholder={t('placeholder.bookDropDetail.egMainEntranceBook')}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
@@ -57,7 +58,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 type="text"
                 value={form.code}
                 onChange={(e) => onFormChange({ ...form, code: e.target.value.toUpperCase() })}
-                placeholder="e.g., BD-MAIN"
+                placeholder={t('placeholder.bookDropDetail.egBdmain')}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
@@ -72,7 +73,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 type="text"
                 value={form.branch_location}
                 onChange={(e) => onFormChange({ ...form, branch_location: e.target.value })}
-                placeholder="e.g., Main Library"
+                placeholder={t('placeholder.bookDropDetail.egMainLibrary')}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
@@ -84,7 +85,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 type="text"
                 value={form.physical_location || ""}
                 onChange={(e) => onFormChange({ ...form, physical_location: e.target.value })}
-                placeholder="e.g., Outside main entrance"
+                placeholder={t('placeholder.bookDropDetail.egOutsideMainEntrance')}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>
@@ -97,7 +98,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
             <textarea
               value={form.description || ""}
               onChange={(e) => onFormChange({ ...form, description: e.target.value })}
-              placeholder="Optional description..."
+              placeholder={t('placeholder.staffPatronSegmentation.optionalDescription')}
               rows={2}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
             />

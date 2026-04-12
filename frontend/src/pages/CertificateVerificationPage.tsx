@@ -20,7 +20,7 @@ import {
 } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function CertificateVerificationPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -65,7 +65,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
       a.click()
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
-      toast.success('Certificate downloaded')
+      toast.success(t('toast.certificateVerification.certificateDownloaded'))
     } catch {
       toast.error(t('certificateVerification.failedToDownloadCertificate'))
     }

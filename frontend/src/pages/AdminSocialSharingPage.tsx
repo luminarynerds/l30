@@ -17,7 +17,7 @@ import {
   Copy,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface SocialSharingConfig {
   sharing_enabled: boolean
@@ -62,7 +62,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["admin", "super_admin"].includes(user.role))) {
-      toast.error("Admin access required")
+      toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -119,7 +119,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
         body: JSON.stringify(config),
       })
       if (!response.ok) throw new Error("Failed to save config")
-      toast.success("Configuration saved")
+      toast.success(t('toast.adminSMSSettings.configurationSaved'))
     } catch (_error: unknown) {
       toast.error(t('admin.adminSocialSharing.failedToSaveConfiguration'))
     } finally {
@@ -291,7 +291,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             type="text"
                             value={config.bluesky_handle || ""}
                             onChange={(e) => setConfig({ ...config, bluesky_handle: e.target.value })}
-                            placeholder="yourlibrary.bsky.social"
+                            placeholder={t('placeholder.adminSocialSharing.yourlibrarybskysocial')}
                             className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                           />
                         </div>
@@ -309,7 +309,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             type="text"
                             value={config.mastodon_handle || ""}
                             onChange={(e) => setConfig({ ...config, mastodon_handle: e.target.value })}
-                            placeholder="yourlibrary@mastodon.social"
+                            placeholder={t('placeholder.adminSocialSharing.yourlibrarymastodonsocial')}
                             className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                           />
                         </div>
@@ -420,7 +420,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                               type="text"
                               value={config.utm_source || ""}
                               onChange={(e) => setConfig({ ...config, utm_source: e.target.value })}
-                              placeholder="library_catalog"
+                              placeholder={t('placeholder.adminSocialSharing.librarycatalog')}
                               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                             />
                           </div>
@@ -432,7 +432,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                               type="text"
                               value={config.utm_medium || ""}
                               onChange={(e) => setConfig({ ...config, utm_medium: e.target.value })}
-                              placeholder="social"
+                              placeholder={t('placeholder.adminSocialSharing.social')}
                               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                             />
                           </div>

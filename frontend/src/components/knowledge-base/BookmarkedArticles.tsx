@@ -5,7 +5,7 @@ import { Eye, ThumbsUp, Trash2 } from 'lucide-react';
 import api from '../../api/api';
 import ArticleViewer from './ArticleViewer';
 import toast from 'react-hot-toast';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface Article {
   id: number;
@@ -37,10 +37,10 @@ export default function BookmarkedArticles() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bookmarks'] });
-      toast.success('Bookmark removed successfully');
+      toast.success(t('toast.knowledge-base.bookmarkRemovedSuccessfully'));
     },
     onError: (error: Error) => {
-      toast.error(error?.message || 'Failed to remove bookmark');
+      toast.error(error?.message || t('toast.knowledge-base.failedToRemoveBookmark'));
     },
   });
 

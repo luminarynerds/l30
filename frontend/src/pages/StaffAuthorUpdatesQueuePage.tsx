@@ -23,6 +23,7 @@ import {
 import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
 import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { t } from '@/i18n'
 
 export default function StaffAuthorUpdatesQueuePage(): React.ReactElement {
   const queryClient = useQueryClient()
@@ -39,9 +40,9 @@ export default function StaffAuthorUpdatesQueuePage(): React.ReactElement {
     mutationFn: approveUpdate,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['staff-pending-updates'] })
-      toast.success('Update approved and published')
+      toast.success(t('toast.staffAuthorUpdatesQueue.updateApprovedAndPublished'))
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to approve'),
+    onError: (err: Error) => toast.error(err.message || t('toast.staffAudiobookReview.failedToApprove')),
   })
 
   const rejectMutation = useMutation({
@@ -51,9 +52,9 @@ export default function StaffAuthorUpdatesQueuePage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['staff-pending-updates'] })
       setRejectingId(null)
       setRejectNote('')
-      toast.success('Update rejected')
+      toast.success(t('toast.staffAuthorUpdatesQueue.updateRejected'))
     },
-    onError: (err: Error) => toast.error(err.message || 'Failed to reject'),
+    onError: (err: Error) => toast.error(err.message || t('toast.staffAudiobookReview.failedToReject')),
   })
 
   if (isLoading) {
@@ -153,7 +154,7 @@ export default function StaffAuthorUpdatesQueuePage(): React.ReactElement {
                     value={rejectNote}
                     onChange={(e) => setRejectNote(e.target.value)}
                     rows={3}
-                    placeholder="Explain why this update was rejected..."
+                    placeholder={t('placeholder.staffAuthorUpdatesQueue.explainWhyThisUpdate')}
                     className="w-full px-3 py-2 rounded-lg border border-red-300 dark:border-red-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                   <div className="flex gap-2">

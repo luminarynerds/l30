@@ -3,7 +3,7 @@ import { Plus, Search, Loader2, ShoppingCart, Trash2, X } from "lucide-react"
 import toast from "react-hot-toast"
 import AcquisitionErrorBoundary from "../../components/acquisition/AcquisitionErrorBoundary"
 import SelectionEnrichment from "../../components/acquisition/SelectionEnrichment"
-import { useTranslation } from "@/i18n"
+import { useTranslation} from "@/i18n"
 import { type Fund, type Vendor, type SelectionItem, type ExternalSearchResult, apiFetch, formatMoney } from "./types"
 
 interface SelectionTabProps {
@@ -32,7 +32,7 @@ export default function SelectionTab({ token, selectionItems, vendors, funds, lo
       const data = await apiFetch<{ results: ExternalSearchResult[] }>(token, "/external-search?q=" + encodeURIComponent(searchQuery) + "&source=open_library")
       setSearchResults(data.results)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Search failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.selectionList.searchFailed'))
     } finally {
       setIsSearching(false)
     }
@@ -42,10 +42,10 @@ export default function SelectionTab({ token, selectionItems, vendors, funds, lo
     if (!token) return
     try {
       await apiFetch(token, "/selection-list", { method: "POST", body: JSON.stringify({ title: item.title, author: item.author, isbn: item.isbn, cover_url: item.cover_url, source: item.source, source_id: item.source_id }) })
-      toast.success("Added")
+      toast.success(t('toast.selectionTab.added'))
       loadData()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.fundsTab.failed'))
     }
   }
 
@@ -53,10 +53,10 @@ export default function SelectionTab({ token, selectionItems, vendors, funds, lo
     if (!token) return
     try {
       await apiFetch(token, "/selection-list/" + id, { method: "DELETE" })
-      toast.success("Removed")
+      toast.success(t('toast.selectionTab.removed'))
       loadData()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.fundsTab.failed'))
     }
   }
 
@@ -77,13 +77,13 @@ export default function SelectionTab({ token, selectionItems, vendors, funds, lo
     }
     try {
       await apiFetch(token, "/selection-list/convert-to-po", { method: "POST", body: JSON.stringify({ selection_item_ids: selectedItems, vendor_id: convertVendorId, fund_id: convertFundId }) })
-      toast.success("Purchase order created")
+      toast.success(t('toast.selectionTab.purchaseOrderCreated'))
       setSelectedItems([])
       setShowConvertModal(false)
       setActiveTab("orders")
       loadData()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.fundsTab.failed'))
     }
   }
 
@@ -102,7 +102,7 @@ export default function SelectionTab({ token, selectionItems, vendors, funds, lo
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Create Purchase Order</h2>
-              <button onClick={() => setShowConvertModal(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label="Close"><X aria-hidden="true" className="w-5 h-5" /></button>
+              <button onClick={() => setShowConvertModal(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label={t('aria.authModals.close')}><X aria-hidden="true" className="w-5 h-5" /></button>
             </div>
             <div className="p-6 space-y-4">
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">

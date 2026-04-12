@@ -30,7 +30,7 @@ import AccessibleFormField, {
   textareaClasses,
 } from '../components/admin/AccessibleFormField';
 import ConfirmDialog from '../components/ConfirmDialog';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { AdminShell } from '@/components/shells'
 
 // Available course for prerequisite selection
@@ -188,7 +188,7 @@ export default function AdminCourseFormPage() {
       }
     } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
-      toast.error(err instanceof Error ? err.message : 'Failed to load course');
+      toast.error(err instanceof Error ? err.message : t('toast.adminCourseForm.failedToLoadCourse'));
       navigate('/staff/admin/courses');
     } finally {
       setLoading(false);
@@ -312,15 +312,15 @@ export default function AdminCourseFormPage() {
 
       if (isEdit) {
         await api.put(`${API_BASE}/learning/courses/${id}`, payload);
-        toast.success('Course updated successfully');
+        toast.success(t('toast.adminCourseForm.courseUpdatedSuccessfully'));
       } else {
         await api.post(`${API_BASE}/learning/courses`, payload);
-        toast.success('Course created successfully');
+        toast.success(t('toast.adminCourseForm.courseCreatedSuccessfully'));
       }
 
       navigate('/staff/admin/courses');
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save course');
+      toast.error(err instanceof Error ? err.message : t('toast.adminCourseForm.failedToSaveCourse'));
     } finally {
       setSaving(false);
     }
@@ -545,7 +545,7 @@ export default function AdminCourseFormPage() {
                 value={formData.title}
                 onChange={(e) => updateField('title', e.target.value)}
                 className={`${inputClasses} ${errors.title ? 'border-red-500 dark:border-red-400' : ''}`}
-                placeholder="e.g., Introduction to Digital Literacy"
+                placeholder={t('placeholder.adminCourseForm.egIntroductionToDigital')}
                 maxLength={200}
               />
             </AccessibleFormField>
@@ -576,7 +576,7 @@ export default function AdminCourseFormPage() {
                 value={formData.thumbnail_url}
                 onChange={(e) => updateField('thumbnail_url', e.target.value)}
                 className={inputClasses}
-                placeholder="https://example.com/image.jpg"
+                placeholder={t('placeholder.indie.httpsexamplecomimagejpg')}
               />
             </AccessibleFormField>
 
@@ -626,7 +626,7 @@ export default function AdminCourseFormPage() {
                   value={formData.estimated_minutes}
                   onChange={(e) => updateField('estimated_minutes', e.target.value)}
                   className={`${inputClasses} ${errors.estimated_minutes ? 'border-red-500 dark:border-red-400' : ''}`}
-                  placeholder="60"
+                  placeholder={t('placeholder.adminCourseForm.60')}
                   min="0"
                 />
               </AccessibleFormField>
@@ -665,7 +665,7 @@ export default function AdminCourseFormPage() {
                   onChange={(e) => updateField('sensory_warning', e.target.value)}
                   className={`${textareaClasses} pl-11`}
                   rows={2}
-                  placeholder="e.g., This course contains flashing animations in Module 3..."
+                  placeholder={t('placeholder.adminCourseForm.egThisCourseContains')}
                 />
               </div>
             </AccessibleFormField>
@@ -726,7 +726,7 @@ export default function AdminCourseFormPage() {
             <div
               className="space-y-2"
               role="group"
-              aria-label="Select prerequisite courses"
+              aria-label={t('aria.adminCourseForm.selectPrerequisiteCourses')}
             >
               {formData.prerequisite_course_ids.length > 0 && (
                 <p
@@ -850,7 +850,7 @@ export default function AdminCourseFormPage() {
               <p className="mb-4">{t('admin.adminCourseForm.noModulesYetAddA')}</p>
             </div>
           ) : (
-            <div className="space-y-4" role="list" aria-label="Course modules">
+            <div className="space-y-4" role="list" aria-label={t('aria.adminCourseForm.courseModules')}>
               {visibleModules.map((module, mIndex) => {
                 const actualIndex = modules.findIndex((m) => m === module);
                 const visibleLessons = module.lessons.filter((l) => !l.isDeleted);
@@ -985,7 +985,7 @@ export default function AdminCourseFormPage() {
                             type="text"
                             value={module.description || ''}
                             onChange={(e) => updateModule(actualIndex, 'description', e.target.value)}
-                            placeholder="Module description (optional)..."
+                            placeholder={t('placeholder.adminCourseForm.moduleDescriptionOptional')}
                             className="
                               w-full bg-transparent border-0 p-0
                               text-sm text-lsc-dark/70 dark:text-lsc-cream/70
@@ -1191,7 +1191,7 @@ export default function AdminCourseFormPage() {
                     value={lessonForm.title}
                     onChange={(e) => setLessonForm({ ...lessonForm, title: e.target.value })}
                     className={inputClasses}
-                    placeholder="e.g., Understanding Search Engines"
+                    placeholder={t('placeholder.adminCourseForm.egUnderstandingSearchEngines')}
                   />
                 </AccessibleFormField>
 
@@ -1237,7 +1237,7 @@ export default function AdminCourseFormPage() {
                       setLessonForm(newForm);
                     }}
                     className={inputClasses}
-                    placeholder="10"
+                    placeholder={t('placeholder.adminCourseForm.10')}
                     min="0"
                   />
                 </AccessibleFormField>
@@ -1253,7 +1253,7 @@ export default function AdminCourseFormPage() {
                     onChange={(e) => setLessonForm({ ...lessonForm, sensory_notes: e.target.value })}
                     className={textareaClasses}
                     rows={2}
-                    placeholder="e.g., Contains audio that auto-plays..."
+                    placeholder={t('placeholder.adminCourseForm.egContainsAudioThat')}
                   />
                 </AccessibleFormField>
 

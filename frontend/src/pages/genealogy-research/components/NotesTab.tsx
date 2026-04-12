@@ -6,7 +6,7 @@ import {
   CheckCircle, Circle
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface ResearchNote {
   id: number;
@@ -47,7 +47,7 @@ function AddNoteModal({ projectId, onClose, onCreated }: {
         project_id: projectId,
         is_resolved: false,
       } as Record<string, unknown>)
-      toast.success('Research note created')
+      toast.success(t('toast.notesTab.researchNoteCreated'))
       onCreated()
     } catch {
       toast.error(t('genealogyResearchPageContent.failedToCreateNote'))
@@ -228,8 +228,8 @@ export default function ResearchNotesTab({ projectId }: { projectId: number }) {
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Filter notes..."
-            aria-label="Filter notes"
+            placeholder={t('placeholder.notesTab.filterNotes')}
+            aria-label={t('aria.notesTab.filterNotes')}
             className="w-full pl-9 pr-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm text-earth-900 dark:text-white"
           />
         </div>

@@ -4,7 +4,7 @@ import toast from "react-hot-toast"
 import EditPurchaseOrderModal from "../../components/acquisition/EditPurchaseOrderModal"
 import RejectPOModal from "../../components/acquisition/RejectPOModal"
 import ReceiveItemsModal from "../../components/acquisition/ReceiveItemsModal"
-import { useTranslation } from "@/i18n"
+import { useTranslation} from "@/i18n"
 import { type Fund, type Vendor, type PurchaseOrder, type PurchaseOrderDetail, apiFetch, formatMoney, API_BASE } from "./types"
 
 interface OrdersTabProps {
@@ -42,7 +42,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
       setShowEditModal(true)
       toast.success(t('staffAcquisition.newPurchaseOrderCreated'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to create order")
+      toast.error(err instanceof Error ? err.message : t('toast.ordersTab.failedToCreateOrder'))
     }
   }
 
@@ -53,7 +53,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
       setSelectedPO(detail)
       setShowEditModal(true)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to edit order")
+      toast.error(err instanceof Error ? err.message : t('toast.ordersTab.failedToEditOrder'))
     }
   }
 
@@ -71,9 +71,9 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
       a.download = `PO_${poId}.pdf`
       a.click()
       window.URL.revokeObjectURL(url)
-      toast.success("PDF downloaded")
+      toast.success(t('toast.ordersTab.pdfDownloaded'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to download PDF")
+      toast.error(err instanceof Error ? err.message : t('toast.ordersTab.failedToDownloadPdf'))
     }
   }
 
@@ -83,7 +83,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
       await apiFetch(token, `/purchase-orders/${poId}/email-vendor`, { method: "POST" })
       toast.success(t('staffAcquisition.poEmailedToVendor'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to email vendor")
+      toast.error(err instanceof Error ? err.message : t('toast.ordersTab.failedToEmailVendor'))
     }
   }
 
@@ -91,10 +91,10 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
     if (!token) return
     try {
       await apiFetch(token, `/purchase-orders/${poId}/approve`, { method: "PATCH" })
-      toast.success("Purchase order approved")
+      toast.success(t('toast.ordersTab.purchaseOrderApproved'))
       loadData()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to approve order")
+      toast.error(err instanceof Error ? err.message : t('toast.ordersTab.failedToApproveOrder'))
     }
   }
 
@@ -124,12 +124,12 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
         method: "PATCH",
         body: JSON.stringify({ rejection_notes: notes }),
       })
-      toast.success("Purchase order rejected")
+      toast.success(t('toast.ordersTab.purchaseOrderRejected'))
       setShowRejectModal(false)
       setSelectedPO(null)
       loadData()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to reject order")
+      toast.error(err instanceof Error ? err.message : t('toast.ordersTab.failedToRejectOrder'))
     }
   }
 
@@ -140,7 +140,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
       toast.success(t('staffAcquisition.purchaseOrderSubmittedForApproval'))
       loadData()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to submit order for approval")
+      toast.error(err instanceof Error ? err.message : t('toast.ordersTab.failedToSubmitOrderFor'))
     }
   }
 
@@ -151,7 +151,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
       toast.success(t('staffAcquisition.purchaseOrderSubmittedToVendor'))
       loadData()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to submit to vendor")
+      toast.error(err instanceof Error ? err.message : t('toast.ordersTab.failedToSubmitToVendor'))
     }
   }
 
@@ -162,7 +162,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
       setSelectedPO(detail)
       setShowReceiveModal(true)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to load order details")
+      toast.error(err instanceof Error ? err.message : t('toast.ordersTab.failedToLoadOrderDetails'))
     }
   }
 

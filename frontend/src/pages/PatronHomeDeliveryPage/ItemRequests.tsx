@@ -14,7 +14,7 @@ import {
   getMyItemRequests,
   type HomeDeliveryItemRequest,
 } from "@/api/homeDeliveryApi"
-import { useTranslation } from "@/i18n"
+import { useTranslation} from "@/i18n"
 import { clean } from "@/lib/utils"
 import { REQUEST_TYPE_OPTIONS, formatStatus, formatDate } from "./types"
 
@@ -66,7 +66,7 @@ export function RequestsTab() {
           onSubmitted={(req) => {
             setRequests(prev => [req, ...prev])
             setShowForm(false)
-            toast.success("Request submitted!")
+            toast.success(t('toast.itemRequests.requestSubmitted'))
           }}
           onCancel={() => setShowForm(false)}
         />
@@ -173,7 +173,7 @@ function ItemRequestForm({
       }))
       onSubmitted(req)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to submit request.")
+      toast.error(err instanceof Error ? err.message : t('toast.itemRequests.failedToSubmitRequest'))
     } finally {
       setSubmitting(false)
     }
@@ -213,14 +213,14 @@ function ItemRequestForm({
       </div>
       <div>
         <label htmlFor="req-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
-        <input id="req-notes" type="text" value={reqNotes} onChange={e => setReqNotes(e.target.value)} className={inputCls} placeholder="Any additional notes" />
+        <input id="req-notes" type="text" value={reqNotes} onChange={e => setReqNotes(e.target.value)} className={inputCls} placeholder={t('placeholder.itemRequests.anyAdditionalNotes')} />
       </div>
       <div className="flex gap-2">
         <button
           type="submit"
           disabled={submitting}
           className="bg-sage text-white px-4 py-2 rounded-lg font-medium hover:bg-sage/90 transition-colors disabled:opacity-50 min-h-[44px] flex items-center gap-2"
-          aria-label="Submit item request"
+          aria-label={t('aria.itemRequests.submitItemRequest')}
         >
           {submitting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Send className="w-4 h-4" />}
           Submit Request
@@ -229,7 +229,7 @@ function ItemRequestForm({
           type="button"
           onClick={onCancel}
           className="border border-sage/30 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-lg font-medium hover:bg-sage/10 transition-colors min-h-[44px]"
-          aria-label="Cancel item request"
+          aria-label={t('aria.itemRequests.cancelItemRequest')}
         >
           Cancel
         </button>

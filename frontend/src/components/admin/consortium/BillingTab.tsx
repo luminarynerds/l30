@@ -17,6 +17,7 @@ import {
   type FinancialSummary,
 } from '../../../api/consortium-api'
 import { BILLING_STATUS_STYLES } from './StatusBadges'
+import { t } from '@/i18n'
 
 function BillingTab({
   token,
@@ -46,7 +47,7 @@ function BillingTab({
       setBillingRecords(records)
       setFinancialSummary(summary)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load billing data')
+      toast.error(err instanceof Error ? err.message : t('toast.admin.failedToLoadBillingData'))
     } finally {
       setLoading(false)
     }
@@ -66,11 +67,11 @@ function BillingTab({
         generateDates.start,
         generateDates.end
       )
-      toast.success(`Generated ${result.records_created} billing records`)
+      toast.success(t('toast.admin.generatedRecordscreatedBillingRecords', { recordscreated: result.records_created }))
       setShowGenerateModal(false)
       loadData()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to generate billing')
+      toast.error(err instanceof Error ? err.message : t('toast.admin.failedToGenerateBilling'))
     } finally {
       setIsGenerating(false)
     }
@@ -80,10 +81,10 @@ function BillingTab({
     if (!token) return
     try {
       await recordPayment(token, billingId)
-      toast.success('Payment recorded')
+      toast.success(t('toast.admin.paymentRecorded'))
       loadData()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to record payment')
+      toast.error(err instanceof Error ? err.message : t('toast.admin.failedToRecordPayment'))
     }
   }
 

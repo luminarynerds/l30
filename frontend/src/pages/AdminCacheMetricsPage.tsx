@@ -19,7 +19,7 @@ import {
   Layers,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // Interfaces matching the actual backend GET /api/v1/admin/cache/stats response
 
@@ -105,7 +105,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["admin", "super_admin", "staff"].includes(user.role))) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -151,7 +151,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
       const result = await api.post<CacheClearResponse>(url)
       setLastClearResult(result)
 
-      toast.success(result.message || "Cache cleared")
+      toast.success(result.message || t('toast.adminCacheMetrics.cacheCleared'))
       fetchStats()
     } catch (_error: unknown) {
       toast.error(t('admin.adminCacheMetrics.failedToClearCache'))

@@ -5,7 +5,7 @@ import {
   getShipmentNotices,
   type EDIShipmentNotice
 } from "@/api/domains/admin/edi-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface EDIShipmentsTabProps {
   token: string
@@ -44,7 +44,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
       setShipments(data.items)
       setTotal(data.total)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load shipments")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToLoadShipments'))
     } finally {
       setIsLoading(false)
     }
@@ -193,7 +193,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
                   className="px-3 py-1.5 rounded-xl border border-lsc-border dark:border-earth-700 text-sm disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                  aria-label="Previous page"
+                  aria-label={t('aria.account.previousPage')}
                 >
                   Prev
                 </button>
@@ -204,7 +204,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
                   className="px-3 py-1.5 rounded-xl border border-lsc-border dark:border-earth-700 text-sm disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-                  aria-label="Next page"
+                  aria-label={t('aria.account.nextPage')}
                 >
                   Next
                 </button>
@@ -216,7 +216,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
 
       {/* Detail Modal */}
       {selectedShipment && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-label="Shipment details">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-label={t('aria.acquisition.shipmentDetails')}>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-lg">
             {/* Header */}
             <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
@@ -234,7 +234,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
               <button
                 onClick={() => setSelectedShipment(null)}
                 className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl"
-                aria-label="Close"
+                aria-label={t('aria.authModals.close')}
               >
                 <X className="w-5 h-5" />
               </button>

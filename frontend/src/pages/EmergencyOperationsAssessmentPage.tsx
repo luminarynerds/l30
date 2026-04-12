@@ -14,7 +14,7 @@ import {
   ClipboardList,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 export default function EmergencyOperationsAssessmentPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -72,7 +72,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
     try {
       setIsSaving(true)
       // API call would go here
-      toast.success("Assessment created successfully")
+      toast.success(t('toast.emergencyOperationsAssessment.assessmentCreatedSuccessfully'))
       setShowCreateModal(false)
       // Reset form
     } catch (error: unknown) {

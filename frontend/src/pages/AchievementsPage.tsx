@@ -9,6 +9,7 @@ import { learningApi } from '../components/training';
 import { useAuth } from '../contexts/AuthContext';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
+import { t } from '@/i18n'
 
 // Achievement type definition
 interface Achievement {
@@ -123,7 +124,7 @@ export default function AchievementsPage() {
       } catch { /* User cancelled */ }
     } else {
       navigator.clipboard.writeText(shareText);
-      toast.success('Copied to clipboard!');
+      toast.success(t('toast.achievements.copiedToClipboard'));
     }
   };
 

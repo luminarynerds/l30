@@ -16,6 +16,7 @@ import type {
   HappeningNowResponse,
   AuthorUpdateResponse,
 } from '@/api/domains/content/indie-engagement-api'
+import { t } from '@/i18n'
 
 interface HappeningNowSectionProps {
   data: HappeningNowResponse
@@ -51,7 +52,7 @@ export default function HappeningNowSection({
   if (!hasContent) return null
 
   return (
-    <section role="region" aria-label="Happening now">
+    <section role="region" aria-label={t('aria.indie.happeningNow')}>
       <div className="flex items-center gap-2 mb-4">
         <Radio className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">

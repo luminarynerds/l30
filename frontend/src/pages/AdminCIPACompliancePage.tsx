@@ -18,7 +18,7 @@ import {
   UserX,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface CIPADashboardStats {
   active_sessions: number
@@ -85,7 +85,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || !["staff", "admin", "super_admin"].includes(user.role))) {
-      toast.error("Staff access required")
+      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
@@ -158,7 +158,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
         body: JSON.stringify({ reason: "Revoked by staff" }),
       })
       if (!response.ok) throw new Error("Failed to revoke bypass")
-      toast.success("Bypass revoked successfully")
+      toast.success(t('toast.adminCIPACompliance.bypassRevokedSuccessfully'))
       fetchBypasses()
       fetchDashboard()
     } catch (_error: unknown) {
@@ -185,7 +185,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       })
       if (!response.ok) throw new Error("Failed to generate report")
       const data = await response.json()
-      toast.success(data.message || "Report generated successfully")
+      toast.success(data.message || t('toast.adminCIPACompliance.reportGeneratedSuccessfully'))
     } catch (_error: unknown) {
       toast.error(t('admin.adminCIPACompliance.failedToGenerateReport'))
     }

@@ -22,7 +22,7 @@ import {
   Info
 } from 'lucide-react'
 import api from '@/lib/api-client'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type ServiceStatus = 'operational' | 'degraded' | 'outage' | 'maintenance'
 
@@ -315,7 +315,7 @@ export default function StatusPage(): React.ReactElement {
             onClick={handleRefresh}
             disabled={isRefreshing}
             className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream text-sm font-medium rounded-xl border border-lsc-border dark:border-earth-500 transition-colors disabled:opacity-50"
-            aria-label="Refresh status"
+            aria-label={t('aria.status.refreshStatus')}
           >
             <RefreshCw
               aria-hidden="true"
@@ -470,7 +470,7 @@ export default function StatusPage(): React.ReactElement {
 
         {/* Status bar */}
         <div className="mb-4">
-          <div className="flex gap-1" role="img" aria-label="Service status overview">
+          <div className="flex gap-1" role="img" aria-label={t('aria.status.serviceStatusOverview')}>
             {services.map((service) => (
               <div
                 key={service.id}

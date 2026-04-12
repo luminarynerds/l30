@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { ChevronRight, Home } from 'lucide-react'
+import { t } from '@/i18n'
 
 export interface BreadcrumbItem {
   label: string
@@ -24,13 +25,13 @@ export default function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
   return (
     <nav
       className={`flex items-center gap-2 text-sm ${className}`}
-      aria-label="Breadcrumb"
+      aria-label={t('aria.breadcrumb.breadcrumb')}
     >
       {/* Home link */}
       <button
         onClick={() => navigate('/')}
         className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
-        aria-label="Home"
+        aria-label={t('aria.__tests__.home')}
       >
         <Home className="w-4 h-4" />
       </button>

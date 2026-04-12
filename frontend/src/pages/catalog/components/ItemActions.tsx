@@ -10,6 +10,7 @@ import ShareButton from '@/components/ShareButton'
 import type { CatalogItem, ReadingList } from '@/api/api'
 import type { User } from '@/api/domains/auth/auth-api'
 import { Button } from '@/components/ui/Button'
+import { t } from '@/i18n'
 
 interface ItemActionsProps {
   item: CatalogItem
@@ -113,7 +114,7 @@ export function ItemActions({
               className="absolute top-full mt-2 left-0 w-64 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-10 max-h-80 overflow-y-auto"
               id="add-to-list-menu"
               role="menu"
-              aria-label="Select a list"
+              aria-label={t('aria.itemActions.selectAList')}
               onKeyDown={onListMenuKeyDown}
             >
               {lists.length === 0 ? (
@@ -153,7 +154,7 @@ export function ItemActions({
                       type="text"
                       value={newListName}
                       onChange={(e) => setNewListName(e.target.value)}
-                      placeholder="List name..."
+                      placeholder={t('placeholder.itemActions.listName')}
                       maxLength={200}
                       disabled={creatingList}
                       autoFocus

@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { CreatorsTabProps } from "./types"
+import { t } from '@/i18n'
 
 export function CreatorsTab({ series }: CreatorsTabProps) {
   const [selectedSeriesId, setSelectedSeriesId] = useState<number | "">("")
@@ -47,7 +48,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
       const data = await listIssueCreators(issueId)
       setCreators(data)
     } catch {
-      toast.error("Failed to load creators")
+      toast.error(t('toast.creatorsTab.failedToLoadCreators'))
     }
     setIsLoadingCreators(false)
   }, [])
@@ -64,7 +65,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
 
   const handleAddCreator = async () => {
     if (!selectedIssueId || !form.creator_name.trim() || !form.creator_role.trim()) {
-      toast.error("Issue, creator name, and role are required")
+      toast.error(t('toast.creatorsTab.issueCreatorNameAndRole'))
       return
     }
     setIsSaving(true)
@@ -76,7 +77,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
         ...(form.creator_authority_id ? { creator_authority_id: form.creator_authority_id } : {}),
         ...(form.creator_authority_source ? { creator_authority_source: form.creator_authority_source } : {}),
       })
-      toast.success(`${form.creator_name} added as ${form.creator_role}`)
+      toast.success(t('toast.creatorsTab.creatornameAddedAsCreatorrole', { creatorname: form.creator_name, creatorrole: form.creator_role }))
       setForm({ creator_name: "", creator_role: "writer", display_order: "", creator_authority_id: "", creator_authority_source: "" })
       setShowForm(false)
       loadCreators(Number(selectedIssueId))
@@ -144,7 +145,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Creator Name *</label>
               <input type="text" value={form.creator_name}
                 onChange={e => setForm(prev => ({ ...prev, creator_name: e.target.value }))}
-                placeholder="e.g., Stan Lee"
+                placeholder={t('placeholder.creatorsTab.egStanLee')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
@@ -161,7 +162,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Display Order</label>
               <input type="number" value={form.display_order}
                 onChange={e => setForm(prev => ({ ...prev, display_order: e.target.value }))}
-                placeholder="1, 2, 3..."
+                placeholder={t('placeholder.creatorsTab.123')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
@@ -181,7 +182,7 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
                 <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Authority ID</label>
                 <input type="text" value={form.creator_authority_id}
                   onChange={e => setForm(prev => ({ ...prev, creator_authority_id: e.target.value }))}
-                  placeholder="Authority record identifier"
+                  placeholder={t('placeholder.creatorsTab.authorityRecordIdentifier')}
                   className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
               </div>
             )}

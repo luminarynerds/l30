@@ -15,6 +15,7 @@ import type {
   CheckInFrequency,
   RiskLevel,
 } from '@/api/domains/services/parent-onboarding-api'
+import { t } from '@/i18n'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -143,17 +144,17 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
   const handleSubmit = () => {
     try {
       onComplete({ family, needs, resources, followUp })
-      toast.success('Intake session saved successfully')
+      toast.success(t('toast.parent-onboarding.intakeSessionSavedSuccessfully'))
     } catch (err) {
       Sentry.captureException(err)
-      toast.error('Failed to save intake session')
+      toast.error(t('toast.parent-onboarding.failedToSaveIntakeSession'))
     }
   }
 
   // ---- step indicator ----
 
   const StepIndicator = () => (
-    <nav aria-label="Wizard steps" className="flex items-center justify-between mb-8">
+    <nav aria-label={t('aria.onboarding.wizardSteps')} className="flex items-center justify-between mb-8">
       {STEPS.map((s, i) => {
         const Icon = s.icon
         const isComplete = i < step
@@ -215,7 +216,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                 value={family.patronName}
                 onChange={(e) => setFamily({ ...family, patronName: e.target.value })}
                 className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                placeholder="Enter patron name"
+                placeholder={t('placeholder.parent-onboarding.enterPatronName')}
               />
             </div>
 
@@ -235,7 +236,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                   })
                 }
                 className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                placeholder="e.g. 3"
+                placeholder={t('placeholder.parent-onboarding.eg3')}
               />
             </div>
 
@@ -347,7 +348,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
                 value={followUp.coordinatorName}
                 onChange={(e) => setFollowUp({ ...followUp, coordinatorName: e.target.value })}
                 className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                placeholder="Assign a coordinator"
+                placeholder={t('placeholder.parent-onboarding.assignACoordinator')}
               />
             </div>
 

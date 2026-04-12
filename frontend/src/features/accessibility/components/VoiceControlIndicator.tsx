@@ -11,6 +11,7 @@ import FocusTrap from 'focus-trap-react';
 import { Mic, MicOff, HelpCircle, X } from 'lucide-react';
 import { useVoiceControl } from '../hooks/useVoiceControl';
 import { useAccessibility } from '../hooks/useAccessibility';
+import { t } from '@/i18n'
 
 export function VoiceControlIndicator() {
   const { settings } = useAccessibility();
@@ -99,7 +100,7 @@ export function VoiceControlIndicator() {
         <button
           onClick={() => setShowHelp(true)}
           className="p-1 hover:bg-white dark:bg-earth-800/10 rounded transition-colors"
-          aria-label="Show voice commands help"
+          aria-label={t('aria.accessibility.showVoiceCommandsHelp')}
         >
           <HelpCircle className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -152,7 +153,7 @@ export function VoiceControlIndicator() {
               <button
                 onClick={() => setShowHelp(false)}
                 className="p-2 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg transition-colors"
-                aria-label="Close help"
+                aria-label={t('aria.accessibility.closeHelp')}
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>

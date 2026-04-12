@@ -11,7 +11,7 @@ import ItemLifecyclePipeline from "../components/staff/dashboard/ItemLifecyclePi
 import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, ChevronUp, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History, Banknote, Scale } from "lucide-react"
 import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { usePreferences } from "../contexts/PreferencesContext"
 import DeskModePanel from "../components/staff/dashboard/DeskModePanel"
 import DashboardSection from "../components/staff/dashboard/DashboardSection"
@@ -433,7 +433,7 @@ export default function StaffDashboardPage(): React.ReactElement {
 
     return alerts
   }
-  useEffect(() => { if (!authLoading && (!user || user.role === "patron")) { toast.error("Staff access required"); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
+  useEffect(() => { if (!authLoading && (!user || user.role === "patron")) { toast.error(t('toast.acquisitionManagement.staffAccessRequired')); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
 
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp)
@@ -626,7 +626,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                       <button
                         onClick={() => dismissAlert(alert.id)}
                         className="p-1.5 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-cream/70 rounded-xl hover:bg-white dark:bg-earth-800/50 dark:hover:bg-black/20"
-                        aria-label="Dismiss alert"
+                        aria-label={t('aria.staff.dismissAlert')}
                       >
                         <X aria-hidden="true" className="w-4 h-4" />
                       </button>

@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { API_BASE } from "@/api/types"
+import { t } from '@/i18n'
 
 interface SelectionItem {
   id: number
@@ -63,9 +64,9 @@ export default function SelectionEnrichment({ token, items, onRefresh }: Props) 
       }
       const data = await res.json()
       setEnrichmentData((prev) => ({ ...prev, [itemId]: data }))
-      toast.success(`Enriched "${items.find((i) => i.id === itemId)?.title || "item"}"`)
+      toast.success(t('toast.acquisition.enrichedTitleitem', { titleitem: items.find((i) => i.id === itemId)?.title || "item" }))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to enrich item")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToEnrichItem'))
     } finally {
       setEnriching((prev) => ({ ...prev, [itemId]: false }))
     }
@@ -86,12 +87,10 @@ export default function SelectionEnrichment({ token, items, onRefresh }: Props) 
       if (data.enriched && typeof data.enriched === "object") {
         setEnrichmentData((prev) => ({ ...prev, ...data.enriched }))
       }
-      toast.success(
-        `Auto-enriched ${data.count ?? items.length} item${(data.count ?? items.length) !== 1 ? "s" : ""}`
-      )
+      toast.success(t('toast.acquisition.autoenrichedLengthItemlength1s', { length: data.count ?? items.length, length1s: (data.count ?? items.length) !== 1 ? "s" : "" }))
       onRefresh()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to auto-enrich items")
+      toast.error(err instanceof Error ? err.message : t('toast.acquisition.failedToAutoenrichItems'))
     } finally {
       setBulkEnriching(false)
     }

@@ -1535,13 +1535,6 @@
     "userNotFound": "User not found",
     "validationError": "Please check your input and try again"
   },
-  "eventDetail": {
-    "backToEvents": "Back to Events",
-    "loading": "Loading event...",
-    "notFound": "Event not found.",
-    "successfullyRegisteredForThisEvent": "Successfully registered for this event!",
-    "couldNotRegisterPleaseTry": "Could not register. Please try again or contact the library."
-  },
   "events": {
     "a11y": {
       "closePanel": "Close accessibility panel",
@@ -2611,35 +2604,1219 @@
     "settingsUpdated": "Settings updated",
     "settingsReset": "Reset to standard settings",
     "presetApplied": "Applied \"{presetName}\" settings",
-    "fineWaivedAmount": "Fine of {amount} has been waived"
-  },
-  "ourStory": {
-    "achievements": "Celebrating Our Achievements",
-    "achievementsSub": "Every milestone is made possible by our community. Here are some moments we're proud of.",
-    "achievementsSubtitle": "Every milestone is made possible by our community. Here are some moments we're proud of.",
-    "beingWritten": "The story of {name} is being written...",
-    "celebratingAchievements": "Celebrating Our Achievements",
-    "complete": "Complete!",
-    "coreValues": "Our Core Values",
-    "goalsSubtitle": "Our strategic goals guide everything we do. Here's our progress toward building a better library for you.",
-    "joinJourney": "Join Our Journey",
-    "joinOurJourney": "Join Our Journey",
-    "journeySubtitle": "From humble beginnings to a community cornerstone, explore the moments that shaped our library.",
-    "ourCoreValues": "Our Core Values",
-    "ourJourney": "Our Journey",
-    "ourJourneySub": "From humble beginnings to a community cornerstone, explore the moments that shaped our library.",
-    "ourLibrary": "our library",
-    "ourMission": "Our Mission",
-    "ourVision": "Our Vision",
-    "pageTitle": "Our Story",
-    "progress": "{percent}% progress",
-    "storyBeingWritten": "The story of {name} is being written...",
-    "strategicPlan": "Strategic Plan {period}",
-    "whatWeAreWorkingOn": "What We're Working On",
-    "whereWeAreGoing": "Where We're Going",
-    "whereWeGoing": "Where We're Going",
-    "workingOn": "What We're Working On",
-    "workingOnSub": "Our strategic goals guide everything we do. Here's our progress toward building a better library for you."
+    "fineWaivedAmount": "Fine of {amount} has been waived",
+    "account": {
+      "calendarFileDownloaded": "Calendar file downloaded",
+      "couldNotCopyToClipboard": "Could not copy to clipboard. Please select and copy the codes manually.",
+      "failedToUpdateNotificationPreference": "Failed to update notification preference. Please try again.",
+      "profileUpdatedSuccessfully": "Profile updated successfully",
+      "recoveryCodesCopied": "Recovery codes copied",
+      "failedToChangeEmail": "Failed to change email",
+      "yourBorrowingHistoryWillNo": "Your borrowing history will no longer be saved",
+      "yourBorrowingHistoryWillNow": "Your borrowing history will now be saved"
+    },
+    "achievements": {
+      "copiedToClipboard": "Copied to clipboard!"
+    },
+    "acquisition": {
+      "autoenrichedLengthItemlength1s": "Auto-enriched {length} item{length1s}",
+      "ediOrderSentSuccessfullyIcn": "EDI order sent successfully (ICN: {interchangecontrolnumberNA})",
+      "enrichedTitleitem": "Enriched \"{titleitem}\"",
+      "foundTitleByAuthor": "Found: {title} by {author}",
+      "isbnNotFoundInExternal": "ISBN not found in external databases",
+      "lengthErrorsDuringProcessing": "{length} error(s) during processing",
+      "processedFilesprocessedFilesFromVendorsprocessed": "Processed {filesprocessed} file(s) from {vendorsprocessed} vendor(s). {transactionscreated} transaction(s) created.",
+      "refreshedBooksadded0AddedBooksupdated0Updated": "Refreshed: {booksadded0} added, {booksupdated0} updated",
+      "retryFailed": "Retry failed",
+      "selectReleasesFirst": "Select releases first",
+      "templateNameCreatedSuccessfully": "Template \"{name}\" created successfully",
+      "titleIsRequired": "Title is required",
+      "transactionQueuedForRetry": "Transaction queued for retry",
+      "autoapproveFailed": "Auto-approve failed",
+      "batchReconcileFailed": "Batch reconcile failed",
+      "failedToApproveInvoice": "Failed to approve invoice",
+      "failedToAutoenrichItems": "Failed to auto-enrich items",
+      "failedToCreateTemplate": "Failed to create template",
+      "failedToDisputeInvoice": "Failed to dispute invoice",
+      "failedToEnrichItem": "Failed to enrich item",
+      "failedToLoadBudgetIntelligence": "Failed to load budget intelligence",
+      "failedToLoadDashboard": "Failed to load dashboard",
+      "failedToLoadReleases": "Failed to load releases",
+      "failedToLoadShipments": "Failed to load shipments",
+      "failedToLoadTemplateSuggestions": "Failed to load template suggestions",
+      "failedToLoadTransactionDetails": "Failed to load transaction details",
+      "failedToLoadTransactions": "Failed to load transactions",
+      "failedToLoadVendorPerformance": "Failed to load vendor performance",
+      "failedToProcessInboundMessages": "Failed to process inbound messages",
+      "failedToReceiveItems": "Failed to receive items",
+      "failedToReconcileInvoice": "Failed to reconcile invoice",
+      "failedToRefresh": "Failed to refresh",
+      "failedToRetryTransaction": "Failed to retry transaction",
+      "failedToSendEdiOrder": "Failed to send EDI order",
+      "unableToAddItemPlease": "Unable to add item. Please try again.",
+      "unableToDeleteItemPlease": "Unable to delete item. Please try again.",
+      "unableToUpdateItemPlease": "Unable to update item. Please try again.",
+      "unableToUpdatePurchaseOrder": "Unable to update purchase order. Please try again."
+    },
+    "acquisitionFunds": {
+      "fundCreated": "Fund created",
+      "fundUpdated": "Fund updated",
+      "fundscreatedFundsRolledOverTo": "{fundscreated} funds rolled over to FY{rolloverTarget}"
+    },
+    "acquisitionManagement": {
+      "orderDeleted": "Order deleted",
+      "staffAccessRequired": "Staff access required",
+      "vendorDeleted": "Vendor deleted",
+      "orderCreated": "Order created",
+      "orderUpdated": "Order updated",
+      "vendorAdded": "Vendor added"
+    },
+    "acquisitionVendors": {
+      "vendorCreated": "Vendor created",
+      "vendorUpdated": "Vendor updated"
+    },
+    "admin": {
+      "consortiumCreated": "Consortium created",
+      "consortiumUpdated": "Consortium updated",
+      "generatedRecordscreatedBillingRecords": "Generated {recordscreated} billing records",
+      "memberActivated": "Member activated",
+      "memberSuspended": "Member suspended",
+      "paymentRecorded": "Payment recorded",
+      "failedToGenerateBilling": "Failed to generate billing",
+      "failedToLoadBillingData": "Failed to load billing data",
+      "failedToLoadConsortiumDetails": "Failed to load consortium details",
+      "failedToLoadConsortiums": "Failed to load consortiums",
+      "failedToLoadMemberDetails": "Failed to load member details",
+      "failedToLoadMembers": "Failed to load members",
+      "failedToRecordPayment": "Failed to record payment",
+      "failedToSaveConsortium": "Failed to save consortium",
+      "failedToSaveSettings": "Failed to save settings",
+      "failedToUpdateMember": "Failed to update member"
+    },
+    "adminAPIStatus": {
+      "adminAccessRequired": "Admin access required"
+    },
+    "adminAboutUs": {
+      "ernieSightingReported": "Ernie sighting reported!",
+      "errorReportingSighting": "Error reporting sighting",
+      "errorSettingCookie": "Error setting cookie"
+    },
+    "adminBanTracker": {
+      "reportAddedSuccessfully": "Report added successfully",
+      "syncStarted": "Sync started",
+      "templateCreated": "Template created",
+      "templateDeleted": "Template deleted",
+      "templateUpdated": "Template updated"
+    },
+    "adminCIPACompliance": {
+      "bypassRevokedSuccessfully": "Bypass revoked successfully",
+      "reportGeneratedSuccessfully": "Report generated successfully"
+    },
+    "adminCacheMetrics": {
+      "cacheCleared": "Cache cleared"
+    },
+    "adminCirculationRules": {
+      "ruleDeleted": "Rule deleted"
+    },
+    "adminCourseBulkImport": {
+      "importFailed": "Import failed",
+      "importedSuccesscountOfLengthCourses": "Imported {successCount} of {length} courses",
+      "successfullyImportedSuccesscountCourses": "Successfully imported {successCount} course(s)",
+      "validatedLengthCourses": "Validated {length} course(s)"
+    },
+    "adminCourseFeedback": {
+      "failedToLoadFeedback": "Failed to load feedback",
+      "failedToUpdateFeedback": "Failed to update feedback",
+      "feedbackMarkedAsNewstatus": "Feedback marked as {newStatus}"
+    },
+    "adminCourseForm": {
+      "courseCreatedSuccessfully": "Course created successfully",
+      "courseUpdatedSuccessfully": "Course updated successfully",
+      "failedToLoadCourse": "Failed to load course",
+      "failedToSaveCourse": "Failed to save course"
+    },
+    "adminCourseTemplates": {
+      "failedToCreateCourse": "Failed to create course"
+    },
+    "adminCourses": {
+      "courseDeletedSuccessfully": "Course deleted successfully",
+      "failedToDeleteCourse": "Failed to delete course",
+      "failedToLoadCourses": "Failed to load courses"
+    },
+    "adminDatabases": {
+      "subscriptionDeleted": "Subscription deleted"
+    },
+    "adminEDISettings": {
+      "connectionTestFailed": "Connection test failed",
+      "processedFilesprocessedFilesCreatedTransactionscreated": "Processed {filesprocessed} files, created {transactionscreated} transactions",
+      "profileCreated": "Profile created",
+      "profileDeleted": "Profile deleted",
+      "profileUpdated": "Profile updated"
+    },
+    "adminEmailNotificationConfig": {
+      "failedToSendTestEmail": "Failed to send test email",
+      "failedToUpdateNotificationSettings": "Failed to update notification settings",
+      "testEmailSentToTestemailaddress": "Test email sent to {testemailaddress}"
+    },
+    "adminFinancialConfig": {
+      "failedToUpdateFinancialConfiguration": "Failed to update financial configuration"
+    },
+    "adminHomeDeliverySettings": {
+      "failedToUpdateHomeDelivery": "Failed to update home delivery settings"
+    },
+    "adminIndieAuthors": {
+      "authorPasttenseactionactionSuccessfully": "Author {pastTenseactionaction} successfully",
+      "ebookIdIdCopied": "Ebook ID {id} copied"
+    },
+    "adminIndieCards": {
+      "artUploaded": "Art uploaded",
+      "cardDeleted": "Card deleted",
+      "cardIssued": "Card issued",
+      "ebookIdIsRequired": "Ebook ID is required",
+      "deleteFailed": "Delete failed",
+      "failedToCreateCard": "Failed to create card",
+      "uploadFailed": "Upload failed"
+    },
+    "adminIndieContent": {
+      "contentDecisionapproveapproveddecisiondeclinedeclinedreturnedforrevision": "Content {decisionapproveapproveddecisiondeclinedeclinedreturnedforrevision}",
+      "orderOrdernumberPlacedCopiesCopies": "Order {ordernumber} placed — {copies} copies for ${toFixed2}"
+    },
+    "adminIndieCuration": {
+      "curationUpdated": "Curation updated"
+    },
+    "adminIndieFinancials": {
+      "authorSummaryExportStarted": "Author summary export started",
+      "csvExportStarted": "CSV export started"
+    },
+    "adminLawEnforcement": {
+      "noteAddedSuccessfully": "Note added successfully",
+      "replacegCompletedSuccessfully": "{replaceg} completed successfully",
+      "requestCreatedSuccessfully": "Request created successfully",
+      "itemCompleted": "Item completed",
+      "itemMarkedIncomplete": "Item marked incomplete"
+    },
+    "adminLearningPaths": {
+      "failedToDeleteLearningPath": "Failed to delete learning path",
+      "learningPathDeleted": "Learning path deleted"
+    },
+    "adminLegal": {
+      "clinicScheduledSuccessfully": "Clinic scheduled successfully",
+      "guideCreatedSuccessfully": "Guide created successfully",
+      "guidePublished": "Guide published"
+    },
+    "adminLessonEditor": {
+      "failedToSaveLesson": "Failed to save lesson",
+      "lessonSaved": "Lesson saved"
+    },
+    "adminLinkHealth": {
+      "alertAcknowledged": "Alert acknowledged",
+      "alertResolved": "Alert resolved",
+      "checkedTotalExternalResources": "Checked {total} external resources",
+      "checkedTotalLessonResources": "Checked {total} lesson resources",
+      "cleanedUpDeletedchecksChecksAnd": "Cleaned up {deletedchecks} checks and {deletedsummaries} summaries",
+      "configurationUpdated": "Configuration updated",
+      "urlCheckCompleted": "URL check completed"
+    },
+    "adminMailchimpSettings": {
+      "failedToUpdateEmailMarketing": "Failed to update email marketing settings"
+    },
+    "adminMaterialCosts": {
+      "categoryCreated": "Category created",
+      "categoryDeleted": "Category deleted",
+      "categoryUpdated": "Category updated",
+      "costEntryCreated": "Cost entry created",
+      "costEntryDeleted": "Cost entry deleted",
+      "costEntryUpdated": "Cost entry updated",
+      "exportFailed": "Export failed",
+      "exportedAsTouppercase": "Exported as {toUpperCase}",
+      "statusUpdated": "Status updated"
+    },
+    "adminMetaTags": {
+      "metaTagDeleted": "Meta tag deleted",
+      "metaTagCreated": "Meta tag created",
+      "metaTagUpdated": "Meta tag updated"
+    },
+    "adminOrganizationFeatures": {
+      "labelPresetAppliedSuccessfully": "\"{label}\" preset applied successfully",
+      "failedToApplyPreset": "Failed to apply preset",
+      "failedToUpdateOrganizationFeatures": "Failed to update organization features"
+    },
+    "adminPatronSettings": {
+      "patronTypeUpdated": "Patron type updated"
+    },
+    "adminPersonalizationConfig": {
+      "failedToUpdatePersonalizationSettings": "Failed to update personalization settings",
+      "valueRemoved": "{value} removed"
+    },
+    "adminRecommendations": {
+      "algorithmUpdated": "Algorithm updated",
+      "cacheClearedSuccessfully": "Cache cleared successfully",
+      "indexRebuildStarted": "Index rebuild started",
+      "settingsSavedSuccessfully": "Settings saved successfully"
+    },
+    "adminSIP2Settings": {
+      "failedToUpdateSip2Settings": "Failed to update SIP2 settings"
+    },
+    "adminSMSSettings": {
+      "configurationSaved": "Configuration saved",
+      "testSmsSent": "Test SMS sent"
+    },
+    "adminSchedulerSettings": {
+      "failedToUpdateSchedulerSettings": "Failed to update scheduler settings"
+    },
+    "adminSearchEngineSettings": {
+      "failedToUpdateSearchEngine": "Failed to update search engine settings"
+    },
+    "adminSecuritySettings": {
+      "failedToUpdateSecuritySettings": "Failed to update security settings"
+    },
+    "adminSemanticSearch": {
+      "authorEmbeddingRebuildStarted": "Author embedding rebuild started",
+      "documentDeleted": "Document deleted",
+      "embeddingGenerationStarted": "Embedding generation started",
+      "failedToDeleteDocument": "Failed to delete document",
+      "failedToIngestText": "Failed to ingest text",
+      "failedToStartAuthorEmbedding": "Failed to start author embedding rebuild",
+      "failedToStartEmbeddingGeneration": "Failed to start embedding generation",
+      "failedToStartGemRecalculation": "Failed to start gem recalculation",
+      "failedToUploadPdf": "Failed to upload PDF",
+      "hiddenGemRecalculationStarted": "Hidden gem recalculation started",
+      "refreshed": "Refreshed"
+    },
+    "adminSiteSettings": {
+      "failedToUpdateSettings": "Failed to update settings"
+    },
+    "adminStorageSettings": {
+      "failedToUpdateStorageSettings": "Failed to update storage settings"
+    },
+    "adminSystemLimits": {
+      "failedToUpdateSystemLimits": "Failed to update system limits"
+    },
+    "adminVirusScanSettings": {
+      "failedToUpdateVirusScanning": "Failed to update virus scanning settings"
+    },
+    "adminZ3950Settings": {
+      "sourceCreated": "Source created",
+      "sourceDeleted": "Source deleted",
+      "sourceUpdated": "Source updated",
+      "testRequestFailed": "Test request failed",
+      "failedToDeleteSource": "Failed to delete source",
+      "failedToSaveSource": "Failed to save source",
+      "failedToSeedDefaults": "Failed to seed defaults",
+      "failedToToggleSource": "Failed to toggle source"
+    },
+    "amaDetail": {
+      "couldNotSubmitQuestion": "Could not submit question",
+      "questionSubmitted": "Question submitted",
+      "signInToUpvote": "Sign in to upvote",
+      "couldNotToggleUpvote": "Could not toggle upvote"
+    },
+    "announcements": {
+      "announcementCreated": "Announcement created",
+      "announcementDeleted": "Announcement deleted",
+      "announcementUpdated": "Announcement updated"
+    },
+    "annual-reports": {
+      "reportHasErrorcountValidationErrors": "Report has {errorcount} validation error(s)",
+      "reportIsValid": "Report is valid!"
+    },
+    "annualReports": {
+      "annualReportGeneratedForFyfiscalyear": "Annual report generated for FY{fiscalYear}"
+    },
+    "attendanceTracking": {
+      "checkinFailed": "Check-in failed",
+      "failedToAddWalkin": "Failed to add walk-in",
+      "failedToCloseSession": "Failed to close session",
+      "failedToCreateSession": "Failed to create session",
+      "failedToSendSurveys": "Failed to send surveys",
+      "failedToUpdateHeadCount": "Failed to update head count",
+      "headCountUpdated": "Head count updated!",
+      "sessionClosed": "Session closed",
+      "sessionCreated": "Session created!",
+      "surveysSentToTotalsentAttendees": "Surveys sent to {totalsent} attendees",
+      "walkinAddedisrepeatattendeerepeatvisitor": "Walk-in added!{isrepeatattendeeRepeatvisitor}"
+    },
+    "bannedBooks": {
+      "failedToSubmitRequest": "Failed to submit request"
+    },
+    "board": {
+      "newVersionAdded": "New version added",
+      "voteDeletedSuccessfully": "Vote deleted successfully"
+    },
+    "boardPublicCommentsAdmin": {
+      "commentDeleted": "Comment deleted",
+      "commentPeriodCreated": "Comment period created",
+      "commentPeriodDeleted": "Comment period deleted",
+      "commentPeriodEnded": "Comment period ended",
+      "commentPeriodStarted": "Comment period started",
+      "commentPeriodUpdated": "Comment period updated",
+      "commentTypeapproveapprovedrejected": "Comment {typeapproveapprovedrejected}",
+      "speakerFinishedDurationseconds60Min": "Speaker finished ({durationseconds60} min)",
+      "speakerRegistered": "Speaker registered",
+      "speakerStarted": "Speaker started",
+      "staffResponseAdded": "Staff response added"
+    },
+    "boardReportSchedules": {
+      "scheduleCreated": "Schedule created",
+      "scheduleDeleted": "Schedule deleted",
+      "scheduleUpdated": "Schedule updated"
+    },
+    "boardReports": {
+      "failedToDownloadFormat": "Failed to download {format}",
+      "failedToSendEmails": "Failed to send emails",
+      "formatpowerpointpowerpointpdfDownloaded": "{formatpowerpointPowerPointPDF} downloaded",
+      "reportGeneratedSuccessfully": "Report generated successfully!"
+    },
+    "boardTreasurerDashboard": {
+      "reporttypeExportedSuccessfully": "{reportType} exported successfully"
+    },
+    "cashDrawer": {
+      "categorylabelscatRecorded": "{CATEGORYLABELScat} recorded",
+      "drawerSessionOpened": "Drawer session opened",
+      "sessionApproved": "Session approved",
+      "sessionClosedSuccessfully": "Session closed successfully",
+      "transactionRecorded": "Transaction recorded",
+      "transactionVoided": "Transaction voided"
+    },
+    "catalogItem": {
+      "borrowedEbooktitleCheckMyBooks": "Borrowed \"{ebooktitle}\" — check My Books to download"
+    },
+    "certificateVerification": {
+      "certificateDownloaded": "Certificate downloaded"
+    },
+    "circulation": {
+      "actionFailed": "Action failed",
+      "pleaseEnterRequiredinput": "Please enter {requiredinput}",
+      "titleSeeDetailsBelow": "{title} - See details below"
+    },
+    "circulationReports": {
+      "filtersApplied": "Filters applied",
+      "filtersReset": "Filters reset"
+    },
+    "common": {
+      "actionUndone": "Action undone",
+      "appReadyForOfflineUse": "App ready for offline use",
+      "backOnline": "Back online!",
+      "cachesCleared": "Caches cleared",
+      "failedOperationfailed1sFailedToSync": "{failed} operation{failed1s} failed to sync",
+      "failedToSyncErrorasyncissue": "Failed to sync: {errorasyncissue}",
+      "failedToUndoAction": "Failed to undo action",
+      "nothingToUndo": "Nothing to undo",
+      "serviceWorkerUnregistered": "Service worker unregistered",
+      "syncedSyncedOperationsynced1s": "Synced {synced} operation{synced1s}",
+      "syncingIsntAvailableWhileOffline": "Syncing isn't available while offline. We'll sync automatically when you're back online.",
+      "thatActionDidntGoThrough": "That action didn't go through. Please try again.",
+      "theresNothingToUndoRight": "There's nothing to undo right now.",
+      "weCouldntUndoThatAction": "We couldn't undo that action. Please try again or contact staff for help."
+    },
+    "complianceAlerts": {
+      "alertArchived": "Alert archived",
+      "alertsUpdated": "Alerts updated"
+    },
+    "complianceDashboard": {
+      "complianceDataUpdated": "Compliance data updated"
+    },
+    "computers": {
+      "reservationCancelled": "Reservation cancelled",
+      "reservationCreated": "Reservation created!",
+      "selectAComputerFirstFrom": "Select a computer first from the stations tab",
+      "failedToCancelReservation": "Failed to cancel reservation",
+      "failedToCreateReservation": "Failed to create reservation"
+    },
+    "courseDetail": {
+      "unableToEnrollPleaseTry": "Unable to enroll. Please try again."
+    },
+    "creatorsTab": {
+      "creatornameAddedAsCreatorrole": "{creatorname} added as {creatorrole}",
+      "failedToLoadCreators": "Failed to load creators",
+      "issueCreatorNameAndRole": "Issue, creator name, and role are required"
+    },
+    "dNALinksTab": {
+      "reviewFailed": "Review failed"
+    },
+    "ebookDetail": {
+      "ebookBorrowedSuccessfully": "Ebook borrowed successfully!",
+      "failedToGetDownload": "Failed to get download",
+      "holdPlacedYourePositionIn": "Hold placed! You're #{position} in the queue.",
+      "purchaseUnavailableRightNow": "Purchase unavailable right now"
+    },
+    "emergencyOperationsAssessment": {
+      "assessmentCreatedSuccessfully": "Assessment created successfully"
+    },
+    "emergencyOperationsClosure": {
+      "patronsNotifiedSuccessfully": "Patrons notified successfully"
+    },
+    "emergencyOperationsCommunityHub": {
+      "communityHubDeactivated": "Community hub deactivated"
+    },
+    "emergencyOperationsDataSync": {
+      "syncItemCompleted": "Sync item completed",
+      "syncedLengthItems": "Synced {length} items"
+    },
+    "emergencyOperationsPaperBackup": {
+      "sizeSubmissionsQueuedForSync": "{size} submissions queued for sync"
+    },
+    "endOfDay": {
+      "eodSessionCompleted": "EOD session completed!",
+      "eodSessionStarted": "EOD session started",
+      "quickCloseCompletedInTotaldurationseconds": "Quick close completed in {totaldurationseconds} seconds!",
+      "taskCompleted": "Task completed"
+    },
+    "enrollmentManagement": {
+      "deliveriesPaused": "Deliveries paused.",
+      "deliveriesResumed": "Deliveries resumed.",
+      "enrollmentUpdated": "Enrollment updated.",
+      "failedToPauseEnrollment": "Failed to pause enrollment.",
+      "failedToResumeEnrollment": "Failed to resume enrollment.",
+      "failedToUpdateEnrollment": "Failed to update enrollment."
+    },
+    "escalationModal": {
+      "supportRequestSubmittedReferenceReferencenumber": "Support request submitted! Reference: {referencenumber}. We'll be in touch soon."
+    },
+    "eventManagement": {
+      "eventCreatedSuccessfully": "Event created successfully",
+      "eventDeletedSuccessfully": "Event deleted successfully",
+      "eventUpdatedSuccessfully": "Event updated successfully",
+      "failedToCreateEvent": "Failed to create event",
+      "failedToDeleteEvent": "Failed to delete event",
+      "failedToUpdateEvent": "Failed to update event"
+    },
+    "eventsContent": {
+      "registrationCancelledSuccessfully": "Registration cancelled successfully"
+    },
+    "familyReadingChallenges": {
+      "challengeRegisteredSuccessfully": "Challenge registered successfully!"
+    },
+    "familyTree": {
+      "personUpdated": "Person updated",
+      "relationshipCreated": "Relationship created",
+      "relationshipRemoved": "Relationship removed"
+    },
+    "familyTreeTab": {
+      "personAdded": "Person added"
+    },
+    "fastBookDropProcess": {
+      "sessionEndedProcessedTotalitemsItems": "Session ended. Processed {totalitems} items at {itemsPerMinute} items/min",
+      "sessionStarted": "Session started",
+      "userNotAuthenticated": "User not authenticated"
+    },
+    "formatTabs": {
+      "signInToBorrowThis": "Sign in to borrow this ebook",
+      "signInToPlaceA": "Sign in to place a hold or join the waitlist"
+    },
+    "genealogyDNA": {
+      "dnaMatchRecorded": "DNA match recorded",
+      "dnaProfileAdded": "DNA profile added"
+    },
+    "genealogyDocuments": {
+      "analysisFailed": "Analysis failed",
+      "documentAdded": "Document added",
+      "foundLengthPotentialMatches": "Found {length} potential matches",
+      "ocrProcessingStarted": "OCR processing started"
+    },
+    "genealogyInquiry": {
+      "failedToSubmitYourInquiry": "Failed to submit your inquiry. Please try again.",
+      "inquirySubmittedPatriciaWillRespond": "Inquiry submitted! Patricia will respond within 2 business days.",
+      "pleaseFillInAllRequired": "Please fill in all required fields."
+    },
+    "guideFeedback": {
+      "invalidGuideId": "Invalid guide ID"
+    },
+    "homeDelivery": {
+      "deliveryScheduledSuccessfully": "Delivery scheduled successfully",
+      "deliveryStatusUpdated": "Delivery status updated",
+      "routeOptimized": "Route optimized",
+      "routeStatusUpdated": "Route status updated"
+    },
+    "homeDeliveryManagement": {
+      "applicationStatus": "Application {status}",
+      "contactInfoUpdated": "Contact info updated",
+      "deliveryMarkedAsReplace": "Delivery marked as {replace}",
+      "deliveryScheduled": "Delivery scheduled",
+      "enrollmentCreated": "Enrollment created",
+      "routeCreated": "Route created",
+      "volunteerApproved": "Volunteer approved"
+    },
+    "homeDeliveryReports": {
+      "exportRequestedIdExportidCheck": "Export requested (ID: {exportid}) — check back shortly"
+    },
+    "homeDeliveryVolunteers": {
+      "hoursLoggedSuccessfully": "Hours logged successfully",
+      "hoursVerified": "Hours verified",
+      "scheduleEntryCreated": "Schedule entry created",
+      "scheduleEntryRemoved": "Schedule entry removed",
+      "volunteerStatusUpdated": "Volunteer status updated"
+    },
+    "index": {
+      "applicationSubmittedSuccessfully": "Application submitted successfully!",
+      "failedToCreatePurchaseOrder": "Failed to create purchase order",
+      "unableToLoadDataPlease": "Unable to load data. Please try again."
+    },
+    "indie": {
+      "couldNotUpdateReaction": "Could not update reaction",
+      "failedToBorrowEbook": "Failed to borrow ebook",
+      "failedToJoinWaitlist": "Failed to join waitlist",
+      "failedToSaveUpdate": "Failed to save update",
+      "holdPlacedSuccessfully": "Hold placed successfully!",
+      "pleaseSignInToPurchase": "Please sign in to purchase",
+      "purchaseCompleteserial": "Purchase complete!{serial}",
+      "purchaseFailed": "Purchase failed",
+      "signInToReact": "Sign in to react",
+      "draftSaved": "Draft saved!",
+      "updatePublished": "Update published!"
+    },
+    "indieAudiobookBorrows": {
+      "audiobookCompleted": "Audiobook completed!",
+      "audiobookReturnedSuccessfully": "Audiobook returned successfully!",
+      "failedToReturnAudiobook": "Failed to return audiobook"
+    },
+    "indieAudiobookCatalog": {
+      "addedToWaitlist": "Added to waitlist!",
+      "audiobookBorrowedSuccessfully": "Audiobook borrowed successfully!",
+      "failedToBorrowAudiobook": "Failed to borrow audiobook"
+    },
+    "indieAudiobookForm": {
+      "audiobookUploadedSuccessfully": "Audiobook uploaded successfully!",
+      "descriptionIsRequired": "Description is required",
+      "failedToCreateAudiobook": "Failed to create audiobook",
+      "failedToUploadAudioFile": "Failed to upload audio file"
+    },
+    "indieAuthorBrowse": {
+      "failedToLoadAuthorLists": "Failed to load author lists"
+    },
+    "indieAuthorEditProfile": {
+      "failedToUpdateProfile": "Failed to update profile",
+      "profileUpdatedSuccessfully": "Profile updated successfully!"
+    },
+    "indieAuthorProfile": {
+      "couldNotUpdateFollow": "Could not update follow",
+      "embedCodeCopied": "Embed code copied!",
+      "signInToFollowAuthors": "Sign in to follow authors"
+    },
+    "indieBookDetail": {
+      "addedToList": "Added to list!",
+      "couldNotUpdateFavorite": "Could not update favorite",
+      "embedCodeCopiedToClipboard": "Embed code copied to clipboard!",
+      "failedToAdd": "Failed to add",
+      "signInToAddTo": "Sign in to add to list",
+      "signInToFavorite": "Sign in to favorite"
+    },
+    "indieCatalog": {
+      "addedToWaitlistForEbooktitle": "Added to waitlist for \"{ebooktitle}\" (position {position})",
+      "message": "{message}",
+      "successfullyBorrowedEbooktitle": "Successfully borrowed \"{ebooktitle}\"!"
+    },
+    "indieMyBorrows": {
+      "bookReturned": "Book returned",
+      "downloadStarted": "Download started",
+      "failedToReturnBook": "Failed to return book"
+    },
+    "indieMySubscription": {
+      "failedToCancelSubscriptionPlease": "Failed to cancel subscription. Please try again.",
+      "failedToRenewSubscriptionPlease": "Failed to renew subscription. Please try again.",
+      "subscriptionCancelledAccessRemainsUntil": "Subscription cancelled. Access remains until expiration.",
+      "subscriptionRenewedSuccessfully": "Subscription renewed successfully!"
+    },
+    "indieReadingList": {
+      "bookRemoved": "Book removed",
+      "listUpdated": "List updated",
+      "shareLinkCopied": "Share link copied!"
+    },
+    "interlibraryLoan": {
+      "renewalApproved": "Renewal approved",
+      "requestCancelled": "Request cancelled",
+      "shippingLabelGeneratedForTolibrary": "Shipping label generated for {tolibrary}",
+      "statusUpdatedToReplaceg": "Status updated to {replaceg}"
+    },
+    "inventoryManagement": {
+      "auditCompleted": "Audit completed",
+      "auditStarted": "Audit started",
+      "conditionUpdated": "Condition updated",
+      "foundTitle": "Found: {title}",
+      "itemWithdrawn": "Item withdrawn",
+      "scanFailed": "Scan failed"
+    },
+    "issuesTab": {
+      "failedToLoadIssues": "Failed to load issues",
+      "issueIssuenumberAdded": "Issue #{issuenumber} added",
+      "issueIssuenumberCreated": "Issue #{issuenumber} created",
+      "seriesIssueNumberAndCatalog": "Series, issue number, and catalog item ID are required"
+    },
+    "itemRequests": {
+      "requestSubmitted": "Request submitted!",
+      "failedToSubmitRequest": "Failed to submit request."
+    },
+    "journeyAnalyticsDashboard": {
+      "dashboardRefreshed": "Dashboard refreshed"
+    },
+    "knowledge-base": {
+      "answerSubmitted": "Answer submitted",
+      "bookmarkRemovedSuccessfully": "Bookmark removed successfully",
+      "failedToRemoveBookmark": "Failed to remove bookmark",
+      "flagResolved": "Flag resolved",
+      "questionPostedSuccessfully": "Question posted successfully"
+    },
+    "learning": {
+      "youAreNowEnrolledIn": "You are now enrolled in {courseTitle}",
+      "failedToDownloadCertificate": "Failed to download certificate",
+      "failedToEnrollInCourse": "Failed to enroll in course",
+      "failedToSubmitQuiz": "Failed to submit quiz"
+    },
+    "librarianConsultation": {
+      "bookingCancelledSuccessfully": "Booking cancelled successfully",
+      "consultationBookedSuccessfully": "Consultation booked successfully!",
+      "couldNotBookConsultation": "Could not book consultation"
+    },
+    "lostDamagedReports": {
+      "reportExportedSuccessfully": "Report exported successfully"
+    },
+    "marketingCampaigns": {
+      "campaignCreatedSuccessfully": "Campaign created successfully",
+      "campaignDeletedSuccessfully": "Campaign deleted successfully",
+      "campaignSentToRecipientsRecipients": "Campaign sent to {recipients} recipients",
+      "campaignUpdatedSuccessfully": "Campaign updated successfully"
+    },
+    "marketingHub": {
+      "contentDeleted": "Content deleted"
+    },
+    "myBooks": {
+      "ebookReturned": "Ebook returned",
+      "failedToReturnEbook": "Failed to return ebook"
+    },
+    "myEbooks": {
+      "downloadFailed": "Download failed"
+    },
+    "notesTab": {
+      "researchNoteCreated": "Research note created"
+    },
+    "notificationPreferences": {
+      "failedToLoadNotificationPreferences": "Failed to load notification preferences",
+      "failedToSavePreferences": "Failed to save preferences",
+      "notificationPreferencesSaved": "Notification preferences saved"
+    },
+    "notifications": {
+      "notificationRestored": "Notification restored",
+      "markedAsRead": "Marked as read",
+      "markedAsUnread": "Marked as unread"
+    },
+    "ordersTab": {
+      "pdfDownloaded": "PDF downloaded",
+      "purchaseOrderApproved": "Purchase order approved",
+      "purchaseOrderRejected": "Purchase order rejected",
+      "failedToApproveOrder": "Failed to approve order",
+      "failedToCreateOrder": "Failed to create order",
+      "failedToDownloadPdf": "Failed to download PDF",
+      "failedToEditOrder": "Failed to edit order",
+      "failedToEmailVendor": "Failed to email vendor",
+      "failedToLoadOrderDetails": "Failed to load order details",
+      "failedToRejectOrder": "Failed to reject order",
+      "failedToSubmitOrderFor": "Failed to submit order for approval",
+      "failedToSubmitToVendor": "Failed to submit to vendor"
+    },
+    "parent-onboarding": {
+      "failedToLoadCareAssignment": "Failed to load care assignment",
+      "failedToRegister": "Failed to register",
+      "failedToSaveIntakeSession": "Failed to save intake session",
+      "failedToScheduleHomeVisit": "Failed to schedule home visit",
+      "homeVisitScheduled": "Home visit scheduled",
+      "intakeSessionSavedSuccessfully": "Intake session saved successfully",
+      "registrationSubmitted": "Registration submitted"
+    },
+    "partnershipTierManagement": {
+      "approvedUpgradeRequestForSchoolname": "Approved upgrade request for {schoolName}",
+      "rejectedUpgradeRequestForSchoolname": "Rejected upgrade request for {schoolName}",
+      "successfullyUpgradedSchoolnameToSelectednewtier": "Successfully upgraded {schoolName} to {selectedNewTier}"
+    },
+    "professionalDevelopment": {
+      "moduleCompletedWithScoreTofixed1": "Module completed with score: {toFixed1}%",
+      "startedTitle": "Started: {title}"
+    },
+    "programPlanning": {
+      "templateDeactivated": "Template deactivated"
+    },
+    "rFIDSimulator": {
+      "allAutoscansStopped": "All auto-scans stopped",
+      "autoscanStoppedForSessionSessionid": "Auto-scan stopped for session {sessionId}",
+      "createdReaderNameSerialnumber": "Created reader: {name} ({serialnumber})",
+      "readerNamePreviousstatusNewstatus": "Reader {name}: {previousstatus} -> {newstatus}",
+      "securityAlertTriggeredAlerttype": "Security alert triggered: {alerttype}",
+      "tagScannedTagid": "Tag scanned: {tagid}",
+      "failedToCreateReader": "Failed to create reader",
+      "failedToCreateTestTags": "Failed to create test tags",
+      "failedToLoadData": "Failed to load data",
+      "failedToSimulateBatchScan": "Failed to simulate batch scan",
+      "failedToSimulateScan": "Failed to simulate scan",
+      "failedToSimulateSecurityAlert": "Failed to simulate security alert",
+      "failedToSimulateStatusChange": "Failed to simulate status change",
+      "failedToStartAutoscan": "Failed to start auto-scan",
+      "failedToStopAutoscan": "Failed to stop auto-scan",
+      "failedToStopAutoscans": "Failed to stop auto-scans"
+    },
+    "readToReduce": {
+      "failedToLoadReadingData": "Failed to load reading data",
+      "reportGenerated": "Report generated!",
+      "failedToSubmitReadingLog": "Failed to submit reading log"
+    },
+    "readingBundleDistribution": {
+      "bundleDistributedSuccessfully": "Bundle distributed successfully!",
+      "bundleReturnRecorded": "Bundle return recorded"
+    },
+    "readingGamification": {
+      "readingLogged": "Reading logged!"
+    },
+    "readingOrderTab": {
+      "eventEventnameCreated": "Event \"{eventname}\" created",
+      "eventNameIsRequired": "Event name is required",
+      "failedToLoadReadingOrder": "Failed to load reading order events"
+    },
+    "readingPreferences": {
+      "readingPreferencesSaved": "Reading preferences saved.",
+      "failedToSavePreferences": "Failed to save preferences."
+    },
+    "releaseRadar": {
+      "followingName": "Following {name}",
+      "unfollowed": "Unfollowed",
+      "failedToFollow": "Failed to follow",
+      "failedToLoadAuthors": "Failed to load authors",
+      "failedToUnfollow": "Failed to unfollow"
+    },
+    "releasesManagement": {
+      "authorCreatedSuccessfully": "Author created successfully",
+      "poPonumberCreatedWithItemsadded": "PO {ponumber} created with {itemsadded} items ({catalogitemscreated} new catalog items)",
+      "refreshedBooksaddedAddedBooksupdatedUpdated": "Refreshed: {booksadded} added, {booksupdated} updated",
+      "selectAFund": "Select a fund",
+      "selectAVendor": "Select a vendor",
+      "failedToCreateAuthor": "Failed to create author",
+      "failedToCreatePo": "Failed to create PO",
+      "failedToRefreshAuthor": "Failed to refresh author",
+      "failedToStartRefresh": "Failed to start refresh"
+    },
+    "roomBooking": {
+      "checkedInSuccessfully": "Checked in successfully!",
+      "failedToSubmitReservation": "Failed to submit reservation",
+      "guestCountExceedsRoomCapacity": "Guest count exceeds room capacity of {capacity}",
+      "roomReservationConfirmed": "Room reservation confirmed!",
+      "failedToCheckIn": "Failed to check in"
+    },
+    "roomReservationReports": {
+      "reportExported": "Report exported"
+    },
+    "selectionList": {
+      "itemRemoved": "Item removed",
+      "purchaseOrderPurchaseorderidCreatedWith": "Purchase order #{purchaseorderid} created with {length} items",
+      "searchFailed": "Search failed"
+    },
+    "selectionTab": {
+      "added": "Added",
+      "purchaseOrderCreated": "Purchase order created",
+      "removed": "Removed"
+    },
+    "selectorDashboard": {
+      "failedToDecline": "Failed to decline",
+      "failedToQuickadd": "Failed to quick-add",
+      "failedToSubmit": "Failed to submit",
+      "purchaseOrderCreatedPoPurchaseorderid": "Purchase order created (PO #{purchaseorderid})",
+      "requestDeclined": "Request declined",
+      "submittedForApproval": "Submitted for approval"
+    },
+    "seriesTab": {
+      "seriesTitleCreated": "Series \"{title}\" created",
+      "seriesUpdated": "Series updated",
+      "titleAndPublisherAreRequired": "Title and publisher are required"
+    },
+    "shareButton": {
+      "sharedToLabelSuccessfully": "Shared to {label} successfully"
+    },
+    "shelf": {
+      "failedToRemove": "Failed to remove",
+      "failedToSaveNotes": "Failed to save notes",
+      "failedToUpdateStatus": "Failed to update status",
+      "holdPlaced": "Hold placed",
+      "movedToShelflabelsnewstatus": "Moved to {SHELFLABELSnewStatus}",
+      "notesSaved": "Notes saved",
+      "removedFromShelves": "Removed from shelves",
+      "title": "🎉 {title}"
+    },
+    "staff": {
+      "assignedSuccesscountItems": "Assigned {successcount} items",
+      "failedToAcknowledgePolicy": "Failed to acknowledge policy",
+      "failedToApproveFocusTime": "Failed to approve focus time",
+      "failedToAssignTraining": "Failed to assign training",
+      "failedToCreateFocusTime": "Failed to create focus time block",
+      "failedToCreateOnboarding": "Failed to create onboarding",
+      "failedToCreateOverride": "Failed to create override",
+      "failedToRejectFocusTime": "Failed to reject focus time",
+      "failedToResolveOverride": "Failed to resolve override",
+      "failedToSubmitFeedback": "Failed to submit feedback",
+      "marcDataUpdated": "MARC data updated",
+      "markedSuccesscountItemsAsLost": "Marked {successcount} items as lost",
+      "maximumDurationIsMaxdurationhoursHours": "Maximum duration is {maxdurationhours} hours",
+      "minimumDurationIsMindurationminutesMinutes": "Minimum duration is {mindurationminutes} minutes",
+      "notificationSentToFirstnameLastname": "Notification sent to {firstname} {lastname}",
+      "onboardingCreatedSuccessfully": "Onboarding created successfully",
+      "policyAcknowledgedSuccessfully": "Policy acknowledged successfully",
+      "trainingModuleAssigned": "Training module assigned",
+      "updatedSuccessfully": "Updated successfully",
+      "updatedUpdatedcountItems": "Updated {updatedcount} items",
+      "wroteOffSuccesscountItems": "Wrote off {successcount} items",
+      "failedToSendNotification": "Failed to send notification",
+      "failedToSubmitReview": "Failed to submit review",
+      "failedToUpdateMarcData": "Failed to update MARC data"
+    },
+    "staffAnalytics": {
+      "exportComplete": "Export complete",
+      "signInRequired": "Sign in required"
+    },
+    "staffAudiobookReview": {
+      "audiobookApproved": "Audiobook approved!",
+      "audiobookRejected": "Audiobook rejected",
+      "failedToApprove": "Failed to approve",
+      "failedToReject": "Failed to reject",
+      "failedToRequestRevision": "Failed to request revision",
+      "revisionRequested": "Revision requested"
+    },
+    "staffAuditReversal": {
+      "reversalRejected": "Reversal rejected",
+      "reversalRequestSubmitted": "Reversal request submitted"
+    },
+    "staffAuthorUpdatesQueue": {
+      "updateApprovedAndPublished": "Update approved and published",
+      "updateRejected": "Update rejected"
+    },
+    "staffBookChallenges": {
+      "challengeCreated": "Challenge created",
+      "challengeUpdated": "Challenge updated",
+      "noteAdded": "Note added"
+    },
+    "staffCirculation": {
+      "failedToRenewFailedcountItemfailedcount1s": "Failed to renew {failedcount} item{failedcount1s}",
+      "renewedRenewedcountItemrenewedcount1s": "Renewed {renewedcount} item{renewedcount1s}"
+    },
+    "staffContentFlags": {
+      "failedToActionReview": "Failed to {action} review",
+      "flagResolvedSuccessfully": "Flag resolved successfully",
+      "reviewPasttenseactionactionSuccessfully": "Review {pastTenseactionaction} successfully",
+      "reviewUpdatedSuccessfully": "Review updated successfully"
+    },
+    "staffDonations": {
+      "donationAccepted": "Donation accepted",
+      "donationDeclined": "Donation declined",
+      "donationLoggedSuccessfully": "Donation logged successfully",
+      "donationProcessedIntoCatalog": "Donation processed into catalog",
+      "failedToAcceptDonation": "Failed to accept donation",
+      "failedToDeclineDonation": "Failed to decline donation",
+      "failedToLoadDonationHistory": "Failed to load donation history",
+      "failedToLoadDonationQueue": "Failed to load donation queue",
+      "failedToLogDonation": "Failed to log donation",
+      "failedToProcessDonation": "Failed to process donation"
+    },
+    "staffDownloadMonitor": {
+      "failedToRecheckDownload": "Failed to recheck download"
+    },
+    "staffEquipment": {
+      "equipmentCheckedOut": "Equipment checked out",
+      "equipmentCreatedSuccessfully": "Equipment created successfully",
+      "equipmentRetired": "Equipment retired",
+      "equipmentUpdatedSuccessfully": "Equipment updated successfully",
+      "maintenanceScheduled": "Maintenance scheduled"
+    },
+    "staffFineManagement": {
+      "amountExceedsBalance": "Amount exceeds balance",
+      "fineWaived": "Fine waived"
+    },
+    "staffHoldShelf": {
+      "assignedShelfSlotsToAssignedcount": "Assigned shelf slots to {assignedcount} holds",
+      "queueAdvancedToPatronname": "Queue advanced to: {patronname}",
+      "failedToBatchAssignSlots": "Failed to batch assign slots",
+      "failedToLoadExpiringHolds": "Failed to load expiring holds",
+      "failedToLoadPullList": "Failed to load pull list",
+      "failedToMarkHold": "Failed to mark hold",
+      "failedToPrintSlip": "Failed to print slip",
+      "failedToRequeueHold": "Failed to re-queue hold"
+    },
+    "staffIndieReview": {
+      "exportedLengthMarcRecords": "Exported {length} MARC records",
+      "failedToOverride": "Failed to override",
+      "movedToStaffReviewQueue": "Moved to staff review queue",
+      "authorReturned": "Author returned",
+      "authorVerified": "Author verified!",
+      "failedToUpdateAuthor": "Failed to update author"
+    },
+    "staffInventory": {
+      "copyCreated": "Copy created",
+      "itemScanned": "Item scanned",
+      "failedToLoadLifecycle": "Failed to load lifecycle"
+    },
+    "staffLifecycleManagement": {
+      "eventAddedSuccessfully": "Event added successfully",
+      "pleaseEnterASearchTerm": "Please enter a search term",
+      "pleaseEnterAValidNumeric": "Please enter a valid numeric ID",
+      "failedToAddEvent": "Failed to add event"
+    },
+    "staffLinkedData": {
+      "exportedSuccessfully": "Exported successfully",
+      "failedToExport": "Failed to export"
+    },
+    "staffLostDamaged": {
+      "assignedSuccesscountItemsFailurecountFailed": "Assigned {successcount} items ({failurecount} failed)",
+      "claimResolved": "Claim resolved",
+      "convertedProcessedcountItemsToLost": "Converted {processedcount} items to lost",
+      "itemMarkedAsFound": "Item marked as found",
+      "itemSentToMending": "Item sent to mending",
+      "itemWrittenOff": "Item written off",
+      "previewProcessedcountItemsWouldBe": "Preview: {processedcount} items would be converted",
+      "repairCompleted": "Repair completed",
+      "wroteOffSuccesscountItemsFailurecount": "Wrote off {successcount} items ({failurecount} failed)"
+    },
+    "staffMakerspace": {
+      "certificationReinstated": "Certification reinstated",
+      "certificationSuspended": "Certification suspended",
+      "jobCompleted": "Job completed",
+      "jobPickedUp": "Job picked up",
+      "jobStarted": "Job started"
+    },
+    "staffManagement": {
+      "staffMemberAdded": "Staff member added",
+      "staffMemberDeleted": "Staff member deleted",
+      "staffMemberUpdated": "Staff member updated",
+      "failedToLoadStaff": "Failed to load staff"
+    },
+    "staffMangaCataloging": {
+      "batchCreatedCreatedtotalvolumesVolumes": "Batch created: {created}/{totalvolumes} volumes",
+      "failedToDeleteTemplate": "Failed to delete template",
+      "failedVolumesFailed": "{failed} volumes failed",
+      "isbnFoundTitle": "ISBN found: {title}",
+      "isbnLookupFailed": "ISBN lookup failed",
+      "seriesFoundTotalvolumesVolumes": "Series found: {totalvolumes} volumes",
+      "seriesNotFoundWillCreate": "Series not found - will create new template",
+      "seriesTitleAndAtLeast": "Series title and at least one volume are required",
+      "seriesTitleAndVolumeTitle": "Series title and volume title are required",
+      "sourceVolumeIdAndNew": "Source volume ID and new volume number are required",
+      "templateNameAndSeriesTitle": "Template name and series title are required",
+      "volumeCopynewvolnumCreatedFromCopy": "Volume {copyNewVolNum} created from copy",
+      "volumeVolumenumberAddedToSeriestitle": "Volume {volumenumber} added to {seriesTitle}"
+    },
+    "staffMedicalEmergency": {
+      "911CalledEta5Minutes": "911 called - ETA 5 minutes",
+      "emergencyResolved": "Emergency resolved",
+      "failedToCall911": "Failed to call 911"
+    },
+    "staffOutreach": {
+      "exportingType": "Exporting {type}...",
+      "statisticsRegenerated": "Statistics regenerated",
+      "updatedUpdatedcountPartnersToNewstatus": "Updated {updatedcount} partner(s) to {newstatus}"
+    },
+    "staffPicks": {
+      "listCreatedSuccessfully": "List created successfully",
+      "listDeletedSuccessfully": "List deleted successfully",
+      "listUpdatedSuccessfully": "List updated successfully",
+      "failedToAddItem": "Failed to add item",
+      "failedToDeleteList": "Failed to delete list",
+      "failedToLoadListDetails": "Failed to load list details",
+      "failedToLoadLists": "Failed to load lists",
+      "failedToRemoveItem": "Failed to remove item",
+      "failedToReorderItems": "Failed to reorder items",
+      "failedToSaveList": "Failed to save list",
+      "failedToSetFeatured": "Failed to set featured",
+      "failedToUpdateItem": "Failed to update item",
+      "failedToUpdateList": "Failed to update list",
+      "listPublished": "List published",
+      "listUnpublished": "List unpublished"
+    },
+    "staffProcessingQueue": {
+      "advancedSucceededItemsucceeded1s": "Advanced {succeeded} item{succeeded1s}",
+      "failedItemfailed1sFailed": "{failed} item{failed1s} failed",
+      "bulkAdvanceFailed": "Bulk advance failed",
+      "failedToAdvanceItem": "Failed to advance item"
+    },
+    "staffRFID": {
+      "checkinCompleteLengthlengthSuccessful": "Checkin complete: {length}/{length} successful",
+      "checkoutCompleteLengthlengthSuccessful": "Checkout complete: {length}/{length} successful",
+      "readerRegistered": "Reader registered",
+      "checkinFailed": "Checkin failed",
+      "tagDesensitized": "Tag desensitized",
+      "tagSecured": "Tag secured"
+    },
+    "staffReferenceChat": {
+      "replySentLoggedAsReference": "Reply sent & logged as reference question #{referencequestionid}"
+    },
+    "staffReviewResponses": {
+      "responseApproved": "Response approved",
+      "responseRejected": "Response rejected",
+      "responseSubmittedSuccessfully": "Response submitted successfully"
+    },
+    "staffSIP2": {
+      "terminalCreatedSuccessfully": "Terminal created successfully",
+      "terminalDeletedSuccessfully": "Terminal deleted successfully",
+      "terminalUpdatedSuccessfully": "Terminal updated successfully",
+      "failedToDeleteTerminal": "Failed to delete terminal",
+      "failedToLoadTerminals": "Failed to load terminals",
+      "failedToSaveTerminal": "Failed to save terminal",
+      "failedToUpdateTerminal": "Failed to update terminal",
+      "terminalActivated": "Terminal activated",
+      "terminalDeactivated": "Terminal deactivated"
+    },
+    "staffSPARQL": {
+      "loadedName": "Loaded: {name}"
+    },
+    "staffStreaming": {
+      "dataRefreshed": "Data refreshed"
+    },
+    "staffTrainingDashboard": {
+      "enrolledSuccessfully": "Enrolled successfully!",
+      "failedToEnroll": "Failed to enroll"
+    },
+    "staffWeeding": {
+      "analysisCompleteLengthNewCandidates": "Analysis complete: {length} new candidates found",
+      "approvedCandidatesApproved": "{approved} candidates approved",
+      "withdrawnItemsWithdrawn": "{withdrawn} items withdrawn",
+      "batchApproveFailed": "Batch approve failed",
+      "batchWithdrawFailed": "Batch withdraw failed",
+      "candidateApproved": "Candidate approved",
+      "candidateRejected": "Candidate rejected",
+      "failedToLoadCandidates": "Failed to load candidates",
+      "withdrawFailed": "Withdraw failed"
+    },
+    "storyArcsTab": {
+      "failedToLoadStoryArcs": "Failed to load story arcs",
+      "seriesAndArcTitleAre": "Series and arc title are required",
+      "storyArcArctitleCreated": "Story arc \"{arctitle}\" created"
+    },
+    "strategicPlan": {
+      "goalCreated": "Goal created",
+      "goalDeleted": "Goal deleted",
+      "progressUpdated": "Progress updated"
+    },
+    "streaming": {
+      "contentReturnedSuccessfully": "Content returned successfully",
+      "successfullyCheckedOutTitle": "Successfully checked out \"{title}\"",
+      "returnFailed": "Return failed"
+    },
+    "streamingAvailability": {
+      "titleCheckedOutSuccessfully": "\"{title}\" checked out successfully"
+    },
+    "suggestionsTab": {
+      "failedToComplete": "Failed to complete",
+      "failedToDismiss": "Failed to dismiss",
+      "generatedLengthNewSuggestions": "Generated {length} new suggestions",
+      "markedAsCompleted": "Marked as completed"
+    },
+    "systemStatus": {
+      "failedToAcknowledgeAlert": "Failed to acknowledge alert",
+      "offlineModeEndedDurationminutesMinutes": "Offline mode ended ({durationminutes} minutes). Time to enter paper transactions."
+    },
+    "teacherReadingDashboard": {
+      "progressReportDownloaded": "Progress report downloaded"
+    },
+    "teacherReadingLists": {
+      "readingListRequestedTitle": "Reading list requested: {title}"
+    },
+    "tech-booking": {
+      "expertiseUpdatedSuccessfully": "Expertise updated successfully",
+      "failedToAddResource": "Failed to add resource",
+      "failedToApproveTutor": "Failed to approve tutor",
+      "failedToBookFollowup": "Failed to book follow-up",
+      "failedToRecordImpact": "Failed to record impact",
+      "failedToSendResources": "Failed to send resources",
+      "failedToUpdateExpertise": "Failed to update expertise",
+      "impactRecordedSuccessfully": "Impact recorded successfully!",
+      "tutorApproved": "Tutor approved!"
+    },
+    "templatesTab": {
+      "poPonumberCreatedWithItemsadded": "PO {ponumber} created with {itemsadded} items",
+      "savedAsTemplate": "Saved as template",
+      "failedToCreatePoFrom": "Failed to create PO from template",
+      "failedToSaveAsTemplate": "Failed to save as template",
+      "failedToSaveTemplate": "Failed to save template"
+    },
+    "trainingCohorts": {
+      "cohortCreated": "Cohort created",
+      "cohortDeleted": "Cohort deleted",
+      "cohortUpdated": "Cohort updated",
+      "memberAdded": "Member added",
+      "memberRemoved": "Member removed",
+      "trainingRemoved": "Training removed"
+    },
+    "treasurerDashboard": {
+      "exportedLengthInvoices": "Exported {length} invoices",
+      "invoiceDownloadedAsTouppercase": "Invoice downloaded as {toUpperCase}",
+      "paymentRecordedSuccessfully": "Payment recorded successfully",
+      "failedToDownloadInvoice": "Failed to download invoice",
+      "failedToExportInvoices": "Failed to export invoices"
+    },
+    "unifiedComplianceAudit": {
+      "complianceScanFailed": "Compliance scan failed",
+      "scanCompleteViolationsfoundViolationsFound": "Scan complete: {violationsfound} violation(s) found"
+    },
+    "unifiedReports": {
+      "clearedInvalidatedCachedEntries": "Cleared {invalidated} cached entries",
+      "failedToClearCache": "Failed to clear cache",
+      "failedToExportTouppercase": "Failed to export {toUpperCase}",
+      "reportGenerated": "Report generated",
+      "touppercaseDownloadStarted": "{toUpperCase} download started",
+      "failedToGenerateReport": "Failed to generate report"
+    },
+    "usageStatistics": {
+      "exportStartedReportIdId": "Export started! Report ID: {id}",
+      "imlsSurveyGeneratedReportId": "IMLS Survey generated! Report ID: {id}",
+      "reportDownloadedSuccessfully": "Report downloaded successfully"
+    },
+    "useStaffCataloging": {
+      "bulkUpdateFailed": "Bulk update failed",
+      "coverFetchedSuccessfully": "Cover fetched successfully",
+      "enterAnIsbnOrTitle": "Enter an ISBN or title to search",
+      "failedToFetchCover": "Failed to fetch cover",
+      "failurecountItemsFailedToUpdate": "{failurecount} items failed to update",
+      "itemCreated": "Item created",
+      "itemDeleted": "Item deleted",
+      "itemUpdated": "Item updated",
+      "recordImportedFromLibraryOf": "Record imported from Library of Congress",
+      "updatedSuccesscountItems": "Updated {successcount} items",
+      "z3950SearchFailed": "Z39.50 search failed",
+      "unableToDeletePleaseTry": "Unable to delete. Please try again.",
+      "unableToSavePleaseTry": "Unable to save. Please try again."
+    },
+    "wiFi": {
+      "copiedLabel": "Copied {label}!"
+    },
+    "youthCommunityArchives": {
+      "submissionDeleted": "Submission deleted",
+      "thisProgramIsComingSoon": "This program is coming soon! Check back later."
+    },
+    "youthMakerspace": {
+      "visitTheMainMakerspacePage": "Visit the main Makerspace page to book equipment"
+    },
+    "adminDashboard": {
+      "autorefreshDisabled": "Auto-refresh disabled",
+      "autorefreshEnabled": "Auto-refresh enabled"
+    },
+    "applicationForm": {
+      "failedToSubmitApplication": "Failed to submit application."
+    },
+    "feedbackForm": {
+      "failedToSubmitFeedback": "Failed to submit feedback."
+    },
+    "fundsTab": {
+      "failed": "Failed"
+    },
+    "lessonViewer": {
+      "issueReportedThankYou": "Issue reported. Thank you!",
+      "thanksForYourFeedback": "Thanks for your feedback!"
+    },
+    "readingLogsReview": {
+      "readingLogApproved": "Reading log approved!",
+      "readingLogRejected": "Reading log rejected"
+    },
+    "staffAuditLog": {
+      "failedToLoadAuditLogs": "Failed to load audit logs"
+    },
+    "staffRooms": {
+      "failedToLoadEquipment": "Failed to load equipment",
+      "failedToSaveEquipment": "Failed to save equipment"
+    },
+    "streamingReports": {
+      "failedToLoadReport": "Failed to load report"
+    }
   },
   "privacy": {
     "collect1": "Name, address, and contact information for library card registration",
@@ -2855,30 +4032,6 @@
     "designBuildAndPrototypeWith": "Design, build, and prototype with hands-on tools in supervised open-lab sessions.",
     "collectLocalStoriesAndPreserve": "Collect local stories and preserve community history through youth-led projects.",
     "exploreYouthFocusedProgramsDesigned": "Explore youth-focused programs designed for homework support, digital skills, creative making, and community leadership."
-  },
-  "bookClubs": {
-    "title": "Find Your People -- Join a Book Club",
-    "subtitle": "Great conversations start with great books. Find a club that fits your vibe.",
-    "errorLoading": "Unable to load book clubs. Please try again.",
-    "searchPlaceholder": "Search clubs by name, genre, or topic...",
-    "allFilter": "All Clubs",
-    "members": "members",
-    "next": "Next meeting",
-    "noMatchTitle": "No Matching Clubs",
-    "noClubsTitle": "No Book Clubs Yet",
-    "noMatchDescription": "Try adjusting your search or filters to find the right club for you.",
-    "noClubsDescription": "Book clubs are coming soon. Check back or browse our catalog in the meantime.",
-    "browseCatalog": "Browse Catalog",
-    "viewEvents": "View Events",
-    "howItWorks": {
-      "title": "How It Works",
-      "browseJoin": "Browse & Join",
-      "browseJoinDesc": "Find a club that matches your interests and sign up. No commitments, no pressure.",
-      "discuss": "Read & Discuss",
-      "discussDesc": "Grab the book from our collection (we will have copies ready) and join the conversation online or in person.",
-      "meet": "Meet Up",
-      "meetDesc": "Join your club at the library or online. Share your thoughts, hear new perspectives, and make friends along the way."
-    }
   },
   "community": {
     "title": "Community Resources",
@@ -3233,20 +4386,6 @@
     "specialPrograms": "Special Programs",
     "specialProgramsDesc": "Storytime, STEM activities, and community events at bookmobile stops.",
     "locateYourNearestLibraryBranch": "Locate your nearest library branch, bookmobile, or kiosk."
-  },
-  "askLibrarian": {
-    "title": "Ask a Librarian",
-    "subtitle": "Chat with a real librarian, powered by a little bit of AI. Your questions matter to us.",
-    "unableToLoad": "Unable to load librarians right now.",
-    "failedToSend": "Failed to send message. Please try again.",
-    "typeMessage": "Type your message...",
-    "chooseLibrarian": "Choose a Librarian to Chat With",
-    "tryAgain": "We couldn't load our librarian team right now. Please try again, or reach out to us directly.",
-    "retry": "Try Again",
-    "contactLibrary": "Contact the Library",
-    "noLibrarians": "No Librarians Available",
-    "checkBackSoon": "Our librarian team is currently offline. Please check back soon or contact us by phone.",
-    "startChat": "Start Chat"
   },
   "search": {
     "title": "Search",
@@ -4324,9 +5463,6 @@
   "eventManagement": {
     "staffOrAdminAccessRequired": "Staff or admin access required"
   },
-  "fAQ": {
-    "findAnswersToCommonQuestions": "Find answers to common questions about the L30, Somewhere North."
-  },
   "familyReadingChallenges": {
     "failedToLoadSchools": "Failed to load schools",
     "failedToLoadChallenges": "Failed to load challenges",
@@ -4529,10 +5665,6 @@
     "professionalVoiceActorName": "Professional voice actor name",
     "stepUploadAudioFile": "Step 2: Upload Audio File"
   },
-  "indieAuthorAnalytics": {
-    "pleaseLogInToView": "Please log in to view your analytics.",
-    "noBooksPublishedYet": "No books published yet."
-  },
   "indieAuthorDashboard": {
     "uploadANewAudiobook": "Upload a new audiobook",
     "pdfEpubMobiUpTo": "PDF, EPUB, MOBI (up to 100MB)",
@@ -4621,45 +5753,6 @@
   "indieAuthorEditProfile": {
     "pleaseFixTheErrorsBelow": "Please fix the errors below",
     "tellUsAboutYourselfWhat": "Tell us about yourself. What do you write? What inspires you?"
-  },
-  "indieAuthorRegister": {
-    "signInRequired": "Sign In Required",
-    "signInRequiredDesc": "Please sign in to register as an indie author.",
-    "signIn": "Sign In",
-    "youreIn": "You're In!",
-    "youreInDesc": "Your author profile has been submitted. Our staff will review it — usually takes a day or two. We'll let you know when you're approved to start uploading books.",
-    "goToDashboard": "Go to Author Dashboard",
-    "shareYourStories": "Share Your Stories With Us",
-    "shareYourStoriesDesc": "We believe everyone has a story worth telling. You wrote a book? That's amazing. Let's get it on our shelves (digital ones, anyway) so your neighbors can read it.",
-    "realReaders": "Real Readers",
-    "realReadersDesc": "Local cardholders borrow for free. You earn $0.15 every time someone reads your book.",
-    "youGetPaid": "You Get Paid",
-    "youGetPaidDesc": "Per-borrow royalties, plus 50% of every Indie Vault card sold.",
-    "youGetPaidSponsor": "Processed by {sponsor} via Stripe.",
-    "youGetPaidDefault": "Paid via Stripe on your schedule.",
-    "beyondYourZipCode": "Beyond Your Zip Code",
-    "beyondYourZipCodeDesc": "Out-of-county subscribers pay for access — and a share of that goes directly to you.",
-    "authorRegistration": "Author Registration",
-    "penName": "Pen Name",
-    "penNamePlaceholder": "The name readers will see",
-    "bio": "Bio",
-    "bioPlaceholder": "Tell readers a bit about yourself — what you write, why you write, what keeps you going",
-    "website": "Website",
-    "agreementText": "I confirm that I hold the rights to the work(s) I plan to submit, and I agree to the library's",
-    "termsOfService": "terms of service",
-    "agreementSuffix": "for indie author submissions.",
-    "submitting": "Submitting...",
-    "registerAsAuthor": "Register as Author",
-    "registrationFailed": "Registration failed. Please try again.",
-    "whatHappensNext": "So What Happens After You Sign Up?",
-    "step1Title": "We Say Hello",
-    "step1Desc": "Our staff reviews your profile. Usually takes a day or two. We're thorough, not slow.",
-    "step2Title": "Upload Your Book",
-    "step2Desc": "PDF, EPUB, MOBI - whatever you've got. We're not picky.",
-    "step3Title": "Quick Quality Check",
-    "step3Desc": "Our robots (and humans) make sure everything looks good. No spam, no scams.",
-    "step4Title": "You're Published!",
-    "step4Desc": "Your book goes live. Tell your mom. She'll be so proud."
   },
   "indieBookDetail": {
     "linkCopiedToClipboard": "Link copied to clipboard!",
@@ -4829,18 +5922,6 @@
     "noBorrowedIndieBooks": "No borrowed indie books",
     "noBorrowedIndieBooks2": "No borrowed indie books"
   },
-  "indiePayoutHistory": {
-    "pleaseLogInToView": "Please log in to view your payout history."
-  },
-  "indiePayoutSettings": {
-    "onlyWhenProcessedByAdmin": "Only when processed by admin",
-    "lastDayOfEachMonth": "Last day of each month",
-    "lastDayOfEachQuarter": "Last day of each quarter",
-    "pleaseLogInToManage": "Please log in to manage your payout settings.",
-    "getNotifiedWhenAPayout": "Get notified when a payout is sent to your bank",
-    "getNotifiedWhenSomeoneBorrows": "Get notified when someone borrows one of your books",
-    "receivePeriodicEarningsSummaryEmails": "Receive periodic earnings summary emails"
-  },
   "indieTaxCompliance": {
     "pleaseLogInToManage": "Please log in to manage your tax information.",
     "theTaxpayerIdentificationNumberI": "The taxpayer identification number I provided is correct",
@@ -4848,39 +5929,6 @@
     "iAmAUS": "I am a U.S. citizen or other U.S. person",
     "whyDoINeedThis": "Why do I need this?",
     "isMyInformationSafe": "Is my information safe?"
-  },
-  "indieVaultSubscription": {
-    "subscriptionCreatedCheckYourEmail": "Subscription created! Check your email for confirmation.",
-    "failedToCreateSubscriptionPlease": "Failed to create subscription. Please try again.",
-    "signInRequired": "Sign In Required",
-    "signInToSubscribe": "Sign in to purchase an ebook access subscription.",
-    "signIn": "Sign In",
-    "backToCatalog": "Back to Catalog",
-    "ebookAccessSubscription": "Ebook Access Subscription",
-    "subscriptionDescription": "$35/year. Unlimited reading. Every dollar supports indie authors.",
-    "growingIndieCatalog": "Growing indie catalog",
-    "supportIndieAuthors": "Support indie authors",
-    "digitalDelivery": "Digital delivery",
-    "indieCard": "Indie Card",
-    "perYear": "/year",
-    "plan": "Plan:",
-    "duration": "Duration:",
-    "oneYear": "1 Year",
-    "total": "Total:",
-    "securePayment": "Secure Payment:",
-    "securePaymentDescription": "You'll be directed to our secure payment processor. Your subscription automatically renews each year.",
-    "processing": "Processing...",
-    "purchaseSubscription": "Purchase Subscription",
-    "byPurchasingYouAgree": "By purchasing, you agree to our",
-    "termsOfService": "Terms of Service",
-    "and": "and",
-    "privacyPolicy": "Privacy Policy",
-    "unlimitedBorrows": "Unlimited borrows",
-    "tenConcurrentBorrows": "10 concurrent borrows",
-    "accessToIndieCatalog": "Access to entire indie catalog",
-    "prioritySupport": "Priority support",
-    "monthlyReadingDigest": "Monthly reading digest",
-    "earlyAccessToNewBooks": "Early access to new books"
   },
   "interlibraryLoan": {
     "interlibraryLoanRequestSubmitted": "Interlibrary loan request submitted!",
@@ -5321,20 +6369,6 @@
     "noDataToExport": "No data to export",
     "exportPopularTimesReport": "Export popular times report"
   },
-  "seedLibrary": {
-    "knownForRelaxingCalmingEffects": "Known for relaxing, calming effects. Often used in the evening for rest and relaxation.",
-    "knownForUpliftingEnergizingEffects": "Known for uplifting, energizing effects. Often used during the day for creativity and focus.",
-    "aCombinationOfIndicaAnd": "A combination of Indica and Sativa genetics, offering balanced effects based on the specific cross.",
-    "tryAdjustingYourSearchTerms": "Try adjusting your search terms or filters.",
-    "startWithLowDosesAnd": "Start with low doses and go slow",
-    "consultHealthcareProvidersForMedical": "Consult healthcare providers for medical use",
-    "storeSafelyAwayFromChildren": "Store safely away from children and pets",
-    "knowYourLocalLawsAnd": "Know your local laws and regulations",
-    "driveOrOperateMachineryWhile": "Drive or operate machinery while impaired",
-    "mixWithAlcoholOrOther": "Mix with alcohol or other substances",
-    "useIfPregnantOrBreastfeeding": "Use if pregnant or breastfeeding",
-    "shareWithMinorsUnderAny": "Share with minors under any circumstances"
-  },
   "selectionList": {
     "itemAddedToSelectionList": "Item added to selection list",
     "failedToAddItem": "Failed to add item",
@@ -5549,10 +6583,6 @@
     "printShelfSlipWithQr": "Print shelf slip with QR code",
     "reQueueToEndOf2": "Re-queue to end of line",
     "markNotPickedUp": "Mark not picked up"
-  },
-  "staffIndieReview": {
-    "tellTheAuthorWhyTheir": "Tell the author why their book was rejected...",
-    "anyNotesAboutThisAuthor": "Any notes about this author..."
   },
   "staffInventory": {
     "managePhysicalCopiesAndRun": "Manage physical copies and run audits",
@@ -6009,9 +7039,6 @@
     "freeTechnologyHelpClassesAnd": "Free technology help, classes, and resources for all skill levels",
     "allClassesAreFree": "All classes are free!"
   },
-  "termsOfService": {
-    "lastUpdatedMarchEst": "Last updated: March 17, 2026"
-  },
   "trainingCohorts": {
     "failedToCreateCohort": "Failed to create cohort",
     "failedToUpdateCohort": "Failed to update cohort",
@@ -6099,12 +7126,6 @@
     "getMatchedWithAMentor": "Get Matched with a Mentor",
     "tellUsAboutYourselfAnd": "Tell us about yourself and why you want to mentor...",
     "whatDidYouMentorOn": "What did you mentor on?"
-  },
-  "selfCheckoutTab": {
-    "enterOrScanItemBarcode": "Enter or scan item barcode"
-  },
-  "askErnieDemo": {
-    "askErnieAiAQuestion": "Ask Ernie AI a question"
   },
   "boardMeetings": {
     "searchMeetingsByTitleDescription": "Search meetings by title, description, location, or agenda...",
@@ -6278,16 +7299,6 @@
     "advancedPrintingFromCloudServices": "Advanced: Printing from Cloud Services",
     "wirelessPrintingAtTheLibrary": "Wireless Printing at the Library"
   },
-  "aISaidWhatLab": {
-    "littleSchittCreekWasFounded": "L30 was founded in 1847 by German immigrants.",
-    "theTownLibraryWasEstablished": "The town library was established in 1952.",
-    "thePopulationIsUnderResidents": "The population is under 5,000 residents.",
-    "agathaChristieDisappearedForDays": "Agatha Christie disappeared for 11 days in 1926, and no one knows why.",
-    "octopusesHaveThreeHearts": "Octopuses have three hearts.",
-    "theGreatWallOfChina": "The Great Wall of China is visible from space with the naked eye.",
-    "honeyNeverSpoilsYearOld": "Honey never spoils - 3000-year-old honey is still edible.",
-    "humansShareOfTheirDna": "Humans share 60% of their DNA with bananas."
-  },
   "fixThisPromptLab": {
     "writeMoreAboutDogsPlease": "Write more about dogs please.",
     "writeAParagraphGuideFor": "Write a 2-paragraph guide for first-time dog owners on what to expect in the first week.",
@@ -6299,32 +7310,6 @@
     "whoIsThisFor": "Who is this for?",
     "whatSTheSituation": "What\\'s the situation?",
     "aiSGenericResponse": "AI\\'s generic response:"
-  },
-  "realOrFakeLab": {
-    "aPhotoOfAGolden": "A photo of a golden retriever sitting in autumn leaves, looking at the camera with a friendly expression.",
-    "aSelfieOfAWoman": "A selfie of a woman in her 30s at a coffee shop, slightly blurry background, natural lighting.",
-    "aProfessionalHeadshotOfA": "A professional headshot of a businessman in a suit, perfect lighting, symmetrical face, smooth skin.",
-    "aCandidPhotoOfFriends": "A candid photo of friends at a birthday party, one person mid-laugh, cake visible.",
-    "aScenicMountainLandscapeAt": "A scenic mountain landscape at sunset with a lake reflection, dramatic clouds."
-  },
-  "whoWroteThisLab": {
-    "theRainStartedAroundNoon": "The rain started around noon, just as I was heating up leftover soup. My cat immediately claimed the windowsill, watching the drops race down the glass like it was the most fascinating thing she\\",
-    "theRainDescendedUponThe": "The rain descended upon the city like a gentle curtain, transforming the urban landscape into a symphony of glistening streets and rhythmic droplets. The atmosphere was imbued with a sense of renewal and tranquility.",
-    "rainDaysAreHonestlyThe": "Rain days are honestly the best for getting stuff done. No guilt about staying inside, perfect excuse to make tea, and somehow my brain just works better when it\\",
-    "librariesServeAsInvaluableCommunity": "Libraries serve as invaluable community resources, offering not only access to books and digital media but also providing essential services such as computer access, educational programs, and safe spaces for learning and growth.",
-    "theLibraryDownTheStreet": "The library down the street saved me during unemployment. Free wifi, quiet space to job hunt, and the librarian who pretended not to notice when I cried in the biography section that one time.",
-    "myMorningCoffeeRitualIs": "My morning coffee ritual is non-negotiable: same mug (the chipped blue one), same spot at the counter, same few minutes of silence before the day starts. It\\",
-    "theFirstSipOfMorning": "The first sip of morning coffee is a transformative experience, awakening the senses and preparing the mind for the day ahead. The rich aroma and complex flavor profile combine to create a moment of pure satisfaction.",
-    "coffeeInTheMorningRepresents": "Coffee in the morning represents more than just a beverage choice; it embodies a daily ritual that millions of people around the world share, connecting us through this universal appreciation for caffeinated warmth."
-  },
-  "learnerDashboard": {
-    "yourLiteracyLearningJourneyContinues": "Your literacy learning journey continues here.",
-    "noUpcomingSessionsScheduled": "No upcoming sessions scheduled"
-  },
-  "tutorDashboard": {
-    "unableToLoadDashboard": "Unable to load dashboard",
-    "manageYourLearnersAndSessions": "Manage your learners and sessions",
-    "upcomingSessionsNextDays": "Upcoming Sessions (Next 7 Days)"
   },
   "analyticsTab": {
     "noAnalyticsDataAvailable": "No analytics data available"
@@ -6365,15 +7350,6 @@
   },
   "session": {
     "noBookDropManualCheck": "No book drop (manual check-in)"
-  },
-  "mergeHistoryPanel": {
-    "failedToLoadMergeHistory": "Failed to load merge history",
-    "failedToLoadAuditDetails": "Failed to load audit details",
-    "noMergeHistoryFoundFor": "No merge history found for this patron"
-  },
-  "passwordHistoryPanel": {
-    "failedToLoadPasswordInformation": "Failed to load password information",
-    "unableToLoadPasswordInformation": "Unable to load password information"
   },
   "patronCommunicationTab": {
     "noStaffNotesForThis": "No staff notes for this patron",
@@ -7913,6 +8889,1839 @@
       "usageLimitDeleted": "Usage limit deleted",
       "toolToggled": "Tool {action}",
       "toolUpdated": "Tool updated"
+    }
+  },
+  "aria": {
+    "__tests__": {
+      "bottomNavigation": "Bottom navigation",
+      "catalog": "Catalog",
+      "closeMenu": "Close menu",
+      "customTrigger": "Custom trigger",
+      "desktopNavigation": "Desktop navigation",
+      "events": "Events",
+      "goToHomePage": "Go to home page",
+      "home": "Home",
+      "mobileNavigation": "Mobile navigation",
+      "more": "More",
+      "moreMenu": "More menu",
+      "moreNavigation": "More navigation",
+      "openMoreMenu": "Open more menu",
+      "tryAgainReloadThePage": "Try again - reload the page"
+    },
+    "accessibility": {
+      "accessibilityPresets": "Accessibility presets",
+      "active": "Active",
+      "backgroundColorHexValue": "Background color hex value",
+      "breakTime": "Break time",
+      "closeHelp": "Close help",
+      "closeKeyboardShortcuts": "Close keyboard shortcuts",
+      "closeKeyboardShortcutsPanel": "Close keyboard shortcuts panel",
+      "closeQuickSettings": "Close quick settings",
+      "closeReadingMask": "Close reading mask",
+      "closeSessionInfo": "Close session info",
+      "contentInformation": "Content information",
+      "dismissBreakReminder": "Dismiss break reminder",
+      "dragToMoveReadingWindow": "Drag to move reading window",
+      "exportAccessibilitySettings": "Export accessibility settings",
+      "exportAccessibilitySettingsToFile": "Export accessibility settings to file",
+      "formCompletionProgress": "Form completion progress",
+      "formProgress": "Form progress",
+      "goBack": "Go back",
+      "importAccessibilitySettingsFile": "Import accessibility settings file",
+      "keyboardShortcuts": "Keyboard Shortcuts",
+      "moveReadingWindowDown": "Move reading window down",
+      "moveReadingWindowUp": "Move reading window up",
+      "openAccessibilityQuickSettings": "Open accessibility quick settings",
+      "quickAccessibilitySettings": "Quick accessibility settings",
+      "readingMaskUseArrowKeys": "Reading mask - use arrow keys to move, +/- to resize, Escape to close",
+      "remindMeLater": "Remind me later",
+      "resetToDefaultSettings": "Reset to default settings",
+      "searchAccessibilityPresets": "Search accessibility presets",
+      "selectAccessibilitySettingsFileTo": "Select accessibility settings file to import",
+      "selectBackgroundColor": "Select background color",
+      "selectTextColor": "Select text color",
+      "showHint": "Show hint",
+      "showVoiceCommandsHelp": "Show voice commands help",
+      "skipOnboarding": "Skip onboarding",
+      "snoozeFor10Minutes": "Snooze for 10 minutes",
+      "snoozeFor5Minutes": "Snooze for 5 minutes",
+      "swapForegroundAndBackgroundColors": "Swap foreground and background colors",
+      "textColorHexValue": "Text color hex value",
+      "turnOffBlindersMode": "Turn off blinders mode"
+    },
+    "account": {
+      "currentlyActive": "Currently active",
+      "dismiss": "Dismiss",
+      "dismissFinancialSecurityRecommendation": "Dismiss financial security recommendation",
+      "error": "Error",
+      "loadingAccountOverview": "Loading account overview",
+      "loadingItems": "Loading items",
+      "loadingNotificationPreferences": "Loading notification preferences",
+      "loadingSecurityActivity": "Loading security activity",
+      "loadingSecuritySettings": "Loading security settings",
+      "nextPage": "Next page",
+      "passwordRequirements": "Password requirements",
+      "previousPage": "Previous page",
+      "searchCheckoutHistory": "Search checkout history"
+    },
+    "acquisition": {
+      "closeDetail": "Close detail",
+      "closeDetails": "Close details",
+      "closeDispute": "Close dispute",
+      "disputeInvoice": "Dispute invoice",
+      "filterByDirection": "Filter by direction",
+      "filterByStatus": "Filter by status",
+      "invoiceDetail": "Invoice detail",
+      "progress": "Progress",
+      "releaseDetails": "Release details",
+      "shipmentDetails": "Shipment details",
+      "transactionDetails": "Transaction details"
+    },
+    "acquisitionManagement": {
+      "orderStatus": "Order status",
+      "orderVendor": "Order vendor",
+      "searchVendors": "Search vendors",
+      "vendorStatus": "Vendor status",
+      "vendorsList": "Vendors list"
+    },
+    "addRoleModal": {
+      "closeModal": "Close modal",
+      "required": "required"
+    },
+    "admin": {
+      "editConsortium": "Edit consortium"
+    },
+    "adminCourseForm": {
+      "courseModules": "Course modules",
+      "selectPrerequisiteCourses": "Select prerequisite courses"
+    },
+    "adminCourses": {
+      "trainingCourses": "Training courses"
+    },
+    "adminDashboard": {
+      "recentChangesLog": "Recent changes log"
+    },
+    "adminDatabases": {
+      "searchSubscriptions": "Search subscriptions"
+    },
+    "adminLawEnforcement": {
+      "closeDetailPanel": "Close detail panel",
+      "filterByYear": "Filter by year",
+      "lawEnforcementRequests": "Law enforcement requests"
+    },
+    "adminLegal": {
+      "editCourt": "Edit court",
+      "editForm": "Edit form",
+      "editGuide": "Edit guide",
+      "searchProviders": "Search providers"
+    },
+    "adminLibraryAgents": {
+      "adminSections": "Admin sections",
+      "dismissError": "Dismiss error",
+      "frequentlyAsked": "Frequently asked",
+      "searchKnowledgeBase": "Search knowledge base"
+    },
+    "adminMaterialCosts": {
+      "searchCostEntries": "Search cost entries"
+    },
+    "adminSystemHealth": {
+      "scheduledJobs": "Scheduled jobs"
+    },
+    "advancedStaffSearchModal": {
+      "clearSearch": "Clear search"
+    },
+    "amaDetail": {
+      "questionsAndAnswers": "Questions and answers",
+      "submitAQuestion": "Submit a question"
+    },
+    "amas": {
+      "filterAmaSessionsByStatus": "Filter AMA sessions by status"
+    },
+    "analyticsDashboard": {
+      "refreshDashboard": "Refresh dashboard"
+    },
+    "appRoutes": {
+      "loadingPage": "Loading page"
+    },
+    "applicationForm": {
+      "viewYourEnrollment": "View your enrollment"
+    },
+    "askLibrarian": {
+      "availableLibrarians": "Available librarians"
+    },
+    "authModals": {
+      "close": "Close",
+      "loginMethod": "Login method"
+    },
+    "bankruptcyFilings": {
+      "filterByCourt": "Filter by court",
+      "searchBankruptcyFilings": "Search bankruptcy filings",
+      "searchControls": "Search controls",
+      "searchResults": "Search results"
+    },
+    "bibframeCatalog": {
+      "bibframeCatalogPagination": "BIBFRAME catalog pagination",
+      "bibframeSearchFilters": "BIBFRAME search filters",
+      "closePanel": "Close panel",
+      "closeWorkDetails": "Close work details",
+      "loadingBibframeWorks": "Loading BIBFRAME works",
+      "loadingWorkDetails": "Loading work details",
+      "searchBibframeCatalog": "Search BIBFRAME catalog",
+      "searching": "Searching",
+      "yearFrom": "Year from",
+      "yearTo": "Year to"
+    },
+    "board": {
+      "boardDocuments": "Board documents",
+      "boardMembersDirectory": "Board members directory",
+      "closeCommitteeForm": "Close committee form",
+      "closeForm": "Close form",
+      "closeMeetingForm": "Close meeting form",
+      "closeMotionForm": "Close motion form",
+      "closeVersionHistory": "Close version history",
+      "deleteMinutes": "Delete minutes",
+      "editMinutes": "Edit minutes",
+      "searchDocuments": "Search documents"
+    },
+    "boardMeetings": {
+      "clearSearchText": "Clear search text"
+    },
+    "boardMembers": {
+      "viewMode": "View mode"
+    },
+    "boardMotions": {
+      "searchMotions": "Search motions"
+    },
+    "bookClubDiscussion": {
+      "sendMessage": "Send message"
+    },
+    "bookClubs": {
+      "searchBookClubs": "Search book clubs"
+    },
+    "branch": {
+      "step3Of5": "Step 3 of 5"
+    },
+    "branchFinder": {
+      "filterLocationsByBranchType": "Filter locations by branch type",
+      "loadingLibraryLocations": "Loading library locations"
+    },
+    "breadcrumb": {
+      "breadcrumb": "Breadcrumb"
+    },
+    "browseReadingOrders": {
+      "searchReadingOrders": "Search reading orders"
+    },
+    "browseSeries": {
+      "searchSeries": "Search series"
+    },
+    "browseStoryArcs": {
+      "searchStoryArcs": "Search story arcs"
+    },
+    "catalog": {
+      "authorNameSearch": "Author name search",
+      "clearAllFilters": "Clear all filters",
+      "deleteImage": "Delete image",
+      "filterByAuthor": "Filter by author",
+      "filterByTitle": "Filter by title",
+      "hiddenGemsSubjectFilter": "Hidden gems subject filter",
+      "publicationYearFrom": "Publication year from",
+      "publicationYearTo": "Publication year to",
+      "searchCatalogByKeyword": "Search catalog by keyword",
+      "setAsPrimaryImage": "Set as primary image",
+      "uploadImageClickOrDrag": "Upload image - click or drag and drop"
+    },
+    "catalogContent": {
+      "sortResultsBy": "Sort results by"
+    },
+    "catalogItem": {
+      "loadingItemDetails": "Loading item details",
+      "removeYourRating": "Remove your rating",
+      "scrollToItemDetails": "Scroll to item details",
+      "selectReadingShelf": "Select reading shelf",
+      "yourRating": "Your rating"
+    },
+    "catalogResultsList": {
+      "catalogResults": "Catalog results"
+    },
+    "catalogViewToggle": {
+      "gridView": "Grid view"
+    },
+    "charts": {
+      "checkoutCountAxis": "Checkout count axis",
+      "checkoutTrendsChart": "Checkout trends chart",
+      "dateAxis": "Date axis"
+    },
+    "circulationReports": {
+      "noComparison": "No comparison",
+      "removeCategoryFilter": "Remove category filter",
+      "removePatronFilter": "Remove patron filter",
+      "selectTimeRange": "Select time range"
+    },
+    "closure-management": {
+      "searchClosureReasons": "Search closure reasons"
+    },
+    "commandPalette": {
+      "closeCommandPalette": "Close command palette",
+      "commandPalette": "Command palette",
+      "commandResults": "Command results"
+    },
+    "common": {
+      "reloadPageToRestoreAccessibility": "Reload page to restore accessibility features",
+      "selectContentDensity": "Select content density",
+      "undoActionButton": "Undo action button"
+    },
+    "communityResources": {
+      "searchCommunityResources": "Search community resources"
+    },
+    "complete": {
+      "step5Of5Complete": "Step 5 of 5 - Complete"
+    },
+    "complianceAlerts": {
+      "searchAlerts": "Search alerts"
+    },
+    "contextualHelp": {
+      "dismissHelpMessage": "Dismiss help message"
+    },
+    "courseDetail": {
+      "coursePrerequisites": "Course prerequisites"
+    },
+    "databases": {
+      "searchDatabases": "Search databases"
+    },
+    "deliverySchedule": {
+      "deliveryProgress": "Delivery progress"
+    },
+    "demoWalkthrough": {
+      "nextStep": "Next step",
+      "previousStep": "Previous step",
+      "stepProgress": "Step progress"
+    },
+    "discretePanicButton": {
+      "help": "Help"
+    },
+    "enrollmentManagement": {
+      "cancelPause": "Cancel pause",
+      "confirmPauseDeliveries": "Confirm pause deliveries",
+      "editEnrollmentDetails": "Edit enrollment details",
+      "pauseDeliveries": "Pause deliveries",
+      "resumeDeliveries": "Resume deliveries",
+      "saveEnrollmentChanges": "Save enrollment changes"
+    },
+    "errorBoundary": {
+      "refreshTheEntirePage": "Refresh the entire page",
+      "returnToHomePage": "Return to home page",
+      "tryAgainToRecoverFrom": "Try again to recover from the error"
+    },
+    "essentialsHomePage": {
+      "quickActions": "Quick actions",
+      "search": "Search"
+    },
+    "eventAgendaView": {
+      "addToCalendar": "Add to calendar",
+      "calendarOptions": "Calendar options"
+    },
+    "eventCalendarView": {
+      "calendarDays": "Calendar days",
+      "calendarExportOptions": "Calendar export options",
+      "exportCalendar": "Export calendar",
+      "monthCalendarGrid": "Month calendar grid",
+      "nextMonth": "Next month",
+      "previousMonth": "Previous month",
+      "weekCalendarGrid": "Week calendar grid"
+    },
+    "eventCard": {
+      "eventTags": "Event tags"
+    },
+    "eventDetailModal": {
+      "relatedEvents": "Related Events"
+    },
+    "eventFilters": {
+      "filterActive": "Filter active"
+    },
+    "eventManagement": {
+      "eventsManagement": "Events management",
+      "searchByTitle": "Search by title"
+    },
+    "events": {
+      "closePreferences": "Close preferences",
+      "editPreferences": "Edit preferences",
+      "recommendedEventsCarousel": "Recommended events carousel",
+      "scrollLeft": "Scroll left",
+      "scrollRight": "Scroll right"
+    },
+    "federated-search": {
+      "clearSearchQuery": "Clear search query",
+      "deduplicationDetails": "Deduplication details",
+      "loadingSuggestions": "Loading suggestions",
+      "maximumPublicationYear": "Maximum publication year",
+      "minimumPublicationYear": "Minimum publication year",
+      "minimumRating": "Minimum rating",
+      "searchFilters": "Search filters",
+      "searchQuery": "Search query",
+      "searchSourceStatus": "Search source status"
+    },
+    "feedbackForm": {
+      "cancelFeedback": "Cancel feedback",
+      "rating": "Rating",
+      "submitFeedback": "Submit feedback"
+    },
+    "formatTabs": {
+      "available": "available",
+      "availableFormats": "Available formats"
+    },
+    "fundsTab": {
+      "closeFundForm": "Close fund form"
+    },
+    "genealogyDocuments": {
+      "viewDocument": "View document"
+    },
+    "googleSignInButton": {
+      "signInWithYourGoogle": "Sign in with your Google account"
+    },
+    "gutenberg": {
+      "searchProjectGutenberg": "Search Project Gutenberg"
+    },
+    "headerSOSButton": {
+      "emergencyAlert": "Emergency alert"
+    },
+    "headerSearch": {
+      "searchSuggestions": "Search suggestions"
+    },
+    "homeDeliveryManagement": {
+      "searchPatrons": "Search patrons"
+    },
+    "homeDeliveryVolunteers": {
+      "searchVolunteers": "Search volunteers"
+    },
+    "index": {
+      "homeDeliverySections": "Home delivery sections"
+    },
+    "indie": {
+      "happeningNow": "Happening now",
+      "newThisWeek": "New this week",
+      "scrollNewBooksLeft": "Scroll new books left",
+      "scrollNewBooksRight": "Scroll new books right",
+      "scrollStaffPicksLeft": "Scroll staff picks left",
+      "scrollStaffPicksRight": "Scroll staff picks right",
+      "staffPicks": "Staff picks"
+    },
+    "indieAudiobookCatalog": {
+      "searchAudiobooksAuthorsNarrators": "Search audiobooks, authors, narrators"
+    },
+    "indieAuthorAnalytics": {
+      "sortTopBooksBy": "Sort top books by",
+      "timePeriod": "Time period"
+    },
+    "indieAuthorBrowse": {
+      "searchAuthors": "Search authors"
+    },
+    "indieAuthorEditProfile": {
+      "backToDashboard": "Back to dashboard"
+    },
+    "indieAuthorProfile": {
+      "verifiedAuthor": "Verified Author"
+    },
+    "indieBookDetail": {
+      "addToReadingList": "Add to reading list",
+      "closeEmbedModal": "Close embed modal"
+    },
+    "indieCatalog": {
+      "searchIndieEbooks": "Search indie eBooks"
+    },
+    "indieEditorial": {
+      "filterByType": "Filter by type"
+    },
+    "indieGenre": {
+      "indieSectionNavigation": "Indie section navigation",
+      "sortBy": "Sort by"
+    },
+    "indieReadingList": {
+      "copyShareLink": "Copy share link",
+      "editList": "Edit list",
+      "listDescription": "List description",
+      "listName": "List name",
+      "moveDown": "Move down",
+      "moveUp": "Move up"
+    },
+    "indieVaultSubscription": {
+      "chooseYourPerspective": "Choose your perspective"
+    },
+    "interlibraryLoan": {
+      "interlibraryLoanSections": "Interlibrary loan sections"
+    },
+    "itemActions": {
+      "selectAList": "Select a list"
+    },
+    "itemHeader": {
+      "nextImage": "Next image",
+      "previousImage": "Previous image"
+    },
+    "itemRequests": {
+      "cancelItemRequest": "Cancel item request",
+      "submitItemRequest": "Submit item request"
+    },
+    "knowledge-base": {
+      "searchQuestions": "Search questions"
+    },
+    "knowledgeBase": {
+      "loadingArticles": "Loading articles"
+    },
+    "languageSwitcher": {
+      "changeLanguage": "Change language",
+      "selectLanguage": "Select language"
+    },
+    "learnCatalog": {
+      "removeContentTypeFilter": "Remove content type filter",
+      "removeDifficultyFilter": "Remove difficulty filter",
+      "removeTimeFilter": "Remove time filter",
+      "searchCourses": "Search courses"
+    },
+    "legalResources": {
+      "filterByTopic": "Filter by topic",
+      "legalDisclaimer": "Legal disclaimer",
+      "legalResourceSections": "Legal resource sections",
+      "searchLegalForms": "Search legal forms",
+      "searchLegalResources": "Search legal resources"
+    },
+    "lessonViewer": {
+      "keyboardShortcuts": "Keyboard shortcuts"
+    },
+    "libraryAgents": {
+      "closeChat": "Close chat"
+    },
+    "libraryDashboard": {
+      "customizeDashboard": "Customize dashboard",
+      "exportDashboardData": "Export dashboard data"
+    },
+    "lostDamagedReports": {
+      "filterByLocation": "Filter by location",
+      "highriskPatronsReport": "High-risk patrons report"
+    },
+    "marketingCampaigns": {
+      "searchCampaigns": "Search campaigns"
+    },
+    "mobileInventoryScan": {
+      "backToSections": "Back to sections",
+      "barcodeInput": "Barcode input",
+      "closeMissingItems": "Close missing items",
+      "closeScanHistory": "Close scan history",
+      "offline": "Offline",
+      "online": "Online",
+      "pendingSync": "Pending sync"
+    },
+    "navigationProgress": {
+      "pageLoading": "Page loading"
+    },
+    "notFound": {
+      "searchTheCatalog": "Search the catalog",
+      "searchTheLibrary": "Search the library"
+    },
+    "notesTab": {
+      "filterNotes": "Filter notes"
+    },
+    "notificationCenter": {
+      "dismissNotification": "Dismiss notification",
+      "markAsRead": "Mark as read",
+      "reconnectToNotifications": "Reconnect to notifications"
+    },
+    "notifications": {
+      "deleteNotification": "Delete notification",
+      "focusView": "Focus view",
+      "listView": "List view",
+      "notificationSettings": "Notification settings",
+      "refreshNotifications": "Refresh notifications",
+      "unread": "Unread"
+    },
+    "notificationsDropdown": {
+      "notifications": "Notifications"
+    },
+    "onboarding": {
+      "dismissTip": "Dismiss tip",
+      "skipWelcomeTour": "Skip welcome tour",
+      "wizardSteps": "Wizard steps"
+    },
+    "pageSkeleton": {
+      "loadingPageContent": "Loading page content"
+    },
+    "patronPagination": {
+      "firstPage": "First page",
+      "itemsPerPage": "Items per page",
+      "lastPage": "Last page"
+    },
+    "preferences": {
+      "step2Of5": "Step 2 of 5"
+    },
+    "printableCalendar": {
+      "closePrintPreview": "Close print preview"
+    },
+    "publicBanTracker": {
+      "clearStateFilter": "Clear state filter",
+      "filterBySource": "Filter by source",
+      "filterByState": "Filter by state",
+      "pagination": "Pagination"
+    },
+    "publicReadingLists": {
+      "searchReadingLists": "Search reading lists",
+      "sortOptions": "Sort options"
+    },
+    "readingPreferences": {
+      "addAuthor": "Add author",
+      "addFavoriteAuthor": "Add favorite author",
+      "saveReadingPreferences": "Save reading preferences"
+    },
+    "readingPrograms": {
+      "closeFilters": "Close filters",
+      "dismissInfoBanner": "Dismiss info banner",
+      "programFilters": "Program filters"
+    },
+    "readingShelf": {
+      "shelfPreferences": "Shelf preferences"
+    },
+    "register": {
+      "registrationProgress": "Registration progress"
+    },
+    "responseComposerDialog": {
+      "closeDialog": "Close dialog"
+    },
+    "richTextEditor": {
+      "bold": "Bold",
+      "bulletList": "Bullet list",
+      "insertLink": "Insert link",
+      "italic": "Italic",
+      "numberedList": "Numbered list",
+      "redo": "Redo",
+      "undo": "Undo"
+    },
+    "rolesPermissionsTab": {
+      "createNewRole": "Create new role"
+    },
+    "roomBooking": {
+      "roomBookingSections": "Room booking sections",
+      "selectARoom": "Select a Room"
+    },
+    "roomReservationReports": {
+      "exportNoshowReport": "Export no-show report",
+      "exportUtilizationReport": "Export utilization report",
+      "refreshReports": "Refresh reports"
+    },
+    "rubrics": {
+      "searchRubrics": "Search rubrics"
+    },
+    "selectorDashboard": {
+      "selectorTabs": "Selector tabs"
+    },
+    "selfServiceTechSupportHub": {
+      "searchTechSupport": "Search tech support"
+    },
+    "semanticSearch": {
+      "authorName": "Author name",
+      "closeSuggestions": "Close suggestions",
+      "minimumSimilarityThreshold": "Minimum similarity threshold",
+      "subjectFilter": "Subject filter",
+      "toggleSearchOptions": "Toggle search options"
+    },
+    "seriesTab": {
+      "filterByPublisher": "Filter by publisher"
+    },
+    "sessionTimeoutWarning": {
+      "dismissWarning": "Dismiss warning"
+    },
+    "shareButton": {
+      "shareThisItem": "Share this item"
+    },
+    "shelf": {
+      "addATag": "Add a tag",
+      "bookShelves": "Book shelves",
+      "cancelEditing": "Cancel editing",
+      "chooseShelfStatus": "Choose shelf status",
+      "closeTagManager": "Close tag manager",
+      "currentlyReading": "Currently reading",
+      "exportFormat": "Export format",
+      "logYourReading": "Log your reading",
+      "manageTags": "Manage tags",
+      "moveToShelf": "Move to shelf",
+      "quickLogReadingProgress": "Quick log reading progress",
+      "readingActivity": "Reading activity",
+      "readingShelves": "Reading shelves",
+      "saveTagName": "Save tag name",
+      "tagFilters": "Tag filters"
+    },
+    "shift-swap": {
+      "shiftSwapPreferences": "Shift Swap Preferences"
+    },
+    "skeletons": {
+      "loadingCatalog": "Loading catalog",
+      "loadingCatalogItem": "Loading catalog item",
+      "loadingCatalogItems": "Loading catalog items...",
+      "loadingContent": "Loading content",
+      "loadingDashboard": "Loading dashboard",
+      "loadingData": "Loading data",
+      "loadingDatabase": "Loading database",
+      "loadingDatabaseItem": "Loading database item",
+      "loadingDetails": "Loading details",
+      "loadingErnieSighting": "Loading Ernie sighting",
+      "loadingEvent": "Loading event",
+      "loadingEvents": "Loading events...",
+      "loadingForm": "Loading form",
+      "loadingProgram": "Loading program",
+      "loadingPrograms": "Loading programs...",
+      "loadingStaffBio": "Loading staff bio",
+      "loadingWorkshop": "Loading workshop"
+    },
+    "staff": {
+      "bulkActions": "Bulk actions",
+      "clearSelection": "Clear selection",
+      "closePaymentModal": "Close payment modal",
+      "closeSidebar": "Close sidebar",
+      "closeWaiveModal": "Close waive modal",
+      "dismissAlert": "Dismiss alert",
+      "filterPatronsByStatus": "Filter patrons by status",
+      "markAsReturned": "Mark as returned",
+      "patronActions": "Patron actions",
+      "patronList": "Patron list",
+      "sendOverdueNotice": "Send overdue notice"
+    },
+    "staffAmas": {
+      "createNewAmaSession": "Create new AMA session",
+      "deleteSession": "Delete session",
+      "endLiveSession": "End live session",
+      "loadingSessions": "Loading sessions",
+      "startLiveSession": "Start live session"
+    },
+    "staffAuditLog": {
+      "auditLogs": "Audit logs"
+    },
+    "staffCataloging": {
+      "searchByTitleAuthorIsbn": "Search by title, author, ISBN, or barcode"
+    },
+    "staffCertifications": {
+      "searchCertifications": "Search certifications",
+      "sortCertifications": "Sort certifications"
+    },
+    "staffCirculation": {
+      "itemBarcode": "Item barcode",
+      "showKeyboardShortcuts": "Show keyboard shortcuts"
+    },
+    "staffEditorialManager": {
+      "edit": "Edit"
+    },
+    "staffEquipment": {
+      "searchEquipment": "Search equipment"
+    },
+    "staffInventory": {
+      "closeAuditForm": "Close audit form",
+      "closeLifecycleHistory": "Close lifecycle history",
+      "searchInventory": "Search inventory"
+    },
+    "staffKnowledgeBase": {
+      "knowledgeBaseSections": "Knowledge base sections"
+    },
+    "staffLCSH": {
+      "searchSubjectHeadings": "Search subject headings"
+    },
+    "staffManagement": {
+      "searchStaff": "Search staff"
+    },
+    "staffMangaCataloging": {
+      "filterBySeriesTitle": "Filter by series title"
+    },
+    "staffMessageBoard": {
+      "deletePost": "Delete post",
+      "deleteReply": "Delete reply",
+      "editPost": "Edit post"
+    },
+    "staffOutreach": {
+      "searchPartners": "Search partners"
+    },
+    "staffRFID": {
+      "closeReaderForm": "Close reader form"
+    },
+    "staffSIP2": {
+      "searchTerminals": "Search terminals"
+    },
+    "staffTrainingDashboard": {
+      "searchTrainings": "Search trainings"
+    },
+    "status": {
+      "refreshStatus": "Refresh status",
+      "serviceStatusOverview": "Service status overview"
+    },
+    "stepByStepGuide": {
+      "stepbystepGuide": "Step-by-step guide"
+    },
+    "stickyFilterBar": {
+      "eventFilters": "Event filters"
+    },
+    "streaming": {
+      "closeItemDetails": "Close item details"
+    },
+    "streamingAvailability": {
+      "checkingStreamingAvailability": "Checking streaming availability"
+    },
+    "systemStatusBanner": {
+      "dismissRecoveryNotification": "Dismiss recovery notification",
+      "dismissStatusNotification": "Dismiss status notification"
+    },
+    "teacherReadingLists": {
+      "searchLists": "Search lists"
+    },
+    "techSupport": {
+      "searchTechResources": "Search tech resources",
+      "techSupportSections": "Tech support sections"
+    },
+    "templatesTab": {
+      "closeTemplateForm": "Close template form",
+      "removeRow": "Remove row"
+    },
+    "tour": {
+      "step4Of5": "Step 4 of 5"
+    },
+    "training": {
+      "completed": "Completed",
+      "deleteQuestion": "Delete question",
+      "disableTexttospeech": "Disable text-to-speech",
+      "dismissReminder": "Dismiss reminder",
+      "dismissThisAnnouncement": "Dismiss this announcement",
+      "enableFocusMode": "Enable focus mode",
+      "enableTexttospeech": "Enable text-to-speech",
+      "exitFocusMode": "Exit focus mode",
+      "filterByCategory": "Filter by category",
+      "focusModeOptions": "Focus mode options",
+      "loadingQuiz": "Loading quiz",
+      "reset": "Reset",
+      "sortSkillsBy": "Sort skills by",
+      "stop": "Stop"
+    },
+    "treasurerDashboard": {
+      "searchInvoicesMembers": "Search invoices, members"
+    },
+    "ui": {
+      "closeCard": "Close card",
+      "contactSupport": "Contact support",
+      "customControl": "Custom control",
+      "customLabel": "Custom label",
+      "delete": "Delete",
+      "retryConnection": "Retry connection"
+    },
+    "unifiedReports": {
+      "reportFilters": "Report filters",
+      "reportType": "Report type"
+    },
+    "usageStatistics": {
+      "selectTrendMetric": "Select trend metric"
+    },
+    "userTable": {
+      "userAccountsManagement": "User accounts management"
+    },
+    "vendorsTab": {
+      "closeVendorForm": "Close vendor form"
+    },
+    "welcome": {
+      "step1Of5": "Step 1 of 5"
+    },
+    "youthCommunityArchives": {
+      "searchArchives": "Search archives"
+    },
+    "youthHomeworkHelp": {
+      "searchHomeworkResources": "Search homework resources"
+    }
+  },
+  "placeholder": {
+    "accessibility": {
+      "000000": "#000000",
+      "ffffff": "#ffffff",
+      "searchPresets": "Search presets..."
+    },
+    "account": {
+      "5555555555": "(555) 555-5555",
+      "backupexamplecom": "backup@example.com",
+      "currentPassword": "Current password",
+      "egSummerReadingFavorites": "e.g., Summer Reading, Favorites, To Read",
+      "input": "••••••••",
+      "newEmailAddress": "New email address",
+      "parentexamplecom": "parent@example.com",
+      "typeDelete": "Type DELETE"
+    },
+    "acquisition": {
+      "author": "Author",
+      "isbn": "ISBN",
+      "price": "Price",
+      "qty": "Qty",
+      "title": "Title *"
+    },
+    "acquisitionFunds": {
+      "egAdultfic": "e.g., ADULT-FIC"
+    },
+    "acquisitionManagement": {
+      "address": "Address",
+      "allocated": "Allocated",
+      "balance": "Balance",
+      "email": "Email *",
+      "fundName": "Fund Name *",
+      "name": "Name *",
+      "phone": "Phone",
+      "poNumber": "PO Number *",
+      "searchVendors": "Search vendors...",
+      "totalAmount": "Total Amount *"
+    },
+    "acquisitionVendors": {
+      "httpswwwvendorsitecom": "https://www.vendorsite.com"
+    },
+    "addRoleModal": {
+      "egCatalogManager": "e.g., Catalog Manager"
+    },
+    "addUserModal": {
+      "atLeast8Characters": "At least 8 characters",
+      "doe": "Doe",
+      "john": "John",
+      "userexamplecom": "user@example.com"
+    },
+    "admin": {
+      "https": "https://",
+      "https1": "https://...",
+      "libraryexamplecom": "library.example.com",
+      "mylibrary": "mylibrary"
+    },
+    "adminAISettings": {
+      "egBlockPoliticalTopics": "e.g., Block Political Topics",
+      "egLlama323bMistral7b": "e.g., llama3.2:3b, mistral:7b",
+      "llama323b": "llama3.2:3b",
+      "llama323b1": "Llama 3.2 (3B)",
+      "politicsReligionViolence": "politics, religion, violence"
+    },
+    "adminAboutUs": {
+      "describeTheActivity": "Describe the activity...",
+      "describeTheCookie": "Describe the cookie...",
+      "egDoubleChocolateChip": "e.g., Double Chocolate Chip",
+      "egMainBranchChildrens": "e.g., Main Branch - Children's Area"
+    },
+    "adminCourseForm": {
+      "10": "10",
+      "60": "60",
+      "egContainsAudioThat": "e.g., Contains audio that auto-plays...",
+      "egIntroductionToDigital": "e.g., Introduction to Digital Literacy",
+      "egThisCourseContains": "e.g., This course contains flashing animations in Module 3...",
+      "egUnderstandingSearchEngines": "e.g., Understanding Search Engines",
+      "moduleDescriptionOptional": "Module description (optional)..."
+    },
+    "adminDatabases": {
+      "searchSubscriptions": "Search subscriptions..."
+    },
+    "adminEmailNotificationConfig": {
+      "adminlibraryorg": "admin@library.org"
+    },
+    "adminHomeDeliverySettings": {
+      "aiza": "AIza...",
+      "pk": "pk...."
+    },
+    "adminIndieCards": {
+      "eg42": "e.g. 42",
+      "patronUserId": "patron user id",
+      "searchByTitleAuthor": "Search by title, author, or serial..."
+    },
+    "adminIndieContent": {
+      "egPo2026001": "e.g., PO-2026-001",
+      "notesOptional": "Notes (optional)",
+      "searchIndieCatalog": "Search indie catalog...",
+      "searchTitles": "Search titles..."
+    },
+    "adminIndieCuration": {
+      "searchTitlesOrAuthors": "Search titles or authors..."
+    },
+    "adminLawEnforcement": {
+      "egLocalPoliceDepartment": "e.g., Local Police Department",
+      "legalReviewNotes": "Legal review notes...",
+      "summaryOfResponse": "Summary of response..."
+    },
+    "adminLearningPathForm": {
+      "gettingstartedExplorethecatalogLearnatyourpace": "getting-started, explore-the-catalog, learn-at-your-pace"
+    },
+    "adminLegal": {
+      "egFamilyLawFree": "e.g., Family Law Free Consultation Clinic",
+      "egMainLibraryMeeting": "e.g., Main Library - Meeting Room A",
+      "egUnderstandingYourEviction": "e.g., Understanding Your Eviction Rights",
+      "searchProviders": "Search providers..."
+    },
+    "adminLessonEditor": {
+      "egLoudAudio": "e.g., loud audio",
+      "enterYourQuestion": "Enter your question...",
+      "expectedSolution": "// Expected solution...",
+      "httpsyoutubecomwatchvOrHttpsvimeocom": "https://youtube.com/watch?v=... or https://vimeo.com/...",
+      "starterCodeOrTemplate": "// Starter code or template..."
+    },
+    "adminLibraryAgents": {
+      "addASpecialty": "Add a specialty...",
+      "addATag": "Add a tag...",
+      "egABookIcon": "e.g. a book icon",
+      "egLibraryDirector": "e.g. Library Director",
+      "egMarlene": "e.g. Marlene",
+      "egMh": "e.g. MH",
+      "egTheDirector": "e.g. The Director",
+      "egWarmAndConversational": "e.g. warm and conversational",
+      "egWhatAreThe": "e.g. What are the library hours?",
+      "searchKnowledgeBase": "Search knowledge base..."
+    },
+    "adminLinkHealth": {
+      "httpsexamplecom": "https://example.com"
+    },
+    "adminMailchimpSettings": {
+      "abc123def4": "abc123def4",
+      "sg": "SG....",
+      "us1": "us1"
+    },
+    "adminMaterialCosts": {
+      "categoryName": "Category Name",
+      "description": "Description",
+      "eg1OrUnlimited": "e.g., 1 or unlimited",
+      "egOneCopyoneUser": "e.g., One Copy/One User",
+      "egPrintBookHardcover": "e.g., Print Book (Hardcover)",
+      "egPrintbook": "e.g., print_book",
+      "searchCostEntries": "Search cost entries..."
+    },
+    "adminMetaTags": {
+      "catalog": "/catalog",
+      "catalog1": "Catalog",
+      "httpsexamplecompage": "https://example.com/page",
+      "libraryBooksCatalog": "library, books, catalog"
+    },
+    "adminProgramForm": {
+      "100": "100",
+      "12": "12",
+      "5": "5",
+      "egChildrenTeensAll": "e.g., Children, Teens, All Ages",
+      "egJoinUsFor": "e.g., Join us for an exciting summer reading adventure...",
+      "egSummerReadingChallenge": "e.g., Summer Reading Challenge 2024"
+    },
+    "adminSIP2Settings": {
+      "etcsslcertssip2crt": "/etc/ssl/certs/sip2.crt",
+      "etcsslprivatesip2key": "/etc/ssl/private/sip2.key"
+    },
+    "adminSMSSettings": {
+      "1234567890": "+1234567890"
+    },
+    "adminSchedulerSettings": {
+      "adminlibrarycom": "admin@library.com"
+    },
+    "adminSearchEngineSettings": {
+      "httpelasticsearch9200": "http://elasticsearch:9200",
+      "lsc": "lsc_"
+    },
+    "adminSemanticSearch": {
+      "fall2024Newsletter": "Fall 2024 Newsletter",
+      "summerReadingStaffPicks": "summer reading, staff picks, events"
+    },
+    "adminSettingsHub": {
+      "searchSettings": "Search settings..."
+    },
+    "adminSiteSettings": {
+      "171421": "1, 7, 14, 21"
+    },
+    "adminSocialSharing": {
+      "librarycatalog": "library_catalog",
+      "social": "social",
+      "yourlibrarybskysocial": "yourlibrary.bsky.social",
+      "yourlibrarymastodonsocial": "yourlibrary@mastodon.social"
+    },
+    "adminStorageSettings": {
+      "httpss3customprovidercom": "https://s3.custom-provider.com",
+      "lsclibraryuploads": "lsc-library-uploads"
+    },
+    "adminTrainingPipeline": {
+      "egSharedReference": "e.g. shared, reference",
+      "reasonForOverride": "Reason for override..."
+    },
+    "adminVirusScanSettings": {
+      "clamav": "clamav",
+      "varrunclamavclamdsock": "/var/run/clamav/clamd.sock"
+    },
+    "adminZ3950Settings": {
+      "egLibraryOfCongress": "e.g. Library of Congress",
+      "httpslx2locgovsrulcdb": "https://lx2.loc.gov/sru/lcdb",
+      "lcdb": "LCDB",
+      "lx2locgov": "lx2.loc.gov"
+    },
+    "amaDetail": {
+      "whatWouldYouLike": "What would you like to ask?"
+    },
+    "annual-reports": {
+      "enterLibraryName": "Enter library name"
+    },
+    "applicationForm": {
+      "123MainStApt": "123 Main St, Apt 4B, City, State ZIP",
+      "5555551234": "(555) 555-1234",
+      "5555555678": "(555) 555-5678",
+      "contactName": "Contact name"
+    },
+    "archiveSubmissionForm": {
+      "eg1950sOrJanuary": "e.g., '1950s' or 'January 15, 1987'",
+      "egMainStreetIn": "e.g., 'Main Street in the 1950s' or 'Town Council Meeting Photos'",
+      "egMainStreetTown": "e.g., 'Main Street', 'Town Hall'"
+    },
+    "askLibrarian": {
+      "typeYourMessage": "Type your message..."
+    },
+    "attendanceTracking": {
+      "egSummerReadingKickoff": "e.g., Summer Reading Kickoff",
+      "httpsformsexamplecomsurvey": "https://forms.example.com/survey",
+      "nameOptional": "Name (optional)"
+    },
+    "authModals": {
+      "1234567890": "(123) 456-7890",
+      "123MainSt": "123 Main St",
+      "enterYourPassword": "Enter your password",
+      "enterYourPin": "Enter your PIN",
+      "jane": "Jane",
+      "lsc123456": "LSC123456",
+      "youremailexamplecom": "your.email@example.com"
+    },
+    "bankruptcyFilings": {
+      "searchByPartyName": "Search by party name or case number..."
+    },
+    "bannedBooks": {
+      "eg9780316769480": "e.g. 978-0-316-76948-0",
+      "egJdSalinger": "e.g. J.D. Salinger",
+      "egTheCatcherIn": "e.g. The Catcher in the Rye",
+      "yourFullName": "Your full name"
+    },
+    "betaFeedback": {
+      "briefSummary": "Brief summary...",
+      "youremailcom": "your@email.com"
+    },
+    "bibframeCatalog": {
+      "egFictionBiography": "e.g. Fiction, Biography",
+      "filterByAuthor": "Filter by author",
+      "filterBySubject": "Filter by subject",
+      "filterByTitle": "Filter by title",
+      "from": "From",
+      "searchTitlesSubjectsPress": "Search titles, subjects… Press / to focus",
+      "to": "To"
+    },
+    "board": {
+      "1024000": "1024000",
+      "15558675309": "+1 (555) 867-5309",
+      "1OpeningRemarks102Approval": "1. Opening remarks&#10;2. Approval of minutes&#10;3. Reports...",
+      "7": "7",
+      "applicationpdf": "application/pdf",
+      "boardMeetingJanuary2026": "Board Meeting - January 2026",
+      "directorManagerEtc": "Director, Manager, etc.",
+      "documentTitle": "Document title",
+      "documentpdf": "document.pdf",
+      "documentsboard2026documentpdfOrHttps": "/documents/board/2026/document.pdf or https://...",
+      "documentsboard2026documentv2pdf": "/documents/board/2026/document-v2.pdf",
+      "eg5Of7": "e.g., 5 of 7",
+      "egApprove2026Budget": "e.g., Approve 2026 Budget",
+      "egApproved50": "e.g., Approved 5-0",
+      "egFinanceOperations": "e.g., Finance, Operations",
+      "financeCommittee": "Finance Committee",
+      "listAnyGuests": "List any guests",
+      "searchDocuments": "Search documents..."
+    },
+    "boardMotions": {
+      "searchMotions": "Search motions..."
+    },
+    "boardPublicCommentsAdmin": {
+      "2000": "2000",
+      "egPremeetingPublicComment": "e.g., Pre-Meeting Public Comment",
+      "enterYourResponse": "Enter your response...",
+      "noLimit": "No limit",
+      "optionalDescription": "Optional description"
+    },
+    "boardReportSchedules": {
+      "enterEmailAddress": "Enter email address"
+    },
+    "boardReports": {
+      "boardmemberexamplecom": "board.member@example.com"
+    },
+    "bookClubDiscussion": {
+      "typeAMessage": "Type a message..."
+    },
+    "bookClubs": {
+      "searchBookClubs": "Search book clubs..."
+    },
+    "bookDetailsForm": {
+      "httpswwwamazoncomdp": "https://www.amazon.com/dp/..."
+    },
+    "bookDropDetail": {
+      "egBdmain": "e.g., BD-MAIN",
+      "egMainEntranceBook": "e.g., Main Entrance Book Drop",
+      "egMainLibrary": "e.g., Main Library",
+      "egOutsideMainEntrance": "e.g., Outside main entrance"
+    },
+    "bookRequest": {
+      "city": "City",
+      "getNotifiedWhenAvailable": "Get notified when available",
+      "libraryName": "Library name *",
+      "searchByLibraryName": "Search by library name...",
+      "state": "State"
+    },
+    "browseReadingOrders": {
+      "searchByEventName": "Search by event name, series, or type..."
+    },
+    "browseSeries": {
+      "searchSeriesByTitle": "Search series by title or publisher..."
+    },
+    "browseStoryArcs": {
+      "searchStoryArcsBy": "Search story arcs by name or description..."
+    },
+    "bulkActionModal": {
+      "egMainLibraryChildrens": "e.g., Main Library, Children's Section"
+    },
+    "cardApplication": {
+      "1234": "1234",
+      "12345": "12345",
+      "123MainStreet": "123 Main Street",
+      "apt4b": "Apt 4B",
+      "chen": "Chen",
+      "mei": "Mei",
+      "meichenemailcom": "mei.chen@email.com",
+      "yourCity": "Your city"
+    },
+    "cashDrawer": {
+      "optional": "Optional",
+      "optionalNote": "Optional note"
+    },
+    "catalog": {
+      "1900": "1900",
+      "author": "Author...",
+      "searchByTitleAuthor": "Search by title, author, or topic...",
+      "title": "Title..."
+    },
+    "catalogItemFormModal": {
+      "14Players": "1-4 players",
+      "2024": "2024",
+      "9780123456789": "978-0-123456-78-9",
+      "actionRpgEtc": "Action, RPG, etc.",
+      "commaseparated": "Comma-separated",
+      "eg12x9x3In": "e.g., 12x9x3 in",
+      "egShelfA3": "e.g., Shelf A3",
+      "enterIsbnEg9780123456789": "Enter ISBN (e.g., 978-0-123456-78-9) or title...",
+      "fictionMysteryThrillerCommaseparated": "Fiction, Mystery, Thriller (comma-separated)",
+      "httpsexamplecomcoverjpg": "https://example.com/cover.jpg",
+      "listItemsInKit": "List items in kit...",
+      "ps5SwitchEtc": "PS5, Switch, etc.",
+      "rockJazzEtc": "Rock, Jazz, etc."
+    },
+    "circulation": {
+      "000": "$0.00",
+      "egIdVerifiedRenewal": "e.g., ID verified, Renewal processed",
+      "egLibraryErrorHardship": "e.g., Library error, Hardship",
+      "egStaffDiscretionException": "e.g., Staff discretion, Exception approved",
+      "scanBarcode": "Scan barcode..."
+    },
+    "circulationReports": {
+      "nameOrEmail": "Name or email..."
+    },
+    "closure-management": {
+      "egEmergencyEquipmentFailure": "e.g., Emergency, Equipment failure, Weather",
+      "searchClosureReasons": "Search closure reasons..."
+    },
+    "common": {
+      "eg1581012": "e.g. 1-5, 8, 10-12"
+    },
+    "communityResources": {
+      "searchCommunityResources": "Search community resources..."
+    },
+    "complianceAlerts": {
+      "searchAlerts": "Search alerts..."
+    },
+    "creatorsTab": {
+      "123": "1, 2, 3...",
+      "authorityRecordIdentifier": "Authority record identifier",
+      "egStanLee": "e.g., Stan Lee"
+    },
+    "databases": {
+      "searchDatabases": "Search databases..."
+    },
+    "delivery": {
+      "egMorningAfternoon9am12pm": "e.g., morning, afternoon, 9am-12pm",
+      "egPleaseLeaveAt": "e.g., Please leave at side door, special handling instructions",
+      "egPleaseLeaveAt1": "e.g., Please leave at side door, large print edition preferred, accessible entrance required"
+    },
+    "demoLanding": {
+      "janeSmith": "Jane Smith",
+      "janelibraryorg": "jane@library.org",
+      "maplewoodPublicLibrary": "Maplewood Public Library"
+    },
+    "ebooks": {
+      "searchTitlesAuthors": "Search titles, authors..."
+    },
+    "emergencyOperationsCascade": {
+      "egCriticalIncidentResponse": "e.g., Critical Incident Response",
+      "egLibraryDirectorEmergency": "e.g., Library Director, Emergency Manager"
+    },
+    "emergencyOperationsCommunityHub": {
+      "egMainLibraryEmergency": "e.g., Main Library Emergency Hub"
+    },
+    "emergencyOperationsInsurance": {
+      "agentinsurancecom": "agent@insurance.com",
+      "companyName": "Company name",
+      "insuranceAgentName": "Insurance agent name"
+    },
+    "emergencyOperationsOfflineMode": {
+      "egPowerOutageInternet": "e.g., Power outage, Internet connectivity issue, System maintenance"
+    },
+    "emergencyOperationsRecovery": {
+      "egWaterDamageEast": "e.g., Water Damage - East Wing"
+    },
+    "emergencyOperationsServicePriority": {
+      "describeTheService": "Describe the service...",
+      "egCirculationSystem": "e.g., Circulation System"
+    },
+    "enrollmentManagement": {
+      "egLeaveAtSide": "e.g. Leave at side door, ring bell twice",
+      "reasonOptional": "Reason (optional)"
+    },
+    "escalationModal": {
+      "5558675309": "(555) 867-5309",
+      "yourName": "Your name"
+    },
+    "eventForm": {
+      "25": "25",
+      "mainReadingRoom": "Main Reading Room"
+    },
+    "eventManagement": {
+      "searchByTitle": "Search by title..."
+    },
+    "familyReadingChallenges": {
+      "age": "Age",
+      "enterFamilyName": "Enter family name"
+    },
+    "familyTree": {
+      "additionalDetails": "Additional details...",
+      "cityCountyCountry": "City, County, Country",
+      "eg12Jun1878": "e.g., 12 Jun 1878",
+      "eg15Mar1845": "e.g., 15 Mar 1845",
+      "egBornInCounty": "e.g., Born in County Kerry, Ireland"
+    },
+    "fastBookDropProcess": {
+      "readyToScan": "Ready to scan..."
+    },
+    "genealogyDNA": {
+      "eg24": "e.g., 24",
+      "eg2ndCousinGrandparentgrandchild": "e.g., 2nd Cousin, Grandparent/Grandchild",
+      "eg645": "e.g., 64.5",
+      "eg8472": "e.g., 847.2",
+      "egA123456": "e.g., A123456",
+      "egIreland45Scotland": "e.g., Ireland 45%, Scotland 30%, England/Wales 25%",
+      "egRm269OrH1a": "e.g., R-M269 or H1a"
+    },
+    "genealogyDocuments": {
+      "countyStateCountry": "County, State, Country",
+      "eg1880OrJun": "e.g., 1880 or Jun 1895",
+      "eg1880UsCensus": "e.g., 1880 US Census - Johnson Family",
+      "egFamilysearchAncestryCounty": "e.g., FamilySearch, Ancestry, County Archives",
+      "egHeadOfHousehold": "e.g., Head of household, Witness, Deceased",
+      "egIreland1880sImmigration": "e.g., ireland, 1880s, immigration"
+    },
+    "genealogyInquiry": {
+      "egICantFind": "e.g., 'I can't find records before 1900' or 'The name is spelled differently in different records'",
+      "janeexamplecom": "jane@example.com",
+      "smith": "Smith"
+    },
+    "genealogyResearchContent": {
+      "egJohnsonFamilyResearch": "e.g., Johnson Family Research"
+    },
+    "guestPassForm": {
+      "5551234567": "(555) 123-4567",
+      "emailexamplecom": "email@example.com",
+      "fullName": "Full name"
+    },
+    "homeDelivery": {
+      "egNorthDistrictRoute": "e.g., North District Route",
+      "searchPatron": "Search patron..."
+    },
+    "homeDeliveryManagement": {
+      "egLeaveAtBack": "e.g., Leave at back door, ring twice...",
+      "egNorthSideRoute": "e.g., North Side Route",
+      "requiredIfDenying": "Required if denying...",
+      "searchPatrons": "Search patrons..."
+    },
+    "homeDeliveryVolunteers": {
+      "eg25": "e.g. 2.5",
+      "searchVolunteers": "Search volunteers..."
+    },
+    "indie": {
+      "giveYourUpdateA": "Give your update a title...",
+      "httpsexamplecomimagejpg": "https://example.com/image.jpg",
+      "whatWouldYouLike": "What would you like to tell your readers?"
+    },
+    "indieAudiobookCatalog": {
+      "egFiction": "e.g., Fiction",
+      "searchAudiobooksAuthorsNarrators": "Search audiobooks, authors, narrators..."
+    },
+    "indieAudiobookForm": {
+      "describeYourAudiobook": "Describe your audiobook",
+      "egViolenceAdultLanguage": "e.g., Violence, Adult language",
+      "enterAudiobookTitle": "Enter audiobook title",
+      "fictionNonfictionEtc": "Fiction, Non-fiction, etc."
+    },
+    "indieAuthorBrowse": {
+      "searchAuthorsByName": "Search authors by name or bio..."
+    },
+    "indieAuthorEditProfile": {
+      "httpsamazoncomauthor": "https://amazon.com/author/...",
+      "httpsexamplecomyourphotojpg": "https://example.com/your-photo.jpg",
+      "httpsgoodreadscomauthorshow": "https://goodreads.com/author/show/...",
+      "httpsyourwebsitecom": "https://yourwebsite.com",
+      "yourAuthorName": "Your author name"
+    },
+    "indieAuthorRegister": {
+      "imASelfpublishedRomance": "I'm a self-published romance author with 50K followers on BookTok. My latest novel has 2,000+ ratings on Goodreads and I'd love to get it into libraries...",
+      "theNameReadersWill": "The name readers will see",
+      "theTitleOfYour": "The title of your completed book"
+    },
+    "indieCatalog": {
+      "searchIndieEbooks": "Search indie eBooks..."
+    },
+    "indiePodConfig": {
+      "eg1499": "e.g. 14.99"
+    },
+    "indieReadingList": {
+      "descriptionOptional": "Description (optional)"
+    },
+    "interlibraryLoan": {
+      "anyAdditionalDetails": "Any additional details...",
+      "authorName": "Author name",
+      "bookTitle": "Book title",
+      "isbnOptional": "ISBN (optional)"
+    },
+    "inventoryManagement": {
+      "egJanuary2026Fiction": "e.g., January 2026 Fiction Audit",
+      "location": "Location"
+    },
+    "issuesTab": {
+      "978": "978-...",
+      "catalogItemId": "Catalog item ID",
+      "eg11aAnnual": "e.g., 1, 1A, Annual 2024",
+      "eg32": "e.g., 32",
+      "egABDirectors": "e.g., A, B, Director's Cut",
+      "egJanuary2024": "e.g., January 2024",
+      "egSecretWarsCivil": "e.g., Secret Wars, Civil War",
+      "optionalStoryTitle": "Optional story title",
+      "storyArcTitle": "Story arc title",
+      "summaryOfTheStory": "Summary of the story in this issue...",
+      "upcBarcode": "UPC barcode"
+    },
+    "itemActions": {
+      "listName": "List name..."
+    },
+    "itemRequests": {
+      "anyAdditionalNotes": "Any additional notes"
+    },
+    "journeyAnalyticsDashboard": {
+      "selectTimePeriod": "Select time period"
+    },
+    "knowledgeBase": {
+      "authorName": "Author name...",
+      "bookTitle": "Book title..."
+    },
+    "learn": {
+      "searchYourCourses": "Search your courses..."
+    },
+    "learnCatalog": {
+      "searchCourses": "Search courses..."
+    },
+    "legalCalculators": {
+      "egCaliforniaSanFrancisco": "e.g., California, San Francisco County",
+      "egCaliforniaTexas": "e.g., California, Texas",
+      "egPettyTheftDrug": "e.g., petty theft, drug possession, DUI",
+      "egServedOnJan": "e.g., Served on Jan 15, Case No. 12345"
+    },
+    "legalResources": {
+      "searchLegalForms": "Search legal forms..."
+    },
+    "lessonViewer": {
+      "typeYourAnswer": "Type your answer..."
+    },
+    "libraryVisitScheduling": {
+      "eg3rdGrade": "e.g., 3rd Grade",
+      "numberOfStudents": "Number of students"
+    },
+    "lostDamagedReports": {
+      "filterByLocation": "Filter by location..."
+    },
+    "marketingCampaigns": {
+      "3b82f6": "#3B82F6",
+      "book": "book",
+      "fiction": "Fiction",
+      "fiction1": "fiction",
+      "januaryNewsletter": "January Newsletter",
+      "searchCampaigns": "Search campaigns..."
+    },
+    "migrationProject": {
+      "eg15000": "e.g., 15000",
+      "eg50000": "e.g., 50000",
+      "egSpringfieldPublicLibrary": "e.g., Springfield Public Library Migration"
+    },
+    "migrationWizard": {
+      "l30FieldName": "L30 field name"
+    },
+    "mobileInventoryScan": {
+      "searchSections": "Search sections..."
+    },
+    "notesTab": {
+      "filterNotes": "Filter notes..."
+    },
+    "parent-onboarding": {
+      "additionalNotesOrInstructions": "Additional notes or instructions for the visit",
+      "assignACoordinator": "Assign a coordinator",
+      "eg18": "e.g. 18",
+      "eg3": "e.g. 3",
+      "emergencyContactFullName": "Emergency contact full name",
+      "enterChildsName": "Enter child's name",
+      "enterPatronName": "Enter patron name",
+      "homeAddressForThe": "Home address for the visit",
+      "noteAnySpecialNeeds": "Note any special needs, allergies, or accommodations"
+    },
+    "parentMentorRequest": {
+      "justSomeoneToTalk": "Just someone to talk to, help navigating services, a friend who gets it..."
+    },
+    "parentMentorVolunteer": {
+      "previousMentoringVolunteeringParenting": "Previous mentoring, volunteering, parenting groups, etc. (optional)",
+      "tellUsABit": "Tell us a bit about yourself and what draws you to mentoring..."
+    },
+    "patronCommunicationTab": {
+      "enterNoteContent": "Enter note content..."
+    },
+    "patronPositivity": {
+      "firstName": "First name"
+    },
+    "programFilters": {
+      "searchByName": "Search by name..."
+    },
+    "programPlanning": {
+      "egSummerReading2026": "e.g., Summer Reading 2026 Template",
+      "enterProgramId": "Enter program ID",
+      "searchTemplates": "Search templates...",
+      "unlimited": "Unlimited"
+    },
+    "programRegistrationModal": {
+      "caregiverContactManagement": "Caregiver contact management"
+    },
+    "purchaseRequest": {
+      "eg9780743273565": "e.g., 978-0-7432-7356-5"
+    },
+    "rFIDSimulator": {
+      "connectionTimeout": "Connection timeout...",
+      "e200123456789012": "E200123456789012",
+      "fictionSectionA3": "Fiction Section A3",
+      "testLocation": "Test Location",
+      "testReader1": "Test Reader 1"
+    },
+    "readToReduce": {
+      "egHarryPotter": "e.g., Harry Potter",
+      "favoritePart": "Favorite part?",
+      "mrsJohnson": "Mrs. Johnson",
+      "schittsCreekElementary": "Schitt's Creek Elementary"
+    },
+    "readingBundleDistribution": {
+      "eg3rdGradeA": "e.g., 3rd Grade A",
+      "enterStudentName": "Enter student name"
+    },
+    "readingLogEntryForm": {
+      "0": "0",
+      "30": "30",
+      "egFScottFitzgerald": "e.g., F. Scott Fitzgerald",
+      "egTheGreatGatsby": "e.g., The Great Gatsby"
+    },
+    "readingLogsReview": {
+      "egPleaseTryTo": "e.g., Please try to include what book you read next time!"
+    },
+    "readingOrderTab": {
+      "egSecretWarsCivil": "e.g., Secret Wars, Civil War, Infinity Gauntlet",
+      "overviewOfThisCrossover": "Overview of this crossover event...",
+      "totalIssueCountAcross": "Total issue count across all series",
+      "yyyymmdd": "YYYY-MM-DD"
+    },
+    "registrationModal": {
+      "johnSmith": "John Smith",
+      "johnexamplecom": "john@example.com"
+    },
+    "releasesManagement": {
+      "searchAuthors": "Search authors..."
+    },
+    "roomBooking": {
+      "egStudyGroupTeam": "e.g. Study group, Team meeting, Presentation practice",
+      "johnDoe": "John Doe"
+    },
+    "roomDetail": {
+      "eg2ndFloor": "e.g., 2nd Floor",
+      "egMainFloorWest": "e.g., Main Floor, West Wing",
+      "egStudyRoomA": "e.g., Study Room A"
+    },
+    "rubrics": {
+      "egChatgptCopilotMy": "e.g., ChatGPT, Copilot, My AI Project",
+      "searchRubrics": "Search rubrics..."
+    },
+    "selectionList": {
+      "hardcoverPaperback": "Hardcover, Paperback..."
+    },
+    "seriesTab": {
+      "briefDescriptionOfThe": "Brief description of the series...",
+      "eg1963": "e.g., 1963",
+      "egAmazingSpidermanThe": "e.g., Amazing Spider-Man, The",
+      "egMarvelComics": "e.g., Marvel Comics",
+      "egMaxVertigo": "e.g., MAX, Vertigo",
+      "egTheAmazingSpiderman": "e.g., The Amazing Spider-Man",
+      "filterByPublisher": "Filter by publisher..."
+    },
+    "sessionModal": {
+      "egCirc01": "e.g., CIRC-01"
+    },
+    "shelf": {
+      "addPrivateNotes": "Add private notes...",
+      "eg24": "e.g. 24",
+      "whatStoodOut": "What stood out?"
+    },
+    "shift-swap": {
+      "egCover25pmIll": "e.g., Cover 2-5pm, I'll take 12-2pm"
+    },
+    "staff": {
+      "000": "0.00",
+      "addLcshSubject": "Add LCSH subject...",
+      "addTag": "Add tag",
+      "additionalNotes": "Additional notes...",
+      "eg81354": "e.g., 813.54",
+      "egAmnestyDaySystem": "e.g., Amnesty Day, System error, etc.",
+      "egCirculationReference": "e.g., Circulation, Reference",
+      "egCustomerDisputeResolved": "e.g., Customer dispute resolved, Librarian discretion, Payment hardship, etc.",
+      "egFailedPrintJob": "e.g., Failed print job, printer malfunction",
+      "egLibrarianReferenceAssistant": "e.g., Librarian, Reference Assistant",
+      "egPs3557r489": "e.g., PS3557.R489",
+      "emailSubject": "Email subject...",
+      "enterBarcode": "Enter barcode...",
+      "enterGenre": "Enter genre",
+      "enterYourMessage": "Enter your message...",
+      "notificationSubject": "Notification subject...",
+      "optionalNotes": "Optional notes...",
+      "selectAModule": "Select a module...",
+      "selectReason": "Select reason..."
+    },
+    "staffAudiobookReview": {
+      "optionalApprovalNotes": "Optional approval notes..."
+    },
+    "staffAuthorApplications": {
+      "anySpecificGuidanceFor": "Any specific guidance for the author...",
+      "howDidTheCall": "How did the call go? Impressions, notes for the record...",
+      "httpsmeetgooglecom": "https://meet.google.com/..."
+    },
+    "staffAuthorUpdatesQueue": {
+      "explainWhyThisUpdate": "Explain why this update was rejected..."
+    },
+    "staffBookChallenges": {
+      "addANote": "Add a note...",
+      "emailOrPhone": "Email or phone"
+    },
+    "staffCataloging": {
+      "searchByTitleAuthor": "Search by title, author, ISBN, or barcode..."
+    },
+    "staffDonations": {
+      "bookmaterialTitle": "Book/material title",
+      "catalogItemId": "Catalog Item ID",
+      "describePhysicalConditionOf": "Describe physical condition of the donated materials...",
+      "donorFullName": "Donor full name",
+      "donorexamplecom": "donor@example.com",
+      "egAdultFictionA3": "e.g. Adult Fiction A-3",
+      "internalNotesAboutThis": "Internal notes about this donation...",
+      "reasonForDecliningThis": "Reason for declining this donation...",
+      "streetCityStateZip": "Street, City, State ZIP"
+    },
+    "staffDownloadMonitor": {
+      "score0100": "Score (0-100)"
+    },
+    "staffEditorialManager": {
+      "eg123": "e.g. 1,2,3",
+      "label": "Label",
+      "slug": "slug"
+    },
+    "staffEquipment": {
+      "autogeneratedIfEmpty": "Auto-generated if empty",
+      "egChargerCaseMouse": "e.g., Charger, case, mouse",
+      "egTechDesk": "e.g., Tech Desk",
+      "searchEquipment": "Search equipment..."
+    },
+    "staffFineManagement": {
+      "patronId": "Patron ID"
+    },
+    "staffHomepageManager": {
+      "egIndependenceDayStaff": "e.g. Independence Day, Staff Training...",
+      "egPrintServices": "e.g. Print Services",
+      "egServicesprintingOrHttps": "e.g. /services/printing or https://..."
+    },
+    "staffInventory": {
+      "egAdultFictionA3": "e.g., Adult Fiction A-3",
+      "egQ12026Full": "e.g., Q1 2026 Full Audit",
+      "foundAtLocation": "Found at location..."
+    },
+    "staffLostDamaged": {
+      "reasonForWriteoff": "Reason for write-off..."
+    },
+    "staffMakerspace": {
+      "egSafetyViolationEquipment": "e.g., Safety violation, equipment misuse..."
+    },
+    "staffManagement": {
+      "egCirculation": "e.g., Circulation"
+    },
+    "staffMangaCataloging": {
+      "eg200": "e.g., 200",
+      "eg42": "e.g., 42",
+      "eg5": "e.g., 5",
+      "egMyHeroAcademia": "e.g., My Hero Academia",
+      "egShonenJumpStandard": "e.g., Shonen Jump Standard",
+      "egVizMedia": "e.g., VIZ Media",
+      "enterIsbnEg9781421500015": "Enter ISBN (e.g., 978-1-4215-0001-5)",
+      "enterSeriesTitleEg": "Enter series title (e.g., 'One Piece', 'Naruto')",
+      "filterBySeriesTitle": "Filter by series title..."
+    },
+    "staffMedicalEmergency": {
+      "egMainBranchReading": "e.g., Main Branch - Reading Room 3A"
+    },
+    "staffMessageBoard": {
+      "postTitle": "Post title...",
+      "searchPosts": "Search posts..."
+    },
+    "staffOutreach": {
+      "cancellationReason": "Cancellation reason...",
+      "reasonForForfeiture": "Reason for forfeiture...",
+      "searchPartners": "Search partners..."
+    },
+    "staffPatronSegmentation": {
+      "egBookClubMembers": "e.g., Book Club Members",
+      "egVipPatron": "e.g., VIP Patron",
+      "messageSubject": "Message subject...",
+      "optionalDescription": "Optional description...",
+      "yourMessage": "Your message..."
+    },
+    "staffPicks": {
+      "egSummerReadingPicks": "e.g., Summer Reading Picks 2026"
+    },
+    "staffPositivityHub": {
+      "optionalRejectionNote": "Optional rejection note..."
+    },
+    "staffPurchaseRequests": {
+      "purchaseOrderId": "Purchase Order ID"
+    },
+    "staffRFID": {
+      "1921681100": "192.168.1.100",
+      "6001": "6001",
+      "enterPatronId": "Enter patron ID...",
+      "mainDeskReader1": "Main Desk Reader 1",
+      "mainEntranceGate1": "Main Entrance Gate 1"
+    },
+    "staffReferenceChat": {
+      "subjectAreaOptional": "Subject area (optional)",
+      "typeYourReplyTo": "Type your reply to the patron... (Enter to send, Shift+Enter for new line)"
+    },
+    "staffRooms": {
+      "egAvEquipment": "e.g., AV Equipment",
+      "egProj001": "e.g., PROJ-001",
+      "egProjectorWhiteboard": "e.g., Projector, Whiteboard"
+    },
+    "staffSIP2": {
+      "egFirstFloor": "e.g., First Floor",
+      "egMainEntranceCheckout": "e.g., Main Entrance Checkout",
+      "egSc001": "e.g., SC-001",
+      "searchTerminals": "Search terminals..."
+    },
+    "staffTrainingDashboard": {
+      "searchTrainings": "Search trainings..."
+    },
+    "storyArcsTab": {
+      "eg129": "e.g., 129",
+      "eg137": "e.g., 137",
+      "egSecretWars": "e.g., Secret Wars",
+      "egTheDarkPhoenix": "e.g., The Dark Phoenix Saga",
+      "notesForReadersWho": "Notes for readers who want to skip this arc",
+      "orderInSeries": "Order in series",
+      "overviewOfThisStory": "Overview of this story arc..."
+    },
+    "strategicAdmin": {
+      "20252028StrategicPlan": "2025-2028 Strategic Plan",
+      "addAValue": "Add a value...",
+      "communityImpactNarrative": "Community impact narrative...",
+      "communityTechnologyEtc": "Community, Technology, etc.",
+      "eg1000NewLibrary": "e.g., 1000 New Library Cards!",
+      "egLibraryFounded": "e.g., Library Founded",
+      "imageshistory": "/images/history/...",
+      "imageshistorylibrarymodernjpg": "/images/history/library-modern.jpg",
+      "imagesmilestones": "/images/milestones/...",
+      "publicCelebrationMessage": "Public celebration message..."
+    },
+    "strategicComments": {
+      "addAComment": "Add a comment...",
+      "editYourComment": "Edit your comment...",
+      "writeAReply": "Write a reply..."
+    },
+    "strategicPlan": {
+      "egCommunity": "e.g., Community",
+      "egIncreaseYouthProgram": "e.g., Increase youth program attendance",
+      "whatWasAccomplished": "What was accomplished?",
+      "whosResponsible": "Who's responsible?"
+    },
+    "streamlinedCheckout": {
+      "scanItemBarcode": "Scan item barcode...",
+      "scanPatronCard": "Scan patron card..."
+    },
+    "systemStatus": {
+      "resolutionNotes": "Resolution notes..."
+    },
+    "teacherReadingLists": {
+      "searchLists": "Search lists..."
+    },
+    "tech-booking": {
+      "briefDescription": "Brief description",
+      "egEmailCompositionSending": "e.g., Email composition, Sending attachments, Using CC and BCC",
+      "egIHave10": "e.g., 'I have 10 years of experience with email and smartphone technology.'",
+      "egSpanish": "e.g., Spanish",
+      "resourceTitle": "Resource title"
+    },
+    "techSupport": {
+      "searchTechResources": "Search tech resources..."
+    },
+    "templatesTab": {
+      "title": "Title"
+    },
+    "training": {
+      "egCirculationReferenceTechnical": "e.g., Circulation, Reference, Technical Services",
+      "egReferenceInterviewTechniques": "e.g., Reference Interview Techniques",
+      "enterTheQuestion": "Enter the question..."
+    },
+    "treasurerDashboard": {
+      "egCheck12345Wire": "e.g., Check #12345, Wire transfer ID, etc.",
+      "searchInvoicesMembers": "Search invoices, members..."
+    },
+    "twoFactorVerify": {
+      "000000": "000000",
+      "xxxxxxxx": "XXXX-XXXX"
+    },
+    "ui": {
+      "enterAuthorName": "Enter author name",
+      "enterBookTitle": "Enter book title",
+      "enterIsbn": "Enter ISBN",
+      "janeDoe": "Jane Doe",
+      "tellUsAboutYourself": "Tell us about yourself",
+      "youexamplecom": "you@example.com"
+    },
+    "unifiedReports": {
+      "allBranches": "All branches"
+    },
+    "volunteerManagement": {
+      "3": "3",
+      "describeYourExperience": "Describe your experience...",
+      "filterByRole": "Filter by role...",
+      "skillName": "Skill name..."
+    },
+    "youthCommunityArchives": {
+      "searchArchives": "Search archives..."
+    },
+    "youthHomeworkHelp": {
+      "searchResources": "Search resources..."
+    },
+    "youthTeenMentors": {
+      "eg2": "e.g., 2",
+      "egPythonWebDevelopment": "e.g., Python, Web Development, Arduino",
+      "egTueThuSat": "e.g., Tue, Thu, Sat 2-5 PM",
+      "suggested1020hour": "Suggested: $10-20/hour"
     }
   }
 }

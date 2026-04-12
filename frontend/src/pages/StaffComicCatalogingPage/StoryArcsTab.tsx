@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { StoryArcsTabProps } from "./types"
+import { t } from '@/i18n'
 
 export function StoryArcsTab({ series }: StoryArcsTabProps) {
   const [selectedSeriesId, setSelectedSeriesId] = useState<number | "">("")
@@ -33,7 +34,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
       const data = await listStoryArcs(sid)
       setArcs(data)
     } catch {
-      toast.error("Failed to load story arcs")
+      toast.error(t('toast.storyArcsTab.failedToLoadStoryArcs'))
     }
     setIsLoading(false)
   }, [])
@@ -45,13 +46,13 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
 
   const handleCreate = async () => {
     if (!form.series_id || !form.arc_title.trim()) {
-      toast.error("Series and arc title are required")
+      toast.error(t('toast.storyArcsTab.seriesAndArcTitleAre'))
       return
     }
     setIsSaving(true)
     try {
       await createStoryArc(form)
-      toast.success(`Story arc "${form.arc_title}" created`)
+      toast.success(t('toast.storyArcsTab.storyArcArctitleCreated', { arctitle: form.arc_title }))
       setShowForm(false)
       setForm({ series_id: 0, arc_title: "", is_crossover: false, is_prequel: false, is_sequel: false, recommended_reading_order: false })
       if (selectedSeriesId === form.series_id) loadArcs(form.series_id)
@@ -90,35 +91,35 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Arc Title *</label>
               <input type="text" value={form.arc_title}
                 onChange={e => setForm(prev => ({ ...prev, arc_title: e.target.value }))}
-                placeholder="e.g., The Dark Phoenix Saga"
+                placeholder={t('placeholder.storyArcsTab.egTheDarkPhoenix')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Start Issue</label>
               <input type="text" value={form.start_issue_number || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { start_issue_number: e.target.value } : {}) }))}
-                placeholder="e.g., 129"
+                placeholder={t('placeholder.storyArcsTab.eg129')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">End Issue</label>
               <input type="text" value={form.end_issue_number || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { end_issue_number: e.target.value } : {}) }))}
-                placeholder="e.g., 137"
+                placeholder={t('placeholder.storyArcsTab.eg137')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Crossover Event Name</label>
               <input type="text" value={form.crossover_event_name || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { crossover_event_name: e.target.value } : {}) }))}
-                placeholder="e.g., Secret Wars"
+                placeholder={t('placeholder.storyArcsTab.egSecretWars')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Sequence Number</label>
               <input type="number" value={form.sequence_number || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { sequence_number: Number(e.target.value) } : {}) }))}
-                placeholder="Order in series"
+                placeholder={t('placeholder.storyArcsTab.orderInSeries')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div className="flex flex-col gap-2 pt-2">
@@ -148,14 +149,14 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
               <textarea value={form.description || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { description: e.target.value } : {}) }))}
                 rows={3}
-                placeholder="Overview of this story arc..."
+                placeholder={t('placeholder.storyArcsTab.overviewOfThisStory')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div className="col-span-2">
               <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Skip Notes</label>
               <input type="text" value={form.skip_notes || ""}
                 onChange={e => setForm(prev => ({ ...prev, ...(e.target.value ? { skip_notes: e.target.value } : {}) }))}
-                placeholder="Notes for readers who want to skip this arc"
+                placeholder={t('placeholder.storyArcsTab.notesForReadersWho')}
                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>

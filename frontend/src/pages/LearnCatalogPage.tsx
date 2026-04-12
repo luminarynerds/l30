@@ -7,6 +7,7 @@ import { CourseThumbnail } from '../components/training';
 import api from '../api/api';
 import { ExternalResourcesSection } from '../components/training';
 import { API_BASE } from '@/api/types'
+import { t } from '@/i18n'
 
 interface Course {
   id: number;
@@ -143,7 +144,7 @@ export default function LearnCatalogPage() {
           <div className="flex gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
-              <input type="text" placeholder="Search courses..." aria-label="Search courses" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+              <input type="text" placeholder={t('placeholder.learnCatalog.searchCourses')} aria-label={t('aria.learnCatalog.searchCourses')} value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
             </div>
             <button
               onClick={() => setShowFilters(!showFilters)}
@@ -262,19 +263,19 @@ export default function LearnCatalogPage() {
             {difficultyFilter !== 'all' && (
               <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
                 {DIFFICULTY_OPTIONS.find(o => o.value === difficultyFilter)?.label}
-                <button onClick={() => setDifficultyFilter('all')} aria-label="Remove difficulty filter"><X className="w-3 h-3" /></button>
+                <button onClick={() => setDifficultyFilter('all')} aria-label={t('aria.learnCatalog.removeDifficultyFilter')}><X className="w-3 h-3" /></button>
               </span>
             )}
             {timeFilter !== 'all' && (
               <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
                 {TIME_OPTIONS.find(o => o.value === timeFilter)?.label}
-                <button onClick={() => setTimeFilter('all')} aria-label="Remove time filter"><X className="w-3 h-3" /></button>
+                <button onClick={() => setTimeFilter('all')} aria-label={t('aria.learnCatalog.removeTimeFilter')}><X className="w-3 h-3" /></button>
               </span>
             )}
             {contentTypeFilter !== 'all' && (
               <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
                 {CONTENT_TYPE_OPTIONS.find(o => o.value === contentTypeFilter)?.label}
-                <button onClick={() => setContentTypeFilter('all')} aria-label="Remove content type filter"><X className="w-3 h-3" /></button>
+                <button onClick={() => setContentTypeFilter('all')} aria-label={t('aria.learnCatalog.removeContentTypeFilter')}><X className="w-3 h-3" /></button>
               </span>
             )}
           </div>

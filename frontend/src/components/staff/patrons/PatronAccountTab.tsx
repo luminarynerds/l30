@@ -26,7 +26,7 @@ import {
   type AccountPaymentMethod,
   type TransactionType,
 } from "../../../api/domains/staff/patron-account-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 interface PatronAccountTabProps {
@@ -394,7 +394,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                     value={depositAmount}
                     onChange={(e) => setDepositAmount(e.target.value)}
                     required
-                    placeholder="0.00"
+                    placeholder={t('placeholder.staff.000')}
                     className="w-full pl-7 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -443,7 +443,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                   value={depositNotes}
                   onChange={(e) => setDepositNotes(e.target.value)}
                   rows={2}
-                  placeholder="Optional notes..."
+                  placeholder={t('placeholder.staff.optionalNotes')}
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
@@ -499,7 +499,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                     value={refundAmount}
                     onChange={(e) => setRefundAmount(e.target.value)}
                     required
-                    placeholder="0.00"
+                    placeholder={t('placeholder.staff.000')}
                     className="w-full pl-7 pr-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -514,7 +514,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                   value={refundReason}
                   onChange={(e) => setRefundReason(e.target.value)}
                   required
-                  placeholder="e.g., Failed print job, printer malfunction"
+                  placeholder={t('placeholder.staff.egFailedPrintJob')}
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
@@ -527,7 +527,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                   value={refundNotes}
                   onChange={(e) => setRefundNotes(e.target.value)}
                   rows={2}
-                  placeholder="Optional notes..."
+                  placeholder={t('placeholder.staff.optionalNotes')}
                   className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>

@@ -3,7 +3,7 @@ import { useId, useState, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { X, MapPin, Phone, Mail, Globe, Clock, Navigation2, Accessibility, Users, Wrench, Truck, Zap } from 'lucide-react'
 import { Branch, getBranchHours, getBranchTypeLabel, formatBranchAddress, isBranchOpen } from '@/api/branch-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface BranchDetailModalProps {
   branch: Branch
@@ -111,7 +111,7 @@ export function BranchDetailModal({ branch, isOpen, onClose }: BranchDetailModal
               <button
                 onClick={onClose}
                 className="text-earth-600 dark:text-earth-300 hover:text-earth-600 dark:hover:text-earth-300 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label="Close"
+                aria-label={t('aria.authModals.close')}
               >
                 <X aria-hidden="true" className="w-6 h-6" />
               </button>

@@ -15,6 +15,7 @@ import { FormError } from './form-error';
 import { FormHelper } from './form-helper';
 import { FormSuccess } from './form-success';
 import { ValidatedInput } from './validated-input';
+import { t } from '@/i18n'
 
 /* ===============================================
    FORM ERROR STORIES
@@ -169,7 +170,7 @@ export const InputBasic: StoryObj<typeof ValidatedInput> = {
         label="Email Address"
         value={value}
         onChange={setValue}
-        placeholder="you@example.com"
+        placeholder={t('placeholder.ui.youexamplecom')}
         type="email"
       />
     );
@@ -202,7 +203,7 @@ export const InputWithValidation: StoryObj<typeof ValidatedInput> = {
         value={value}
         onChange={setValue}
         validationFn={validateEmail}
-        placeholder="you@example.com"
+        placeholder={t('placeholder.ui.youexamplecom')}
         type="email"
         required
         helperText="We'll use this to send you library updates"
@@ -272,7 +273,7 @@ export const InputWithCharacterCount: StoryObj<typeof ValidatedInput> = {
         label="Bio"
         value={value}
         onChange={setValue}
-        placeholder="Tell us about yourself"
+        placeholder={t('placeholder.ui.tellUsAboutYourself')}
         maxLength={150}
         showCharacterCount
         helperText="This will appear on your public profile"
@@ -408,7 +409,7 @@ export const CompleteFormExample: StoryObj = {
           label="Full Name"
           value={name}
           onChange={setName}
-          placeholder="Jane Doe"
+          placeholder={t('placeholder.ui.janeDoe')}
           required
           helperText="As it appears on your library card"
         />

@@ -40,7 +40,7 @@ import {
   AlertTriangle,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 type ViewMode = "tags" | "groups"
@@ -733,7 +733,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   type="text"
                   value={tagForm.name}
                   onChange={(e) => setTagForm({ ...tagForm, name: e.target.value })}
-                  placeholder="e.g., VIP Patron"
+                  placeholder={t('placeholder.staffPatronSegmentation.egVipPatron')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -761,7 +761,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                 <textarea
                   value={tagForm.description}
                   onChange={(e) => setTagForm({ ...tagForm, description: e.target.value })}
-                  placeholder="Optional description..."
+                  placeholder={t('placeholder.staffPatronSegmentation.optionalDescription')}
                   rows={2}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
@@ -832,7 +832,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   type="text"
                   value={groupForm.name}
                   onChange={(e) => setGroupForm({ ...groupForm, name: e.target.value })}
-                  placeholder="e.g., Book Club Members"
+                  placeholder={t('placeholder.staffPatronSegmentation.egBookClubMembers')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -843,7 +843,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                 <textarea
                   value={groupForm.description}
                   onChange={(e) => setGroupForm({ ...groupForm, description: e.target.value })}
-                  placeholder="Optional description..."
+                  placeholder={t('placeholder.staffPatronSegmentation.optionalDescription')}
                   rows={2}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
@@ -942,7 +942,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   type="text"
                   value={messageForm.subject}
                   onChange={(e) => setMessageForm({ ...messageForm, subject: e.target.value })}
-                  placeholder="Message subject..."
+                  placeholder={t('placeholder.staffPatronSegmentation.messageSubject')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
@@ -953,7 +953,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                 <textarea
                   value={messageForm.message}
                   onChange={(e) => setMessageForm({ ...messageForm, message: e.target.value })}
-                  placeholder="Your message..."
+                  placeholder={t('placeholder.staffPatronSegmentation.yourMessage')}
                   rows={5}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />

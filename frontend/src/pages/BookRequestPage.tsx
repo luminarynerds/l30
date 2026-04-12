@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { BookOpen, Search, CheckCircle, Plus } from 'lucide-react';
 import { patronRequestsApi, LibrarySearchResult } from '../api/domains/patron-requests-api';
 import { clean } from '@/lib/utils';
+import { t } from '@/i18n'
 
 export default function BookRequestPage() {
   const { ebookId } = useParams<{ ebookId: string }>();
@@ -123,7 +124,7 @@ export default function BookRequestPage() {
                 setQuery(e.target.value);
                 setSelected(null);
               }}
-              placeholder="Search by library name..."
+              placeholder={t('placeholder.bookRequest.searchByLibraryName')}
               className="w-full pl-10 pr-4 py-2.5 border border-earth-200 dark:border-earth-700 rounded-lg
                 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
                 focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
@@ -176,7 +177,7 @@ export default function BookRequestPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Get notified when available"
+            placeholder={t('placeholder.bookRequest.getNotifiedWhenAvailable')}
             className="w-full px-4 py-2.5 border border-earth-200 dark:border-earth-700 rounded-lg
               bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
               focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
@@ -212,7 +213,7 @@ export default function BookRequestPage() {
                 type="text"
                 value={newLibName}
                 onChange={(e) => setNewLibName(e.target.value)}
-                placeholder="Library name *"
+                placeholder={t('placeholder.bookRequest.libraryName')}
                 className="w-full px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg
                   bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
                   focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
@@ -222,7 +223,7 @@ export default function BookRequestPage() {
                   type="text"
                   value={newLibCity}
                   onChange={(e) => setNewLibCity(e.target.value)}
-                  placeholder="City"
+                  placeholder={t('placeholder.bookRequest.city')}
                   className="w-1/2 px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg
                     bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
                     focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"
@@ -231,7 +232,7 @@ export default function BookRequestPage() {
                   type="text"
                   value={newLibState}
                   onChange={(e) => setNewLibState(e.target.value)}
-                  placeholder="State"
+                  placeholder={t('placeholder.bookRequest.state')}
                   className="w-1/2 px-3 py-2 text-sm border border-earth-200 dark:border-earth-700 rounded-lg
                     bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50
                     focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none"

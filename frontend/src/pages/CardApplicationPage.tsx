@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CreditCard, CheckCircle, AlertCircle, Clock, User, Mail, MapPin, IdCard, Info } from 'lucide-react'
 import { submitCardApplication, checkApplicationStatus, CardApplication, CardApplicationCreate } from '@/api/card-applications-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const US_STATES = [
   { value: 'AL', label: 'Alabama' }, { value: 'AK', label: 'Alaska' }, { value: 'AZ', label: 'Arizona' },
@@ -301,7 +301,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         value={formData.first_name}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder="Mei"
+                        placeholder={t('placeholder.cardApplication.mei')}
                       />
                     </div>
                     <div>
@@ -316,7 +316,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         value={formData.last_name}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder="Chen"
+                        placeholder={t('placeholder.cardApplication.chen')}
                       />
                     </div>
                   </div>
@@ -342,7 +342,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         value={formData.email}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder="mei.chen@email.com"
+                        placeholder={t('placeholder.cardApplication.meichenemailcom')}
                       />
                     </div>
                     <div>
@@ -356,7 +356,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         value={formData.phone}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder="(555) 867-5309"
+                        placeholder={t('placeholder.escalationModal.5558675309')}
                       />
                     </div>
                     <div>
@@ -395,7 +395,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         value={formData.address_line1}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder="123 Main Street"
+                        placeholder={t('placeholder.cardApplication.123MainStreet')}
                       />
                     </div>
                     <div>
@@ -409,7 +409,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         value={formData.address_line2}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder="Apt 4B"
+                        placeholder={t('placeholder.cardApplication.apt4b')}
                       />
                     </div>
                     <div className="grid md:grid-cols-3 gap-4">
@@ -425,7 +425,7 @@ export default function CardApplicationPage(): React.ReactElement {
                           value={formData.city}
                           onChange={handleInputChange}
                           className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                          placeholder="Your city"
+                          placeholder={t('placeholder.cardApplication.yourCity')}
                         />
                       </div>
                       <div>
@@ -458,7 +458,7 @@ export default function CardApplicationPage(): React.ReactElement {
                           value={formData.zip_code}
                           onChange={handleInputChange}
                           className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                          placeholder="12345"
+                          placeholder={t('placeholder.cardApplication.12345')}
                         />
                       </div>
                     </div>
@@ -505,7 +505,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         value={formData.id_number_last4}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder="1234"
+                        placeholder={t('placeholder.cardApplication.1234')}
                       />
                     </div>
                   </div>

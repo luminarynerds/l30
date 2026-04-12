@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { ReadingList, ReadingListWithItems } from '../../api/api'
 import ConfirmDialog from '../ConfirmDialog'
+import { t } from '@/i18n'
 
 interface ListsSectionProps {
   lists: ReadingList[]
@@ -294,7 +295,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 type="text"
                 value={newListName}
                 onChange={(e) => setNewListName(e.target.value)}
-                placeholder="e.g., Summer Reading, Favorites, To Read"
+                placeholder={t('placeholder.account.egSummerReadingFavorites')}
                 maxLength={200}
                 required
                 disabled={creating}

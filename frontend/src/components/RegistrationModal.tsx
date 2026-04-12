@@ -4,6 +4,7 @@ import { X, Loader2, CheckCircle } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { registerForEvent, type Registration, type RegistrationCreate } from '@/api/events-api'
 import type { Event } from '@/services/api'
+import { t } from '@/i18n'
 
 interface RegistrationModalProps {
   event: Event
@@ -117,7 +118,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     value={formData.patron_name}
                     onChange={handleChange}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    placeholder="John Smith"
+                    placeholder={t('placeholder.registrationModal.johnSmith')}
                   />
                 </div>
 
@@ -136,7 +137,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     value={formData.patron_email}
                     onChange={handleChange}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    placeholder="john@example.com"
+                    placeholder={t('placeholder.registrationModal.johnexamplecom')}
                   />
                 </div>
 
@@ -154,7 +155,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     value={formData.patron_phone}
                     onChange={handleChange}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                    placeholder="(555) 123-4567"
+                    placeholder={t('placeholder.guestPassForm.5551234567')}
                   />
                 </div>
 

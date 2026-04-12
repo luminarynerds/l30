@@ -7,7 +7,7 @@
 
 import React, { useState } from 'react';
 import { CheckCircle, XCircle, Loader } from 'lucide-react'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface LinkFamilyAccountFormProps {
   onSuccess?: () => void;
@@ -90,7 +90,7 @@ export const LinkFamilyAccountForm: React.FC<LinkFamilyAccountFormProps> = ({
           id="parentEmail"
           value={parentEmail}
           onChange={(e) => setParentEmail(e.target.value)}
-          placeholder="parent@example.com"
+          placeholder={t('placeholder.account.parentexamplecom')}
           required
           disabled={loading}
           className="mt-1 w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg shadow-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-lsc-orange dark:focus:border-lsc-orange-light disabled:bg-earth-50 dark:disabled:bg-earth-900 dark:bg-earth-800 dark:text-earth-50"

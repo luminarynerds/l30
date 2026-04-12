@@ -37,7 +37,7 @@ import {
   DeliveryVolunteer,
   VolunteerStatus,
 } from '../api/homeDeliveryApi';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 type Tab = 'roster' | 'availability' | 'hours';
@@ -169,7 +169,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
       ...(trainingDate ? { training_date: trainingDate } : {}),
     }),
     onSuccess: () => {
-      toast.success('Volunteer status updated');
+      toast.success(t('toast.homeDeliveryVolunteers.volunteerStatusUpdated'));
       queryClient.invalidateQueries({ queryKey: ['home-delivery-volunteers'] });
       setShowStatusModal(false);
     },
@@ -184,7 +184,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
       ...(hoursNotes ? { notes: hoursNotes } : {}),
     }),
     onSuccess: () => {
-      toast.success('Hours logged successfully');
+      toast.success(t('toast.homeDeliveryVolunteers.hoursLoggedSuccessfully'));
       queryClient.invalidateQueries({ queryKey: ['home-delivery-volunteer-hours', hoursVolunteerId] });
       setHoursDate('');
       setHoursCount('');
@@ -196,7 +196,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
   const verifyHoursMutation = useMutation({
     mutationFn: (logId: number) => verifyVolunteerHours(logId),
     onSuccess: () => {
-      toast.success('Hours verified');
+      toast.success(t('toast.homeDeliveryVolunteers.hoursVerified'));
       queryClient.invalidateQueries({ queryKey: ['home-delivery-volunteer-hours'] });
     },
     onError: (err: Error) => toast.error(err.message),
@@ -211,7 +211,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
       ...(scheduleMaxDeliveries ? { max_deliveries: parseInt(scheduleMaxDeliveries) } : {}),
     }),
     onSuccess: () => {
-      toast.success('Schedule entry created');
+      toast.success(t('toast.homeDeliveryVolunteers.scheduleEntryCreated'));
       queryClient.invalidateQueries({ queryKey: ['home-delivery-volunteer-schedule'] });
       setScheduleDate('');
     },
@@ -222,7 +222,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
     mutationFn: ({ volunteerId, date }: { volunteerId: number; date: string }) =>
       deleteScheduleEntry(volunteerId, date),
     onSuccess: () => {
-      toast.success('Schedule entry removed');
+      toast.success(t('toast.homeDeliveryVolunteers.scheduleEntryRemoved'));
       queryClient.invalidateQueries({ queryKey: ['home-delivery-volunteer-schedule'] });
     },
     onError: (err: Error) => toast.error(err.message),
@@ -360,10 +360,10 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
                   <input
                     type="text"
-                    placeholder="Search volunteers..."
+                    placeholder={t('placeholder.homeDeliveryVolunteers.searchVolunteers')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    aria-label="Search volunteers"
+                    aria-label={t('aria.homeDeliveryVolunteers.searchVolunteers')}
                     className="w-full pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>
@@ -614,7 +614,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                       max="24"
                       value={hoursCount}
                       onChange={(e) => setHoursCount(e.target.value)}
-                      placeholder="e.g. 2.5"
+                      placeholder={t('placeholder.homeDeliveryVolunteers.eg25')}
                       className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     />
                   </div>
@@ -640,7 +640,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
                     type="text"
                     value={hoursNotes}
                     onChange={(e) => setHoursNotes(e.target.value)}
-                    placeholder="Optional notes..."
+                    placeholder={t('placeholder.staff.optionalNotes')}
                     className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>

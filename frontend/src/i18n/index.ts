@@ -14,6 +14,7 @@ export {
   isRTL,
   languages,
   LANGUAGES,
+  t,
   type Language,
 } from './translations'
 

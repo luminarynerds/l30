@@ -20,7 +20,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface CascadeData {
   id: number
@@ -455,7 +455,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                   type="text"
                   value={cascadeForm.cascade_name}
                   onChange={(e) => setCascadeForm({ ...cascadeForm, cascade_name: e.target.value })}
-                  placeholder="e.g., Critical Incident Response"
+                  placeholder={t('placeholder.emergencyOperationsCascade.egCriticalIncidentResponse')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-purple-500 outline-none"
                 />
               </div>
@@ -655,7 +655,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                   type="text"
                   value={contactForm.contact_role}
                   onChange={(e) => setContactForm({ ...contactForm, contact_role: e.target.value })}
-                  placeholder="e.g., Library Director, Emergency Manager"
+                  placeholder={t('placeholder.emergencyOperationsCascade.egLibraryDirectorEmergency')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-purple-500 outline-none"
                 />
               </div>
@@ -666,7 +666,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                   type="text"
                   value={contactForm.contact_name}
                   onChange={(e) => setContactForm({ ...contactForm, contact_name: e.target.value })}
-                  placeholder="Full name"
+                  placeholder={t('placeholder.guestPassForm.fullName')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-purple-500 outline-none"
                 />
               </div>
@@ -678,7 +678,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                     type="email"
                     value={contactForm.contact_email}
                     onChange={(e) => setContactForm({ ...contactForm, contact_email: e.target.value })}
-                    placeholder="email@example.com"
+                    placeholder={t('placeholder.guestPassForm.emailexamplecom')}
                     className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-purple-500 outline-none"
                   />
                 </div>
@@ -689,7 +689,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
                     type="tel"
                     value={contactForm.contact_phone}
                     onChange={(e) => setContactForm({ ...contactForm, contact_phone: e.target.value })}
-                    placeholder="(555) 867-5309"
+                    placeholder={t('placeholder.escalationModal.5558675309')}
                     className="w-full p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-purple-500 outline-none"
                   />
                 </div>

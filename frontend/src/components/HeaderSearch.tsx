@@ -9,7 +9,7 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, X, ArrowLeft, Clock, Mic, MicOff, Trash2, Sparkles, BookOpen, User, Filter } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 import { useAuth } from '../contexts/AuthContext'
 import { getAccessToken } from '../utils/tokenStore'
 import { searchPatrons, listStaff } from '@/api/staff-api'
@@ -674,7 +674,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
 
                     {/* Search suggestions from trigram similarity */}
                     {catalogSuggestions.length > 0 && (
-                      <ul className="space-y-1" role="listbox" aria-label="Search suggestions">
+                      <ul className="space-y-1" role="listbox" aria-label={t('aria.headerSearch.searchSuggestions')}>
                         {catalogSuggestions.map((suggestion, idx) => (
                           <li key={suggestion.id ?? `sug-${idx}`} role="option">
                             <button

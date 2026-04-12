@@ -12,7 +12,7 @@ import {
   createReply, deleteReply, getCategories,
   type BoardPost, type BoardPostDetail, type BoardReply, type CategoryOption,
 } from '../api/staff-message-board-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   memo: <FileText className="w-4 h-4" />,
@@ -275,7 +275,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       value={formTitle}
                       onChange={e => setFormTitle(e.target.value)}
                       className="w-full px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-gold focus:border-transparent"
-                      placeholder="Post title..."
+                      placeholder={t('placeholder.staffMessageBoard.postTitle')}
                       required
                     />
                   </div>
@@ -377,10 +377,10 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                             </button>
                           </>
                         )}
-                        <button onClick={() => openEditForm(selectedPost)} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60" aria-label="Edit post">
+                        <button onClick={() => openEditForm(selectedPost)} className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/60" aria-label={t('aria.staffMessageBoard.editPost')}>
                           <Edit3 className="w-4 h-4" />
                         </button>
-                        <button onClick={() => handleDeletePost(selectedPost.id)} className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 text-red-500" aria-label="Delete post">
+                        <button onClick={() => handleDeletePost(selectedPost.id)} className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 text-red-500" aria-label={t('aria.staffMessageBoard.deletePost')}>
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -413,7 +413,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                             <span>{formatDate(reply.created_at)}</span>
                           </div>
                           {(isAdmin || (user && reply.author?.id === user.id)) && (
-                            <button onClick={() => handleDeleteReply(reply.id)} className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-red-400" aria-label="Delete reply">
+                            <button onClick={() => handleDeleteReply(reply.id)} className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-red-400" aria-label={t('aria.staffMessageBoard.deleteReply')}>
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )}
@@ -429,7 +429,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       type="text"
                       value={replyContent}
                       onChange={e => setReplyContent(e.target.value)}
-                      placeholder="Write a reply..."
+                      placeholder={t('placeholder.strategicComments.writeAReply')}
                       className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-gold focus:border-transparent"
                     />
                     <button
@@ -478,7 +478,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                         type="text"
                         value={searchInput}
                         onChange={e => setSearchInput(e.target.value)}
-                        placeholder="Search posts..."
+                        placeholder={t('placeholder.staffMessageBoard.searchPosts')}
                         className="pl-9 pr-3 py-1.5 text-sm border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-gold focus:border-transparent"
                       />
                     </div>

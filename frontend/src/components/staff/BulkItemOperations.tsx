@@ -37,7 +37,7 @@ import {
   type BulkWriteOffResponse,
   type BulkMendingAssignResponse,
 } from '@/api/staff-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 // ==================== Types ====================
 
@@ -169,7 +169,7 @@ export default function BulkItemOperations({
       }
 
       if (result.success_count > 0) {
-        toast.success(`Marked ${result.success_count} items as lost`)
+        toast.success(t('toast.staff.markedSuccesscountItemsAsLost', { successcount: result.success_count }))
         onOperationComplete?.()
       }
 
@@ -204,7 +204,7 @@ export default function BulkItemOperations({
       }
 
       if (result.success_count > 0) {
-        toast.success(`Wrote off ${result.success_count} items`)
+        toast.success(t('toast.staff.wroteOffSuccesscountItems', { successcount: result.success_count }))
         onOperationComplete?.()
       }
 
@@ -243,7 +243,7 @@ export default function BulkItemOperations({
       }
 
       if (result.success_count > 0) {
-        toast.success(`Assigned ${result.success_count} items`)
+        toast.success(t('toast.staff.assignedSuccesscountItems', { successcount: result.success_count }))
         onOperationComplete?.()
       }
 
@@ -282,7 +282,7 @@ export default function BulkItemOperations({
       }
 
       if (result.updated_count > 0) {
-        toast.success(`Updated ${result.updated_count} items`)
+        toast.success(t('toast.staff.updatedUpdatedcountItems', { updatedcount: result.updated_count }))
         onOperationComplete?.()
       }
 
@@ -533,7 +533,7 @@ export default function BulkItemOperations({
                   id="lost-notes"
                   value={lostNotes}
                   onChange={(e) => setLostNotes(e.target.value)}
-                  placeholder="Additional notes..."
+                  placeholder={t('placeholder.staff.additionalNotes')}
                   rows={3}
                   className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
                 />

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { Loader2, Calendar, BookOpen, Heart, Bell, Search, User, Baby, X, Plus, ChevronLeft, ChevronRight } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 const API_BASE = "/api/v1/releases"
 const PAGE_SIZE = 10
@@ -125,7 +125,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       setReleases(data.items)
       setTotalReleases(data.total)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to load releases")
+      toast.error(_err instanceof Error ? _err.message : t('toast.acquisition.failedToLoadReleases'))
     } finally {
       setIsLoading(false)
     }
@@ -138,7 +138,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       const data = await apiFetch<{ items: FollowedAuthor[] }>(token, "/authors")
       setFollowedAuthors(data.items)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to load authors")
+      toast.error(_err instanceof Error ? _err.message : t('toast.releaseRadar.failedToLoadAuthors'))
     } finally {
       setIsLoading(false)
     }
@@ -173,7 +173,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
       const data = await apiFetch<{ results: AuthorSearchResult[] }>(token, "/authors/search?q=" + encodeURIComponent(searchQuery))
       setSearchResults(data.results)
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Search failed")
+      toast.error(_err instanceof Error ? _err.message : t('toast.selectionList.searchFailed'))
     } finally {
       setIsSearching(false)
     }
@@ -189,12 +189,12 @@ export default function ReleaseRadarPage(): React.ReactElement {
         // External author - create and follow
         await apiFetch(token, `/authors/create-and-follow?name=${encodeURIComponent(author.name)}&google_id=${author.source_id || ""}&profile_type=${profileFilter}`, { method: "POST" })
       }
-      toast.success(`Following ${author.name}`)
+      toast.success(t('toast.releaseRadar.followingName', { name: author.name }))
       setSearchResults([])
       setSearchQuery("")
       loadAuthors()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to follow")
+      toast.error(_err instanceof Error ? _err.message : t('toast.releaseRadar.failedToFollow'))
     }
   }
 
@@ -202,10 +202,10 @@ export default function ReleaseRadarPage(): React.ReactElement {
     if (!token) return
     try {
       await apiFetch(token, `/authors/${authorId}/follow`, { method: "DELETE" })
-      toast.success("Unfollowed")
+      toast.success(t('toast.releaseRadar.unfollowed'))
       loadAuthors()
     } catch (_err) {
-      toast.error(_err instanceof Error ? _err.message : "Failed to unfollow")
+      toast.error(_err instanceof Error ? _err.message : t('toast.releaseRadar.failedToUnfollow'))
     }
   }
 
@@ -512,7 +512,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                       onClick={() => setPage(page - 1)}
                       disabled={page === 0}
                       className="p-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                      aria-label="Previous page"
+                      aria-label={t('aria.account.previousPage')}
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
@@ -520,7 +520,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                       onClick={() => setPage(page + 1)}
                       disabled={page >= totalPages - 1}
                       className="p-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                      aria-label="Next page"
+                      aria-label={t('aria.account.nextPage')}
                     >
                       <ChevronRight className="w-5 h-5" />
                     </button>

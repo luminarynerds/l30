@@ -17,7 +17,7 @@ import {
   EyeOff,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface InsuranceClaim {
   id: number
@@ -404,7 +404,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     type="text"
                     value={form.insurance_company}
                     onChange={(e) => setForm({ ...form, insurance_company: e.target.value })}
-                    placeholder="Company name"
+                    placeholder={t('placeholder.emergencyOperationsInsurance.companyName')}
                     className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
@@ -428,7 +428,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     type="text"
                     value={form.agent_name}
                     onChange={(e) => setForm({ ...form, agent_name: e.target.value })}
-                    placeholder="Insurance agent name"
+                    placeholder={t('placeholder.emergencyOperationsInsurance.insuranceAgentName')}
                     className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
@@ -439,7 +439,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     type="tel"
                     value={form.agent_phone}
                     onChange={(e) => setForm({ ...form, agent_phone: e.target.value })}
-                    placeholder="(555) 867-5309"
+                    placeholder={t('placeholder.escalationModal.5558675309')}
                     className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>
@@ -451,7 +451,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   type="email"
                   value={form.agent_email}
                   onChange={(e) => setForm({ ...form, agent_email: e.target.value })}
-                  placeholder="agent@insurance.com"
+                  placeholder={t('placeholder.emergencyOperationsInsurance.agentinsurancecom')}
                   className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                 />
               </div>

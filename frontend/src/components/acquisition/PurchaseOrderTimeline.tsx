@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { Check, Clock, X } from 'lucide-react'
 import { POStatus, STATUS_CONFIG } from './StatusBadge'
+import { t } from '@/i18n'
 
 interface TimelineStep {
   status: POStatus
@@ -246,7 +247,7 @@ export default function PurchaseOrderTimeline({
       )}
 
       {/* Horizontal Timeline - Responsive */}
-      <nav aria-label="Progress">
+      <nav aria-label={t('aria.acquisition.progress')}>
         <ol
           className="flex flex-wrap lg:flex-nowrap items-start gap-2 lg:gap-0"
           role="list"

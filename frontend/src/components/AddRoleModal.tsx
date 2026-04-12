@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useFormModal } from '../hooks/useFormModal'
 import { notifySuccess, TOAST_MESSAGES } from '../utils/toastNotifications'
 import { AccessibleModal } from './training/AccessibleModal'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 interface AddRoleModalProps {
   isOpen: boolean
@@ -75,7 +75,7 @@ export default function AddRoleModal({
             <button
               onClick={handleClose}
               className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
-              aria-label="Close modal"
+              aria-label={t('aria.addRoleModal.closeModal')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -93,7 +93,7 @@ export default function AddRoleModal({
             {/* Role Name */}
             <div>
               <label htmlFor="add-role-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Role Name <span className="text-red-600" aria-label="required">*</span>
+                Role Name <span className="text-red-600" aria-label={t('aria.addRoleModal.required')}>*</span>
               </label>
               <input
                 id="add-role-name"
@@ -101,7 +101,7 @@ export default function AddRoleModal({
                 name="name"
                 value={form.formData.name}
                 onChange={form.handleChange}
-                placeholder="e.g., Catalog Manager"
+                placeholder={t('placeholder.addRoleModal.egCatalogManager')}
                 aria-required="true"
                 aria-invalid={!!form.errors.name}
                 aria-describedby={form.errors.name ? 'add-role-name-error' : undefined}

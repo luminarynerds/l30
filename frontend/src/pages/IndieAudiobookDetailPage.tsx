@@ -39,12 +39,12 @@ export function IndieAudiobookDetailPage() {
   const borrowMutation = useMutation({
     mutationFn: borrowAudiobook,
     onSuccess: () => {
-      toast.success('Audiobook borrowed successfully!')
+      toast.success(t('toast.indieAudiobookCatalog.audiobookBorrowedSuccessfully'))
       queryClient.invalidateQueries({ queryKey: ['audiobooks-borrows'] })
       setTimeout(() => navigate('/indie/audiobooks/my-borrows'), 1500)
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to borrow audiobook')
+      toast.error(error.message || t('toast.indieAudiobookCatalog.failedToBorrowAudiobook'))
     },
   })
 
@@ -52,11 +52,11 @@ export function IndieAudiobookDetailPage() {
   const waitlistMutation = useMutation({
     mutationFn: joinAudiobookWaitlist,
     onSuccess: () => {
-      toast.success('Added to waitlist!')
+      toast.success(t('toast.indieAudiobookCatalog.addedToWaitlist'))
       queryClient.invalidateQueries({ queryKey: ['audiobook-detail', audiobook_id] })
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to join waitlist')
+      toast.error(error.message || t('toast.indie.failedToJoinWaitlist'))
     },
   })
 
@@ -372,5 +372,6 @@ export function IndieAudiobookDetailPage() {
 }
 
 import { Music } from 'lucide-react'
+import { t } from '@/i18n'
 
 export default IndieAudiobookDetailPage

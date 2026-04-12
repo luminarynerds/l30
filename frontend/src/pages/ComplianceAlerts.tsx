@@ -18,7 +18,7 @@ import {
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
 import type { DeadlineAlert } from '@/types/compliance';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type SortField = 'due_date' | 'severity' | 'type';
 type SortDirection = 'asc' | 'desc';
@@ -57,7 +57,7 @@ export default function ComplianceAlerts(): React.ReactElement {
     setIsRefreshing(true);
     try {
       await refetch();
-      toast.success('Alerts updated');
+      toast.success(t('toast.complianceAlerts.alertsUpdated'));
     } catch (_err: unknown) {
       toast.error(t('complianceAlerts.failedToRefreshAlerts'));
     } finally {
@@ -97,7 +97,7 @@ export default function ComplianceAlerts(): React.ReactElement {
     const newArchived = new Set(archivedAlerts);
     newArchived.add(alertId);
     setArchivedAlerts(newArchived);
-    toast.success('Alert archived');
+    toast.success(t('toast.complianceAlerts.alertArchived'));
   };
 
   const criticalCount = alerts.filter((a) => a.severity === 'critical' && !archivedAlerts.has(a.id)).length;
@@ -173,8 +173,8 @@ export default function ComplianceAlerts(): React.ReactElement {
               <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60" />
               <input
                 type="text"
-                placeholder="Search alerts..."
-                aria-label="Search alerts"
+                placeholder={t('placeholder.complianceAlerts.searchAlerts')}
+                aria-label={t('aria.complianceAlerts.searchAlerts')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"

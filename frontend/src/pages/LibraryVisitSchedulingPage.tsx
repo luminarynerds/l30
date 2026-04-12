@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
-import { useTranslation } from '../i18n/I18nContext'
+import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
 import { API_BASE } from '@/api/types'
@@ -149,7 +149,7 @@ export default function LibraryVisitSchedulingPage() {
       })
 
       if (response.ok) {
-        toast.success('Request cancelled')
+        toast.success(t('toast.interlibraryLoan.requestCancelled'))
         fetchRequests()
       }
     } catch (error) {
@@ -420,7 +420,7 @@ export default function LibraryVisitSchedulingPage() {
                     type="text"
                     value={teacherName}
                     onChange={(e) => setTeacherName(e.target.value)}
-                    placeholder="Your name"
+                    placeholder={t('placeholder.escalationModal.yourName')}
                     className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
@@ -433,7 +433,7 @@ export default function LibraryVisitSchedulingPage() {
                     type="text"
                     value={gradeLevel}
                     onChange={(e) => setGradeLevel(e.target.value)}
-                    placeholder="e.g., 3rd Grade"
+                    placeholder={t('placeholder.libraryVisitScheduling.eg3rdGrade')}
                     className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>
@@ -447,7 +447,7 @@ export default function LibraryVisitSchedulingPage() {
                     min="1"
                     value={numberOfStudents}
                     onChange={(e) => setNumberOfStudents(e.target.value)}
-                    placeholder="Number of students"
+                    placeholder={t('placeholder.libraryVisitScheduling.numberOfStudents')}
                     className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100 placeholder-earth-500 dark:placeholder-earth-400"
                   />
                 </div>

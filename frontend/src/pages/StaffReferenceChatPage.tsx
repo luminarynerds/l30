@@ -12,6 +12,7 @@ import {
   type SessionDetail,
 } from "../api/library-agents-api"
 import { StaffLayout } from "../components/staff/StaffLayout"
+import { t } from '@/i18n'
 
 const QUESTION_TYPES = [
   { value: "directional", label: "Directional" },
@@ -77,7 +78,7 @@ export default function StaffReferenceChatPage() {
         question_type: questionType,
         subject_area: subjectArea || undefined,
       })
-      toast.success(`Reply sent & logged as reference question #${result.reference_question_id}`)
+      toast.success(t('toast.staffReferenceChat.replySentLoggedAsReference', { referencequestionid: result.reference_question_id }))
       setReplyMessage("")
       // Refresh the session messages
       await openSession(selectedSession.session_id)
@@ -265,7 +266,7 @@ export default function StaffReferenceChatPage() {
                     type="text"
                     value={subjectArea}
                     onChange={(e) => setSubjectArea(e.target.value)}
-                    placeholder="Subject area (optional)"
+                    placeholder={t('placeholder.staffReferenceChat.subjectAreaOptional')}
                     className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-sm bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -279,7 +280,7 @@ export default function StaffReferenceChatPage() {
                         sendReply()
                       }
                     }}
-                    placeholder="Type your reply to the patron... (Enter to send, Shift+Enter for new line)"
+                    placeholder={t('placeholder.staffReferenceChat.typeYourReplyTo')}
                     rows={2}
                     className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg resize-none bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:border-lsc-orange"
                     disabled={isSending}

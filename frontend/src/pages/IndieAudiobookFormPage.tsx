@@ -10,7 +10,7 @@ import toast from 'react-hot-toast'
 import api from '@/api/api'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 
 type FormStep = 'metadata' | 'file' | 'success'
 type ContentRating = 'general' | 'teen' | 'mature'
@@ -68,7 +68,7 @@ export function IndieAudiobookFormPage() {
       setStep('file')
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to create audiobook')
+      toast.error(error.message || t('toast.indieAudiobookForm.failedToCreateAudiobook'))
     },
   })
 
@@ -83,11 +83,11 @@ export function IndieAudiobookFormPage() {
       return api.post('/api/v1/indie/audiobooks/upload', formDataObj)
     },
     onSuccess: () => {
-      toast.success('Audiobook uploaded successfully!')
+      toast.success(t('toast.indieAudiobookForm.audiobookUploadedSuccessfully'))
       setStep('success')
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to upload audio file')
+      toast.error(error.message || t('toast.indieAudiobookForm.failedToUploadAudioFile'))
     },
   })
 
@@ -117,11 +117,11 @@ export function IndieAudiobookFormPage() {
 
   const handleMetadataSubmit = () => {
     if (!formData.title.trim()) {
-      toast.error('Title is required')
+      toast.error(t('toast.acquisition.titleIsRequired'))
       return
     }
     if (!formData.description.trim()) {
-      toast.error('Description is required')
+      toast.error(t('toast.indieAudiobookForm.descriptionIsRequired'))
       return
     }
     createMutation.mutate(formData)
@@ -208,7 +208,7 @@ export function IndieAudiobookFormPage() {
                   type="text"
                   value={formData.title}
                   onChange={(e) => handleMetadataChange('title', e.target.value)}
-                  placeholder="Enter audiobook title"
+                  placeholder={t('placeholder.indieAudiobookForm.enterAudiobookTitle')}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 />
               </div>
@@ -221,7 +221,7 @@ export function IndieAudiobookFormPage() {
                 <textarea
                   value={formData.description}
                   onChange={(e) => handleMetadataChange('description', e.target.value)}
-                  placeholder="Describe your audiobook"
+                  placeholder={t('placeholder.indieAudiobookForm.describeYourAudiobook')}
                   maxLength={1000}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none h-32"
                 />
@@ -254,7 +254,7 @@ export function IndieAudiobookFormPage() {
                     type="text"
                     value={formData.genre}
                     onChange={(e) => handleMetadataChange('genre', e.target.value)}
-                    placeholder="Fiction, Non-fiction, etc."
+                    placeholder={t('placeholder.indieAudiobookForm.fictionNonfictionEtc')}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                 </div>
@@ -302,7 +302,7 @@ export function IndieAudiobookFormPage() {
                     type="text"
                     value={newWarning}
                     onChange={(e) => setNewWarning(e.target.value)}
-                    placeholder="e.g., Violence, Adult language"
+                    placeholder={t('placeholder.indieAudiobookForm.egViolenceAdultLanguage')}
                     className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   />
                   <Button

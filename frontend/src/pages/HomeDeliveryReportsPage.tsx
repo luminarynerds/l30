@@ -32,7 +32,7 @@ import {
   getApplicationPipeline,
   requestExport,
 } from '../api/homeDeliveryApi';
-import { useTranslation } from '@/i18n'
+import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
 type Tab = 'overview' | 'deliveries' | 'patrons' | 'volunteers' | 'satisfaction' | 'export';
@@ -185,7 +185,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
         window.open(data.download_url, '_blank', 'noopener,noreferrer');
         toast.success(t('homeDeliveryReports.exportStartedDownloadLinkOpened'));
       } else {
-        toast.success(`Export requested (ID: ${data.export_id}) — check back shortly`);
+        toast.success(t('toast.homeDeliveryReports.exportRequestedIdExportidCheck', { exportid: data.export_id }));
       }
     },
     onError: (err: Error) => toast.error(err.message),
