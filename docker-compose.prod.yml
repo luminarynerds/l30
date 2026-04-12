@@ -284,6 +284,7 @@ services:
       - "127.0.0.1:8081:80"
     volumes:
       - l30_nginx_cache:/var/cache/nginx
+      - /opt/l30/media:/usr/share/nginx/media:ro
     environment:
       - DOMAIN=${DOMAIN:-l30.org}
       - API_BACKEND=http://l30-backend:8000
