@@ -78,6 +78,7 @@ const AdminZ3950SettingsPage = lazy(() => import("../pages/AdminZ3950SettingsPag
 const AdminMigrationWizardPage = lazy(() => import('../pages/AdminMigrationWizardPage'))
 const MigrationProjectPage = lazy(() => import('../pages/MigrationProjectPage'))
 const AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPage'))
+const AdminCommunityResourcesPage = lazy(() => import('../pages/AdminCommunityResourcesPage'))
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['admin']}>{children}</RequireAuth>
@@ -147,6 +148,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="semantic-search" element={<StaffAuth><AdminSemanticSearchPage /></StaffAuth>} />
       <Route path="system-limits" element={<AdminAuth><AdminSystemLimitsPage /></AdminAuth>} />
       <Route path="material-costs" element={<AdminAuth><AdminMaterialCostsPage /></AdminAuth>} />
+      <Route path="community-resources" element={<AdminAuth><AdminCommunityResourcesPage /></AdminAuth>} />
       <Route path="api-status" element={<AdminAuth><AdminAPIStatusPage /></AdminAuth>} />
       <Route path="system-health" element={<AdminAuth><AdminSystemHealthPage /></AdminAuth>} />
       <Route path="monitoring" element={<AdminAuth><AdminMonitoringPage /></AdminAuth>} />

@@ -22,6 +22,7 @@ export * from './consortium-api'
 export * from './z3950-admin-api'
 export * from './dmca-api'
 export * from './unified-compliance-api'
+export * from './community-resources-api'
 
 // ==================== Conflict Resolutions ====================
 // Resolve duplicate exports between admin API files
