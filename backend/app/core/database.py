@@ -101,19 +101,25 @@ async def get_async_session() -> AsyncSession:
     Async context manager for obtaining a database session outside of
     FastAPI request context (e.g., in event handlers, background tasks).
 
+    Auto-commits on clean exit (matching get_db behavior). Rolls back on error.
+
     Usage:
         async with get_async_session() as session:
             result = await session.execute(...)
-            await session.commit()
+            # No need to call session.commit() — happens automatically
     """
     session = AsyncSessionLocal()
     try:
         yield session
+        await session.commit()
     except sa_exc.SQLAlchemyError as e:
         logger.error(
             "Database error in get_async_session",
             extra={"error_type": type(e).__name__, "error": str(e)},
         )
+        await session.rollback()
+        raise
+    except Exception:
         await session.rollback()
         raise
     finally:

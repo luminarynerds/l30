@@ -109,7 +109,7 @@ async def add_funds(
         notes=notes,
     )
     db.add(transaction)
-    await db.commit()
+    await db.flush()
     await db.refresh(transaction)
 
     logger.info(f"Deposit of ${amount} for patron {patron_id}. New balance: ${account.balance}")
@@ -181,7 +181,7 @@ async def charge(
         receipt_number=_generate_receipt(),
     )
     db.add(transaction)
-    await db.commit()
+    await db.flush()
     await db.refresh(transaction)
 
     logger.info(f"Charge of ${amount} for patron {patron_id}: {description}")
@@ -226,7 +226,7 @@ async def refund(
         notes=notes,
     )
     db.add(transaction)
-    await db.commit()
+    await db.flush()
     await db.refresh(transaction)
 
     logger.info(f"Refund of ${amount} for patron {patron_id}: {reason}")
