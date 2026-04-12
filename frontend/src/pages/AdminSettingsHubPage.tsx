@@ -42,6 +42,7 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
       { label: "Circulation Rules", path: "/staff/admin/circulation-rules", description: 'Borrowing rules by patron and material type' },
       { label: "System Limits", path: "/staff/admin/system-limits", description: 'Checkout, hold, and renewal limits' },
       { label: "Material Costs", path: "/staff/admin/material-costs", description: 'Replacement and processing costs' },
+      { label: "Community Resources", path: "/staff/admin/community-resources", description: "Manage community resource links shown on public pages" },
     ],
   },
   {
