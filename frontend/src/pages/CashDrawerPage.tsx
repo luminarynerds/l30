@@ -42,6 +42,9 @@ import {
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 
+/** Safely coerce numeric DB values (may arrive as strings from NUMERIC columns) */
+const num = (v: unknown): number => Number(v) || 0
+
 // ==================== Constants ====================
 
 const CATEGORY_LABELS: Record<TransactionCategory, string> = {
@@ -305,7 +308,7 @@ export default function CashDrawerPage() {
   const openMutation = useMutation({
     mutationFn: () =>
       openSession(selectedDrawerId!, {
-        opening_float: parseFloat(openFloat) || selectedDrawer?.default_float || 100,
+        opening_float: parseFloat(openFloat) || num(selectedDrawer?.default_float) || 100,
       }),
     onSuccess: () => {
       toast.success("Drawer session opened")
@@ -387,7 +390,7 @@ export default function CashDrawerPage() {
   // Computed
   const summary = session?.summary
   const currentBalance = summary
-    ? (session?.opening_float || 0) + summary.total_inflows - summary.total_outflows
+    ? num(session?.opening_float) + num(summary.total_inflows) - num(summary.total_outflows)
     : null
 
   const denomTotal = useMemo(
@@ -500,7 +503,7 @@ export default function CashDrawerPage() {
                     step="0.01"
                     value={openFloat}
                     onChange={(e) => setOpenFloat(e.target.value)}
-                    placeholder={String(selectedDrawer?.default_float || 100)}
+                    placeholder={String(num(selectedDrawer?.default_float) || 100)}
                     className="w-full px-3 py-2 rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 text-center text-lg"
                   />
                 </div>
@@ -530,7 +533,7 @@ export default function CashDrawerPage() {
                       Manager Approval Required
                     </h3>
                     <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
-                      Discrepancy of ${Math.abs(session.discrepancy || 0).toFixed(2)} exceeds
+                      Discrepancy of ${Math.abs(num(session.discrepancy)).toFixed(2)} exceeds
                       threshold. A manager must approve before closing.
                     </p>
                     <div className="mt-3 flex gap-3">
@@ -563,7 +566,7 @@ export default function CashDrawerPage() {
                       Opening Float
                     </div>
                     <div className="text-xl font-bold text-earth-900 dark:text-earth-50 mt-1">
-                      ${(session.opening_float || 0).toFixed(2)}
+                      ${num(session.opening_float).toFixed(2)}
                     </div>
                   </div>
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
@@ -571,7 +574,7 @@ export default function CashDrawerPage() {
                       <ArrowUpCircle size={12} /> Inflows
                     </div>
                     <div className="text-xl font-bold text-green-700 dark:text-green-400 mt-1">
-                      ${(summary?.total_inflows || 0).toFixed(2)}
+                      ${num(summary?.total_inflows).toFixed(2)}
                     </div>
                   </div>
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
@@ -579,7 +582,7 @@ export default function CashDrawerPage() {
                       <ArrowDownCircle size={12} /> Outflows
                     </div>
                     <div className="text-xl font-bold text-red-700 dark:text-red-400 mt-1">
-                      ${(summary?.total_outflows || 0).toFixed(2)}
+                      ${num(summary?.total_outflows).toFixed(2)}
                     </div>
                   </div>
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-4">
@@ -683,7 +686,7 @@ export default function CashDrawerPage() {
                             }`}
                           >
                             {txn.direction === "inflow" ? "+" : "-"}$
-                            {txn.amount.toFixed(2)}
+                            {num(txn.amount).toFixed(2)}
                           </span>
                           {!txn.voided && (
                             <button
@@ -770,7 +773,7 @@ export default function CashDrawerPage() {
                     {countedTotal && (
                       <div
                         className={`p-3 rounded text-sm font-medium ${
-                          Math.abs(parseFloat(countedTotal) - (currentBalance ?? 0)) <= (selectedDrawer?.discrepancy_threshold ?? 5)
+                          Math.abs(parseFloat(countedTotal) - (currentBalance ?? 0)) <= num(selectedDrawer?.discrepancy_threshold || 5)
                             ? "bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300"
                             : "bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300"
                         }`}
@@ -778,7 +781,7 @@ export default function CashDrawerPage() {
                         Discrepancy: $
                         {(parseFloat(countedTotal) - (currentBalance ?? 0)).toFixed(2)}
                         {Math.abs(parseFloat(countedTotal) - (currentBalance ?? 0)) >
-                          (selectedDrawer?.discrepancy_threshold ?? 5) && (
+                          num(selectedDrawer?.discrepancy_threshold || 5) && (
                           <span className="ml-2">(exceeds threshold - will need manager approval)</span>
                         )}
                       </div>
@@ -840,20 +843,20 @@ export default function CashDrawerPage() {
                         {s.closed_at ? new Date(s.closed_at).toLocaleDateString() : "-"}
                       </td>
                       <td className="px-4 py-3 font-mono">
-                        ${(s.expected_total || 0).toFixed(2)}
+                        ${num(s.expected_total).toFixed(2)}
                       </td>
                       <td className="px-4 py-3 font-mono">
-                        ${(s.counted_total || 0).toFixed(2)}
+                        ${num(s.counted_total).toFixed(2)}
                       </td>
                       <td className="px-4 py-3">
                         <span
                           className={`font-mono font-medium ${
-                            s.discrepancy && s.discrepancy !== 0
+                            s.discrepancy && num(s.discrepancy) !== 0
                               ? "text-red-600 dark:text-red-400"
                               : "text-green-600 dark:text-green-400"
                           }`}
                         >
-                          ${(s.discrepancy || 0).toFixed(2)}
+                          ${num(s.discrepancy).toFixed(2)}
                         </span>
                       </td>
                       <td className="px-4 py-3">
