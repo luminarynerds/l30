@@ -204,6 +204,13 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     community = _lazy_import('app.api.v1.community')
     app.include_router(community.router, prefix="/api/v1", dependencies=[Depends(require_community_features_enabled)])
 
+
+    # Community resource links (public + admin)
+    community_resources = _lazy_import("app.api.v1.community_resources")
+    app.include_router(community_resources.router, prefix="/api/v1")
+    admin_community_resources = _lazy_import("app.api.v1.admin_community_resources")
+    app.include_router(admin_community_resources.router, prefix="/api/v1", dependencies=[Depends(require_community_features_enabled)])
+
     # --- Indie platform ---
     indie_authors = _lazy_import('app.api.v1.indie.authors')
     indie_catalog = _lazy_import('app.api.v1.indie.catalog')
