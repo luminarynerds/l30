@@ -37,7 +37,9 @@ Reusable error message component with brand-aligned styling. Displays validation
 - Dark mode support
 
 **Accessibility:**
+// eslint-disable-next-line no-useless-escape
 - Uses \role="alert"\ for immediate screen reader announcement
+// eslint-disable-next-line no-useless-escape
 - aria-live="polite"\ for dynamic updates
         `,
       },

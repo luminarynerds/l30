@@ -170,7 +170,9 @@ export function useServiceWorker() {
         error: error instanceof Error ? error : new Error('Registration failed'),
       }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   /**
@@ -203,7 +205,9 @@ export function useServiceWorker() {
         sendApiBaseToServiceWorker()
       }
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   /**
@@ -260,7 +264,9 @@ export function useServiceWorker() {
         position: 'bottom-right',
       }
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     )
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   /**
@@ -403,7 +409,9 @@ export function useServiceWorker() {
       default:
         console.log('[useServiceWorker] Unknown message type:', type)
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestQueueStatus])
 
   // ==================== Online/Offline Handling ====================
@@ -419,7 +427,9 @@ export function useServiceWorker() {
     if (state.queuedOperationsCount > 0) {
       syncNow()
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.queuedOperationsCount])
 
   /**

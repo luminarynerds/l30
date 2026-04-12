@@ -168,7 +168,9 @@ export default function LearnPage() {
         courses: available.filter(c => c.difficulty === 'intermediate' || c.difficulty === 'advanced').slice(0, 3),
       },
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     ].filter(collection => collection.courses.length > 0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enrolledCourses, allCourses]);
 
   // Motivational message

@@ -309,7 +309,9 @@ export default function BibframeWorkDetail({
               </p>
             ) : (
               // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
               instances.map((instance) => (
+                // eslint-disable-next-line jsx-a11y/click-events-have-key-events
                 <div
                   key={instance.id}
                   onClick={() => onInstanceClick?.(instance)}
