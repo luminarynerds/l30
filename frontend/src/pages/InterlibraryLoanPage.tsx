@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import {
@@ -641,6 +641,7 @@ export default function InterlibraryLoanPage() {
         status: (statusFilter || undefined) as ILLRequestStatus | undefined,
         active_only: !statusFilter,
       })),
+    placeholderData: keepPreviousData,
     enabled: !!token && !!isStaff && activeTab === 'staff-requests',
   })
 

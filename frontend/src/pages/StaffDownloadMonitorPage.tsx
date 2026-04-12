@@ -4,6 +4,7 @@ import {
   Download, Shield, Eye, BarChart3, AlertTriangle, FileSearch,
   Loader2, Search, Upload, CheckCircle, XCircle, ChevronDown, ChevronUp,
 } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout'
 import { useTranslation } from '@/i18n'
 import {
@@ -320,6 +321,7 @@ function AccessibilityTab() {
   const recheckMutation = useMutation({
     mutationFn: () => accessibilityApi.recheck(validId!),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['accessibility-report', ebookId] }),
+    onError: () => toast.error('Failed to recheck download'),
   })
 
   const overrideMutation = useMutation({
