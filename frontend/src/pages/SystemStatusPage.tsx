@@ -365,6 +365,7 @@ function StaffNotificationsSection({ token }: { token: string }) {
   const ackMutation = useMutation({
     mutationFn: async (id: number) => acknowledgeNotification(token, id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff-status-notifications'] }),
+    onError: () => toast.error('Failed to acknowledge alert'),
   })
 
   if (!data?.notifications || data.notifications.length === 0) return null
