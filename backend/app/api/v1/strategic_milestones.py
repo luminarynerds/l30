@@ -37,7 +37,7 @@ class MilestoneBase(BaseModel):
     photo_url: Optional[str] = None
     is_public: bool = True
     is_featured: bool = False
-    display_order: int = 0
+    display_order: Optional[int] = 0
     milestone_type: str = "achievement"
     goal_id: Optional[int] = None
 
@@ -116,7 +116,7 @@ async def list_milestones(
     if (
         not include_private
         or not current_user
-        or current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]
+        or str(current_user.role).lower() not in ["staff", "admin", "super_admin", "director"]
     ):
         query = query.where(StrategicMilestone.is_public == True)
         count_query = count_query.where(StrategicMilestone.is_public == True)
