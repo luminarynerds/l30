@@ -49,11 +49,16 @@ function VaultRedirect(): React.ReactElement {
     tier: string
     expires_at: string
     can_borrow: boolean
-  }>({
+  } | null>({
     queryKey: ['ebook-access-card', 'my-card'],
     queryFn: async () => {
-      const { fetchApi } = await import('@/lib/api-client')
-      return fetchApi('/ebook-access-cards/my-card')
+      const { fetchApi, isApiError } = await import('@/lib/api-client')
+      try {
+        return await fetchApi('/ebook-access-cards/my-card')
+      } catch (error) {
+        if (isApiError(error) && error.status === 404) return null
+        throw error
+      }
     },
     enabled: !!user,
     retry: false,

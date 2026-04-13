@@ -205,12 +205,12 @@ async def purchase_ebook_card(
     )
 
 
-@router.get("/my-card", response_model=EbookCardResponse)
+@router.get("/my-card", response_model=EbookCardResponse | None)
 async def get_my_card(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get the current user's active ebook access card."""
+    """Get the current user's active ebook access card, or null if none."""
     result = await db.execute(
         select(EbookAccessCard).where(
             EbookAccessCard.user_id == current_user.id,
@@ -222,7 +222,7 @@ async def get_my_card(
     )
     card = result.scalar_one_or_none()
     if not card:
-        raise HTTPException(status_code=404, detail="No active ebook access card found.")
+        return None
 
     return EbookCardResponse(
         id=card.id,

@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 import { CreditCard, Loader2, AlertCircle, RefreshCw, XCircle, CheckCircle, BookOpen } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contexts/AuthContext'
-import { fetchApi } from '@/lib/api-client'
+import { fetchApi, isApiError } from '@/lib/api-client'
 import { t } from '@/i18n'
 
 interface EbookAccessCard {
@@ -56,9 +56,16 @@ export default function IndieMySubscriptionPage() {
     data: card,
     isLoading,
     isError,
-  } = useQuery<EbookAccessCard>({
+  } = useQuery<EbookAccessCard | null>({
     queryKey: ['ebook-access-card', 'my-card'],
-    queryFn: () => fetchApi<EbookAccessCard>('/ebook-access-cards/my-card'),
+    queryFn: async () => {
+      try {
+        return await fetchApi<EbookAccessCard>('/ebook-access-cards/my-card')
+      } catch (error) {
+        if (isApiError(error) && error.status === 404) return null
+        throw error
+      }
+    },
     enabled: !!user,
     retry: false,
   })
