@@ -6,7 +6,7 @@ import ErrorBoundary from './ErrorBoundary'
 import Layout from './Layout'
 import ScrollToTop from './ScrollToTop'
 import RouteAnnouncer from './RouteAnnouncer'
-import { publicAuthRoutes, publicLayoutRoutes } from '../routes/public'
+import { publicAuthRoutes, publicLayoutRoutes, publicStaffShellRoutes } from '../routes/public'
 import { catalogRoutes } from '../routes/catalog'
 import { renderGenealogyRoutesFragment } from '../routes/genealogy'
 import { legalRoutes } from '../routes/legal'
@@ -54,10 +54,16 @@ export default function AppRoutes(): React.ReactElement {
           <Routes>
             {publicAuthRoutes}
 
-            <Route element={<Layout />}>
+            {/* Staff shell: full-bleed, sidebar-owned chrome (no site footer/breadcrumbs/mobile-nav). */}
+            <Route element={<Layout staffShell />}>
               <Route path="staff/*" element={<StaffRoutes />} />
               <Route path="admin/*" element={<AdminRedirect />} />
               <Route path="board/*" element={<RequireFeature feature="board_features_enabled"><BoardRoutes /></RequireFeature>} />
+              {publicStaffShellRoutes}
+            </Route>
+
+            {/* Patron shell: site header, footer, breadcrumbs, mobile bottom nav. */}
+            <Route element={<Layout />}>
               <Route path="indie/*" element={<RequireFeature feature="indie_platform_enabled"><IndieRoutes /></RequireFeature>} />
               <Route path="learn/*" element={<RequireFeature feature="learning_platform_enabled"><LearnRoutes /></RequireFeature>} />
 
