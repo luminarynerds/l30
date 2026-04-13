@@ -88,7 +88,7 @@ export default function DailyDrillDownModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
     >
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}

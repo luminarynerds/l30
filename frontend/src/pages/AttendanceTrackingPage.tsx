@@ -923,7 +923,7 @@ function CreateSessionModal({
      
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         role="dialog" aria-modal="true" aria-labelledby="attendance-session-title" className="bg-white dark:bg-gray-800 rounded-xl shadow-lg w-full max-w-lg mx-4 p-6"
         onClick={(e) => e.stopPropagation()}

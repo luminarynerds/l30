@@ -95,7 +95,7 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
               className={`w-3.5 h-3.5 ${bookmarked ? 'fill-current' : ''}`}
             />
           </button>
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div onClick={(e) => e.stopPropagation()}>
             <ShareButton
               resourceType="event"

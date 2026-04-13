@@ -1394,7 +1394,7 @@ function LetterTemplatesTab({
               className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden"
             >
               {/* Template header row */}
-              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+              {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
               <div
                 className="flex items-center justify-between p-4 cursor-pointer hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors"
                 onClick={() => onToggleExpand(template.id)}

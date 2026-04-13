@@ -625,7 +625,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
            
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowEmbedModal(false)}>
             <FocusTrap active={showEmbedModal} focusTrapOptions={{ escapeDeactivates: true }}>
-            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+            {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
             <div role="dialog" aria-modal="true" aria-labelledby="embed-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full shadow-lg" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between mb-4">
                 <h3 id="embed-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">Embed This Book</h3>
