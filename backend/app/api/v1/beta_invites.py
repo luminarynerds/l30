@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.config import get_settings
 from ...core.database import get_db
 from ...models.beta_invite import BetaInvite, InviteStatus
-from ...models.user import User
+from ...models.user import User, UserRole
 from ...core.beta_welcome_email import send_beta_welcome_email
 from .auth import get_current_user
 
@@ -129,7 +129,7 @@ async def generate_invite(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    if str(current_user.role) not in ("SUPER_ADMIN", "ADMIN"):
+    if current_user.role not in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     invite = BetaInvite(
@@ -152,7 +152,7 @@ async def generate_batch(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    if str(current_user.role) not in ("SUPER_ADMIN", "ADMIN"):
+    if current_user.role not in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     invites = []
@@ -179,7 +179,7 @@ async def list_invites(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    if str(current_user.role) not in ("SUPER_ADMIN", "ADMIN"):
+    if current_user.role not in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     query = select(BetaInvite).order_by(BetaInvite.created_at.desc())
@@ -196,7 +196,7 @@ async def revoke_invite(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    if str(current_user.role) not in ("SUPER_ADMIN", "ADMIN"):
+    if current_user.role not in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
         raise HTTPException(status_code=403, detail="Admin access required")
 
     result = await db.execute(select(BetaInvite).where(BetaInvite.id == invite_id))

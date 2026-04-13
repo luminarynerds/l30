@@ -247,6 +247,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
         defaultCollapsed: true,
         items: [
           { label: 'Users', path: '/staff/admin/users', icon: Users },
+          { label: 'Beta Invites', path: '/staff/admin/beta-invites', icon: Sparkles },
           { label: 'Staff Management', path: '/staff/admin/staff', icon: UserCog },
           { label: 'Patron Settings', path: '/staff/admin/patron-settings', icon: UserCheck },
           { label: 'Staff Settings', path: '/staff/admin/staff-settings', icon: BadgeCheck },
