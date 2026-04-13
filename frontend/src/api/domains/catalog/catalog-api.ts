@@ -633,8 +633,7 @@ export async function uploadCatalogImage(
   const formData = new FormData()
   formData.append('file', file)
 
-  const apiBase = import.meta.env.VITE_API_URL || API_BASE
-  const response = await fetch(`${apiBase}/catalog/${itemId}/images${qs}`, {
+  const response = await fetch(`${API_BASE}/catalog/${itemId}/images${qs}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
     body: formData,

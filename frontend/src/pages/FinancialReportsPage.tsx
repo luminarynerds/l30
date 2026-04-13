@@ -43,7 +43,7 @@ export default function FinancialReportsPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const [finesRes, fundsRes] = await Promise.all([fetch(`${API_BASE}/financial/fines?limit=12`, { headers: { Authorization: `Bearer ${token}` } }), fetch(`${API_BASE}/financial/funds`, { headers: { Authorization: `Bearer ${token}` } })])
+      const [finesRes, fundsRes] = await Promise.all([fetch(`${API_BASE}/financial/fines?limit=12`, { headers: { Authorization: `Bearer ${token}` } }), fetch(`${API_BASE}/financial/board/funds`, { headers: { Authorization: `Bearer ${token}` } })])
 
       if (finesRes.ok) {
         try {
