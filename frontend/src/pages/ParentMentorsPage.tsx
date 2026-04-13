@@ -36,7 +36,7 @@ const faqs = [
   {
     question: 'Is this a therapy or counseling service?',
     answer:
-      "No. This is peer support\u2014two people who get it talking to each other. If you\u2019re in crisis, we\u2019ll connect you with professional help immediately.",
+      'No. This is peer support\u2014two people who get it talking to each other.',
   },
   {
     question: 'What if I\'m not "bad enough" to need help?',

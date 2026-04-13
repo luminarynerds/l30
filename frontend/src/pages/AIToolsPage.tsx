@@ -258,13 +258,18 @@ export default function AIToolsPage(): React.ReactElement {
             <Users aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
           </div>
           <div>
-            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Prefer a Human?</h2>
+            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('aITools.preferAHuman', 'Prefer a Human?')}</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              Technology is great, but sometimes you just need to talk to a person. Our Reference Librarians are available for 1-on-1 tech help every Tuesday and Thursday.
+              {t('aITools.preferAHumanBody', 'Have questions about AI tools? Our reference staff can help — reach out and we\'ll connect you with someone who can walk you through it.')}
             </p>
-            <button className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline">
-              Book a 30-min Session
-            </button>
+            <Link
+              to="/contact"
+              aria-label={t('aITools.preferAHumanContactAria', 'Contact the library for help with AI tools')}
+              className="inline-flex items-center gap-1 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 rounded"
+            >
+              {t('aITools.contactUs', 'Contact us')}
+              <ArrowRight aria-hidden="true" className="w-4 h-4" />
+            </Link>
           </div>
         </div>
       </section>

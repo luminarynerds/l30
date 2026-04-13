@@ -49,7 +49,7 @@ export default function MakerspacePage(): React.ReactElement {
                 The Workshop
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                3D printers, laser cutters, sewing machines, recording studios, and electronics labs. All free. All yours.
+                Explore our makerspace with 3D printers, laser cutters, and sewing machines. Ask at the desk for current equipment availability and usage guidelines.
               </p>
             </div>
           </div>

@@ -880,15 +880,15 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <div>
                   <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{t('legalResources.needHelpVisitTheLibrary')}</h3>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-                    Our staff can help you navigate these resources and provide guidance on protecting your online privacy.
-                    We offer free one-on-one tech help sessions where we can walk you through the removal request process.
+                    {t('legalResources.needHelpNavigatingRemoval', 'Need help navigating the legal resource removal process? Contact us and we\'ll do our best to guide you through it.')}
                   </p>
-                  <a
-                    href="/contact"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors"
+                  <Link
+                    to="/contact"
+                    aria-label={t('legalResources.contactUsAria', 'Contact the library for help with legal resources')}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
                   >
-                    Book a Tech Help Session
-                  </a>
+                    {t('legalResources.contactUs', 'Contact us')}
+                  </Link>
                 </div>
               </div>
             </div>

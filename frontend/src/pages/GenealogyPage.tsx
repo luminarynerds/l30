@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import {
   Book, MessageCircle, Upload, Search, ChevronRight, Loader,
-  Clock, Users, BookOpen, ArrowRight, Star, CheckCircle2,
+  Clock, Users, BookOpen, ArrowRight, CheckCircle2,
 } from 'lucide-react'
 import { genealogyDashboardApi, type GenealogyDashboard } from '@/api/genealogy-api'
 import { useTranslation } from '@/i18n'
@@ -246,7 +246,7 @@ export default function GenealogyPage(): React.ReactElement {
           <span className="ml-2 text-lsc-dark/60 dark:text-lsc-cream/70">Loading...</span>
         </div>
       ) : dashboard && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 gap-4">
           <StatCard
             value={dashboard.active_courses}
             label="Active Courses"
@@ -256,11 +256,6 @@ export default function GenealogyPage(): React.ReactElement {
             value={dashboard.published_submissions}
             label="Archive Items"
             icon={<Upload className="w-6 h-6" />}
-          />
-          <StatCard
-            value={20}
-            label="Years of Expertise"
-            icon={<Star className="w-6 h-6" />}
           />
         </div>
       )}
@@ -363,20 +358,19 @@ export default function GenealogyPage(): React.ReactElement {
         </div>
       </div>
 
-      {/* Meet Patricia */}
+      {/* Local History & Genealogy Desk */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 flex items-start gap-5">
-        <div className="w-16 h-16 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light font-serif font-bold text-2xl">
-          P
+        <div className="w-16 h-16 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light">
+          <Users className="w-8 h-8" />
         </div>
         <div>
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
-            Meet Patricia Williams
+            Local History & Genealogy Desk
           </h3>
           <p className="text-lsc-dark/80 dark:text-lsc-cream/80 text-sm mt-1">
-            Our genealogy and local history specialist with over 20 years of experience.
-            Patricia can help with everything from getting started to breaking through
-            the toughest research "brick walls." She teaches all of our genealogy courses
-            and responds personally to every inquiry.
+            Our local history and genealogy staff can help with everything from getting
+            started to breaking through the toughest research "brick walls." We teach
+            our genealogy courses and respond personally to every inquiry.
           </p>
           <div className="flex flex-wrap gap-2 mt-3">
             {['Vital Records', 'Census Research', 'Immigration Records', 'DNA Genealogy', 'Local Archives'].map(tag => (
@@ -389,7 +383,7 @@ export default function GenealogyPage(): React.ReactElement {
             href="/genealogy/inquiry"
             className="inline-flex items-center gap-2 mt-4 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
           >
-            Ask Patricia a Question
+            Ask a Question
             <ChevronRight className="w-4 h-4" />
           </a>
         </div>
