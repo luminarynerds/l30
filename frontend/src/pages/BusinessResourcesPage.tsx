@@ -643,7 +643,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
             <CrossLink
               text="Looking for personal finance help? Budgeting, credit building, homebuyer education, and more."
               linkText="Visit Community Resources"
-              href="/community-resources"
+              href="/help-guide#community"
             />
           </div>
         )}

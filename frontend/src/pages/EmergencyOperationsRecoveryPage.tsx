@@ -72,7 +72,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate("/auth/login")
+      navigate("/login")
       return
     }
 

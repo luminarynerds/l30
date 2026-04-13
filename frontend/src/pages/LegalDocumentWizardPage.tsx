@@ -11,7 +11,6 @@ import {
   HelpCircle,
   RotateCcw,
   Download,
-  Phone,
   AlertCircle,
   Users,
   ArrowRight,
@@ -213,13 +212,6 @@ function WizardResults({ results }: { results: FormFinderResultsResponse }) {
           >
             <Users className="w-4 h-4" />
             Find Legal Aid
-          </a>
-          <a
-            href="tel:18005555555"
-            className="flex items-center gap-2 px-5 py-2.5 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-earth-50 rounded-xl hover:bg-lsc-cream dark:hover:bg-earth-700 font-medium text-sm"
-          >
-            <Phone className="w-4 h-4" />
-            Call Legal Aid Hotline
           </a>
         </div>
       </div>
@@ -555,26 +547,6 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
       </div>
 
       <div className="max-w-3xl mx-auto px-4 py-6">
-        {/* Emergency Legal Help - Always Visible */}
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 mb-6">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold text-red-800 dark:text-red-200 text-sm">Emergency Legal Help</p>
-              <p className="text-xs text-red-700 dark:text-red-300 mt-0.5">
-                If you're in immediate danger or facing a legal emergency, call the Legal Aid Hotline:
-              </p>
-              <a
-                href="tel:18005555555"
-                className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium"
-              >
-                <Phone className="w-3 h-3" />
-                1-800-555-5555 (24/7)
-              </a>
-            </div>
-          </div>
-        </div>
-
         {/* Idle State */}
         {wizardStatus === 'idle' && (
           <div className="space-y-6">
@@ -713,7 +685,6 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
             <div className="space-y-3 text-left max-w-md mx-auto">
               {[
                 'Visit the library\'s legal resource desk',
-                'Call the legal help line: 1-800-555-5555',
                 'Schedule an appointment with the self-help center',
                 'Browse available legal aid providers',
               ].map((step, idx) => (
