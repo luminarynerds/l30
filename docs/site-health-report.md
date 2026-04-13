@@ -1,7 +1,7 @@
 # L30 Site Health Report
 
 **Date:** 2026-04-05 06:46 UTC
-**Site:** https://littleschitt.com
+**Site:** https://l30.org
 **Method:** curl HTTP status checks from server (localhost)
 
 ---

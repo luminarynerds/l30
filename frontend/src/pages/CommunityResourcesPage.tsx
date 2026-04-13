@@ -301,7 +301,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
                 We're building this resource directory
               </h2>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Community resources are being added. In the meantime, call us at (555) 867-5309 or stop by — we can connect you with what you need right now.
+                Community resources are being added. In the meantime, stop by — we can connect you with what you need right now.
               </p>
             </div>
           </div>
@@ -354,7 +354,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 mb-8">
               <h2 className="font-semibold text-green-800 dark:text-green-200 text-base mb-2">{t('communityResources.freeOneOnOneFinancial')}</h2>
               <p className="text-green-700 dark:text-green-300 text-sm">
-                Budgets, debt, credit repair, taxes, benefits enrollment — a trained volunteer walks you through it. No sales pitch. No products. Just help. Call (555) 867-5309 to schedule.
+                Budgets, debt, credit repair, taxes, benefits enrollment — a trained volunteer walks you through it. No sales pitch. No products. Just help. Stop by the reference desk to schedule.
               </p>
             </div>
 

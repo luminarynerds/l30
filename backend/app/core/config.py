@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     app_version: str = Field(default="0.1.0", alias="APP_VERSION")
 
     # Security
-    trusted_hosts: str = Field(default="littleschitt.com,librarians.cloud,localhost", alias="TRUSTED_HOSTS")
+    trusted_hosts: str = Field(default="l30.org,librarians.cloud,localhost", alias="TRUSTED_HOSTS")
     api_docs_enabled: bool = Field(default=False, alias="API_DOCS_ENABLED")
 
     # Database (REQUIRED - no default for security)
@@ -68,7 +68,7 @@ class Settings(BaseSettings):
 
     # CORS
     cors_origins: str = Field(
-        default="http://localhost:5173,http://localhost:3000,https://littleschitt.com",
+        default="http://localhost:5173,http://localhost:3000,https://l30.org",
         alias="CORS_ORIGINS"
     )
 

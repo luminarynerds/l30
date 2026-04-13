@@ -9,7 +9,7 @@
    - **Window 1 (Director):** `director@l30.org` / `Director123!` on admin dashboard
    - **Window 2 (Staff):** `staff@l30.org` / `Staff123!` on staff dashboard
    - **Window 3 (Patron):** `guardian@l30.org` / `Guardian123!` on public homepage
-   - **Window 4 (Author):** `margaux.vane@indie.littleschitt.com` / `Author123!` on author dashboard
+   - **Window 4 (Author):** `margaux.vane@indie.l30.org` / `Author123!` on author dashboard
 2. Browser zoom at 125-150%, bookmark bars hidden
 3. All pages pre-loaded (warm caches)
 4. Both Docker stacks verified running
@@ -28,7 +28,7 @@
 >
 > What if they didn't have to?
 >
-> I'm going to walk you through a day at Little Schitt's Community Library. Everything you're about to see is one platform."
+> I'm going to walk you through a day at L30's Community Library. Everything you're about to see is one platform."
 
 ---
 

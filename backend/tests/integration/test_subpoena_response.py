@@ -55,7 +55,7 @@ from app.services.law_enforcement_service import LawEnforcementService
 async def director(test_db):
     """Create a user with DIRECTOR role (authorized to respond to subpoenas)."""
     user = User(
-        email="director@littleschittcreek.lib",
+        email="director@l30.org",
         password_hash=hash_password("DirectorPass123!"),
         first_name="Margaret",
         last_name="Holloway",
@@ -73,7 +73,7 @@ async def director(test_db):
 async def legal_counsel(test_db):
     """Create a user with LEGAL role."""
     user = User(
-        email="legal@littleschittcreek.lib",
+        email="legal@l30.org",
         password_hash=hash_password("LegalPass123!"),
         first_name="Roland",
         last_name="Schitt",
@@ -91,7 +91,7 @@ async def legal_counsel(test_db):
 async def staff_member(test_db):
     """Create a regular staff member (NOT authorized for subpoena response)."""
     user = User(
-        email="staff@littleschittcreek.lib",
+        email="staff@l30.org",
         password_hash=hash_password("StaffPass123!"),
         first_name="Twyla",
         last_name="Sands",

@@ -439,7 +439,6 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                     type="tel"
                     value={form.agent_phone}
                     onChange={(e) => setForm({ ...form, agent_phone: e.target.value })}
-                    placeholder={t('placeholder.escalationModal.5558675309')}
                     className="w-full p-2 border-2 border-earth-300 dark:border-earth-600 rounded-lg focus:border-indigo-500 outline-none"
                   />
                 </div>

@@ -459,8 +459,8 @@ Click the title to visit that website.
 ## Search Tips
 
 ### Use Quotes for Exact Phrases
-- `"little schitt creek library"` finds that exact phrase
-- `little schitt creek library` finds pages with those words, but not necessarily together
+- `"L30 Library"` finds that exact phrase
+- `L30 Library` finds pages with those words, but not necessarily together
 
 ### Search for Specific Sites
 - `site:wikipedia.org dinosaurs` searches only Wikipedia for dinosaurs

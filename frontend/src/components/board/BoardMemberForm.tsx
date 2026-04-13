@@ -248,7 +248,6 @@ export default function BoardMemberForm({
                       ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                       : 'border-earth-200 dark:border-earth-700'
                   } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
-                  placeholder={t('placeholder.board.15558675309')}
                 />
                 {errors.phone && (
                   <p id="phone-error" role="alert" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.phone}</p>

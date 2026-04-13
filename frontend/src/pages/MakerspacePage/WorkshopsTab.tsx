@@ -130,7 +130,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
             No upcoming makerspace workshops scheduled.
           </p>
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
-            Check back soon or contact us at (555) 867-5309 for more information.
+            Check back soon or stop by the makerspace for more information.
           </p>
         </div>
       )}

@@ -356,7 +356,6 @@ export default function CardApplicationPage(): React.ReactElement {
                         value={formData.phone}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder={t('placeholder.escalationModal.5558675309')}
                       />
                     </div>
                     <div>

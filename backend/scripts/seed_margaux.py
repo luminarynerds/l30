@@ -10,14 +10,14 @@ from sqlalchemy import select
 async def seed():
     async with async_session_maker() as s:
         # Check if already exists
-        existing = await s.execute(select(User).where(User.email == 'margaux.vane@indie.littleschitt.com'))
+        existing = await s.execute(select(User).where(User.email == 'margaux.vane@indie.l30.org'))
         if existing.scalar_one_or_none():
             print('User already exists, skipping')
             return
 
         # Create user via ORM (handles all defaults)
         user = User(
-            email='margaux.vane@indie.littleschitt.com',
+            email='margaux.vane@indie.l30.org',
             password_hash=hash_password('IndieAuthor2026!'),
             first_name='Margaux',
             last_name='Vane',
@@ -34,7 +34,7 @@ async def seed():
         author = IndieAuthor(
             user_id=user.id,
             pen_name='Margaux Vane',
-            bio='Gothic romance and dark fantasy author. Her debut novel "The Burning Classroom" spent three weeks as the most-borrowed indie title at Little Schitt Creek Library. When not writing, she teaches creative writing workshops at the library.',
+            bio='Gothic romance and dark fantasy author. Her debut novel "The Burning Classroom" spent three weeks as the most-borrowed indie title at L30 Library. When not writing, she teaches creative writing workshops at the library.',
             profile_image_url='https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop',
             website_url='https://margauxvane.com',
             verification_status='verified',

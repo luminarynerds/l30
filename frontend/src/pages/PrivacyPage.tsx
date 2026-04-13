@@ -257,9 +257,6 @@ export default function PrivacyPage(): React.ReactElement {
             <Bell aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
             <span>{PRIVACY_EMAIL}</span>
           </div>
-          <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
-            <span>(555) 867-5309</span>
-          </div>
         </div>
       </section>
     </div>

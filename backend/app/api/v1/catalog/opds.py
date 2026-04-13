@@ -177,7 +177,7 @@ def build_indie_opds_entry(
 
 @router.get("/catalog.xml", response_class=Response)
 async def get_opds_catalog(
-    base_url: str = Query(default="https://littleschitt.com", description="Base URL for links"),
+    base_url: str = Query(default="https://l30.org", description="Base URL for links"),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -219,7 +219,7 @@ async def get_opds_catalog(
 <feed xmlns="http://www.w3.org/2005/Atom" xmlns:opds="http://opds-spec.org/2010/catalog" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <id>urn:uuid:{feed_id}</id>
   <title>L30 Library - OPDS Catalog</title>
-  <subtitle>Little Schitt Creek Library Digital Collection</subtitle>
+  <subtitle>L30 Library Digital Collection</subtitle>
   <updated>{feed_updated}</updated>
   
   <link rel="self" href="{escape_xml(base_url)}/api/v1/opds/catalog.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>

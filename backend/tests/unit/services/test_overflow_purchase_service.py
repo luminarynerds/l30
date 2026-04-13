@@ -22,7 +22,7 @@ def mock_settings():
     settings.overflow_purchase_enabled = True
     settings.overflow_purchase_price_cents = 1499
     settings.library_kickback_percent = 15
-    settings.trusted_hosts = "littleschitt.com"
+    settings.trusted_hosts = "l30.org"
     return settings
 
 

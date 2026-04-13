@@ -1,6 +1,6 @@
 # Event Seed Data Coverage
 
-This document verifies that comprehensive event seed data has been implemented for the Little Schitt Creek Regional Library system.
+This document verifies that comprehensive event seed data has been implemented for the L30 Library.
 
 ## Event Seed Data Overview
 

@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState } from 'react'
-import { X, Mail, Phone, MapPin } from 'lucide-react'
+import { X, Mail, MapPin } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { createSupportTicket } from '@/api/support-api'
 import { isApiError } from '@/lib/api-client'
@@ -19,7 +19,7 @@ export default function EscalationModal({
 }: EscalationModalProps): React.ReactElement {
   const { t } = useTranslation()
   const [showModal, setShowModal] = useState(false)
-  const [selectedMethod, setSelectedMethod] = useState<'email' | 'phone' | 'visit' | null>(null)
+  const [selectedMethod, setSelectedMethod] = useState<'email' | 'visit' | null>(null)
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -149,25 +149,6 @@ export default function EscalationModal({
               </button>
 
               <button
-                onClick={() => setSelectedMethod('phone')}
-                className={`text-left p-4 rounded-xl border-2 transition-colors ${
-                  selectedMethod === 'phone'
-                    ? 'border-lsc-orange bg-lsc-cream dark:bg-lsc-brown/30'
-                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <Phone className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-medium text-lsc-dark dark:text-earth-50">Phone Support</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      Call (555) 867-5309 ext. 5
-                    </p>
-                  </div>
-                </div>
-              </button>
-
-              <button
                 onClick={() => setSelectedMethod('visit')}
                 className={`text-left p-4 rounded-xl border-2 transition-colors ${
                   selectedMethod === 'visit'
@@ -216,21 +197,6 @@ export default function EscalationModal({
                   className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 />
               </div>
-
-              {selectedMethod === 'phone' && (
-                <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder={t('placeholder.escalationModal.5558675309')}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                  />
-                </div>
-              )}
 
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">

@@ -1,6 +1,6 @@
 # L30 Library System
 
-L30 is a full-stack Integrated Library System (ILS) with patron, staff, and operations workflows. Live at [littleschitt.com](https://littleschitt.com).
+L30 is a full-stack Integrated Library System (ILS) with patron, staff, and operations workflows. Live at [l30.org](https://l30.org).
 
 ## What is in this repository
 

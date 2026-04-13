@@ -45,7 +45,7 @@ async def patron(test_db: AsyncSession) -> User:
     from app.core.security import hash_password
 
     user = User(
-        email="patron_laptop@littleschittcreek.lib",
+        email="patron_laptop@l30.org",
         password_hash=hash_password("PatronPassword123!"),
         first_name="David",
         last_name="Rose",
@@ -65,7 +65,7 @@ async def staff(test_db: AsyncSession) -> User:
     from app.core.security import hash_password
 
     user = User(
-        email="staff_laptop@littleschittcreek.lib",
+        email="staff_laptop@l30.org",
         password_hash=hash_password("StaffPassword123!"),
         first_name="Stevie",
         last_name="Budd",

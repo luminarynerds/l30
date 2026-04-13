@@ -70,7 +70,7 @@ class L30DataSeeder:
                 library_card_number=f"LSC{100000 + i}",
                 phone=fake.phone_number()[:20],
                 address=fake.street_address()[:200],
-                city="Little Schitt Creek",
+                city="L30",
                 province="NOS",
                 postal_code=fake.postcode()[:10],
                 date_of_birth=fake.date_of_birth(minimum_age=18, maximum_age=80),

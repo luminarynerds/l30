@@ -1,12 +1,12 @@
-# L30 — Little Schitt Creek Library System
+# L30 — L30 Library
 
 > **⚠️ BE CAREFUL — WE ARE LIVE ON PROD**
 
 ## Access
 
 - Working dir: `/opt/l30`
-- Domains: littleschitt.com, librarians.cloud
-- Live URL: https://littleschitt.com
+- Domains: l30.org, librarians.cloud
+- Live URL: https://l30.org
 - Local: http://localhost:8081
 
 ## Stack

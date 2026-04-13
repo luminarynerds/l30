@@ -33,7 +33,7 @@ async def staff_member(test_db):
     from app.models.user import User, UserRole
 
     user = User(
-        email="visit_staff@littleschittcreek.lib",
+        email="visit_staff@l30.org",
         password_hash=hash_password("StaffPassword123!"),
         first_name="Moira",
         last_name="Rose",

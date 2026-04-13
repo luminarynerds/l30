@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Homepage -->
   <url>
-    <loc>https://littleschitt.com/</loc>
+    <loc>https://l30.org/</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -10,19 +10,19 @@
 
   <!-- Main Sections - Catalog & Events (daily updates) -->
   <url>
-    <loc>https://littleschitt.com/catalog</loc>
+    <loc>https://l30.org/catalog</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/events</loc>
+    <loc>https://l30.org/events</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/releases</loc>
+    <loc>https://l30.org/releases</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
@@ -30,25 +30,25 @@
 
   <!-- Programs & Reading -->
   <url>
-    <loc>https://littleschitt.com/programs</loc>
+    <loc>https://l30.org/programs</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/reading-challenge</loc>
+    <loc>https://l30.org/reading-challenge</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/read-to-reduce</loc>
+    <loc>https://l30.org/read-to-reduce</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/public-reading-lists</loc>
+    <loc>https://l30.org/public-reading-lists</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -56,31 +56,31 @@
 
   <!-- Digital Resources -->
   <url>
-    <loc>https://littleschitt.com/digital</loc>
+    <loc>https://l30.org/digital</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/streaming</loc>
+    <loc>https://l30.org/streaming</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/databases</loc>
+    <loc>https://l30.org/databases</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/gutenberg</loc>
+    <loc>https://l30.org/gutenberg</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/ai</loc>
+    <loc>https://l30.org/ai</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -88,79 +88,79 @@
 
   <!-- Learning Pages -->
   <url>
-    <loc>https://littleschitt.com/learn</loc>
+    <loc>https://l30.org/learn</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/learn/catalog</loc>
+    <loc>https://l30.org/learn/catalog</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/learn/achievements</loc>
+    <loc>https://l30.org/learn/achievements</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/learn/analytics</loc>
+    <loc>https://l30.org/learn/analytics</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/learn/labs</loc>
+    <loc>https://l30.org/learn/labs</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/learn/labs/ai-said-what</loc>
+    <loc>https://l30.org/learn/labs/ai-said-what</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/learn/labs/who-wrote-this</loc>
+    <loc>https://l30.org/learn/labs/who-wrote-this</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/learn/labs/fix-this-prompt</loc>
+    <loc>https://l30.org/learn/labs/fix-this-prompt</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/learn/labs/real-or-fake</loc>
+    <loc>https://l30.org/learn/labs/real-or-fake</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/learning-paths</loc>
+    <loc>https://l30.org/learning-paths</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/rubrics</loc>
+    <loc>https://l30.org/rubrics</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/certificates</loc>
+    <loc>https://l30.org/certificates</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/certificates/verify</loc>
+    <loc>https://l30.org/certificates/verify</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -168,7 +168,7 @@
 
   <!-- Branches & Locations -->
   <url>
-    <loc>https://littleschitt.com/branches</loc>
+    <loc>https://l30.org/branches</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -176,25 +176,25 @@
 
   <!-- About Pages -->
   <url>
-    <loc>https://littleschitt.com/about</loc>
+    <loc>https://l30.org/about</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/about/our-story</loc>
+    <loc>https://l30.org/about/our-story</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/about/library</loc>
+    <loc>https://l30.org/about/library</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/strategic-plan</loc>
+    <loc>https://l30.org/strategic-plan</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -202,31 +202,31 @@
 
   <!-- Board Pages -->
   <url>
-    <loc>https://littleschitt.com/board</loc>
+    <loc>https://l30.org/board</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/board/members</loc>
+    <loc>https://l30.org/board/members</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/board/meetings</loc>
+    <loc>https://l30.org/board/meetings</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/board/documents</loc>
+    <loc>https://l30.org/board/documents</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/board/minutes</loc>
+    <loc>https://l30.org/board/minutes</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -234,25 +234,25 @@
 
   <!-- Indie Author Pages (Public) -->
   <url>
-    <loc>https://littleschitt.com/indie</loc>
+    <loc>https://l30.org/indie</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/indie/discover</loc>
+    <loc>https://l30.org/indie/discover</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/indie/feed</loc>
+    <loc>https://l30.org/indie/feed</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/indie/author/register</loc>
+    <loc>https://l30.org/indie/author/register</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -260,37 +260,37 @@
 
   <!-- Community & Resources -->
   <url>
-    <loc>https://littleschitt.com/community</loc>
+    <loc>https://l30.org/community</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/business</loc>
+    <loc>https://l30.org/business</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/legal</loc>
+    <loc>https://l30.org/legal</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/makerspace</loc>
+    <loc>https://l30.org/makerspace</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/seed-library</loc>
+    <loc>https://l30.org/seed-library</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/announcements</loc>
+    <loc>https://l30.org/announcements</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
@@ -298,37 +298,37 @@
 
   <!-- Help & Support -->
   <url>
-    <loc>https://littleschitt.com/contact</loc>
+    <loc>https://l30.org/contact</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/faq</loc>
+    <loc>https://l30.org/faq</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/help</loc>
+    <loc>https://l30.org/help</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/tech</loc>
+    <loc>https://l30.org/tech</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/ask-librarian</loc>
+    <loc>https://l30.org/ask-librarian</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/accessibility</loc>
+    <loc>https://l30.org/accessibility</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -336,13 +336,13 @@
 
   <!-- Legal & Policy Pages -->
   <url>
-    <loc>https://littleschitt.com/privacy</loc>
+    <loc>https://l30.org/privacy</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://littleschitt.com/terms</loc>
+    <loc>https://l30.org/terms</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -350,7 +350,7 @@
 
   <!-- Status Page -->
   <url>
-    <loc>https://littleschitt.com/status</loc>
+    <loc>https://l30.org/status</loc>
     <lastmod>2026-03-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>

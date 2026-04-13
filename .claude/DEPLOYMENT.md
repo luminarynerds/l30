@@ -39,7 +39,7 @@ docker compose up -d
 docker compose ps
 
 # Test site
-curl -I https://littleschitt.com
+curl -I https://l30.org
 
 # Check logs if issues
 docker compose logs -f --tail=50

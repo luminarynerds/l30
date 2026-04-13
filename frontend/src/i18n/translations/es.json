@@ -1867,7 +1867,7 @@
     "collapseSectionsDesc": "Mantenga las secciones del pie de página contraídas hasta que las expanda",
     "contact": "Contacto",
     "contactUs": "Contáctenos",
-    "copyright": "© 2026 Little Schitt Creek Regional Library. Todos los derechos reservados.",
+    "copyright": "© 2026 L30 Library. Todos los derechos reservados.",
     "days": {
       "friday": "Viernes",
       "monday": "Lunes",
@@ -5301,7 +5301,7 @@
     "staffLookupPatronIdBy": "STAFF_LOOKUP patron_id=4821 by=staff_jsmith reason=&quot;checkout&quot;",
     "adminExportTypeQuotReading": "ADMIN_EXPORT type=&quot;reading_history&quot; patron_id=4821",
     "adminExportTypeQuotReading2": "ADMIN_EXPORT type=&quot;reading_history&quot; patron_id=4821",
-    "builtForLittleSchittCreek": "Built for L30"
+    "builtForL30": "Built for L30"
   },
   "boardTreasurerDashboard": {
     "youDonTHavePermission": "You don't have permission to access this page.",
@@ -7906,7 +7906,7 @@
       "eventDetailsAndWhatTo": "Detalles del evento y qué esperar..."
     },
     "footer": {
-      "littleSchittCreekRegionalLibrary": "Biblioteca Comunitaria L30"
+      "l30Library": "Biblioteca Comunitaria L30"
     },
     "guidanceComponentsExample": {
       "whyRemoveYourPersonalData": "¿Por qué eliminar sus datos personales?",
@@ -7946,7 +7946,7 @@
     "layout": {
       "chatEmailOrCallFor": "Chatee, envíe un correo electrónico o llame para obtener ayuda con su investigación",
       "browseAndBorrowDigitalBooks": "Explore y tome prestados libros digitales",
-      "littleSchittCreekRegionalLibrary": "Biblioteca Comunitaria L30",
+      "l30Library": "Biblioteca Comunitaria L30",
       "focusTunnelIsOn": "El túnel de enfoque está activado.",
       "thisNarrowsPageWidthTo": "Esto reduce el ancho de la página para minimizar las distracciones.",
       "turnOff": "Desactivar"

@@ -1,4 +1,4 @@
-# Performance Review — L30 Little Schitt Creek Library System
+# Performance Review — L30 L30 Library
 
 **Date:** 2025-04-05
 **Scope:** Frontend, Backend, Infrastructure

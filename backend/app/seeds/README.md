@@ -4,7 +4,7 @@ A production-ready, idempotent database seeding system for initializing the L30 
 
 ## Overview
 
-The seeding system provides a comprehensive solution for populating the database with initial data required for the Little Schitt Creek Regional Library system to function. It's designed to be:
+The seeding system provides a comprehensive solution for populating the database with initial data required for the L30 Library to function. It's designed to be:
 
 - **Production-Ready**: Robust error handling, logging, and atomicity
 - **Idempotent**: Safe to run multiple times without duplication
@@ -46,7 +46,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 ## What Gets Created
 
 ### Library System
-- **Name**: Little Schitt Creek Regional Library
+- **Name**: L30 Library
 - **Code**: LSCRL
 - **Location**: Schitt Creek, ON, Canada
 - **Regions**: 3 geographic regions
@@ -302,7 +302,7 @@ Comprehensive logging at multiple levels:
 
 Output example:
 ```
-INFO: Creating library system 'Little Schitt Creek Regional Library'
+INFO: Creating library system 'L30 Library'
 INFO: Creating system-wide settings
 INFO: Creating region: Main City
 INFO: Creating branch: Main Branch Library
@@ -471,7 +471,7 @@ To add new seeding functionality:
 
 ## License
 
-Part of the Little Schitt Creek Regional Library system.
+Part of the L30 Library.
 
 ## Version History
 

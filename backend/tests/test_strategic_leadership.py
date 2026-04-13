@@ -43,7 +43,7 @@ from app.services.strategic_leadership_service import (
 async def test_user(db_session: AsyncSession):
     """Create a test admin user."""
     user = User(
-        email="test_admin@littleschittcreek.ca",
+        email="test_admin@l30.org",
         password_hash="hashed",
         first_name="Test",
         last_name="Admin",

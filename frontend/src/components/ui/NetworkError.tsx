@@ -103,7 +103,7 @@ export function NetworkError({
       icon: Cloud,
       title: 'Server unavailable',
       message: message || "Our servers are taking a quick break. We're working on getting things back to normal!",
-      tip: "Please try again in a few minutes. If it's urgent, give us a call at (555) 867-5309.",
+      tip: "Please try again in a few minutes.",
     },
     slow: {
       icon: AlertCircle,
