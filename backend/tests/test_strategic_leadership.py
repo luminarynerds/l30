@@ -20,7 +20,7 @@ from app.models.strategic import (
     # Phase 5
     ExecutiveDashboard, DashboardWidget, ExecutiveReport, ReportSchedule,
 )
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.services.strategic_leadership_service import (
     # Phase 1
     create_initiative, get_initiatives_for_plan, link_board_decision,
@@ -47,7 +47,7 @@ async def test_user(db_session: AsyncSession):
         password_hash="hashed",
         first_name="Test",
         last_name="Admin",
-        role="ADMIN",
+        role=UserRole.ADMIN,
         is_active=True,
         email_verified=True
     )
