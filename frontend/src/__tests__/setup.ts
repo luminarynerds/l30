@@ -44,6 +44,45 @@ Object.defineProperty(window, "localStorage", { value: localStorageMock })
 // Mock fetch globally before other imports
 global.fetch = vi.fn()
 
+// Mock organization features API so the real OrganizationFeaturesProvider
+// used in test-utils resolves with defaults instead of hanging on a real fetch.
+vi.mock("@/api/organization-features-api", () => ({
+  getOrganizationFeatures: vi.fn().mockResolvedValue({}),
+}))
+vi.mock("../../api/organization-features-api", () => ({
+  getOrganizationFeatures: vi.fn().mockResolvedValue({}),
+}))
+
+// Global AuthContext mock. Individual tests can override per-test via
+// `vi.mock('@/contexts/AuthContext', ...)` at the top of their file.
+vi.mock("@/contexts/AuthContext", async () => {
+  const React = await import("react")
+  const defaultAuth = {
+    user: null,
+    token: null,
+    isLoading: false,
+    isAuthenticated: false,
+    sessionExpired: false,
+    clearSessionExpired: vi.fn(),
+    login: vi.fn().mockResolvedValue(undefined),
+    register: vi.fn().mockResolvedValue(null),
+    logout: vi.fn().mockResolvedValue(undefined),
+    updateProfile: vi.fn().mockResolvedValue(undefined),
+    refreshUser: vi.fn().mockResolvedValue(undefined),
+    showTimeoutWarning: false,
+    timeoutSeconds: 120,
+    dismissTimeoutWarning: vi.fn(),
+    extendSession: vi.fn(),
+    getSessionDuration: vi.fn(() => null),
+  }
+  return {
+    AuthProvider: ({ children }: { children: React.ReactNode }) =>
+      React.createElement(React.Fragment, null, children),
+    useAuth: () => defaultAuth,
+    default: defaultAuth,
+  }
+})
+
 // Now import testing libraries that depend on mocks
 import "@testing-library/jest-dom"
 import { toHaveNoViolations } from "jest-axe"
