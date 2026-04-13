@@ -1,7 +1,7 @@
 /* eslint-disable no-constant-binary-expression */
 import { getAccessToken, setAccessToken } from '../utils/tokenStore'
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
+const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
 
 // 401 retry-with-refresh support.
 // AuthContext registers its refresh function here to avoid circular imports.

@@ -494,7 +494,6 @@ export default function MigrationProjectPage() {
                       </div>
                     )}
 
-                    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
                     <div
                       onClick={() => fileInputRef.current?.click()}
                       className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition ${

@@ -47,6 +47,9 @@ vi.mock("../../contexts/PreferencesContext", () => ({
 // Mock i18n
 vi.mock("../../i18n/I18nContext", () => ({
   useTranslation: () => ({
+    language: "en",
+    setLanguage: vi.fn(),
+    isRTL: false,
     t: (key: string) => {
       const translations: Record<string, string> = {
         "navigation.skipToNavigation": "Skip to navigation",
@@ -58,6 +61,12 @@ vi.mock("../../i18n/I18nContext", () => ({
         "navigation.catalog": "Catalog",
         "navigation.events": "Events",
         "navigation.explore": "Explore",
+        "navigation.services": "Services",
+        "navigation.visit": "Visit",
+        "navigation.getHelp": "Get Help",
+        "navigation.hoursAndLocations": "Hours & Locations",
+        "navigation.searchForBooks": "Search for Books",
+        "navigation.rooms": "Rooms",
         "navigation.programsAndEvents": "Programs & Events",
         "navigation.help": "Help",
         "navigation.account": "Account",
@@ -90,6 +99,11 @@ vi.mock("../../i18n/I18nContext", () => ({
       return translations[key] || key
     },
     i18n: { language: "en", changeLanguage: vi.fn() },
+  }),
+  useLanguage: () => ({
+    language: "en",
+    setLanguage: vi.fn(),
+    isRTL: false,
   }),
   I18nProvider: ({ children }: { children: React.ReactNode }) => children,
 }))
@@ -178,10 +192,10 @@ describe("Layout Component", () => {
       // Catalog is a direct link
       expect(within(desktopNav).getByRole("link", { name: /catalog/i })).toBeInTheDocument()
 
-      // Dropdown buttons for consolidated categories
+      // Dropdown buttons for consolidated categories (Services / Explore / Visit)
+      expect(within(desktopNav).getByRole("button", { name: /services/i })).toBeInTheDocument()
       expect(within(desktopNav).getByRole("button", { name: /explore/i })).toBeInTheDocument()
-      expect(within(desktopNav).getByRole("button", { name: /programs & events/i })).toBeInTheDocument()
-      expect(within(desktopNav).getByRole("button", { name: /help/i })).toBeInTheDocument()
+      expect(within(desktopNav).getByRole("button", { name: /visit/i })).toBeInTheDocument()
     })
 
     it("should render Catalog link pointing to /catalog", () => {
@@ -192,17 +206,12 @@ describe("Layout Component", () => {
       expect(catalogLink).toHaveAttribute("href", "/catalog")
     })
 
-    it("should render Events link in Programs & Events dropdown", async () => {
-      const user = userEvent.setup()
+    it("should render Events as a direct link in desktop nav", () => {
       renderLayout()
 
       const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
-      const programsButton = within(desktopNav).getByRole("button", { name: /programs & events/i })
-
-      await user.click(programsButton)
-
-      const eventLink = screen.getByRole("menuitem", { name: /events/i })
-      expect(eventLink).toHaveAttribute("href", "/events")
+      const eventsLink = within(desktopNav).getByRole("link", { name: /events/i })
+      expect(eventsLink).toHaveAttribute("href", "/events")
     })
   })
 
@@ -292,8 +301,9 @@ describe("Layout Component", () => {
       const desktopNav = screen.getByRole("navigation", { name: /main navigation/i })
       const exploreButton = within(desktopNav).getByRole("button", { name: /explore/i })
 
-      // Explore button should have active styling
-      expect(exploreButton).toHaveClass("bg-lsc-orange")
+      // Explore button should have active styling — NavDropdown uses
+      // `bg-lsc-orange/10 ... border-b-2 border-lsc-orange` for active state.
+      expect(exploreButton.className).toMatch(/border-lsc-orange|bg-lsc-orange/)
     })
 
     it("should mark Catalog link as current when on catalog page", () => {
@@ -321,9 +331,11 @@ describe("Layout Component", () => {
 
       const mobileNav = screen.getByRole("navigation", { name: /mobile navigation/i })
 
-      expect(within(mobileNav).getByRole("link", { name: /home/i })).toBeInTheDocument()
+      // Current bottom nav items: Catalog, Events, Hours & Locations, Account
+      // (see bottomNavItems in components/Layout.tsx — no Home link)
       expect(within(mobileNav).getByRole("link", { name: /catalog/i })).toBeInTheDocument()
       expect(within(mobileNav).getByRole("link", { name: /events/i })).toBeInTheDocument()
+      expect(within(mobileNav).getByRole("link", { name: /account/i })).toBeInTheDocument()
     })
   })
 })

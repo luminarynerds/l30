@@ -277,7 +277,6 @@ const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'Virus Scanning', path: '/staff/admin/virus-scan', icon: ScanLine },
           { label: 'Link Health', path: '/staff/admin/link-health', icon: Wifi },
           { label: 'AI Controls', path: '/staff/admin/ai', icon: Zap, featureFlag: 'ai_tools_enabled' },
-          { label: 'Seed Library', path: '/staff/admin/seed-library', icon: Leaf, featureFlag: 'seed_library_enabled' },
         ],
       },
       {

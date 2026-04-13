@@ -42,6 +42,7 @@ from . import (
     motions,
     notices,
     pdf_exports,
+    public_comments,
     reports,
     voting,
 )
@@ -104,6 +105,7 @@ router.include_router(action_items.router)
 router.include_router(notices.router)
 router.include_router(motions.router)
 router.include_router(committees.router)
+router.include_router(public_comments.router)
 
 # Reports and PDF exports
 router.include_router(reports.router)

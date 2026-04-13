@@ -1,19 +1,30 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
-import { BrowserRouter } from 'react-router-dom'
+import { render, screen, waitFor } from '../utils/test-utils'
 import AboutPage from '@/pages/AboutPage'
 import * as bookChallengesApi from '@/api/book-challenges-api'
+import * as branchApi from '@/api/branch-api'
+import * as communityApi from '@/api/domains/services/community-api'
 
 vi.mock('@/api/book-challenges-api')
+vi.mock('@/api/branch-api')
+vi.mock('@/api/domains/services/community-api', async () => {
+  const actual = await vi.importActual<typeof communityApi>(
+    '@/api/domains/services/community-api'
+  )
+  return {
+    ...actual,
+    getStaffBios: vi.fn(),
+  }
+})
 
 const mockStats: bookChallengesApi.BookChallengeStats = {
   total_challenges: 5,
   pending_challenges: 1,
   resolved_this_year: 4,
   outcomes: {
-    RETAINED: 4,
-    REMOVED: 1,
-    RESTRICTED: 0,
+    retained: 4,
+    removed: 1,
+    restricted: 0,
   },
   reasons: {
     LGBTQ_CONTENT: 2,
@@ -22,70 +33,123 @@ const mockStats: bookChallengesApi.BookChallengeStats = {
   },
 }
 
-const renderWithRouter = (component: React.ReactElement) => {
-  return render(<BrowserRouter>{component}</BrowserRouter>)
-}
+const mockBranches: branchApi.Branch[] = [
+  {
+    id: 1,
+    name: 'Main Library',
+    code: 'MAIN',
+    address: '123 Main St',
+    city: 'Springfield',
+    state: 'IL',
+    zip_code: '62701',
+    phone: '555-0100',
+    email: null,
+    hours: null,
+    is_active: true,
+    is_bookmobile: false,
+    created_at: new Date().toISOString(),
+  } as unknown as branchApi.Branch,
+  {
+    id: 2,
+    name: 'Eastside Branch',
+    code: 'EAST',
+    address: '456 East Rd',
+    city: 'Springfield',
+    state: 'IL',
+    zip_code: '62702',
+    phone: '555-0200',
+    email: null,
+    hours: null,
+    is_active: true,
+    is_bookmobile: false,
+    created_at: new Date().toISOString(),
+  } as unknown as branchApi.Branch,
+]
+
+const mockStaff = [
+  {
+    id: 1,
+    staff_name: 'Alice Example',
+    role: 'Director',
+    bio: 'Runs the place.',
+    photo_url: null,
+    email: null,
+    sort_order: 0,
+  },
+  {
+    id: 2,
+    staff_name: 'Bob Example',
+    role: 'Librarian',
+    bio: 'Helps patrons.',
+    photo_url: null,
+    email: null,
+    sort_order: 1,
+  },
+]
 
 describe('AboutPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(mockStats)
+    vi.mocked(branchApi.listBranches).mockResolvedValue(mockBranches)
+    vi.mocked(communityApi.getStaffBios).mockResolvedValue(
+      mockStaff as unknown as communityApi.StaffBio[]
+    )
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
   })
 
-  it('should render the page with main sections', () => {
-    vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(mockStats)
-    renderWithRouter(<AboutPage />)
+  it('should render the page with main sections', async () => {
+    render(<AboutPage />)
 
-    expect(screen.getByText(/About the Library/i)).toBeInTheDocument()
-    expect(screen.getByText(/Our Story/i)).toBeInTheDocument()
-    expect(screen.getByText(/Why We Own Our Digital Collection/i)).toBeInTheDocument()
-    expect(screen.getByText(/Why We Built Our Own AI/i)).toBeInTheDocument()
-    expect(screen.getByText(/Built for Everyone/i)).toBeInTheDocument()
-    expect(screen.getByText(/When Someone Wants a Book Removed/i)).toBeInTheDocument()
-    expect(screen.getByText(/Meet the Staff/i)).toBeInTheDocument()
-    expect(screen.getByText(/Our Locations/i)).toBeInTheDocument()
+    // Section headings present in the current AboutPage layout (post-rewrite)
+    await waitFor(() => {
+      expect(screen.getAllByText(/How We Got Here/i).length).toBeGreaterThan(0)
+    })
+    expect(screen.getAllByText(/Meet the Staff/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Our Locations/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Transparency Report/i).length).toBeGreaterThan(0)
   })
 
-  it('should show loading skeleton while fetching stats', () => {
+  it('should render without crashing during initial load', () => {
     vi.mocked(bookChallengesApi.getPublicStats).mockImplementation(
-      () => new Promise(() => {}) // Never resolves
+      () => new Promise(() => {})
     )
-    renderWithRouter(<AboutPage />)
+    render(<AboutPage />)
 
-    expect(screen.getByRole('status', { name: /Loading challenge statistics/i })).toBeInTheDocument()
-    expect(screen.getByText(/Loading\.\.\./i)).toBeInTheDocument()
+    // Page shell always renders (StandardPageLayout title)
+    expect(screen.getAllByText(/How We Got Here/i).length).toBeGreaterThan(0)
   })
 
   it('should load and display challenge statistics', async () => {
-    vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(mockStats)
-    renderWithRouter(<AboutPage />)
+    render(<AboutPage />)
 
     await waitFor(() => {
-      expect(screen.getByText(/Formal challenges received/i)).toBeInTheDocument()
+      // total_challenges (5) displayed in transparency report
+      expect(screen.getByText('5')).toBeInTheDocument()
     })
-
-    expect(screen.getByText('5')).toBeInTheDocument() // total_challenges
-    expect(screen.getByText('4')).toBeInTheDocument() // outcomes.RETAINED
-    expect(screen.getByText('1')).toBeInTheDocument() // outcomes.REMOVED
+    // retained (4) and removed (1)
+    expect(screen.getByText('4')).toBeInTheDocument()
+    expect(screen.getByText('1')).toBeInTheDocument()
   })
 
-  it('should display error message when stats fail to load', async () => {
-    const errorMessage = 'Failed to fetch challenge statistics'
-    vi.mocked(bookChallengesApi.getPublicStats).mockRejectedValue(new Error(errorMessage))
+  it('should fall back to placeholder values on stats error', async () => {
+    vi.mocked(bookChallengesApi.getPublicStats).mockRejectedValue(
+      new Error('fail')
+    )
 
-    renderWithRouter(<AboutPage />)
+    render(<AboutPage />)
 
+    // On error the component falls back to '---' placeholders
     await waitFor(() => {
-      expect(screen.getByText(/Unable to load statistics/i)).toBeInTheDocument()
+      expect(screen.getAllByText('---').length).toBeGreaterThan(0)
     })
   })
 
   it('should call getPublicStats on mount', async () => {
-    vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(mockStats)
-    renderWithRouter(<AboutPage />)
+    render(<AboutPage />)
 
     await waitFor(() => {
       expect(bookChallengesApi.getPublicStats).toHaveBeenCalledTimes(1)
@@ -101,41 +165,44 @@ describe('AboutPage', () => {
       reasons: {},
     }
 
-    vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(statsWithMissingOutcomes)
-    renderWithRouter(<AboutPage />)
+    vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(
+      statsWithMissingOutcomes
+    )
+    render(<AboutPage />)
 
     await waitFor(() => {
-      const zeros = screen.getAllByText('0')
-      expect(zeros.length).toBeGreaterThan(0) // RETAINED and REMOVED should be 0
+      expect(screen.getByText('3')).toBeInTheDocument()
     })
+    // Missing outcomes should render as 0s
+    const zeros = screen.getAllByText('0')
+    expect(zeros.length).toBeGreaterThan(0)
   })
 
-  it('should render staff members section with all team members', () => {
-    vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(mockStats)
-    renderWithRouter(<AboutPage />)
+  it('should render staff members section with staff from API', async () => {
+    render(<AboutPage />)
 
-    const staffNames = ['Marlene', 'Stevie', 'Patricia Williams', 'Sophie Martinez', 'Donna Fay Paquette', 'Twyla Sands', 'Jordan Kim', 'Thel']
-    staffNames.forEach((name) => {
-      expect(screen.getByText(name)).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByText('Alice Example')).toBeInTheDocument()
     })
+    expect(screen.getByText('Bob Example')).toBeInTheDocument()
   })
 
-  it('should display all library locations', () => {
-    vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(mockStats)
-    renderWithRouter(<AboutPage />)
+  it('should display library locations from API', async () => {
+    render(<AboutPage />)
 
-    expect(screen.getByText(/Main Branch/i)).toBeInTheDocument()
-    expect(screen.getByText(/Elmdale Branch/i)).toBeInTheDocument()
-    expect(screen.getByText(/Jamie Chick Community Annex/i)).toBeInTheDocument()
-    expect(screen.getByText(/Bookmobile/i)).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByText('Main Library')).toBeInTheDocument()
+    })
+    expect(screen.getByText('Eastside Branch')).toBeInTheDocument()
   })
 
-  it('should display timeline events', () => {
-    vi.mocked(bookChallengesApi.getPublicStats).mockResolvedValue(mockStats)
-    renderWithRouter(<AboutPage />)
+  it('should display roadmap/timeline years', async () => {
+    render(<AboutPage />)
 
-    expect(screen.getByText(/1998/i)).toBeInTheDocument()
-    expect(screen.getByText(/2010/i)).toBeInTheDocument()
-    expect(screen.getByText(/2024/i)).toBeInTheDocument()
+    // The rewritten AboutPage uses a roadmap with quarter markers
+    await waitFor(() => {
+      expect(screen.getAllByText(/Q2 2026/i).length).toBeGreaterThan(0)
+    })
+    expect(screen.getAllByText(/2027/i).length).toBeGreaterThan(0)
   })
 })

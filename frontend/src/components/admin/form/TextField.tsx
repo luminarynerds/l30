@@ -1,0 +1,45 @@
+import React from 'react'
+
+export interface TextFieldProps {
+  label: string
+  value: string
+  onChange: (next: string) => void
+  type?: 'text' | 'email' | 'url' | 'password'
+  placeholder?: string
+  help?: React.ReactNode
+  disabled?: boolean
+  id?: string
+}
+
+export function TextField({
+  label,
+  value,
+  onChange,
+  type = 'text',
+  placeholder,
+  help,
+  disabled = false,
+  id,
+}: TextFieldProps): React.ReactElement {
+  const inputId = id ?? `textfield-${label.replace(/\s+/g, '-').toLowerCase()}`
+  return (
+    <div>
+      <label
+        htmlFor={inputId}
+        className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1"
+      >
+        {label}
+      </label>
+      <input
+        id={inputId}
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white disabled:opacity-50"
+      />
+      {help && <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{help}</p>}
+    </div>
+  )
+}

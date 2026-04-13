@@ -31,6 +31,9 @@ interface UpdateProfileData {
 }
 import { UnifiedAccessibilityProvider } from "../../features/accessibility/context/UnifiedAccessibilityContext"
 import { I18nProvider } from "../../i18n/I18nContext"
+import { OrganizationFeaturesProvider } from "../../contexts/OrganizationFeaturesContext"
+import { OnboardingProvider } from "../../contexts/OnboardingContext"
+import { EssentialsModeProvider } from "../../contexts/EssentialsModeContext"
 
 // Create a fresh QueryClient for each test
 function createTestQueryClient() {
@@ -296,59 +299,6 @@ const OrganizationFeaturesContext = createContext<
   OrganizationFeaturesContextType | undefined
 >(undefined)
 
-function TestOrganizationFeaturesProvider({
-  children,
-}: {
-  children: ReactNode
-}) {
-  const [features] = useState<OrganizationFeatures>({
-    id: 1,
-    gamification_enabled: true,
-    reading_programs_enabled: true,
-    board_features_enabled: true,
-    training_modules_enabled: true,
-    community_features_enabled: true,
-    email_notifications_enabled: true,
-    ernie_sightings_enabled: true,
-    cookie_of_week_enabled: true,
-    banned_books_tracking_enabled: true,
-    patron_portal_enabled: true,
-    self_checkout_enabled: true,
-    seed_library_enabled: false,
-    enabled_focus_modes: ["balanced", "quick_scan", "deep_dive"],
-    enabled_themes: ["light", "dark", "system"],
-    enabled_fonts: ["system", "dyslexia"],
-    default_daily_goal_minutes: 30,
-    max_holds_per_patron: 10,
-    max_checkouts_per_patron: 5,
-    configuration: null,
-    created_at: new Date().toISOString(),
-    updated_at: null,
-    updated_by_id: null,
-  })
-
-  const isFeatureEnabled = useCallback(
-    (featureName: keyof OrganizationFeatures): boolean => {
-      if (!features) return false
-      const value = features[featureName]
-      return typeof value === "boolean" ? value : false
-    },
-    [features]
-  )
-
-  const refetch = useCallback(async () => {
-    // Mock refetch
-  }, [])
-
-  return (
-    <OrganizationFeaturesContext.Provider
-      value={{ features, loading: false, error: null, refetch, isFeatureEnabled }}
-    >
-      {children}
-    </OrganizationFeaturesContext.Provider>
-  )
-}
-
 export function useOrganizationFeatures(): OrganizationFeaturesContextType {
   const context = useContext(OrganizationFeaturesContext)
   if (!context) {
@@ -431,9 +381,13 @@ function AllProviders({ children }: AllProvidersProps) {
           <TestAuthProvider>
             <TestPreferencesProvider>
               <TestAccessibilityProvider>
-                <TestOrganizationFeaturesProvider>
-                  {children}
-                </TestOrganizationFeaturesProvider>
+                <OrganizationFeaturesProvider>
+                  <EssentialsModeProvider>
+                    <OnboardingProvider>
+                      {children}
+                    </OnboardingProvider>
+                  </EssentialsModeProvider>
+                </OrganizationFeaturesProvider>
               </TestAccessibilityProvider>
             </TestPreferencesProvider>
           </TestAuthProvider>
@@ -448,20 +402,69 @@ interface CustomRenderOptions extends Omit<RenderOptions, "wrapper"> {
 }
 
 /**
- * Custom render function that wraps components with all providers
- * Includes MemoryRouter to avoid nested router issues
+ * Returns true if the given React element tree already contains a Router
+ * (MemoryRouter, BrowserRouter, HashRouter, etc.) anywhere near the top.
+ * Used to avoid double-wrapping with MemoryRouter in customRender, which
+ * causes the "cannot render a <Router> inside another <Router>" error.
+ *
+ * We only crawl a few levels deep (tests usually wrap with a Provider or
+ * BrowserRouter near the root).
+ */
+function hasRouter(node: unknown, depth = 0): boolean {
+  if (depth > 6 || node == null || typeof node !== "object") return false
+  const element = node as { type?: unknown; props?: { children?: unknown } }
+  const type = element.type as
+    | { displayName?: string; name?: string }
+    | string
+    | undefined
+  if (typeof type === "function" || typeof type === "object") {
+    const t = type as { displayName?: string; name?: string }
+    const name = t?.displayName || t?.name || ""
+    if (/Router$/.test(name)) return true
+  }
+  const children = element.props?.children
+  if (Array.isArray(children)) {
+    return children.some((c) => hasRouter(c, depth + 1))
+  }
+  return hasRouter(children, depth + 1)
+}
+
+/**
+ * Custom render function that wraps components with all providers.
+ * Auto-wraps with MemoryRouter unless the element already contains one.
+ * Falls back to rendering without the MemoryRouter if React Router
+ * complains about nested routers (tests that provide their own).
  */
 function customRender(ui: ReactElement, options?: CustomRenderOptions) {
   const { routerProps, ...renderOptions } = options || {}
+  const alreadyRouted = hasRouter(ui)
 
-  return render(ui, {
-    wrapper: ({ children }) => (
-      <MemoryRouter {...routerProps} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <AllProviders>{children}</AllProviders>
-      </MemoryRouter>
-    ),
-    ...renderOptions,
-  })
+  const wrapWithRouter = ({ children }: { children: ReactNode }) => (
+    <MemoryRouter
+      {...routerProps}
+      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+    >
+      <AllProviders>{children}</AllProviders>
+    </MemoryRouter>
+  )
+
+  const wrapWithoutRouter = ({ children }: { children: ReactNode }) => (
+    <AllProviders>{children}</AllProviders>
+  )
+
+  if (alreadyRouted) {
+    return render(ui, { wrapper: wrapWithoutRouter, ...renderOptions })
+  }
+
+  try {
+    return render(ui, { wrapper: wrapWithRouter, ...renderOptions })
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err)
+    if (/cannot render a .*Router.* inside another .*Router/i.test(msg)) {
+      return render(ui, { wrapper: wrapWithoutRouter, ...renderOptions })
+    }
+    throw err
+  }
 }
 
 // Re-export everything from testing-library
