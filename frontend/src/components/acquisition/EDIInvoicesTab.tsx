@@ -475,7 +475,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
           aria-modal="true"
           aria-label={t('aria.acquisition.invoiceDetail')}
         >
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div
             className="absolute inset-0 bg-black/40"
             onClick={() => setDetailInvoice(null)}
@@ -732,7 +732,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
           aria-modal="true"
           aria-label={t('aria.acquisition.disputeInvoice')}
         >
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div
             className="absolute inset-0 bg-black/40"
             onClick={() => setDisputeTarget(null)}

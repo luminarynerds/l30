@@ -130,7 +130,7 @@ function AnomaliesTab() {
     <div className="space-y-2">
       {anomalies.map((a: DownloadAnomaly) => (
         <div key={a.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div
             className="flex items-center justify-between p-4 cursor-pointer"
             onClick={() => setExpanded(expanded === a.id ? null : a.id)}

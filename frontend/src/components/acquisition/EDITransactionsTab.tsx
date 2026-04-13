@@ -480,7 +480,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
           aria-modal="true"
           aria-label={t('aria.acquisition.transactionDetails')}
         >
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div className="absolute inset-0 bg-black/40" onClick={closeDetail} />
           <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg">
             {detailLoading && !detailTransaction ? (

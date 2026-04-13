@@ -388,7 +388,7 @@ function OverviewGrid({ onSelect, currentScene }: { onSelect: (i: number) => voi
      
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => onSelect(currentScene)}>
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div role="dialog" aria-modal="true" aria-labelledby="scene-overview-title" className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto shadow-lg" onClick={(e) => e.stopPropagation()}>
         <h2 id="scene-overview-title" className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
           <Grid3X3 className="w-5 h-5 text-lsc-orange" />

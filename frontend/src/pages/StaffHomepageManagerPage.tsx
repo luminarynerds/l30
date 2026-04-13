@@ -723,7 +723,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
          
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeQlModal}>
           <FocusTrap active={qlModal} focusTrapOptions={{ escapeDeactivates: true }}>
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div
             role="dialog" aria-modal="true" aria-labelledby="ql-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
@@ -827,7 +827,7 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
          
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={closeOverrideModal}>
           <FocusTrap active={overrideModal} focusTrapOptions={{ escapeDeactivates: true }}>
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div
             role="dialog" aria-modal="true" aria-labelledby="override-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}

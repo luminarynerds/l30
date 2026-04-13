@@ -815,7 +815,7 @@ export default function RegisterPage(): React.ReactElement {
                   How would you like your library card? <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">(Optional)</span>
                 </p>
                 <div className="space-y-2">
-                  // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+                  {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
                   <label className="flex items-center p-3 border border-lsc-border dark:border-earth-700 rounded-lg cursor-pointer hover:bg-lsc-cream dark:hover:bg-lsc-dark/70 transition-colors"
                     onClick={() => setCardDelivery('print')}>
                     <input
@@ -828,7 +828,7 @@ export default function RegisterPage(): React.ReactElement {
                     />
                     <span className="ml-3 text-lsc-dark dark:text-lsc-cream">{t('register.printPhysicalCardReadyToday')}</span>
                   </label>
-                  // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+                  {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
                   <label className="flex items-center p-3 border border-lsc-border dark:border-earth-700 rounded-lg cursor-pointer hover:bg-lsc-cream dark:hover:bg-lsc-dark/70 transition-colors"
                     onClick={() => setCardDelivery('text')}>
                     <input

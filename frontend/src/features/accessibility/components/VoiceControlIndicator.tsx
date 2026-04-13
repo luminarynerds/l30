@@ -130,7 +130,7 @@ export function VoiceControlIndicator() {
       {/* Help modal */}
       {showHelp && (
         <FocusTrap active={showHelp} focusTrapOptions={{ escapeDeactivates: true }}>
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
         <div
           className="fixed inset-0 z-[10000] bg-black/50 flex items-center justify-center p-4"
           onClick={() => setShowHelp(false)}
@@ -138,7 +138,7 @@ export function VoiceControlIndicator() {
           aria-labelledby="voice-help-title"
           aria-modal="true"
         >
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div
             className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[80vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}

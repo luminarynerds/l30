@@ -219,7 +219,7 @@ export default function FederatedSearchPage() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
           onClick={() => setSelectedResult(null)}
         >
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
           <div
             className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full mx-4 shadow-lg"
             onClick={(e) => e.stopPropagation()}

@@ -86,7 +86,7 @@ export function PrintUpload() {
           className="hidden"
         />
 
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
         <div
           onClick={() => !file && fileInputRef.current?.click()}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}

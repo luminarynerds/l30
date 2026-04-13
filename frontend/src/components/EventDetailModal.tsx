@@ -391,7 +391,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
   return (
     <>
     <FocusTrap focusTrapOptions={{ allowOutsideClick: true }}>
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         role="dialog"
         aria-modal="true"
@@ -399,7 +399,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
         className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         onClick={handleBackdropClick}
       >
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
         <div className="bg-lsc-cream dark:bg-lsc-dark rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
           {/* Event Image Banner */}
           {event.image_url && !imageError ? (
