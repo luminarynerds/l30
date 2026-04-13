@@ -8,6 +8,7 @@
  * - Save button triggers API call
  */
 
+import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from '../utils/test-utils'
 import { screen, waitFor } from '@testing-library/dom'
@@ -30,11 +31,20 @@ const mockFeatures = {
 }
 
 vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
+  OrganizationFeaturesProvider: ({ children }: { children: React.ReactNode }) => children,
   useOrganizationFeatures: () => ({
     features: mockFeatures,
     loading: false,
     refetch: mockRefetch,
   }),
+}))
+
+// Mock StaffLayout to avoid deep context dependencies (useAuth from real AuthContext)
+vi.mock('@/components/staff/StaffLayout', () => ({
+  StaffLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}))
+vi.mock('../components/staff/StaffLayout', () => ({
+  StaffLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }))
 
 // Mock API client
@@ -216,14 +226,14 @@ describe('AdminSIP2SettingsPage', () => {
 
   it('should render save button', () => {
     render(<SIP2Page />)
-    expect(screen.getByText('Save SIP2 Settings')).toBeInTheDocument()
+    expect(screen.getByText('Save SIP2 Self-Checkout Settings')).toBeInTheDocument()
   })
 
   it('should call API on save', async () => {
     const user = userEvent.setup()
     render(<SIP2Page />)
 
-    await user.click(screen.getByText('Save SIP2 Settings'))
+    await user.click(screen.getByText('Save SIP2 Self-Checkout Settings'))
 
     await waitFor(() => {
       expect(mockPatch).toHaveBeenCalledWith(

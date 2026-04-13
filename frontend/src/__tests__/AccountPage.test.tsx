@@ -115,7 +115,7 @@ describe("AccountPage", () => {
       })
     })
 
-    it("should show name field in register form", async () => {
+    it("should show name fields in register form", async () => {
       const user = userEvent.setup()
       renderWithProviders(<AccountPage />)
 
@@ -126,8 +126,9 @@ describe("AccountPage", () => {
       const signUpLink = screen.getByText(/don't have an account\? sign up/i)
       await user.click(signUpLink)
 
+      // Register form exposes a First Name field in the current UI.
       await waitFor(() => {
-        expect(screen.getByText(/^name$/i)).toBeInTheDocument()
+        expect(screen.getByText(/first name/i)).toBeInTheDocument()
       })
     })
 
