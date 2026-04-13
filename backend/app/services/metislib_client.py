@@ -14,6 +14,10 @@ except ImportError:
     REDIS_AVAILABLE = False
 
 from ..core.config import get_settings
+from ..utils.circuit_breaker import (
+    circuit_breaker_manager,
+    CircuitBreakerException,
+)
 from .metislib_errors import (
     MetisLibError, MetisLibUnavailable, MetisLibTimeout,
     MetisLibNotFound, MetisLibAuthError, MetisLibValidationError
@@ -44,6 +48,15 @@ class MetisLibClient:
         self._timeout = float(settings.metislib_timeout_seconds)
         self._http_client: Optional[httpx.AsyncClient] = None
         self._redis_client: Optional[aioredis.Redis] = None
+        # Shared circuit breaker for all metislib calls. Trips open after 5
+        # consecutive infra-level failures (connection refused, timeout, 5xx)
+        # and fast-fails subsequent calls for ~30s before re-probing. 4xx
+        # responses do NOT count as failures — they are translated outside
+        # the breaker in _request() so a 404 on a stale ebook ID can't trip
+        # the whole integration.
+        self._breaker = circuit_breaker_manager.get_or_create(
+            "metislib", failure_threshold=5, recovery_timeout=30,
+        )
 
     async def _get_http_client(self) -> httpx.AsyncClient:
         if self._http_client is None or self._http_client.is_closed:
@@ -76,52 +89,44 @@ class MetisLibClient:
                 return None
         return self._redis_client
 
-    async def _request(
+    async def _http_attempt(
         self,
         method: str,
         path: str,
         *,
         params: dict | None = None,
         json_body: dict | None = None,
-        patron_hash: str | None = None,
-        patron_email: str | None = None,
+        headers: dict | None = None,
         timeout: float | None = None,
-        extra_headers: dict | None = None,
-    ) -> dict:
-        client = await self._get_http_client()
-        headers = {}
-        if patron_hash:
-            headers["X-Patron-Ref"] = patron_hash
-        if patron_email:
-            headers["X-Patron-Email"] = patron_email
-        if extra_headers:
-            headers.update(extra_headers)
+    ) -> httpx.Response:
+        """Infra layer: single conceptual HTTP call with retry.
 
+        Raises `MetisLibUnavailable` / `MetisLibTimeout` / `MetisLibError`
+        (for 5xx) on failure so the circuit breaker wrapping this method
+        records them as breaker failures. Returns the raw `Response` for
+        1xx/2xx/3xx/4xx so the caller can inspect status — in particular
+        so a 404 is NOT counted as a breaker failure.
+        """
+        client = await self._get_http_client()
         for attempt in range(MAX_RETRIES + 1):
             try:
                 response = await client.request(
                     method, path,
                     params=params,
                     json=json_body,
-                    headers=headers,
+                    headers=headers or {},
                     timeout=timeout or self._timeout,
                 )
                 if response.status_code in RETRYABLE_STATUS_CODES and attempt < MAX_RETRIES:
                     await asyncio.sleep(RETRY_DELAY)
                     continue
-
-                if response.status_code == 401 or response.status_code == 403:
-                    raise MetisLibAuthError("API key rejected", response.status_code)
-                if response.status_code == 404:
-                    raise MetisLibNotFound("Resource not found", 404)
-                if response.status_code == 400:
-                    detail = response.json().get("detail", "Validation error")
-                    raise MetisLibValidationError(str(detail), 400)
+                # 5xx is terminal infra failure (counts toward breaker)
                 if response.status_code >= 500:
-                    raise MetisLibError(f"Server error: {response.status_code}", response.status_code)
-
-                return response.json()
-
+                    raise MetisLibError(
+                        f"Server error: {response.status_code}",
+                        response.status_code,
+                    )
+                return response
             except httpx.ConnectError:
                 self._http_client = None
                 if attempt < MAX_RETRIES:
@@ -139,10 +144,60 @@ class MetisLibClient:
                     await asyncio.sleep(RETRY_DELAY)
                     continue
                 raise MetisLibTimeout("Request timed out")
-            except (MetisLibError,):
-                raise
-            except Exception as e:
-                raise MetisLibError(f"Unexpected error: {e}")
+
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: dict | None = None,
+        json_body: dict | None = None,
+        patron_hash: str | None = None,
+        patron_email: str | None = None,
+        timeout: float | None = None,
+        extra_headers: dict | None = None,
+    ) -> dict:
+        """Translation layer: routes through the circuit breaker, then
+        maps 4xx responses to typed business exceptions. 4xx exceptions
+        are raised OUTSIDE the breaker so they never trip it."""
+        headers: dict = {}
+        if patron_hash:
+            headers["X-Patron-Ref"] = patron_hash
+        if patron_email:
+            headers["X-Patron-Email"] = patron_email
+        if extra_headers:
+            headers.update(extra_headers)
+
+        try:
+            response = await self._breaker.call(
+                self._http_attempt,
+                method, path,
+                params=params,
+                json_body=json_body,
+                headers=headers,
+                timeout=timeout,
+            )
+        except CircuitBreakerException:
+            raise MetisLibUnavailable(
+                "metislib circuit breaker open — upstream marked unavailable"
+            )
+
+        # 4xx translation happens outside the breaker
+        if response.status_code in (401, 403):
+            raise MetisLibAuthError("API key rejected", response.status_code)
+        if response.status_code == 404:
+            raise MetisLibNotFound("Resource not found", 404)
+        if response.status_code == 400:
+            try:
+                detail = response.json().get("detail", "Validation error")
+            except Exception:
+                detail = "Validation error"
+            raise MetisLibValidationError(str(detail), 400)
+
+        try:
+            return response.json()
+        except Exception as e:
+            raise MetisLibError(f"Invalid JSON response: {e}")
 
     async def _cached_get(
         self, cache_key: str, path: str, *, params: dict | None = None, ttl: int = CACHE_TTL_SHORT
@@ -260,6 +315,15 @@ class MetisLibClient:
             data = await self._request("GET", "/access", patron_hash=patron_hash, params={"active": True})
             return data if isinstance(data, list) else data.get("items", [])
         except MetisLibNotFound:
+            # 404 here means metislib has no access records for this patron
+            # at all — a legitimately-empty list, not a failure. Log it at
+            # warning so a misconfigured endpoint (wrong path, bad prefix)
+            # is at least visible in operator logs rather than silently
+            # reporting "no checkouts" to every patron.
+            logger.warning(
+                "metislib GET /access?active=true returned 404 for patron %s… — serving empty list",
+                (patron_hash[:8] if patron_hash else "(none)"),
+            )
             return []
 
     # ---- Holds ----
@@ -543,6 +607,44 @@ class MetisLibClient:
             f"/marc/{ebook_id}",
             ttl=CACHE_TTL_MEDIUM,
         )
+
+    # ---- Liveness probe (for L30 /health/ready) ----
+
+    async def ping(self, timeout: float = 2.0) -> dict:
+        """Cheap upstream liveness probe for health checks.
+
+        Hits metislib's /health endpoint with a tight timeout, bypassing
+        the shared `_request` path so a probe failure doesn't compete
+        with real traffic on the shared circuit breaker. Returns a dict
+        with `ok`, `latency_ms`, and breaker state. Never raises.
+        """
+        import time as _time
+        start = _time.perf_counter()
+        try:
+            client = await self._get_http_client()
+            # /health lives at the server root, not under /api/v1, so hit
+            # the absolute URL derived from base_url's origin.
+            origin = self._base_url.split("/api/v1")[0].rstrip("/")
+            response = await client.get(
+                f"{origin}/health", timeout=timeout,
+            )
+            latency_ms = round((_time.perf_counter() - start) * 1000, 2)
+            return {
+                "ok": response.status_code == 200,
+                "status_code": response.status_code,
+                "latency_ms": latency_ms,
+                "breaker_state": self._breaker.state.value,
+                "breaker_failures": self._breaker.failure_count,
+            }
+        except Exception as e:
+            latency_ms = round((_time.perf_counter() - start) * 1000, 2)
+            return {
+                "ok": False,
+                "error": f"{type(e).__name__}: {e}",
+                "latency_ms": latency_ms,
+                "breaker_state": self._breaker.state.value,
+                "breaker_failures": self._breaker.failure_count,
+            }
 
     # ---- Cleanup ----
 

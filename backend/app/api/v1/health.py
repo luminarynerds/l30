@@ -235,6 +235,47 @@ def _check_disk() -> Dict[str, Any]:
         return {"status": "unknown", "error": str(e)}
 
 
+async def _check_metislib() -> Dict[str, Any]:
+    """Metis Library upstream liveness probe.
+
+    Deliberately returns ``degraded`` (not ``unhealthy``) on failure so
+    that a Metis outage does not cascade through L30's readiness gate
+    and cause docker/k8s to restart the container. Operators see the
+    degraded state in the dashboard; patron-facing routes that depend
+    on Metis will return 503 on their own (via MetisLibUnavailable);
+    the circuit breaker inside MetisLibClient will fast-fail subsequent
+    calls during the outage window.
+    """
+    if not settings.metislib_enabled:
+        return {"status": "disabled", "message": "METISLIB_ENABLED=false"}
+    if settings.metislib_mock:
+        return {"status": "healthy", "message": "metislib mock mode"}
+    try:
+        from ...services.metislib_client import get_metislib_client
+
+        client = get_metislib_client()
+        if not hasattr(client, "ping"):
+            return {"status": "healthy", "message": "no probe available"}
+        result = await client.ping(timeout=2.0)
+        breaker_state = result.get("breaker_state")
+        if result.get("ok"):
+            return {
+                "status": "healthy",
+                "response_time_ms": result.get("latency_ms"),
+                "breaker_state": breaker_state,
+            }
+        return {
+            "status": "degraded",
+            "response_time_ms": result.get("latency_ms"),
+            "breaker_state": breaker_state,
+            "breaker_failures": result.get("breaker_failures"),
+            "error": result.get("error") or f"HTTP {result.get('status_code')}",
+        }
+    except Exception as e:
+        logger.error("MetisLib health check failed: %s", e)
+        return {"status": "degraded", "error": str(e)}
+
+
 def _check_encryption() -> Dict[str, Any]:
     """Verify PII encryption with a canary encrypt/decrypt round-trip."""
     from ...core.encryption import (
@@ -341,6 +382,7 @@ async def readiness_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
     checks["websockets"] = _check_websockets()
     checks["disk"] = _check_disk()
     checks["encryption"] = _check_encryption()
+    checks["metislib"] = await _check_metislib()
 
     overall = _overall_status(checks)
 
@@ -422,6 +464,7 @@ async def detailed_health_check(
     checks["websockets"] = _check_websockets()
     checks["disk"] = _check_disk()
     checks["encryption"] = _check_encryption()
+    checks["metislib"] = await _check_metislib()
 
     # Email safeguard stats
     try:
@@ -536,6 +579,9 @@ async def health_dashboard(
 
     # --- Encryption ---
     checks["encryption"] = _check_encryption()
+
+    # --- MetisLib upstream ---
+    checks["metislib"] = await _check_metislib()
 
     overall = _overall_status(checks)
     uptime_seconds = round(time.monotonic() - _app_start_time, 1)
