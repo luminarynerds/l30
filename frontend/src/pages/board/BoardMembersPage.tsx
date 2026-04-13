@@ -95,7 +95,7 @@ export default function BoardMembersPage() {
         <div>
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board of Trustees</h1>
           <p className="text-earth-600 dark:text-earth-200 mt-2 max-w-2xl">
-            The L30 Community Library is governed by a Board of Trustees who
+            The L/30 Community Library is governed by a Board of Trustees who
             volunteer their time to oversee library operations and ensure the
             library serves our community effectively.
           </p>
