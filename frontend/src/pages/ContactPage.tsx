@@ -135,17 +135,15 @@ export default function ContactPage(): React.ReactElement {
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.address')}</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-            123 Main Street<br />
-            Our Town, SN<br />
-            12345
+            Contact us at{' '}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+            >
+              {CONTACT_EMAIL}
+            </a>{' '}
+            for mailing information.
           </p>
-          {/* Map Placeholder */}
-          <div className="mt-4 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center border-2 border-dashed border-lsc-border dark:border-earth-700">
-            <div className="text-center">
-              <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70 mx-auto mb-1" />
-              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('contact.map')}</span>
-            </div>
-          </div>
         </div>
       </section>
 

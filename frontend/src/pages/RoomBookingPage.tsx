@@ -766,7 +766,7 @@ export default function RoomBookingPage() {
               Questions about room reservations?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-              Contact the front desk at <strong>(555) 123-4567</strong> or visit us in person at <strong>123 Main Street</strong>.
+              Contact us at <a href="mailto:howdy@l30.org" className="text-lsc-orange hover:underline font-semibold">howdy@l30.org</a> for help with room reservations.
             </p>
             <a href="/contact" className="text-lsc-orange hover:text-lsc-orange/80 font-semibold">
               Contact us &rarr;
