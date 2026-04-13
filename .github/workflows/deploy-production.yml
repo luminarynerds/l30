@@ -101,7 +101,7 @@ jobs:
     if: always() && (needs.backup-database.result == 'success' || needs.backup-database.result == 'skipped')
     environment:
       name: ${{ inputs.environment }}
-      url: https://littleschitt.com
+      url: https://l30.org
 
     steps:
       - name: Checkout repository
@@ -197,8 +197,8 @@ jobs:
             echo "Running smoke tests..."
 
             # Test public endpoints
-            curl -f https://littleschitt.com/api/v1/health || exit 1
-            curl -f https://littleschitt.com/ || exit 1
+            curl -f https://l30.org/api/v1/health || exit 1
+            curl -f https://l30.org/ || exit 1
 
             echo "Smoke tests passed!"
           EOF

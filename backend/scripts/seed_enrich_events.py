@@ -327,7 +327,7 @@ def build_events() -> list[dict]:
     events.append({
         "title": "Summer Reading Kickoff Party",
         "description": "Celebrate the start of our Summer Reading Program! Face painting, balloon animals, "
-                      "live music by the Littleschitt Community Band, free ice cream, and sign-ups for "
+                      "live music by the L30 Community Band, free ice cream, and sign-ups for "
                       "reading challenges for all ages. Outdoor event on the library lawn.",
         "start_time": sr_dt,
         "end_time": sr_dt + timedelta(hours=4),
@@ -477,7 +477,7 @@ def build_events() -> list[dict]:
 
     # --- Local History Lectures ---
     history_talks = [
-        ("Local History: The Founding of Littleschitt", "Historian Doris Wayland traces the origins of our town from its 1847 founding to incorporation."),
+        ("Local History: The Founding of L30", "Historian Doris Wayland traces the origins of our town from its 1847 founding to incorporation."),
         ("Local History: Railroad Days", "Explore the golden age of rail travel through our region with rare photographs and maps."),
     ]
     for title, desc in history_talks:
@@ -870,16 +870,16 @@ def build_users(existing_emails: set[str]) -> list[dict]:
         return fn, ln
 
     cities = [
-        ("123 Main St", "Littleschitt", "IL", "61234"),
-        ("456 Oak Ave", "Littleschitt", "IL", "61234"),
-        ("789 Elm Dr", "Littleschitt", "IL", "61234"),
-        ("321 Maple Ln", "Littleschitt", "IL", "61235"),
+        ("123 Main St", "L30", "IL", "61234"),
+        ("456 Oak Ave", "L30", "IL", "61234"),
+        ("789 Elm Dr", "L30", "IL", "61234"),
+        ("321 Maple Ln", "L30", "IL", "61235"),
         ("654 Birch Ct", "Elmdale", "IL", "61240"),
         ("987 Pine Rd", "Riverside", "IL", "61250"),
-        ("147 Cedar Way", "Littleschitt", "IL", "61234"),
-        ("258 Walnut St", "Littleschitt", "IL", "61234"),
-        ("369 Spruce Ave", "Littleschitt", "IL", "61234"),
-        ("111 Park Blvd", "Littleschitt", "IL", "61234"),
+        ("147 Cedar Way", "L30", "IL", "61234"),
+        ("258 Walnut St", "L30", "IL", "61234"),
+        ("369 Spruce Ave", "L30", "IL", "61234"),
+        ("111 Park Blvd", "L30", "IL", "61234"),
     ]
 
     # 50 PATRON users

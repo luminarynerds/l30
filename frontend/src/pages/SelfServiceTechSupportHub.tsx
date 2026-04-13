@@ -378,7 +378,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
             Still Need Help?
           </h2>
           <p className="text-lsc-dark dark:text-lsc-cream mb-6 max-w-2xl mx-auto">
-            Our trained tech support staff are here when you need them. We offer drop-in help, appointments, and phone support.
+            Our trained tech support staff are here when you need them. We offer drop-in help and appointments.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
@@ -387,12 +387,6 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
             >
               Contact Human Support
             </Link>
-            <a
-              href="tel:(555) 867-5309"
-              className="px-8 py-3 bg-lsc-white hover:bg-lsc-white text-lsc-orange rounded-xl font-medium transition-colors"
-            >
-              Call Tech Help Hotline
-            </a>
           </div>
         </div>
       </div>

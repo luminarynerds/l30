@@ -18,13 +18,13 @@ export const INDIE_EMAIL = 'indie@l30.org'
 export const EVENTS_EMAIL = 'events@l30.org'
 
 // Phone
-export const CONTACT_PHONE = '(555) 867-5309'
+export const CONTACT_PHONE = ''
 
 // Support phone
-export const SUPPORT_PHONE = '(555) 867-5309'
+export const SUPPORT_PHONE = ''
 
 // Library address
-export const LIBRARY_ADDRESS = '1234 Main Street'
-export const LIBRARY_CITY = "Schitt's Creek"
-export const LIBRARY_STATE = 'ON'
-export const LIBRARY_ZIP = 'K0L 1T0'
+export const LIBRARY_ADDRESS = ''
+export const LIBRARY_CITY = ''
+export const LIBRARY_STATE = ''
+export const LIBRARY_ZIP = ''

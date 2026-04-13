@@ -21,7 +21,7 @@ Embed on "How It Works" page. Captions, no narration.
 ## Scene 2: Patron Browses the Catalog (0:12–0:25)
 **Caption:** "228 titles. Public domain classics. Indie originals."
 
-1. Switch to browser → https://littleschitt.com/ebooks
+1. Switch to browser → https://l30.org/ebooks
 2. Show the Digital Library page — Featured carousel, Trending section
 3. Click the filter: "Indie" — catalog filters to indie ebooks only
 4. Type "Venetians" in search → results narrow to "The Venetians" by M.E. Braddon
@@ -73,14 +73,14 @@ Embed on "How It Works" page. Captions, no narration.
 | Step | URL | Notes |
 |------|-----|-------|
 | OPDS feed | `https://metislib.com/api/v1/opds/catalog` | In Palace Project app |
-| Ebooks catalog | `https://littleschitt.com/ebooks` | Hero + featured + trending |
-| Search result | `https://littleschitt.com/ebooks?q=Venetians` | Live-filters as you type |
-| Ebook detail (open access) | `https://littleschitt.com/ebooks/1` | The Venetians — has cover, 8 copies |
-| Indie ebook (with cover) | `https://littleschitt.com/indie/book/the-quiet-ones-4` | Use this, NOT /ebooks/109 (no cover) |
-| Author profile | `https://littleschitt.com/indie/author/amara-osei` | Name-only slug works! |
-| Indie landing | `https://littleschitt.com/indie` | Featured book + staff picks |
-| Author dashboard | `https://littleschitt.com/indie/dashboard` | Auth required |
-| Author earnings | `https://littleschitt.com/indie/earnings` | Auth required |
+| Ebooks catalog | `https://l30.org/ebooks` | Hero + featured + trending |
+| Search result | `https://l30.org/ebooks?q=Venetians` | Live-filters as you type |
+| Ebook detail (open access) | `https://l30.org/ebooks/1` | The Venetians — has cover, 8 copies |
+| Indie ebook (with cover) | `https://l30.org/indie/book/the-quiet-ones-4` | Use this, NOT /ebooks/109 (no cover) |
+| Author profile | `https://l30.org/indie/author/amara-osei` | Name-only slug works! |
+| Indie landing | `https://l30.org/indie` | Featured book + staff picks |
+| Author dashboard | `https://l30.org/indie/dashboard` | Auth required |
+| Author earnings | `https://l30.org/indie/earnings` | Auth required |
 
 ### Visual quality notes from Chrome walkthrough (Apr 6)
 - `/ebooks` — **Polished**. No issues.

@@ -714,7 +714,7 @@ async def seed_batch_operations(session: AsyncSession) -> bool:
         va = vol_app_ids
         refs = [
             (va[0] if len(va) > 0 else va[0], "Margaret Chen", "Former supervisor",
-             "m.chen@littleschittcreek.gov", "555-0142",
+             "m.chen@l30.org", "555-0142",
              _dt("2026-03-01 13:00:00+00"), _dt("2026-03-03 18:22:00+00"),
              "Excellent volunteer. Very reliable, always on time. Great with the public. Highly recommend."),
             (va[0] if len(va) > 0 else va[0], "Robert Fitzgerald", "Colleague",

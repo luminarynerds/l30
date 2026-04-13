@@ -1,8 +1,8 @@
-# L30 — Little Schitt Creek Regional Library System: Comprehensive Project Report
+# L30 — L30 Library: Comprehensive Project Report
 
 ## 1. What L30 Is
 
-L30 is a free, open-source **Integrated Library System (ILS)** built for public libraries. The reference deployment serves the fictional "Little Schitt Creek Regional Library." The codebase was co-authored with Claude (Anthropic) as an AI pair programmer — the philosophy being: AI builds the foundation quickly, then experienced developers audit, refine, and harden it for real library adoption.
+L30 is a free, open-source **Integrated Library System (ILS)** built for public libraries. The reference deployment serves the fictional "L30 Library." The codebase was co-authored with Claude (Anthropic) as an AI pair programmer — the philosophy being: AI builds the foundation quickly, then experienced developers audit, refine, and harden it for real library adoption.
 
 - **Version**: 0.1.0
 - **Domain**: librarians.cloud

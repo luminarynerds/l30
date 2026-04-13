@@ -65,18 +65,18 @@ async def _get_index_html() -> str:
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="L30 Community Library" />
+<meta name="description" content="L30 Library" />
 <title>L/30 - Community Library</title>
-<meta property="og:site_name" content="L30 Community Library">
+<meta property="og:site_name" content="L30 Library">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://littleschitt.com/">
+<meta property="og:url" content="https://l30.org/">
 <meta property="og:title" content="L/30 - Community Library">
 <meta property="og:description" content="Search the catalog, reserve a room, check your holds, find events.">
-<meta property="og:image" content="https://littleschitt.com/og-image.png">
+<meta property="og:image" content="https://l30.org/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="L/30 - Community Library">
 <meta name="twitter:description" content="Search the catalog, reserve a room, check your holds, find events.">
-<meta name="twitter:image" content="https://littleschitt.com/og-image.png">
+<meta name="twitter:image" content="https://l30.org/og-image.png">
 </head>
 <body><div id="root"></div></body>
 </html>"""
@@ -107,12 +107,12 @@ async def _inject_meta(title: str, description: str, image: Optional[str] = None
         f'twitter:description" content="{_escape(description)}"',
     )
     html = html.replace(
-        'name="description" content="L30 Community Library - Search the catalog, reserve a room, check your holds, find events."',
+        'name="description" content="L30 Library - Search the catalog, reserve a room, check your holds, find events."',
         f'name="description" content="{_escape(description)}"',
     )
     if image:
         html = html.replace(
-            'og:image" content="https://littleschitt.com/og-image.png"',
+            'og:image" content="https://l30.org/og-image.png"',
             f'og:image" content="{_escape(image)}"',
         )
     return html
@@ -151,7 +151,7 @@ async def seo_ebook_detail(ebook_id: int, db: AsyncSession = Depends(get_db)):
             client = get_metislib_client()
             data = await client.get_ebook(ebook_id)
             title = f"{data.get('title', 'Ebook')} by {data.get('author_name', 'Unknown')} | L30 Library"
-            desc = (data.get("description") or f"Borrow {data.get('title', 'this ebook')} from L30 Community Library.")[:200]
+            desc = (data.get("description") or f"Borrow {data.get('title', 'this ebook')} from L30 Library.")[:200]
             image = data.get("cover_url")
             return HTMLResponse(await _inject_meta(title, desc, image))
         except MetisLibError:
@@ -171,7 +171,7 @@ async def seo_book_detail(slug: str, db: AsyncSession = Depends(get_db)):
 
     author_name = ebook.author.pen_name if ebook.author else "Unknown"
     title = f"{ebook.title} by {author_name} | L30 Library"
-    desc = (ebook.description or f"Borrow {ebook.title} from L30 Community Library.")[:200]
+    desc = (ebook.description or f"Borrow {ebook.title} from L30 Library.")[:200]
     image = ebook.cover_url
 
     return HTMLResponse(await _inject_meta(title, desc, image))

@@ -1,4 +1,4 @@
-# robots.txt for L30 Community Library
+# robots.txt for L30 Library
 # https://www.robotstxt.org/
 
 # Allow all major search engine crawlers
@@ -55,4 +55,4 @@ Disallow: /events?*
 Disallow: /learn/catalog?*
 
 # Sitemap location
-Sitemap: https://littleschitt.com/sitemap.xml
+Sitemap: https://l30.org/sitemap.xml

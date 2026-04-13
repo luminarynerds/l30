@@ -10,7 +10,6 @@ import {
   Building2,
   HandHeart,
   Mail,
-  Phone,
   CreditCard,
   Banknote,
   CircleDollarSign,
@@ -45,8 +44,8 @@ export default function DonatePage(): React.ReactElement {
       amount: '$25',
       description: t('donate.perfectForShowingYourSupport'),
       benefits: [
-        'Recognition on our donor wall',
-        'Quarterly newsletter',
+        'Personal thank-you letter',
+        "Name listed in our annual report (if you'd like)",
       ],
       icon: <Heart className="w-6 h-6" />,
     },
@@ -56,8 +55,7 @@ export default function DonatePage(): React.ReactElement {
       description: t('donate.helpUsExpandOurCollection'),
       benefits: [
         'All Friend benefits',
-        'Invitation to donor appreciation events',
-        'Early access to program registration',
+        'Quarterly email updates on what your gift funded',
       ],
       icon: <BookOpen className="w-6 h-6" />,
     },
@@ -67,8 +65,7 @@ export default function DonatePage(): React.ReactElement {
       description: t('donate.makeAMeaningfulImpact'),
       benefits: [
         'All Supporter benefits',
-        'Name on a bookplate in a new book',
-        'Private library tour',
+        'Early notice of new programs and collections',
       ],
       icon: <Gift className="w-6 h-6" />,
     },
@@ -78,9 +75,8 @@ export default function DonatePage(): React.ReactElement {
       description: 'Transform our community',
       benefits: [
         'All Patron benefits',
-        'Recognition at annual gala',
-        'Meet with library director',
-        'Input on collection development',
+        'Invitation to annual community appreciation event',
+        'Direct line to giving@l30.org for program input',
       ],
       icon: <HandHeart className="w-6 h-6" />,
     },
@@ -93,29 +89,29 @@ export default function DonatePage(): React.ReactElement {
       icon: <Feather className="w-6 h-6" />,
     },
     {
-      title: 'Children\'s Programs',
+      title: t('donate.childrensPrograms', "Children's Programs"),
       description: t('donate.fundStorytimeSessionsSummerReading'),
       icon: <Baby className="w-6 h-6" />,
     },
     {
-      title: 'Technology Access',
+      title: t('donate.technologyAccess', 'Technology Access'),
       description: t('donate.supportPublicComputerAccessWifi'),
       icon: <Laptop className="w-6 h-6" />,
     },
     {
-      title: 'Collection Expansion',
+      title: t('donate.collectionExpansion', 'Collection Expansion'),
       description: t('donate.helpUsAddNewBooks'),
       icon: <BookOpen className="w-6 h-6" />,
     },
     {
-      title: 'Community Events',
+      title: t('donate.communityEvents', 'Community Events'),
       description: t('donate.enableAuthorVisitsWorkshopsBook'),
       icon: <Users className="w-6 h-6" />,
     },
   ], [t])
   return (
     <StandardPageLayout
-      title="Support Your Library"
+      title={t('donate.supportYourLibrary', 'Support Your Library')}
       subtitle={t('donate.yourGenerosityHelpsUsServe')}
       icon={Heart}
     >
@@ -129,13 +125,9 @@ export default function DonatePage(): React.ReactElement {
           <div>
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.whyYourSupportMatters')}</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              While the library receives public funding, donations allow us to go beyond the basics-expanding our collection, offering more programs, and serving more people. As a 501(c)(3) nonprofit, all donations are tax-deductible.
+              While the library receives public funding, donations allow us to go beyond the basics—expanding our collection, offering more programs, and serving more people.
             </p>
             <div className="flex flex-wrap gap-4 text-sm">
-              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
-                <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
-                <span>Tax-deductible</span>
-              </div>
               <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
                 <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
                 <span>100% stays local</span>
@@ -152,7 +144,7 @@ export default function DonatePage(): React.ReactElement {
       {/* Donation Tiers */}
       <section>
         <h2 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream mb-6 text-center">
-          Giving Levels
+          {t('donate.givingLevels', 'Giving Levels')}
         </h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {donationTiers.map((tier) => (
@@ -188,7 +180,7 @@ export default function DonatePage(): React.ReactElement {
       {/* How to Donate */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
-          How to Donate
+          {t('donate.howToDonate', 'How to Donate')}
         </h2>
         <div className="grid md:grid-cols-3 gap-6">
           {/* Online */}
@@ -196,17 +188,18 @@ export default function DonatePage(): React.ReactElement {
             <div className="w-10 h-10 rounded-full bg-lsc-white dark:bg-earth-800 flex items-center justify-center mb-4">
               <CreditCard aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Online</h3>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.online', 'Online')}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              Make a secure online donation using credit card, debit card, or PayPal. One-time or monthly giving options available.
+              {t('donate.onlineDescription', "We're finalizing our online giving platform. In the meantime, please email us to make a gift.")}
             </p>
-            <button
-              onClick={() => window.open('https://littleschitt.com/donate', '_blank', 'noopener,noreferrer')}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors text-sm"
+            <span
+              title="Online giving isn't live yet — please email giving@l30.org to make a gift."
+              aria-disabled="true"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white font-medium rounded-xl text-sm cursor-not-allowed"
             >
               <Heart aria-hidden="true" className="w-4 h-4" />
-              Donate Now
-            </button>
+              {t('donate.onlineDonationsComingSoon', 'Online donations coming soon')}
+            </span>
           </div>
 
           {/* By Mail */}
@@ -214,14 +207,10 @@ export default function DonatePage(): React.ReactElement {
             <div className="w-10 h-10 rounded-full bg-lsc-white dark:bg-earth-800 flex items-center justify-center mb-4">
               <Mail aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">By Mail</h3>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.byMail', 'By Mail')}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              Send a check payable to "L30 Library Foundation" to:
+              {t('donate.byMailDescription', 'Contact us at giving@l30.org for mailing information.')}
             </p>
-            <address className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 not-italic">
-              123 Main Street<br />
-              Our Town, SN 12345
-            </address>
           </div>
 
           {/* In Person */}
@@ -229,15 +218,15 @@ export default function DonatePage(): React.ReactElement {
             <div className="w-10 h-10 rounded-full bg-lsc-white dark:bg-earth-800 flex items-center justify-center mb-4">
               <Building2 aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">In Person</h3>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.inPerson', 'In Person')}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              Visit the circulation desk during library hours to make a donation by cash, check, or card.
+              {t('donate.inPersonDescription', 'Visit the circulation desk during library hours to make a donation by cash, check, or card.')}
             </p>
             <Link
               to="/contact"
               className="text-sm text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange font-medium"
             >
-              View hours & location
+              {t('donate.viewHoursAndLocation', 'View hours & location')}
             </Link>
           </div>
         </div>
@@ -246,15 +235,15 @@ export default function DonatePage(): React.ReactElement {
       {/* Impact Areas */}
       <section>
         <h2 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream mb-2 text-center">
-          Where Your Donation Goes
+          {t('donate.whereYourDonationGoes', 'Where Your Donation Goes')}
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-6 max-w-2xl mx-auto">
-          Choose to direct your gift to a specific area, or let us use it where it's needed most.
+          {t('donate.whereYourDonationGoesSubheading', "Choose to direct your gift to a specific area, or let us use it where it's needed most.")}
         </p>
         <div className="grid md:grid-cols-2 gap-6">
-          {impactAreas.map((area) => (
+          {impactAreas.map((area, index) => (
             <div
-              key={area.title}
+              key={index}
               className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm flex gap-4"
             >
               <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light">
@@ -276,61 +265,61 @@ export default function DonatePage(): React.ReactElement {
       {/* Other Ways to Give */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
-          Other Ways to Give
+          {t('donate.otherWaysToGive', 'Other Ways to Give')}
         </h2>
         <div className="grid md:grid-cols-2 gap-6">
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
               <Heart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Memorial & Honor Gifts</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.memorialAndHonorGifts', 'Memorial & Honor Gifts')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              Celebrate a loved one with a gift in their name. We'll place a bookplate in a new book and notify the honoree or family. A meaningful way to support the library while honoring someone special.
+              {t('donate.memorialAndHonorGiftsDescription', "Celebrate a loved one with a gift in their name. We'll place a bookplate in a new book and notify the honoree or family. A meaningful way to support the library while honoring someone special.")}
             </p>
           </div>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
               <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Fund-a-Book</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.fundABook', 'Fund-a-Book')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              Sponsor a specific book for the collection — $25-50 adds a new title with a bookplate in your name. Great for birthdays, retirements, or just because you think everyone should read it.
+              {t('donate.fundABookDescription', 'Sponsor a specific book for the collection — $25-50 adds a new title with a bookplate in your name. Great for birthdays, retirements, or just because you think everyone should read it.')}
             </p>
           </div>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
               <Banknote aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Planned Giving</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.plannedGiving', 'Planned Giving')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              Include the library in your will or estate plan to leave a lasting legacy for future generations. Contact us to discuss options.
+              {t('donate.plannedGivingDescription', 'Include the library in your will or estate plan to leave a lasting legacy for future generations. Contact us to discuss options.')}
             </p>
           </div>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
               <Gift aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">In-Kind Donations</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.inKindDonations', 'In-Kind Donations')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              Donate gently used books, technology equipment, or supplies. Please call ahead to confirm we can accept your items.
+              {t('donate.inKindDonationsDescription', 'Donate gently used books, technology equipment, or supplies. Please call ahead to confirm we can accept your items.')}
             </p>
           </div>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
               <Users aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Corporate Sponsorship</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.corporateSponsorship', 'Corporate Sponsorship')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              Partner with us to sponsor programs, events, or facility improvements. We offer recognition opportunities at various levels.
+              {t('donate.corporateSponsorshipDescription', 'Partner with us to sponsor programs, events, or facility improvements. We offer recognition opportunities at various levels.')}
             </p>
           </div>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-5">
             <div className="flex items-center gap-3 mb-3">
               <HandHeart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Volunteer</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('donate.volunteer', 'Volunteer')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              Give the gift of time! Help with shelving, programs, events, or special projects. Your time makes a real difference.
+              {t('donate.volunteerDescription', 'Give the gift of time! Help with shelving, programs, events, or special projects. Your time makes a real difference.')}
             </p>
           </div>
         </div>
@@ -362,19 +351,12 @@ export default function DonatePage(): React.ReactElement {
       <section className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-earth-800 dark:to-earth-800 rounded-xl p-6">
         <div className="text-center max-w-2xl mx-auto">
           <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-4">
-            Questions About Giving?
+            {t('donate.questionsAboutGiving', 'Questions About Giving?')}
           </h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-            We're happy to discuss giving options, memorial gifts, matching programs, or any other questions you have.
+            {t('donate.questionsAboutGivingBody', "We're happy to discuss giving options, memorial gifts, matching programs, or any other questions you have.")}
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a
-              href="tel:5558675309"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
-            >
-              <Phone aria-hidden="true" className="w-4 h-4" />
-              (555) 867-5309
-            </a>
+          <div className="flex items-center justify-center">
             <a
               href={`mailto:${GIVING_EMAIL}`}
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
@@ -390,10 +372,10 @@ export default function DonatePage(): React.ReactElement {
       <section className="text-center py-6">
         <Heart aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-4" />
         <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-2">
-          Thank You for Your Support
+          {t('donate.thankYouForYourSupport', 'Thank You for Your Support')}
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto">
-          Every gift, no matter the size, helps us continue serving our community. We are grateful for your generosity.
+          {t('donate.thankYouBody', 'Every gift, no matter the size, helps us continue serving our community. We are grateful for your generosity.')}
         </p>
       </section>
     </StandardPageLayout>

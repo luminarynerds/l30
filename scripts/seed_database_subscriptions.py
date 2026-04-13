@@ -64,7 +64,7 @@ class DatabaseSubscriptionSeeder:
         proxy = ProxyConfiguration(
             name="Library EZproxy",
             proxy_type=ProxyType.EZPROXY.value,
-            ezproxy_base_url="https://proxy.littleschitt.com",
+            ezproxy_base_url="https://proxy.l30.org",
             ezproxy_login_path="/login",
             ezproxy_url_param="url",
             onsite_ip_ranges=["192.168.1.0/24", "10.0.0.0/8"],

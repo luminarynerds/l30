@@ -282,7 +282,7 @@ export const ERROR_MESSAGES = {
   loadFailed: {
     title: 'Unable to load this right now',
     message: 'This is usually a temporary issue. Try refreshing the page.',
-    suggestion: 'If the problem continues, please call (555) 867-5309 for help.',
+    suggestion: 'If the problem continues, please stop by the library for help.',
   },
   saveFailed: {
     title: 'Couldn\'t save your changes',
@@ -319,18 +319,18 @@ export const ERROR_MESSAGES = {
 export const BRAND_ERROR_MESSAGES = {
   // Network and connectivity errors
   network: {
-    offline: "It looks like we've lost our connection. Here's what you can try:\n1. Check that your WiFi or internet is connected\n2. Refresh the page\n3. Wait a moment and try again\n\nIf you're still having trouble, give us a call at (555) 867-5309 - we're happy to help!",
+    offline: "It looks like we've lost our connection. Here's what you can try:\n1. Check that your WiFi or internet is connected\n2. Refresh the page\n3. Wait a moment and try again\n\nIf you're still having trouble, stop by the library — we're happy to help!",
     timeout: "This is taking longer than expected. The library's servers might be busy right now. Would you mind trying again in a moment?",
-    serverUnavailable: "Our system is taking a quick break right now. We're working on it! Please try again in a few minutes. If you need immediate assistance, call us at (555) 867-5309.",
+    serverUnavailable: "Our system is taking a quick break right now. We're working on it! Please try again in a few minutes.",
   },
 
   // Authentication errors
   auth: {
     loginFailed: "Hmm, we couldn't find that combination. Double-check your email and password? If you've forgotten your password, the 'Forgot Password' link can help you get back in.",
     cardLoginFailed: "We couldn't match that library card and PIN. Take a moment to double-check both - your card number starts with L30 followed by 6 digits (like L30123456).",
-    registrationFailed: "We weren't able to create your account just yet. This usually happens when:\n- The email address is already in use\n- The password doesn't meet our requirements\n- There's a connection hiccup\n\nGive it another try, and if it's still not working, we're here to help at (555) 867-5309.",
+    registrationFailed: "We weren't able to create your account just yet. This usually happens when:\n- The email address is already in use\n- The password doesn't meet our requirements\n- There's a connection hiccup\n\nGive it another try, and if it's still not working, stop by the library — we're here to help.",
     sessionExpired: "Your session has timed out for security. No worries - just sign in again and you'll be right back where you were!",
-    accountLocked: "For your security, we've temporarily locked this account after several login attempts. You can try again in 30 minutes, or call us at (555) 867-5309 and we'll help sort it out.",
+    accountLocked: "For your security, we've temporarily locked this account after several login attempts. You can try again in 30 minutes, or stop by the library and we'll help sort it out.",
     rateLimited: "Whoa, that's a lot of attempts! Let's take a 5-minute breather, then try again. If you're having trouble remembering your password, the 'Forgot Password' link is there for you.",
     invalidCredentials: "Hmm, we couldn't find that combination. Double-check your email and password? If you've forgotten your password, the 'Forgot Password' link can help you get back in.",
   },
@@ -354,9 +354,9 @@ export const BRAND_ERROR_MESSAGES = {
 
   // Fallback messages
   fallback: {
-    generic: "We ran into an unexpected issue. Please try again, and if it keeps happening, let us know at (555) 867-5309.",
+    generic: "We ran into an unexpected issue. Please try again, and if it keeps happening, let us know next time you stop by the library.",
     tryAgain: "That didn't work as expected. Mind giving it another try?",
-    contactSupport: "If you're still having trouble, we're here to help! Call us at (555) 867-5309 or stop by the library.",
+    contactSupport: "If you're still having trouble, we're here to help! Stop by the library and we'll sort it out together.",
   },
 } as const
 
@@ -388,7 +388,7 @@ export const VALIDATION_MESSAGES = {
     passwordMismatch: "Those passwords don't match. Try typing them both again?",
     libraryCard: "Library card numbers look like L30 followed by 6 digits - for example, L30123456. Check your physical card!",
     pin: "PINs are 4 to 6 digits, numbers only - like 1234 or 123456",
-    phone: "That phone number doesn't look quite right. Try a format like (555) 867-5309",
+    phone: "That phone number doesn't look quite right. Please double-check and try again.",
     url: "That URL doesn't look quite right. Make sure it starts with http:// or https://",
     date: "That date doesn't look quite right. Please check the format.",
     number: "Please enter a valid number here",

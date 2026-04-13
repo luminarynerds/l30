@@ -20,7 +20,7 @@ export const facilitiesCategory: FAQCategory = {
           <p className="font-medium">How to book:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Online through our <Link to="/events" className="text-lsc-orange hover:underline">Events page</Link></li>
-            <li>Call <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a></li>
+            <li>Stop by the front desk</li>
           </ul>
           <p className="font-medium mt-4">Cost:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">

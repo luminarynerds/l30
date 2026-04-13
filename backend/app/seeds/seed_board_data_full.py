@@ -152,7 +152,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                  default_meeting_location, min_members, max_members, quorum_requirement, is_public,
                  public_description, created_at, updated_at)
                 VALUES (:name, :ctype, 'active', :description, :responsibilities, :responsibilities, :schedule,
-                        'Little Schitt Public Library', :min_members, :max_members, :quorum, true, :description, :now, :now)
+                        'L30 Library', :min_members, :max_members, :quorum, true, :description, :now, :now)
             """), {
                 "name": name,
                 "ctype": ctype,
@@ -263,7 +263,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                 (meeting_type, title, description, scheduled_date, start_time, end_time, location,
                  is_virtual, notice_status, is_cancelled, quorum_met, minutes_approved, created_at, updated_at)
                 VALUES ('regular', :title, 'Regular monthly board meeting', :scheduled, :start, :end,
-                        'Little Schitt Public Library, Main Conference Room', false, 'published', false, true, :minutes_approved, :now, :now)
+                        'L30 Library, Main Conference Room', false, 'published', false, true, :minutes_approved, :now, :now)
             """), {
                 "title": mtg["title"],
                 "scheduled": mtg["scheduled"],
@@ -640,7 +640,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
         resolutions_data = [
             ("RES-2024-001", "FY2025 Budget Adoption", "Budget",
              "WHEREAS the Board Finance Committee has thoroughly reviewed the proposed FY2025 budget;",
-             "RESOLVED that the Little Schitt Public Library Board of Trustees adopts the FY2025 budget as presented, with a total appropriation of $2,400,000.",
+             "RESOLVED that the L30 Library Board of Trustees adopts the FY2025 budget as presented, with a total appropriation of $2,400,000.",
              "Annual budget approved with 5% increase for digital services expansion and staff compensation."),
 
             ("RES-2024-002", "Strategic Plan Endorsement", "Policy",

@@ -67,7 +67,7 @@ def staff_user():
     """Create a test staff user."""
     return User(
         id=1,
-        email="staff@littleschittcreek.lib",
+        email="staff@l30.org",
         first_name="Jane",
         last_name="Librarian",
         password_hash="hashed",

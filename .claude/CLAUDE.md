@@ -1,4 +1,4 @@
-# L30 - Little Schitt Creek Library System
+# L30 - L30 Library
 
 ## Stack
 - **Backend**: Python 3.11+ / FastAPI / SQLAlchemy / asyncpg / pgvector
@@ -22,7 +22,7 @@
 ## Deployment
 - Server: ssh stacks -> /opt/l30
 - Deploy: docker compose -f docker-compose.prod.yml up -d --build
-- Domain: littleschitt.com (alias: librarians.cloud)
+- Domain: l30.org (alias: librarians.cloud)
 
 ## Conventions
 - Error handling: Sentry (not console.error/warn) in frontend

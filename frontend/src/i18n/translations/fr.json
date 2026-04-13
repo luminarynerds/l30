@@ -1867,7 +1867,7 @@
     "collapseSectionsDesc": "Gardez les sections du pied de page réduites jusqu'à ce que vous les développiez",
     "contact": "Contact",
     "contactUs": "Nous contacter",
-    "copyright": "© 2026 Little Schitt Creek Regional Library. Tous droits réservés.",
+    "copyright": "© 2026 L30 Library. Tous droits réservés.",
     "days": {
       "friday": "Vendredi",
       "monday": "Lundi",
@@ -5301,7 +5301,7 @@
     "staffLookupPatronIdBy": "STAFF_LOOKUP patron_id=4821 by=staff_jsmith reason=&quot;checkout&quot;",
     "adminExportTypeQuotReading": "ADMIN_EXPORT type=&quot;reading_history&quot; patron_id=4821",
     "adminExportTypeQuotReading2": "ADMIN_EXPORT type=&quot;reading_history&quot; patron_id=4821",
-    "builtForLittleSchittCreek": "Built for L30"
+    "builtForL30": "Built for L30"
   },
   "boardTreasurerDashboard": {
     "youDonTHavePermission": "You don't have permission to access this page.",
@@ -7906,7 +7906,7 @@
       "eventDetailsAndWhatTo": "Détails de l'événement et à quoi s'attendre..."
     },
     "footer": {
-      "littleSchittCreekRegionalLibrary": "Bibliothèque communautaire L30"
+      "l30Library": "Bibliothèque communautaire L30"
     },
     "guidanceComponentsExample": {
       "whyRemoveYourPersonalData": "Pourquoi supprimer vos données personnelles?",
@@ -7946,7 +7946,7 @@
     "layout": {
       "chatEmailOrCallFor": "Clavardez, envoyez un courriel ou appelez pour de l'aide à la recherche",
       "browseAndBorrowDigitalBooks": "Parcourir et emprunter des livres numériques",
-      "littleSchittCreekRegionalLibrary": "Bibliothèque communautaire L30",
+      "l30Library": "Bibliothèque communautaire L30",
       "focusTunnelIsOn": "Le tunnel de concentration est activé.",
       "thisNarrowsPageWidthTo": "Cela réduit la largeur de la page pour minimiser les distractions.",
       "turnOff": "Désactiver"

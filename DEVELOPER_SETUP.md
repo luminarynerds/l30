@@ -103,13 +103,13 @@ Production uses docker-compose.prod.yml with:
 - Pinned container names (l30-backend, l30-frontend, etc.)
 - Pinned volume names (l30_postgres_data, etc.)
 - Resource limits and security settings
-- Host nginx on the server proxies littleschitt.com to container port 8080
+- Host nginx on the server proxies l30.org to container port 8080
 
 Do not use docker-compose.prod.yml for local development. The default docker-compose.yml is configured for local use.
 
 ## Primary Domain
 
-The production site is at littleschitt.com. A second domain (librarians.cloud) also resolves to the same application, left over from testing.
+The production site is at l30.org. A second domain (librarians.cloud) also resolves to the same application, left over from testing.
 
 ## Repository
 

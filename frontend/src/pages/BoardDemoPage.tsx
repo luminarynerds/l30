@@ -428,7 +428,7 @@ function WelcomeScene() {
     <div className="space-y-8">
       <div className="text-center space-y-4">
         <h2 className="text-4xl font-bold text-earth-900 dark:text-earth-50">
-          L30 Community Library System
+          L30 Library System
         </h2>
         <p className="text-xl text-earth-600 dark:text-earth-300 max-w-2xl mx-auto">
           A modern library platform built for our community&mdash;by people who understand what a small town library means.
@@ -1149,7 +1149,7 @@ function WowScene() {
       gradient: 'from-blue-400 to-cyan-500',
     },
     {
-      title: t('boardDemo.builtForLittleSchittCreek'),
+      title: t('boardDemo.builtForL30'),
       detail: 'This isn\'t a generic system configured for our library. It was built knowing our patrons, our collection, our values.',
       icon: Heart,
       gradient: 'from-green-400 to-emerald-500',

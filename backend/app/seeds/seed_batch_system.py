@@ -591,7 +591,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding proxy_configurations...")
         proxies = [
-            ("EZproxy Main", "ezproxy", "https://ezproxy.littleschitt.com", "/login", "url", True, True,
+            ("EZproxy Main", "ezproxy", "https://ezproxy.l30.org", "/login", "url", True, True,
              True, False, "Primary EZproxy for database access"),
             ("In-Library Direct", "direct", None, None, None, False, True,
              False, True, "Direct access from library IP ranges"),

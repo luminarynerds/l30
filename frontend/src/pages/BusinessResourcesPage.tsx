@@ -556,7 +556,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               <h3 className="font-semibold text-earth-800 dark:text-lsc-orange-light/80 mb-2">{t('businessResources.needHelpGettingStarted')}</h3>
               <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
                 Our reference librarians can help you navigate these databases and find the information you need.
-                Stop by the reference desk or call (555) 867-5309 for assistance.
+                Stop by the reference desk for assistance.
               </p>
             </div>
             <ResourceGrid resources={researchDatabases} />
@@ -569,7 +569,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Career Services Hours</h3>
               <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
                 Career counseling available Tuesday-Thursday, 10 AM - 4 PM. Walk-ins welcome, appointments preferred.
-                Call (555) 867-5309 or stop by the reference desk to schedule.
+                Stop by the reference desk to schedule.
               </p>
             </div>
             <ResourceGrid resources={careerServices} />
@@ -634,7 +634,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">{t('businessResources.freeTaxPreparationVita')}</h3>
               <p className="text-green-700 dark:text-green-300 text-sm">
                 Volunteer Income Tax Assistance available February 1 - April 15. Free tax preparation for qualifying individuals.
-                Appointments required - call (555) 867-5309 starting January 15.
+                Appointments required - stop by the reference desk starting January 15.
               </p>
             </div>
             <ResourceGrid resources={financialLiteracy} />
@@ -717,7 +717,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                 <div>
                   <h4 className="font-medium text-lsc-dark dark:text-earth-300 mb-2">How to Book</h4>
                   <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
-                    <li>- Call (555) 867-5309 to reserve</li>
+                    <li>- Stop by the front desk to reserve</li>
                     <li>- Book up to 2 weeks in advance</li>
                     <li>- Walk-ins welcome based on availability</li>
                     <li>- Valid library card required for booking</li>
@@ -827,7 +827,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                   No upcoming business workshops scheduled.
                 </p>
                 <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
-                  Check back soon or contact us at (555) 867-5309 for more information.
+                  Check back soon or stop by the reference desk for more information.
                 </p>
               </div>
             )}

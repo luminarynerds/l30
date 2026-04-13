@@ -1,7 +1,7 @@
 [project]
 name = "l30-library"
 version = "0.1.0"
-description = "Little Schitt Creek Library System"
+description = "L30 Library"
 requires-python = ">=3.11"
 # Security Update (2026-02-15): Minimum versions updated to address 12 CVEs
 # - cryptography>=46.0.5, pillow>=12.1.1, python-multipart>=0.0.22

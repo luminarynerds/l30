@@ -2,7 +2,7 @@
 
 **Date:** 2026-04-05
 **Method:** Simulated 5 patron personas testing frontend routes and backend API endpoints
-**Site:** https://littleschitt.com (tested via localhost:8081 frontend, localhost:8000 backend)
+**Site:** https://l30.org (tested via localhost:8081 frontend, localhost:8000 backend)
 
 ---
 

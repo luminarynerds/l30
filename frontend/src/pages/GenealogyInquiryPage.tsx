@@ -352,7 +352,6 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
                 value={formData.phone}
                 onChange={handleChange}
                 className={inputClass}
-                placeholder={t('placeholder.escalationModal.5558675309')}
               />
             </div>
           </div>

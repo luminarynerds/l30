@@ -239,7 +239,7 @@ def gen_value(col, enums, fks, tbl, idx):
     if name in ("address", "street", "location"):
         return esc(f"{100 + idx} Main St", ml)
     if name in ("city",):
-        return esc("Little Schitt Creek", ml)
+        return esc("L30", ml)
     if name in ("state", "province"):
         return esc("ON", ml)
     if name in ("zip", "zip_code", "postal_code"):

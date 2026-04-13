@@ -148,7 +148,7 @@ services:
       - EMBEDDING_DIMENSION=${EMBEDDING_DIMENSION:-768}
       - WORKERS=1
       - RATE_LIMIT_ENABLED=true
-      - TRUSTED_HOSTS=littleschitt.com,librarians.cloud,localhost,l30-nginx
+      - TRUSTED_HOSTS=l30.org,librarians.cloud,localhost,l30-nginx
       - API_DOCS_ENABLED=false
       - SEARCH_ENGINE=${SEARCH_ENGINE:-postgresql}
       - ELASTICSEARCH_ENABLED=false
@@ -258,7 +258,7 @@ services:
       - l30_nginx_cache:/var/cache/nginx
       - /opt/l30/media:/usr/share/nginx/media:ro
     environment:
-      - DOMAIN=${DOMAIN:-littleschitt.com}
+      - DOMAIN=${DOMAIN:-l30.org}
       - API_BACKEND=http://l30-backend:8000
       - FRONTEND_BACKEND=http://l30-frontend:80
     depends_on:

@@ -1,7 +1,7 @@
 # Accessibility Conformance Statement
 
-**L30 Community Library Digital Services**
-littleschitt.com | librarians.cloud
+**L30 Library Digital Services**
+l30.org | librarians.cloud
 
 **Date of Assessment:** April 4, 2026
 **Standard:** Web Content Accessibility Guidelines (WCAG) 2.1 Level AA
@@ -11,7 +11,7 @@ littleschitt.com | librarians.cloud
 
 ## 1. Scope
 
-This statement covers the public-facing website and patron portal of the L30 Community Library digital platform, including:
+This statement covers the public-facing website and patron portal of the L30 Library digital platform, including:
 
 - Public catalog and search
 - Patron account management
@@ -97,7 +97,7 @@ If we cannot resolve the issue immediately, we will provide an explanation of ou
 
 ## 6. Commitment
 
-L30 Community Library is committed to digital equity and inclusive access. We continuously evaluate and improve our platform's accessibility through automated testing, manual audits, and community feedback. This statement will be updated as remediation milestones are completed.
+L30 Library is committed to digital equity and inclusive access. We continuously evaluate and improve our platform's accessibility through automated testing, manual audits, and community feedback. This statement will be updated as remediation milestones are completed.
 
 ---
 

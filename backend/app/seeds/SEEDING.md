@@ -1,6 +1,6 @@
 # Database Seeding Guide
 
-Little Schitt Creek Regional Library System - Bootstrap Data Initialization
+L30 Library - Bootstrap Data Initialization
 
 ## Overview
 
@@ -35,7 +35,7 @@ The seeding system provides a robust, idempotent way to initialize the database 
 
 ### Library System
 - **Code**: LSCRL
-- **Name**: Little Schitt Creek Regional Library
+- **Name**: L30 Library
 - **Location**: Schitt Creek, ON, Canada
 
 ### Regions (3 total)
@@ -196,9 +196,9 @@ Second run: Detects existing system, skips creation, logs "already exists"
 ### Standard Run
 ```
 ============================================================
-Little Schitt Creek Regional Library - Bootstrap Seeding
+L30 Library - Bootstrap Seeding
 ============================================================
-INFO: Creating library system 'Little Schitt Creek Regional Library'
+INFO: Creating library system 'L30 Library'
 INFO: Creating system-wide settings
 INFO: Creating region: Main City
 INFO: Creating region: Northern Suburbs
@@ -219,9 +219,9 @@ Bootstrap Seeding Summary:
 ### Idempotent Run (Already Seeded)
 ```
 ============================================================
-Little Schitt Creek Regional Library - Bootstrap Seeding
+L30 Library - Bootstrap Seeding
 ============================================================
-INFO: Library system 'Little Schitt Creek Regional Library' already exists
+INFO: Library system 'L30 Library' already exists
 ============================================================
 Bootstrap Seeding Summary:
   Library Systems: 0
@@ -234,10 +234,10 @@ Bootstrap Seeding Summary:
 ### Dry-Run Mode
 ```
 ============================================================
-Little Schitt Creek Regional Library - Bootstrap Seeding
+L30 Library - Bootstrap Seeding
 ============================================================
 WARNING: DRY RUN MODE - No changes will be committed
-INFO: Creating library system 'Little Schitt Creek Regional Library'
+INFO: Creating library system 'L30 Library'
 ...
 DRY RUN: Changes rolled back (not committed)
 ============================================================

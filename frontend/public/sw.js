@@ -9,7 +9,7 @@ function setApiBaseFromUrl(url) {
   return API_BASE;
 }
 /**
- * Service Worker for L30 Community Library
+ * Service Worker for L30 Library
  *
  * Provides offline capability for the circulation desk with:
  * - Cache-first strategy for static assets
@@ -817,7 +817,7 @@ function createOfflineFallbackResponse() {
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Offline - Little Schitt Creek Library</title>
+      <title>Offline - L30 Library</title>
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {

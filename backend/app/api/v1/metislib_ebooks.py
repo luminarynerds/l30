@@ -276,7 +276,7 @@ async def overflow_purchase(
 
     title = ebook.get("title", f"Ebook #{ebook_id}")
     author = ebook.get("author_name", ebook.get("author", ""))
-    hosts = settings.trusted_hosts.split(",") if settings.trusted_hosts else ["littleschitt.com"]
+    hosts = settings.trusted_hosts.split(",") if settings.trusted_hosts else ["l30.org"]
     base_url = f"https://{hosts[0].strip()}"
 
     service = OverflowPurchaseService(db)
