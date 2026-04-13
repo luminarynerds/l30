@@ -1,16 +1,25 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 
+export interface ConfigurationSectionChange<T> {
+  before: T[keyof T]
+  after: T[keyof T]
+}
+
 export interface UseConfigurationSectionResult<T> {
   value: T
+  initialValue: T
   setValue: React.Dispatch<React.SetStateAction<T>>
   setField: <K extends keyof T>(field: K, fieldValue: T[K]) => void
   loading: boolean
   saving: boolean
-  save: (reason?: string) => Promise<void>
+  dirty: boolean
+  changedFields: Partial<Record<keyof T, ConfigurationSectionChange<T>>>
+  save: (reason?: string, overridePayload?: Partial<Record<string, unknown>>) => Promise<void>
+  reset: () => void
 }
 
 /**
@@ -18,8 +27,12 @@ export interface UseConfigurationSectionResult<T> {
  * from the shared OrganizationFeatures context, merges with provided
  * defaults, and patches back via `PATCH /organization-features` on save.
  *
- * Replaces the hand-rolled useState + useEffect + handleSave pattern that
- * lived in most /staff/admin/* settings pages.
+ * Tracks the initial (hydrated) value and exposes `dirty` + `changedFields`
+ * so consumers can render diff UIs and disable save when clean.
+ *
+ * `save(reason, overridePayload)` lets the caller pass extra keys that get
+ * merged into the outgoing `configuration` object — used by consumers that
+ * persist audit history alongside their section.
  */
 export function useConfigurationSection<T extends Record<string, unknown>>(
   key: string,
@@ -28,6 +41,7 @@ export function useConfigurationSection<T extends Record<string, unknown>>(
 ): UseConfigurationSectionResult<T> {
   const { features, loading, refetch } = useOrganizationFeatures()
   const [value, setValue] = useState<T>(defaults)
+  const [initialValue, setInitialValue] = useState<T>(defaults)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -35,9 +49,9 @@ export function useConfigurationSection<T extends Record<string, unknown>>(
     const stored = (features.configuration as Record<string, unknown>)[key] as
       | Partial<T>
       | undefined
-    if (stored) {
-      setValue({ ...defaults, ...stored })
-    }
+    const hydrated = stored ? { ...defaults, ...stored } : defaults
+    setValue(hydrated)
+    setInitialValue(hydrated)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [features, key])
 
@@ -48,19 +62,33 @@ export function useConfigurationSection<T extends Record<string, unknown>>(
     [],
   )
 
+  const changedFields = useMemo(() => {
+    const changes: Partial<Record<keyof T, ConfigurationSectionChange<T>>> = {}
+    for (const key of Object.keys(value) as Array<keyof T>) {
+      if (value[key] !== initialValue[key]) {
+        changes[key] = { before: initialValue[key], after: value[key] }
+      }
+    }
+    return changes
+  }, [value, initialValue])
+
+  const dirty = Object.keys(changedFields).length > 0
+
   const save = useCallback(
-    async (reason?: string) => {
+    async (reason?: string, overridePayload?: Partial<Record<string, unknown>>) => {
       try {
         setSaving(true)
         const payload = {
           configuration: {
             ...((features?.configuration as Record<string, unknown>) || {}),
             [key]: value,
+            ...(overridePayload || {}),
           },
           reason: reason || options?.defaultReason || `Admin update via ${key} settings UI`,
         }
         await api.patch(`${API_BASE}/organization-features`, payload)
         await refetch()
+        setInitialValue(value)
         toast.success(options?.successMessage || 'Settings updated')
       } catch (error: unknown) {
         const err = error as { response?: { data?: { detail?: string } } }
@@ -76,5 +104,20 @@ export function useConfigurationSection<T extends Record<string, unknown>>(
     [features, key, value, refetch, options],
   )
 
-  return { value, setValue, setField, loading, saving, save }
+  const reset = useCallback(() => {
+    setValue(initialValue)
+  }, [initialValue])
+
+  return {
+    value,
+    initialValue,
+    setValue,
+    setField,
+    loading,
+    saving,
+    dirty,
+    changedFields,
+    save,
+    reset,
+  }
 }
