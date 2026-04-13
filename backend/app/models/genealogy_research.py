@@ -241,7 +241,7 @@ class ProjectCollaborator(Base):
     id = Column(Integer, primary_key=True, index=True)
     project_id = Column(Integer, ForeignKey("genealogy_research_projects.id", ondelete="CASCADE"), nullable=False, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    role = Column(Enum(ProjectRole), nullable=False, default=ProjectRole.VIEWER)
+    role = Column(Enum(ProjectRole, values_callable=lambda x: [m.value for m in x]), nullable=False, default=ProjectRole.VIEWER)
 
     # Collaboration metadata
     invited_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
@@ -301,7 +301,7 @@ class GenealogyPerson(Base):
     death_place_lng = Column(Float, nullable=True)
 
     # Demographics
-    gender = Column(Enum(PersonGender), nullable=True, index=True)
+    gender = Column(Enum(PersonGender, values_callable=lambda x: [m.value for m in x]), nullable=True, index=True)
     is_living = Column(Boolean, default=False, index=True)
 
     # Biographical info
@@ -356,7 +356,7 @@ class FamilyRelationship(Base):
 
     person1_id = Column(Integer, ForeignKey("genealogy_persons.id", ondelete="CASCADE"), nullable=False)
     person2_id = Column(Integer, ForeignKey("genealogy_persons.id", ondelete="CASCADE"), nullable=False)
-    relationship_type = Column(Enum(RelationshipType), nullable=False, index=True)
+    relationship_type = Column(Enum(RelationshipType, values_callable=lambda x: [m.value for m in x]), nullable=False, index=True)
 
     # For spouse relationships
     marriage_date = Column(String(100), nullable=True)
@@ -404,7 +404,7 @@ class GenealogyDocument(Base):
     # Document metadata
     title = Column(String(500), nullable=False, index=True)
     description = Column(Text, nullable=True)
-    document_type = Column(Enum(DocumentType), nullable=False, index=True)
+    document_type = Column(Enum(DocumentType, values_callable=lambda x: [m.value for m in x]), nullable=False, index=True)
     source_repository = Column(String(500), nullable=True)  # Where the original is held
     source_citation = Column(Text, nullable=True)  # Formal citation
 
@@ -426,7 +426,7 @@ class GenealogyDocument(Base):
     document_location = Column(String(500), nullable=True)
 
     # Processing status
-    status = Column(Enum(DocumentStatus), default=DocumentStatus.UPLOADED, index=True)
+    status = Column(Enum(DocumentStatus, values_callable=lambda x: [m.value for m in x]), default=DocumentStatus.UPLOADED, index=True)
 
     # Annotations stored as JSON
     annotations = Column(Text, nullable=True)  # JSON: [{x, y, w, h, label, text}]
@@ -494,7 +494,7 @@ class TimelineEvent(Base):
     person_id = Column(Integer, ForeignKey("genealogy_persons.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Event details
-    event_type = Column(Enum(TimelineEventType), nullable=False, index=True)
+    event_type = Column(Enum(TimelineEventType, values_callable=lambda x: [m.value for m in x]), nullable=False, index=True)
     title = Column(String(500), nullable=False)
     description = Column(Text, nullable=True)
 
@@ -551,7 +551,7 @@ class ResearchNote(Base):
     # Note content
     title = Column(String(500), nullable=False)
     content = Column(Text, nullable=False)
-    note_type = Column(Enum(ResearchNoteType), nullable=False, index=True)
+    note_type = Column(Enum(ResearchNoteType, values_callable=lambda x: [m.value for m in x]), nullable=False, index=True)
 
     # Linked entities (optional)
     person_id = Column(Integer, ForeignKey("genealogy_persons.id", ondelete="SET NULL"), nullable=True, index=True)
@@ -610,7 +610,7 @@ class RecordLink(Base):
     matched_fields = Column(Text, nullable=True)  # JSON: {"name": 0.95, "date": 0.80}
 
     # Status
-    status = Column(Enum(RecordLinkStatus), default=RecordLinkStatus.SUGGESTED, index=True)
+    status = Column(Enum(RecordLinkStatus, values_callable=lambda x: [m.value for m in x]), default=RecordLinkStatus.SUGGESTED, index=True)
     reviewed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     reviewer_notes = Column(Text, nullable=True)
@@ -649,7 +649,7 @@ class DNAProfile(Base):
     project_id = Column(Integer, ForeignKey("genealogy_research_projects.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Test information
-    test_type = Column(Enum(DNATestType), nullable=False, index=True)
+    test_type = Column(Enum(DNATestType, values_callable=lambda x: [m.value for m in x]), nullable=False, index=True)
     testing_company = Column(String(255), nullable=True)  # AncestryDNA, 23andMe, etc.
     kit_number = Column(String(100), nullable=True)
     test_date = Column(Date, nullable=True)
@@ -703,7 +703,7 @@ class DNAMatch(Base):
     confidence_level = Column(Float, nullable=True)  # 0.0-1.0
 
     # Status
-    status = Column(Enum(DNAMatchStatus), default=DNAMatchStatus.NEW, index=True)
+    status = Column(Enum(DNAMatchStatus, values_callable=lambda x: [m.value for m in x]), default=DNAMatchStatus.NEW, index=True)
     notes = Column(Text, nullable=True)
 
     # Timestamps, server_default=func.now())
@@ -734,13 +734,13 @@ class ResearchGuidanceSuggestion(Base):
     person_id = Column(Integer, ForeignKey("genealogy_persons.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Suggestion details
-    suggestion_type = Column(Enum(ResearchGuidanceType), nullable=False, index=True)
+    suggestion_type = Column(Enum(ResearchGuidanceType, values_callable=lambda x: [m.value for m in x]), nullable=False, index=True)
     title = Column(String(500), nullable=False)
     description = Column(Text, nullable=False)
     rationale = Column(Text, nullable=True)  # Why this was suggested
 
     # Actionable details
-    suggested_database = Column(Enum(ExternalDatabaseSource), nullable=True)
+    suggested_database = Column(Enum(ExternalDatabaseSource, values_callable=lambda x: [m.value for m in x]), nullable=True)
     suggested_record_type = Column(String(100), nullable=True)
     suggested_search_terms = Column(Text, nullable=True)  # JSON array
     suggested_location = Column(String(500), nullable=True)
@@ -786,7 +786,7 @@ class ExternalRecordReference(Base):
     document_id = Column(Integer, ForeignKey("genealogy_documents.id", ondelete="CASCADE"), nullable=True)
 
     # External reference details
-    source = Column(Enum(ExternalDatabaseSource), nullable=False)
+    source = Column(Enum(ExternalDatabaseSource, values_callable=lambda x: [m.value for m in x]), nullable=False)
     external_id = Column(String(500), nullable=False, index=True)  # ID in the external system
     external_url = Column(String(1000), nullable=True)
     record_title = Column(String(500), nullable=True)

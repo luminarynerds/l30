@@ -69,7 +69,7 @@ class GenealogyInquiry(Base):
     preferred_contact = Column(String(20), default="email")  # email, phone, either
 
     # Research details
-    research_topic = Column(Enum(ResearchTopics), nullable=False, index=True)
+    research_topic = Column(Enum(ResearchTopics, values_callable=lambda x: [m.value for m in x]), nullable=False, index=True)
     description = Column(Text, nullable=False)
     current_challenges = Column(Text, nullable=True)
 
@@ -105,7 +105,7 @@ class GenealogyTrainingCourse(Base):
     # Course info
     title = Column(String(255), nullable=False, index=True)
     description = Column(Text, nullable=False)
-    difficulty_level = Column(Enum(CourseLevel), nullable=False, index=True)
+    difficulty_level = Column(Enum(CourseLevel, values_callable=lambda x: [m.value for m in x]), nullable=False, index=True)
     duration_minutes = Column(Integer, nullable=False)  # e.g., 30, 45, 60
 
     # Schedule

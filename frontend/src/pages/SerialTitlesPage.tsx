@@ -47,8 +47,8 @@ export default function SerialTitlesPage(): React.ReactElement {
     listSerialTitles({
       page,
       per_page: PER_PAGE,
-      search: search || undefined,
-      is_active: activeFilter === 'all' ? undefined : activeFilter === 'active',
+      ...(search ? { search } : {}),
+      ...(activeFilter !== 'all' ? { is_active: activeFilter === 'active' } : {}),
     })
       .then((res) => {
         if (cancelled) return

@@ -123,7 +123,7 @@ class GutenbergDownload(Base):
     book_id = Column(Integer, ForeignKey("gutenberg_books.id", ondelete="CASCADE"), nullable=False)
 
     # Format that was downloaded
-    format = Column(Enum(GutenbergFormat), nullable=False)
+    format = Column(Enum(GutenbergFormat, values_callable=lambda x: [m.value for m in x]), nullable=False)
 
     # Timestamp
     downloaded_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

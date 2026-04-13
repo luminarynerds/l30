@@ -60,7 +60,7 @@ class LibriVoxAudiobook(Base):
     language = Column(String(100), nullable=True)
 
     # Recording info
-    book_type = Column(Enum(LibriVoxBookType), default=LibriVoxBookType.SOLO, nullable=False)
+    book_type = Column(Enum(LibriVoxBookType, values_callable=lambda x: [m.value for m in x]), default=LibriVoxBookType.SOLO, nullable=False)
     total_time = Column(String(20), nullable=True)  # e.g. "12:34:56"
     num_sections = Column(Integer, default=0, nullable=False)
 

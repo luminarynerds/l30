@@ -234,7 +234,6 @@ async def list_requests(
             patron_name_on_request=r.patron_name_on_request,
             legal_review_status=r.legal_review_status,
             workflow_status=r.workflow_status,
-            created_at=r.created_at,
         )
         for r in requests
     ]

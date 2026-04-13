@@ -184,7 +184,7 @@ class DmcaService:
 
     async def get_pending_notices(self, db: AsyncSession, page: int = 1, per_page: int = 20, status: str | None = None) -> tuple[list, int]:
         if status:
-            status_filter = DmcaNotice.status == status.upper()
+            status_filter = DmcaNotice.status == status
         else:
             status_filter = DmcaNotice.status.in_([DmcaNoticeStatus.PENDING, DmcaNoticeStatus.UNDER_REVIEW])
         count_result = await db.execute(
