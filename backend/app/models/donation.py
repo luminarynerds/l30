@@ -47,7 +47,7 @@ class DonationRecord(Base, TimestampMixin):
 
     # Workflow
     status = Column(
-        Enum(DonationStatus, name="donation_status"),
+        Enum(DonationStatus, name="donation_status", values_callable=lambda x: [m.value for m in x]),
         nullable=False,
         default=DonationStatus.PENDING,
     )
