@@ -16,4 +16,11 @@ export type { HealthChipProps, HealthStatus } from './HealthChip'
 export { FormModal } from './FormModal'
 export type { FormModalProps } from './FormModal'
 
+export { CrudTable } from './CrudTable'
+export type {
+  CrudTableProps,
+  CrudTableColumn,
+  CrudTableAction,
+} from './CrudTable'
+
 export * from './form'
