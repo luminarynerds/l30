@@ -128,26 +128,63 @@ const mockROI = {
 // Auth Mock Setup
 // ============================================================================
 
-// Default: staff user (has access)
-let mockAuthUser: Record<string, unknown> | null = {
-  id: 1,
-  email: 'staff@library.org',
-  role: 'STAFF',
-}
-
-vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({
-    user: mockAuthUser,
-    token: 'test-token',
-    isLoading: false,
-    isAuthenticated: true,
-    login: vi.fn(),
-    register: vi.fn(),
-    logout: vi.fn(),
-    updateProfile: vi.fn(),
-    refreshUser: vi.fn(),
-  }),
+// Default: staff user (has access). Hoisted so vi.mock factory can use it.
+const authState = vi.hoisted(() => ({
+  user: { id: 1, email: 'staff@library.org', role: 'staff' } as Record<string, unknown> | null,
 }))
+// Backwards-compat alias the tests already use
+let mockAuthUser: Record<string, unknown> | null = authState.user
+
+vi.mock('@/contexts/AuthContext', async () => {
+  const React = await import('react')
+  return {
+    useAuth: () => ({
+      user: authState.user,
+      token: 'test-token',
+      isLoading: false,
+      isAuthenticated: true,
+      sessionExpired: false,
+      clearSessionExpired: vi.fn(),
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+      updateProfile: vi.fn(),
+      refreshUser: vi.fn(),
+      showTimeoutWarning: false,
+      timeoutSeconds: 120,
+      dismissTimeoutWarning: vi.fn(),
+      extendSession: vi.fn(),
+      getSessionDuration: vi.fn(() => null),
+    }),
+    AuthProvider: ({ children }: { children: React.ReactNode }) =>
+      React.createElement(React.Fragment, null, children),
+  }
+})
+vi.mock('../../contexts/AuthContext', async () => {
+  const React = await import('react')
+  return {
+    useAuth: () => ({
+      user: authState.user,
+      token: 'test-token',
+      isLoading: false,
+      isAuthenticated: true,
+      sessionExpired: false,
+      clearSessionExpired: vi.fn(),
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+      updateProfile: vi.fn(),
+      refreshUser: vi.fn(),
+      showTimeoutWarning: false,
+      timeoutSeconds: 120,
+      dismissTimeoutWarning: vi.fn(),
+      extendSession: vi.fn(),
+      getSessionDuration: vi.fn(() => null),
+    }),
+    AuthProvider: ({ children }: { children: React.ReactNode }) =>
+      React.createElement(React.Fragment, null, children),
+  }
+})
 
 // ============================================================================
 // Tests
@@ -158,7 +195,7 @@ describe('AttendanceTrackingPage', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mockAuthUser = { id: 1, email: 'staff@library.org', role: 'STAFF' }
+    authState.user = { id: 1, email: 'staff@library.org', role: 'staff' }
     queryClient = new QueryClient({
       defaultOptions: {
         queries: { retry: false },
@@ -177,7 +214,7 @@ describe('AttendanceTrackingPage', () => {
 
   describe('Access Control', () => {
     it('should deny access to patrons', () => {
-      mockAuthUser = { id: 1, email: 'patron@example.com', role: 'PATRON' }
+      authState.user = { id: 1, email: 'patron@example.com', role: 'patron' }
 
       render(
         <QueryClientProvider client={queryClient}>
@@ -185,11 +222,11 @@ describe('AttendanceTrackingPage', () => {
         </QueryClientProvider>
       )
 
-      expect(screen.getByText(/Access Denied/i)).toBeInTheDocument()
+      expect(screen.getByText(/Staff-Only Area/i)).toBeInTheDocument()
     })
 
     it('should allow access to staff', () => {
-      mockAuthUser = { id: 1, email: 'staff@library.org', role: 'STAFF' }
+      authState.user = { id: 1, email: 'staff@library.org', role: 'staff' }
 
       render(
         <QueryClientProvider client={queryClient}>
@@ -201,7 +238,7 @@ describe('AttendanceTrackingPage', () => {
     })
 
     it('should allow access to admins', () => {
-      mockAuthUser = { id: 1, email: 'admin@library.org', role: 'ADMIN' }
+      authState.user = { id: 1, email: 'admin@library.org', role: 'admin' }
 
       render(
         <QueryClientProvider client={queryClient}>
@@ -213,7 +250,7 @@ describe('AttendanceTrackingPage', () => {
     })
 
     it('should deny access when not logged in', () => {
-      mockAuthUser = null
+      authState.user = null
 
       render(
         <QueryClientProvider client={queryClient}>
@@ -221,7 +258,7 @@ describe('AttendanceTrackingPage', () => {
         </QueryClientProvider>
       )
 
-      expect(screen.getByText(/Access Denied/i)).toBeInTheDocument()
+      expect(screen.getByText(/Staff-Only Area/i)).toBeInTheDocument()
     })
   })
 
@@ -273,10 +310,12 @@ describe('AttendanceTrackingPage', () => {
 
   describe('Tab Navigation', () => {
     it('should switch to Sessions tab on click', async () => {
-      mockFetch.mockResolvedValue({
+      mockFetch.mockImplementation((url: string) => Promise.resolve({
         ok: true,
-        json: async () => mockSessionsList,
-      })
+        json: async () => /sessions/.test(url) && !/dashboard/.test(url)
+          ? mockSessionsList
+          : mockDashboard,
+      }))
 
       const user = userEvent.setup()
 
@@ -310,10 +349,10 @@ describe('AttendanceTrackingPage', () => {
     })
 
     it('should switch to Trends & ROI tab on click', async () => {
-      mockFetch.mockResolvedValue({
+      mockFetch.mockImplementation((url: string) => Promise.resolve({
         ok: true,
-        json: async () => mockROI,
-      })
+        json: async () => /roi/.test(url) ? mockROI : mockDashboard,
+      }))
 
       const user = userEvent.setup()
 
@@ -414,13 +453,12 @@ describe('AttendanceTrackingPage', () => {
 
   describe('Sessions Tab', () => {
     it('should show empty state when no sessions exist', async () => {
-      mockFetch.mockResolvedValue({
+      mockFetch.mockImplementation((url: string) => Promise.resolve({
         ok: true,
-        json: async () => ({
-          data: [],
-          pagination: { page: 1, per_page: 20, total: 0, total_pages: 0, has_next: false, has_previous: false },
-        }),
-      })
+        json: async () => /sessions/.test(url) && !/dashboard/.test(url)
+          ? { data: [], pagination: { page: 1, per_page: 20, total: 0, total_pages: 0, has_next: false, has_previous: false } }
+          : mockDashboard,
+      }))
 
       const user = userEvent.setup()
 
@@ -459,10 +497,12 @@ describe('AttendanceTrackingPage', () => {
     })
 
     it('should have status filter dropdown', async () => {
-      mockFetch.mockResolvedValue({
+      mockFetch.mockImplementation((url: string) => Promise.resolve({
         ok: true,
-        json: async () => mockSessionsList,
-      })
+        json: async () => /sessions/.test(url) && !/dashboard/.test(url)
+          ? mockSessionsList
+          : mockDashboard,
+      }))
 
       const user = userEvent.setup()
 
@@ -509,10 +549,10 @@ describe('AttendanceTrackingPage', () => {
 
   describe('Trends & ROI Tab', () => {
     it('should display ROI metrics', async () => {
-      mockFetch.mockResolvedValue({
+      mockFetch.mockImplementation((url: string) => Promise.resolve({
         ok: true,
-        json: async () => mockROI,
-      })
+        json: async () => /roi/.test(url) ? mockROI : mockDashboard,
+      }))
 
       const user = userEvent.setup()
 
@@ -533,10 +573,10 @@ describe('AttendanceTrackingPage', () => {
     })
 
     it('should display top programs', async () => {
-      mockFetch.mockResolvedValue({
+      mockFetch.mockImplementation((url: string) => Promise.resolve({
         ok: true,
-        json: async () => mockROI,
-      })
+        json: async () => /roi/.test(url) ? mockROI : mockDashboard,
+      }))
 
       const user = userEvent.setup()
 
