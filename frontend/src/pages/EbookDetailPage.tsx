@@ -134,9 +134,9 @@ export default function EbookDetailPage(): React.ReactElement {
 
   useEffect(() => {
     if (ebook) {
-      document.title = `${ebook.title} | eBooks | L30 Library`
+      document.title = `${ebook.title} | eBooks | L/30 Library`
     }
-    return () => { document.title = 'L30 Community Library' }
+    return () => { document.title = 'L/30 Community Library' }
   }, [ebook])
 
   if (isLoading) {

@@ -194,7 +194,7 @@ export default function IndieFeedPage(): React.ReactElement {
   // Set page title
   useEffect(() => {
     document.title = 'Browse Indie Books | Discovery Feed'
-    return () => { document.title = 'L30 Community Library' }
+    return () => { document.title = 'L/30 Community Library' }
   }, [])
 
   return (

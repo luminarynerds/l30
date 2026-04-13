@@ -35,7 +35,7 @@ const DEFAULT_SIP2_CONFIG: SIP2Config = {
   sip2_host: '127.0.0.1',
   sip2_port: 6001,
   sip2_institution_id: 'LSC',
-  sip2_library_name: 'L30 Community Library',
+  sip2_library_name: 'L/30 Community Library',
   sip2_require_checksum: true,
   sip2_require_login: true,
   sip2_use_tls: true,

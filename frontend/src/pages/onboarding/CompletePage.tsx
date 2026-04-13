@@ -88,7 +88,7 @@ export default function CompletePage(): React.ReactElement {
         <div className="bg-gradient-to-br from-lsc-brown to-lsc-dark rounded-xl p-6 text-white shadow-lg">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs text-white/60 uppercase tracking-wider">L30 Community Library</p>
+              <p className="text-xs text-white/60 uppercase tracking-wider">L/30 Community Library</p>
               <p className="text-xl font-serif font-bold mt-1">
                 {user?.first_name} {user?.last_name}
               </p>

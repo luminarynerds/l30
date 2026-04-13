@@ -1867,7 +1867,7 @@
     "collapseSectionsDesc": "Gardez les sections du pied de page réduites jusqu'à ce que vous les développiez",
     "contact": "Contact",
     "contactUs": "Nous contacter",
-    "copyright": "© 2026 L30 Library. Tous droits réservés.",
+    "copyright": "© 2026 L/30 Library. Tous droits réservés.",
     "days": {
       "friday": "Vendredi",
       "monday": "Lundi",
@@ -6526,7 +6526,7 @@
     "notificationsWillBeHeldUntil": "Les notifications seront retenues jusqu'à la fin des heures silencieuses"
   },
   "onboardingMigration": {
-    "welcomeToLscLibrary": "Welcome to L30 Library"
+    "welcomeToLscLibrary": "Welcome to L/30 Library"
   },
   "partnershipTierManagement": {
     "failedToLoadPartnershipTiers": "Échec du chargement des niveaux de partenariat",

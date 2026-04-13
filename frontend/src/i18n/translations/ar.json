@@ -179,7 +179,7 @@
     "noErnieSightings": "No recent Ernie sightings. Where could he be?",
     "noStaffBios": "No staff bios available yet.",
     "pageSubtitle": "Meet our team, track Ernie, and discover this week's cookie!",
-    "pageTitle": "About L30 Library",
+    "pageTitle": "About L/30 Library",
     "reportedBy": "Reported by",
     "setBy": "Set by",
     "spotted": "Spotted",
@@ -831,7 +831,7 @@
     "showPassword": "Show password",
     "showPin": "Show PIN",
     "signInNow": "Sign In Now",
-    "signInToAccount": "Sign in to your L30 Library account",
+    "signInToAccount": "Sign in to your L/30 Library account",
     "signedInStartExploring": "You're now signed in. Start exploring!",
     "signingIn": "Signing you in...",
     "signingYouIn": "Signing you in...",
@@ -851,7 +851,7 @@
     "verifying": "Verifying...",
     "welcome": "Welcome!",
     "welcomeBack": "Welcome Back",
-    "welcomeToLibrary": "Welcome to L30 Library!",
+    "welcomeToLibrary": "Welcome to L/30 Library!",
     "yourLibraryCardNumber": "Your Library Card Number:",
     "yourName": "Your Name",
     "youreAllSet": "You're all set!",
@@ -1708,7 +1708,7 @@
     "new": "New!",
     "newEventLabel": "New event تم الإضافة this week",
     "noEventsScheduled": "No events scheduled at this time",
-    "pageSubtitle": "Upcoming events at L30 Library",
+    "pageSubtitle": "Upcoming events at L/30 Library",
     "pageSubtitlePast": "Browse historical events from the library archive",
     "pageTitle": "Events & Programs",
     "pastEvent": "Past Event",
@@ -1775,7 +1775,7 @@
     "contactUsBtn": "Contact Us",
     "foundResults": "Found {count} results for \"{query}\"",
     "noResults": "No FAQs found matching your search. Try different keywords or",
-    "pageSubtitle": "Find answers to common questions about the L30 Library.",
+    "pageSubtitle": "Find answers to common questions about the L/30 Library.",
     "pageTitle": "Frequently Asked Questions",
     "searchLabel": "Search FAQs",
     "searchPlaceholder": "Search FAQs...",
@@ -1801,7 +1801,7 @@
     "collapseSectionsDesc": "Keep footer sections collapsed until you expand them",
     "contact": "Contact",
     "contactUs": "Contact Us",
-    "copyright": "© 2026 L30 Library",
+    "copyright": "© 2026 L/30 Library",
     "days": {
       "friday": "Friday",
       "monday": "Monday",
@@ -1912,7 +1912,7 @@
     "essentialsMode": "Calm",
     "fullMode": "Enhanced",
     "languageSelector": "Select language",
-    "libraryFullName": "L30 Library",
+    "libraryFullName": "L/30 Library",
     "libraryName": "L30",
     "librarySubtitle": "Community Library",
     "switchToDarkMode": "Switch to dark mode",
@@ -1924,7 +1924,7 @@
     "about": {
       "boardMeetings": "Board Meetings",
       "learnMore": "About us",
-      "mission": "The L30 Library connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
+      "mission": "The L/30 Library connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
       "title": "Your Community Library"
     },
     "announcements": {
@@ -3834,7 +3834,7 @@
       "securityAudits": "Regular security audits and updates",
       "staffTraining": "Staff training on privacy and confidentiality"
     },
-    "headerDescription": "L30 Library is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
+    "headerDescription": "L/30 Library is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
     "headerText": "L30, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
     "howWeUse": "How We Use Your Information",
     "howWeUseItems": {
@@ -3897,7 +3897,7 @@
   },
   "terms": {
     "accountTermination": "Account Termination",
-    "agreementText1": "These Terms of Service govern your use of the L30 Library's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
+    "agreementText1": "These Terms of Service govern your use of the L/30 Library's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
     "agreementText2": "If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.",
     "agreementToTerms": "Agreement to Terms",
     "borrow1": "Standard loan period is 21 days for books and 7 days for high-demand items",
@@ -3940,7 +3940,7 @@
     "liability2": "The accuracy, completeness, or currency of information in our collection",
     "liability3": "Security of personal property left unattended on library premises",
     "liability4": "Content accessed through external links or third-party databases",
-    "liabilityIntro": "L30 Library provides services and resources in good faith but cannot guarantee:",
+    "liabilityIntro": "L/30 Library provides services and resources in good faith but cannot guarantee:",
     "liabilityLimit": "The library shall not be liable for any indirect, incidental, or consequential damages arising from your use of our services. Our total liability is limited to the amount of any fees you have paid to the library.",
     "libraryCardUsage": "Library Card Usage",
     "limitationOfLiability": "Limitation of Liability",
@@ -6156,7 +6156,7 @@
     "notificationsWillBeHeldUntil": "Notifications will be held until quiet hours end"
   },
   "onboardingMigration": {
-    "welcomeToLscLibrary": "Welcome to L30 Library"
+    "welcomeToLscLibrary": "Welcome to L/30 Library"
   },
   "partnershipTierManagement": {
     "failedToLoadPartnershipTiers": "فشل في load partnership tiers",
@@ -7535,7 +7535,7 @@
       "eventDetailsAndWhatTo": "Event details and what to expect..."
     },
     "footer": {
-      "l30Library": "L30 Library"
+      "l30Library": "L/30 Library"
     },
     "guidanceComponentsExample": {
       "whyRemoveYourPersonalData": "Why Remove Your Personal Data?",
@@ -7564,7 +7564,7 @@
     "layout": {
       "chatEmailOrCallFor": "Chat, email, or call for research help",
       "browseAndBorrowDigitalBooks": "Browse and borrow digital books",
-      "l30Library": "L30 Library",
+      "l30Library": "L/30 Library",
       "focusTunnelIsOn": "Focus tunnel is on.",
       "thisNarrowsPageWidthTo": "This narrows page width to reduce distractions."
     },

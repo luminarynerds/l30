@@ -40,7 +40,7 @@ export function LibraryCardPrintModal({ isOpen, onClose, patronName, libraryCard
 
     const header = doc.createElement('div')
     header.className = 'header'
-    header.textContent = 'L30 Library'
+    header.textContent = 'L/30 Library'
     card.appendChild(header)
 
     const name = doc.createElement('div')
@@ -89,7 +89,7 @@ export function LibraryCardPrintModal({ isOpen, onClose, patronName, libraryCard
         <div ref={cardRef} className="mx-auto max-w-xs border-2 border-lsc-dark/20 dark:border-lsc-cream/20 rounded-xl p-5 bg-gradient-to-br from-lsc-cream to-white dark:from-earth-700 dark:to-earth-800">
           <div className="flex items-center gap-2 mb-4">
             <BookOpen className="w-5 h-5 text-lsc-orange" />
-            <span className="font-serif font-bold text-lsc-orange text-sm">L30 Library</span>
+            <span className="font-serif font-bold text-lsc-orange text-sm">L/30 Library</span>
           </div>
           <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1">{patronName}</div>
           {libraryCardNumber && (

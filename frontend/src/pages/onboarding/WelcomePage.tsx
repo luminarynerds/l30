@@ -54,7 +54,7 @@ export default function WelcomePage(): React.ReactElement {
               Welcome{user?.first_name ? `, ${user.first_name}` : ''}!
             </h1>
             <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
-              Welcome to L30 Community Library
+              Welcome to L/30 Community Library
             </p>
           </div>
 
