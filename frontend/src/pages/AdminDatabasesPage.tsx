@@ -27,6 +27,7 @@ import {
   Search,
   Calendar,
   RefreshCw,
+  type LucideIcon,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -39,16 +40,39 @@ import {
   getProxyConfigs,
   deleteSubscription,
   getCategoryDisplayName,
-  getStatusColor,
   type DatabaseSubscription,
   type SubscriptionDashboard,
   type SubscriptionStatus,
   type DatabaseCategory,
 } from '../api/databases-api'
-import { useTranslation} from '@/i18n'
+import { useTranslation } from '@/i18n'
 import { t } from '@/i18n'
+import {
+  AdminTabs,
+  StatCard,
+  StatGrid,
+  StatusBadge,
+  CrudTable,
+  type StatusTone,
+  type CrudTableColumn,
+  type CrudTableAction,
+} from '@/components/admin'
 
 type TabType = 'dashboard' | 'subscriptions' | 'vendors' | 'proxy'
+
+const subscriptionStatusTone = (status: SubscriptionStatus): StatusTone => {
+  switch (status) {
+    case 'active':
+      return 'success'
+    case 'expiring_soon':
+    case 'trial':
+      return 'warning'
+    case 'expired':
+      return 'danger'
+    default:
+      return 'neutral'
+  }
+}
 
 export default function AdminDatabasesPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -61,14 +85,12 @@ export default function AdminDatabasesPage(): React.ReactElement {
 
   const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
 
-  // Fetch dashboard data
   const { data: dashboard, isLoading: dashboardLoading } = useQuery({
     queryKey: ['database-dashboard'],
     queryFn: getDashboard,
     enabled: activeTab === 'dashboard',
   })
 
-  // Fetch subscriptions
   const { data: subscriptions, isLoading: subscriptionsLoading } = useQuery({
     queryKey: ['database-subscriptions', statusFilter, categoryFilter],
     queryFn: () =>
@@ -80,21 +102,18 @@ export default function AdminDatabasesPage(): React.ReactElement {
     enabled: activeTab === 'subscriptions',
   })
 
-  // Fetch vendors
   const { data: vendors, isLoading: vendorsLoading } = useQuery({
     queryKey: ['database-vendors'],
     queryFn: getDatabaseVendors,
     enabled: activeTab === 'vendors',
   })
 
-  // Fetch proxy configs
   const { data: proxyConfigs, isLoading: proxyLoading } = useQuery({
     queryKey: ['proxy-configs'],
     queryFn: getProxyConfigs,
     enabled: activeTab === 'proxy',
   })
 
-  // Delete subscription mutation
   const deleteMutation = useMutation({
     mutationFn: deleteSubscription,
     onSuccess: () => {
@@ -107,16 +126,15 @@ export default function AdminDatabasesPage(): React.ReactElement {
     },
   })
 
-  // Filter subscriptions by search
   const filteredSubscriptions = subscriptions?.filter((sub) =>
-    sub.name.toLowerCase().includes(searchQuery.toLowerCase())
+    sub.name.toLowerCase().includes(searchQuery.toLowerCase()),
   )
 
   const tabs = [
-    { id: 'dashboard' as TabType, label: 'Dashboard', icon: BarChart3 },
-    { id: 'subscriptions' as TabType, label: 'Subscriptions', icon: Database },
-    { id: 'vendors' as TabType, label: 'Vendors', icon: Building2 },
-    { id: 'proxy' as TabType, label: 'Proxy Config', icon: Settings },
+    { id: 'dashboard' as const, label: 'Dashboard', icon: BarChart3 },
+    { id: 'subscriptions' as const, label: 'Subscriptions', icon: Database },
+    { id: 'vendors' as const, label: 'Vendors', icon: Building2 },
+    { id: 'proxy' as const, label: 'Proxy Config', icon: Settings },
   ]
 
   return (
@@ -125,31 +143,14 @@ export default function AdminDatabasesPage(): React.ReactElement {
       subtitle="Manage database subscriptions, vendors, and proxy configuration."
       icon={<Database className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />}
     >
-      <div className="border-b border-earth-200 dark:border-earth-700 mb-6">
-        <nav className="flex gap-4">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-3 font-medium text-sm border-b-2 transition-colors ${
-                activeTab === tab.id
-                  ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                  : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200'
-              }`}
-            >
-              <tab.icon className="h-4 w-4" />
-              {tab.label}
-            </button>
-          ))}
-        </nav>
+      <div className="mb-6">
+        <AdminTabs tabs={tabs} active={activeTab} onChange={setActiveTab} ariaLabel="Database views" />
       </div>
 
-      {/* Dashboard Tab */}
       {activeTab === 'dashboard' && (
         <DashboardTab dashboard={dashboard} isLoading={dashboardLoading} />
       )}
 
-      {/* Subscriptions Tab */}
       {activeTab === 'subscriptions' && (
         <SubscriptionsTab
           subscriptions={filteredSubscriptions}
@@ -165,24 +166,16 @@ export default function AdminDatabasesPage(): React.ReactElement {
         />
       )}
 
-      {/* Vendors Tab */}
       {activeTab === 'vendors' && (
         <VendorsTab vendors={vendors} isLoading={vendorsLoading} isAdmin={isAdmin} />
       )}
 
-      {/* Proxy Config Tab */}
       {activeTab === 'proxy' && (
-        <ProxyConfigTab
-          configs={proxyConfigs}
-          isLoading={proxyLoading}
-          isAdmin={isAdmin}
-        />
+        <ProxyConfigTab configs={proxyConfigs} isLoading={proxyLoading} isAdmin={isAdmin} />
       )}
     </AdminShell>
   )
 }
-
-// ============ DASHBOARD TAB ============
 
 interface DashboardTabProps {
   dashboard: SubscriptionDashboard | undefined
@@ -193,7 +186,10 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin" />
+        <RefreshCw
+          className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin"
+          aria-hidden="true"
+        />
       </div>
     )
   }
@@ -208,8 +204,7 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
 
   return (
     <div className="space-y-6">
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <StatGrid columns={4}>
         <StatCard
           title="Active Subscriptions"
           value={dashboard.total_active}
@@ -220,56 +215,48 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
           title="Expiring Soon"
           value={dashboard.total_expiring_soon}
           icon={AlertTriangle}
-          color="yellow"
+          color="amber"
         />
-        <StatCard
-          title="Expired"
-          value={dashboard.total_expired}
-          icon={Clock}
-          color="red"
-        />
+        <StatCard title="Expired" value={dashboard.total_expired} icon={Clock} color="red" />
         <StatCard
           title="Total Annual Cost"
           value={`$${parseFloat(dashboard.total_annual_cost).toLocaleString()}`}
           icon={DollarSign}
           color="blue"
         />
-      </div>
+      </StatGrid>
 
-      {/* Expiration Alerts */}
       {dashboard.expiring_alerts.length > 0 && (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-yellow-800 dark:text-yellow-200 flex items-center gap-2 mb-4">
-            <AlertTriangle className="h-5 w-5" />
+        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-amber-800 dark:text-amber-200 flex items-center gap-2 mb-4">
+            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             Subscriptions Requiring Attention ({dashboard.expiring_alerts.length})
           </h3>
           <div className="space-y-3">
             {dashboard.expiring_alerts.map((alert) => (
               <div
                 key={alert.id}
-                className="flex items-center justify-between bg-white dark:bg-earth-800 rounded-lg p-4 border border-yellow-100 dark:border-yellow-900"
+                className="flex items-center justify-between bg-white dark:bg-earth-800 rounded-lg p-4 border border-amber-100 dark:border-amber-900"
               >
                 <div>
-                  <h4 className="font-medium text-earth-900 dark:text-white">
-                    {alert.name}
-                  </h4>
+                  <h4 className="font-medium text-earth-900 dark:text-white">{alert.name}</h4>
                   <p className="text-sm text-earth-600 dark:text-earth-300">
                     {alert.vendor_name && `${alert.vendor_name} • `}
                     Expires: {new Date(alert.subscription_end).toLocaleDateString()}
                   </p>
                 </div>
                 <div className="text-right">
-                  <span
-                    className={`inline-block px-2 py-1 text-xs font-medium rounded ${
+                  <StatusBadge
+                    label={`${alert.days_until_expiry} days left`}
+                    tone={
                       alert.days_until_expiry <= 7
-                        ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
+                        ? 'danger'
                         : alert.days_until_expiry <= 30
-                        ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
-                        : 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light'
-                    }`}
-                  >
-                    {alert.days_until_expiry} days left
-                  </span>
+                          ? 'warning'
+                          : 'neutral'
+                    }
+                    size="sm"
+                  />
                   {alert.annual_cost && (
                     <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                       ${parseFloat(alert.annual_cost).toLocaleString()}/year
@@ -284,38 +271,6 @@ function DashboardTab({ dashboard, isLoading }: DashboardTabProps): React.ReactE
     </div>
   )
 }
-
-interface StatCardProps {
-  title: string
-  value: number | string
-  icon: React.ElementType
-  color: 'green' | 'yellow' | 'red' | 'blue'
-}
-
-function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.ReactElement {
-  const colorClasses = {
-    green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
-    yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400',
-    red: 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
-  }
-
-  return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-      <div className="flex items-center gap-4">
-        <div className={`p-3 rounded-lg ${colorClasses[color]}`}>
-          <Icon className="h-6 w-6" />
-        </div>
-        <div>
-          <p className="text-sm text-earth-600 dark:text-earth-300">{title}</p>
-          <p className="text-2xl font-bold text-earth-900 dark:text-white">{value}</p>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ============ SUBSCRIPTIONS TAB ============
 
 interface SubscriptionsTabProps {
   subscriptions: DatabaseSubscription[] | undefined
@@ -342,12 +297,111 @@ function SubscriptionsTab({
   isAdmin,
   onDelete,
 }: SubscriptionsTabProps): React.ReactElement {
+  const columns: CrudTableColumn<DatabaseSubscription>[] = [
+    {
+      key: 'database',
+      header: 'Database',
+      render: (sub) => (
+        <div className="flex items-center gap-3">
+          <Database className="h-5 w-5 text-earth-600 dark:text-earth-300" aria-hidden="true" />
+          <div>
+            <p className="font-medium text-earth-900 dark:text-white">{sub.name}</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">
+              {sub.vendor?.name || 'No vendor'}
+            </p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'category',
+      header: 'Category',
+      render: (sub) => (
+        <span className="text-earth-600 dark:text-earth-300">
+          {getCategoryDisplayName(sub.category)}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (sub) => (
+        <StatusBadge
+          label={sub.status.replace('_', ' ')}
+          tone={subscriptionStatusTone(sub.status)}
+          size="sm"
+        />
+      ),
+    },
+    {
+      key: 'expiration',
+      header: 'Expiration',
+      render: (sub) => (
+        <>
+          <div className="flex items-center gap-2 text-sm">
+            <Calendar className="h-4 w-4 text-earth-600 dark:text-earth-300" aria-hidden="true" />
+            <span className="text-earth-900 dark:text-white">
+              {new Date(sub.subscription_end).toLocaleDateString()}
+            </span>
+          </div>
+          {sub.days_until_expiry <= 60 && sub.days_until_expiry >= 0 && (
+            <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+              {sub.days_until_expiry} days left
+            </p>
+          )}
+        </>
+      ),
+    },
+    {
+      key: 'cost',
+      header: 'Cost',
+      render: (sub) => (
+        <span className="text-earth-900 dark:text-white">
+          {sub.annual_cost ? `$${parseFloat(sub.annual_cost).toLocaleString()}/yr` : '-'}
+        </span>
+      ),
+    },
+  ]
+
+  const actions: CrudTableAction<DatabaseSubscription>[] = [
+    {
+      label: 'Open',
+      icon: ExternalLink as LucideIcon,
+      onClick: (sub) => window.open(sub.access_url, '_blank', 'noopener,noreferrer'),
+      ariaLabel: (sub) => `Open ${sub.name} in new tab`,
+    },
+    {
+      label: 'Edit',
+      icon: Edit as LucideIcon,
+      onClick: () => {
+        /* TODO: wire up edit modal */
+      },
+      tone: 'primary',
+      ariaLabel: (sub) => `Edit ${sub.name}`,
+    },
+    ...(isAdmin
+      ? [
+          {
+            label: 'Delete',
+            icon: Trash2 as LucideIcon,
+            onClick: (sub: DatabaseSubscription) => {
+              if (confirm(`Delete ${sub.name}?`)) onDelete(sub.id)
+            },
+            tone: 'danger' as const,
+            ariaLabel: (sub: DatabaseSubscription) => `Delete ${sub.name}`,
+          },
+        ]
+      : []),
+  ]
+
   return (
     <div className="space-y-4">
-      {/* Toolbar */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-600 dark:text-earth-300" />
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-earth-600 dark:text-earth-300"
+            aria-hidden="true"
+          />
           <input
             type="text"
             placeholder={t('placeholder.adminDatabases.searchSubscriptions')}
@@ -380,137 +434,28 @@ function SubscriptionsTab({
           <option value="health">Health</option>
           <option value="business">Business</option>
         </select>
-        <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2">
-          <Plus className="h-4 w-4" />
+        <button
+          type="button"
+          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
           Add Subscription
         </button>
       </div>
 
-      {/* Table */}
-      {isLoading ? (
-        <div className="flex justify-center py-12">
-          <RefreshCw className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin" />
-        </div>
-      ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-earth-50 dark:bg-earth-700">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Database
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Category
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Expiration
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Cost
-                </th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
-              {subscriptions?.map((sub) => (
-                <tr key={sub.id} className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50">
-                  <td className="px-4 py-4">
-                    <div className="flex items-center gap-3">
-                      <Database className="h-5 w-5 text-earth-600 dark:text-earth-300" />
-                      <div>
-                        <p className="font-medium text-earth-900 dark:text-white">
-                          {sub.name}
-                        </p>
-                        <p className="text-sm text-earth-600 dark:text-earth-300">
-                          {sub.vendor?.name || 'No vendor'}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-4 text-sm text-earth-600 dark:text-earth-300">
-                    {getCategoryDisplayName(sub.category)}
-                  </td>
-                  <td className="px-4 py-4">
-                    <span
-                      className={`inline-block px-2 py-1 text-xs font-medium rounded ${getStatusColor(
-                        sub.status
-                      )}`}
-                    >
-                      {sub.status.replace('_', ' ')}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="flex items-center gap-2 text-sm">
-                      <Calendar className="h-4 w-4 text-earth-600 dark:text-earth-300" />
-                      <span className="text-earth-900 dark:text-white">
-                        {new Date(sub.subscription_end).toLocaleDateString()}
-                      </span>
-                    </div>
-                    {sub.days_until_expiry <= 60 && sub.days_until_expiry >= 0 && (
-                      <p className="text-xs text-yellow-600 dark:text-yellow-400 mt-1">
-                        {sub.days_until_expiry} days left
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-4 py-4 text-sm text-earth-900 dark:text-white">
-                    {sub.annual_cost
-                      ? `$${parseFloat(sub.annual_cost).toLocaleString()}/yr`
-                      : '-'}
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="flex items-center justify-end gap-2">
-                      <a
-                        href={sub.access_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-200"
-                        title="Open database"
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                      <button
-                        className="p-2 text-earth-600 dark:text-earth-300 hover:text-lsc-orange"
-                        title="Edit"
-                      >
-                        <Edit className="h-4 w-4" />
-                      </button>
-                      {isAdmin && (
-                        <button
-                          onClick={() => {
-                            if (confirm('Delete this subscription?')) {
-                              onDelete(sub.id)
-                            }
-                          }}
-                          className="p-2 text-earth-600 dark:text-earth-300 hover:text-red-600"
-                          title="Delete"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {subscriptions?.length === 0 && (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
-              No subscriptions found.
-            </div>
-          )}
-        </div>
-      )}
+      <CrudTable
+        rows={subscriptions}
+        columns={columns}
+        actions={actions}
+        getRowKey={(sub) => sub.id}
+        loading={isLoading}
+        emptyLabel="No subscriptions found."
+        emptyIcon={Database}
+        ariaLabel="Database subscriptions"
+      />
     </div>
   )
 }
-
-// ============ VENDORS TAB ============
 
 interface VendorsTabProps {
   vendors: DatabaseSubscription['vendor'][] | undefined
@@ -518,11 +463,14 @@ interface VendorsTabProps {
   isAdmin: boolean
 }
 
-function VendorsTab({ vendors, isLoading, isAdmin: _isAdmin }: VendorsTabProps): React.ReactElement {
+function VendorsTab({ vendors, isLoading }: VendorsTabProps): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin" />
+        <RefreshCw
+          className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin"
+          aria-hidden="true"
+        />
       </div>
     )
   }
@@ -530,8 +478,11 @@ function VendorsTab({ vendors, isLoading, isAdmin: _isAdmin }: VendorsTabProps):
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2">
-          <Plus className="h-4 w-4" />
+        <button
+          type="button"
+          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
           Add Vendor
         </button>
       </div>
@@ -546,12 +497,13 @@ function VendorsTab({ vendors, isLoading, isAdmin: _isAdmin }: VendorsTabProps):
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-earth-100 dark:bg-earth-800 rounded-lg">
-                    <Building2 className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+                    <Building2
+                      className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light"
+                      aria-hidden="true"
+                    />
                   </div>
                   <div>
-                    <h3 className="font-medium text-earth-900 dark:text-white">
-                      {vendor.name}
-                    </h3>
+                    <h3 className="font-medium text-earth-900 dark:text-white">{vendor.name}</h3>
                     {vendor.short_name && (
                       <p className="text-sm text-earth-600 dark:text-earth-300">
                         {vendor.short_name}
@@ -559,8 +511,12 @@ function VendorsTab({ vendors, isLoading, isAdmin: _isAdmin }: VendorsTabProps):
                     )}
                   </div>
                 </div>
-                <button className="p-1 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300">
-                  <Edit className="h-4 w-4" />
+                <button
+                  type="button"
+                  className="p-1 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
+                  aria-label="Edit vendor"
+                >
+                  <Edit className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
               {vendor.support_email && (
@@ -569,7 +525,7 @@ function VendorsTab({ vendors, isLoading, isAdmin: _isAdmin }: VendorsTabProps):
                 </p>
               )}
             </div>
-          ) : null
+          ) : null,
         )}
       </div>
 
@@ -582,23 +538,20 @@ function VendorsTab({ vendors, isLoading, isAdmin: _isAdmin }: VendorsTabProps):
   )
 }
 
-// ============ PROXY CONFIG TAB ============
-
 interface ProxyConfigTabProps {
   configs: unknown[] | undefined
   isLoading: boolean
   isAdmin: boolean
 }
 
-function ProxyConfigTab({
-  configs,
-  isLoading,
-  isAdmin,
-}: ProxyConfigTabProps): React.ReactElement {
+function ProxyConfigTab({ configs, isLoading, isAdmin }: ProxyConfigTabProps): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <RefreshCw className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin" />
+        <RefreshCw
+          className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin"
+          aria-hidden="true"
+        />
       </div>
     )
   }
@@ -616,8 +569,11 @@ function ProxyConfigTab({
     <div className="space-y-4">
       {isAdmin && (
         <div className="flex justify-end">
-          <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2">
-            <Plus className="h-4 w-4" />
+          <button
+            type="button"
+            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
             Add Proxy Configuration
           </button>
         </div>
@@ -632,15 +588,16 @@ function ProxyConfigTab({
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded-lg">
-                  <Settings className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                  <Settings
+                    className="h-5 w-5 text-purple-600 dark:text-purple-400"
+                    aria-hidden="true"
+                  />
                 </div>
                 <div>
                   <h3 className="font-medium text-earth-900 dark:text-white flex items-center gap-2">
                     {config.name}
                     {config.is_default && (
-                      <span className="text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light px-2 py-0.5 rounded">
-                        Default
-                      </span>
+                      <StatusBadge label="Default" tone="info" size="sm" />
                     )}
                   </h3>
                   <p className="text-sm text-earth-600 dark:text-earth-300 capitalize">
@@ -648,16 +605,11 @@ function ProxyConfigTab({
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`inline-block w-2 h-2 rounded-full ${
-                    config.is_active ? 'bg-green-500' : 'bg-earth-400'
-                  }`}
-                />
-                <span className="text-xs text-earth-600 dark:text-earth-300">
-                  {config.is_active ? 'Active' : 'Inactive'}
-                </span>
-              </div>
+              <StatusBadge
+                label={config.is_active ? 'Active' : 'Inactive'}
+                tone={config.is_active ? 'success' : 'muted'}
+                size="sm"
+              />
             </div>
 
             {config.ezproxy_base_url && (
@@ -668,10 +620,16 @@ function ProxyConfigTab({
 
             {isAdmin && (
               <div className="mt-4 flex gap-2">
-                <button className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light">
+                <button
+                  type="button"
+                  className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light"
+                >
                   Edit
                 </button>
-                <button className="text-sm text-red-600 hover:text-red-700 dark:text-red-300">
+                <button
+                  type="button"
+                  className="text-sm text-red-600 hover:text-red-700 dark:text-red-300"
+                >
                   Delete
                 </button>
               </div>
@@ -682,7 +640,10 @@ function ProxyConfigTab({
 
       {(!proxyConfigs || proxyConfigs.length === 0) && (
         <div className="text-center py-12">
-          <Settings className="h-12 w-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
+          <Settings
+            className="h-12 w-12 text-earth-300 dark:text-earth-300 mx-auto mb-4"
+            aria-hidden="true"
+          />
           <h3 className="text-lg font-medium text-earth-900 dark:text-white">
             No Proxy Configuration
           </h3>

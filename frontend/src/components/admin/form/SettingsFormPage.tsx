@@ -1,0 +1,82 @@
+import React from 'react'
+import { Save, RefreshCw } from 'lucide-react'
+import { StaffLayout } from '../../staff/StaffLayout'
+import { clsx } from '../../../utils/helpers'
+
+export interface SettingsFormPageProps {
+  title: string
+  subtitle?: string
+  icon?: React.ElementType
+  loading?: boolean
+  saving?: boolean
+  onSave: () => void | Promise<void>
+  saveLabel?: string
+  banner?: React.ReactNode
+  children: React.ReactNode
+}
+
+export function SettingsFormPage({
+  title,
+  subtitle,
+  icon: Icon,
+  loading = false,
+  saving = false,
+  onSave,
+  saveLabel,
+  banner,
+  children,
+}: SettingsFormPageProps): React.ReactElement {
+  if (loading) {
+    return (
+      <StaffLayout title={title}>
+        <div className="flex items-center justify-center h-64">
+          <RefreshCw
+            className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light"
+            aria-hidden="true"
+          />
+        </div>
+      </StaffLayout>
+    )
+  }
+
+  return (
+    <StaffLayout title={title}>
+      <div className="max-w-5xl mx-auto p-6 space-y-6">
+        <div className="flex items-center gap-3 mb-2">
+          {Icon && (
+            <Icon className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          )}
+          <div>
+            <h1 className="text-3xl font-bold text-earth-900 dark:text-white">{title}</h1>
+            {subtitle && (
+              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">{subtitle}</p>
+            )}
+          </div>
+        </div>
+
+        {banner}
+
+        {children}
+
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+          <button
+            type="button"
+            onClick={() => void onSave()}
+            disabled={saving}
+            className={clsx(
+              'w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium transition-colors',
+              'bg-lsc-orange hover:bg-lsc-orange/90 text-white disabled:opacity-50',
+            )}
+          >
+            {saving ? (
+              <RefreshCw className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
+            ) : (
+              <Save className="w-5 h-5" aria-hidden="true" />
+            )}
+            {saving ? 'Saving…' : saveLabel || `Save ${title}`}
+          </button>
+        </div>
+      </div>
+    </StaffLayout>
+  )
+}

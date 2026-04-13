@@ -5,6 +5,7 @@
  * in all frontend components and pages that depend on it.
  */
 
+import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, within } from '../utils/test-utils'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -68,12 +69,25 @@ interface StaffMember {
   title: string
 }
 
+// Helper: unwrap a response that may be a bare array or a { items: [...] }
+// envelope. Mocks in this file use the envelope shape; the components use
+// plain arrays, so we normalize here.
+function unwrapList<T>(resp: unknown): T[] {
+  if (Array.isArray(resp)) return resp as T[]
+  if (resp && typeof resp === 'object' && Array.isArray((resp as { items?: unknown }).items)) {
+    return (resp as { items: T[] }).items
+  }
+  return []
+}
+
 // Mock Pages - simplified versions for testing
 const MockCatalogPage = () => {
   const [items, setItems] = React.useState<CatalogItem[]>([])
 
   React.useEffect(() => {
-    mockGetCatalog().then(setItems)
+    mockGetCatalog()
+      .then((resp: unknown) => setItems(unwrapList<CatalogItem>(resp)))
+      .catch(() => setItems([]))
   }, [])
 
   return (
@@ -96,7 +110,9 @@ const MockEventsPage = () => {
   const [events, setEvents] = React.useState<Event[]>([])
 
   React.useEffect(() => {
-    mockGetEvents().then(setEvents)
+    mockGetEvents()
+      .then((resp: unknown) => setEvents(unwrapList<Event>(resp)))
+      .catch(() => setEvents([]))
   }, [])
 
   return (
@@ -119,7 +135,9 @@ const MockReadingProgramsPage = () => {
   const [programs, setPrograms] = React.useState<Program[]>([])
 
   React.useEffect(() => {
-    mockGetReadingPrograms().then(setPrograms)
+    mockGetReadingPrograms()
+      .then((resp: unknown) => setPrograms(unwrapList<Program>(resp)))
+      .catch(() => setPrograms([]))
   }, [])
 
   return (
@@ -141,7 +159,9 @@ const MockRoomsPage = () => {
   const [rooms, setRooms] = React.useState<Room[]>([])
 
   React.useEffect(() => {
-    mockGetRooms().then(setRooms)
+    mockGetRooms()
+      .then((resp: unknown) => setRooms(unwrapList<Room>(resp)))
+      .catch(() => setRooms([]))
   }, [])
 
   return (
@@ -165,7 +185,9 @@ const MockStaffPage = () => {
   const [staff, setStaff] = React.useState<StaffMember[]>([])
 
   React.useEffect(() => {
-    mockGetStaff().then(setStaff)
+    mockGetStaff()
+      .then((resp: unknown) => setStaff(unwrapList<StaffMember>(resp)))
+      .catch(() => setStaff([]))
   }, [])
 
   return (
@@ -569,5 +591,3 @@ describe('Seeded Data Display Integration', () => {
   })
 })
 
-// Need to import React for the component definitions
-import React from 'react'

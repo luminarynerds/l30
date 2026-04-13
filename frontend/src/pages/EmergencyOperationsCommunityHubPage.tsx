@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
+import { listBranches, type Branch } from "../api/branch-api"
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 
@@ -49,6 +50,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
   const [isLoading, setIsLoading] = useState(true)
   const [hubs, setHubs] = useState<HubData[]>([])
+  const [branches, setBranches] = useState<Branch[]>([])
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [showActivateModal, setShowActivateModal] = useState(false)
   const [selectedHub, setSelectedHub] = useState<HubData | null>(null)
@@ -78,6 +80,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
   const [form, setForm] = useState({
     hub_name: "",
+    branch_id: 0,
     location_description: "",
     hub_purposes: [] as string[],
     emergency_types: [] as string[],
@@ -102,6 +105,17 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
     }
 
     loadHubs()
+    listBranches({ active_only: true })
+      .then((data) => {
+        setBranches(data)
+        setForm((prev) => ({
+          ...prev,
+          branch_id: prev.branch_id || data[0]?.id || 0,
+        }))
+      })
+      .catch((error: unknown) => {
+        Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role, navigate])
 
@@ -125,6 +139,11 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       return
     }
 
+    if (!form.branch_id) {
+      toast.error(t('emergencyOperationsCommunityHub.pleaseFillInAllRequired'))
+      return
+    }
+
     if (form.hub_purposes.length === 0) {
       toast.error(t('emergencyOperationsCommunityHub.pleaseSelectAtLeastOne'))
       return
@@ -139,7 +158,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       setIsSaving(true)
       await emergencyOperationsAPI.communityResourceHub.createHub(clean({
         hub_name: form.hub_name,
-        branch_id: 1, // Placeholder - would need branch selector
+        branch_id: form.branch_id,
         location_description: form.location_description,
         hub_purposes: form.hub_purposes,
         emergency_types: form.emergency_types,
@@ -201,6 +220,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
   const resetForm = () => {
     setForm({
       hub_name: "",
+      branch_id: branches[0]?.id || 0,
       location_description: "",
       hub_purposes: [],
       emergency_types: [],
@@ -429,6 +449,22 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                   placeholder={t('placeholder.emergencyOperationsCommunityHub.egMainLibraryEmergency')}
                   className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none"
                 />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-2">Branch *</label>
+                <select
+                  value={form.branch_id}
+                  onChange={(e) => setForm({ ...form, branch_id: parseInt(e.target.value, 10) || 0 })}
+                  className="w-full p-3 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-green-500 outline-none bg-white dark:bg-earth-900"
+                >
+                  <option value={0}>Select a branch…</option>
+                  {branches.map((branch) => (
+                    <option key={branch.id} value={branch.id}>
+                      {branch.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>

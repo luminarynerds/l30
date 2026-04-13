@@ -14,6 +14,8 @@ import userEvent from "@testing-library/user-event"
 import { ReactNode } from "react"
 import { PreferencesProvider, usePreferences, UserPreferences } from "../../contexts/PreferencesContext"
 import { BrowserRouter } from "react-router-dom"
+import { UnifiedAccessibilityProvider } from "../../features/accessibility/context/UnifiedAccessibilityContext"
+import { I18nProvider } from "../../i18n/I18nContext"
 
 // Mock the API module
 const mockApiGet = vi.fn()
@@ -93,9 +95,13 @@ function TestConsumer({ onUpdate }: { onUpdate?: (prefs: UserPreferences) => voi
 function AllProviders({ children }: { children: ReactNode }) {
   return (
     <BrowserRouter>
-      <PreferencesProvider>
-        {children}
-      </PreferencesProvider>
+      <I18nProvider>
+        <UnifiedAccessibilityProvider>
+          <PreferencesProvider>
+            {children}
+          </PreferencesProvider>
+        </UnifiedAccessibilityProvider>
+      </I18nProvider>
     </BrowserRouter>
   )
 }

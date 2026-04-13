@@ -11,7 +11,7 @@ import type {
 import { getAccessToken } from '../../utils/tokenStore';
 
 const API_BASE = `${API_ROOT}/training`;
-const LEARNING_API_BASE = `${API_BASE}/learning`;
+const LEARNING_API_BASE = `${API_ROOT}/learning`;
 
 async function fetchApi<T>(
   endpoint: string,
