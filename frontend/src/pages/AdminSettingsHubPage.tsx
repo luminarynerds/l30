@@ -11,6 +11,8 @@ import {
   Building2,
   ChevronRight,
   Globe,
+  Megaphone,
+  Plug,
 } from "lucide-react";
 import { AdminShell } from '../components/shells';
 import { t } from '@/i18n'
@@ -51,14 +53,29 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     items: [
       { label: "AI Settings", path: "/staff/admin/ai", description: 'AI features and model configuration' },
       { label: "Library AI Agents", path: "/staff/admin/ai/agents", description: 'Manage AI agent behaviors' },
+      { label: "AI Training Pipeline", path: "/staff/admin/ai/training", description: 'Fine-tune models, review training data, run batch jobs' },
+      { label: "Recommendations", path: "/staff/admin/recommendations", description: 'Recommendation engine tuning' },
       { label: "Semantic Search", path: "/staff/admin/semantic-search", description: 'Vector search and recommendations' },
+      { label: "Search Engine", path: "/staff/admin/search-engine", description: 'Catalog search backend configuration' },
+    ],
+  },
+  {
+    title: "Marketing & Outreach",
+    icon: Megaphone,
+    items: [
+      { label: "Marketing Hub", path: "/staff/marketing-hub", description: "AI-powered marketing copy, posters, and campaigns" },
+      { label: "Marketing Campaigns", path: "/staff/marketing", description: "Manage outreach campaigns and segments" },
+      { label: "Email Marketing (Mailchimp)", path: "/staff/admin/email-marketing", description: "Mailchimp connector and newsletter sync" },
+      { label: "Event Marketing", path: "/staff/admin/event-marketing", description: "Promotion tools for upcoming events" },
+      { label: "Social Sharing", path: "/staff/admin/social-sharing", description: "Social media sharing config" },
+      { label: "Meta Tags", path: "/staff/admin/meta-tags", description: "SEO and metadata settings" },
     ],
   },
   {
     title: "Communication",
     icon: MessageSquare,
     items: [
-      { label: "Email & Notifications", path: "/staff/admin/email-notifications", description: 'Email templates, delivery, and marketing' },
+      { label: "Email & Notifications", path: "/staff/admin/email-notifications", description: 'Email templates, delivery, and transactional mail' },
       { label: "SMS Settings", path: "/staff/admin/sms", description: "Text message notifications" },
       { label: "Personalization", path: "/staff/admin/personalization", description: "Patron experience customization" },
     ],
@@ -80,8 +97,6 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     icon: Globe,
     items: [
       { label: "About Us Page", path: "/staff/admin/about", description: 'Public about page content' },
-      { label: "Meta Tags", path: "/staff/admin/meta-tags", description: 'SEO and metadata settings' },
-      { label: "Social Sharing", path: "/staff/admin/social-sharing", description: 'Social media sharing config' },
       { label: "Link Health", path: "/staff/admin/link-health", description: "Broken link detection" },
     ],
   },
@@ -122,8 +137,25 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     items: [
       { label: "System Health", path: "/staff/admin/system-health", description: 'Server and service health checks' },
       { label: "Monitoring", path: "/staff/admin/monitoring", description: 'Performance monitoring and API status' },
+      { label: "API Status", path: "/staff/admin/api-status", description: 'External API health and quotas' },
       { label: "Cache Metrics", path: "/staff/admin/cache", description: 'Cache hit rates and memory usage' },
+      { label: "Storage", path: "/staff/admin/storage", description: 'Object storage and file uploads' },
+      { label: "Security", path: "/staff/admin/security", description: 'Auth, sessions, password policy' },
+      { label: "Scheduler", path: "/staff/admin/scheduler", description: 'Background jobs and APScheduler tasks' },
       { label: "Virus Scanning", path: "/staff/admin/virus-scan", description: 'File upload scanning config' },
+    ],
+  },
+  {
+    title: "Integrations",
+    icon: Plug,
+    items: [
+      { label: "SIP2 Self-Checkout", path: "/staff/admin/sip2", description: 'Self-checkout kiosk protocol' },
+      { label: "Z39.50", path: "/staff/admin/z3950", description: 'Bibliographic record import protocol' },
+      { label: "EDI", path: "/staff/admin/edi", description: 'Electronic data interchange for vendors' },
+      { label: "Acquisitions", path: "/staff/admin/acquisition", description: 'Vendors, funds, purchase orders' },
+      { label: "Home Delivery", path: "/staff/admin/home-delivery-settings", description: 'Home delivery service config' },
+      { label: "Library Migration", path: "/staff/admin/migration-project", description: 'Migrate from another ILS' },
+      { label: "Audiobooks", path: "/staff/admin/audiobooks", description: 'Audiobook provider integration' },
     ],
   },
 ];

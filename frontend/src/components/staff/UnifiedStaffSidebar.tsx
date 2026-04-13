@@ -33,11 +33,14 @@ const ROLE_PROFILES: Record<string, string[]> = {
   board_member:  ['dashboard', 'board'],
 }
 
+// Keys are lowercased before lookup — backend serializes UserRole as lowercase
+// strings ("admin", "staff", ...). Without normalization, ADMIN users got the
+// front_desk profile and the entire admin sidebar disappeared.
 const USER_ROLE_MAP: Record<string, string> = {
-  STAFF: 'front_desk',
-  ADMIN: 'admin',
-  SUPER_ADMIN: 'admin',
-  DIRECTOR: 'manager',
+  staff: 'front_desk',
+  admin: 'admin',
+  super_admin: 'admin',
+  director: 'manager',
 }
 
 // ---------------------------------------------------------------------------
@@ -347,7 +350,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     // Prefer explicit staff_role if present on user object
     const staffRole = (user as unknown as Record<string, unknown>).staff_role as string | undefined
     if (staffRole && ROLE_PROFILES[staffRole]) return staffRole
-    return USER_ROLE_MAP[user.role] || 'front_desk'
+    return USER_ROLE_MAP[(user.role || '').toLowerCase()] || 'front_desk'
   }, [user])
 
   const profileAbilities = useMemo(() => {
