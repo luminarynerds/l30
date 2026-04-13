@@ -176,7 +176,7 @@ class MilestoneBase(BaseModel):
     photo_url: Optional[str] = None
     is_public: bool = True
     is_featured: bool = False
-    display_order: int = 0
+    display_order: Optional[int] = 0
     milestone_type: str = "achievement"
     goal_id: Optional[int] = None
 

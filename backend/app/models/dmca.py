@@ -36,7 +36,7 @@ class DmcaNotice(Base):
     perjury_statement = Column(Boolean, default=False, nullable=False)
     signature = Column(String(200), nullable=False)
 
-    status = Column(Enum(DmcaNoticeStatus), default=DmcaNoticeStatus.PENDING, nullable=False, index=True)
+    status = Column(Enum(DmcaNoticeStatus, values_callable=lambda x: [m.value for m in x]), default=DmcaNoticeStatus.PENDING, nullable=False, index=True)
     reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     review_notes = Column(Text, nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)

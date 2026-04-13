@@ -28,8 +28,8 @@ class AuthorIdentityEvidence(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
-    evidence_type = Column(Enum(EvidenceType), nullable=False)
-    status = Column(Enum(EvidenceStatus), default=EvidenceStatus.PENDING, nullable=False, index=True)
+    evidence_type = Column(Enum(EvidenceType, values_callable=lambda x: [m.value for m in x]), nullable=False)
+    status = Column(Enum(EvidenceStatus, values_callable=lambda x: [m.value for m in x]), default=EvidenceStatus.PENDING, nullable=False, index=True)
 
     # For social_profile / publication_link
     url = Column(String(500), nullable=True)

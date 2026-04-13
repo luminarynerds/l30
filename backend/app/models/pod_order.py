@@ -51,7 +51,7 @@ class PodOrder(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=False, index=True)
     pod_config_id = Column(Integer, ForeignKey("pod_title_configs.id", ondelete="CASCADE"), nullable=False)
-    status = Column(Enum(PodOrderStatus), default=PodOrderStatus.PENDING, nullable=False, index=True)
+    status = Column(Enum(PodOrderStatus, values_callable=lambda x: [m.value for m in x]), default=PodOrderStatus.PENDING, nullable=False, index=True)
     list_price_cents = Column(Integer, nullable=False)
     print_cost_cents = Column(Integer, nullable=True)
     shipping_cost_cents = Column(Integer, nullable=True)

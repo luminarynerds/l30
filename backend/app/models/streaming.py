@@ -51,7 +51,7 @@ class StreamingServiceConfig(Base):
     __tablename__ = "streaming_service_configs"
 
     id = Column(Integer, primary_key=True, index=True)
-    service = Column(Enum(StreamingService), unique=True, nullable=False)
+    service = Column(Enum(StreamingService, values_callable=lambda x: [m.value for m in x]), unique=True, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
     api_base_url = Column(String(500), nullable=False)
     api_key = Column(String(500), nullable=True)  # Encrypted in production
@@ -164,7 +164,7 @@ class StreamingCatalogItem(Base):
     title = Column(String(500), nullable=False)
     author = Column(String(500), nullable=True)  # Author/Director/Artist
     description = Column(Text, nullable=True)
-    content_type = Column(Enum(StreamingContentType), nullable=False)
+    content_type = Column(Enum(StreamingContentType, values_callable=lambda x: [m.value for m in x]), nullable=False)
 
     # Additional metadata
     isbn = Column(String(20), nullable=True)
@@ -215,7 +215,7 @@ class StreamingCheckout(Base):
     external_checkout_id = Column(String(100), nullable=True)  # ID from the streaming service
 
     # Checkout details
-    status = Column(Enum(StreamingCheckoutStatus), default=StreamingCheckoutStatus.ACTIVE, nullable=False)
+    status = Column(Enum(StreamingCheckoutStatus, values_callable=lambda x: [m.value for m in x]), default=StreamingCheckoutStatus.ACTIVE, nullable=False)
     checked_out_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     expires_at = Column(DateTime, nullable=True)  # When the streaming access expires
     returned_at = Column(DateTime, nullable=True)
@@ -225,7 +225,7 @@ class StreamingCheckout(Base):
 
     # Denormalized for reporting (preserved even if streaming_item is deleted)
     item_title = Column(String(500), nullable=True)
-    item_content_type = Column(Enum(StreamingContentType), nullable=True)
+    item_content_type = Column(Enum(StreamingContentType, values_callable=lambda x: [m.value for m in x]), nullable=True)
 
     # Metadata
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

@@ -56,7 +56,7 @@ export default function SerialIssuesPage(): React.ReactElement {
     listSerialIssues({
       page,
       per_page: PER_PAGE,
-      status: statusFilter === 'all' ? undefined : statusFilter,
+      ...(statusFilter !== 'all' ? { status: statusFilter } : {}),
     })
       .then((res) => {
         if (cancelled) return

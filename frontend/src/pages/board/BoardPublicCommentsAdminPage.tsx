@@ -415,15 +415,18 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-8 px-4">
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+      <StaffLayout title="Public Comments Management">
+        <div className="container mx-auto py-8 px-4">
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+          </div>
         </div>
-      </div>
+      </StaffLayout>
     )
   }
 
   return (
+    <StaffLayout title="Public Comments Management">
     <div className="container mx-auto py-8 px-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -722,8 +725,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
               const hasEnded = !!period.actual_end_time
 
               return (
-
-    <StaffLayout title="Public Comments Management">                <div
+                <div
                   key={period.id}
                   className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
                 >
@@ -817,8 +819,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                     </div>
                   </div>
                 </div>
-              </StaffLayout>
-  )
+              )
             })
           )}
         </div>
@@ -1254,5 +1255,6 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
         </div>
       )}
     </div>
+    </StaffLayout>
   )
 }
