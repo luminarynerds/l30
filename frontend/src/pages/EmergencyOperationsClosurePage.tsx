@@ -78,7 +78,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
   const areas = ["Main Floor", "Children's Area", "Teen Area", "Adult Area", "Reference Section", "Makerspace"]
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate("/auth/login")
+      navigate("/login")
       return
     }
 

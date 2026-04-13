@@ -59,7 +59,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate("/auth/login")
+      navigate("/login")
       return
     }
 

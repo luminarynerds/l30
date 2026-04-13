@@ -84,7 +84,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate("/auth/login")
+      navigate("/login")
       return
     }
 

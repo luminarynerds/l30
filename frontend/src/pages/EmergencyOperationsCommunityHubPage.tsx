@@ -92,7 +92,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate("/auth/login")
+      navigate("/login")
       return
     }
 

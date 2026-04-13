@@ -51,7 +51,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate("/auth/login")
+      navigate("/login")
       return
     }
 

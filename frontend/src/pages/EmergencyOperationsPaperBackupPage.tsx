@@ -49,7 +49,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate("/auth/login")
+      navigate("/login")
       return
     }
 

@@ -101,7 +101,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate("/auth/login")
+      navigate("/login")
       return
     }
 

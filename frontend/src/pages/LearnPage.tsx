@@ -252,7 +252,7 @@ export default function LearnPage() {
         {/* Quick Resume Banner */}
         {lastLesson && !searchTerm && (
           <Link
-            to={`/learn/lesson/${lastLesson.lessonId}`}
+            to={`/learn/course/${lastLesson.courseId}/lesson/${lastLesson.lessonId}`}
             className="block mb-6 bg-gradient-to-r from-lsc-orange/10 to-lsc-brown/10 dark:from-lsc-orange/20 dark:to-lsc-brown/20 rounded-xl border border-lsc-orange/30 dark:border-lsc-orange/40 p-4 hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
           >
             <div className="flex items-center gap-4">

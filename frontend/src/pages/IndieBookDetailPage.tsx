@@ -445,7 +445,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               {book.subjects
                 ?.filter((s) => s.toLowerCase() !== (book.genre || "").toLowerCase())
                 .map((subject) => (
-                <Link key={subject} to={`/indie/catalog?q=${encodeURIComponent(subject)}`} className="px-3 py-1 bg-lsc-cream/50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-full text-xs hover:bg-lsc-orange/20 hover:text-lsc-orange transition-colors">
+                <Link key={subject} to={`/indie?q=${encodeURIComponent(subject)}`} className="px-3 py-1 bg-lsc-cream/50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-full text-xs hover:bg-lsc-orange/20 hover:text-lsc-orange transition-colors">
                   {subject}
                 </Link>
               ))}
