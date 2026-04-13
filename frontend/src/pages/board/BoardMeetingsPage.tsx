@@ -455,7 +455,7 @@ export default function BoardMeetingsPage() {
         <h2 className="text-xl font-semibold mb-4 text-earth-900 dark:text-lsc-cream">Meeting Information</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mb-2">
           Regular board meetings are held on the second Monday of each month at
-          6:00 PM at the L30 Community Library.
+          6:00 PM at the L/30 Community Library.
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
           Meeting agendas are posted 72 hours before each meeting. Meeting

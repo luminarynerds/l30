@@ -1,6 +1,6 @@
 # i18n (Internationalization) System
 
-This directory contains the complete internationalization system for the L30 Library application.
+This directory contains the complete internationalization system for the L/30 Library application.
 
 ## Overview
 
@@ -40,7 +40,7 @@ function MyComponent() {
       <h1>{t('navigation.home')}</h1>
       <p>{t('common.loading')}</p>
       <button onClick={() => setLanguage('es')}>
-        EspaÃol
+        Espaï¿½ol
       </button>
     </div>
   )
@@ -80,13 +80,13 @@ formatNumber(1234.56, 'es')  // "1.234,56"
 ```
 i18n/
  translations/          # Translation files
-‚    en.json           # English (comprehensive)
-‚    es.json           # Spanish (comprehensive)
-‚    fr.json           # French (basic)
-‚    de.json           # German (basic)
-‚    zh.json           # Chinese (basic)
-‚    ar.json           # Arabic (basic, RTL)
-‚    ru.json           # Russian (basic)
+ï¿½    en.json           # English (comprehensive)
+ï¿½    es.json           # Spanish (comprehensive)
+ï¿½    fr.json           # French (basic)
+ï¿½    de.json           # German (basic)
+ï¿½    zh.json           # Chinese (basic)
+ï¿½    ar.json           # Arabic (basic, RTL)
+ï¿½    ru.json           # Russian (basic)
  I18nContext.tsx       # React context and hooks
  translations.ts       # Translation lookup and ICU parser
  localization.ts       # Date/number formatting
@@ -134,8 +134,8 @@ events.*          - Events and programs
 // es.json
 {
   "mySection": {
-    "greeting": "ÂHola, {name}!",
-    "itemCount": "{count, plural, =0 {Sin artÃculos} =1 {1 artÃculo} other {# artÃculos}}"
+    "greeting": "ï¿½Hola, {name}!",
+    "itemCount": "{count, plural, =0 {Sin artï¿½culos} =1 {1 artï¿½culo} other {# artï¿½culos}}"
   }
 }
 ```
@@ -242,12 +242,12 @@ The selected language is automatically:
 | Code | Language | Native Name | RTL | Coverage |
 |------|----------|-------------|-----|----------|
 | en   | English  | English     | No  | 100%     |
-| es   | Spanish  | EspaÃol     | No  | 100%     |
-| fr   | French   | FranÃais    | No  | 30%      |
+| es   | Spanish  | Espaï¿½ol     | No  | 100%     |
+| fr   | French   | Franï¿½ais    | No  | 30%      |
 | de   | German   | Deutsch     | No  | 30%      |
-| zh   | Chinese  | äæ‡        | No  | 30%      |
-| ar   | Arabic   | ØÙØ¹ØØÙØ©     | Yes | 30%      |
-| ru   | Russian  | ÐÑƒÑÑÐºÐÐ¹     | No  | 30%      |
+| zh   | Chinese  | ï¿½ï¿½        | No  | 30%      |
+| ar   | Arabic   | ï¿½ï¿½Ø¹ï¿½ï¿½ï¿½Ø©     | Yes | 30%      |
+| ru   | Russian  | ï¿½Ñƒï¿½ï¿½Ðºï¿½Ð¹     | No  | 30%      |
 
 ## Best Practices
 

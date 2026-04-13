@@ -231,7 +231,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
         <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
           <h4 className="font-medium text-earth-800 dark:text-lsc-orange-light/80 mb-2">About Certificate Verification</h4>
           <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
-            Each certificate issued by L30 Community Library has a unique certificate number.
+            Each certificate issued by L/30 Community Library has a unique certificate number.
             Employers, institutions, or other parties can use this page to verify the authenticity
             of any certificate by entering its unique number.
           </p>

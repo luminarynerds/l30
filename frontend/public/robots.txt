@@ -1,4 +1,4 @@
-# robots.txt for L30 Library
+# robots.txt for L/30 Library
 # https://www.robotstxt.org/
 
 # Allow all major search engine crawlers

@@ -18,7 +18,7 @@ export default function IndieEditorialPage(): React.ReactElement {
 
   useEffect(() => {
     document.title = 'From the Library | Indie Editorial'
-    return () => { document.title = 'L30 Library' }
+    return () => { document.title = 'L/30 Library' }
   }, [])
 
   useEffect(() => { setPage(1) }, [typeFilter])
