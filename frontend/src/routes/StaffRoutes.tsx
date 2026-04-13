@@ -107,6 +107,9 @@ const StaffFocusTimePage = lazy(() => import('../pages/StaffFocusTimePage'))
 const ComputersPage = lazy(() => import("../pages/ComputersPage"))
 const StaffVolunteerManagementPage = lazy(() => import("../pages/StaffVolunteerManagementPage"))
 const StaffOnboardingPage = lazy(() => import("../pages/StaffOnboardingPage"))
+const SerialsDashboardPage = lazy(() => import('../pages/SerialsDashboardPage'))
+const SerialTitlesPage = lazy(() => import('../pages/SerialTitlesPage'))
+const SerialIssuesPage = lazy(() => import('../pages/SerialIssuesPage'))
 
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
@@ -379,6 +382,9 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/board-treasurer" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardTreasurerDashboardPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/strategic/analytics" element={<RequireFeature feature="board_features_enabled"><AdminAuth><StrategicAnalyticsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/audiobooks" element={<RequireFeature feature="streaming_enabled"><AdminAuth><AdminAudiobooksPage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/serials" element={<RequireFeature feature="serials_enabled"><Auth><SerialsDashboardPage /></Auth></RequireFeature>} />
+      <Route path="admin/serials/titles" element={<RequireFeature feature="serials_enabled"><Auth><SerialTitlesPage /></Auth></RequireFeature>} />
+      <Route path="admin/serials/issues" element={<RequireFeature feature="serials_enabled"><Auth><SerialIssuesPage /></Auth></RequireFeature>} />
       <Route path="admin/releases" element={<RequireFeature feature="acquisition_enabled"><Auth><ReleasesManagementPage /></Auth></RequireFeature>} />
       <Route path="admin/attendance" element={<RequireFeature feature="events_enabled"><Auth><AttendanceTrackingPage /></Auth></RequireFeature>} />
       <Route path="admin/scheduler" element={<RequireFeature feature="staff_scheduling_enabled"><AdminAuth><AdminSchedulerSettingsPage /></AdminAuth></RequireFeature>} />

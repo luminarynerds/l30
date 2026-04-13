@@ -11,7 +11,7 @@ import {
   Scale, Leaf, BookMarked, Handshake, Award, Building2, Star,
   UserCog, UserCheck, BadgeCheck, Send, Megaphone, Share2, Tag, Eye,
   Gauge, Wifi, ScanLine, AlertTriangle, CloudOff, LifeBuoy, FileCheck, Gavel,
-  Ban, FolderInput, RefreshCw,
+  Ban, FolderInput, RefreshCw, Newspaper,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
@@ -112,6 +112,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'Acquisitions', path: '/staff/acquisition', icon: ShoppingCart, featureFlag: 'acquisition_enabled' },
           { label: 'Inventory', path: '/staff/inventory', icon: Package },
           { label: 'Item Lifecycle', path: '/staff/lifecycle', icon: History },
+          { label: 'Serials', path: '/staff/admin/serials', icon: Newspaper, featureFlag: 'serials_enabled' },
         ],
       },
       {
