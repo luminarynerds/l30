@@ -92,7 +92,7 @@ export default function LibrarianConnectPage() {
               <h3 className="font-bold text-earth-900 dark:text-earth-50 mb-2">Own It Forever</h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm">
                 Licenses are perpetual. No expirations, no re-purchasing. Your copies are yours
-                forever — transferable to another 501(c)(3) if needed.
+                forever.
               </p>
             </div>
           </div>

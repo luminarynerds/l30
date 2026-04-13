@@ -308,7 +308,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
     {
       name: 'Economic Development Office',
       description: t('businessResources.grantsIncentivesAndBusinessAttraction'),
-      address: '123 Main Street, Suite 200',
+      address: '',
       phone: '(555) 123-4568',
       services: ['Grant programs', 'Tax incentives', 'Site selection'],
     },
@@ -603,10 +603,12 @@ export default function BusinessResourcesPage(): React.ReactElement {
                   <h4 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{partner.name}</h4>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{partner.description}</p>
                   <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1 mb-4">
-                    <p className="flex items-center gap-2">
-                      <MapPin aria-hidden="true" className="w-4 h-4" />
-                      {partner.address}
-                    </p>
+                    {partner.address && (
+                      <p className="flex items-center gap-2">
+                        <MapPin aria-hidden="true" className="w-4 h-4" />
+                        {partner.address}
+                      </p>
+                    )}
                     <p className="flex items-center gap-2">
                       <Phone aria-hidden="true" className="w-4 h-4" />
                       {partner.phone}
