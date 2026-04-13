@@ -18,3 +18,16 @@ export type { SelectOption, SelectFieldProps } from './SelectField'
 
 export { InfoBanner } from './InfoBanner'
 export type { InfoBannerProps, BannerTone } from './InfoBanner'
+
+export { DiffField } from './DiffField'
+export type { DiffFieldProps } from './DiffField'
+
+export { AuditTrailAccordion } from './AuditTrailAccordion'
+export type {
+  AuditTrailAccordionProps,
+  AuditTrailEntry,
+  AuditTrailChange,
+} from './AuditTrailAccordion'
+
+export { ChangesSummaryBanner } from './ChangesSummaryBanner'
+export type { ChangesSummaryBannerProps, ChangesSummaryChange } from './ChangesSummaryBanner'
