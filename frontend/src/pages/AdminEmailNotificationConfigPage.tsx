@@ -202,9 +202,13 @@ export default function AdminEmailNotificationConfigPage() {
     try {
       setSaving(true);
 
+      // Strip test_email_address — it's a UI-only field for the "send test" button,
+      // not part of the persisted notification settings.
+      const { test_email_address: _testEmail, ...persistedConfig } = config;
+
       const payload = {
         configuration: {
-          notification_settings: config,
+          notification_settings: persistedConfig,
         },
         reason: reason || 'Admin update via email notification settings UI',
       };

@@ -1,0 +1,55 @@
+import React from 'react'
+
+export interface NumberFieldProps {
+  label: string
+  value: number
+  onChange: (next: number) => void
+  min?: number
+  max?: number
+  step?: number
+  help?: React.ReactNode
+  unit?: string
+  disabled?: boolean
+  id?: string
+}
+
+export function NumberField({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step,
+  help,
+  unit,
+  disabled = false,
+  id,
+}: NumberFieldProps): React.ReactElement {
+  const inputId = id ?? `numfield-${label.replace(/\s+/g, '-').toLowerCase()}`
+  return (
+    <div>
+      <label
+        htmlFor={inputId}
+        className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1"
+      >
+        {label}
+        {unit && <span className="text-earth-500 dark:text-earth-400 ml-1">({unit})</span>}
+      </label>
+      <input
+        id={inputId}
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => {
+          const next = parseFloat(e.target.value)
+          if (!isNaN(next)) onChange(next)
+        }}
+        className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white disabled:opacity-50"
+      />
+      {help && <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">{help}</p>}
+    </div>
+  )
+}
