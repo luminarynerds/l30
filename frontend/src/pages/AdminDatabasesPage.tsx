@@ -27,6 +27,7 @@ import {
   Search,
   Calendar,
   RefreshCw,
+  type LucideIcon,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -51,7 +52,10 @@ import {
   StatCard,
   StatGrid,
   StatusBadge,
+  CrudTable,
   type StatusTone,
+  type CrudTableColumn,
+  type CrudTableAction,
 } from '@/components/admin'
 
 type TabType = 'dashboard' | 'subscriptions' | 'vendors' | 'proxy'
@@ -293,6 +297,103 @@ function SubscriptionsTab({
   isAdmin,
   onDelete,
 }: SubscriptionsTabProps): React.ReactElement {
+  const columns: CrudTableColumn<DatabaseSubscription>[] = [
+    {
+      key: 'database',
+      header: 'Database',
+      render: (sub) => (
+        <div className="flex items-center gap-3">
+          <Database className="h-5 w-5 text-earth-600 dark:text-earth-300" aria-hidden="true" />
+          <div>
+            <p className="font-medium text-earth-900 dark:text-white">{sub.name}</p>
+            <p className="text-sm text-earth-600 dark:text-earth-300">
+              {sub.vendor?.name || 'No vendor'}
+            </p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'category',
+      header: 'Category',
+      render: (sub) => (
+        <span className="text-earth-600 dark:text-earth-300">
+          {getCategoryDisplayName(sub.category)}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (sub) => (
+        <StatusBadge
+          label={sub.status.replace('_', ' ')}
+          tone={subscriptionStatusTone(sub.status)}
+          size="sm"
+        />
+      ),
+    },
+    {
+      key: 'expiration',
+      header: 'Expiration',
+      render: (sub) => (
+        <>
+          <div className="flex items-center gap-2 text-sm">
+            <Calendar className="h-4 w-4 text-earth-600 dark:text-earth-300" aria-hidden="true" />
+            <span className="text-earth-900 dark:text-white">
+              {new Date(sub.subscription_end).toLocaleDateString()}
+            </span>
+          </div>
+          {sub.days_until_expiry <= 60 && sub.days_until_expiry >= 0 && (
+            <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+              {sub.days_until_expiry} days left
+            </p>
+          )}
+        </>
+      ),
+    },
+    {
+      key: 'cost',
+      header: 'Cost',
+      render: (sub) => (
+        <span className="text-earth-900 dark:text-white">
+          {sub.annual_cost ? `$${parseFloat(sub.annual_cost).toLocaleString()}/yr` : '-'}
+        </span>
+      ),
+    },
+  ]
+
+  const actions: CrudTableAction<DatabaseSubscription>[] = [
+    {
+      label: 'Open',
+      icon: ExternalLink as LucideIcon,
+      onClick: (sub) => window.open(sub.access_url, '_blank', 'noopener,noreferrer'),
+      ariaLabel: (sub) => `Open ${sub.name} in new tab`,
+    },
+    {
+      label: 'Edit',
+      icon: Edit as LucideIcon,
+      onClick: () => {
+        /* TODO: wire up edit modal */
+      },
+      tone: 'primary',
+      ariaLabel: (sub) => `Edit ${sub.name}`,
+    },
+    ...(isAdmin
+      ? [
+          {
+            label: 'Delete',
+            icon: Trash2 as LucideIcon,
+            onClick: (sub: DatabaseSubscription) => {
+              if (confirm(`Delete ${sub.name}?`)) onDelete(sub.id)
+            },
+            tone: 'danger' as const,
+            ariaLabel: (sub: DatabaseSubscription) => `Delete ${sub.name}`,
+          },
+        ]
+      : []),
+  ]
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col md:flex-row gap-4">
@@ -342,138 +443,16 @@ function SubscriptionsTab({
         </button>
       </div>
 
-      {isLoading ? (
-        <div className="flex justify-center py-12">
-          <RefreshCw
-            className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin"
-            aria-hidden="true"
-          />
-        </div>
-      ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-earth-50 dark:bg-earth-700">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Database
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Category
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Expiration
-                </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Cost
-                </th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-earth-600 dark:text-earth-300 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
-              {subscriptions?.map((sub) => (
-                <tr
-                  key={sub.id}
-                  className="hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700/50"
-                >
-                  <td className="px-4 py-4">
-                    <div className="flex items-center gap-3">
-                      <Database
-                        className="h-5 w-5 text-earth-600 dark:text-earth-300"
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <p className="font-medium text-earth-900 dark:text-white">{sub.name}</p>
-                        <p className="text-sm text-earth-600 dark:text-earth-300">
-                          {sub.vendor?.name || 'No vendor'}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-4 text-sm text-earth-600 dark:text-earth-300">
-                    {getCategoryDisplayName(sub.category)}
-                  </td>
-                  <td className="px-4 py-4">
-                    <StatusBadge
-                      label={sub.status.replace('_', ' ')}
-                      tone={subscriptionStatusTone(sub.status)}
-                      size="sm"
-                    />
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="flex items-center gap-2 text-sm">
-                      <Calendar
-                        className="h-4 w-4 text-earth-600 dark:text-earth-300"
-                        aria-hidden="true"
-                      />
-                      <span className="text-earth-900 dark:text-white">
-                        {new Date(sub.subscription_end).toLocaleDateString()}
-                      </span>
-                    </div>
-                    {sub.days_until_expiry <= 60 && sub.days_until_expiry >= 0 && (
-                      <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                        {sub.days_until_expiry} days left
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-4 py-4 text-sm text-earth-900 dark:text-white">
-                    {sub.annual_cost
-                      ? `$${parseFloat(sub.annual_cost).toLocaleString()}/yr`
-                      : '-'}
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="flex items-center justify-end gap-2">
-                      <a
-                        href={sub.access_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-200"
-                        title="Open database"
-                        aria-label="Open database in new tab"
-                      >
-                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                      </a>
-                      <button
-                        type="button"
-                        className="p-2 text-earth-600 dark:text-earth-300 hover:text-lsc-orange"
-                        title="Edit"
-                        aria-label="Edit subscription"
-                      >
-                        <Edit className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      {isAdmin && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (confirm('Delete this subscription?')) {
-                              onDelete(sub.id)
-                            }
-                          }}
-                          className="p-2 text-earth-600 dark:text-earth-300 hover:text-red-600"
-                          title="Delete"
-                          aria-label="Delete subscription"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {subscriptions?.length === 0 && (
-            <div className="text-center py-12 text-earth-600 dark:text-earth-300">
-              No subscriptions found.
-            </div>
-          )}
-        </div>
-      )}
+      <CrudTable
+        rows={subscriptions}
+        columns={columns}
+        actions={actions}
+        getRowKey={(sub) => sub.id}
+        loading={isLoading}
+        emptyLabel="No subscriptions found."
+        emptyIcon={Database}
+        ariaLabel="Database subscriptions"
+      />
     </div>
   )
 }
