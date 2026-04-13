@@ -1,0 +1,62 @@
+import React from 'react'
+
+export type StatCardColor = 'green' | 'blue' | 'amber' | 'purple' | 'red' | 'earth'
+
+export interface StatCardProps {
+  title: string
+  value: number | string
+  icon: React.ElementType
+  color?: StatCardColor
+  subtext?: string
+}
+
+const COLOR_CLASSES: Record<StatCardColor, string> = {
+  green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
+  blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
+  amber: 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400',
+  purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
+  red: 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400',
+  earth: 'bg-earth-100 dark:bg-earth-700/30 text-earth-700 dark:text-earth-200',
+}
+
+export function StatCard({
+  title,
+  value,
+  icon: Icon,
+  color = 'blue',
+  subtext,
+}: StatCardProps): React.ReactElement {
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+      <div className="flex items-center gap-4">
+        <div className={`p-3 rounded-lg ${COLOR_CLASSES[color]}`}>
+          <Icon className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <div>
+          <p className="text-sm text-earth-600 dark:text-earth-300">{title}</p>
+          <p className="text-2xl font-bold text-earth-900 dark:text-white">{value}</p>
+          {subtext && (
+            <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">{subtext}</p>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export interface StatGridProps {
+  children: React.ReactNode
+  columns?: 2 | 3 | 4 | 5 | 6
+}
+
+const GRID_COLS: Record<NonNullable<StatGridProps['columns']>, string> = {
+  2: 'grid-cols-1 sm:grid-cols-2',
+  3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+  4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+  5: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5',
+  6: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6',
+}
+
+export function StatGrid({ children, columns = 4 }: StatGridProps): React.ReactElement {
+  return <div className={`grid gap-4 ${GRID_COLS[columns]}`}>{children}</div>
+}
