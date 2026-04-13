@@ -3,25 +3,12 @@ import toast from 'react-hot-toast'
 import {
   Users,
   Heart,
-  Calendar,
   Clock,
   AlertCircle,
   Award,
-  MessageSquare,
-  Zap,
   TrendingUp,
 } from 'lucide-react'
 import { useTranslation} from '@/i18n'
-
-interface MentorApplication {
-  id: string
-  name: string
-  bio: string
-  expertise: string[]
-  availability: string
-  hourlyRate: number
-  photo?: string
-}
 
 interface HourLog {
   id: string
@@ -30,33 +17,6 @@ interface HourLog {
   description: string
   status: 'pending' | 'approved' | 'rejected'
 }
-
-const mockMentors: MentorApplication[] = [
-  {
-    id: '1',
-    name: 'Alex Chen',
-    bio: 'Passionate about coding and helping younger teens learn programming skills.',
-    expertise: ['Python', 'Web Development', 'Game Dev'],
-    availability: 'Tue, Thu, Sat 2-5 PM',
-    hourlyRate: 15,
-  },
-  {
-    id: '2',
-    name: 'Jordan Smith',
-    bio: 'Love robotics and STEM! Happy to mentor anyone interested in building cool projects.',
-    expertise: ['Arduino', 'Robotics', 'Electronics'],
-    availability: 'Mon, Wed, Fri 3-6 PM',
-    hourlyRate: 12,
-  },
-  {
-    id: '3',
-    name: 'Sam Rodriguez',
-    bio: 'Tech enthusiast with experience in UI/UX design and digital art.',
-    expertise: ['UI Design', 'Graphic Design', 'Digital Art'],
-    availability: 'All weekdays 4-7 PM',
-    hourlyRate: 14,
-  },
-]
 
 export default function YouthTeenMentorsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -83,7 +43,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
       status: 'pending',
     },
   ], [t])
-  const [activeTab, setActiveTab] = useState<'browse' | 'apply' | 'logs'>('browse')
+  const [activeTab, setActiveTab] = useState<'apply' | 'logs'>('apply')
   const [showApplicationForm, setShowApplicationForm] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
@@ -161,13 +121,12 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
         <div className="border-b border-lsc-border dark:border-earth-700 mb-8">
           <nav className="flex gap-6">
             {[
-              { id: 'browse', label: 'Browse Mentors', icon: <Users aria-hidden="true" className="w-4 h-4" /> },
               { id: 'apply', label: 'Become a Mentor', icon: <Heart aria-hidden="true" className="w-4 h-4" /> },
               { id: 'logs', label: 'Hour Logs', icon: <Clock aria-hidden="true" className="w-4 h-4" /> },
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as 'browse' | 'apply' | 'logs')}
+                onClick={() => setActiveTab(tab.id as 'apply' | 'logs')}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
@@ -180,68 +139,6 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
             ))}
           </nav>
         </div>
-
-        {/* Browse Mentors Tab */}
-        {activeTab === 'browse' && (
-          <div className="space-y-6">
-            {mockMentors.map((mentor) => (
-              <div
-                key={mentor.id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
-              >
-                <div className="flex flex-col md:flex-row gap-6">
-                  <div className="flex-shrink-0">
-                    <div className="w-20 h-20 rounded-full bg-lsc-cream dark:bg-earth-800/50 border-2 border-lsc-border dark:border-earth-700 flex items-center justify-center">
-                      <Users aria-hidden="true" className="w-10 h-10 text-lsc-orange dark:text-lsc-orange-light" />
-                    </div>
-                  </div>
-
-                  <div className="flex-1">
-                    <h3 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">{mentor.name}</h3>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{mentor.bio}</p>
-
-                    <div className="space-y-3 mb-4">
-                      <div>
-                        <h4 className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Expertise</h4>
-                        <div className="flex flex-wrap gap-2">
-                          {mentor.expertise.map((exp) => (
-                            <span
-                              key={exp}
-                              className="px-3 py-1 bg-lsc-cream dark:bg-earth-800/50 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm font-medium"
-                            >
-                              {exp}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap gap-4 text-sm">
-                        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
-                          <Calendar aria-hidden="true" className="w-4 h-4" />
-                          <span>{mentor.availability}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
-                          <Zap aria-hidden="true" className="w-4 h-4" />
-                          <span>${mentor.hourlyRate}/hour</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex gap-3">
-                      <button disabled className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 rounded-xl font-medium cursor-not-allowed" title="Coming soon">
-                        <Heart aria-hidden="true" className="w-4 h-4" />
-                        Coming Soon
-                      </button>
-                      <button disabled className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 rounded-xl font-medium cursor-not-allowed" title="Coming soon">
-                        <MessageSquare aria-hidden="true" className="w-4 h-4" />
-                        Coming Soon
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
 
         {/* Apply to Become Mentor Tab */}
         {activeTab === 'apply' && (

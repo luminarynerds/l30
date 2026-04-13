@@ -96,7 +96,7 @@ export default function AskGenealogyPage(): React.ReactElement {
             Your question has been submitted successfully.
           </p>
           <p className="text-green-700 dark:text-green-300 mb-6">
-            Patricia Williams will respond to you within <strong>2 business days</strong> using your preferred contact method.
+            Our local history and genealogy staff will respond to you within <strong>2 business days</strong> using your preferred contact method.
           </p>
           <button
             onClick={() => setSubmitted(false)}
@@ -122,17 +122,17 @@ export default function AskGenealogyPage(): React.ReactElement {
           Ask a Genealogist
         </h1>
         <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
-          Get expert help from Patricia Williams, our local history and genealogy specialist.
+          Get expert help from our local history and genealogy staff.
         </p>
       </div>
 
-      {/* About Patricia */}
+      {/* About the Desk */}
       <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg mb-2">
-          Meet Patricia Williams
+          Local History & Genealogy Desk
         </h2>
         <p className="text-lsc-dark/80 dark:text-lsc-cream/80">
-          Reference Librarian with 20+ years of experience in local history and genealogy research. Patricia specializes in helping patrons navigate historical records, family tree development, and connecting with ancestors through local archives.
+          Our staff can help patrons navigate historical records, develop family trees, and connect with ancestors through local archives.
         </p>
       </div>
 
@@ -218,7 +218,7 @@ export default function AskGenealogyPage(): React.ReactElement {
               className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             />
             <p id="email-help" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
-              Patricia will use this to respond to your question
+              We'll use this to respond to your question
             </p>
           </div>
           <div>
@@ -239,7 +239,7 @@ export default function AskGenealogyPage(): React.ReactElement {
         {/* Preferred Contact */}
         <div>
           <label htmlFor="preferredContact" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-            How should Patricia contact you?
+            How should we contact you?
           </label>
           <select
             id="preferredContact"
@@ -299,7 +299,7 @@ export default function AskGenealogyPage(): React.ReactElement {
                 required
                 aria-required="true"
                 rows={5}
-                placeholder={t('askGenealogy.tellPatriciaAboutYourResearch')}
+                placeholder="Tell us about your research question. Include details like: What are you trying to find? What have you already tried? What time period or location are you researching?"
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
               />
             </div>
@@ -314,7 +314,7 @@ export default function AskGenealogyPage(): React.ReactElement {
                 value={formData.currentChallenges}
                 onChange={handleChange}
                 rows={3}
-                placeholder={t('askGenealogy.helpPatriciaUnderstandWhatS')}
+                placeholder="Help us understand what's been difficult — this helps us give better advice."
                 className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
               />
             </div>
@@ -325,7 +325,7 @@ export default function AskGenealogyPage(): React.ReactElement {
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex gap-3">
           <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-sm text-earth-900 dark:text-earth-200">
-            <strong>Accessibility:</strong> Need extra time or prefer a different format? Email {CONTACT_EMAIL} directly and let her know how she can help.
+            <strong>Accessibility:</strong> Need extra time or prefer a different format? Email {CONTACT_EMAIL} directly and let us know how we can help.
           </p>
         </div>
 
@@ -351,7 +351,7 @@ export default function AskGenealogyPage(): React.ReactElement {
       {/* Response Time Notice */}
       <div className="bg-lsc-cream/50 dark:bg-earth-700/30 rounded-xl p-4 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
         <p>
-          Patricia typically responds within <strong>2 business days</strong>. For urgent questions, call the library at (555) LIBRARY.
+          Our staff typically responds within <strong>2 business days</strong>. For urgent questions, call the library at (555) LIBRARY.
         </p>
       </div>
     </div>
