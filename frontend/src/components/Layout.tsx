@@ -72,7 +72,18 @@ const NavLink = memo(function NavLink({
   )
 })
 
-export default function Layout(): React.ReactElement {
+interface LayoutProps {
+  /**
+   * When true, renders the staff shell: full-bleed main, no site footer,
+   * no breadcrumbs, no mobile bottom nav, and `h-screen overflow-hidden` root
+   * so the StaffLayout sidebar can scroll independently. Defaults to false
+   * (patron site chrome). Set at the route level in AppRoutes.tsx — pages
+   * that use <StaffLayout> must be mounted under a Layout with staffShell.
+   */
+  staffShell?: boolean
+}
+
+export default function Layout({ staffShell = false }: LayoutProps = {}): React.ReactElement {
   const location = useLocation()
   const { isAuthenticated, user, logout } = useAuth()
   const { t } = useTranslation()
@@ -194,7 +205,11 @@ export default function Layout(): React.ReactElement {
     setAuthModalOpen(false)
   }, [])
 
-  const isAdminRoute = location.pathname.startsWith('/admin') || location.pathname.startsWith('/staff')
+  // Shell flag is declared at the route level (see AppRoutes.tsx) rather than inferred
+  // from the URL. This lets pages outside /staff and /admin (e.g. /board/*,
+  // /emergency-operations/*, /interlibrary-loan, /shift-swap) render with the
+  // staff shell when they use <StaffLayout>.
+  const isAdminRoute = staffShell
   const isEssentialsHomeRoute = isEssentialsMode && location.pathname === '/'
 
   return (
