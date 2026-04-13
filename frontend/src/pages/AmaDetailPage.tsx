@@ -613,10 +613,10 @@ export default function AmaDetailPage(): React.ReactElement {
   // ------- Page title -------
   useEffect(() => {
     if (session) {
-      document.title = `${session.title} — AMA | L30 Library`
+      document.title = `${session.title} — AMA | L/30 Library`
     }
     return () => {
-      document.title = 'L30 Library'
+      document.title = 'L/30 Library'
     }
   }, [session])
 

@@ -254,9 +254,9 @@ export default function IndieBookDetailPage(): React.ReactElement {
     if (book) {
       document.title = `${book.title} by ${book.author_pen_name} | Indie Books`
     } else if (!isLoading && (error || !book)) {
-      document.title = 'Book Not Found — L30 Community Library'
+      document.title = 'Book Not Found — L/30 Community Library'
     }
-    return () => { document.title = 'L30 Community Library' }
+    return () => { document.title = 'L/30 Community Library' }
   }, [book, isLoading, error])
 
   if (isLoading) {

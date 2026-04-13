@@ -45,7 +45,7 @@ const jobListings: JobListing[] = [
     title: 'Community Intelligence Librarian',
     department: 'Strategy & Services',
     type: 'full-time',
-    location: 'Main Branch - L30 Community Library',
+    location: 'Main Branch - L/30 Community Library',
     salary: '$68,000 - $85,000',
     description: 'This is our lead librarian role for a new era. You won\'t just answer reference questions — you\'ll orchestrate an ecosystem of AI-powered search, semantic discovery, reading analytics, and patron services that serves 30,000+ community members. You\'ll own the strategy for how humans and intelligent systems work together to make information accessible, from a grandmother learning to fact-check headlines to a teen building their first AI project in our Makerspace.',
     responsibilities: [
@@ -80,7 +80,7 @@ const jobListings: JobListing[] = [
     title: 'Discovery & Systems Librarian',
     department: 'Technical Services & Platforms',
     type: 'full-time',
-    location: 'Main Branch - L30 Community Library',
+    location: 'Main Branch - L/30 Community Library',
     salary: '$62,000 - $78,000',
     description: 'You\'ll be the person who makes our catalog smart. L30 runs on semantic vector search, AI-enhanced metadata, MARC/BIBFRAME/Linked Data cataloging, RFID inventory management, and integrations with Palace Project, Z39.50, SIP2, and EDI vendor systems. This role is half librarian, half systems thinker — you understand why a subject heading matters AND why a vector embedding makes discovery better. You\'ll ensure that when a patron searches for "books like the one my book club read last month about resilience," they actually find what they need.',
     responsibilities: [
@@ -149,7 +149,7 @@ const jobListings: JobListing[] = [
     title: 'Creative Technology Librarian',
     department: 'Innovation & Making',
     type: 'full-time',
-    location: 'Main Branch - L30 Community Library',
+    location: 'Main Branch - L/30 Community Library',
     salary: '$52,000 - $65,000',
     description: 'Our Makerspace, AI writing assistant, podcasting tools, and indie author platform aren\'t separate programs — they\'re all part of a creative ecosystem that helps people make things. You\'ll run this ecosystem. From a retiree self-publishing their memoir to a teenager learning to use AI for their first podcast, you\'ll help people move from consumer to creator. This role requires someone who is part teacher, part maker, and part cheerleader.',
     responsibilities: [
@@ -217,7 +217,7 @@ const jobListings: JobListing[] = [
     title: 'Data & Privacy Operations Specialist',
     department: 'Technology & Compliance',
     type: 'full-time',
-    location: 'Main Branch - L30 Community Library',
+    location: 'Main Branch - L/30 Community Library',
     salary: '$58,000 - $72,000',
     description: 'Libraries have always been guardians of intellectual freedom, and in 2030 that means data privacy. L30 handles patron reading histories, AI interaction logs, legal research records, and children\'s data — all of which require careful stewardship. You\'ll manage our compliance frameworks (CIPA, GDPR, CCPA), maintain our privacy infrastructure, oversee system health, and ensure that our AI tools serve patrons without surveilling them. This is a role for someone who believes privacy is a public good.',
     responsibilities: [
@@ -303,7 +303,7 @@ export default function CareersPage(): React.ReactElement {
               </div>
               <div>
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-                  Why Work at L30 Community Library?
+                  Why Work at L/30 Community Library?
                 </h2>
                 <div className="prose prose-earth dark:prose-invert max-w-none">
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
@@ -633,7 +633,7 @@ export default function CareersPage(): React.ReactElement {
                     Email your application materials to <a href={`mailto:${CONTACT_EMAIL}`} className="text-lsc-orange hover:underline">{CONTACT_EMAIL}</a> with the job title in the subject line. We review applications on a rolling basis and will contact qualified candidates for interviews.
                   </p>
                   <p className="text-earth-600 dark:text-earth-300 text-sm">
-                    L30 Community Library is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees.
+                    L/30 Community Library is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees.
                   </p>
                 </div>
               </div>

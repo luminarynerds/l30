@@ -22,7 +22,7 @@ export default function GenerateReportModal({
   const { t } = useTranslation()
   const [fiscalYear, setFiscalYear] = useState<number>(fiscalYears[0] ?? new Date().getFullYear())
   const [stateCode, setStateCode] = useState<string>(states[0]?.code || '')
-  const [libraryName, setLibraryName] = useState<string>('L30 Community Library')
+  const [libraryName, setLibraryName] = useState<string>('L/30 Community Library')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

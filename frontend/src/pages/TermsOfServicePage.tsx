@@ -34,7 +34,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
-          Welcome to L30 Community Library. By using our services, facilities, and resources, you agree to these terms and conditions.
+          Welcome to L/30 Community Library. By using our services, facilities, and resources, you agree to these terms and conditions.
         </p>
       </div>
 
@@ -44,7 +44,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           Agreement to Terms
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          These Terms of Service govern your use of the L30 Community Library&apos;s website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.
+          These Terms of Service govern your use of the L/30 Community Library&apos;s website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
           If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.
@@ -309,7 +309,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          L30 Community Library respects the intellectual property rights of others. If you believe that content hosted on our platform infringes your copyright, you may submit a notice under the Digital Millennium Copyright Act (DMCA).
+          L/30 Community Library respects the intellectual property rights of others. If you believe that content hosted on our platform infringes your copyright, you may submit a notice under the Digital Millennium Copyright Act (DMCA).
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
           <li className="flex items-start gap-2">
@@ -380,7 +380,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          L30 Community Library provides services and resources in good faith but cannot guarantee:
+          L/30 Community Library provides services and resources in good faith but cannot guarantee:
         </p>
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-4">
           <li className="flex items-start gap-2">

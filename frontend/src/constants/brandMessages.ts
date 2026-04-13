@@ -1,7 +1,7 @@
 /**
  * Brand Messages Constants
  *
- * Standardized loading and empty state messages that reflect the L30 Community Library
+ * Standardized loading and empty state messages that reflect the L/30 Community Library
  * brand voice: warm, community-focused, playfully humorous, inclusive,
  * and neurodivergent-aware.
  *

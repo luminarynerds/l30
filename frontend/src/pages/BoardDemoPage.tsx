@@ -428,7 +428,7 @@ function WelcomeScene() {
     <div className="space-y-8">
       <div className="text-center space-y-4">
         <h2 className="text-4xl font-bold text-earth-900 dark:text-earth-50">
-          L30 Library System
+          L/30 Library System
         </h2>
         <p className="text-xl text-earth-600 dark:text-earth-300 max-w-2xl mx-auto">
           A modern library platform built for our community&mdash;by people who understand what a small town library means.
