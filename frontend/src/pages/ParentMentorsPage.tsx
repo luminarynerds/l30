@@ -7,7 +7,6 @@ import {
   Coffee,
   ChevronDown,
   ArrowRight,
-  Quote,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { usePageTitle } from '@/hooks/usePageTitle'
@@ -33,33 +32,6 @@ const steps = [
   },
 ]
 
-const testimonials = [
-  {
-    name: 'Maya',
-    role: 'Mentor',
-    initials: 'M',
-    color: 'bg-sage-200 dark:bg-sage-800 text-sage-700 dark:text-sage-200',
-    quote:
-      "I was isolated when I moved here with my kids. Now I mentor new moms because I remember that feeling. Getting to be the person who says \u2018I\u2019ve been there\u2019 is the most meaningful thing I do.",
-  },
-  {
-    name: 'Sophie',
-    role: 'Mentee',
-    initials: 'S',
-    color: 'bg-lsc-orange/20 dark:bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light',
-    quote:
-      "I was having panic attacks in my apartment. Maya\u2019s first text said \u2018I think you might be struggling.\u2019 No one had asked me that. That one question changed everything. I\u2019m not alone anymore.",
-  },
-  {
-    name: 'Marcus',
-    role: 'Dad Mentor',
-    initials: 'M',
-    color: 'bg-earth-200 dark:bg-earth-700 text-earth-700 dark:text-earth-200',
-    quote:
-      "New dads feel isolated too, but nobody talks about it. Being a Parent Mentor let me help someone else and find my own community at the same time.",
-  },
-]
-
 const faqs = [
   {
     question: 'Is this a therapy or counseling service?',
@@ -79,7 +51,7 @@ const faqs = [
   {
     question: "I want to mentor but I don't have much experience. Can I do it?",
     answer:
-      "Absolutely. You don\u2019t need to be perfect. You just need to remember what it felt like. We provide training.",
+      "Absolutely. You don\u2019t need to be perfect. You just need to remember what it felt like.",
   },
   {
     question: 'Is this free?',
@@ -113,8 +85,7 @@ export default function ParentMentorsPage(): React.ReactElement {
             </p>
             <p>
               Someone who remembers the fear, the exhaustion, the wondering if
-              they&apos;re doing it right. Someone who&apos;ll text you at 3 AM when
-              you&apos;re panicking. Someone who just <em>knows</em>.
+              they&apos;re doing it right. Someone who just <em>knows</em>.
             </p>
           </div>
 
@@ -158,40 +129,7 @@ export default function ParentMentorsPage(): React.ReactElement {
           </div>
         </section>
 
-        {/* Section 3: Testimonials */}
-        <section>
-          <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream mb-8">
-            Hear From Actual Parents
-          </h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((t) => (
-              <div
-                key={t.name}
-                className="p-6 rounded-xl bg-lsc-white dark:bg-earth-800/40 border-l-4 border-lsc-orange/60 dark:border-lsc-orange/40"
-              >
-                <Quote className="w-5 h-5 text-lsc-orange/40 mb-3" aria-hidden="true" />
-                <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed italic mb-4">
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <div className="flex items-center gap-3">
-                  <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold ${t.color}`}>
-                    {t.initials}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                      {t.name}
-                    </p>
-                    <p className="text-xs text-earth-600 dark:text-earth-400">
-                      {t.role}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Section 4: Join the Program */}
+        {/* Section 3: Join the Program */}
         <section className="text-center">
           <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream mb-3">
             Join the Program
@@ -222,7 +160,7 @@ export default function ParentMentorsPage(): React.ReactElement {
           </p>
         </section>
 
-        {/* Section 5: FAQs */}
+        {/* Section 4: FAQs */}
         <section>
           <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream mb-8">
             Frequently Asked Questions
