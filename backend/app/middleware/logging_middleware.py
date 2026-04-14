@@ -464,7 +464,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
         # Add performance headers (#16: propagate request ID end-to-end)
         response.headers["X-Request-ID"] = request_id
-        response.headers["X-Process-Time"] = str(duration)
+        # response.headers["X-Process-Time"] = str(duration)  # removed: timing oracle
 
         return response
 
