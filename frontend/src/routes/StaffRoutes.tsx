@@ -103,6 +103,8 @@ const StaffIndiePlatformSettingsPage = lazy(() => import('../pages/StaffIndiePla
 const StaffAuthorUpdatesQueuePage = lazy(() => import('../pages/StaffAuthorUpdatesQueuePage'))
 const StaffHomepageManagerPage = lazy(() => import('../pages/StaffHomepageManagerPage'))
 const StaffAmasPage = lazy(() => import('../pages/StaffAmasPage'))
+const StaffBookClubsPage = lazy(() => import('../pages/StaffBookClubsPage'))
+const StaffStorytimePage = lazy(() => import('../pages/StaffStorytimePage'))
 const StaffFocusTimePage = lazy(() => import('../pages/StaffFocusTimePage'))
 const ComputersPage = lazy(() => import("../pages/ComputersPage"))
 const StaffVolunteerManagementPage = lazy(() => import("../pages/StaffVolunteerManagementPage"))
@@ -401,6 +403,8 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/search-engine" element={<AdminAuth><AdminSearchEngineSettingsPage /></AdminAuth>} />
       <Route path="admin/storage" element={<AdminAuth><AdminStorageSettingsPage /></AdminAuth>} />
       <Route path="admin/amas" element={<RequireFeature feature="ama_enabled"><Auth><StaffAmasPage /></Auth></RequireFeature>} />
+      <Route path="admin/book-clubs" element={<RequireFeature feature="book_clubs_enabled"><Auth><StaffBookClubsPage /></Auth></RequireFeature>} />
+      <Route path="storytime" element={<RequireFeature feature="storytime_enabled"><Auth><StaffStorytimePage /></Auth></RequireFeature>} />
 
       {/* Parent Onboarding */}
       <Route path="parent-onboarding" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentOnboardingDashboardPage /></Auth></RequireFeature>} />

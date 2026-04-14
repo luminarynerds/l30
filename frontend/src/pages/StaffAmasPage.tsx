@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MessageCircle, Plus, Loader2, Trash2, Play, Square, Calendar } from 'lucide-react'
+import { MessageCircle, Plus, Loader2, Trash2, Play, Square, Calendar, Pencil } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   getAmaSessions,
@@ -9,6 +9,7 @@ import {
   type AmaSessionStatus,
 } from '@/api/domains/content/ama-api'
 import { StaffLayout } from '../components/staff/StaffLayout'
+import { CreateAmaSessionModal } from '../components/staff/CreateAmaSessionModal'
 import { t } from '@/i18n'
 
 const STATUS_LABELS: Record<AmaSessionStatus, string> = {
@@ -25,10 +26,11 @@ const STATUS_COLORS: Record<AmaSessionStatus, string> = {
   archived: 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400',
 }
 
-function SessionRow({ session, onDelete, onTransition }: {
+function SessionRow({ session, onDelete, onTransition, onEdit }: {
   session: AmaSession
   onDelete: (id: number) => void
   onTransition: (id: number, status: string) => void
+  onEdit: (session: AmaSession) => void
 }) {
   const authorName = session.guest_author_name ?? (session.indie_author_id ? `Author #${session.indie_author_id}` : 'Unknown')
 
@@ -92,6 +94,8 @@ function SessionRow({ session, onDelete, onTransition }: {
 export default function StaffAmasPage(): React.ReactElement {
   const queryClient = useQueryClient()
   const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined)
+  const [showCreate, setShowCreate] = useState(false)
+  const [editingSession, setEditingSession] = useState<AmaSession | null>(null)
 
   const { data, isLoading } = useQuery({
     queryKey: ['staff-ama-sessions', statusFilter],
@@ -147,6 +151,7 @@ export default function StaffAmasPage(): React.ReactElement {
           </p>
         </div>
         <button
+          onClick={() => setShowCreate(true)}
           className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-gold text-white rounded-lg text-sm font-medium hover:bg-lsc-gold/90 focus:outline-none focus:ring-2 focus:ring-lsc-gold focus:ring-offset-2"
           aria-label={t('aria.staffAmas.createNewAmaSession')}
         >
@@ -204,11 +209,19 @@ export default function StaffAmasPage(): React.ReactElement {
                   session={session}
                   onDelete={(id) => deleteMutation.mutate(id)}
                   onTransition={(id, status) => transitionMutation.mutate({ id, status })}
+                  onEdit={(s) => setEditingSession(s)}
                 />
               ))}
             </tbody>
           </table>
         </div>
+      )}
+      {(showCreate || editingSession) && (
+        <CreateAmaSessionModal
+          onClose={() => { setShowCreate(false); setEditingSession(null) }}
+          onCreated={() => queryClient.invalidateQueries({ queryKey: ['staff-ama-sessions'] })}
+          editing={editingSession}
+        />
       )}
     </div>
   </StaffLayout>

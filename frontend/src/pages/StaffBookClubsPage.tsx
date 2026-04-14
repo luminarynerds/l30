@@ -1,0 +1,153 @@
+import { useState } from 'react'
+import { BookOpen, Plus, Loader2, Users, Calendar, Pencil } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchApi } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
+import { StaffLayout } from '../components/staff/StaffLayout'
+import { CreateBookClubModal } from '../components/staff/CreateBookClubModal'
+import { t } from '@/i18n'
+
+interface BookClub {
+  id: number
+  name: string
+  description: string | null
+  status: string
+  max_members: number | null
+  is_public: boolean
+  meeting_frequency: string | null
+  members?: { id: number }[]
+  meetings?: { id: number; meeting_date: string; status: string }[]
+}
+
+interface BookClubListResponse {
+  total: number
+  clubs: BookClub[]
+}
+
+const STATUS_COLORS: Record<string, string> = {
+  active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  draft: 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400',
+  archived: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+}
+
+function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) => void }) {
+  const memberCount = club.members?.length ?? 0
+  const nextMeeting = club.meetings
+    ?.filter(m => m.status !== 'completed')
+    .sort((a, b) => a.meeting_date.localeCompare(b.meeting_date))[0]
+
+  return (
+    <tr className="border-b border-earth-100 dark:border-earth-700">
+      <td className="px-4 py-3">
+        <div className="font-medium text-earth-900 dark:text-earth-50">{club.name}</div>
+        {club.description && (
+          <div className="text-sm text-earth-600 dark:text-earth-400 line-clamp-1">{club.description}</div>
+        )}
+      </td>
+      <td className="px-4 py-3">
+        <span className={`text-xs font-medium px-2 py-1 rounded-full ${STATUS_COLORS[club.status] ?? STATUS_COLORS.draft}`}>
+          {club.status}
+        </span>
+        {!club.is_public && (
+          <span className="ml-1.5 text-xs font-medium px-2 py-1 rounded-full bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400">
+            Private
+          </span>
+        )}
+      </td>
+      <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
+        {memberCount}{club.max_members ? `/${club.max_members}` : ''}
+      </td>
+      <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
+        {club.meeting_frequency ?? '--'}
+      </td>
+      <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
+        {nextMeeting
+          ? new Date(nextMeeting.meeting_date).toLocaleDateString()
+          : '--'}
+      </td>
+    </tr>
+  )
+}
+
+export default function StaffBookClubsPage(): React.ReactElement {
+  const queryClient = useQueryClient()
+  const [showCreate, setShowCreate] = useState(false)
+  const [editingClub, setEditingClub] = useState<BookClub | null>(null)
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['staff-book-clubs'],
+    queryFn: async () => {
+      const token = getAccessToken()
+      return fetchApi<BookClubListResponse>('/book-clubs', {
+        ...(token ? { token } : {}),
+      })
+    },
+  })
+
+  const clubs = data?.clubs ?? []
+
+  return (
+    <StaffLayout title="Book Clubs">
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
+              <BookOpen className="w-6 h-6" aria-hidden="true" />
+              Book Club Management
+            </h1>
+            <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
+              Create and manage library book clubs.
+            </p>
+          </div>
+          <button
+            onClick={() => setShowCreate(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-gold text-white rounded-lg text-sm font-medium hover:bg-lsc-gold/90 focus:outline-none focus:ring-2 focus:ring-lsc-gold focus:ring-offset-2"
+            aria-label="Create new book club"
+          >
+            <Plus className="w-4 h-4" />
+            New Club
+          </button>
+        </div>
+
+        {isLoading ? (
+          <div className="flex justify-center py-16" role="status" aria-label="Loading book clubs">
+            <Loader2 className="w-8 h-8 animate-spin text-lsc-gold" />
+          </div>
+        ) : clubs.length === 0 ? (
+          <div className="text-center py-16 text-earth-600 dark:text-earth-400">
+            <Users className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
+            <p>No book clubs yet.</p>
+          </div>
+        ) : (
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
+            <table className="w-full text-left">
+              <thead className="bg-earth-50 dark:bg-earth-900">
+                <tr>
+                  <th className="px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Club</th>
+                  <th className="px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Status</th>
+                  <th className="px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Members</th>
+                  <th className="px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Frequency</th>
+                  <th className="px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Next Meeting</th>
+                  <th className="px-4 py-3 text-xs font-medium text-earth-600 dark:text-earth-400 uppercase">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {clubs.map((club) => (
+                  <ClubRow key={club.id} club={club} onEdit={(c) => setEditingClub(c)} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {(showCreate || editingClub) && (
+          <CreateBookClubModal
+            onClose={() => { setShowCreate(false); setEditingClub(null) }}
+            onCreated={() => queryClient.invalidateQueries({ queryKey: ['staff-book-clubs'] })}
+            editing={editingClub}
+          />
+        )}
+      </div>
+    </StaffLayout>
+  )
+}
