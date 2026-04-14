@@ -156,7 +156,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'Events', path: '/staff/events', icon: Calendar, featureFlag: 'events_enabled' },
           { label: 'Reading Programs', path: '/staff/admin/reading-programs', icon: BookMarked, featureFlag: 'reading_programs_enabled' },
           { label: 'Author AMAs', path: '/staff/admin/amas', icon: MessageSquare, featureFlag: 'ama_enabled' },
-          { label: 'Book Clubs', path: '/book-clubs', icon: BookOpen, featureFlag: 'book_clubs_enabled' },
+          { label: 'Book Clubs', path: '/staff/admin/book-clubs', icon: BookOpen, featureFlag: 'book_clubs_enabled' },
           { label: 'Storytime', path: '/staff/storytime', icon: BookOpen, featureFlag: 'storytime_enabled' },
           { label: 'Program Planning', path: '/staff/program-planning', icon: ClipboardCheck, featureFlag: 'events_enabled' },
           { label: 'Partnership Tiers', path: '/staff/admin/partnership-tiers', icon: Handshake },
