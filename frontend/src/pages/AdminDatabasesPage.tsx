@@ -50,7 +50,6 @@ import {
   type DatabaseVendor,
 } from '../api/databases-api'
 import { useTranslation } from '@/i18n'
-import { t } from '@/i18n'
 import Modal from '../components/ui/Modal'
 import {
   AdminTabs,
@@ -135,7 +134,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
     enabled: activeTab === 'subscriptions',
   })
 
-  const { data: vendors } = useQuery({
+  const { data: vendors, isLoading: vendorsLoading } = useQuery({
     queryKey: ['database-vendors'],
     queryFn: getDatabaseVendors,
     enabled: activeTab === 'vendors' || activeTab === 'subscriptions',
@@ -217,7 +216,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
       )}
 
       {activeTab === 'vendors' && (
-        <VendorsTab vendors={vendors} isLoading={!vendors} isAdmin={isAdmin} />
+        <VendorsTab vendors={vendors} isLoading={vendorsLoading} isAdmin={isAdmin} />
       )}
 
       {activeTab === 'proxy' && (
@@ -358,6 +357,7 @@ function SubscriptionsTab({
   onEdit,
   onCreate,
 }: SubscriptionsTabProps): React.ReactElement {
+  const { t } = useTranslation()
   const columns: CrudTableColumn<DatabaseSubscription>[] = [
     {
       key: 'database',
@@ -487,11 +487,11 @@ function SubscriptionsTab({
           className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
         >
           <option value="">All Categories</option>
-          <option value="general_reference">General Reference</option>
-          <option value="academic">Academic</option>
-          <option value="newspapers">Newspapers</option>
-          <option value="health">Health</option>
-          <option value="business">Business</option>
+          {CATEGORY_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
         </select>
         <button
           type="button"
@@ -809,7 +809,7 @@ interface VendorsTabProps {
   isAdmin: boolean
 }
 
-function VendorsTab({ vendors, isLoading }: VendorsTabProps): React.ReactElement {
+function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
@@ -823,6 +823,7 @@ function VendorsTab({ vendors, isLoading }: VendorsTabProps): React.ReactElement
 
   return (
     <div className="space-y-4">
+      {isAdmin && (
       <div className="flex justify-end">
         <button
           type="button"
@@ -832,6 +833,7 @@ function VendorsTab({ vendors, isLoading }: VendorsTabProps): React.ReactElement
           Add Vendor
         </button>
       </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {vendors?.map((vendor) =>
@@ -857,6 +859,7 @@ function VendorsTab({ vendors, isLoading }: VendorsTabProps): React.ReactElement
                     )}
                   </div>
                 </div>
+                {isAdmin && (
                 <button
                   type="button"
                   className="p-1 text-earth-600 hover:text-earth-600 dark:text-earth-300 dark:hover:text-earth-300"
@@ -864,6 +867,7 @@ function VendorsTab({ vendors, isLoading }: VendorsTabProps): React.ReactElement
                 >
                   <Edit className="h-4 w-4" aria-hidden="true" />
                 </button>
+                )}
               </div>
               {vendor.support_email && (
                 <p className="mt-3 text-sm text-earth-600 dark:text-earth-300">
