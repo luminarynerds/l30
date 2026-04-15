@@ -20,6 +20,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import func, select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -147,7 +148,7 @@ async def list_volunteer_applications(
     db: AsyncSession = Depends(get_db),
 ):
     """List volunteer applications for staff review."""
-    query = select(VolunteerApplication)
+    query = select(VolunteerApplication).options(selectinload(VolunteerApplication.user))
 
     if status:
         query = query.where(VolunteerApplication.status == status)
@@ -167,9 +168,13 @@ async def list_volunteer_applications(
             {
                 "id": app.id,
                 "user_id": app.user_id,
+                "first_name": app.user.first_name if app.user else None,
+                "last_name": app.user.last_name if app.user else None,
+                "email": app.user.email if app.user else None,
                 "status": app.status,
                 "submitted_at": app.submitted_at,
                 "preferred_roles": app.preferred_roles,
+                "why_volunteer": app.why_volunteer,
                 "availability_hours_per_week": app.availability_hours_per_week
             }
             for app in applications
@@ -963,3 +968,73 @@ async def get_skill_levels(
     ]
 
     return levels
+
+
+# ============================================================================
+# Program Overview & Active Volunteers (Staff)
+# ============================================================================
+
+@router.get("/program/overview", dependencies=[Depends(require_staff)])
+async def get_volunteer_program_overview(
+    db: AsyncSession = Depends(get_db),
+):
+    """Get volunteer program overview stats for staff dashboard."""
+    active_count = (await db.execute(
+        select(func.count()).select_from(
+            select(Volunteer).where(Volunteer.status == "active").subquery()
+        )
+    )).scalar_one()
+
+    pending_count = (await db.execute(
+        select(func.count()).select_from(
+            select(VolunteerApplication).where(
+                VolunteerApplication.status.in_(["submitted", "under_review"])
+            ).subquery()
+        )
+    )).scalar_one()
+
+    first_of_month = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    monthly_hours = (await db.execute(
+        select(func.coalesce(func.sum(GeneralVolunteerHourLog.hours), 0)).where(
+            GeneralVolunteerHourLog.log_date >= first_of_month.date()
+        )
+    )).scalar_one()
+
+    return {
+        "active_volunteers": active_count,
+        "pending_applications": pending_count,
+        "total_hours_this_month": float(monthly_hours),
+    }
+
+
+@router.get("/roster", dependencies=[Depends(require_staff)])
+async def list_active_volunteers(
+    db: AsyncSession = Depends(get_db),
+):
+    """List all volunteers with user info for staff roster view."""
+    query = (
+        select(Volunteer)
+        .options(selectinload(Volunteer.user))
+        .order_by(Volunteer.last_active_at.desc().nullslast())
+    )
+    result = await db.execute(query)
+    volunteers = result.scalars().all()
+
+    return {
+        "volunteers": [
+            {
+                "id": v.id,
+                "user_id": v.user_id,
+                "first_name": v.user.first_name if v.user else None,
+                "last_name": v.user.last_name if v.user else None,
+                "email": v.user.email if v.user else None,
+                "status": v.status,
+                "primary_role_category": v.primary_role_category,
+                "total_hours": v.total_hours,
+                "total_shifts": v.total_shifts,
+                "last_active_at": v.last_active_at,
+                "start_date": v.start_date,
+            }
+            for v in volunteers
+        ],
+    }

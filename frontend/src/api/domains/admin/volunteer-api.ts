@@ -559,6 +559,13 @@ export const volunteerApi = {
   },
 
   /**
+   * Get volunteer roster (staff only)
+   */
+  getRoster: async () => {
+    return await api.get(`${BASE_URL}/roster`);
+  },
+
+  /**
    * Export volunteer hours report (staff only)
    */
   exportHoursReport: async (volunteerId?: number, format: string = 'csv') => {
