@@ -2,11 +2,13 @@
  * Indie My Subscription Page
  * Shows the user's current ebook access card subscription and management controls.
  */
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { CreditCard, Loader2, AlertCircle, RefreshCw, XCircle, CheckCircle, BookOpen } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contexts/AuthContext'
+import ConfirmDialog from '@/components/ConfirmDialog'
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { t } from '@/i18n'
 
@@ -51,6 +53,7 @@ function statusBadge(status: string): string {
 export default function IndieMySubscriptionPage() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   const {
     data: card,
@@ -270,11 +273,7 @@ export default function IndieMySubscriptionPage() {
         <div className="px-6 pb-6 flex flex-wrap gap-3">
           {card.status === 'active' && (
             <button
-              onClick={() => {
-                if (window.confirm('Are you sure you want to cancel your subscription?')) {
-                  cancelMutation.mutate()
-                }
-              }}
+              onClick={() => setConfirmOpen(true)}
               disabled={cancelMutation.isPending}
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50"
             >
@@ -311,6 +310,7 @@ export default function IndieMySubscriptionPage() {
           </Link>
         </div>
       </div>
+      <ConfirmDialog isOpen={confirmOpen} title="Cancel subscription?" message="Are you sure you want to cancel your subscription?" confirmText="Cancel Subscription" confirmVariant="warning" onConfirm={() => { cancelMutation.mutate(); setConfirmOpen(false) }} onCancel={() => setConfirmOpen(false)} />
     </div>
   
   )

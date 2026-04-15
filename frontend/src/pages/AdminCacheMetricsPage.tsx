@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
+import ConfirmDialog from '@/components/ConfirmDialog'
 
 // Interfaces matching the actual backend GET /api/v1/admin/cache/stats response
 
@@ -102,6 +103,9 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
   const [clearingCache, setClearingCache] = useState<string | null>(null)
   const [resetMetrics, setResetMetrics] = useState(false)
   const [lastClearResult, setLastClearResult] = useState<CacheClearResponse | null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [confirmMessage, setConfirmMessage] = useState("")
+  const [pendingClearPrefix, setPendingClearPrefix] = useState<string | undefined>(undefined)
 
   useEffect(() => {
     if (!authLoading && (!user || !["admin", "super_admin", "staff"].includes(user.role))) {
@@ -132,11 +136,18 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
   const handleClearCache = async (prefix?: string) => {
     if (!isAuthenticated) return
 
-    const confirmMessage = prefix
+    const msg = prefix
       ? `Clear ${prefix} cache? This will force data to be reloaded from the database.`
       : "Clear ALL caches? This will temporarily increase database load."
 
-    if (!confirm(confirmMessage)) return
+    setConfirmMessage(msg)
+    setPendingClearPrefix(prefix)
+    setConfirmOpen(true)
+    return
+  }
+
+  const executeClearCache = async (prefix?: string) => {
+    if (!isAuthenticated) return
 
     setClearingCache(prefix || "all")
     setLastClearResult(null)
@@ -804,6 +815,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
               )}
             </>
           )}
+      <ConfirmDialog isOpen={confirmOpen} title="Clear cache?" message={confirmMessage} confirmText="Clear" confirmVariant="warning" onConfirm={() => { executeClearCache(pendingClearPrefix); setConfirmOpen(false) }} onCancel={() => setConfirmOpen(false)} />
     </StaffLayout>
   )
 }

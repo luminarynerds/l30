@@ -31,6 +31,7 @@ import {
 } from '../api/domains/catalog/semantic-search-api'
 import { fetchApi } from '@/lib/api-client'
 import { useTranslation} from '@/i18n'
+import ConfirmDialog from '@/components/ConfirmDialog'
 import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
@@ -389,6 +390,9 @@ export default function AdminSemanticSearchPage() {
   const [docTags, setDocTags] = useState('')
   const [docTextContent, setDocTextContent] = useState('')
   const [uploadMode, setUploadMode] = useState<'pdf' | 'text'>('pdf')
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [confirmTitle, setConfirmTitle] = useState('')
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -1072,11 +1076,7 @@ export default function AdminSemanticSearchPage() {
                         </div>
                       </div>
                       <button
-                        onClick={() => {
-                          if (confirm(`Delete "${doc.title}" and its embeddings?`)) {
-                            deleteMutation.mutate(doc.id)
-                          }
-                        }}
+                        onClick={() => { setConfirmTitle(doc.title); setPendingAction(() => () => deleteMutation.mutate(doc.id)); setConfirmOpen(true) }}
                         disabled={deleteMutation.isPending}
                         className="ml-3 p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                         title="Delete document"
@@ -1211,6 +1211,7 @@ export default function AdminSemanticSearchPage() {
         </div>
       </div>
     </PageShell>
+    <ConfirmDialog isOpen={confirmOpen} title={'Delete document?'} message={<>Delete <strong>{confirmTitle}</strong> and its embeddings?</>} confirmText="Delete" confirmVariant="danger" onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }} onCancel={() => { setConfirmOpen(false); setPendingAction(null) }} />
   </StaffLayout>
   )
 }

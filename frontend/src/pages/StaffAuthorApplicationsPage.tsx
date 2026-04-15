@@ -31,6 +31,7 @@ import {
 } from '@/api/domains/content/indie-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import { clean } from '@/lib/utils'
+import ConfirmDialog from '@/components/ConfirmDialog'
 import { t } from '@/i18n'
 
 const STATUS_BADGES: Record<string, { label: string; color: string }> = {
@@ -96,6 +97,7 @@ function ScheduleCallForm({ authorId, onDone }: { authorId: number; onDone: () =
 
 function CallNotesForm({ authorId, onDone }: { authorId: number; onDone: () => void }) {
   const [notes, setNotes] = useState('')
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   const notesMut = useMutation({
     mutationFn: () => recordCallNotes(authorId, notes),
@@ -129,7 +131,7 @@ function CallNotesForm({ authorId, onDone }: { authorId: number; onDone: () => v
           Save Notes
         </button>
         <button
-          onClick={() => { if (confirm('Mark as no-show?')) noShowMut.mutate() }}
+          onClick={() => setConfirmOpen(true)}
           disabled={noShowMut.isPending}
           className="flex items-center gap-1.5 px-3 py-1.5 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 text-sm rounded-lg hover:bg-red-200 disabled:opacity-50"
         >
@@ -137,6 +139,7 @@ function CallNotesForm({ authorId, onDone }: { authorId: number; onDone: () => v
           No-Show
         </button>
       </div>
+      <ConfirmDialog isOpen={confirmOpen} title="Mark as no-show?" message="This will mark the author as a no-show for their scheduled call." confirmText="Mark No-Show" confirmVariant="warning" onConfirm={() => { noShowMut.mutate(); setConfirmOpen(false) }} onCancel={() => setConfirmOpen(false)} />
     </div>
   )
 }
@@ -150,6 +153,7 @@ function DecisionForm({ authorId, onDone }: { authorId: number; onDone: () => vo
     Object.fromEntries(CHECKLIST_KEYS.map((k) => [k, false]))
   )
   const [notes, setNotes] = useState('')
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const [rejType, setRejType] = useState<'content_violation' | 'suspected_fraud'>('suspected_fraud')
   const [showReject, setShowReject] = useState(false)
 
@@ -243,7 +247,7 @@ function DecisionForm({ authorId, onDone }: { authorId: number; onDone: () => vo
               <option value="content_violation">Content Violation</option>
             </select>
             <button
-              onClick={() => { if (confirm('Reject this application? This is a hard rejection.')) mut.mutate('rejected') }}
+              onClick={() => setConfirmOpen(true)}
               disabled={mut.isPending}
               className="flex items-center gap-1.5 px-3 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50"
             >
@@ -252,6 +256,7 @@ function DecisionForm({ authorId, onDone }: { authorId: number; onDone: () => vo
           </div>
         )}
       </div>
+      <ConfirmDialog isOpen={confirmOpen} title="Reject application?" message="This is a hard rejection and cannot be undone." confirmText="Reject" confirmVariant="danger" onConfirm={() => { mut.mutate('rejected'); setConfirmOpen(false) }} onCancel={() => setConfirmOpen(false)} />
     </div>
   )
 }

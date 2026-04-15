@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
+import ConfirmDialog from "@/components/ConfirmDialog"
 import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
@@ -209,6 +210,8 @@ function TemplateLibraryTab({
     },
     onError: () => toast.error(t('programPlanning.failedToDeleteTemplate')),
   })
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
   const filteredTemplates = templates?.filter(t =>
     !searchQuery || t.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -274,9 +277,8 @@ function TemplateLibraryTab({
                 setSelectedTemplate(full)
               }}
               onDelete={() => {
-                if (confirm('Deactivate this template?')) {
-                  deleteMutation.mutate(template.id)
-                }
+                setPendingAction(() => () => deleteMutation.mutate(template.id))
+                setConfirmOpen(true)
               }}
             />
           ))}
@@ -300,6 +302,15 @@ function TemplateLibraryTab({
           onClose={() => setSelectedTemplate(null)}
         />
       )}
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Deactivate this template?"
+        message="The template will no longer be available for use."
+        confirmText="Deactivate"
+        confirmVariant="warning"
+        onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
+        onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
+      />
     </div>
   )
 }

@@ -40,6 +40,7 @@ import {
   type MaintenanceType,
 } from "../api/equipment-api"
 import { useTranslation} from '@/i18n'
+import ConfirmDialog from '@/components/ConfirmDialog'
 
 type TabId = "equipment" | "checkouts" | "reservations" | "maintenance" | "alerts" | "reports"
 
@@ -125,6 +126,9 @@ export default function StaffEquipmentPage(): React.ReactElement {
   const [checkoutPatronId, setCheckoutPatronId] = useState("")
   const [checkoutNotes, setCheckoutNotes] = useState("")
   const [depositCollected, setDepositCollected] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingRetireId, setPendingRetireId] = useState<number | null>(null)
+  const [retirementNotes, setRetirementNotes] = useState("")
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
@@ -641,15 +645,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                                 </button>
                                 {equipment.status !== "retired" && (
                                   <button
-                                    onClick={() => {
-                                      if (confirm("Are you sure you want to retire this equipment?")) {
-                                        const notes = prompt("Retirement notes (optional):")
-                                        retireEquipmentMutation.mutate({
-                                          id: equipment.id,
-                                          ...(notes && { notes })
-                                        })
-                                      }
-                                    }}
+                                    onClick={() => { setPendingRetireId(equipment.id); setRetirementNotes(""); setConfirmOpen(true) }}
                                     className="p-1.5 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded"
                                     title="Retire"
                                   >
@@ -1323,6 +1319,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
         </div>
       )}
       </div>
+      <ConfirmDialog isOpen={confirmOpen} title="Retire equipment?" message={<><p>Are you sure you want to retire this equipment?</p><label className="block text-sm font-medium mt-3 mb-1">Retirement notes (optional)</label><input type="text" value={retirementNotes} onChange={(e) => setRetirementNotes(e.target.value)} className="w-full px-3 py-2 border rounded text-sm" placeholder="Reason for retirement" /></>} confirmText="Retire" confirmVariant="warning" onConfirm={() => { if (pendingRetireId) retireEquipmentMutation.mutate({ id: pendingRetireId, ...(retirementNotes && { notes: retirementNotes }) }); setConfirmOpen(false); setPendingRetireId(null) }} onCancel={() => { setConfirmOpen(false); setPendingRetireId(null) }} />
     </StaffLayout>
   )
 }

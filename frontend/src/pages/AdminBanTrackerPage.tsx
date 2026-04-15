@@ -37,6 +37,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/lib/api-client'
 import { useTranslation} from '@/i18n'
+import ConfirmDialog from "@/components/ConfirmDialog"
 
 // ============================================================================
 // TYPES
@@ -301,6 +302,8 @@ export default function AdminBanTrackerPage() {
   const [templateForm, setTemplateForm] = useState<LetterTemplateFormData>(EMPTY_TEMPLATE_FORM)
   const [templateSubmitting, setTemplateSubmitting] = useState(false)
   const [expandedTemplateId, setExpandedTemplateId] = useState<number | null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
   // -- Sync
   const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null)
@@ -470,16 +473,18 @@ export default function AdminBanTrackerPage() {
     }
   }
 
-  const handleDeleteTemplate = async (id: number) => {
-    if (!confirm('Delete this letter template? This cannot be undone.')) return
-    try {
-      await api.delete(`${API_BASE}/advocacy/letter-templates/${id}`)
-      toast.success(t('toast.adminBanTracker.templateDeleted'))
-      fetchTemplates()
-    } catch (err: unknown) {
-      const message = (err as { message?: string })?.message || 'Failed to delete template'
-      toast.error(message)
-    }
+  const handleDeleteTemplate = (id: number) => {
+    setPendingAction(() => async () => {
+      try {
+        await api.delete(`${API_BASE}/advocacy/letter-templates/${id}`)
+        toast.success(t('toast.adminBanTracker.templateDeleted'))
+        fetchTemplates()
+      } catch (err: unknown) {
+        const message = (err as { message?: string })?.message || 'Failed to delete template'
+        toast.error(message)
+      }
+    })
+    setConfirmOpen(true)
   }
 
   const handleToggleTemplateActive = async (template: LetterTemplate) => {
@@ -742,6 +747,15 @@ export default function AdminBanTrackerPage() {
           </div>
         )}
       </div>
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Delete this letter template?"
+        message="This cannot be undone."
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
+        onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
+      />
     </StaffLayout>
   )
 }
