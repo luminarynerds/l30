@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MessageCircle, Plus, Loader2, Trash2, Play, Square, Calendar } from 'lucide-react'
+import { MessageCircle, Plus, Loader2, Trash2, Play, Square, Calendar, Pencil } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   getAmaSessions,
@@ -26,7 +26,7 @@ const STATUS_COLORS: Record<AmaSessionStatus, string> = {
   archived: 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400',
 }
 
-function SessionRow({ session, onDelete, onTransition, onEdit: _onEdit }: {
+function SessionRow({ session, onDelete, onTransition, onEdit }: {
   session: AmaSession
   onDelete: (id: number) => void
   onTransition: (id: number, status: string) => void
@@ -63,6 +63,16 @@ function SessionRow({ session, onDelete, onTransition, onEdit: _onEdit }: {
               aria-label={t('aria.staffAmas.startLiveSession')}
             >
               <Play className="w-4 h-4" />
+            </button>
+          )}
+          {session.status === 'upcoming' && (
+            <button
+              onClick={() => onEdit(session)}
+              className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+              title="Edit"
+              aria-label="Edit session"
+            >
+              <Pencil className="w-4 h-4" />
             </button>
           )}
           {session.status === 'live' && (
