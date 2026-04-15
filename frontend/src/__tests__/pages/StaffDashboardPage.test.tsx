@@ -76,9 +76,6 @@ vi.mock('react-hot-toast', () => ({
   }
 }))
 
-// Test wrapper kept as a shim for legacy call sites — shared `render`
-// already wraps with all providers; this becomes a no-op.
-const TestWrapper = ({ children }: { children: React.ReactNode }) => <>{children}</>
 
 // Mock data
 const mockStats = {

@@ -15,7 +15,7 @@ import userEvent from '@testing-library/user-event'
 import CatalogPage from '@/pages/CatalogPage'
 import { mockCatalogItem, mockAudiobook, mockDVD } from '../utils/mock-helpers'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { API_BASE } from '@/api/types'
+// import { API_BASE } from '@/api/types'
 
 // Mock useAccessibility hook
 const mockAccessibility = {

@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { BookOpen, Plus, Loader2, Users, Calendar, Pencil } from 'lucide-react'
+import { BookOpen, Plus, Loader2, Users } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
 import { StaffLayout } from '../components/staff/StaffLayout'
 import { CreateBookClubModal } from '../components/staff/CreateBookClubModal'
-import { t } from '@/i18n'
 
 interface BookClub {
   id: number
@@ -30,7 +29,7 @@ const STATUS_COLORS: Record<string, string> = {
   archived: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
 }
 
-function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) => void }) {
+function ClubRow({ club, onEdit: _onEdit }: { club: BookClub; onEdit: (club: BookClub) => void }) {
   const memberCount = club.members?.length ?? 0
   const nextMeeting = club.meetings
     ?.filter(m => m.status !== 'completed')

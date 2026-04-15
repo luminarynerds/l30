@@ -39,14 +39,19 @@ import {
   getDatabaseVendors,
   getProxyConfigs,
   deleteSubscription,
+  createSubscription,
+  updateSubscription,
   getCategoryDisplayName,
   type DatabaseSubscription,
   type SubscriptionDashboard,
   type SubscriptionStatus,
   type DatabaseCategory,
+  type CreateSubscriptionRequest,
+  type DatabaseVendor,
 } from '../api/databases-api'
 import { useTranslation } from '@/i18n'
 import { t } from '@/i18n'
+import Modal from '../components/ui/Modal'
 import {
   AdminTabs,
   StatCard,
@@ -74,6 +79,32 @@ const subscriptionStatusTone = (status: SubscriptionStatus): StatusTone => {
   }
 }
 
+const CATEGORY_OPTIONS: { value: DatabaseCategory; label: string }[] = [
+  { value: 'general_reference', label: 'General Reference' },
+  { value: 'academic', label: 'Academic' },
+  { value: 'newspapers', label: 'Newspapers' },
+  { value: 'magazines', label: 'Magazines' },
+  { value: 'ebooks', label: 'E-Books' },
+  { value: 'audiobooks', label: 'Audiobooks' },
+  { value: 'genealogy', label: 'Genealogy' },
+  { value: 'business', label: 'Business' },
+  { value: 'legal', label: 'Legal' },
+  { value: 'health', label: 'Health & Wellness' },
+  { value: 'children', label: 'Children' },
+  { value: 'teen', label: 'Teen' },
+  { value: 'language_learning', label: 'Language Learning' },
+  { value: 'test_prep', label: 'Test Preparation' },
+  { value: 'streaming_video', label: 'Streaming Video' },
+  { value: 'streaming_music', label: 'Streaming Music' },
+  { value: 'diy_crafts', label: 'DIY & Crafts' },
+  { value: 'automotive', label: 'Automotive' },
+  { value: 'other', label: 'Other' },
+]
+
+const inputClasses =
+  'w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white'
+const labelClasses = 'block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1'
+
 export default function AdminDatabasesPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -82,6 +113,8 @@ export default function AdminDatabasesPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<SubscriptionStatus | ''>('')
   const [categoryFilter, setCategoryFilter] = useState<DatabaseCategory | ''>('')
+  const [editingSub, setEditingSub] = useState<DatabaseSubscription | null>(null)
+  const [showSubModal, setShowSubModal] = useState(false)
 
   const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
 
@@ -102,10 +135,10 @@ export default function AdminDatabasesPage(): React.ReactElement {
     enabled: activeTab === 'subscriptions',
   })
 
-  const { data: vendors, isLoading: vendorsLoading } = useQuery({
+  const { data: vendors } = useQuery({
     queryKey: ['database-vendors'],
     queryFn: getDatabaseVendors,
-    enabled: activeTab === 'vendors',
+    enabled: activeTab === 'vendors' || activeTab === 'subscriptions',
   })
 
   const { data: proxyConfigs, isLoading: proxyLoading } = useQuery({
@@ -137,6 +170,21 @@ export default function AdminDatabasesPage(): React.ReactElement {
     { id: 'proxy' as const, label: 'Proxy Config', icon: Settings },
   ]
 
+  const handleOpenEdit = (sub: DatabaseSubscription) => {
+    setEditingSub(sub)
+    setShowSubModal(true)
+  }
+
+  const handleOpenCreate = () => {
+    setEditingSub(null)
+    setShowSubModal(true)
+  }
+
+  const handleCloseModal = () => {
+    setShowSubModal(false)
+    setEditingSub(null)
+  }
+
   return (
     <AdminShell
       title="Database Management"
@@ -163,16 +211,25 @@ export default function AdminDatabasesPage(): React.ReactElement {
           setCategoryFilter={setCategoryFilter}
           isAdmin={isAdmin}
           onDelete={(id) => deleteMutation.mutate(id)}
+          onEdit={handleOpenEdit}
+          onCreate={handleOpenCreate}
         />
       )}
 
       {activeTab === 'vendors' && (
-        <VendorsTab vendors={vendors} isLoading={vendorsLoading} isAdmin={isAdmin} />
+        <VendorsTab vendors={vendors} isLoading={!vendors} isAdmin={isAdmin} />
       )}
 
       {activeTab === 'proxy' && (
         <ProxyConfigTab configs={proxyConfigs} isLoading={proxyLoading} isAdmin={isAdmin} />
       )}
+
+      <EditSubscriptionModal
+        isOpen={showSubModal}
+        onClose={handleCloseModal}
+        subscription={editingSub}
+        vendors={vendors}
+      />
     </AdminShell>
   )
 }
@@ -283,6 +340,8 @@ interface SubscriptionsTabProps {
   setCategoryFilter: (value: DatabaseCategory | '') => void
   isAdmin: boolean
   onDelete: (id: number) => void
+  onEdit: (sub: DatabaseSubscription) => void
+  onCreate: () => void
 }
 
 function SubscriptionsTab({
@@ -296,6 +355,8 @@ function SubscriptionsTab({
   setCategoryFilter,
   isAdmin,
   onDelete,
+  onEdit,
+  onCreate,
 }: SubscriptionsTabProps): React.ReactElement {
   const columns: CrudTableColumn<DatabaseSubscription>[] = [
     {
@@ -373,9 +434,7 @@ function SubscriptionsTab({
     {
       label: 'Edit',
       icon: Edit as LucideIcon,
-      onClick: () => {
-        /* TODO: wire up edit modal */
-      },
+      onClick: (sub) => onEdit(sub),
       tone: 'primary',
       ariaLabel: (sub) => `Edit ${sub.name}`,
     },
@@ -436,6 +495,7 @@ function SubscriptionsTab({
         </select>
         <button
           type="button"
+          onClick={onCreate}
           className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -457,8 +517,294 @@ function SubscriptionsTab({
   )
 }
 
+// ============ Edit/Create Subscription Modal ============
+
+interface EditSubscriptionModalProps {
+  isOpen: boolean
+  onClose: () => void
+  subscription: DatabaseSubscription | null
+  vendors: DatabaseVendor[] | undefined
+}
+
+interface SubFormState {
+  name: string
+  category: DatabaseCategory
+  vendor_id: string
+  access_url: string
+  subscription_start: string
+  subscription_end: string
+  annual_cost: string
+  is_active: boolean
+  is_featured: boolean
+  notes: string
+}
+
+function getInitialFormState(sub: DatabaseSubscription | null): SubFormState {
+  if (sub) {
+    return {
+      name: sub.name,
+      category: sub.category,
+      vendor_id: sub.vendor_id != null ? String(sub.vendor_id) : '',
+      access_url: sub.access_url,
+      subscription_start: sub.subscription_start.slice(0, 10),
+      subscription_end: sub.subscription_end.slice(0, 10),
+      annual_cost: sub.annual_cost ?? '',
+      is_active: sub.is_active,
+      is_featured: sub.is_featured,
+      notes: sub.notes ?? '',
+    }
+  }
+  return {
+    name: '',
+    category: 'general_reference',
+    vendor_id: '',
+    access_url: '',
+    subscription_start: new Date().toISOString().slice(0, 10),
+    subscription_end: '',
+    annual_cost: '',
+    is_active: true,
+    is_featured: false,
+    notes: '',
+  }
+}
+
+function EditSubscriptionModal({
+  isOpen,
+  onClose,
+  subscription,
+  vendors,
+}: EditSubscriptionModalProps): React.ReactElement | null {
+  const queryClient = useQueryClient()
+  const isEditMode = subscription !== null
+  const [form, setForm] = useState<SubFormState>(() => getInitialFormState(subscription))
+
+  // Reset form when subscription changes
+  const [prevSub, setPrevSub] = useState<DatabaseSubscription | null>(subscription)
+  if (subscription !== prevSub) {
+    setPrevSub(subscription)
+    setForm(getInitialFormState(subscription))
+  }
+
+  const saveMutation = useMutation({
+    mutationFn: (data: Partial<CreateSubscriptionRequest>) => {
+      if (isEditMode) {
+        return updateSubscription(subscription.id, data)
+      }
+      return createSubscription(data as CreateSubscriptionRequest)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['database-subscriptions'] })
+      queryClient.invalidateQueries({ queryKey: ['database-dashboard'] })
+      toast.success(isEditMode ? 'Subscription updated' : 'Subscription created')
+      onClose()
+    },
+    onError: () => {
+      toast.error(isEditMode ? 'Failed to update subscription' : 'Failed to create subscription')
+    },
+  })
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const data: Partial<CreateSubscriptionRequest> = {
+      name: form.name,
+      category: form.category,
+      access_url: form.access_url,
+      subscription_start: form.subscription_start,
+      subscription_end: form.subscription_end,
+      is_active: form.is_active,
+      is_featured: form.is_featured,
+      ...(form.vendor_id ? { vendor_id: Number(form.vendor_id) } : {}),
+      ...(form.annual_cost ? { annual_cost: form.annual_cost } : {}),
+      ...(form.notes ? { notes: form.notes } : {}),
+    }
+    saveMutation.mutate(data)
+  }
+
+  const update = (field: keyof SubFormState, value: string | boolean) => {
+    setForm((prev) => ({ ...prev, [field]: value }))
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={isEditMode ? `Edit ${subscription.name}` : 'Add Subscription'}
+      size="xl"
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form="sub-form"
+            disabled={saveMutation.isPending}
+            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg disabled:opacity-50"
+          >
+            {saveMutation.isPending ? 'Saving...' : isEditMode ? 'Save Changes' : 'Create'}
+          </button>
+        </>
+      }
+    >
+      <form id="sub-form" onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label htmlFor="sub-name" className={labelClasses}>
+            Name *
+          </label>
+          <input
+            id="sub-name"
+            type="text"
+            required
+            value={form.name}
+            onChange={(e) => update('name', e.target.value)}
+            className={inputClasses}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="sub-category" className={labelClasses}>
+              Category
+            </label>
+            <select
+              id="sub-category"
+              value={form.category}
+              onChange={(e) => update('category', e.target.value)}
+              className={inputClasses}
+            >
+              {CATEGORY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="sub-vendor" className={labelClasses}>
+              Vendor
+            </label>
+            <select
+              id="sub-vendor"
+              value={form.vendor_id}
+              onChange={(e) => update('vendor_id', e.target.value)}
+              className={inputClasses}
+            >
+              <option value="">No vendor</option>
+              {vendors?.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="sub-url" className={labelClasses}>
+            Access URL *
+          </label>
+          <input
+            id="sub-url"
+            type="url"
+            required
+            value={form.access_url}
+            onChange={(e) => update('access_url', e.target.value)}
+            className={inputClasses}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="sub-start" className={labelClasses}>
+              Subscription Start *
+            </label>
+            <input
+              id="sub-start"
+              type="date"
+              required
+              value={form.subscription_start}
+              onChange={(e) => update('subscription_start', e.target.value)}
+              className={inputClasses}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="sub-end" className={labelClasses}>
+              Subscription End *
+            </label>
+            <input
+              id="sub-end"
+              type="date"
+              required
+              value={form.subscription_end}
+              onChange={(e) => update('subscription_end', e.target.value)}
+              className={inputClasses}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="sub-cost" className={labelClasses}>
+            Annual Cost
+          </label>
+          <input
+            id="sub-cost"
+            type="text"
+            inputMode="decimal"
+            placeholder="0.00"
+            value={form.annual_cost}
+            onChange={(e) => update('annual_cost', e.target.value)}
+            className={inputClasses}
+          />
+        </div>
+
+        <div className="flex gap-6">
+          <label className="flex items-center gap-2 text-sm text-earth-700 dark:text-earth-300">
+            <input
+              type="checkbox"
+              checked={form.is_active}
+              onChange={(e) => update('is_active', e.target.checked)}
+              className="rounded border-earth-300 dark:border-earth-500"
+            />
+            Active
+          </label>
+          <label className="flex items-center gap-2 text-sm text-earth-700 dark:text-earth-300">
+            <input
+              type="checkbox"
+              checked={form.is_featured}
+              onChange={(e) => update('is_featured', e.target.checked)}
+              className="rounded border-earth-300 dark:border-earth-500"
+            />
+            Featured
+          </label>
+        </div>
+
+        <div>
+          <label htmlFor="sub-notes" className={labelClasses}>
+            Notes
+          </label>
+          <textarea
+            id="sub-notes"
+            rows={3}
+            value={form.notes}
+            onChange={(e) => update('notes', e.target.value)}
+            className={inputClasses}
+          />
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+// ============ Vendors Tab ============
+
 interface VendorsTabProps {
-  vendors: DatabaseSubscription['vendor'][] | undefined
+  vendors: DatabaseVendor[] | undefined
   isLoading: boolean
   isAdmin: boolean
 }
@@ -537,6 +883,8 @@ function VendorsTab({ vendors, isLoading }: VendorsTabProps): React.ReactElement
     </div>
   )
 }
+
+// ============ Proxy Config Tab ============
 
 interface ProxyConfigTabProps {
   configs: unknown[] | undefined

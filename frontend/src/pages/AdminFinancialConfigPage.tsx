@@ -206,13 +206,13 @@ export default function AdminFinancialConfigPage() {
                   label={fieldConfig.label}
                   description={fieldConfig.description}
                   type={fieldConfig.type}
-                  value={config[fieldConfig.key]}
-                  beforeValue={beforeConfig[fieldConfig.key]}
+                  value={config[fieldConfig.key] as number}
+                  beforeValue={beforeConfig[fieldConfig.key] as number}
                   onChange={(v) => setField(fieldConfig.key, v)}
                   min={fieldConfig.min}
                   max={fieldConfig.max}
                   step={fieldConfig.step}
-                  unit={fieldConfig.unit}
+                  {...(fieldConfig.unit != null ? { unit: fieldConfig.unit } : {})}
                   formatCurrency={formatCurrency}
                 />
               ))}

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen, within } from "../utils/test-utils"
-import userEvent from "@testing-library/user-event"
+// import userEvent from "@testing-library/user-event"
 import Layout from "../../components/Layout"
 
 // Mock the API module to prevent real API calls

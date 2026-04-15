@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   BookOpen, Plus, Loader2, Users, Calendar, Baby, MapPin,
-  Clock, AlertTriangle, Music, Scissors, Pencil
+  AlertTriangle, Music, Scissors, Pencil
 } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchApi } from '@/lib/api-client'
