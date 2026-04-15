@@ -1,3 +1,4 @@
+import ConfirmDialog from '@/components/ConfirmDialog'
 import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -118,6 +119,8 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
     max_comment_length: 2000,
     speaker_time_limit_seconds: 180,
   })
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingDeletePeriodId, setPendingDeletePeriodId] = useState<number | null>(null)
 
   // Fetch meetings on mount
   useEffect(() => {
@@ -348,16 +351,23 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
     }
   }
 
-  const handleDeletePeriod = async (periodId: number) => {
-    if (!confirm('Are you sure you want to delete this comment period?')) return
+  const handleDeletePeriod = (periodId: number) => {
+    setPendingDeletePeriodId(periodId)
+    setConfirmOpen(true)
+  }
 
+  const handleDeletePeriodConfirm = async () => {
+    if (pendingDeletePeriodId === null) return
+    setConfirmOpen(false)
     try {
-      await deleteCommentPeriod(periodId)
+      await deleteCommentPeriod(pendingDeletePeriodId)
       toast.success(t('toast.boardPublicCommentsAdmin.commentPeriodDeleted'))
       await fetchData()
     } catch (_err) {
       const message = _err instanceof Error ? _err.message : 'Failed to delete period.'
       toast.error(message)
+    } finally {
+      setPendingDeletePeriodId(null)
     }
   }
 
@@ -1254,6 +1264,16 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Delete comment period?"
+        message="Are you sure you want to delete this comment period? This cannot be undone."
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={handleDeletePeriodConfirm}
+        onCancel={() => { setConfirmOpen(false); setPendingDeletePeriodId(null) }}
+      />
     </div>
     </StaffLayout>
   )

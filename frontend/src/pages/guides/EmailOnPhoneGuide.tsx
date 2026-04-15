@@ -546,7 +546,6 @@ export default function EmailOnPhoneGuide(): React.ReactElement {
       description="Set up Gmail, Outlook, or Yahoo Mail on iPhone or Android"
       steps={steps}
       onComplete={() => {
-        console.log('Email on phone guide completed!')
       }}
     />
   )

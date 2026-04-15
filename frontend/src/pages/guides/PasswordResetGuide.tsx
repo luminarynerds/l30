@@ -437,7 +437,6 @@ export default function PasswordResetGuide(): React.ReactElement {
       description="Step-by-step help for resetting email or library card passwords"
       steps={steps}
       onComplete={() => {
-        console.log('Password reset guide completed!')
       }}
     />
   )

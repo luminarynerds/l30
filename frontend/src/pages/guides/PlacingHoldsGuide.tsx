@@ -155,7 +155,6 @@ export default function PlacingHoldsGuide(): React.ReactElement {
       description="Learn how to reserve books and other items for pickup at your preferred branch"
       steps={steps}
       onComplete={() => {
-        console.log('Placing holds guide completed!')
       }}
     />
   )

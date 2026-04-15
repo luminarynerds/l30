@@ -1,3 +1,4 @@
+import ConfirmDialog from '@/components/ConfirmDialog'
 import { useState, useEffect, useCallback } from 'react'
 import {
   GitBranch, Plus, X, Loader,
@@ -38,6 +39,8 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
   const [personTimeline, setPersonTimeline] = useState<TimelineEvent[]>([])
   const [timelineLoading, setTimelineLoading] = useState(false)
   const [showAddEvent, setShowAddEvent] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingDeletePersonId, setPendingDeletePersonId] = useState<number | null>(null)
 
   const loadTree = useCallback(async () => {
     try {
@@ -75,10 +78,16 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
     }
   }
 
-  async function handleDeletePerson(personId: number) {
-    if (!confirm('Delete this person and all their relationships?')) return
+  function handleDeletePerson(personId: number) {
+    setPendingDeletePersonId(personId)
+    setConfirmOpen(true)
+  }
+
+  async function handleDeletePersonConfirm() {
+    if (pendingDeletePersonId === null) return
+    setConfirmOpen(false)
     try {
-      await personsApi.delete(projectId, personId)
+      await personsApi.delete(projectId, pendingDeletePersonId)
       toast.success(t('familyTree.personRemovedFromTree'))
       setShowPersonDetail(false)
       setSelectedPerson(null)
@@ -86,6 +95,8 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
       loadTree()
     } catch {
       toast.error(t('familyTree.failedToDeletePerson'))
+    } finally {
+      setPendingDeletePersonId(null)
     }
   }
 
@@ -303,6 +314,16 @@ export default function FamilyTreePage({ projectId }: FamilyTreePageProps) {
           }}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Delete this person?"
+        message="This will remove them and all their relationships from the tree."
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={handleDeletePersonConfirm}
+        onCancel={() => { setConfirmOpen(false); setPendingDeletePersonId(null) }}
+      />
     </div>
   )
 }
