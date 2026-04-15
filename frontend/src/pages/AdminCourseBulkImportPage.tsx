@@ -147,7 +147,7 @@ export default function AdminCourseBulkImportPage() {
           xp_reward: 100,
         });
 
-        const courseId = courseResponse.data.id;
+        const courseId = (courseResponse.data?.id ?? courseResponse.id);
 
         // Create modules and lessons
         for (let i = 0; i < course.modules.length; i++) {

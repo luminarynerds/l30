@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { BookOpen, Plus, Edit2, Trash2, Loader2, Users, TrendingUp, AlertCircle, X } from 'lucide-react'
@@ -24,18 +23,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   const [editingProgram, setEditingProgram] = useState<ReadingProgram | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null)
 
-  // Check authorization
-  if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('admin.adminReadingPrograms.staffOrAdminAccessRequired')}</p>
-        </div>
-      </div>
-    )
-  }
+// Auth check moved below hooks (React rules of hooks)
 
   // Fetch programs
   const { data: programs = [], isLoading, error } = useQuery({
@@ -123,6 +111,19 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   const inactivePrograms = programs.filter((p) => !p.is_active)
 
   if (!showForm && !editingProgram) {
+  // Check authorization
+  if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('admin.adminReadingPrograms.staffOrAdminAccessRequired')}</p>
+        </div>
+      </div>
+    )
+  }
+
     return (
       <AdminShell
         title="Manage Reading Programs"

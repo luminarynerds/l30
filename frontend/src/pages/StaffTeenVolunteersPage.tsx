@@ -125,7 +125,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Manage teen volunteer enrollment and service hours</p>
             </div>
           </div>
-          <button onClick={fetchData} className="p-2 rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors">
+          <button onClick={fetchData} aria-label="Refresh data" className="p-2 rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors">
             <RefreshCw className="w-4 h-4" />
           </button>
         </div>

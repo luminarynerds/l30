@@ -37,7 +37,7 @@ export default function AdminCourseTemplatesPage() {
         xp_reward: Math.round(template.estimatedMinutes * 1.5),
       });
 
-      const courseId = courseResponse.data.id;
+      const courseId = courseResponse.data?.id ?? courseResponse.id;
 
       // Create modules and lessons
       for (let i = 0; i < template.modules.length; i++) {

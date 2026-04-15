@@ -192,7 +192,7 @@ export default function AdminAboutUsPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-lsc-orange hover:bg-lsc-orange800 text-white font-semibold py-2 rounded-lg transition-colors disabled:opacity-50"
+              className="w-full bg-lsc-orange hover:bg-lsc-orange/80 text-white font-semibold py-2 rounded-lg transition-colors disabled:opacity-50"
             >
               {isLoading ? "Updating..." : "Set Cookie"}
             </button>
@@ -232,7 +232,7 @@ export default function AdminAboutUsPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-lsc-orange hover:bg-lsc-orange800 text-white font-semibold py-2 rounded-lg transition-colors disabled:opacity-50"
+              className="w-full bg-lsc-orange hover:bg-lsc-orange/80 text-white font-semibold py-2 rounded-lg transition-colors disabled:opacity-50"
             >
               {isLoading ? "Reporting..." : "Report Sighting"}
             </button>
