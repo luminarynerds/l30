@@ -71,8 +71,10 @@ async def seed_search_indexes(session: AsyncSession) -> None:
     ))
 
     # 6. Fix ALL uppercase PG enum values -> lowercase
-    #    SQLAlchemy creates enums with uppercase labels but Python enums use lowercase values.
-    #    This renames every uppercase enum label to lowercase, skipping any where lowercase already exists.
+    #    Two cases:
+    #    A) Uppercase label exists, lowercase doesn't -> RENAME VALUE
+    #    B) Both exist (collision) -> UPDATE data rows to lowercase, leave stale uppercase label
+    #       (PG doesn't support DROP VALUE on enums, but the stale label is harmless once no data references it)
     rows = await session.execute(text("""
         SELECT t.typname, e.enumlabel
         FROM pg_type t
@@ -82,22 +84,39 @@ async def seed_search_indexes(session: AsyncSession) -> None:
         ORDER BY t.typname, e.enumsortorder
     """))
     enum_fixes = rows.fetchall()
-    fixed = 0
+    renamed = 0
+    migrated = 0
     for typname, label in enum_fixes:
         lower_label = label.lower()
-        # Check if lowercase version already exists (would cause collision)
+        # Check if lowercase version already exists (would cause collision on rename)
         exists = await session.execute(text(
             "SELECT 1 FROM pg_enum e JOIN pg_type t ON e.enumtypid = t.oid "
             "WHERE t.typname = :typname AND e.enumlabel = :label"
         ), {"typname": typname, "label": lower_label})
         if exists.scalar():
-            continue
-        await session.execute(text(
-            f"ALTER TYPE {typname} RENAME VALUE :old_val TO :new_val"
-        ), {"old_val": label, "new_val": lower_label})
-        fixed += 1
-    if fixed:
-        logger.info(f"Fixed {fixed} uppercase enum values -> lowercase")
+            # Both uppercase and lowercase exist -- update data rows to lowercase
+            # Find all columns using this enum type and migrate data
+            cols = await session.execute(text("""
+                SELECT table_name, column_name
+                FROM information_schema.columns
+                WHERE udt_name = :typname
+            """), {"typname": typname})
+            for table_name, column_name in cols.fetchall():
+                result = await session.execute(text(
+                    f'UPDATE "{table_name}" SET "{column_name}" = :new_val '
+                    f'WHERE "{column_name}" = :old_val'
+                ), {"old_val": label, "new_val": lower_label})
+                if result.rowcount > 0:
+                    migrated += result.rowcount
+                    logger.info(f"Migrated {result.rowcount} rows in {table_name}.{column_name}: {label} -> {lower_label}")
+        else:
+            await session.execute(text(
+                f"ALTER TYPE {typname} RENAME VALUE :old_val TO :new_val"
+            ), {"old_val": label, "new_val": lower_label})
+            renamed += 1
+
+    if renamed or migrated:
+        logger.info(f"Enum fix: renamed {renamed} type values, migrated {migrated} data rows to lowercase")
 
     await session.commit()
     logger.info("Search indexes and triggers configured")

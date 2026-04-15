@@ -412,7 +412,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
                          payment_method, description,
                          receipt_number, created_at)
                     VALUES
-                        (:acct, :ttype, 'COMPLETED',
+                        (:acct, :ttype, 'completed',
                          :amt, :before, :after,
                          :method, :desc,
                          :receipt, :created)

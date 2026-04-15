@@ -163,7 +163,7 @@ class PostgresSearchService:
             )
 
         # Determine search strategy
-        use_trigram = len(query) < FTS_MIN_QUERY_LENGTH or self._looks_misspelled(query)
+        use_trigram = len(query) < FTS_MIN_QUERY_LENGTH
         strategy = "trigram" if use_trigram else "fts"
 
         # Build filter conditions

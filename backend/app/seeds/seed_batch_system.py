@@ -682,7 +682,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
         await session.commit()
 
         # focus_time_tracking
-        ftb_r = await session.execute(text("SELECT id FROM focus_time_blocks WHERE status = 'COMPLETED'"))
+        ftb_r = await session.execute(text("SELECT id FROM focus_time_blocks WHERE status = 'completed'"))
         completed_block_ids = [r[0] for r in ftb_r.fetchall()]
         if completed_block_ids:
             print("  Seeding focus_time_tracking...")
