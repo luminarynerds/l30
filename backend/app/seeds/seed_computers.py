@@ -49,13 +49,13 @@ async def seed_computers():
 
         # Fetch patron IDs
         users_result = await session.execute(
-            text("SELECT id FROM users WHERE role IN ('PATRON', 'CHILD')")
+            text("SELECT id FROM users WHERE role IN ('patron', 'child')")
         )
         patron_ids = [row[0] for row in users_result.fetchall()]
 
         # Fetch staff IDs
         staff_result = await session.execute(
-            text("SELECT id FROM users WHERE role IN ('STAFF', 'ADMIN')")
+            text("SELECT id FROM users WHERE role IN ('staff', 'admin', 'director', 'super_admin')")
         )
         staff_ids = [row[0] for row in staff_result.fetchall()]
 

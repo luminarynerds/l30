@@ -1,5 +1,412 @@
-import VolunteerDashboard from '../components/VolunteerManagement'
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { StaffLayout } from '../components/staff/StaffLayout'
+import { volunteerApi } from '@/api/domains/admin/volunteer-api'
+import ConfirmDialog from '@/components/ConfirmDialog'
+import toast from 'react-hot-toast'
+import {
+  Users,
+  Clock,
+  ClipboardList,
+  CheckCircle,
+  XCircle,
+  Loader2,
+  UserCheck,
+} from 'lucide-react'
+
+interface ApplicationItem {
+  id: number
+  user_id: number
+  first_name: string | null
+  last_name: string | null
+  email: string | null
+  status: string
+  submitted_at: string | null
+  preferred_roles: string[]
+  why_volunteer: string
+  availability_hours_per_week: number
+}
+
+interface RosterItem {
+  id: number
+  user_id: number
+  first_name: string | null
+  last_name: string | null
+  email: string | null
+  status: string
+  primary_role_category: string
+  total_hours: number
+  total_shifts: number
+  last_active_at: string | null
+  start_date: string | null
+}
+
+interface ProgramOverview {
+  active_volunteers: number
+  pending_applications: number
+  total_hours_this_month: number
+}
+
+function StatCard({
+  title,
+  value,
+  icon: Icon,
+  color,
+}: {
+  title: string
+  value: number | string
+  icon: React.ElementType
+  color: string
+}) {
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+      <div className="flex items-center gap-3">
+        <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center`}>
+          <Icon className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{title}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const styles: Record<string, string> = {
+    active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    pending_background: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    pending_training: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    inactive: 'bg-gray-100 text-gray-600 dark:bg-gray-800/30 dark:text-gray-400',
+    on_leave: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
+    suspended: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    terminated: 'bg-red-200 text-red-900 dark:bg-red-900/50 dark:text-red-300',
+  }
+  const label = status.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())
+  return (
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${styles[status] || styles.inactive}`}>
+      {label}
+    </span>
+  )
+}
+
+function ApplicationsTab() {
+  const queryClient = useQueryClient()
+  const [approveTarget, setApproveTarget] = useState<ApplicationItem | null>(null)
+  const [rejectTarget, setRejectTarget] = useState<ApplicationItem | null>(null)
+  const [rejectReason, setRejectReason] = useState('')
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['volunteer-applications', 'pending'],
+    queryFn: () => volunteerApi.listApplications('submitted'),
+  })
+
+  const approveMut = useMutation({
+    mutationFn: (id: number) => volunteerApi.reviewApplication(id, 'approved'),
+    onSuccess: () => {
+      toast.success('Application approved')
+      queryClient.invalidateQueries({ queryKey: ['volunteer-applications'] })
+      queryClient.invalidateQueries({ queryKey: ['volunteer-overview'] })
+      queryClient.invalidateQueries({ queryKey: ['volunteer-roster'] })
+      setApproveTarget(null)
+    },
+    onError: () => toast.error('Failed to approve application'),
+  })
+
+  const rejectMut = useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      volunteerApi.reviewApplication(id, 'denied', reason),
+    onSuccess: () => {
+      toast.success('Application rejected')
+      queryClient.invalidateQueries({ queryKey: ['volunteer-applications'] })
+      queryClient.invalidateQueries({ queryKey: ['volunteer-overview'] })
+      setRejectTarget(null)
+      setRejectReason('')
+    },
+    onError: () => toast.error('Failed to reject application'),
+  })
+
+  const applications: ApplicationItem[] = data?.applications ?? []
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  if (applications.length === 0) {
+    return (
+      <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+        <ClipboardList className="w-10 h-10 mx-auto mb-3 opacity-40" />
+        <p className="font-medium">No pending applications</p>
+        <p className="text-sm mt-1">New applications will appear here when submitted.</p>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-lsc-border dark:border-earth-700">
+              <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Name</th>
+              <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Email</th>
+              <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Interests</th>
+              <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Submitted</th>
+              <th className="text-right py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {applications.map((app) => (
+              <tr key={app.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
+                <td className="py-3 px-4 text-lsc-dark dark:text-lsc-cream font-medium">
+                  {app.first_name} {app.last_name}
+                </td>
+                <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+                  {app.email}
+                </td>
+                <td className="py-3 px-4">
+                  <div className="flex flex-wrap gap-1">
+                    {(app.preferred_roles ?? []).map((role) => (
+                      <span
+                        key={role}
+                        className="inline-block px-2 py-0.5 text-xs rounded-full bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-200"
+                      >
+                        {role.replace(/_/g, ' ')}
+                      </span>
+                    ))}
+                  </div>
+                </td>
+                <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
+                  {app.submitted_at
+                    ? new Date(app.submitted_at).toLocaleDateString()
+                    : '---'}
+                </td>
+                <td className="py-3 px-4 text-right">
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      onClick={() => setApproveTarget(app)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors"
+                    >
+                      <CheckCircle className="w-3.5 h-3.5" />
+                      Approve
+                    </button>
+                    <button
+                      onClick={() => setRejectTarget(app)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors"
+                    >
+                      <XCircle className="w-3.5 h-3.5" />
+                      Reject
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <ConfirmDialog
+        isOpen={!!approveTarget}
+        title="Approve Volunteer Application"
+        message={
+          approveTarget ? (
+            <div className="space-y-2">
+              <p>
+                Approve <strong>{approveTarget.first_name} {approveTarget.last_name}</strong> as
+                a volunteer?
+              </p>
+              {approveTarget.why_volunteer && (
+                <div className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg text-sm">
+                  <p className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Why they want to volunteer:</p>
+                  <p className="text-lsc-dark dark:text-lsc-cream">{approveTarget.why_volunteer}</p>
+                </div>
+              )}
+            </div>
+          ) : ''
+        }
+        confirmText="Approve"
+        confirmVariant="success"
+        onConfirm={() => { if (approveTarget) approveMut.mutate(approveTarget.id) }}
+        onCancel={() => setApproveTarget(null)}
+        loading={approveMut.isPending}
+      />
+
+      <ConfirmDialog
+        isOpen={!!rejectTarget}
+        title="Reject Volunteer Application"
+        message={
+          rejectTarget ? (
+            <div className="space-y-3">
+              <p>
+                Reject the application from <strong>{rejectTarget.first_name} {rejectTarget.last_name}</strong>?
+              </p>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  Reason for rejection
+                </label>
+                <textarea
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  rows={3}
+                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  placeholder="Provide a reason for the rejection..."
+                />
+              </div>
+            </div>
+          ) : ''
+        }
+        confirmText="Reject Application"
+        confirmVariant="danger"
+        onConfirm={() =>
+          { if (rejectTarget) rejectMut.mutate({ id: rejectTarget.id, reason: rejectReason }) }
+        }
+        onCancel={() => {
+          setRejectTarget(null)
+          setRejectReason('')
+        }}
+        loading={rejectMut.isPending}
+      />
+    </>
+  )
+}
+
+function RosterTab() {
+  const { data, isLoading } = useQuery({
+    queryKey: ['volunteer-roster'],
+    queryFn: () => volunteerApi.getRoster(),
+  })
+
+  const volunteers: RosterItem[] = data?.volunteers ?? []
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  if (volunteers.length === 0) {
+    return (
+      <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+        <Users className="w-10 h-10 mx-auto mb-3 opacity-40" />
+        <p className="font-medium">No volunteers yet</p>
+        <p className="text-sm mt-1">Approved volunteers will appear here.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-lsc-border dark:border-earth-700">
+            <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Name</th>
+            <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Role</th>
+            <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Status</th>
+            <th className="text-right py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Total Hours</th>
+            <th className="text-left py-3 px-4 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Last Active</th>
+          </tr>
+        </thead>
+        <tbody>
+          {volunteers.map((v) => (
+            <tr key={v.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
+              <td className="py-3 px-4">
+                <div>
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                    {v.first_name} {v.last_name}
+                  </p>
+                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{v.email}</p>
+                </div>
+              </td>
+              <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
+                {(v.primary_role_category ?? '').replace(/_/g, ' ')}
+              </td>
+              <td className="py-3 px-4">
+                <StatusBadge status={v.status} />
+              </td>
+              <td className="py-3 px-4 text-right text-lsc-dark dark:text-lsc-cream tabular-nums">
+                {v.total_hours.toFixed(1)}
+              </td>
+              <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
+                {v.last_active_at
+                  ? new Date(v.last_active_at).toLocaleDateString()
+                  : 'Never'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+type Tab = 'applications' | 'roster'
 
 export default function StaffVolunteerManagementPage(): React.ReactElement {
-  return <VolunteerDashboard />
+  const [activeTab, setActiveTab] = useState<Tab>('applications')
+
+  const { data: overview } = useQuery<ProgramOverview>({
+    queryKey: ['volunteer-overview'],
+    queryFn: () => volunteerApi.getVolunteerProgramOverview(),
+  })
+
+  const tabs: { key: Tab; label: string; icon: React.ElementType }[] = [
+    { key: 'applications', label: 'Applications', icon: ClipboardList },
+    { key: 'roster', label: 'Active Volunteers', icon: UserCheck },
+  ]
+
+  return (
+    <StaffLayout title="Volunteer Management" subtitle="Review applications and manage the volunteer roster">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <StatCard
+          title="Active Volunteers"
+          value={overview?.active_volunteers ?? 0}
+          icon={Users}
+          color="bg-green-600"
+        />
+        <StatCard
+          title="Pending Applications"
+          value={overview?.pending_applications ?? 0}
+          icon={ClipboardList}
+          color="bg-lsc-orange"
+        />
+        <StatCard
+          title="Hours This Month"
+          value={overview?.total_hours_this_month?.toFixed(1) ?? '0'}
+          icon={Clock}
+          color="bg-earth-600"
+        />
+      </div>
+
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+        <div className="flex border-b border-lsc-border dark:border-earth-700">
+          {tabs.map(({ key, label, icon: TabIcon }) => (
+            <button
+              key={key}
+              onClick={() => setActiveTab(key)}
+              className={`flex items-center gap-2 px-5 py-3 text-sm font-medium transition-colors ${
+                activeTab === key
+                  ? 'text-lsc-orange border-b-2 border-lsc-orange'
+                  : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              }`}
+            >
+              <TabIcon className="w-4 h-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="p-0">
+          {activeTab === 'applications' && <ApplicationsTab />}
+          {activeTab === 'roster' && <RosterTab />}
+        </div>
+      </div>
+    </StaffLayout>
+  )
 }

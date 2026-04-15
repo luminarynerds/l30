@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { Search, ChevronLeft, ChevronRight, AlertCircle, Loader } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
+import { pgSearch, type PgSearchResponse } from '@/api/domains/catalog/pg-search-api'
 import { getRandomLoadingMessage } from '@/constants/brandMessages'
 import { Button } from '@/components/ui/Button'
 import { t } from '@/i18n'
@@ -19,6 +20,10 @@ export interface CatalogItem {
   cover_url?: string | null
   language?: string
   pages?: number
+  highlight_title?: string | null
+  highlight_description?: string | null
+  matched_by?: string
+  relevance_score?: number
 }
 
 interface AvailabilityInfo {
@@ -104,6 +109,34 @@ function useDebounce<T>(value: T, delayMs: number) {
   return debouncedValue
 }
 
+// ==================== Helpers ====================
+
+/**
+ * Map PgSearchResponse to the SearchResponse format the widget expects.
+ */
+function mapPgSearchResponse(pgRes: PgSearchResponse, perPage: number): SearchResponse {
+  return {
+    items: pgRes.results.map((r) => ({
+      id: String(r.id ?? ''),
+      title: r.title,
+      author: r.author ?? '',
+      isbn: r.isbn ?? undefined,
+      publisher: r.publisher ?? undefined,
+      publication_year: r.publication_year ?? undefined,
+      description: r.description ?? undefined,
+      cover_url: r.cover_url,
+      highlight_title: r.highlight_title,
+      highlight_description: r.highlight_description,
+      matched_by: r.matched_by,
+      relevance_score: r.relevance_score,
+    })),
+    total: pgRes.total_results,
+    page: pgRes.page,
+    page_size: perPage,
+    total_pages: Math.max(1, Math.ceil(pgRes.total_results / perPage)),
+  }
+}
+
 // ==================== Component ====================
 
 export interface CatalogSearchWidgetProps {
@@ -151,53 +184,39 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
     // ==================== API Calls ====================
 
     /**
-     * Perform search request
+     * Perform search using PostgreSQL full-text search
      */
     const performSearch = useCallback(async (filtersToUse: SearchFilters, page: number) => {
       try {
         setLoading(true)
         setError(null)
 
-        // Build query parameters
-        const params = new URLSearchParams()
+        // Build combined query from keyword + title + author filters
+        const queryParts: string[] = []
+        if (filtersToUse.keyword.trim()) queryParts.push(filtersToUse.keyword.trim())
+        if (filtersToUse.title.trim()) queryParts.push(filtersToUse.title.trim())
+        if (filtersToUse.author.trim()) queryParts.push(filtersToUse.author.trim())
 
-        if (filtersToUse.keyword.trim()) {
-          params.append('q', filtersToUse.keyword.trim())
-        }
-        if (filtersToUse.title.trim()) {
-          params.append('title', filtersToUse.title.trim())
-        }
-        if (filtersToUse.author.trim()) {
-          params.append('author', filtersToUse.author.trim())
-        }
-        if (filtersToUse.category && filtersToUse.category !== 'All Categories') {
-          params.append('category', filtersToUse.category)
-        }
-        if (filtersToUse.language && filtersToUse.language !== 'All Languages') {
-          params.append('language', filtersToUse.language)
-        }
-        if (filtersToUse.year_from) {
-          params.append('year_from', filtersToUse.year_from)
-        }
-        if (filtersToUse.year_to) {
-          params.append('year_to', filtersToUse.year_to)
+        const q = queryParts.join(' ')
+        if (!q) {
+          setSearchResults(null)
+          return
         }
 
-        params.append('page', page.toString())
-        params.append('page_size', pageSize.toString())
+        const pgRes = await pgSearch({
+          q,
+          year_min: filtersToUse.year_from ? Number(filtersToUse.year_from) : undefined,
+          year_max: filtersToUse.year_to && filtersToUse.year_to !== new Date().getFullYear().toString()
+            ? Number(filtersToUse.year_to) : undefined,
+          page,
+          per_page: pageSize,
+          include_facets: true,
+        })
 
-        const response = await fetchApi<SearchResponse>(
-          `/api/v1/catalog/search?${params.toString()}`
-        )
-
-        // Validate response structure
-        if (!response || typeof response !== 'object') {
-          throw new Error('Invalid search response format')
-        }
-
+        const response = mapPgSearchResponse(pgRes, pageSize)
         setSearchResults(response)
 
-        // Fetch availability for all items - validate items array exists
+        // Fetch availability for all items
         if (Array.isArray(response.items) && response.items.length > 0) {
           await fetchAvailability(response.items)
         }
@@ -605,10 +624,15 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
                     {/* Item Details */}
                     <div className="flex flex-col flex-1 p-4 gap-2">
-                      {/* Title */}
-                      <h3 className="font-bold text-sm leading-tight text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors line-clamp-2" title={item.title}>
-                        {item.title}
-                      </h3>
+                      {/* Title - use highlighted version if available */}
+                      <h3
+                        className="font-bold text-sm leading-tight text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors line-clamp-2"
+                        title={item.title}
+                        {...(item.highlight_title
+                          ? { dangerouslySetInnerHTML: { __html: item.highlight_title } }
+                          : { children: item.title }
+                        )}
+                      />
 
                       {/* Author */}
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={item.author || 'Unknown Author'}>{item.author || 'Unknown Author'}</p>

@@ -41,6 +41,9 @@ from app.seeds.seed_batch_staff_facing import seed_batch_staff_facing
 from app.seeds.seed_batch_community import seed_batch_community
 from app.seeds.seed_batch_operations import seed_batch_operations
 from app.seeds.seed_community_resource_links import seed_community_resource_links
+from app.seeds.seed_computers import seed_computers
+from app.seeds.seed_missing_data import seed_missing_data
+from app.seeds.seed_search_indexes import seed_search_indexes
 
 logger = logging.getLogger(__name__)
 
@@ -429,5 +432,29 @@ async def initialize_database(
         required=False,
     )
 
+
+    seeder.register_task(
+        name="seed_computers",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_computers(),
+        description="Computer lab: 21 computers, reservations, sessions, guest passes, waitlist",
+        required=False,
+    )
+
+    seeder.register_task(
+        name="seed_missing_data",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_missing_data(session),
+        description="Printers, vendors, volunteers, teens, makerspace, comics, storytime, streaming, databases, ILL, transit, serials, newsletters, marketing, board reports, repairs",
+        required=False,
+    )
+
+    seeder.register_task(
+        name="seed_search_indexes",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_search_indexes(session),
+        description="FTS: search_tsv column, trigger, GIN indexes, enum case fixes",
+        required=False,
+    )
     # Execute all tasks
     return await seeder.run()

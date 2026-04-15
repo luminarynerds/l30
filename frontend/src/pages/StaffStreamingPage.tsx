@@ -6,6 +6,8 @@ import {
   getStreamingDashboardStats,
   getBudgets,
   getServiceConfigs,
+  updateServiceConfig,
+  createBudget,
   StreamingDashboardStats,
   StreamingBudget,
   StreamingServiceConfig,
@@ -28,6 +30,10 @@ import {
   Music,
   AlertTriangle,
   CheckCircle,
+  Pencil,
+  Plus,
+  X,
+  Save,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout'
@@ -129,7 +135,7 @@ export default function StaffStreamingPage() {
       {/* Content */}
       <div className="max-w-7xl mx-auto px-4 py-6">
         {activeTab === 'overview' && stats && <OverviewTab stats={stats} />}
-        {activeTab === 'budgets' && <BudgetsTab budgets={budgets} />}
+        {activeTab === 'budgets' && <BudgetsTab budgets={budgets} configs={configs} onUpdate={fetchData} />}
         {activeTab === 'settings' && isAdmin && (
           <SettingsTab configs={configs} onUpdate={fetchData} />
         )}
@@ -337,17 +343,113 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
 }
 
 // Budgets Tab Component
-function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
+// Budgets Tab Component
+function BudgetsTab({ budgets, configs, onUpdate }: { budgets: StreamingBudget[]; configs: StreamingServiceConfig[]; onUpdate: () => void }) {
   const { t } = useTranslation();
   const currentYear = new Date().getFullYear()
+  const { token } = useAuth()
+  const [showCreate, setShowCreate] = useState(false)
+  const [createForm, setCreateForm] = useState({
+    service_config_id: '',
+    monthly_amount: '',
+    fiscal_year: String(currentYear),
+  })
+  const [creating, setCreating] = useState(false)
+
+  const handleCreateBudget = async () => {
+    if (!token || !createForm.service_config_id || !createForm.monthly_amount) return
+    setCreating(true)
+    try {
+      await createBudget(token, {
+        service_config_id: Number(createForm.service_config_id),
+        fiscal_year: Number(createForm.fiscal_year),
+        allocated_amount: createForm.monthly_amount,
+      })
+      toast.success('Budget created')
+      setShowCreate(false)
+      setCreateForm({ service_config_id: '', monthly_amount: '', fiscal_year: String(currentYear) })
+      onUpdate()
+    } catch (error: unknown) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error('Failed to create budget')
+    } finally {
+      setCreating(false)
+    }
+  }
 
   return (
     <div className="space-y-6">
       <div className="bg-white dark:bg-earth-800 rounded-lg shadow">
-        <div className="p-6 border-b">
-          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Streaming Budgets</h3>
-          <p className="text-earth-600 dark:text-earth-300 mt-1">{t('staffStreaming.viewBudgetAllocationAndUtilization')}</p>
+        <div className="p-6 border-b flex items-center justify-between">
+          <div>
+            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Streaming Budgets</h3>
+            <p className="text-earth-600 dark:text-earth-300 mt-1">{t('staffStreaming.viewBudgetAllocationAndUtilization')}</p>
+          </div>
+          <button
+            onClick={() => setShowCreate(!showCreate)}
+            className="flex items-center gap-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Create Budget
+          </button>
         </div>
+        {showCreate && (
+          <div className="p-6 border-b bg-earth-50 dark:bg-earth-900/50">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <div>
+                <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Service</label>
+                <select
+                  value={createForm.service_config_id}
+                  onChange={(e) => setCreateForm({ ...createForm, service_config_id: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                >
+                  <option value="">Select service...</option>
+                  {configs.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {formatServiceName(c.service)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Monthly Amount ($)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={createForm.monthly_amount}
+                  onChange={(e) => setCreateForm({ ...createForm, monthly_amount: e.target.value })}
+                  placeholder="0.00"
+                  className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Fiscal Year</label>
+                <input
+                  type="text"
+                  value={createForm.fiscal_year}
+                  onChange={(e) => setCreateForm({ ...createForm, fiscal_year: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleCreateBudget}
+                disabled={creating || !createForm.service_config_id || !createForm.monthly_amount}
+                className="flex items-center gap-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm"
+              >
+                <Save className="w-4 h-4" />
+                {creating ? 'Creating...' : 'Create'}
+              </button>
+              <button
+                onClick={() => setShowCreate(false)}
+                className="px-4 py-2 text-sm text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
         <div className="divide-y">
           {budgets.length === 0 ? (
             <div className="p-8 text-center text-earth-600 dark:text-earth-300">
@@ -461,14 +563,60 @@ function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
 // Settings Tab Component (Admin only)
 function SettingsTab({
   configs,
-  onUpdate: _onUpdate,
+  onUpdate,
 }: {
   configs: StreamingServiceConfig[]
   onUpdate: () => void
 }) {
   const { t } = useTranslation()
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { token: _token } = useAuth()
+  const { token } = useAuth()
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editForm, setEditForm] = useState<{
+    is_active: boolean
+    api_base_url: string
+    library_id: string
+    cost_per_checkout: string
+    web_deep_link_template: string
+  }>({ is_active: true, api_base_url: '', library_id: '', cost_per_checkout: '', web_deep_link_template: '' })
+  const [saving, setSaving] = useState(false)
+
+  const startEdit = (config: StreamingServiceConfig) => {
+    setEditingId(config.id)
+    setEditForm({
+      is_active: config.is_active,
+      api_base_url: config.api_base_url,
+      library_id: config.library_id || '',
+      cost_per_checkout: config.cost_per_checkout,
+      web_deep_link_template: config.web_deep_link_template || '',
+    })
+  }
+
+  const cancelEdit = () => {
+    setEditingId(null)
+  }
+
+  const saveEdit = async () => {
+    if (!token || editingId === null) return
+    setSaving(true)
+    try {
+      const updates: Parameters<typeof updateServiceConfig>[2] = {
+        is_active: editForm.is_active,
+        api_base_url: editForm.api_base_url,
+        cost_per_checkout: editForm.cost_per_checkout,
+      }
+      if (editForm.library_id) updates.library_id = editForm.library_id
+      if (editForm.web_deep_link_template) updates.web_deep_link_template = editForm.web_deep_link_template
+      await updateServiceConfig(token, editingId, updates)
+      toast.success('Configuration updated')
+      setEditingId(null)
+      onUpdate()
+    } catch (error: unknown) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error('Failed to update configuration')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -488,6 +636,81 @@ function SettingsTab({
           ) : (
             configs.map((config) => (
               <div key={config.id} className="p-6">
+                {editingId === config.id ? (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-semibold text-earth-900 dark:text-earth-50">
+                        {formatServiceName(config.service)}
+                      </h4>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={saveEdit}
+                          disabled={saving}
+                          className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm"
+                        >
+                          <Save className="w-3.5 h-3.5" />
+                          {saving ? 'Saving...' : 'Save'}
+                        </button>
+                        <button
+                          onClick={cancelEdit}
+                          className="flex items-center gap-1 px-3 py-1.5 bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-500 text-sm"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={editForm.is_active}
+                        onChange={(e) => setEditForm({ ...editForm, is_active: e.target.checked })}
+                        className="w-4 h-4 rounded border-earth-300 text-blue-600 focus:ring-blue-500"
+                      />
+                      <span className="text-sm text-earth-700 dark:text-earth-200">Active</span>
+                    </label>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">API Base URL</label>
+                        <input
+                          type="text"
+                          value={editForm.api_base_url}
+                          onChange={(e) => setEditForm({ ...editForm, api_base_url: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Library ID</label>
+                        <input
+                          type="text"
+                          value={editForm.library_id}
+                          onChange={(e) => setEditForm({ ...editForm, library_id: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Cost per Checkout</label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={editForm.cost_per_checkout}
+                          onChange={(e) => setEditForm({ ...editForm, cost_per_checkout: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm text-earth-600 dark:text-earth-300 mb-1">Web Deep Link Template</label>
+                        <input
+                          type="text"
+                          value={editForm.web_deep_link_template}
+                          onChange={(e) => setEditForm({ ...editForm, web_deep_link_template: e.target.value })}
+                          className="w-full px-3 py-2 border rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-50 border-earth-300 dark:border-earth-600 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div
@@ -511,6 +734,13 @@ function SettingsTab({
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
+                        <button
+                          onClick={() => startEdit(config)}
+                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
                     <span
                       className={`px-3 py-1 rounded-full text-sm font-medium ${
                         config.is_active
@@ -542,6 +772,8 @@ function SettingsTab({
                     </p>
                   </div>
                 </div>
+                    </>
+                )}
               </div>
             ))
           )}

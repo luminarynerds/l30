@@ -108,6 +108,7 @@ const StaffStorytimePage = lazy(() => import('../pages/StaffStorytimePage'))
 const StaffFocusTimePage = lazy(() => import('../pages/StaffFocusTimePage'))
 const ComputersPage = lazy(() => import("../pages/ComputersPage"))
 const StaffVolunteerManagementPage = lazy(() => import("../pages/StaffVolunteerManagementPage"))
+const StaffTeenVolunteersPage = lazy(() => import("../pages/StaffTeenVolunteersPage"))
 const StaffOnboardingPage = lazy(() => import("../pages/StaffOnboardingPage"))
 const SerialsDashboardPage = lazy(() => import('../pages/SerialsDashboardPage'))
 const SerialTitlesPage = lazy(() => import('../pages/SerialTitlesPage'))
@@ -198,6 +199,8 @@ const ChildcarePage = lazy(() => import('../pages/ChildcarePage'))
 const ParentHomeVisitsPage = lazy(() => import('../pages/ParentHomeVisitsPage'))
 const ParentConnectionGroupsPage = lazy(() => import('../pages/ParentConnectionGroupsPage'))
 const ParentResourcesPage = lazy(() => import('../pages/ParentResourcesPage'))
+const StaffTransitPage = lazy(() => import('../pages/StaffTransitPage'))
+const AdminComputersPage = lazy(() => import('../pages/AdminComputersPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['staff', 'admin', 'director']}>{children}</RequireAuth>
@@ -290,6 +293,9 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="focus-time" element={<RequireFeature feature="staff_wellness_enabled"><Auth><StaffFocusTimePage /></Auth></RequireFeature>} />
       <Route path="computers" element={<RequireFeature feature="tech_services_enabled"><Auth><ComputersPage /></Auth></RequireFeature>} />
       <Route path="volunteers" element={<RequireFeature feature="volunteers_enabled"><Auth><StaffVolunteerManagementPage /></Auth></RequireFeature>} />
+      <Route path="teen-volunteers" element={<RequireFeature feature="volunteers_enabled"><Auth><StaffTeenVolunteersPage /></Auth></RequireFeature>} />
+      <Route path="transit" element={<Auth><StaffTransitPage /></Auth>} />
+      <Route path="computers" element={<Auth><AdminComputersPage /></Auth>} />
       <Route path="onboarding" element={<Auth><StaffOnboardingPage /></Auth>} />
       <Route path="workflows" element={<Auth><StaffWorkflowsPage /></Auth>} />
       <Route path="end-of-day" element={<Auth><EndOfDayPage /></Auth>} />

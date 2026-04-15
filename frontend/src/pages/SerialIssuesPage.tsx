@@ -237,18 +237,19 @@ export default function SerialIssuesPage(): React.ReactElement {
                 <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Received</th>
                 <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Status</th>
                 <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Branch</th>
+                <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <td colSpan={8} className="px-4 py-12 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
                     Loading...
                   </td>
                 </tr>
               ) : issues.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <td colSpan={8} className="px-4 py-12 text-center text-lsc-dark/60 dark:text-lsc-cream/60">
                     <AlertCircle className="w-8 h-8 mx-auto mb-2 opacity-30" />
                     No issues match.
                   </td>
@@ -289,6 +290,22 @@ export default function SerialIssuesPage(): React.ReactElement {
                     </td>
                     <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">
                       {issue.branch_name || '—'}
+                    </td>
+                    <td className="px-4 py-3">
+                      {issue.status === 'expected' && (
+                        <div className="flex gap-1">
+                          <button
+                            onClick={async (e) => { e.stopPropagation(); try { await checkinSerialIssues({ issue_ids: [issue.id] }); toast.success('Received'); refresh() } catch { toast.error('Failed') } }}
+                            className="px-2 py-1 text-xs rounded bg-green-600 text-white hover:bg-green-700"
+                          >Receive</button>
+                          {issue.expected_date && new Date(issue.expected_date) < new Date() && (
+                            <button
+                              onClick={async (e) => { e.stopPropagation(); try { await createSerialClaim(issue.id, { claim_type: 'not_received' }); toast.success('Claimed'); refresh() } catch { toast.error('Failed') } }}
+                              className="px-2 py-1 text-xs rounded bg-amber-500 text-white hover:bg-amber-600"
+                            >Claim</button>
+                          )}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))

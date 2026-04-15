@@ -455,6 +455,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     volunteers = _lazy_import('app.api.v1.volunteers')
     app.include_router(volunteers.router, prefix="/api/v1", dependencies=[Depends(require_volunteers_enabled)])
 
+    # --- Teen Volunteers ---
+    teen_volunteers = _lazy_import("app.api.v1.teen_volunteers")
+    app.include_router(teen_volunteers.router, prefix="/api/v1", dependencies=[Depends(require_volunteers_enabled)])
+
     # --- Meeting rooms ---
     walk_in_rooms = _lazy_import('app.api.v1.walk_in_rooms')
     app.include_router(walk_in_rooms.router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
@@ -579,6 +583,9 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     computers = _lazy_import('app.api.v1.computers')
     app.include_router(computers.router, prefix="/api/v1", dependencies=_tech_deps)
 
+
+    admin_computers = _lazy_import("app.api.v1.admin_computers")
+    app.include_router(admin_computers.router, prefix="/api/v1", dependencies=_tech_deps)
     # --- Digital access ---
     ebook_access_cards = _lazy_import('app.api.v1.ebook_access_cards')
     app.include_router(ebook_access_cards.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
