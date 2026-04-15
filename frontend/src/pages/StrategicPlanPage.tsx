@@ -9,6 +9,7 @@ import {
 import api from "../api/api";
 import toast from "react-hot-toast";
 import { useTranslation} from '@/i18n'
+import ConfirmDialog from "@/components/ConfirmDialog"
 
 interface Metric {
   name: string;
@@ -107,6 +108,8 @@ export default function StrategicPlanPage() {
   const [_editingGoal, _setEditingGoal] = useState<number | null>(null);
   const [progressUpdate, setProgressUpdate] = useState({ goalId: 0, progress: 0, note: "" });
   const [showProgressModal, setShowProgressModal] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
 
   // New goal form
   const [showNewGoal, setShowNewGoal] = useState(false);
@@ -192,15 +195,17 @@ export default function StrategicPlanPage() {
     }
   };
 
-  const deleteGoal = async (goalId: number) => {
-    if (!confirm("Delete this goal?")) return;
-    try {
-      await api.delete(`${API_BASE}/strategic/goals/${goalId}`);
-      toast.success(t('toast.strategicPlan.goalDeleted'));
-      fetchData();
-    } catch (_err) {
-      toast.error(t('strategicPlan.failedToDeleteGoal'));
-    }
+  const deleteGoal = (goalId: number) => {
+    setPendingAction(() => async () => {
+      try {
+        await api.delete(`${API_BASE}/strategic/goals/${goalId}`);
+        toast.success(t('toast.strategicPlan.goalDeleted'));
+        fetchData();
+      } catch (_err) {
+        toast.error(t('strategicPlan.failedToDeleteGoal'));
+      }
+    });
+    setConfirmOpen(true);
   };
 
   if (loading) {
@@ -625,6 +630,15 @@ export default function StrategicPlanPage() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Delete this goal?"
+        message="This cannot be undone."
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
+        onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
+      />
     </div>
   );
 }

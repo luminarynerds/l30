@@ -6,6 +6,7 @@ import type { AgeGroupLimits, AgeGroupLimitConfig } from '../api/organization-fe
 import { applyFeaturePreset } from '../api/organization-features-api'
 import { StaffLayout } from '../components/staff/StaffLayout'
 import { useTranslation } from '@/i18n'
+import ConfirmDialog from '@/components/ConfirmDialog'
 import {
   SettingsCard,
   SettingsGrid,
@@ -69,6 +70,9 @@ export default function AdminOrganizationFeaturesPage() {
   const [reason, setReason] = useState('')
   const [ageGroupOpen, setAgeGroupOpen] = useState(false)
   const [applyingPreset, setApplyingPreset] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [confirmMessage, setConfirmMessage] = useState('')
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
   const handleApplyPreset = async (preset: 'barebones' | 'full' | 'small_library') => {
     const labels: Record<string, string> = {
@@ -77,10 +81,14 @@ export default function AdminOrganizationFeaturesPage() {
       small_library: 'Small Library',
     }
     const label = labels[preset] || preset
-    const confirmed = window.confirm(
-      `Apply "${label}" preset? This will bulk-update all feature toggles.`,
-    )
-    if (!confirmed) return
+    setConfirmMessage(`Apply "${label}" preset? This will bulk-update all feature toggles.`)
+    setPendingAction(() => () => executeApplyPreset(preset))
+    setConfirmOpen(true)
+  }
+
+  const executeApplyPreset = async (preset: 'barebones' | 'full' | 'small_library') => {
+    const labels: Record<string, string> = { barebones: 'Barebones ILS', full: 'All Features', small_library: 'Small Library' }
+    const label = labels[preset] || preset
     try {
       setApplyingPreset(true)
       await applyFeaturePreset(preset)
@@ -324,6 +332,7 @@ export default function AdminOrganizationFeaturesPage() {
           </button>
         </SettingsCard>
       </div>
+      <ConfirmDialog isOpen={confirmOpen} title="Apply preset?" message={confirmMessage} confirmText="Apply" confirmVariant="warning" onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }} onCancel={() => { setConfirmOpen(false); setPendingAction(null) }} />
     </StaffLayout>
   )
 }

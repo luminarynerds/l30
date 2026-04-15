@@ -40,6 +40,7 @@ import {
   NotificationChannel,
 } from "../api/staff-outreach-api"
 import { useTranslation} from '@/i18n'
+import ConfirmDialog from '@/components/ConfirmDialog'
 
 type TabId = "overview" | "partners" | "visits" | "checkouts" | "deposits" | "cards" | "templates" | "reports"
 
@@ -75,6 +76,8 @@ export default function StaffOutreachPage(): React.ReactElement {
   const [cancellationReason, setCancellationReason] = useState("")
   const [extensionDays, setExtensionDays] = useState(14)
   const [forfeitReason, setForfeitReason] = useState("")
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
   // Template form states
   const [templateForm, setTemplateForm] = useState({
@@ -1050,11 +1053,7 @@ export default function StaffOutreachPage(): React.ReactElement {
                               Edit
                             </button>
                             <button
-                              onClick={() => {
-                                if (confirm("Delete this template?")) {
-                                  deleteTemplateMutation.mutate(template.id)
-                                }
-                              }}
+                              onClick={() => { setPendingAction(() => () => deleteTemplateMutation.mutate(template.id)); setConfirmOpen(true) }}
                               className="px-2 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded"
                             >
                               Delete
@@ -1489,6 +1488,7 @@ export default function StaffOutreachPage(): React.ReactElement {
           </div>
         </div>
       )}
+      <ConfirmDialog isOpen={confirmOpen} title="Delete template?" message="Are you sure you want to delete this notification template?" confirmText="Delete" confirmVariant="danger" onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }} onCancel={() => { setConfirmOpen(false); setPendingAction(null) }} />
     </StaffLayout>
   )
 }

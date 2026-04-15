@@ -24,6 +24,7 @@ import {
   type MigrationProjectData,
 } from '@/api/migration-project-api'
 import { t } from '@/i18n'
+import ConfirmDialog from '@/components/ConfirmDialog'
 
 // ── Constants ─────────────────────────────────────────────────────────────
 
@@ -110,6 +111,7 @@ export default function MigrationProjectPage() {
   // File upload state
   const [file, setFile] = useState<File | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   // ── Load projects ───────────────────────────────────────────────────────
 
@@ -228,7 +230,12 @@ export default function MigrationProjectPage() {
 
   const handleRollback = async () => {
     if (!project || !activePhase) return
-    if (!confirm(`Are you sure you want to rollback the ${activePhase} phase? This will delete all records created in this phase and re-lock subsequent phases.`)) return
+    setConfirmOpen(true)
+    return
+  }
+
+  const executeRollback = async () => {
+    if (!project || !activePhase) return
     try {
       setError(null)
       await migrationProjectApi.rollbackPhase(project.id, activePhase)
@@ -252,7 +259,8 @@ export default function MigrationProjectPage() {
         <div className="flex items-center justify-center py-20">
           <RefreshCw className="w-8 h-8 text-lsc-orange animate-spin" />
         </div>
-      </StaffLayout>
+        <ConfirmDialog isOpen={confirmOpen} title="Rollback phase?" message={`Are you sure you want to rollback the ${activePhase} phase? This will delete all records created in this phase and re-lock subsequent phases.`} confirmText="Rollback" confirmVariant="danger" onConfirm={() => { executeRollback(); setConfirmOpen(false) }} onCancel={() => setConfirmOpen(false)} />
+    </StaffLayout>
     )
   }
 
@@ -694,6 +702,7 @@ export default function MigrationProjectPage() {
           </div>
         )}
       </div>
+      <ConfirmDialog isOpen={confirmOpen} title="Rollback phase?" message={`Are you sure you want to rollback the ${activePhase} phase? This will delete all records created in this phase and re-lock subsequent phases.`} confirmText="Rollback" confirmVariant="danger" onConfirm={() => { executeRollback(); setConfirmOpen(false) }} onCancel={() => setConfirmOpen(false)} />
     </StaffLayout>
   )
 }

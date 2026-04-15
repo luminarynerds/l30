@@ -68,6 +68,7 @@ import {
   type AlertSeverity,
 } from "@/api/link-health-api"
 import { useTranslation} from '@/i18n'
+import ConfirmDialog from "@/components/ConfirmDialog"
 
 type ViewMode = "overview" | "broken" | "degraded" | "alerts" | "history" | "config"
 
@@ -105,6 +106,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
 
   // Config form state
   const [configForm, setConfigForm] = useState<Partial<LinkHealthConfig>>({})
+
+  // Confirm dialog state
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
   // URL check state
   const [urlToCheck, setUrlToCheck] = useState("")
@@ -306,14 +311,17 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     }
   }
 
-  const handleCleanup = async () => {
-    if (!token || !confirm("This will delete old check history records. Continue?")) return
-    try {
-      const result = await cleanupOldData(token)
-      toast.success(t('toast.adminLinkHealth.cleanedUpDeletedchecksChecksAnd', { deletedchecks: result.deleted_checks, deletedsummaries: result.deleted_summaries }))
-    } catch (_error: unknown) {
-      toast.error(t('admin.adminLinkHealth.failedToCleanupOldData'))
-    }
+  const handleCleanup = () => {
+    if (!token) return
+    setPendingAction(() => async () => {
+      try {
+        const result = await cleanupOldData(token)
+        toast.success(t('toast.adminLinkHealth.cleanedUpDeletedchecksChecksAnd', { deletedchecks: result.deleted_checks, deletedsummaries: result.deleted_summaries }))
+      } catch (_error: unknown) {
+        toast.error(t('admin.adminLinkHealth.failedToCleanupOldData'))
+      }
+    })
+    setConfirmOpen(true)
   }
 
   const getStatusIcon = (status: string) => {
@@ -1402,6 +1410,15 @@ export default function AdminLinkHealthPage(): React.ReactElement {
         </div>
       )}
       </div>
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Clean up old data?"
+        message="This will delete old check history records."
+        confirmText="Continue"
+        confirmVariant="warning"
+        onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
+        onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
+      />
     </StaffLayout>
   )
 }

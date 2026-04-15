@@ -13,6 +13,7 @@ import {
   PurchaseRequestStaff, PurchaseRequestStatus, FulfillmentStats, DeclineReasonTemplate
 } from '@/api/purchase-requests-api'
 import { useTranslation} from '@/i18n'
+import ConfirmDialog from "@/components/ConfirmDialog"
 import { StaffLayout } from '../components/staff/StaffLayout'
 
 const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
@@ -83,6 +84,8 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
   const [templates, setTemplates] = useState<DeclineReasonTemplate[]>([])
   const [newTemplateLabel, setNewTemplateLabel] = useState('')
   const [newTemplateMessage, setNewTemplateMessage] = useState('')
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
   const loadQueue = useCallback(async () => {
     if (!token) return
@@ -238,15 +241,18 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
     }
   }
 
-  const handleDeleteTemplate = async (id: number) => {
-    if (!token || !confirm('Delete this template?')) return
-    try {
-      await deleteDeclineTemplate(id, token)
-      setTemplates(templates.filter(t => t.id !== id))
-      toast.success(t('staffPurchaseRequests.toast.templateDeleted'))
-    } catch {
-      toast.error(t('staffPurchaseRequests.toast.deleteTemplateFailed'))
-    }
+  const handleDeleteTemplate = (id: number) => {
+    if (!token) return
+    setPendingAction(() => async () => {
+      try {
+        await deleteDeclineTemplate(id, token)
+        setTemplates(templates.filter(t => t.id !== id))
+        toast.success(t('staffPurchaseRequests.toast.templateDeleted'))
+      } catch {
+        toast.error(t('staffPurchaseRequests.toast.deleteTemplateFailed'))
+      }
+    })
+    setConfirmOpen(true)
   }
 
   const useTemplate = (message: string) => {
@@ -737,6 +743,15 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
         </div>
       )}
     </div>
+    <ConfirmDialog
+      isOpen={confirmOpen}
+      title="Delete this template?"
+      message="This cannot be undone."
+      confirmText="Delete"
+      confirmVariant="danger"
+      onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
+      onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
+    />
   </StaffLayout>
   )
 }

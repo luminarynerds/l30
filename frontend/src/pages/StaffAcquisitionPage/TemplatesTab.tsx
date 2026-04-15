@@ -1,3 +1,4 @@
+import ConfirmDialog from "@/components/ConfirmDialog"
 import { useState } from "react"
 import { Plus, Edit2, Trash2, Copy, X, Check, Save } from "lucide-react"
 import toast from "react-hot-toast"
@@ -39,6 +40,8 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
   const [selectedTemplateForPO, setSelectedTemplateForPO] = useState<OrderTemplate | null>(null)
   const [templatePOVendorId, setTemplatePOVendorId] = useState<number | null>(null)
   const [templatePOFundId, setTemplatePOFundId] = useState<number | null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
   const openCreateTemplate = () => {
     setEditingTemplate(null)
@@ -85,15 +88,17 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
     }
   }
 
-  const handleDeleteTemplate = async (id: number) => {
-    if (!confirm("Delete this template?")) return
-    try {
-      await deleteOrderTemplate(id)
-      toast.success(t('toast.adminBanTracker.templateDeleted'))
-      loadData()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('toast.staffMangaCataloging.failedToDeleteTemplate'))
-    }
+  const handleDeleteTemplate = (id: number) => {
+    setPendingAction(() => async () => {
+      try {
+        await deleteOrderTemplate(id)
+        toast.success(t('toast.adminBanTracker.templateDeleted'))
+        loadData()
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : t('toast.staffMangaCataloging.failedToDeleteTemplate'))
+      }
+    })
+    setConfirmOpen(true)
   }
 
   const openCreatePOFromTemplate = (tmpl: OrderTemplate) => {
@@ -349,6 +354,15 @@ export default function TemplatesTab({ token, funds, vendors, templates, loadDat
           </div>
         </div>
       )}
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Delete this template?"
+        message="This cannot be undone."
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
+        onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
+      />
     </>
   )
 }

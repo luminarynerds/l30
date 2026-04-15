@@ -58,6 +58,7 @@ import {
   type MaterialCostCategory,
 } from '../api/material-cost-admin-api'
 import { useTranslation} from '@/i18n'
+import ConfirmDialog from "@/components/ConfirmDialog"
 import { clean } from '@/lib/utils'
 import { t } from '@/i18n'
 
@@ -309,6 +310,8 @@ function CostEntriesTab({
   const queryClient = useQueryClient()
   const [editingEntry, setEditingEntry] = useState<MaterialCostEntry | null>(null)
   const [showCreateForm, setShowCreateForm] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
   // Fetch categories for filter
   const { data: categories } = useQuery({
@@ -493,9 +496,8 @@ function CostEntriesTab({
                         {isAdmin && (
                           <button
                             onClick={() => {
-                              if (confirm('Delete this cost entry?')) {
-                                deleteMutation.mutate(cost.id)
-                              }
+                              setPendingAction(() => () => deleteMutation.mutate(cost.id))
+                              setConfirmOpen(true)
                             }}
                             className="p-2 text-earth-600 dark:text-earth-300 hover:text-red-600"
                             title="Delete"
@@ -530,6 +532,15 @@ function CostEntriesTab({
           }}
         />
       )}
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Delete this cost entry?"
+        message="This cannot be undone."
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
+        onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
+      />
     </div>
   )
 }
@@ -843,6 +854,8 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')
   const [newCategoryDescription, setNewCategoryDescription] = useState('')
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
   const { data: categories, isLoading } = useQuery({
     queryKey: ['material-cost-categories'],
@@ -1028,9 +1041,8 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
                     {isAdmin && category.format_count === 0 && (
                       <button
                         onClick={() => {
-                          if (confirm('Delete this category?')) {
-                            deleteMutation.mutate(category.id)
-                          }
+                          setPendingAction(() => () => deleteMutation.mutate(category.id))
+                          setConfirmOpen(true)
                         }}
                         className="p-1 text-earth-600 dark:text-earth-300 hover:text-red-600"
                       >
@@ -1053,6 +1065,15 @@ function CategoriesTab({ isAdmin }: CategoriesTabProps): React.ReactElement {
           No categories configured.
         </div>
       )}
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Delete this category?"
+        message="This cannot be undone."
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
+        onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
+      />
     </div>
   )
 }

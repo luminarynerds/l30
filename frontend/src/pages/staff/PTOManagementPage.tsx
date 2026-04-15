@@ -6,6 +6,7 @@ import { PTOBalanceCard } from '../../components/pto/PTOBalanceCard';
 import { PTOCalendarView } from '../../components/pto/PTOCalendarView';
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import ConfirmDialog from "@/components/ConfirmDialog"
 
 interface PTOBalance {
   vacation: number;
@@ -45,6 +46,8 @@ export const PTOManagementPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>('');
   const [success, setSuccess] = useState<string>('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
 
   useEffect(() => {
     loadPTOData();
@@ -120,23 +123,24 @@ export const PTOManagementPage: React.FC = () => {
     }
   };
 
-  const handleCancelRequest = async (requestId: number) => {
-    if (!confirm('Are you sure you want to cancel this request?')) return;
+  const handleCancelRequest = (requestId: number) => {
+    setPendingAction(() => async () => {
+      try {
+        const response = await fetch(`${API_BASE}/pto/requests/${requestId}`, {
+          method: 'DELETE',
+        });
 
-    try {
-      const response = await fetch(`${API_BASE}/pto/requests/${requestId}`, {
-        method: 'DELETE',
-      });
+        if (!response.ok) {
+          throw new Error('Failed to cancel request');
+        }
 
-      if (!response.ok) {
-        throw new Error('Failed to cancel request');
+        setSuccess('Request cancelled');
+        await loadPTOData();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to cancel request');
       }
-
-      setSuccess('Request cancelled');
-      await loadPTOData();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to cancel request');
-    }
+    });
+    setConfirmOpen(true);
   };
 
   const pendingRequests = requests.filter((r) => ['draft', 'submitted'].includes(r.status));
@@ -316,6 +320,15 @@ export const PTOManagementPage: React.FC = () => {
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Cancel this request?"
+        message="Are you sure you want to cancel this PTO request?"
+        confirmText="Cancel Request"
+        confirmVariant="warning"
+        onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
+        onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
+      />
     </div>
   );
 };
