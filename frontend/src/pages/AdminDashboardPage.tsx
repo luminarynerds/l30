@@ -205,13 +205,13 @@ export default function AdminDashboardPage() {
     },
     {
       label: 'Admin Users',
-      value: '1+',
+      value: recentLogs.length > 0 ? new Set(recentLogs.map(l => l.user_id)).size : 0,
       icon: Users,
       color: 'purple' as const,
     },
     {
       label: 'System Status',
-      value: 'Healthy',
+      value: systemHealth?.status || 'Unknown',
       icon: Activity,
       color: 'green' as const,
     },
@@ -296,7 +296,7 @@ export default function AdminDashboardPage() {
                 </h1>
                 <p className="text-earth-600 dark:text-lsc-cream/70 flex items-center gap-2">
                   <Clock className="w-4 h-4" />
-                  Last login: {user?.created_at ? formatDate(new Date()) : 'Just now'}
+                  Last login: {user?.last_login_at ? formatDate(new Date(user.last_login_at)) : 'Just now'}
                 </p>
               </div>
               <div className="flex items-center gap-2">

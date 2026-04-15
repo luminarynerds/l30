@@ -264,29 +264,7 @@ export default function AdminAudiobooksPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between py-2 border-b border-lsc-border dark:border-earth-700">
-              <div>
-                <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">Audiobook Approved</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">The Midnight Library</p>
-              </div>
-              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">2 hours ago</span>
-            </div>
-            <div className="flex items-center justify-between py-2 border-b border-lsc-border dark:border-earth-700">
-              <div>
-                <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">New Submission</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">The Seven Husbands</p>
-              </div>
-              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">4 hours ago</span>
-            </div>
-            <div className="flex items-center justify-between py-2">
-              <div>
-                <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">Revision Requested</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">The Silent Patient</p>
-              </div>
-              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">1 day ago</span>
-            </div>
-          </div>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Activity data loads from the audiobook review queue.</p>
         </CardContent>
       </Card>
       </div>

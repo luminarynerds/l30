@@ -35,7 +35,7 @@ export default function AdminComputersPage(): React.ReactElement {
       const [compRes, branchRes] = await Promise.all([api.get('/computers'), api.get('/branches')])
       setComputers(compRes.data?.items || compRes.data || [])
       setBranches(branchRes.data?.items || branchRes.data || [])
-    } catch { /* */ }
+    } catch (err) { console.error('Failed to load computer data:', err) }
     finally { setLoading(false) }
   }, [])
 

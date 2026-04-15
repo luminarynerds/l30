@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
+import { API_BASE } from '@/api/types'
 import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Shield,
@@ -94,7 +95,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await fetch("/api/v1/cipa/dashboard", {
+      const response = await fetch(`${API_BASE}/cipa/dashboard`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch dashboard")
@@ -111,7 +112,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
   const fetchSessions = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/cipa/sessions/active", {
+      const response = await fetch(`${API_BASE}/cipa/sessions/active`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch sessions")
@@ -126,7 +127,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
   const fetchBypasses = useCallback(async () => {
     if (!token) return
     try {
-      const response = await fetch("/api/v1/cipa/bypass?active_only=true", {
+      const response = await fetch(`${API_BASE}/cipa/bypass?active_only=true`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error("Failed to fetch bypasses")
@@ -149,7 +150,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
   const handleRevokeBypass = async (bypassId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/v1/cipa/bypass/${bypassId}/revoke`, {
+      const response = await fetch(`${API_BASE}/cipa/bypass/${bypassId}/revoke`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -172,7 +173,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       return
     }
     try {
-      const response = await fetch("/api/v1/cipa/report/generate", {
+      const response = await fetch(`${API_BASE}/cipa/report/generate`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

@@ -311,9 +311,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
             })
           : "N/A"
 
-        const qrUrl = slip.qr_pickup_code
-          ? `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(slip.qr_pickup_code)}`
-          : ""
+        const qrUrl = "" // QR generation removed: patron codes must not be sent to third-party servers
 
         printWindow.document.write(`
           <html>
