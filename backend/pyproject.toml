@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "L30 Library"
 requires-python = ">=3.11"
 # Security Update (2026-02-15): Minimum versions updated to address 12 CVEs
-# - cryptography>=46.0.5, pillow>=12.1.1, python-multipart>=0.0.22
+# - cryptography>=46.0.5, pillow>=12.2.0, python-multipart>=0.0.22
 # - Build tools: pip>=26.0, setuptools>=78.1.1, wheel>=0.46.2
 dependencies = [
     "fastapi>=0.109.0",
@@ -40,7 +40,7 @@ dependencies = [
     "numpy>=1.21.0",
     "paramiko>=3.4.0",
     "python-pptx>=0.6.21",
-    "pillow>=12.1.1",  # Security: Fix CVE-2026-25990 (out-of-bounds write in PSD processing)
+    "pillow>=12.2.0",  # Security: Fix GZIP decompression bomb (CVE-2026-25990 also covered)
     "pypdf>=6.10.0",  # Security: Fix XMP metadata entity expansion RAM exhaustion (Dependabot #50)
     # anthropic removed: 0 imports found in codebase (unused dependency)
     # OpenTelemetry - Distributed tracing across FastAPI, SQLAlchemy, Redis, httpx
@@ -116,7 +116,7 @@ exclude_lines = [
 
 [dependency-groups]
 dev = [
-    "pytest>=9.0.2",
+    "pytest>=9.0.3",
     "pytest-asyncio>=0.23.3",
     "pytest-cov>=4.1.0",
     "aiosqlite>=0.19.0",

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, Plus, Loader2, Users } from 'lucide-react'
+import { BookOpen, Plus, Loader2, Users, Pencil } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
@@ -29,7 +29,7 @@ const STATUS_COLORS: Record<string, string> = {
   archived: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
 }
 
-function ClubRow({ club, onEdit: _onEdit }: { club: BookClub; onEdit: (club: BookClub) => void }) {
+function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) => void }) {
   const memberCount = club.members?.length ?? 0
   const nextMeeting = club.meetings
     ?.filter(m => m.status !== 'completed')
@@ -63,6 +63,16 @@ function ClubRow({ club, onEdit: _onEdit }: { club: BookClub; onEdit: (club: Boo
         {nextMeeting
           ? new Date(nextMeeting.meeting_date).toLocaleDateString()
           : '--'}
+      </td>
+      <td className="px-4 py-3">
+        <button
+          onClick={() => onEdit(club)}
+          className="p-1.5 text-earth-600 hover:bg-earth-50 dark:text-earth-400 dark:hover:bg-earth-800 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-gold"
+          title="Edit"
+          aria-label="Edit book club"
+        >
+          <Pencil className="w-4 h-4" />
+        </button>
       </td>
     </tr>
   )
