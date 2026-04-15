@@ -74,7 +74,7 @@ async def seed_circulation():
 
         # Fetch all users, items, and branches
         users_result = await session.execute(
-            text("SELECT id FROM users WHERE role IN ('PATRON', 'CHILD')")
+            text("SELECT id FROM users WHERE role IN ('patron', 'child')")
         )
         patron_ids = [row[0] for row in users_result.fetchall()]
 

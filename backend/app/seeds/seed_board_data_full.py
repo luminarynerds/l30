@@ -52,7 +52,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
     """
 
     # Get reusable IDs
-    users_r = await session.execute(text("SELECT id, first_name, last_name, email, role FROM users WHERE role IN ('STAFF', 'DIRECTOR', 'ADMIN') ORDER BY id LIMIT 15"))
+    users_r = await session.execute(text("SELECT id, first_name, last_name, email, role FROM users WHERE role IN ('staff', 'director', 'admin') ORDER BY id LIMIT 15"))
     users = users_r.fetchall()
     user_ids = [u[0] for u in users]
 

@@ -332,7 +332,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 INSERT INTO event_review_responses
                     (review_id, author_id, content, is_staff_response,
                      moderation_status)
-                VALUES (:rid, :aid, :content, :is_staff, 'APPROVED')
+                VALUES (:rid, :aid, :content, :is_staff, 'approved')
             """), {
                 "rid": random.choice(er_ids), "aid": aid,
                 "content": content, "is_staff": is_staff,

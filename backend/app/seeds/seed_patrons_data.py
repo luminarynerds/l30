@@ -70,7 +70,7 @@ async def seed_patrons():
         if skipped:
             print(f"  Skipped {skipped} existing patrons")
 
-        r = await session.execute(text("SELECT id FROM users WHERE role = 'PATRON' OR role = 'CHILD'"))
+        r = await session.execute(text("SELECT id FROM users WHERE role = 'patron' OR role = 'child'"))
         all_patron_ids = [row[0] for row in r.fetchall()]
 
         # Get catalog items
@@ -183,7 +183,7 @@ async def seed_patrons():
         print("Creating event registrations...")
         existing_regs = await session.execute(text("SELECT count(*) FROM event_registrations"))
         if existing_regs.scalar() < 150 and event_ids:
-            users_r = await session.execute(text("SELECT id, first_name, last_name, email FROM users WHERE role IN ('PATRON','CHILD')"))
+            users_r = await session.execute(text("SELECT id, first_name, last_name, email FROM users WHERE role IN ('patron','child')"))
             patrons_info = users_r.fetchall()
             for _ in range(40):
                 patron = random.choice(patrons_info)
