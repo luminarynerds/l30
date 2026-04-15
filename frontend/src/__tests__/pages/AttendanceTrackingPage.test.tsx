@@ -133,7 +133,7 @@ const authState = vi.hoisted(() => ({
   user: { id: 1, email: 'staff@library.org', role: 'staff' } as Record<string, unknown> | null,
 }))
 // Backwards-compat alias the tests already use
-let mockAuthUser: Record<string, unknown> | null = authState.user
+// let mockAuthUser: Record<string, unknown> | null = authState.user
 
 vi.mock('@/contexts/AuthContext', async () => {
   const React = await import('react')

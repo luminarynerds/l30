@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MessageCircle, Plus, Loader2, Trash2, Play, Square, Calendar, Pencil } from 'lucide-react'
+import { MessageCircle, Plus, Loader2, Trash2, Play, Square, Calendar } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   getAmaSessions,
@@ -26,7 +26,7 @@ const STATUS_COLORS: Record<AmaSessionStatus, string> = {
   archived: 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400',
 }
 
-function SessionRow({ session, onDelete, onTransition, onEdit }: {
+function SessionRow({ session, onDelete, onTransition, onEdit: _onEdit }: {
   session: AmaSession
   onDelete: (id: number) => void
   onTransition: (id: number, status: string) => void

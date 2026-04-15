@@ -60,19 +60,19 @@ export function CreateAmaSessionModal({ onClose, onCreated, editing }: Props) {
     try {
       const payload = {
         title: formData.title,
-        description: formData.description || undefined,
+        ...(formData.description ? { description: formData.description } : {}),
         ...(authorMode === 'indie'
           ? { author_id: parseInt(formData.author_id) }
           : {
               guest_author_name: formData.guest_author_name,
-              guest_author_bio: formData.guest_author_bio || undefined,
+              ...(formData.guest_author_bio ? { guest_author_bio: formData.guest_author_bio } : {}),
             }),
-        scheduled_start: formData.scheduled_start
-          ? new Date(formData.scheduled_start).toISOString()
-          : undefined,
-        scheduled_end: formData.scheduled_end
-          ? new Date(formData.scheduled_end).toISOString()
-          : undefined,
+        ...(formData.scheduled_start
+          ? { scheduled_start: new Date(formData.scheduled_start).toISOString() }
+          : {}),
+        ...(formData.scheduled_end
+          ? { scheduled_end: new Date(formData.scheduled_end).toISOString() }
+          : {}),
       }
 
       if (isEdit) {
