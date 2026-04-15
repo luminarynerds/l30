@@ -88,6 +88,8 @@ from .misc_jobs import (
 
 from .release_ingestion_jobs import process_release_ingestion
 
+from .embedding_jobs import backfill_catalog_embeddings
+
 __all__ = [
     # Main interface
     "init_scheduler",
@@ -136,4 +138,6 @@ __all__ = [
     "update_database_subscription_statuses",
     # Release ingestion jobs
     "process_release_ingestion",
+    # Embedding jobs
+    "backfill_catalog_embeddings",
 ]

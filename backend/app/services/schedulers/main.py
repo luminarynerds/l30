@@ -89,6 +89,7 @@ from .ban_tracker_jobs import (
 )
 # Payout jobs removed - MetisLib handles payouts
 from .release_ingestion_jobs import process_release_ingestion
+from .embedding_jobs import backfill_catalog_embeddings
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -603,6 +604,18 @@ def init_scheduler() -> None:
         CronTrigger(hour=4, minute=30),
         id="daily_release_ingestion",
         name="Daily Release Ingestion",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # === EMBEDDING JOBS ===
+
+    # Catalog embedding backfill every 6 hours (at :15 past)
+    scheduler.add_job(
+        backfill_catalog_embeddings,
+        CronTrigger(hour="*/6", minute=15),
+        id="catalog_embedding_backfill",
+        name="Catalog Embedding Backfill",
         replace_existing=True,
         misfire_grace_time=3600,
     )

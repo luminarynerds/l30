@@ -26,6 +26,12 @@ async def seed_events_and_related_data(session: AsyncSession) -> bool:
     """Seed comprehensive event data with registrations, reviews, and attendance."""
 
     try:
+        # Idempotency: skip if events already exist
+        result = await session.execute(text("SELECT COUNT(*) FROM events"))
+        if result.scalar() > 0:
+            logger.info("Events already seeded, skipping.")
+            return True
+
         # Get first user ID for created_by reference (if needed)
         result = await session.execute(text("SELECT id FROM users LIMIT 1"))
         user_id = result.scalar_one_or_none()
