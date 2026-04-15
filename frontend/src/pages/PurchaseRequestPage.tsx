@@ -1,3 +1,4 @@
+import ConfirmDialog from '@/components/ConfirmDialog'
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
@@ -64,6 +65,8 @@ export default function PurchaseRequestPage(): React.ReactElement {
   const [activeTab, setActiveTab] = useState<'request' | 'history'>('request')
   const [isLoading, setIsLoading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingCancelId, setPendingCancelId] = useState<number | null>(null)
 
   // Form state
   const [form, setForm] = useState<PurchaseRequestCreate>({
@@ -143,15 +146,22 @@ export default function PurchaseRequestPage(): React.ReactElement {
     }
   }
 
-  const handleCancel = async (id: number) => {
-    if (!token) return
-    if (!confirm('Are you sure you want to cancel this request?')) return
+  const handleCancelClick = (id: number) => {
+    setPendingCancelId(id)
+    setConfirmOpen(true)
+  }
+
+  const handleCancelConfirm = async () => {
+    if (!token || pendingCancelId === null) return
+    setConfirmOpen(false)
     try {
-      await cancelMyRequest(id, token)
+      await cancelMyRequest(pendingCancelId, token)
       toast.success(t('toast.interlibraryLoan.requestCancelled'))
       loadRequests()
     } catch {
       toast.error(t('purchaseRequest.failedToCancelRequest'))
+    } finally {
+      setPendingCancelId(null)
     }
   }
 
@@ -378,7 +388,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
                     </div>
                     {(req.status === 'pending' || req.status === 'under_review') && (
                       <button
-                        onClick={() => handleCancel(req.id)}
+                        onClick={() => handleCancelClick(req.id)}
                         className="text-sm text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 transition-colors"
                         title="Cancel request"
                       >
@@ -415,6 +425,16 @@ export default function PurchaseRequestPage(): React.ReactElement {
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Cancel this request?"
+        message="Are you sure you want to cancel this purchase request?"
+        confirmText="Cancel request"
+        confirmVariant="danger"
+        onConfirm={handleCancelConfirm}
+        onCancel={() => { setConfirmOpen(false); setPendingCancelId(null) }}
+      />
     </div>
   )
 }

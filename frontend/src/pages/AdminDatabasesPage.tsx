@@ -10,6 +10,7 @@
  */
 
 import { useState } from 'react'
+import ConfirmDialog from '@/components/ConfirmDialog'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Database,
@@ -358,6 +359,9 @@ function SubscriptionsTab({
   onCreate,
 }: SubscriptionsTabProps): React.ReactElement {
   const { t } = useTranslation()
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null)
+  const [pendingDeleteName, setPendingDeleteName] = useState('')
   const columns: CrudTableColumn<DatabaseSubscription>[] = [
     {
       key: 'database',
@@ -444,7 +448,9 @@ function SubscriptionsTab({
             label: 'Delete',
             icon: Trash2 as LucideIcon,
             onClick: (sub: DatabaseSubscription) => {
-              if (confirm(`Delete ${sub.name}?`)) onDelete(sub.id)
+              setPendingDeleteId(sub.id)
+              setPendingDeleteName(sub.name)
+              setConfirmOpen(true)
             },
             tone: 'danger' as const,
             ariaLabel: (sub: DatabaseSubscription) => `Delete ${sub.name}`,
@@ -512,6 +518,16 @@ function SubscriptionsTab({
         emptyLabel="No subscriptions found."
         emptyIcon={Database}
         ariaLabel="Database subscriptions"
+      />
+
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title={`Delete ${pendingDeleteName}?`}
+        message="This subscription will be permanently removed."
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={() => { if (pendingDeleteId !== null) onDelete(pendingDeleteId); setConfirmOpen(false); setPendingDeleteId(null); setPendingDeleteName('') }}
+        onCancel={() => { setConfirmOpen(false); setPendingDeleteId(null); setPendingDeleteName('') }}
       />
     </div>
   )

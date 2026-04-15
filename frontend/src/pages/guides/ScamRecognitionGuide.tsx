@@ -448,7 +448,6 @@ export default function ScamRecognitionGuide(): React.ReactElement {
       description="Learn how to spot common scams and protect yourself online"
       steps={steps}
       onComplete={() => {
-        console.log('Scam recognition guide completed!')
       }}
     />
   )

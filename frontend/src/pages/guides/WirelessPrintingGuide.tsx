@@ -158,7 +158,6 @@ export default function WirelessPrintingGuide(): React.ReactElement {
       description="Learn how to print from your device using our wireless printing service"
       steps={steps}
       onComplete={() => {
-        console.log('Wireless printing guide completed!')
       }}
     />
   )

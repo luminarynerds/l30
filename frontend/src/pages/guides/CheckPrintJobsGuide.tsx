@@ -315,7 +315,6 @@ export default function CheckPrintJobsGuide(): React.ReactElement {
       description="Find out if your print job is queued, printing, or ready to pick up"
       steps={steps}
       onComplete={() => {
-        console.log('Check print jobs guide completed!')
       }}
     />
   )

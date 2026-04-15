@@ -308,7 +308,6 @@ export default function EmailAccountGuide(): React.ReactElement {
       description="Learn how to create your own free email address with Gmail"
       steps={steps}
       onComplete={() => {
-        console.log('Email account guide completed!')
       }}
     />
   )

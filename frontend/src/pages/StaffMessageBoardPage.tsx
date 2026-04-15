@@ -1,3 +1,4 @@
+import ConfirmDialog from '@/components/ConfirmDialog'
 import { useState, useEffect, FormEvent } from 'react'
 import {
   MessageSquare, Pin, Send, Plus, Search, Filter,
@@ -78,6 +79,10 @@ export default function StaffMessageBoardPage(): React.ReactElement {
   // Reply state
   const [replyContent, setReplyContent] = useState('')
   const [replySubmitting, setReplySubmitting] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [confirmTitle, setConfirmTitle] = useState('')
+  const [confirmMessage, setConfirmMessage] = useState('')
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => {})
@@ -167,15 +172,19 @@ export default function StaffMessageBoardPage(): React.ReactElement {
     }
   }
 
-  const handleDeletePost = async (postId: number) => {
-    if (!confirm('Are you sure you want to delete this post?')) return
-    try {
-      await deletePost(postId)
-      setSelectedPost(null)
-      fetchPosts()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to delete post')
-    }
+  const handleDeletePost = (postId: number) => {
+    setConfirmTitle('Delete this post?')
+    setConfirmMessage('Are you sure you want to delete this post? This cannot be undone.')
+    setPendingAction(() => async () => {
+      try {
+        await deletePost(postId)
+        setSelectedPost(null)
+        fetchPosts()
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Failed to delete post')
+      }
+    })
+    setConfirmOpen(true)
   }
 
   const handleTogglePin = async (post: BoardPostDetail) => {
@@ -217,18 +226,24 @@ export default function StaffMessageBoardPage(): React.ReactElement {
     }
   }
 
-  const handleDeleteReply = async (replyId: number) => {
-    if (!selectedPost || !confirm('Delete this reply?')) return
-    try {
-      await deleteReply(selectedPost.id, replyId)
-      setSelectedPost({
-        ...selectedPost,
-        replies: selectedPost.replies.filter(r => r.id !== replyId),
-        reply_count: selectedPost.reply_count - 1,
-      })
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to delete reply')
-    }
+  const handleDeleteReply = (replyId: number) => {
+    if (!selectedPost) return
+    setConfirmTitle('Delete this reply?')
+    setConfirmMessage('Are you sure you want to delete this reply?')
+    const post = selectedPost
+    setPendingAction(() => async () => {
+      try {
+        await deleteReply(post.id, replyId)
+        setSelectedPost({
+          ...post,
+          replies: post.replies.filter(r => r.id !== replyId),
+          reply_count: post.reply_count - 1,
+        })
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Failed to delete reply')
+      }
+    })
+    setConfirmOpen(true)
   }
 
   const canEditPost = (post: BoardPost | BoardPostDetail) => {
@@ -553,6 +568,16 @@ export default function StaffMessageBoardPage(): React.ReactElement {
               </>
             )}
         </div>
+
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title={confirmTitle}
+        message={confirmMessage}
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
+        onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
+      />
     </StaffLayout>
   )
 }
