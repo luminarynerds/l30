@@ -79,7 +79,7 @@ async def extract_sql_from_models():
                     if enum_class is not None:
                         vals = ", ".join(f"'{m.value}'" for m in enum_class)
                     else:
-                        vals = ", ".join(f"'{v}'" for v in col.type.enums)
+                        vals = ", ".join(f"'{v.lower()}'" for v in col.type.enums)
                     enum_stmts.append(f"DO $$ BEGIN\n    CREATE TYPE {ename} AS ENUM ({vals});\nEXCEPTION WHEN duplicate_object THEN null;\nEND $$;")
         # Table DDL
         try:
