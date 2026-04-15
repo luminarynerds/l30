@@ -2,8 +2,8 @@
 Seed script for catalog full-text search infrastructure.
 
 Creates the search_tsv tsvector column, trigger, and GIN indexes
-that the PostgresSearchService requires. Idempotent -- safe to run
-on every startup.
+that the PostgresSearchService requires. Also fixes PG enum case
+(uppercase -> lowercase) for all public enum types. Idempotent.
 """
 
 import logging
@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 async def seed_search_indexes(session: AsyncSession) -> None:
-    """Add search_tsv column, trigger, and GIN indexes to catalog_items."""
+    """Add search_tsv column, trigger, GIN indexes, and fix enum case."""
 
     # 1. Add tsvector column if missing
     await session.execute(text(
@@ -70,22 +70,34 @@ async def seed_search_indexes(session: AsyncSession) -> None:
         "ON catalog_items USING gin (author gin_trgm_ops)"
     ))
 
-    # 6. Fix enum case for catalog_items enum columns (PG enums created uppercase by SQLAlchemy)
-    for enum_type, values in [
-        ("catalogingstatus", ["UNCATALOGED", "IN_PROGRESS", "CATALOGED"]),
-        ("sensitivitylevel", ["PUBLIC", "SENSITIVE", "CONFIDENTIAL"]),
-    ]:
-        for val in values:
-            lower_val = val.lower()
-            # Check if the uppercase value exists before trying to rename
-            check = await session.execute(text(
-                "SELECT 1 FROM pg_enum e JOIN pg_type t ON e.enumtypid = t.oid "
-                "WHERE t.typname = :typname AND e.enumlabel = :label"
-            ), {"typname": enum_type, "label": val})
-            if check.scalar():
-                await session.execute(text(
-                    f"ALTER TYPE {enum_type} RENAME VALUE :old_val TO :new_val"
-                ), {"old_val": val, "new_val": lower_val})
+    # 6. Fix ALL uppercase PG enum values -> lowercase
+    #    SQLAlchemy creates enums with uppercase labels but Python enums use lowercase values.
+    #    This renames every uppercase enum label to lowercase, skipping any where lowercase already exists.
+    rows = await session.execute(text("""
+        SELECT t.typname, e.enumlabel
+        FROM pg_type t
+        JOIN pg_enum e ON t.oid = e.enumtypid
+        WHERE e.enumlabel != LOWER(e.enumlabel)
+          AND t.typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
+        ORDER BY t.typname, e.enumsortorder
+    """))
+    enum_fixes = rows.fetchall()
+    fixed = 0
+    for typname, label in enum_fixes:
+        lower_label = label.lower()
+        # Check if lowercase version already exists (would cause collision)
+        exists = await session.execute(text(
+            "SELECT 1 FROM pg_enum e JOIN pg_type t ON e.enumtypid = t.oid "
+            "WHERE t.typname = :typname AND e.enumlabel = :label"
+        ), {"typname": typname, "label": lower_label})
+        if exists.scalar():
+            continue
+        await session.execute(text(
+            f"ALTER TYPE {typname} RENAME VALUE :old_val TO :new_val"
+        ), {"old_val": label, "new_val": lower_label})
+        fixed += 1
+    if fixed:
+        logger.info(f"Fixed {fixed} uppercase enum values -> lowercase")
 
     await session.commit()
     logger.info("Search indexes and triggers configured")

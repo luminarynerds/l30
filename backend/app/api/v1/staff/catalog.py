@@ -37,28 +37,59 @@ class CatalogSearchResponse(BaseModel):
 @router.get("/catalog/items", response_model=CatalogSearchResponse)
 async def staff_list_catalog_items(
     q: Optional[str] = Query(None, description="Search query"),
+    search: Optional[str] = Query(None, description="Search query (alias)"),
     item_type: Optional[str] = Query(None, description="Filter by item type"),
     status: Optional[str] = Query(None, description="Filter by status"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
+    limit: int = Query(None, ge=1, le=100, description="Alias for per_page"),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """List catalog items with staff access. Alias for the search endpoint."""
+    """List catalog items with staff access. Uses FTS when search query provided."""
+    from ....services.search import get_search_service
+
+    # Support both 'q' and 'search' param names (frontend uses 'search')
+    search_query = q or search
+    actual_per_page = limit or per_page
+
+    if search_query and search_query.strip():
+        # Use PostgreSQL FTS for ranked search results
+        service = get_search_service(db)
+        result = await service.search(
+            query=search_query.strip(),
+            item_type=item_type,
+            status=status,
+            page=page,
+            per_page=actual_per_page,
+            include_facets=False,
+        )
+        # Load full ORM objects for the matched IDs (preserving FTS rank order)
+        item_ids = [r.item["id"] for r in result.results if r.item.get("id")]
+        if item_ids:
+            items_query = (
+                select(CatalogItem)
+                .options(selectinload(CatalogItem.images))
+                .where(CatalogItem.id.in_(item_ids))
+            )
+            items_result = await db.execute(items_query)
+            items_by_id = {item.id: item for item in items_result.scalars().all()}
+            # Preserve FTS ranking order
+            items = [items_by_id[iid] for iid in item_ids if iid in items_by_id]
+        else:
+            items = []
+
+        return CatalogSearchResponse(
+            items=[CatalogItemResponse.model_validate(item) for item in items],
+            total=result.total_results,
+            page=page,
+            per_page=actual_per_page,
+            pages=(result.total_results + actual_per_page - 1) // actual_per_page if result.total_results > 0 else 0,
+        )
+
+    # No search query -- plain browse with optional filters
     query = select(CatalogItem).options(selectinload(CatalogItem.images))
     count_query = select(func.count(CatalogItem.id))
-
-    if q:
-        search = f"%{q}%"
-        search_filter = or_(
-            CatalogItem.title.ilike(search),
-            CatalogItem.author.ilike(search),
-            CatalogItem.isbn.ilike(search),
-            CatalogItem.barcode.ilike(search),
-            CatalogItem.subjects.ilike(search),
-        )
-        query = query.where(search_filter)
-        count_query = count_query.where(search_filter)
 
     if item_type:
         query = query.where(CatalogItem.item_type == item_type)
@@ -71,8 +102,8 @@ async def staff_list_catalog_items(
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    offset = (page - 1) * per_page
-    query = query.offset(offset).limit(per_page).order_by(CatalogItem.title)
+    offset = (page - 1) * actual_per_page
+    query = query.offset(offset).limit(actual_per_page).order_by(CatalogItem.title)
 
     result = await db.execute(query)
     items = result.scalars().all()
@@ -81,8 +112,8 @@ async def staff_list_catalog_items(
         items=[CatalogItemResponse.model_validate(item) for item in items],
         total=total,
         page=page,
-        per_page=per_page,
-        pages=(total + per_page - 1) // per_page if total > 0 else 0,
+        per_page=actual_per_page,
+        pages=(total + actual_per_page - 1) // actual_per_page if total > 0 else 0,
     )
 
 
