@@ -1,11 +1,11 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../../contexts/AuthContext"
-import { StaffLayout } from "../../components/staff/StaffLayout"
 import {
   listComicSeries,
   ComicSeries,
 } from "../../api/comic-cataloging-api"
+import { AdminShell } from "../../components/shells/AdminShell"
 import {
   BookOpen, BarChart3, Book, Layers, Users, ArrowRight,
 } from "lucide-react"

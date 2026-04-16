@@ -187,7 +187,7 @@ export default function AdminIndieContentPage() {
   }
 
   return (
-    <AdminShell>
+    <AdminShell title="Content Moderation">
       <div className="space-y-6">
         <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
           <BookOpen className="h-6 w-6" /> Content Moderation

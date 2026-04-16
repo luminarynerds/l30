@@ -205,13 +205,13 @@ export default function AdminDashboardPage() {
     },
     {
       label: 'Admin Users',
-      value: recentLogs.length > 0 ? new Set(recentLogs.map(l => l.user_id)).size : 0,
+      value: recentLogs.length > 0 ? new Set(recentLogs.map(l => l.admin_id)).size : 0,
       icon: Users,
       color: 'purple' as const,
     },
     {
       label: 'System Status',
-      value: systemHealth?.status || 'Unknown',
+      value: systemHealth.length > 0 && systemHealth.every(h => h.status === 'healthy') ? 'Healthy' : systemHealth.some(h => h.status === 'error') ? 'Error' : 'Unknown',
       icon: Activity,
       color: 'green' as const,
     },

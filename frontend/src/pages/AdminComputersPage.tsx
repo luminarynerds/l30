@@ -17,7 +17,7 @@ const TYPES = ['adult', 'teen', 'kids', 'accessible']
 const STATUSES = ['available', 'in_use', 'maintenance', 'out_of_order', 'reserved', 'retired']
 
 export default function AdminComputersPage(): React.ReactElement {
-  const { t } = useTranslation()
+  const { t: _t } = useTranslation()
   const [computers, setComputers] = useState<ComputerData[]>([])
   const [branches, setBranches] = useState<Branch[]>([])
   const [loading, setLoading] = useState(true)

@@ -121,7 +121,7 @@ export default function AdminIndieCurationPage() {
   )
 
   return (
-    <AdminShell>
+    <AdminShell title="Catalog Curation">
       <div className="max-w-5xl mx-auto px-4 py-6">
         <div className="flex items-center justify-between mb-6">
           <div>

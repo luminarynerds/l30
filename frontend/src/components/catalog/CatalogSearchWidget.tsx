@@ -120,10 +120,10 @@ function mapPgSearchResponse(pgRes: PgSearchResponse, perPage: number): SearchRe
       id: String(r.id ?? ''),
       title: r.title,
       author: r.author ?? '',
-      isbn: r.isbn ?? undefined,
-      publisher: r.publisher ?? undefined,
-      publication_year: r.publication_year ?? undefined,
-      description: r.description ?? undefined,
+      ...(r.isbn != null ? { isbn: r.isbn } : {}),
+      ...(r.publisher != null ? { publisher: r.publisher } : {}),
+      ...(r.publication_year != null ? { publication_year: r.publication_year } : {}),
+      ...(r.description != null ? { description: r.description } : {}),
       cover_url: r.cover_url,
       highlight_title: r.highlight_title,
       highlight_description: r.highlight_description,
@@ -205,9 +205,9 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
         const pgRes = await pgSearch({
           q,
-          year_min: filtersToUse.year_from ? Number(filtersToUse.year_from) : undefined,
-          year_max: filtersToUse.year_to && filtersToUse.year_to !== new Date().getFullYear().toString()
-            ? Number(filtersToUse.year_to) : undefined,
+          ...(filtersToUse.year_from ? { year_min: Number(filtersToUse.year_from) } : {}),
+          ...(filtersToUse.year_to && filtersToUse.year_to !== new Date().getFullYear().toString()
+            ? { year_max: Number(filtersToUse.year_to) } : {}),
           page,
           per_page: pageSize,
           include_facets: true,

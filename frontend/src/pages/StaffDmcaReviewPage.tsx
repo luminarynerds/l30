@@ -299,7 +299,7 @@ export default function StaffDmcaReviewPage() {
   const totalPages = Math.ceil(total / pageSize)
 
   return (
-    <AdminShell>
+    <AdminShell title="DMCA Takedown Review">
       <div className="max-w-5xl mx-auto py-8 px-4">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">

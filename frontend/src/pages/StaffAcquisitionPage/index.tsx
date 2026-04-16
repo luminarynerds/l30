@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../../contexts/AuthContext"
-import { StaffLayout } from "../../components/staff/StaffLayout"
+import { AdminShell } from "../../components/shells/AdminShell"
 import { Loader2, DollarSign, Users, Search, Package, Calendar, FileText, LayoutDashboard } from "lucide-react"
 import toast from "react-hot-toast"
 import AcquisitionReleasesTab from "../../components/acquisition/AcquisitionReleasesTab"
