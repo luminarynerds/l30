@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { X, Monitor, BookOpen, Users } from 'lucide-react'
+import { X, BookOpen, Users } from 'lucide-react'
 
 export default function DemoBanner() {
   const [dismissed, setDismissed] = useState(false)
@@ -25,13 +25,6 @@ export default function DemoBanner() {
               >
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                 Explore as a patron
-              </Link>
-              <Link
-                to="/demo/walkthrough"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C88080] hover:text-[#B87070] bg-white dark:bg-earth-800 border border-[#C88080]/30 rounded-lg px-3 py-1.5 transition-colors"
-              >
-                <Monitor className="w-3.5 h-3.5" aria-hidden="true" />
-                See the walkthrough
               </Link>
               <Link
                 to="/demo/dashboard"
