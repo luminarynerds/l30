@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
-import { api } from '@/lib/api-client';
 import {
   Activity,
   AlertTriangle,
@@ -21,6 +20,8 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
+
+const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
 
 interface SystemHealth {
   status: string

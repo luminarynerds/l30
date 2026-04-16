@@ -21,7 +21,7 @@ const REASONS = ['hold_fulfillment', 'rebalancing', 'return_to_home', 'collectio
 const PRIORITIES = ['low', 'normal', 'high', 'urgent']
 
 export default function StaffTransitPage(): React.ReactElement {
-  const { t } = useTranslation()
+  const { t: _t } = useTranslation()
   const [tab, setTab] = useState<TabId>('requests')
   const [requests, setRequests] = useState<TransitRequest[]>([])
   const [shipments, setShipments] = useState<TransitShipment[]>([])

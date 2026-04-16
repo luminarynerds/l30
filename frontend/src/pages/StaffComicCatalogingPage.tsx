@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { listComicSeries, createComicSeries, getComicSeries, listComicIssues, quickAddComicIssue } from '@/api/comic-cataloging-api'
-import type { ComicSeries, ComicSeriesCreate, ComicIssue } from '@/api/comic-cataloging-api'
+import type { ComicSeriesCreate } from '@/api/comic-cataloging-api'
 import { AdminShell } from '../components/shells/AdminShell'
 import { BookOpen, Plus, Loader2, X, Library, ChevronRight } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -63,8 +63,8 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
       series_id: selectedSeriesId,
       issue_number: issueForm.issue_number,
       catalog_item_id: Number(issueForm.catalog_item_id),
-      issue_title: issueForm.issue_title || undefined,
-      page_count: issueForm.page_count ? Number(issueForm.page_count) : undefined,
+      ...(issueForm.issue_title ? { issue_title: issueForm.issue_title } : {}),
+      ...(issueForm.page_count ? { page_count: Number(issueForm.page_count) } : {}),
     })
   }
 
@@ -183,7 +183,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
                   <div><label className={labelCls}>Format</label><select value={seriesForm.comic_format} onChange={e => setSeriesForm({...seriesForm, comic_format: e.target.value})} className={inputCls}>{FORMATS.map(f => <option key={f} value={f}>{f.replace('_', ' ')}</option>)}</select></div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div><label className={labelCls}>First Year</label><input type="number" value={seriesForm.first_publication_year || ''} onChange={e => setSeriesForm({...seriesForm, first_publication_year: Number(e.target.value) || undefined})} className={inputCls} /></div>
+                  <div><label className={labelCls}>First Year</label><input type="number" value={seriesForm.first_publication_year || ''} onChange={e => { const v = Number(e.target.value); setSeriesForm(v ? {...seriesForm, first_publication_year: v} : (() => { const {first_publication_year: _, ...rest} = seriesForm; return rest as ComicSeriesCreate; })()) }} className={inputCls} /></div>
                   <div className="flex items-end"><label className="flex items-center gap-2 pb-2"><input type="checkbox" checked={seriesForm.is_ongoing} onChange={e => setSeriesForm({...seriesForm, is_ongoing: e.target.checked})} className="rounded" /><span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Ongoing</span></label></div>
                 </div>
                 <div><label className={labelCls}>Genres (comma-separated)</label><input type="text" value={genresInput} onChange={e => setGenresInput(e.target.value)} className={inputCls} placeholder="superhero, drama, sci-fi" /></div>

@@ -62,7 +62,7 @@ interface AudiobookReview {
 
 function ReviewCard({ audiobook, onAction }: {
   audiobook: AudiobookReview
-  onAction: (action: 'approve' | 'reject' | 'revision') => void
+  onAction: (action: 'approve' | 'reject' | 'revision', notes?: string) => void
 }) {
   const { t } = useTranslation()
   const [isPlaying, setIsPlaying] = useState(false)
@@ -342,7 +342,7 @@ export default function StaffAudiobookReviewPage() {
             <ReviewCard
               key={audiobook.id}
               audiobook={audiobook}
-              onAction={(action, notes) => handleAction(audiobook.id, action, notes || '')}
+              onAction={(action: 'approve' | 'reject' | 'revision', notes?: string) => handleAction(audiobook.id, action, notes || '')}
             />
           ))}
         </div>

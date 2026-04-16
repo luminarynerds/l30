@@ -95,7 +95,7 @@ export default function AdminIndieAuthorsPage() {
   const totalPages = data ? Math.ceil(data.total / 20) : 0
 
   return (
-    <AdminShell>
+    <AdminShell title="Indie Author Management">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
