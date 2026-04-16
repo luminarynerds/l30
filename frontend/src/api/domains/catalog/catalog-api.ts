@@ -191,6 +191,20 @@ export interface CatalogSearchParams {
   include_facets?: boolean
 }
 
+
+// Random item response
+export interface RandomItemResponse {
+  item: CatalogItem | null
+}
+
+// New arrivals response
+export interface NewArrivalsResponse {
+  items: CatalogItem[]
+  total: number
+  days: number
+  period: 'week' | 'month'
+}
+
 // ==================== Catalog Functions ====================
 
 export async function searchCatalog(
@@ -717,3 +731,22 @@ export async function reorderCatalogImages(
     throw new Error('Failed to reorder images')
   }
 }
+
+// ==================== Special Collection Functions ====================
+
+export async function getRandomItem(params?: {
+  item_type?: string
+  status?: string
+}): Promise<RandomItemResponse> {
+  const queryString = buildQueryString(params)
+  return await fetchApi<RandomItemResponse>(`/catalog/special/random${queryString}`)
+}
+
+export async function getNewArrivals(params?: {
+  days?: number
+  limit?: number
+}): Promise<NewArrivalsResponse> {
+  const queryString = buildQueryString(params)
+  return await fetchApi<NewArrivalsResponse>(`/catalog/special/new-arrivals${queryString}`)
+}
+
