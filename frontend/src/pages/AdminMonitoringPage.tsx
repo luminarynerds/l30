@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { api } from '@/lib/api-client';
 import {
   Activity,
@@ -223,7 +223,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="System Monitoring">
+    <AdminShell title="System Monitoring">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -549,6 +549,6 @@ export default function AdminMonitoringPage(): React.ReactElement {
               )}
             </div>
           )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

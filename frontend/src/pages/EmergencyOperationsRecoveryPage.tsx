@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Package,
   ChevronLeft,
@@ -152,7 +152,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
   const salvageRate = totalItems > 0 ? ((totalSalvaged / totalItems) * 100).toFixed(1) : 0
 
   return (
-    <StaffLayout title="Collection Recovery Projects" subtitle={t('emergencyOperationsRecovery.trackDamagedItemsAndRecovery')}>
+    <AdminShell title="Collection Recovery Projects" subtitle={t('emergencyOperationsRecovery.trackDamagedItemsAndRecovery')}>
       <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -487,6 +487,6 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
         </div>
       )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

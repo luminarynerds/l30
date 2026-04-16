@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback, lazy, Suspense } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Loader2, RefreshCw, BookOpen, Clock, AlertTriangle, DollarSign,
   TrendingUp, Package, BarChart3, Download, ChevronDown, ChevronUp, X,
@@ -217,7 +217,7 @@ export default function CirculationReportsPage(): React.ReactElement {
   if (!isAuthenticated) return <></>
 
   return (
-    <StaffLayout title="Circulation Reports" subtitle="Analytics and statistics for library operations">
+    <AdminShell title="Circulation Reports" subtitle="Analytics and statistics for library operations">
           {/* Header */}
           <div className="flex items-center justify-end">
             <div className="flex items-center gap-2">
@@ -732,6 +732,6 @@ export default function CirculationReportsPage(): React.ReactElement {
               </div>
             </div>
           </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

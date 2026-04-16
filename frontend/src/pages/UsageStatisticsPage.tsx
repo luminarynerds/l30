@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import React from 'react'
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Loader2, RefreshCw, Download, Calendar, TrendingUp, Users, BookOpen,
   Monitor, HelpCircle, DoorOpen, Package, BarChart3, FileSpreadsheet,
@@ -130,7 +130,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
   if (!isAuthenticated) return <></>
 
   return (
-    <StaffLayout title="Usage Statistics">
+    <AdminShell title="Usage Statistics">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -455,7 +455,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">No reports available</p>
             )}
           </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }
 

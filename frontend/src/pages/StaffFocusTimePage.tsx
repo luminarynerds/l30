@@ -2,7 +2,7 @@ import React from 'react'
 import { useSearchParams } from 'react-router-dom'
 import clsx from 'clsx'
 import { Clock, CheckSquare, BarChart3 } from 'lucide-react'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { FocusTimeScheduler } from '../components/staff/FocusTimeScheduler'
 import { FocusTimeApprovalDashboard } from '../components/staff/FocusTimeApprovalDashboard'
 import { FocusTimeAnalyticsDashboard } from '../components/staff/FocusTimeAnalyticsDashboard'
@@ -23,7 +23,7 @@ export default function StaffFocusTimePage(): React.ReactElement {
   const setActiveTab = (tab: FocusTimeTab) => setSearchParams({ tab })
 
   return (
-    <StaffLayout title={t('focusTime.title', 'Focus Time')}>
+    <AdminShell title={t('focusTime.title', 'Focus Time')}>
       <div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {t('focusTime.title', 'Focus Time')}
@@ -85,6 +85,6 @@ export default function StaffFocusTimePage(): React.ReactElement {
       {activeTab === 'analytics' && isManager && (
         <FocusTimeAnalyticsDashboard />
       )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

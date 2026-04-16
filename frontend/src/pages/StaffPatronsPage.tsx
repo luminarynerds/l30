@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { useBulkSelection, type BulkAction, SendNotificationModal } from "../components/staff"
 import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../components/staff/patrons"
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
@@ -235,7 +235,7 @@ export default function StaffPatronsPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Patron Management">
+    <AdminShell title="Patron Management">
           <div className="flex items-center justify-between">
             <div>
               
@@ -492,6 +492,6 @@ export default function StaffPatronsPage(): React.ReactElement {
         }}
       />
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

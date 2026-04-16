@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { listComicSeries, createComicSeries, getComicSeries, listComicIssues, quickAddComicIssue } from '@/api/comic-cataloging-api'
 import type { ComicSeries, ComicSeriesCreate, ComicIssue } from '@/api/comic-cataloging-api'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { BookOpen, Plus, Loader2, X, Library, ChevronRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -72,7 +72,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
   const labelCls = "block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
 
   return (
-    <StaffLayout title="Comic Cataloging">
+    <AdminShell title="Comic Cataloging">
       <div>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
@@ -222,6 +222,6 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

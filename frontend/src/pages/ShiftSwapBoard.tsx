@@ -25,7 +25,7 @@ import ReliabilityScore from '../components/shift-swap/ReliabilityScore'
 import MatchesPanel from '../components/shift-swap/MatchesPanel'
 import '../styles/shift-swap-board.css'
 import { useTranslation } from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 export interface Listing {
   id: number
@@ -238,7 +238,7 @@ export const ShiftSwapBoard: React.FC = () => {
 
   return (
 
-    <StaffLayout title="Shift Swap Board">    <div className="shift-swap-board">
+    <AdminShell title="Shift Swap Board">    <div className="shift-swap-board">
       <header className="board-header">
         <div className="header-actions">
           {user && (
@@ -446,7 +446,7 @@ export const ShiftSwapBoard: React.FC = () => {
         />
       )}
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }
 

@@ -10,7 +10,7 @@ import {
   HardDrive,
   Radio,
 } from 'lucide-react'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
@@ -203,7 +203,7 @@ export default function AdminSystemHealthPage() {
   }
 
   return (
-    <StaffLayout title="System Health">
+    <AdminShell title="System Health">
       <div className="min-h-screen bg-white dark:bg-earth-900">
         <div
           className={`bg-gradient-to-r ${
@@ -520,6 +520,6 @@ export default function AdminSystemHealthPage() {
           )}
         </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

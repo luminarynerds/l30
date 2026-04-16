@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
 import { EntityStatus, WorkflowStatus } from "@/constants/statuses"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Cpu, Loader2, Plus, Clock, Calendar, Users,
   AlertTriangle, Package, BarChart3, FileCheck,
@@ -296,7 +296,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
   if (!user || user.role === "patron") return <></>
 
   return (
-    <StaffLayout title="Makerspace Management">
+    <AdminShell title="Makerspace Management">
       <div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -914,6 +914,6 @@ export default function StaffMakerspacePage(): React.ReactElement {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

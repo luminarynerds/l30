@@ -14,7 +14,7 @@ import {
 } from '@/api/purchase-requests-api'
 import { useTranslation} from '@/i18n'
 import ConfirmDialog from "@/components/ConfirmDialog"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
   { value: '', label: 'All Statuses' },
@@ -265,7 +265,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Purchase Requests">    <div className="max-w-7xl mx-auto px-4 py-8">
+    <AdminShell title="Purchase Requests">    <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
           <BookOpen className="w-7 h-7 text-brand-600" />
@@ -752,6 +752,6 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
       onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
     />
-  </StaffLayout>
+  </AdminShell>
   )
 }

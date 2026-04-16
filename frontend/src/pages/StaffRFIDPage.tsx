@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { API_BASE as API_ROOT } from '@/api/types';
 import {
   Loader2, Radio, Tag, ShoppingCart, RotateCcw, Shield, Plus,
@@ -512,7 +512,7 @@ export default function StaffRFIDPage(): React.ReactElement {
   if (!user || user.role === "patron") return <></>
 
   return (
-    <StaffLayout title="RFID Operations">
+    <AdminShell title="RFID Operations">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
@@ -1031,6 +1031,6 @@ export default function StaffRFIDPage(): React.ReactElement {
         </div>
       )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

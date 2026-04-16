@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/lib/api-client';
-import { StaffLayout } from '../components/staff/StaffLayout';
+import { AdminShell } from '../components/shells/AdminShell';
 import {
   ToggleRight,
   Palette,
@@ -168,11 +168,11 @@ export default function AdminDashboardPage() {
 
   if (loading || featuresLoading) {
     return (
-      <StaffLayout title="Admin Dashboard">
+      <AdminShell title="Admin Dashboard">
         <div className="flex items-center justify-center h-64">
           <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
         </div>
-      </StaffLayout>
+      </AdminShell>
     );
   }
 
@@ -284,7 +284,7 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <StaffLayout title="Admin Dashboard">
+    <AdminShell title="Admin Dashboard">
       <div className="min-h-screen bg-white dark:bg-earth-900">
         {/* Header Section */}
         <div className="bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
@@ -540,7 +540,7 @@ export default function AdminDashboardPage() {
           )}
         </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { volunteerApi } from '@/api/domains/admin/volunteer-api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import toast from 'react-hot-toast'
@@ -362,7 +362,7 @@ export default function StaffVolunteerManagementPage(): React.ReactElement {
   ]
 
   return (
-    <StaffLayout title="Volunteer Management" subtitle="Review applications and manage the volunteer roster">
+    <AdminShell title="Volunteer Management" subtitle="Review applications and manage the volunteer roster">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
           title="Active Volunteers"
@@ -407,6 +407,6 @@ export default function StaffVolunteerManagementPage(): React.ReactElement {
           {activeTab === 'roster' && <RosterTab />}
         </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

@@ -15,7 +15,7 @@ import {
   Image,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { API_BASE } from '@/api/types'
 import api from '@/lib/api-client'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -208,7 +208,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title={t('admin.adminMetaTags.metaTagsSeoSettings')}>
+    <AdminShell title={t('admin.adminMetaTags.metaTagsSeoSettings')}>
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -465,6 +465,6 @@ export default function AdminMetaTagsPage(): React.ReactElement {
           loading={isDeleting}
         />
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

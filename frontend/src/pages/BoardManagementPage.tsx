@@ -15,7 +15,7 @@ import MeetingsSection from '../components/board/MeetingsSection'
 import VotingSection from '../components/board/VotingSection'
 import MinutesSection from '../components/board/MinutesSection'
 import DocumentsSection from '../components/board/DocumentsSection'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 type TabType = 'members' | 'meetings' | 'voting' | 'minutes' | 'documents' | 'prep'
 
@@ -55,7 +55,7 @@ export default function BoardManagementPage(): React.ReactElement {
   ]
 
   return (
-    <StaffLayout title="Board Management">
+    <AdminShell title="Board Management">
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 bg-white dark:bg-earth-800 rounded-lg p-1 shadow-sm border border-earth-200 dark:border-earth-700 mb-6">
         {tabs.map((tab) => {
@@ -123,6 +123,6 @@ export default function BoardManagementPage(): React.ReactElement {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

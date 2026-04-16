@@ -2,14 +2,14 @@ import { useAuth } from '../../contexts/AuthContext'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import DocumentsSection from '../../components/board/DocumentsSection'
-import { StaffLayout } from '../../components/staff/StaffLayout'
+import { AdminShell } from '../../components/shells/AdminShell'
 
 export default function BoardDocumentsPage() {
   const { token, user } = useAuth()
   const userRole = user?.role || 'patron'
 
   return (
-    <StaffLayout title="Board Documents">
+    <AdminShell title="Board Documents">
     <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <Link
@@ -23,6 +23,6 @@ export default function BoardDocumentsPage() {
         <DocumentsSection token={token} userRole={userRole} />
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

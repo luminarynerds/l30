@@ -49,7 +49,7 @@ import {
 } from '../../api/board-public-comments-api'
 import api from '@/lib/api-client'
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../../components/staff/StaffLayout'
+import { AdminShell } from '../../components/shells/AdminShell'
 
 interface BoardMeeting {
   id: number
@@ -425,18 +425,18 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
 
   if (loading) {
     return (
-      <StaffLayout title="Public Comments Management">
+      <AdminShell title="Public Comments Management">
         <div className="container mx-auto py-8 px-4">
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
           </div>
         </div>
-      </StaffLayout>
+      </AdminShell>
     )
   }
 
   return (
-    <StaffLayout title="Public Comments Management">
+    <AdminShell title="Public Comments Management">
     <div className="container mx-auto py-8 px-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -1275,6 +1275,6 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
         onCancel={() => { setConfirmOpen(false); setPendingDeletePeriodId(null) }}
       />
     </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

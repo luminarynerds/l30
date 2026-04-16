@@ -3,7 +3,7 @@ import { BookOpen, Plus, Loader2, Users, Pencil } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { CreateBookClubModal } from '../components/staff/CreateBookClubModal'
 
 interface BookClub {
@@ -96,7 +96,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
   const clubs = data?.clubs ?? []
 
   return (
-    <StaffLayout title="Book Clubs">
+    <AdminShell title="Book Clubs">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -157,6 +157,6 @@ export default function StaffBookClubsPage(): React.ReactElement {
           />
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

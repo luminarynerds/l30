@@ -6,7 +6,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { CreateStorytimeSeriesModal } from '../components/staff/CreateStorytimeSeriesModal'
 
 // Types
@@ -168,7 +168,7 @@ export default function StaffStorytimePage(): React.ReactElement {
   const isLoading = dashLoading || seriesLoading
 
   return (
-    <StaffLayout title="Storytime">
+    <AdminShell title="Storytime">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -434,6 +434,6 @@ export default function StaffStorytimePage(): React.ReactElement {
           />
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

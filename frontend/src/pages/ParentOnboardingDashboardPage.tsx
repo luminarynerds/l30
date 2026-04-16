@@ -24,7 +24,7 @@ import {
   type ParentHomeVisit,
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 function StatCard({
   label,
@@ -114,7 +114,7 @@ export default function ParentOnboardingDashboardPage() {
 
   return (
 
-    <StaffLayout title="Parent Onboarding">    <div className="max-w-7xl mx-auto p-6 space-y-6">
+    <AdminShell title="Parent Onboarding">    <div className="max-w-7xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -299,6 +299,6 @@ export default function ParentOnboardingDashboardPage() {
         )}
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   listMangaTemplates,
   createMangaTemplate,
@@ -322,7 +322,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
   ]
 
   return (
-    <StaffLayout title="Manga Cataloging" subtitle="Efficient cataloging for manga series with templates, auto-fill, and batch operations">
+    <AdminShell title="Manga Cataloging" subtitle="Efficient cataloging for manga series with templates, auto-fill, and batch operations">
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
           </div>
@@ -864,6 +864,6 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
           )}
         </div>
 
-    </StaffLayout>
+    </AdminShell>
   )
 }

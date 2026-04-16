@@ -23,7 +23,7 @@ import {
 import api from "../api/api";
 import toast from "react-hot-toast";
 import { useTranslation } from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 // Types
 interface StrategicGoal {
@@ -735,7 +735,7 @@ export default function StrategicAnalyticsPage() {
 
   return (
 
-    <StaffLayout title="Strategic Analytics">    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <AdminShell title="Strategic Analytics">    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
@@ -884,6 +884,6 @@ export default function StrategicAnalyticsPage() {
         </div>
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   );
 }

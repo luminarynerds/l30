@@ -21,7 +21,7 @@ import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
 import ConfirmDialog from "@/components/ConfirmDialog"
 import { clean } from '@/lib/utils'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 const TEMPLATE_CATEGORIES = [
   { value: '', label: 'All Categories' },
@@ -868,7 +868,7 @@ function SuccessMetricsTab() {
 
   return (
 
-    <StaffLayout title="Program Planning">    <div>
+    <AdminShell title="Program Planning">    <div>
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
           Success Metrics Comparison
@@ -976,6 +976,6 @@ function SuccessMetricsTab() {
         </div>
       )}
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

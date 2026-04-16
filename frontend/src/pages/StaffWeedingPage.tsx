@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Loader2, Leaf, BarChart3, Check, X, Trash2,
   Copy, Clock, AlertTriangle, ArrowUpDown, Gift, Recycle,
@@ -811,7 +811,7 @@ export default function StaffWeedingPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Smart Weeding" subtitle="CREW method-based collection analysis. Take the guesswork out of weeding.">
+    <AdminShell title="Smart Weeding" subtitle="CREW method-based collection analysis. Take the guesswork out of weeding.">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">
@@ -855,6 +855,6 @@ export default function StaffWeedingPage(): React.ReactElement {
         {activeTab === "duplicates" && <DuplicatesTab token={token} />}
         {activeTab === "superseded" && <SupersededTab token={token} />}
 
-    </StaffLayout>
+    </AdminShell>
   )
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
-import { StaffLayout } from '../components/staff/StaffLayout';
+import { AdminShell } from '../components/shells/AdminShell';
 import {
   Truck,
   Calendar,
@@ -297,7 +297,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
   ];
 
   return (
-    <StaffLayout title="Home Delivery">
+    <AdminShell title="Home Delivery">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -1119,6 +1119,6 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </StaffLayout>
+    </AdminShell>
   );
 }

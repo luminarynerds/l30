@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   WifiOff,
   Wifi,
@@ -156,7 +156,7 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
   }
 
   return (
-    <StaffLayout title="Offline Mode Management" subtitle={t('emergencyOperationsOfflineMode.enableOperationsDuringSystemOutages')}>
+    <AdminShell title="Offline Mode Management" subtitle={t('emergencyOperationsOfflineMode.enableOperationsDuringSystemOutages')}>
       <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -532,6 +532,6 @@ export default function EmergencyOperationsOfflineModePage(): React.ReactElement
         </div>
       )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import React from 'react'
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Loader2, RefreshCw, Download, Filter, Calendar, Tag, X,
   TrendingUp, DollarSign, AlertTriangle, Wrench,
@@ -166,7 +166,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
   })) : []
 
   return (
-    <StaffLayout title="Makerspace Reports">
+    <AdminShell title="Makerspace Reports">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -596,6 +596,6 @@ export default function MakerspaceReportsPage(): React.ReactElement {
               </ResponsiveContainer>
             </div>
           )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

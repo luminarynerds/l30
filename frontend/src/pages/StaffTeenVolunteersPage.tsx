@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { Users, Loader2, CheckCircle, Clock, GraduationCap, Award, AlertCircle, UserCheck, RefreshCw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/api'
@@ -112,7 +112,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Teen Volunteers">
+    <AdminShell title="Teen Volunteers">
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -290,6 +290,6 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
           )}
         </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

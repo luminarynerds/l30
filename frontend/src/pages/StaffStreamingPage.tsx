@@ -36,7 +36,7 @@ import {
   Save,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 type TabType = 'overview' | 'budgets' | 'settings'
 
@@ -833,9 +833,9 @@ function ContentTypeIcon({ type }: { type: string }) {
 
   return (
 
-    <StaffLayout title="Streaming Services">    <div className="w-8 h-8 rounded bg-earth-100 dark:bg-earth-700 flex items-center justify-center">
+    <AdminShell title="Streaming Services">    <div className="w-8 h-8 rounded bg-earth-100 dark:bg-earth-700 flex items-center justify-center">
       <Icon className="w-4 h-4 text-earth-600 dark:text-earth-300" />
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

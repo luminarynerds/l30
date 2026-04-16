@@ -7,7 +7,7 @@ import {
   ChevronDown, ChevronRight, RefreshCw, Settings2, Copy,
   ArrowRight, GripVertical,
 } from 'lucide-react'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -515,7 +515,7 @@ export default function StaffWorkflowsPage() {
 
   return (
 
-    <StaffLayout title="Workflow Automation" subtitle="Create automated multi-step processes that run without manual intervention.">    <div className="max-w-7xl mx-auto px-4 py-8">
+    <AdminShell title="Workflow Automation" subtitle="Create automated multi-step processes that run without manual intervention.">    <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Page header */}
       <div className="mb-8">
       </div>
@@ -661,6 +661,6 @@ export default function StaffWorkflowsPage() {
         </div>
       )}
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

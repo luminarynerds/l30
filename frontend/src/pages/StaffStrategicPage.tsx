@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { API_BASE } from '@/api/types';
 import {
   Target, TrendingUp, Users, Building2, CheckCircle2,
@@ -113,7 +113,7 @@ export default function StaffStrategicPage() {
 
   if (!isStaff) {
     return (
-      <StaffLayout title="Strategic Planning">
+      <AdminShell title="Strategic Planning">
             <div className="py-8 px-4 text-center">
               <Users className="h-16 w-16 text-lsc-border mx-auto mb-4" />
               <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff Access Required</h1>
@@ -121,26 +121,26 @@ export default function StaffStrategicPage() {
                 This page is available to library staff members.
               </p>
             </div>
-      </StaffLayout>
+      </AdminShell>
     );
   }
 
   if (loading) {
     return (
-      <StaffLayout title="Strategic Planning">
+      <AdminShell title="Strategic Planning">
             <div className="py-8 px-4">
               <div className="motion-safe:animate-pulse space-y-4">
                 <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
                 <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
               </div>
             </div>
-      </StaffLayout>
+      </AdminShell>
     );
   }
 
   if (!data?.has_plan) {
     return (
-      <StaffLayout title="Strategic Planning">
+      <AdminShell title="Strategic Planning">
             <div className="py-8 px-4 text-center">
               <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
               <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h1>
@@ -148,7 +148,7 @@ export default function StaffStrategicPage() {
                 No active strategic plan is currently in place.
               </p>
             </div>
-      </StaffLayout>
+      </AdminShell>
     );
   }
 
@@ -164,7 +164,7 @@ export default function StaffStrategicPage() {
   const completedGoals = data.goals.filter(g => g.status === "completed").length;
 
   return (
-    <StaffLayout title="Strategic Planning">
+    <AdminShell title="Strategic Planning">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
@@ -485,6 +485,6 @@ export default function StaffStrategicPage() {
           </div>
         </div>
       )}
-    </StaffLayout>
+    </AdminShell>
   );
 }

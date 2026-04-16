@@ -16,7 +16,7 @@ import {
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   getStaffNotices,
   getNoticeAuditTrail,
@@ -299,7 +299,7 @@ export default function StaffDmcaReviewPage() {
   const totalPages = Math.ceil(total / pageSize)
 
   return (
-    <StaffLayout>
+    <AdminShell>
       <div className="max-w-5xl mx-auto py-8 px-4">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
@@ -380,6 +380,6 @@ export default function StaffDmcaReviewPage() {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

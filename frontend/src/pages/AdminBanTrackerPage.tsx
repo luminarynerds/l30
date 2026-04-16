@@ -34,7 +34,7 @@ import {
 import toast from 'react-hot-toast'
 
 import { useAuth } from '../contexts/AuthContext'
-import { StaffLayout } from '../components/staff/StaffLayout';
+import { AdminShell } from '../components/shells/AdminShell';
 import api from '@/lib/api-client'
 import { useTranslation} from '@/i18n'
 import ConfirmDialog from "@/components/ConfirmDialog"
@@ -537,13 +537,13 @@ export default function AdminBanTrackerPage() {
 
   if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
-      <StaffLayout title="Ban Tracker">
+      <AdminShell title="Ban Tracker">
         <div className="flex items-center justify-center h-64">
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             You do not have permission to view this page.
           </p>
         </div>
-      </StaffLayout>
+      </AdminShell>
     )
   }
 
@@ -552,7 +552,7 @@ export default function AdminBanTrackerPage() {
   // ========================================================================
 
   return (
-    <StaffLayout title="Ban Tracker">
+    <AdminShell title="Ban Tracker">
       <div className="p-6 max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3">
@@ -756,7 +756,7 @@ export default function AdminBanTrackerPage() {
         onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
         onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
       />
-    </StaffLayout>
+    </AdminShell>
   )
 }
 

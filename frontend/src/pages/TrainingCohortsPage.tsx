@@ -31,7 +31,7 @@ import {
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 export default function TrainingCohortsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -177,7 +177,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Training Cohorts">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <AdminShell title="Training Cohorts">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
@@ -562,6 +562,6 @@ export default function TrainingCohortsPage(): React.ReactElement {
         />
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

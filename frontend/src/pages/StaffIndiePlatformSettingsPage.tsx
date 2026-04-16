@@ -8,7 +8,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Settings, Shield, ToggleLeft, FileText, Megaphone, Heart, Loader2, AlertCircle, Save, Plus, Trash2, Check, TrendingUp } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { getAllSettings, updateSettings, getUpdateTypes, createUpdateType, editUpdateType, type PlatformSettings, type UpdateTypeResponse } from '@/api/domains/content/indie-engagement-api'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
 
 export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
@@ -129,7 +129,7 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Indie Platform Settings">    <div className="space-y-8">
+    <AdminShell title="Indie Platform Settings">    <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="flex items-center gap-2 text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -385,6 +385,6 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
         </div>
       </section>
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation} from '../i18n/I18nContext'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 interface PartnershipTier {
   name: string
@@ -167,7 +167,7 @@ export default function PartnershipTierManagementPage() {
 
   return (
 
-    <StaffLayout title="Partnership Tier Management">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+    <AdminShell title="Partnership Tier Management">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -452,6 +452,6 @@ export default function PartnershipTierManagementPage() {
         )}
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

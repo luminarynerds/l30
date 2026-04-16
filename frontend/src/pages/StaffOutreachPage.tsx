@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useQuery, useMutation } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Users, Loader2, Search, Plus, Calendar, AlertTriangle,
   Building2, BarChart3, RefreshCw, CreditCard, DollarSign, Clock,
@@ -369,7 +369,7 @@ export default function StaffOutreachPage(): React.ReactElement {
   if (!user || user.role === "patron") return <></>
 
   return (
-    <StaffLayout title="Outreach Management">
+    <AdminShell title="Outreach Management">
           {/* Header */}
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
@@ -1489,6 +1489,6 @@ export default function StaffOutreachPage(): React.ReactElement {
         </div>
       )}
       <ConfirmDialog isOpen={confirmOpen} title="Delete template?" message="Are you sure you want to delete this notification template?" confirmText="Delete" confirmVariant="danger" onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }} onCancel={() => { setConfirmOpen(false); setPendingAction(null) }} />
-    </StaffLayout>
+    </AdminShell>
   )
 }

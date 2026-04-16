@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   getStaffPicksLists,
   createStaffPicksList,
@@ -371,7 +371,7 @@ export default function StaffPicksPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Staff Picks" subtitle="Create and manage curated reading lists for patrons">
+    <AdminShell title="Staff Picks" subtitle="Create and manage curated reading lists for patrons">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div></div>
@@ -1106,6 +1106,6 @@ export default function StaffPicksPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

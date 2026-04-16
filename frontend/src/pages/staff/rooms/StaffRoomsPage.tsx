@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../contexts/AuthContext'
 import { useLanguage } from '../../../i18n/I18nContext'
 import { getLocale } from '../../../i18n/localization'
-import { StaffLayout } from '../../../components/staff/StaffLayout'
+import { AdminShell } from '../../../components/shells/AdminShell'
 import {
   DoorOpen, Loader2, Calendar, Monitor, CalendarDays, BarChart3, Settings, RefreshCw, Plus, Edit2, Save, CheckCircle,
 } from 'lucide-react'
@@ -377,7 +377,7 @@ export default function StaffRoomsPage(): React.ReactElement {
   if (!user || user.role === 'patron') return <></>
 
   return (
-    <StaffLayout title="Room Management">
+    <AdminShell title="Room Management">
         <section className="space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -845,6 +845,6 @@ export default function StaffRoomsPage(): React.ReactElement {
           isCheckingIn={reservationsHook.checkInMutation.isPending}
         />
       )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

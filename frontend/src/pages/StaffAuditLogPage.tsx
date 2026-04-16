@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   getStaffAuditLogs,
   getStaffActionLabel,
@@ -153,7 +153,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Staff Activity Audit">
+    <AdminShell title="Staff Activity Audit">
       <div>
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -542,6 +542,6 @@ export default function StaffAuditLogPage(): React.ReactElement {
         </div>
       )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

@@ -33,7 +33,7 @@ import {
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 const PRIORITIES = [
   { value: 'low', label: 'Low' },
@@ -265,7 +265,7 @@ export default function SelectionListPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Selection List">
+    <AdminShell title="Selection List">
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
@@ -759,6 +759,6 @@ export default function SelectionListPage(): React.ReactElement {
         />
       </div>
     </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

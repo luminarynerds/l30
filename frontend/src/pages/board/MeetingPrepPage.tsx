@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useTranslation } from '@/i18n'
-import { StaffLayout } from '../../components/staff/StaffLayout'
+import { AdminShell } from '../../components/shells/AdminShell'
 
 interface CollapsibleSectionProps {
   title: string
@@ -63,7 +63,7 @@ export default function MeetingPrepPage(): React.ReactElement {
   const { meetingId } = useParams<{ meetingId: string }>()
 
   return (
-    <StaffLayout title="Meeting Prep">
+    <AdminShell title="Meeting Prep">
     <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back Link */}
@@ -193,6 +193,6 @@ export default function MeetingPrepPage(): React.ReactElement {
         </div>
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

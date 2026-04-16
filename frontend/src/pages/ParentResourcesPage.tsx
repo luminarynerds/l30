@@ -19,7 +19,7 @@ import {
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
 import { useState } from 'react'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
   health: <Heart className="w-5 h-5 text-red-500" />,
@@ -127,7 +127,7 @@ export default function ParentResourcesPage() {
             const isExpanded = expandedSections.has(section.id)
             return (
 
-    <StaffLayout title="Parent Resources">              <div
+    <AdminShell title="Parent Resources">              <div
                 key={section.id}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden print:border-none print:shadow-none"
               >
@@ -222,7 +222,7 @@ export default function ParentResourcesPage() {
                   </div>
                 )}
               </div>
-            </StaffLayout>
+            </AdminShell>
   )
           })}
         </div>

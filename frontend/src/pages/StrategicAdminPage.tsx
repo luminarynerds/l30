@@ -12,7 +12,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import { CommentCountBadge } from "../components/StrategicComments";
 import RichTextEditor, { RichTextDisplay } from "../components/RichTextEditor";
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 interface TimelineEvent {
   year: number;
@@ -501,7 +501,7 @@ export default function StrategicAdminPage() {
 
   return (
 
-    <StaffLayout title="Strategic Administration">    <div className="container mx-auto py-8 px-4 max-w-6xl">
+    <AdminShell title="Strategic Administration">    <div className="container mx-auto py-8 px-4 max-w-6xl">
       {/* Header */}
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
@@ -1345,6 +1345,6 @@ export default function StrategicAdminPage() {
         onCancel={() => setDeleteMilestoneConfirm(null)}
       />
     </div>
-  </StaffLayout>
+  </AdminShell>
   );
 }

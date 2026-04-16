@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   DollarSign,
   ChevronLeft,
@@ -112,7 +112,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Insurance Documentation" subtitle={t('emergencyOperationsInsurance.manageDisasterClaimsAndRecovery')}>
+    <AdminShell title="Insurance Documentation" subtitle={t('emergencyOperationsInsurance.manageDisasterClaimsAndRecovery')}>
       <div>
       <div>
         {/* Header */}
@@ -478,6 +478,6 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
       )}
       </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

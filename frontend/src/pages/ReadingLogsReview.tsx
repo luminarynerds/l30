@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { Book, CheckCircle, XCircle, Loader2, RefreshCw, Clock, User, Users, Trophy, Calendar } from "lucide-react"
 import toast from "react-hot-toast"
 import { API_BASE } from '@/api/types'
@@ -131,7 +131,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
   if (!isAuthenticated) return <></>
 
   return (
-    <StaffLayout title="Reading Review">
+    <AdminShell title="Reading Review">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -464,6 +464,6 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

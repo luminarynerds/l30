@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Star, Heart, BookOpen, Search, Loader2, RefreshCw } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { useTranslation, t} from '@/i18n'
@@ -121,7 +121,7 @@ export default function AdminIndieCurationPage() {
   )
 
   return (
-    <StaffLayout>
+    <AdminShell>
       <div className="max-w-5xl mx-auto px-4 py-6">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -229,6 +229,6 @@ export default function AdminIndieCurationPage() {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

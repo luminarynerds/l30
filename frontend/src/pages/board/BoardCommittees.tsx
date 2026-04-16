@@ -5,7 +5,7 @@ import { Users, Calendar, ChevronRight, Filter } from "lucide-react";
 import api from "../../api/api";
 import { API_BASE } from '@/api/types'
 import { CONTACT_EMAIL } from '@/constants/contact'
-import { StaffLayout } from '../../components/staff/StaffLayout'
+import { AdminShell } from '../../components/shells/AdminShell'
 
 interface Committee {
   id: number;
@@ -202,7 +202,7 @@ function CommitteeCard({
   formatDate: (date: string | null) => string | null;
 }) {
   return (
-    <StaffLayout title="Board Committees">
+    <AdminShell title="Board Committees">
     <Link
       to={`/board/committees/${committee.id}`}
       className={"block bg-lsc-white dark:bg-earth-800 rounded-xl shadow hover:shadow-md transition-shadow p-6 " +
@@ -258,6 +258,6 @@ function CommitteeCard({
         <ChevronRight className="h-4 w-4 ml-1" />
       </div>
     </Link>
-  </StaffLayout>
+  </AdminShell>
   );
 }

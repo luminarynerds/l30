@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { Truck, Plus, Loader2, X, Package, ArrowRight, CheckCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/api'
@@ -107,7 +107,7 @@ export default function StaffTransitPage(): React.ReactElement {
   const labelCls = "block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
 
   return (
-    <StaffLayout title="Transit Management">
+    <AdminShell title="Transit Management">
       <div>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
@@ -231,6 +231,6 @@ export default function StaffTransitPage(): React.ReactElement {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

@@ -38,7 +38,7 @@ import {
 import api from "../../api/api";
 import toast from "react-hot-toast";
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../../components/staff/StaffLayout'
+import { AdminShell } from '../../components/shells/AdminShell'
 
 // ============ Types ============
 
@@ -1141,7 +1141,7 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
   };
 
   return (
-    <StaffLayout title="Board Reports">
+    <AdminShell title="Board Reports">
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
       <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full my-8">
         <div className="p-6">
@@ -1272,6 +1272,6 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
         </div>
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   );
 }

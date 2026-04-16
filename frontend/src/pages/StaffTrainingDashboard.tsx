@@ -7,7 +7,7 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
-import { StaffLayout } from '../components/staff/StaffLayout';
+import { AdminShell } from '../components/shells/AdminShell';
 import { learningApi, type CourseProgress, type CourseListItem } from '../components/training/api';
 import { SkillsList } from '../components/training/SkillsList';
 import { SkillCreate } from '../components/training/SkillCreate';
@@ -399,7 +399,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   const maxCount = Math.max(...completionTimeline.map(m => m.count), 1);
 
   return (
-    <StaffLayout title="Training Center" subtitle={t('staffTrainingDashboard.manageYourTrainingAndSkill')}>
+    <AdminShell title="Training Center" subtitle={t('staffTrainingDashboard.manageYourTrainingAndSkill')}>
           <div></div>
 
           {/* Tab Navigation */}
@@ -702,6 +702,6 @@ export default function StaffTrainingDashboard(): React.ReactElement {
           </div>
           </>
           )}
-    </StaffLayout>
+    </AdminShell>
   );
 }

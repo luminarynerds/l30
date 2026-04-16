@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { StatCard, StatGrid, Button } from '../components/ui'
 import { Modal } from '../components/ui/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -127,7 +127,7 @@ export default function SelectorDashboardPage(): React.ReactElement {
   const scrollToTab = (tab: SelectorTab) => setActiveTab(tab)
 
   return (
-    <StaffLayout title="Selector Dashboard" subtitle="Collection development workflow">
+    <AdminShell title="Selector Dashboard" subtitle="Collection development workflow">
       {/* ─── Summary bar ──────────────────────────────────────── */}
       <StatGrid columns={4}>
         <StatCard title="Patron Requests" value={requestCount} icon={Inbox} color="orange" onClick={() => scrollToTab('requests')} />
@@ -165,7 +165,7 @@ export default function SelectorDashboardPage(): React.ReactElement {
         {activeTab === 'selection' && <SelectionListPanel />}
         {activeTab === 'orders' && <OrdersPanel />}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }
 

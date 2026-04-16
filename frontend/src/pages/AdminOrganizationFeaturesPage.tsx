@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import { Settings, Save, RefreshCw, ChevronDown } from 'lucide-react'
 import type { AgeGroupLimits, AgeGroupLimitConfig } from '../api/organization-features-api'
 import { applyFeaturePreset } from '../api/organization-features-api'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { useTranslation } from '@/i18n'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import {
@@ -161,7 +161,7 @@ export default function AdminOrganizationFeaturesPage() {
   ]
 
   return (
-    <StaffLayout title="Organization Features">
+    <AdminShell title="Organization Features">
       <div className="max-w-4xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-2">
           <Settings className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
@@ -333,6 +333,6 @@ export default function AdminOrganizationFeaturesPage() {
         </SettingsCard>
       </div>
       <ConfirmDialog isOpen={confirmOpen} title="Apply preset?" message={confirmMessage} confirmText="Apply" confirmVariant="warning" onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }} onCancel={() => { setConfirmOpen(false); setPendingAction(null) }} />
-    </StaffLayout>
+    </AdminShell>
   )
 }

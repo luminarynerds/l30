@@ -5,7 +5,7 @@ import api from "../../api/api";
 import BoardMemberGallery from "../../components/board/BoardMemberGallery";
 import { API_BASE } from '@/api/types'
 import { CONTACT_EMAIL } from '@/constants/contact'
-import { StaffLayout } from '../../components/staff/StaffLayout'
+import { AdminShell } from '../../components/shells/AdminShell'
 import { t } from '@/i18n'
 
 interface BoardMember {
@@ -88,7 +88,7 @@ export default function BoardMembersPage() {
   }
 
   return (
-    <StaffLayout title="Board Members">
+    <AdminShell title="Board Members">
     <div className="container mx-auto py-8 px-4">
       {/* Page header */}
       <div className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -221,6 +221,6 @@ export default function BoardMembersPage() {
         </p>
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   );
 }

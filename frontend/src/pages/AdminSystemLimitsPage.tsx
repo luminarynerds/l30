@@ -15,7 +15,7 @@ import {
   Info,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { InfoBanner } from '@/components/admin'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '@/i18n'
@@ -215,13 +215,13 @@ export default function AdminSystemLimitsPage() {
 
   if (loading) {
     return (
-      <StaffLayout title="System Limits">
+      <AdminShell title="System Limits">
         <div className="container mx-auto py-8 px-4 max-w-6xl">
           <div className="flex items-center justify-center h-64">
             <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
           </div>
         </div>
-      </StaffLayout>
+      </AdminShell>
     )
   }
 
@@ -342,7 +342,7 @@ export default function AdminSystemLimitsPage() {
   ]
 
   return (
-    <StaffLayout title="System Limits">
+    <AdminShell title="System Limits">
       <div className="container mx-auto py-8 px-4 max-w-6xl">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3 mb-2">
@@ -447,6 +447,6 @@ export default function AdminSystemLimitsPage() {
           )}
         </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

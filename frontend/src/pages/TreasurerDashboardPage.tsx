@@ -19,7 +19,7 @@ import {
 import toast from 'react-hot-toast'
 import { listBillingRecords, recordPayment, type ConsortiumBilling, type BillingStatus } from '../api/consortium-api'
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 type StatusFilter = 'all' | BillingStatus
 
@@ -304,7 +304,7 @@ export default function TreasurerDashboardPage() {
 
   return (
 
-    <StaffLayout title="Treasurer Dashboard">    <div className="min-h-screen bg-gradient-to-br from-lsc-cream to-lsc-cream/50 dark:from-earth-900 dark:to-earth-900/50">
+    <AdminShell title="Treasurer Dashboard">    <div className="min-h-screen bg-gradient-to-br from-lsc-cream to-lsc-cream/50 dark:from-earth-900 dark:to-earth-900/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -712,6 +712,6 @@ export default function TreasurerDashboardPage() {
         )}
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

@@ -10,7 +10,7 @@ import {
   getDonationStats,
   DonationRecord, DonationStatus, DonationCreate, DonationProcessRequest, DonationStats,
 } from '@/api/donations-api'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
 
 // ============ Constants ============
@@ -264,7 +264,7 @@ export default function StaffDonationsPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Donations">    <div className="max-w-7xl mx-auto px-4 py-8">
+    <AdminShell title="Donations">    <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
@@ -843,6 +843,6 @@ export default function StaffDonationsPage(): React.ReactElement {
         </div>
       )}
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   FileText,
   RefreshCw,
@@ -248,7 +248,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="EDI Settings">
+    <AdminShell title="EDI Settings">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -681,6 +681,6 @@ export default function AdminEDISettingsPage(): React.ReactElement {
         onCancel={() => setDeleteConfirm(null)}
         loading={isDeleting}
       />
-    </StaffLayout>
+    </AdminShell>
   )
 }

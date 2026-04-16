@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from "../components/staff/StaffLayout"
+import { AdminShell } from "../components/shells/AdminShell"
 import {
   Loader2,
   BarChart3,
@@ -1304,7 +1304,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
   ]
 
   return (
-    <StaffLayout
+    <AdminShell
       title="Analytics Dashboard"
       subtitle={t('staffAnalytics.comprehensiveLibraryAnalyticsAndReporting')}
       actions={
@@ -1431,6 +1431,6 @@ export default function StaffAnalyticsPage(): React.ReactElement {
               <CollectionTab token={token} dateRange={dateRange} />
             )}
           </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

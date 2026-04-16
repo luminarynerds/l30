@@ -1,4 +1,4 @@
-import { StaffLayout } from "../components/staff/StaffLayout";
+import { AdminShell } from "../components/shells/AdminShell";
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -214,7 +214,7 @@ export default function AdminCirculationRulesPage() {
   };
 
   return (
-    <StaffLayout title="Circulation Rules">
+    <AdminShell title="Circulation Rules">
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-4 mb-6 flex items-start gap-3">
         <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
@@ -633,6 +633,6 @@ export default function AdminCirculationRulesPage() {
           </button>
         </div>
     </div>
-    </StaffLayout>
+    </AdminShell>
   );
 }

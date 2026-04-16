@@ -12,7 +12,7 @@ import {
   Package,
   Info,
 } from 'lucide-react';
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { useTranslation} from '@/i18n'
 interface HomeDeliveryConfig {
   home_delivery_default_checkout_days: number;
@@ -89,16 +89,16 @@ export default function AdminHomeDeliverySettingsPage() {
 
   if (contextLoading || !features) {
     return (
-      <StaffLayout title="Home Delivery Settings">
+      <AdminShell title="Home Delivery Settings">
         <div className="flex items-center justify-center h-64">
           <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
         </div>
-      </StaffLayout>
+      </AdminShell>
     );
   }
 
   return (
-    <StaffLayout title="Home Delivery Settings">
+    <AdminShell title="Home Delivery Settings">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-6">
           <Truck className="w-8 h-8 text-yellow-600" />
@@ -313,6 +313,6 @@ export default function AdminHomeDeliverySettingsPage() {
           </button>
         </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   );
 }
