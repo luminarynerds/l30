@@ -210,7 +210,7 @@ export default function StrategicPlanPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
@@ -221,7 +221,7 @@ export default function StrategicPlanPage() {
 
   if (!dashboard?.has_active_plan || !plan) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center py-16">
           <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Strategic Plan</h1>
@@ -239,7 +239,7 @@ export default function StrategicPlanPage() {
   const progress = dashboard.progress!;
 
   return (
-    <div className="container mx-auto py-8 px-4 max-w-6xl">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-6xl">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">

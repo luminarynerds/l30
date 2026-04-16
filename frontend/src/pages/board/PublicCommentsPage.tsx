@@ -118,7 +118,7 @@ export default function PublicCommentsPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-center min-h-[400px]">
           <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
         </div>
@@ -128,7 +128,7 @@ export default function PublicCommentsPage() {
 
   if (error || !meeting) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link
           to="/board/meetings"
           className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream mb-4"
@@ -148,7 +148,7 @@ export default function PublicCommentsPage() {
   // Success state after submission
   if (submitted) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link
           to="/board/meetings"
           className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream mb-4"
@@ -184,7 +184,7 @@ export default function PublicCommentsPage() {
   }
 
   return (
-    <div className="container mx-auto py-8 px-4">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Link
         to="/board/meetings"
         className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream mb-4"

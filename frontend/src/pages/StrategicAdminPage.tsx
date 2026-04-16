@@ -376,7 +376,7 @@ export default function StrategicAdminPage() {
 
   if (!isAdmin) {
     return (
-      <div className="container mx-auto py-8 px-4 text-center">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
         <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
         <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Admin access required.</p>
@@ -386,7 +386,7 @@ export default function StrategicAdminPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
@@ -397,7 +397,7 @@ export default function StrategicAdminPage() {
 
   return (
     <AdminShell title="Strategic Administration">
-      <div className="container mx-auto py-8 px-4 max-w-6xl">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-6xl">
         <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">

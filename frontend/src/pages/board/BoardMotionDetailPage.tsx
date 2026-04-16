@@ -302,7 +302,7 @@ export default function BoardMotionDetailPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-6 bg-lsc-cream dark:bg-lsc-brown rounded w-32"></div>
           <div className="h-10 bg-lsc-cream dark:bg-lsc-brown rounded w-2/3"></div>
@@ -314,7 +314,7 @@ export default function BoardMotionDetailPage() {
 
   if (error || !motion) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link to="/board/motions" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
           <ChevronLeft className="h-4 w-4" /> Back to Motions
         </Link>
@@ -332,7 +332,7 @@ export default function BoardMotionDetailPage() {
 
   return (
     <AdminShell title="Motion Detail">
-    <div className="container mx-auto py-8 px-4">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Link to="/board/motions" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
         <ChevronLeft className="h-4 w-4" /> Back to Motions
       </Link>
