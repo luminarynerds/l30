@@ -159,6 +159,7 @@ class GutenbergClient:
         """Get or create the HTTP client."""
         if self._client is None or self._client.is_closed:
             self._client = httpx.AsyncClient(
+                follow_redirects=True,
                 base_url=self.base_url,
                 timeout=self.timeout,
                 headers={

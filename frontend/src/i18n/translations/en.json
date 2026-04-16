@@ -1135,7 +1135,8 @@
       "picksForYou": "Here are some picks for you:",
       "noExactMatches": "No exact matches — try different choices!",
       "startOver": "Start over",
-      "tryAgain": "Try again"
+      "tryAgain": "Try again",
+      "finding": "Finding something for you..."
     },
     "shelves": {
       "quickAndGentle": "Quick & gentle",
@@ -2404,7 +2405,9 @@
     "staff": "Staff",
     "techSupport": "Tech Support",
     "techSupportDesc": "Device help, digital skills, and tech classes",
-    "visit": "Visit"
+    "visit": "Visit",
+    "staffDashboard": "Staff Dashboard",
+    "admin": "Admin"
   },
   "notFound": {
     "backToHome": "Back to Home",
@@ -5332,7 +5335,7 @@
       "q1": "What is Metis Library?",
       "a1": "Metis Library is a shared ebook lending platform built for libraries. It connects participating libraries to a shared catalog of indie and open-access content — no corporate middlemen, no vendor lock-in. Content is staff-vetted and authors are paid directly.",
       "q2": "Why did the library switch away from commercial digital platforms?",
-      "a2": "The costs were unsustainable and the value kept shrinking. Vendor consolidation meant rising prices and less control. Pay-per-use models made budgeting unpredictable. Between Metis Library (shared indie catalog) and our Indie Authors program, you now have more variety from open, library-controlled sources. The savings are funding MakerSpace 3.0.",
+      "a2": "The costs were unsustainable and the value kept shrinking. Vendor consolidation meant rising prices and less control. Pay-per-use models made budgeting unpredictable. Between Metis Library (shared indie catalog) and our Indie Authors program, you now have more variety from open, library-controlled sources.",
       "q3": "Most of these services don't have waitlists?",
       "a3": "Correct. Metis Library and Freegal both use models where content is always available instantly. No holds, no waiting. Most open content is always available.",
       "q4": "Why can't I use Ancestry from home?",
@@ -5357,7 +5360,7 @@
     "readTheirPrivacyPolicy": "Read their privacy policy",
     "dontLikeWhatYouSee": "Don't like what you see?",
     "tellUs": "Tell us",
-    "tellUsVendorPrivacy": "-we negotiate with vendors on your behalf and want to know what matters to you.",
+    "tellUsVendorPrivacy": "We negotiate with vendors on your behalf and want to know what matters to you.",
     "metisLibrary": {
       "description": "A shared lending platform for indie and open-access eBooks, built for libraries.",
       "details": "Metis Library is a multi-library ebook lending platform focused on independent authors and open-access content. Any participating library can offer its catalog to patrons — no corporate vendors, no inflated licensing fees. Content is staff-vetted and authors are paid directly.",
@@ -5368,7 +5371,7 @@
       "feature2": "Staff-vetted indie and open-access eBooks",
       "feature3": "Authors paid directly — no corporate middlemen",
       "feature4": "OPDS feed compatible with Palace Project",
-      "feature5": "DRM via LCP (Library-friendly)",
+      "feature5": "Downloads protected with library-friendly DRM",
       "feature6": "No waitlists on most titles",
       "downloadLimits": "Varies by library subscription",
       "guideStep1": "Browse through the library catalog or Palace Project app",
@@ -5476,7 +5479,11 @@
       "feature2": "Historical documents",
       "feature3": "Family tree builder",
       "feature4": "DNA matches",
-      "feature5": "Expert guidance"
+      "feature5": "Expert guidance",
+      "guideStep1": "Visit the library during operating hours",
+      "guideStep2": "Use any library computer to access Ancestry Library Edition",
+      "guideStep3": "No account or login needed",
+      "dataRemoval": "No personal account is created. This is an in-library service only."
     },
     "browseStreamNow": "Browse & Stream Now",
     "browseStreamNowDesc": "Search our streaming catalogs, check out content, and manage your digital borrowing - all in one place.",
@@ -5495,7 +5502,7 @@
     "readFullAiPosition": "Read our full AI position",
     "lookingForOldPlatforms": "Looking for our old digital platforms?",
     "transitionCompleted": "Transition completed March 2026",
-    "oldPlatformExplanation": "We moved to open-source and indie alternatives. The costs of commercial digital media platforms were unsustainable and the value kept shrinking. Rather than keep paying more for less, we reinvested those dollars in Metis Library, our Indie Author program, and MakerSpace 3.0.",
+    "oldPlatformExplanation": "We replaced commercial digital platforms with open-source and indie alternatives. Rather than keep paying more for less, we reinvested those dollars in Metis Library, our Indie Author program, and expanded maker resources.",
     "completedMarch2026": "Completed March 2026",
     "readFullTransitionPlan": "Read the full transition plan",
     "crossLinkAiTools": "Looking for AI-powered writing help, book recommendations, or other smart tools?",

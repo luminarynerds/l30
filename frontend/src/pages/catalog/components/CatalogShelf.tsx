@@ -32,6 +32,7 @@ function ShelfCard({ item }: { item: ShelfItem }) {
   return (
     <Link
       to={catalogItemLink(item.id, item.title, item.source)}
+      state={{ fromCatalog: true }}
       className="flex-shrink-0 w-[65vw] sm:w-[160px] group focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-xl"
     >
       <div className="w-full h-[220px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2 relative">
@@ -86,6 +87,7 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
             <Link
               key={item.id}
               to={catalogItemLink(item.id, item.title, item.source)}
+              state={{ fromCatalog: true }}
               className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             >
               {item.status === 'available' ? (
@@ -112,20 +114,32 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
         <div className="flex gap-1">
-          <button onClick={() => scroll('left')} className="w-8 h-8 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollLeft', { title })}>
+          <button onClick={() => scroll('left')} className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollLeft', { title })}>
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <button onClick={() => scroll('right')} className="w-8 h-8 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollRight', { title })}>
+          <button onClick={() => scroll('right')} className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollRight', { title })}>
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
       </div>
-      <div ref={scrollRef} className="flex gap-4 overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory" role="list" aria-label={title}>
-        {items.map(item => (
-          <div key={item.id} role="listitem" className="snap-start">
-            <ShelfCard item={item} />
-          </div>
-        ))}
+      <div
+        ref={scrollRef}
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') { e.preventDefault(); scroll('right') }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); scroll('left') }
+        }}
+        role="region"
+        aria-label={title}
+        className="flex overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+      >
+        <div role="list" className="flex gap-4">
+          {items.map(item => (
+            <div key={item.id} role="listitem" className="snap-start">
+              <ShelfCard item={item} />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )

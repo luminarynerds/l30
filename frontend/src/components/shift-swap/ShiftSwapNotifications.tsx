@@ -5,6 +5,7 @@
  */
 
 import React, { useState } from 'react'
+import { Bell } from 'lucide-react'
 import { t } from '@/i18n'
 
 export interface Notification {
@@ -63,7 +64,7 @@ export const ShiftSwapNotifications: React.FC<Props> = ({
         onClick={() => setShowPanel(!showPanel)}
         aria-label={t('aria.notificationsDropdown.notifications')}
       >
-        🔔
+        <Bell size={20} />
         {unreadCount > 0 && (
           <span className="notification-badge">{unreadCount}</span>
         )}
