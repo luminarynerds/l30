@@ -113,10 +113,6 @@ export default function CatalogResultsList({
     }
 
     if (shouldVirtualize) {
-      // TODO: Screen reader users should default to preferPagination=true in the
-      // accessibility hook (useAccessibility) so they bypass virtual scroll entirely.
-      // The SCREEN_READER_PRESET in presets.config.ts is missing preferPagination: true.
-      // Fix in the hook/preset, not here -- another agent may be working on that file.
       return (
         <div
           role="region"
