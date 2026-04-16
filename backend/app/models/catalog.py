@@ -189,6 +189,9 @@ class CatalogItem(Base, TimestampMixin):
     # Large print edition flag
     is_large_print = Column(Boolean, default=False, nullable=False, server_default="false", index=True)
 
+    # Content notes for neurodivergent/trauma-sensitive patrons
+    content_notes = Column(Text, nullable=True)
+
     # Privacy settings
     sensitivity_level = Column(
         SQLEnum(SensitivityLevel, name="sensitivitylevel", create_type=False, values_callable=lambda x: [e.value for e in x]),

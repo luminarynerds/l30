@@ -11169,5 +11169,263 @@
     "minutesAgo": "il y a {count} min",
     "hoursAgo": "il y a {count} h",
     "daysAgo": "il y a {count} j"
+  },
+  "brand": {
+    "loading": {
+      "general": {
+        "0": "On prépare ça pour vous...",
+        "1": "Un instant...",
+        "2": "Presque prêt...",
+        "3": "Chargement en cours...",
+        "4": "Juste une seconde...",
+        "5": "On s'en occupe..."
+      },
+      "catalog": "Recherche de ce que vous cherchez...",
+      "events": "Chargement des prochains événements...",
+      "notifications": "Vérification des mises à jour...",
+      "account": "Récupération de vos informations...",
+      "default": "Chargement du contenu de la page..."
+    },
+    "buttonLoading": {
+      "save": "Enregistrement...",
+      "submit": "Envoi...",
+      "register": "Inscription en cours...",
+      "search": "Recherche...",
+      "delete": "Suppression...",
+      "update": "Mise à jour...",
+      "load": "Chargement...",
+      "default": "En cours..."
+    },
+    "emptyState": {
+      "catalog": {
+        "noResults": {
+          "message": "Nous n'avons rien trouvé correspondant à cette recherche.",
+          "suggestion": "Essayez d'autres mots-clés ou parcourez notre catalogue."
+        },
+        "noResultsWithFilters": {
+          "message": "Aucune correspondance avec ces filtres.",
+          "suggestion": "Essayez d'ajuster votre recherche ou de supprimer certains filtres."
+        },
+        "initial": {
+          "message": "Prêt à explorer notre collection !",
+          "suggestion": "Entrez un terme de recherche ou utilisez les filtres pour trouver des documents."
+        }
+      },
+      "events": {
+        "noEvents": {
+          "message": "Aucun événement ne correspond à vos filtres actuels.",
+          "suggestion": "Essayez d'ajuster vos filtres ou revenez bientôt pour de nouveaux événements."
+        },
+        "noUpcoming": {
+          "message": "Pas d'événements à venir pour le moment.",
+          "suggestion": "Nous planifions toujours de nouvelles choses ! Revenez bientôt ou inscrivez-vous à notre bulletin."
+        },
+        "noPastEvents": {
+          "message": "Pas encore d'événements passés dans les archives.",
+          "suggestion": "Les événements passés apparaîtront ici après qu'ils auront eu lieu."
+        },
+        "noSavedEvents": {
+          "message": "Vous n'avez pas encore sauvegardé d'événements.",
+          "suggestion": "Appuyez sur l'icône de signet sur les événements qui vous intéressent pour les sauvegarder ici."
+        },
+        "noRegistrations": {
+          "message": "Vous n'êtes pas encore inscrit à des événements.",
+          "suggestion": "Trouvez quelque chose d'amusant à rejoindre !"
+        }
+      },
+      "notifications": {
+        "noNotifications": {
+          "message": "Tout est à jour !",
+          "suggestion": "Nous vous informerons quand il y aura quelque chose qui nécessite votre attention."
+        },
+        "noNotificationsWithFilters": {
+          "message": "Aucune notification ne correspond à ces filtres.",
+          "suggestion": "Essayez d'ajuster vos filtres pour en voir plus."
+        }
+      },
+      "account": {
+        "noCheckouts": {
+          "message": "Rien d'emprunté en ce moment.",
+          "suggestion": "Prêt pour votre prochaine lecture ? Nous avons beaucoup de choix."
+        },
+        "noHolds": {
+          "message": "Pas de réservations en ce moment.",
+          "suggestion": "Réservez des documents que vous voulez et nous vous avertirons quand ils seront prêts."
+        },
+        "noHistory": {
+          "message": "Votre historique de lecture apparaîtra ici.",
+          "suggestion": "Empruntez des documents et ils apparaîtront dans votre historique."
+        },
+        "noFavorites": {
+          "message": "Pas encore de favoris enregistrés.",
+          "suggestion": "Marquez d'un cœur les documents que vous aimez pour les retrouver facilement plus tard."
+        },
+        "noLists": {
+          "message": "Pas encore de listes de lecture.",
+          "suggestion": "Créez une liste pour organiser les livres que vous voulez lire ou partager avec des amis."
+        }
+      },
+      "programs": {
+        "noPrograms": {
+          "message": "Aucun programme ne correspond à votre recherche.",
+          "suggestion": "Essayez d'autres mots-clés ou parcourez tous nos programmes."
+        },
+        "noCourses": {
+          "message": "Aucun cours trouvé.",
+          "suggestion": "Nous ajoutons toujours de nouvelles opportunités d'apprentissage. Revenez bientôt !"
+        }
+      },
+      "community": {
+        "noResources": {
+          "message": "Aucune ressource communautaire trouvée.",
+          "suggestion": "Essayez d'autres termes de recherche ou parcourez par catégorie."
+        },
+        "noAnnouncements": {
+          "message": "Pas d'annonces pour le moment.",
+          "suggestion": "Revenez pour les nouvelles et mises à jour de la bibliothèque."
+        }
+      },
+      "staff": {
+        "noResults": {
+          "message": "Aucun résultat trouvé.",
+          "suggestion": "Essayez d'ajuster vos critères de recherche."
+        },
+        "noItems": {
+          "message": "Rien ici pour le moment.",
+          "suggestion": "Les éléments apparaîtront ici une fois ajoutés."
+        }
+      },
+      "generic": {
+        "noResults": {
+          "message": "Rien à afficher pour le moment.",
+          "suggestion": "Essayez une recherche différente ou revenez plus tard."
+        },
+        "empty": {
+          "message": "Cette section est vide.",
+          "suggestion": "Le contenu apparaîtra ici quand il sera disponible."
+        }
+      }
+    },
+    "errors": {
+      "loadFailed": {
+        "title": "Impossible de charger ceci pour le moment",
+        "message": "C'est généralement un problème temporaire. Essayez d'actualiser la page.",
+        "suggestion": "Si le problème persiste, passez à la bibliothèque pour obtenir de l'aide."
+      },
+      "saveFailed": {
+        "title": "Impossible d'enregistrer vos modifications",
+        "message": "Nous avons eu des difficultés à enregistrer de notre côté.",
+        "suggestion": "Veuillez réessayer. Votre travail n'a pas été perdu."
+      },
+      "network": {
+        "title": "Problème de connexion",
+        "message": "Nous avons des difficultés à nous connecter.",
+        "suggestion": "Vérifiez votre connexion internet et réessayez."
+      },
+      "notFound": {
+        "title": "Page non trouvée",
+        "message": "Nous n'avons pas trouvé ce que vous cherchiez.",
+        "suggestion": "La page a peut-être été déplacée ou n'existe plus."
+      }
+    },
+    "results": {
+      "foundOne": "Nous avons trouvé exactement ce que vous pourriez chercher !",
+      "foundFew": "{count} documents trouvés qui pourraient vous intéresser.",
+      "foundSome": "De bonnes options pour vous ({count} documents).",
+      "foundMany": "Beaucoup d'options disponibles ! Parcourez à votre rythme."
+    },
+    "validation": {
+      "required": {
+        "default": "Nous aurons besoin de cette information pour continuer",
+        "email": "Nous aurons besoin de votre courriel pour vous tenir informé de votre compte",
+        "password": "Veuillez entrer votre mot de passe",
+        "firstName": "Comment devons-nous vous appeler ? Votre prénom nous aide à personnaliser votre expérience",
+        "lastName": "Nous aurons aussi besoin de votre nom de famille",
+        "libraryCard": "Entrez votre numéro de carte de bibliothèque - vous le trouverez sur votre carte physique",
+        "pin": "Votre NIP est le numéro de 4-6 chiffres que vous avez créé lors de votre inscription"
+      },
+      "format": {
+        "email": "Ce courriel ne semble pas tout à fait correct. Il devrait ressembler à : nom@exemple.com",
+        "passwordShort": "Votre mot de passe doit comporter au moins 8 caractères - un peu plus long pour plus de sécurité !",
+        "passwordNeedsNumber": "Ajoutez un chiffre à votre mot de passe (0-9) pour le rendre plus fort",
+        "passwordMismatch": "Ces mots de passe ne correspondent pas. Essayez de les saisir à nouveau ?",
+        "libraryCard": "Les numéros de carte ressemblent à L30 suivi de 6 chiffres - par exemple, L30123456. Vérifiez votre carte physique !",
+        "pin": "Les NIP ont de 4 à 6 chiffres, uniquement des chiffres - comme 1234 ou 123456",
+        "phone": "Ce numéro de téléphone ne semble pas tout à fait correct. Veuillez vérifier et réessayer.",
+        "url": "Cette URL ne semble pas tout à fait correcte. Assurez-vous qu'elle commence par http:// ou https://",
+        "date": "Cette date ne semble pas tout à fait correcte. Veuillez vérifier le format.",
+        "number": "Veuillez entrer un nombre valide ici"
+      },
+      "tips": {
+        "password": "Un bon mot de passe a au moins 8 caractères avec un mélange de lettres et de chiffres",
+        "email": "Nous n'utilisons ceci que pour envoyer des mises à jour importantes sur vos réservations et votre compte",
+        "phone": "C'est facultatif - nous ne l'utiliserons que pour vous envoyer un message quand vos réservations seront prêtes",
+        "address": "Cela nous aide à vérifier que vous vivez dans notre zone de service"
+      }
+    },
+    "success": {
+      "saved": "Tout est enregistré ! Vos modifications sont en sécurité.",
+      "submitted": "Reçu ! Votre soumission est en route.",
+      "sent": "Message envoyé ! Nous vous répondrons bientôt.",
+      "deleted": "Terminé ! Cela a été supprimé.",
+      "updated": "Mis à jour ! Vos modifications sont maintenant actives.",
+      "loggedIn": "Bon retour ! Ravi de vous revoir.",
+      "registered": "Bienvenue à L30 ! Votre compte est prêt.",
+      "passwordReset": "Vérifiez votre courriel ! Nous vous avons envoyé un lien pour réinitialiser votre mot de passe.",
+      "holdPlaced": "Réservation effectuée ! Nous vous avertirons quand ce sera prêt à récupérer.",
+      "itemReturned": "Merci d'avoir retourné cela ! C'est bien enregistré."
+    },
+    "confirm": {
+      "unsavedChangesTitle": "Quitter sans enregistrer ?",
+      "unsavedChangesMessage": "Vous avez du travail non enregistré ici. Êtes-vous sûr de vouloir quitter ? Vos modifications seront perdues.",
+      "unsavedChangesConfirm": "Quitter quand même",
+      "unsavedChangesCancel": "Rester et enregistrer",
+      "deleteItemTitle": "Supprimer cet élément ?",
+      "deleteItemMessage": "Cela supprimera définitivement cet élément. Cette action ne peut pas être annulée.",
+      "deleteItemConfirm": "Oui, le supprimer",
+      "deleteItemCancel": "Le garder",
+      "cancelActionTitle": "Annuler ceci ?",
+      "cancelActionMessage": "Êtes-vous sûr de vouloir annuler ? Tout progrès sera perdu.",
+      "cancelActionConfirm": "Oui, annuler",
+      "cancelActionCancel": "Retour",
+      "logoutTitle": "Se déconnecter ?",
+      "logoutMessage": "Vous devrez vous reconnecter pour accéder à votre compte.",
+      "logoutConfirm": "Se déconnecter",
+      "logoutCancel": "Rester connecté"
+    },
+    "brandErrors": {
+      "network": {
+        "offline": "On dirait que nous avons perdu la connexion. Voici ce que vous pouvez essayer :\n1. Vérifiez que votre WiFi ou internet est connecté\n2. Actualisez la page\n3. Attendez un moment et réessayez\n\nSi vous avez toujours des problèmes, passez à la bibliothèque - nous serons ravis de vous aider !",
+        "timeout": "Cela prend plus de temps que prévu. Les serveurs de la bibliothèque sont peut-être occupés. Pourriez-vous réessayer dans un moment ?",
+        "serverUnavailable": "Notre système fait une petite pause. Nous travaillons dessus ! Veuillez réessayer dans quelques minutes."
+      },
+      "auth": {
+        "loginFailed": "Hmm, nous n'avons pas trouvé cette combinaison. Vérifiez votre courriel et mot de passe ? Si vous avez oublié votre mot de passe, le lien 'Mot de passe oublié' peut vous aider.",
+        "cardLoginFailed": "Nous n'avons pas pu associer cette carte et ce NIP. Prenez un moment pour vérifier les deux - votre numéro de carte commence par L30 suivi de 6 chiffres (comme L30123456).",
+        "registrationFailed": "Nous n'avons pas pu créer votre compte pour le moment. Cela arrive généralement quand :\n- L'adresse courriel est déjà utilisée\n- Le mot de passe ne répond pas à nos exigences\n- Il y a un problème de connexion\n\nRéessayez, et si ça ne fonctionne toujours pas, passez à la bibliothèque - nous sommes là pour aider.",
+        "sessionExpired": "Votre session a expiré pour des raisons de sécurité. Pas de souci - connectez-vous à nouveau et vous serez de retour où vous étiez !",
+        "accountLocked": "Pour votre sécurité, nous avons temporairement verrouillé ce compte après plusieurs tentatives. Vous pouvez réessayer dans 30 minutes, ou passer à la bibliothèque et nous vous aiderons.",
+        "rateLimited": "Beaucoup de tentatives ! Prenons une pause de 5 minutes, puis réessayez. Si vous avez du mal à vous souvenir de votre mot de passe, le lien 'Mot de passe oublié' est là pour vous.",
+        "invalidCredentials": "Hmm, nous n'avons pas trouvé cette combinaison. Vérifiez votre courriel et mot de passe ? Si vous avez oublié votre mot de passe, le lien 'Mot de passe oublié' peut vous aider."
+      },
+      "actions": {
+        "saveFailed": "Nous n'avons pas pu enregistrer vos modifications. Votre travail n'est pas perdu - réessayez dans un moment.",
+        "deleteFailed": "Nous n'avons pas pu effectuer cette suppression. Veuillez réessayer.",
+        "updateFailed": "Ces modifications n'ont pas été appliquées. Voulez-vous réessayer ?",
+        "submitFailed": "Nous n'avons pas pu soumettre cela. Vérifiez votre connexion et réessayez.",
+        "sendFailed": "Votre message n'a pas pu être envoyé. Veuillez réessayer dans un moment.",
+        "loadFailed": "Nous avons un petit problème de chargement. Réessayez ou revenez dans un moment."
+      },
+      "access": {
+        "notFound": "Nous n'avons pas trouvé ce que vous cherchez. Il a peut-être été déplacé ou supprimé. Essayez de chercher ou retournez à la page d'accueil.",
+        "forbidden": "Cette page nécessite des autorisations supplémentaires. Veuillez contacter le personnel de la bibliothèque pour y accéder.",
+        "unauthorized": "Veuillez vous connecter pour accéder à cette page. Nous vous attendons !"
+      },
+      "fallback": {
+        "generic": "Nous avons rencontré un problème inattendu. Veuillez réessayer, et si cela continue, faites-le nous savoir la prochaine fois que vous passez à la bibliothèque.",
+        "tryAgain": "Cela n'a pas fonctionné comme prévu. Voulez-vous réessayer ?",
+        "contactSupport": "Si vous avez toujours des problèmes, nous sommes là pour aider ! Passez à la bibliothèque et nous résoudrons cela ensemble."
+      }
+    }
   }
 }
