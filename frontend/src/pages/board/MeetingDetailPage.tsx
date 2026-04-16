@@ -141,7 +141,7 @@ export default function MeetingDetailPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
@@ -152,7 +152,7 @@ export default function MeetingDetailPage() {
 
   if (error || !meeting) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
           <ChevronLeft className="h-4 w-4" /> Back to Meetings
         </Link>
@@ -165,7 +165,7 @@ export default function MeetingDetailPage() {
 
   return (
     <AdminShell title="Meeting Detail">
-    <div className="container mx-auto py-8 px-4">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
         <ChevronLeft className="h-4 w-4" /> Back to Meetings
       </Link>

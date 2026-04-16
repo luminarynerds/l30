@@ -72,7 +72,7 @@ export default function BoardReportTemplatesPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
           <div className="space-y-3">
@@ -86,7 +86,7 @@ export default function BoardReportTemplatesPage() {
   }
 
   return (
-    <div className="container mx-auto py-8 px-4">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="mb-8 flex justify-between items-start">
         <div></div>

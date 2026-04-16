@@ -236,7 +236,7 @@ export default function BoardMotionsPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-8 px-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="h-12 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
@@ -252,7 +252,7 @@ export default function BoardMotionsPage() {
 
   return (
     <AdminShell title="Board Motions" subtitle="View and track motions from board meetings. Motions follow parliamentary procedure and progress through various stages before final resolution.">
-    <div className="container mx-auto py-8 px-4">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">

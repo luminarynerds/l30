@@ -216,7 +216,7 @@ export default function AdminSystemLimitsPage() {
   if (loading) {
     return (
       <AdminShell title="System Limits">
-        <div className="container mx-auto py-8 px-4 max-w-6xl">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-6xl">
           <div className="flex items-center justify-center h-64">
             <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
           </div>
@@ -343,7 +343,7 @@ export default function AdminSystemLimitsPage() {
 
   return (
     <AdminShell title="System Limits">
-      <div className="container mx-auto py-8 px-4 max-w-6xl">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-6xl">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3 mb-2">
             <Settings className="h-8 w-8" aria-hidden="true" />
