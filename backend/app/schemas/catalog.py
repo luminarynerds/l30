@@ -30,6 +30,7 @@ class CatalogItemBase(BaseModel):
 
     # Large print edition
     is_large_print: bool = False
+    content_notes: str | None = None
 
     # Series information - MARC 490
     series_name: str | None = Field(None, max_length=255)
@@ -83,6 +84,7 @@ class CatalogItemUpdate(BaseModel):
 
     # Large print edition
     is_large_print: bool | None = None
+    content_notes: str | None = None
 
     # Series information - MARC 490
     series_name: str | None = Field(None, max_length=255)
