@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
-import { Search, Loader2, X, HelpCircle } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Search, Loader2, X, HelpCircle, Shuffle } from 'lucide-react'
+import { getRandomItem } from '@/api/domains/catalog/catalog-api'
 import { type SearchSuggestion } from '@/api/pg-search-api'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
@@ -86,6 +88,31 @@ export default function CatalogSearchBar({
   reduceMotion,
 }: CatalogSearchBarProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const [surpriseLoading, setSurpriseLoading] = useState(false)
+  const [surpriseError, setSurpriseError] = useState<string | null>(null)
+
+  const handleSurprise = async () => {
+    setSurpriseLoading(true)
+    setSurpriseError(null)
+    try {
+      const itemType = searchParams.get('item_type') || undefined
+      const status = searchParams.get('status') || undefined
+      const result = await getRandomItem({ item_type: itemType, status })
+      if (result.item) {
+        navigate(`/catalog/${result.item.id}`)
+      } else {
+        setSurpriseError(t('catalog.surprise.noMatch'))
+        setTimeout(() => setSurpriseError(null), 4000)
+      }
+    } catch {
+      setSurpriseError(t('catalog.surprise.noMatch'))
+      setTimeout(() => setSurpriseError(null), 4000)
+    } finally {
+      setSurpriseLoading(false)
+    }
+  }
 
   return (
     <div className="sticky top-0 z-40 bg-lsc-cream dark:bg-lsc-dark px-6 py-4 border-b border-lsc-border dark:border-earth-700 shadow-sm">
@@ -152,7 +179,29 @@ export default function CatalogSearchBar({
         >
           {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label={t('common.loading')} /> : t('common.search')}
         </button>
+        <button
+          type="button"
+          onClick={handleSurprise}
+          disabled={surpriseLoading}
+          className={clsx(
+            'px-4 py-3 min-h-[48px] rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream font-medium hover:border-lsc-orange/50 hover:text-lsc-orange transition-colors disabled:opacity-50 touch-manipulation flex items-center gap-2',
+            reduceMotion && 'transition-none',
+          )}
+          aria-label={t('catalog.surprise.buttonAriaLabel')}
+        >
+          {surpriseLoading ? (
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
+          ) : (
+            <Shuffle className="w-5 h-5" aria-hidden="true" />
+          )}
+          <span className="hidden sm:inline">{t('catalog.surprise.button')}</span>
+        </button>
       </form>
+        {surpriseError && (
+          <div role="alert" className="mt-2 text-sm text-center text-earth-600 dark:text-earth-400">
+            {surpriseError}
+          </div>
+        )}
       {showSuggestions && suggestions.length > 0 && searchQuery.trim().length >= 2 && (
         <div
           id="catalog-suggestions"
