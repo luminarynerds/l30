@@ -4,7 +4,7 @@ import { updateUser, type AdminUser, type UpdateUserData } from '../api/staff-ap
 import { useAuth } from '../contexts/AuthContext'
 import { useFormModal } from '../hooks/useFormModal'
 import { Modal } from './ui/Modal'
-import { USER_ROLES, USER_STATUS_OPTIONS } from '../constants/userManagement'
+import { USER_ROLES, USER_STATUS_OPTION_KEYS } from '../constants/userManagement'
 import { notifySuccess, TOAST_MESSAGES } from '../utils/toastNotifications'
 import { t } from '@/i18n'
 
@@ -168,9 +168,9 @@ export default function EditUserModal({
             }
             className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
           >
-            {USER_STATUS_OPTIONS.map(({ value, label }) => (
+            {USER_STATUS_OPTION_KEYS.map(({ value, labelKey }) => (
               <option key={String(value)} value={value ? 'active' : 'inactive'} className="bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream">
-                {label}
+                {t(labelKey)}
               </option>
             ))}
           </select>

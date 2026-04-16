@@ -11353,5 +11353,20 @@
         "contactSupport": "If you're still having trouble, we're here to help! Stop by the library and we'll sort it out together."
       }
     }
+  },
+  "userManagement": {
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "rolePatron": "Library patron with basic account privileges",
+    "roleStaff": "Library staff member with operational access",
+    "roleAdmin": "Administrator with elevated permissions",
+    "roleSuperAdmin": "Super administrator with full system access",
+    "sortName": "Name",
+    "sortEmail": "Email",
+    "sortRole": "Role",
+    "sortDateCreated": "Date Created",
+    "sortLastLogin": "Last Login",
+    "sortAscending": "Ascending",
+    "sortDescending": "Descending"
   }
 }
