@@ -8,7 +8,7 @@ export default function DemoBanner() {
   if (dismissed) return null
 
   return (
-    <div className="bg-[#C88080]/10 border-b border-[#C88080]/20">
+    <div className="bg-[#F5E0E0] dark:bg-[#3D2A2A] border-b border-[#C88080]/20">
       <div className="max-w-7xl mx-auto px-4 py-3">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
