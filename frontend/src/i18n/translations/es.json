@@ -11427,5 +11427,20 @@
         "contactSupport": "Si sigues teniendo problemas, ¡estamos aquí para ayudar! Pasa por la biblioteca y lo resolveremos juntos."
       }
     }
+  },
+  "userManagement": {
+    "statusActive": "Activo",
+    "statusInactive": "Inactivo",
+    "rolePatron": "Usuario de la biblioteca con privilegios básicos de cuenta",
+    "roleStaff": "Personal de la biblioteca con acceso operativo",
+    "roleAdmin": "Administrador con permisos elevados",
+    "roleSuperAdmin": "Superadministrador con acceso completo al sistema",
+    "sortName": "Nombre",
+    "sortEmail": "Correo electrónico",
+    "sortRole": "Rol",
+    "sortDateCreated": "Fecha de creación",
+    "sortLastLogin": "Último acceso",
+    "sortAscending": "Ascendente",
+    "sortDescending": "Descendente"
   }
 }
