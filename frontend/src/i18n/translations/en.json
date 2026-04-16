@@ -992,7 +992,13 @@
     "moreOptions": "More options",
     "multiResultNextStep": "Use filters or open an item for details.",
     "new": "New",
-    "newArrivals": "New Arrivals",
+    "newArrivals": {
+      "label": "New Arrivals",
+      "titleWeek": "New this week",
+      "titleMonth": "New this month",
+      "subtitle": "Recently added to the collection",
+      "ariaLabel": "New arrivals"
+    },
     "newArrivalsFilter": "Show only new arrivals (last 30 days)",
     "noFilterMatches": "No matches for your current filters. Clear one filter or try a broader keyword.",
     "noMatchFilters": "No items matched your current filters.",
@@ -1206,6 +1212,18 @@
       "strategyAuthorDesc": "Match by same author only",
       "strategyType": "By Type",
       "strategyTypeDesc": "Match by item type only"
+    },
+    "surprise": {
+      "button": "Surprise me",
+      "buttonAriaLabel": "Pick a random item from the catalog",
+      "noMatch": "Nothing matched your filters. Try broadening them.",
+      "loading": "Finding something for you..."
+    },
+    "staffPicks": {
+      "title": "Staff picks",
+      "subtitle": "Hand-picked by our librarians",
+      "ariaLabel": "Staff picks",
+      "attribution": "-- {{name}}"
     }
   },
   "catalogItem": {
