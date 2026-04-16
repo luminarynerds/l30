@@ -133,17 +133,22 @@ export default function DemoDashboardPage(): React.ReactElement {
   usePageTitle('Demo Dashboard')
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token') || localStorage.getItem('demo_token') || ''
+  const staticMode = !token
 
   const [libraryName, setLibraryName] = useState(localStorage.getItem('demo_library_name') || 'Your Library')
   const [daysRemaining, setDaysRemaining] = useState(7)
   const [features, setFeatures] = useState<DemoFeatures>({})
-  const [expandedTiers, setExpandedTiers] = useState<Set<string>>(new Set(['essentials']))
+  const [expandedTiers, setExpandedTiers] = useState<Set<string>>(new Set(token ? ['essentials'] : TIERS.map(t => t.id)))
   const [loading, setLoading] = useState(true)
   const [togglingFeature, setTogglingFeature] = useState<string | null>(null)
 
-  // Load features from API
+  // Load features from API (skip in static mode)
   useEffect(() => {
-    if (!token) return
+    if (!token) {
+      setLibraryName('L/30 Community Library')
+      setLoading(false)
+      return
+    }
     getDemoFeatures(token)
       .then(data => {
         setFeatures(data.feature_flags)
@@ -203,8 +208,8 @@ export default function DemoDashboardPage(): React.ReactElement {
     }
   }
 
-  const isTierEnabled = (tierId: string) => features[tierId]?.enabled ?? (tierId === 'essentials')
-  const isFeatureEnabled = (tierId: string, featureId: string) => features[tierId]?.features?.[featureId] ?? (tierId === 'essentials')
+  const isTierEnabled = (tierId: string) => staticMode ? true : (features[tierId]?.enabled ?? (tierId === 'essentials'))
+  const isFeatureEnabled = (tierId: string, featureId: string) => staticMode ? true : (features[tierId]?.features?.[featureId] ?? (tierId === 'essentials'))
 
   const tierActiveCount = (tier: Tier) =>
     tier.features.filter(f => isFeatureEnabled(tier.id, f.id)).length
@@ -222,32 +227,36 @@ export default function DemoDashboardPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen pb-20">
-      {/* Demo Banner */}
-      <div className="bg-[#C88080]/10 border-b border-[#C88080]/20">
-        <div className="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm">
-            <Clock className="w-4 h-4 text-[#C88080]" aria-hidden="true" />
-            <span className="text-lsc-dark dark:text-lsc-cream">
-              Demo — <strong>{daysRemaining} days remaining</strong>
-            </span>
+      {/* Demo Banner — only shown with active demo token */}
+      {!staticMode && (
+        <div className="bg-[#C88080]/10 border-b border-[#C88080]/20">
+          <div className="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm">
+              <Clock className="w-4 h-4 text-[#C88080]" aria-hidden="true" />
+              <span className="text-lsc-dark dark:text-lsc-cream">
+                Demo — <strong>{daysRemaining} days remaining</strong>
+              </span>
+            </div>
+            <a
+              href={`mailto:${CONTACT_EMAIL}?subject=L30 Demo Inquiry`}
+              className="flex items-center gap-1.5 text-sm text-[#C88080] hover:text-[#B87070] transition-colors font-medium min-h-[44px] px-2"
+            >
+              <Mail className="w-4 h-4" aria-hidden="true" />
+              Talk to us
+            </a>
           </div>
-          <a
-            href={`mailto:${CONTACT_EMAIL}?subject=L30 Demo Inquiry`}
-            className="flex items-center gap-1.5 text-sm text-[#C88080] hover:text-[#B87070] transition-colors font-medium min-h-[44px] px-2"
-          >
-            <Mail className="w-4 h-4" aria-hidden="true" />
-            Talk to us
-          </a>
         </div>
-      </div>
+      )}
 
       {/* Welcome */}
       <div className="max-w-5xl mx-auto px-4 pt-8 pb-6">
         <h1 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream mb-2">
-          Welcome to {libraryName}
+          {staticMode ? 'Everything your library needs' : `Welcome to ${libraryName}`}
         </h1>
         <p className="text-earth-600 dark:text-earth-400">
-          Your essentials are ready — explore at your own pace.
+          {staticMode
+            ? 'Catalog, circulation, digital lending, events, staff tools, and more. All open source.'
+            : 'Your essentials are ready \u2014 explore at your own pace.'}
         </p>
       </div>
 
@@ -308,7 +317,7 @@ export default function DemoDashboardPage(): React.ReactElement {
                     {activeInTier} of {tier.features.length}
                   </span>
 
-                  {tier.locked ? (
+                  {!staticMode && (tier.locked ? (
                     <div className="flex items-center gap-1 text-earth-600">
                       <Lock className="w-4 h-4" aria-hidden="true" />
                     </div>
@@ -318,7 +327,7 @@ export default function DemoDashboardPage(): React.ReactElement {
                       onChange={() => toggleTier(tier.id, !enabled)}
                       disabled={isToggling}
                     />
-                  )}
+                  ))}
 
                   <button
                     onClick={() => toggleExpanded(tier.id)}
@@ -381,7 +390,7 @@ export default function DemoDashboardPage(): React.ReactElement {
                           </p>
                         </div>
 
-                        {!tier.locked && (
+                        {!staticMode && !tier.locked && (
                           <ToggleSwitch
                             enabled={fEnabled}
                             onChange={() => toggleFeature(tier.id, feature.id, !fEnabled)}
@@ -399,7 +408,7 @@ export default function DemoDashboardPage(): React.ReactElement {
       </div>
 
       {/* Bottom Status Bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700 z-40">
+      {!staticMode && <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700 z-40">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -425,7 +434,7 @@ export default function DemoDashboardPage(): React.ReactElement {
             </div>
           )}
         </div>
-      </div>
+      </div>}
     </div>
   )
 }
