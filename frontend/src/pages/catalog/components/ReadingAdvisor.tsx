@@ -1,41 +1,40 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Sparkles, ArrowRight, RotateCcw, CircleCheck } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { Sparkles, ArrowRight, RotateCcw, CircleCheck, Loader2 } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
-
-const CATALOG_ITEMS = [
-  { id: 1, title: 'The Ministry of Time', author: 'Kaliane Bradley', type: 'book', pages: 368, mood: ['Mind-bending', 'Hopeful'] },
-  { id: 2, title: 'All Fours', author: 'Miranda July', type: 'book', pages: 320, mood: ['Intense', 'Personal'] },
-  { id: 3, title: 'The Serviceberry', author: 'Robin Wall Kimmerer', type: 'book', pages: 160, mood: ['Calm', 'Gentle'] },
-  { id: 4, title: 'Unmasking Autism', author: 'Devon Price', type: 'book', pages: 288, mood: ['Personal', 'Hopeful'] },
-  { id: 5, title: 'A Different Kind of Normal', author: 'Abigail Balfe', type: 'book', pages: 256, mood: ['Personal', 'Hopeful'] },
-  { id: 6, title: 'The Women', author: 'Kristin Hannah', type: 'book', pages: 480, mood: ['Intense', 'Fast-paced'] },
-  { id: 7, title: 'The Housemaid', author: 'Freida McFadden', type: 'book', pages: 336, mood: ['Intense', 'Dark'] },
-  { id: 8, title: 'Tomorrow, and Tomorrow, and Tomorrow', author: 'Gabrielle Zevin', type: 'audiobook', pages: null, mood: ['Hopeful', 'Mind-bending'] },
-  { id: 9, title: 'Demon Copperhead', author: 'Barbara Kingsolver', type: 'audiobook', pages: null, mood: ['Intense', 'Personal'] },
-  { id: 10, title: 'The Anxious Generation', author: 'Jonathan Haidt', type: 'book', pages: 400, mood: ['Personal', 'Intense'] },
-  { id: 11, title: 'The Wager', author: 'David Grann', type: 'book', pages: 352, mood: ['Fast-paced', 'Intense'] },
-  { id: 12, title: 'Gender Queer', author: 'Maia Kobabe', type: 'book', pages: 240, mood: ['Personal', 'Hopeful'] },
-  { id: 13, title: 'The Magic Fish', author: 'Trung Le Nguyen', type: 'book', pages: 224, mood: ['Gentle', 'Hopeful'] },
-  { id: 14, title: 'Everything Everywhere All at Once', author: 'Daniel Kwan', type: 'dvd', pages: null, mood: ['Mind-bending', 'Funny'] },
-  { id: 15, title: 'Autism in Love', author: null, type: 'dvd', pages: null, mood: ['Calm', 'Personal'] },
-  { id: 16, title: 'The Strangest Thing', author: 'Tessa McWatt', type: 'book', pages: null, mood: ['Mind-bending'] },
-  { id: 17, title: 'A Kind of Spark', author: 'Elle McNicoll', type: 'book', pages: 240, mood: ['Gentle', 'Hopeful'] },
-  { id: 18, title: 'The Poet X', author: 'Elizabeth Acevedo', type: 'book', pages: 357, mood: ['Intense', 'Hopeful'] },
-  { id: 19, title: 'The Pull of the Stars', author: 'Emma Donoghue', type: 'book', pages: 304, mood: ['Intense', 'Dark'] },
-  { id: 20, title: 'The Marrow Thieves', author: 'Cherie Dimaline', type: 'book', pages: null, mood: ['Dark', 'Hopeful'] },
-  { id: 21, title: 'How to Keep House While Drowning', author: 'KC Davis', type: 'book', pages: 176, mood: ['Gentle', 'Calm'] },
-  { id: 22, title: 'The Carrying', author: 'Ada Limón', type: 'book', pages: 112, mood: ['Calm', 'Personal'] },
-  { id: 23, title: 'The Age of AI', author: 'Henry Kissinger', type: 'book', pages: 272, mood: ['Mind-bending'] },
-  { id: 24, title: 'Salt, Fat, Acid, Heat', author: 'Samin Nosrat', type: 'book', pages: 480, mood: ['Gentle', 'Funny'] },
-  { id: 25, title: 'Wingspan', author: null, type: 'game', pages: null, mood: ['Calm', 'Gentle'] },
-]
+import { searchCatalog, type CatalogItem } from '@/api/api'
+import { catalogItemLink } from '../utils/catalogHelpers'
 
 type Step = 'time' | 'mood' | 'format' | 'results'
 type TimeChoice = 'short' | 'medium' | 'long' | 'any'
 type MoodChoice = 'calm' | 'intense' | 'hopeful' | 'funny' | 'any'
 type FormatChoice = 'book' | 'audio' | 'visual' | 'any'
+
+const MOOD_KEYWORDS: Record<Exclude<MoodChoice, 'any'>, string> = {
+  calm: 'gentle wellness mindfulness',
+  intense: 'thriller suspense mystery',
+  hopeful: 'inspirational hope uplifting',
+  funny: 'humor comedy',
+}
+
+const FORMAT_TYPES: Record<Exclude<FormatChoice, 'any'>, string[]> = {
+  book: ['book'],
+  audio: ['audiobook', 'cd'],
+  visual: ['dvd', 'bluray', 'game'],
+}
+
+function filterByTime(items: CatalogItem[], time: TimeChoice): CatalogItem[] {
+  if (time === 'any') return items
+  return items.filter((item) => {
+    const pages = item.page_count
+    if (!pages) return false
+    if (time === 'short') return pages < 200
+    if (time === 'medium') return pages >= 200 && pages <= 350
+    return pages > 350
+  })
+}
 
 export default function ReadingAdvisor() {
   const { t } = useTranslation()
@@ -52,27 +51,30 @@ export default function ReadingAdvisor() {
     setFormat(null)
   }
 
-  const getResults = () => {
-    return CATALOG_ITEMS.filter(item => {
-      // Time filter
-      if (time === 'short' && item.pages && item.pages > 200) return false
-      if (time === 'medium' && item.pages && (item.pages < 200 || item.pages > 350)) return false
-      if (time === 'long' && item.pages && item.pages < 350) return false
-
-      // Mood filter
-      if (mood === 'calm' && !item.mood.some(m => ['Calm', 'Gentle'].includes(m))) return false
-      if (mood === 'intense' && !item.mood.some(m => ['Intense', 'Fast-paced', 'Dark'].includes(m))) return false
-      if (mood === 'hopeful' && !item.mood.includes('Hopeful')) return false
-      if (mood === 'funny' && !item.mood.some(m => ['Funny', 'Mind-bending'].includes(m))) return false
-
-      // Format filter
-      if (format === 'book' && item.type !== 'book') return false
-      if (format === 'audio' && item.type !== 'audiobook') return false
-      if (format === 'visual' && !['dvd', 'game'].includes(item.type)) return false
-
-      return true
-    }).slice(0, 4)
-  }
+  const { data, isLoading } = useQuery({
+    queryKey: ['reading-advisor', time, mood, format],
+    queryFn: async () => {
+      const query = mood && mood !== 'any' ? MOOD_KEYWORDS[mood] : undefined
+      const itemTypes = format && format !== 'any' ? FORMAT_TYPES[format] : undefined
+      const params: Record<string, string | number> = {
+        query: query || '',
+        status: 'available',
+        per_page: 20,
+      }
+      if (itemTypes?.[0]) params.item_type = itemTypes[0]
+      const res = await searchCatalog(params as any)
+      let items = res.items
+      if (itemTypes && itemTypes.length > 1) {
+        items = items.filter((i) => itemTypes.includes(i.item_type))
+      }
+      if (time) {
+        items = filterByTime(items, time)
+      }
+      return items.slice(0, 4)
+    },
+    enabled: step === 'results' && !!time && !!mood && !!format,
+    staleTime: 60_000,
+  })
 
   if (!isOpen) {
     return (
@@ -172,56 +174,60 @@ export default function ReadingAdvisor() {
       {step === 'results' && (
         <div>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('catalog.advisor.picksForYou')}</p>
-          {(() => {
-            const results = getResults()
-            if (results.length === 0) {
-              return (
-                <div className="text-center py-4">
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
-                    {t('catalog.advisor.noExactMatches')}
-                  </p>
-                  <button onClick={reset} className="text-sm text-purple-600 dark:text-purple-400 font-semibold hover:underline">
-                    {t('catalog.advisor.startOver')}
-                  </button>
-                </div>
-              )
-            }
-            return (
-              <div className="space-y-2">
-                {results.map(item => (
-                  <div key={item.id} className="relative">
-                    <Link
-                      to={`/catalog/${item.id}`}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-purple-300 dark:hover:border-purple-700 transition-colors"
-                    >
-                      <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
-                        {item.author && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{item.author}</p>}
-                      </div>
-                      <div className="flex gap-1 flex-shrink-0">
-                        {item.mood.slice(0, 2).map(m => (
-                          <span key={m} className="text-[10px] px-1.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-500 dark:text-purple-400">
-                            {m}
-                          </span>
-                        ))}
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 flex-shrink-0" aria-hidden="true" />
-                    </Link>
-                    <div className="absolute right-12 top-1/2 -translate-y-1/2">
-                      <ShelfBookmark catalogItemId={item.id} />
+
+          {isLoading && (
+            <div className="flex items-center gap-3 py-6 justify-center">
+              <Loader2 className="w-5 h-5 text-purple-500 motion-safe:animate-spin" aria-hidden="true" />
+              <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('catalog.advisor.finding')}</span>
+            </div>
+          )}
+
+          {!isLoading && data && data.length === 0 && (
+            <div className="text-center py-4">
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">
+                {t('catalog.advisor.noExactMatches')}
+              </p>
+              <button onClick={reset} className="text-sm text-purple-600 dark:text-purple-400 font-semibold hover:underline">
+                {t('catalog.advisor.startOver')}
+              </button>
+            </div>
+          )}
+
+          {!isLoading && data && data.length > 0 && (
+            <div className="space-y-2">
+              {data.map(item => (
+                <div key={item.id} className="relative">
+                  <Link
+                    to={catalogItemLink(item.id, item.title)}
+                    className="flex items-center gap-3 p-3 rounded-xl bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-purple-300 dark:hover:border-purple-700 transition-colors"
+                  >
+                    <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
+                      {item.author && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{item.author}</p>}
                     </div>
+                    <div className="flex gap-1 flex-shrink-0">
+                      {item.subjects?.split(',').slice(0, 2).map(s => s.trim()).filter(Boolean).map(s => (
+                        <span key={s} className="text-[10px] px-1.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-500 dark:text-purple-400">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/60 flex-shrink-0" aria-hidden="true" />
+                  </Link>
+                  <div className="absolute right-12 top-1/2 -translate-y-1/2">
+                    <ShelfBookmark catalogItemId={item.id} />
                   </div>
-                ))}
-                <div className="flex gap-3 mt-3">
-                  <button onClick={reset} className="flex items-center gap-1 text-sm text-purple-600 dark:text-purple-400 font-semibold hover:underline">
-                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                    {t('catalog.advisor.tryAgain')}
-                  </button>
                 </div>
+              ))}
+              <div className="flex gap-3 mt-3">
+                <button onClick={reset} className="flex items-center gap-1 text-sm text-purple-600 dark:text-purple-400 font-semibold hover:underline">
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  {t('catalog.advisor.tryAgain')}
+                </button>
               </div>
-            )
-          })()}
+            </div>
+          )}
         </div>
       )}
     </div>

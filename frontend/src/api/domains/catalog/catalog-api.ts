@@ -130,6 +130,7 @@ export interface CatalogItem {
   category?: string | null
   language?: string | null
   pages?: number | null
+  content_notes?: string | null
 }
 
 // ==================== Suggestion Types ====================

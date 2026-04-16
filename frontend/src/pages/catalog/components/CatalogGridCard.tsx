@@ -5,11 +5,13 @@ import { type CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
+import { FORMAT_ICONS } from './CatalogListCard'
 import {
   statusColor,
   statusLabel,
   statusIcon,
   catalogItemLink,
+  FORMAT_LABELS,
 } from '../utils/catalogHelpers'
 import { getMoodTags } from '../utils/catalogItemUtils'
 import { SHELF_TOP_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
@@ -68,6 +70,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
   return (
     <Link
       to={catalogItemLink(item.id, item.title, source)}
+      state={{ fromCatalog: true }}
       className={clsx(
         'block rounded-xl transition-all duration-150',
         'hover:-translate-y-0.5 hover:shadow-lg',
@@ -134,6 +137,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus }: Cata
           {item.author}
         </p>
       )}
+      <div className="flex items-center gap-1 mt-0.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
+        <span>{FORMAT_LABELS[item.item_type] || item.item_type}</span>
+        {item.is_large_print && <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">(LP)</span>}
+      </div>
       {moods.length > 0 && (
         <p className="text-[10px] text-purple-500 dark:text-purple-400 truncate mt-0.5" title={moods.join(' · ')}>
           {moods.join(' · ')}
