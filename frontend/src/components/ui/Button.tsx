@@ -8,13 +8,14 @@
 import React from 'react'
 import { clsx } from '@/utils/helpers'
 import { Loader2 } from 'lucide-react'
-import { BUTTON_LOADING_MESSAGES } from '@/constants/brandMessages'
+import { BUTTON_LOADING_MESSAGE_KEYS, getButtonLoadingTextKey } from '@/constants/brandMessages'
+import { useTranslation } from '@/i18n/I18nContext'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger' | 'default' | 'outline' | 'ghost'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 /** Action types for contextual loading messages */
-export type ButtonLoadingAction = keyof typeof BUTTON_LOADING_MESSAGES
+export type ButtonLoadingAction = keyof typeof BUTTON_LOADING_MESSAGE_KEYS
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
@@ -61,8 +62,9 @@ export function Button({
   disabled,
   ...props
 }: ButtonProps): React.ReactElement {
+  const { t } = useTranslation()
   // Get the appropriate loading text
-  const displayLoadingText = loadingText ?? BUTTON_LOADING_MESSAGES[loadingAction] ?? BUTTON_LOADING_MESSAGES.default
+  const displayLoadingText = loadingText ?? t(getButtonLoadingTextKey(loadingAction))
 
   return (
     <button

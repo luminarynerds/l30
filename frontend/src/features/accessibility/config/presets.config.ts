@@ -171,6 +171,7 @@ export const SCREEN_READER_PRESET: AccessibilityPreset = {
     numberedLists: true,
     focusMode: false,
     blinders: false,
+    preferPagination: true,
   },
   tags: ['screen-reader', 'blind', 'assistive', 'voiceover', 'nvda', 'jaws'],
 };

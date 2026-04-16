@@ -15,7 +15,7 @@ import { EventCardSkeletonList } from '@/components/skeletons/EventCardSkeleton'
 import { useEventPersonalization } from '@/hooks/useEventPersonalization'
 import { MyEventsSection, SavedEventsSection, RecommendedEventsSection, EventPreferencesModal } from '@/components/events'
 import toast from 'react-hot-toast'
-import { EMPTY_STATE_MESSAGES, getRandomLoadingMessage } from '@/constants/brandMessages'
+import { EMPTY_STATE_KEYS, getRandomLoadingMessageKey } from '@/constants/brandMessages'
 import { groupEventsBySeries } from '@/pages/events/utils/eventsPageUtils'
 import { useEventsPageState } from '@/pages/events/hooks/useEventsPageState'
 import ViewToggle from './ViewToggle'
@@ -310,7 +310,7 @@ export default function EventsPage(): React.ReactElement {
 
       {isLoading && (
         <div className="space-y-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{getRandomLoadingMessage()}</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t(getRandomLoadingMessageKey())}</p>
           <EventCardSkeletonList count={5} />
         </div>
       )}
@@ -416,13 +416,13 @@ export default function EventsPage(): React.ReactElement {
           <Calendar aria-hidden="true" className="w-20 h-20 mx-auto mb-6 text-lsc-orange/70 dark:text-lsc-orange-light/60" />
           <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
             {Object.keys(filters).length > 0 || showPastEvents
-              ? EMPTY_STATE_MESSAGES.events.noEvents.message
-              : EMPTY_STATE_MESSAGES.events.noUpcoming.message}
+              ? t(EMPTY_STATE_KEYS.events.noEvents.message)
+              : t(EMPTY_STATE_KEYS.events.noUpcoming.message)}
           </h3>
           <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 max-w-md mx-auto mb-6 leading-relaxed">
             {Object.keys(filters).length > 0 || showPastEvents
-              ? EMPTY_STATE_MESSAGES.events.noEvents.suggestion
-              : EMPTY_STATE_MESSAGES.events.noUpcoming.suggestion}
+              ? t(EMPTY_STATE_KEYS.events.noEvents.suggestion)
+              : t(EMPTY_STATE_KEYS.events.noUpcoming.suggestion)}
           </p>
           {(Object.keys(filters).length > 0 || showPastEvents) && (
             <button
@@ -431,9 +431,9 @@ export default function EventsPage(): React.ReactElement {
                 setShowPastEvents(false)
               }}
               className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange-dark active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 shadow-sm hover:shadow-md touch-manipulation"
-              aria-label={EMPTY_STATE_MESSAGES.events.noEvents.ctaText}
+              aria-label="Clear filters"
             >
-              {EMPTY_STATE_MESSAGES.events.noEvents.ctaText}
+              Clear filters
             </button>
           )}
         </div>

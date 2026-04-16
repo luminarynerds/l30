@@ -9,7 +9,7 @@ import { useAuth } from '../contexts/AuthContext'
 import api from '../api/api'
 import toast from 'react-hot-toast'
 import { clsx } from '../utils/helpers'
-import { EMPTY_STATE_MESSAGES } from '../constants/brandMessages'
+import { EMPTY_STATE_KEYS } from '../constants/brandMessages'
 import { Button } from '@/components/ui/Button'
 import { useTranslation } from '@/i18n'
 import { NotificationsFiltersBar } from '../components/notifications/NotificationsFiltersBar'
@@ -436,19 +436,19 @@ export default function NotificationsPage(): React.ReactElement {
               <Bell className="w-16 h-16 text-lsc-dark/10 dark:text-lsc-cream/10 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                 {typeFilter !== 'all' || readFilter !== 'all'
-                  ? EMPTY_STATE_MESSAGES.notifications.noNotificationsWithFilters.message
-                  : EMPTY_STATE_MESSAGES.notifications.noNotifications.message}
+                  ? t(EMPTY_STATE_KEYS.notifications.noNotificationsWithFilters.message)
+                  : t(EMPTY_STATE_KEYS.notifications.noNotifications.message)}
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 max-w-sm mx-auto leading-relaxed">
                 {typeFilter !== 'all' || readFilter !== 'all'
-                  ? EMPTY_STATE_MESSAGES.notifications.noNotificationsWithFilters.suggestion
-                  : EMPTY_STATE_MESSAGES.notifications.noNotifications.suggestion}
+                  ? t(EMPTY_STATE_KEYS.notifications.noNotificationsWithFilters.suggestion)
+                  : t(EMPTY_STATE_KEYS.notifications.noNotifications.suggestion)}
               </p>
               {(typeFilter !== 'all' || readFilter !== 'all') && (
                 <Button variant="primary"
                   onClick={() => { setTypeFilter('all'); setReadFilter('all'); }}
                 >
-                  {EMPTY_STATE_MESSAGES.notifications.noNotificationsWithFilters.ctaText}
+                  Clear filters
                 </Button>
               )}
             </div>

@@ -1,492 +1,385 @@
 /**
- * Brand Messages Constants
+ * Brand Messages Constants — i18n Key Exports
  *
- * Standardized loading and empty state messages that reflect the L/30 Community Library
- * brand voice: warm, community-focused, playfully humorous, inclusive,
- * and neurodivergent-aware.
+ * This file exports translation keys (not raw strings) for the L30 brand voice.
+ * Consumers call t(key) to get the translated string at render time.
  *
- * Guidelines:
- * - Use "we" language to foster community connection
- * - Be encouraging without being over-the-top
- * - Provide helpful next actions in empty states
- * - Keep messages concise but friendly
+ * All actual strings live in i18n/translations/{en,es,fr}.json under "brand.*"
  */
 
 // ============================================================================
-// LOADING MESSAGES
+// LOADING MESSAGE KEYS
 // ============================================================================
 
-/**
- * General loading messages - randomly selected for variety
- * These are friendly, non-anxiety-inducing messages for when content is loading
- */
-export const LOADING_MESSAGES = [
-  'Getting that ready for you...',
-  'One moment...',
-  'Almost there...',
-  'Loading things up...',
-  'Just a sec...',
-  'On it...',
+export const LOADING_MESSAGE_KEYS = [
+  "brand.loading.general.0",
+  "brand.loading.general.1",
+  "brand.loading.general.2",
+  "brand.loading.general.3",
+  "brand.loading.general.4",
+  "brand.loading.general.5",
 ] as const
 
-/**
- * Page-specific loading messages for full-page loading states
- */
-export const PAGE_LOADING_MESSAGES = {
-  catalog: 'Finding what you\'re looking for...',
-  events: 'Loading upcoming happenings...',
-  notifications: 'Checking for updates...',
-  account: 'Getting your info...',
-  default: 'Loading page content...',
+export const PAGE_LOADING_MESSAGE_KEYS = {
+  catalog: "brand.loading.catalog",
+  events: "brand.loading.events",
+  notifications: "brand.loading.notifications",
+  account: "brand.loading.account",
+  default: "brand.loading.default",
 } as const
 
-/**
- * Button loading text for different action contexts
- */
-export const BUTTON_LOADING_MESSAGES = {
-  save: 'Saving...',
-  submit: 'Sending...',
-  register: 'Signing you up...',
-  search: 'Searching...',
-  delete: 'Removing...',
-  update: 'Updating...',
-  load: 'Loading...',
-  default: 'Working on it...',
+export const BUTTON_LOADING_MESSAGE_KEYS = {
+  save: "brand.buttonLoading.save",
+  submit: "brand.buttonLoading.submit",
+  register: "brand.buttonLoading.register",
+  search: "brand.buttonLoading.search",
+  delete: "brand.buttonLoading.delete",
+  update: "brand.buttonLoading.update",
+  load: "brand.buttonLoading.load",
+  default: "brand.buttonLoading.default",
 } as const
 
 // ============================================================================
-// EMPTY STATE MESSAGES
+// EMPTY STATE KEYS
 // ============================================================================
 
-/**
- * Empty state configuration type
- */
-export interface EmptyStateMessage {
-  /** The main message to display */
-  message: string
-  /** A helpful action suggestion */
-  suggestion: string
-  /** Optional call-to-action button text */
-  ctaText?: string
-  /** Optional link for the CTA */
-  ctaLink?: string
-}
-
-/**
- * Empty state messages organized by context
- * Each includes a friendly message and a helpful next action
- */
-export const EMPTY_STATE_MESSAGES = {
-  // Catalog & Search
+export const EMPTY_STATE_KEYS = {
   catalog: {
     noResults: {
-      message: 'We couldn\'t find anything matching that search.',
-      suggestion: 'Try different keywords or browse our catalog.',
-      ctaText: 'Clear filters',
+      message: "brand.emptyState.catalog.noResults.message",
+      suggestion: "brand.emptyState.catalog.noResults.suggestion",
     },
     noResultsWithFilters: {
-      message: 'No matches with those filters.',
-      suggestion: 'Try adjusting your search or removing some filters.',
-      ctaText: 'Clear filters',
+      message: "brand.emptyState.catalog.noResultsWithFilters.message",
+      suggestion: "brand.emptyState.catalog.noResultsWithFilters.suggestion",
     },
     initial: {
-      message: 'Ready to explore our collection!',
-      suggestion: 'Enter a search term or use filters to find items.',
+      message: "brand.emptyState.catalog.initial.message",
+      suggestion: "brand.emptyState.catalog.initial.suggestion",
     },
   },
-
-  // Events
   events: {
     noEvents: {
-      message: 'No events match your current filters.',
-      suggestion: 'Try adjusting your filters or check back soon for new events.',
-      ctaText: 'Clear filters',
+      message: "brand.emptyState.events.noEvents.message",
+      suggestion: "brand.emptyState.events.noEvents.suggestion",
     },
     noUpcoming: {
-      message: 'No upcoming events right now.',
-      suggestion: 'We\'re always planning new things! Check back soon or sign up for our newsletter.',
-      ctaText: 'Browse all events',
+      message: "brand.emptyState.events.noUpcoming.message",
+      suggestion: "brand.emptyState.events.noUpcoming.suggestion",
     },
     noPastEvents: {
-      message: 'No past events in the archive yet.',
-      suggestion: 'Past events will appear here after they\'ve happened.',
+      message: "brand.emptyState.events.noPastEvents.message",
+      suggestion: "brand.emptyState.events.noPastEvents.suggestion",
     },
     noSavedEvents: {
-      message: 'You haven\'t saved any events yet.',
-      suggestion: 'Tap the bookmark icon on events you\'re interested in to save them here.',
-      ctaText: 'Browse events',
-      ctaLink: '/events',
+      message: "brand.emptyState.events.noSavedEvents.message",
+      suggestion: "brand.emptyState.events.noSavedEvents.suggestion",
     },
     noRegistrations: {
-      message: 'You\'re not registered for any events yet.',
-      suggestion: 'Find something fun to join!',
-      ctaText: 'Explore events',
-      ctaLink: '/events',
+      message: "brand.emptyState.events.noRegistrations.message",
+      suggestion: "brand.emptyState.events.noRegistrations.suggestion",
     },
   },
-
-  // Notifications
   notifications: {
     noNotifications: {
-      message: 'All caught up!',
-      suggestion: 'We\'ll let you know when there\'s something that needs your attention.',
+      message: "brand.emptyState.notifications.noNotifications.message",
+      suggestion: "brand.emptyState.notifications.noNotifications.suggestion",
     },
     noNotificationsWithFilters: {
-      message: 'No notifications match those filters.',
-      suggestion: 'Try adjusting your filters to see more.',
-      ctaText: 'Clear filters',
+      message: "brand.emptyState.notifications.noNotificationsWithFilters.message",
+      suggestion: "brand.emptyState.notifications.noNotificationsWithFilters.suggestion",
     },
   },
-
-  // Account & Personal
   account: {
     noCheckouts: {
-      message: 'Nothing checked out right now.',
-      suggestion: 'Ready for your next read? We\'ve got plenty to choose from.',
-      ctaText: 'Browse catalog',
-      ctaLink: '/catalog',
+      message: "brand.emptyState.account.noCheckouts.message",
+      suggestion: "brand.emptyState.account.noCheckouts.suggestion",
     },
     noHolds: {
-      message: 'No holds at the moment.',
-      suggestion: 'Place a hold on items you want and we\'ll notify you when they\'re ready.',
-      ctaText: 'Search catalog',
-      ctaLink: '/catalog',
+      message: "brand.emptyState.account.noHolds.message",
+      suggestion: "brand.emptyState.account.noHolds.suggestion",
     },
     noHistory: {
-      message: 'Your reading history will appear here.',
-      suggestion: 'Check out some items and they\'ll show up in your history.',
+      message: "brand.emptyState.account.noHistory.message",
+      suggestion: "brand.emptyState.account.noHistory.suggestion",
     },
     noFavorites: {
-      message: 'No favorites saved yet.',
-      suggestion: 'Heart items you love to find them easily later.',
-      ctaText: 'Explore catalog',
-      ctaLink: '/catalog',
+      message: "brand.emptyState.account.noFavorites.message",
+      suggestion: "brand.emptyState.account.noFavorites.suggestion",
     },
     noLists: {
-      message: 'No reading lists yet.',
-      suggestion: 'Create a list to organize books you want to read or share with friends.',
-      ctaText: 'Create a list',
+      message: "brand.emptyState.account.noLists.message",
+      suggestion: "brand.emptyState.account.noLists.suggestion",
     },
   },
-
-  // Programs & Learning
   programs: {
     noPrograms: {
-      message: 'No programs match your search.',
-      suggestion: 'Try different keywords or browse all our programs.',
-      ctaText: 'View all programs',
+      message: "brand.emptyState.programs.noPrograms.message",
+      suggestion: "brand.emptyState.programs.noPrograms.suggestion",
     },
     noCourses: {
-      message: 'No courses found.',
-      suggestion: 'We\'re always adding new learning opportunities. Check back soon!',
+      message: "brand.emptyState.programs.noCourses.message",
+      suggestion: "brand.emptyState.programs.noCourses.suggestion",
     },
   },
-
-  // Community
   community: {
     noResources: {
-      message: 'No community resources found.',
-      suggestion: 'Try different search terms or browse by category.',
+      message: "brand.emptyState.community.noResources.message",
+      suggestion: "brand.emptyState.community.noResources.suggestion",
     },
     noAnnouncements: {
-      message: 'No announcements at the moment.',
-      suggestion: 'Check back for library news and updates.',
+      message: "brand.emptyState.community.noAnnouncements.message",
+      suggestion: "brand.emptyState.community.noAnnouncements.suggestion",
     },
   },
-
-  // Staff/Admin
   staff: {
     noResults: {
-      message: 'No results found.',
-      suggestion: 'Try adjusting your search criteria.',
+      message: "brand.emptyState.staff.noResults.message",
+      suggestion: "brand.emptyState.staff.noResults.suggestion",
     },
     noItems: {
-      message: 'Nothing here yet.',
-      suggestion: 'Items will appear here once added.',
+      message: "brand.emptyState.staff.noItems.message",
+      suggestion: "brand.emptyState.staff.noItems.suggestion",
     },
   },
-
-  // Generic fallback
   generic: {
     noResults: {
-      message: 'Nothing to show right now.',
-      suggestion: 'Try a different search or check back later.',
+      message: "brand.emptyState.generic.noResults.message",
+      suggestion: "brand.emptyState.generic.noResults.suggestion",
     },
     empty: {
-      message: 'This section is empty.',
-      suggestion: 'Content will appear here when available.',
+      message: "brand.emptyState.generic.empty.message",
+      suggestion: "brand.emptyState.generic.empty.suggestion",
     },
   },
 } as const
 
 // ============================================================================
-// HELPER FUNCTIONS
+// ERROR MESSAGE KEYS
 // ============================================================================
 
-/**
- * Get a random loading message for variety
- */
-export function getRandomLoadingMessage(): string {
-  const randomIndex = Math.floor(Math.random() * LOADING_MESSAGES.length)
-  return LOADING_MESSAGES[randomIndex] ?? 'Loading...'
-}
-
-/**
- * Get page-specific loading message
- */
-export function getPageLoadingMessage(page: keyof typeof PAGE_LOADING_MESSAGES): string {
-  return PAGE_LOADING_MESSAGES[page] || PAGE_LOADING_MESSAGES.default
-}
-
-/**
- * Get button loading text based on action type
- */
-export function getButtonLoadingText(action: keyof typeof BUTTON_LOADING_MESSAGES): string {
-  return BUTTON_LOADING_MESSAGES[action] || BUTTON_LOADING_MESSAGES.default
-}
-
-// ============================================================================
-// FRIENDLY RESULT MESSAGES (for search results)
-// ============================================================================
-
-/**
- * Generate a friendly message based on result count
- * These are the "gentle results messages" used in the catalog
- */
-export function getResultsMessage(total: number, hasFilters: boolean = false): string {
-  if (total === 0) {
-    return hasFilters
-      ? EMPTY_STATE_MESSAGES.catalog.noResultsWithFilters.message
-      : EMPTY_STATE_MESSAGES.catalog.noResults.message
-  }
-  if (total === 1) {
-    return 'Found exactly what you might be looking for!'
-  }
-  if (total <= 5) {
-    return `Found ${total} items that might interest you.`
-  }
-  if (total <= 20) {
-    return `Found some great options for you (${total} items).`
-  }
-  return 'Lots of options available! Browse at your own pace.'
-}
-
-// ============================================================================
-// ERROR MESSAGES
-// ============================================================================
-
-/**
- * User-friendly error messages for data loading and general errors
- */
-export const ERROR_MESSAGES = {
+export const ERROR_MESSAGE_KEYS = {
   loadFailed: {
-    title: 'Unable to load this right now',
-    message: 'This is usually a temporary issue. Try refreshing the page.',
-    suggestion: 'If the problem continues, please stop by the library for help.',
+    title: "brand.errors.loadFailed.title",
+    message: "brand.errors.loadFailed.message",
+    suggestion: "brand.errors.loadFailed.suggestion",
   },
   saveFailed: {
-    title: 'Couldn\'t save your changes',
-    message: 'We had trouble saving on our end.',
-    suggestion: 'Please try again. Your work hasn\'t been lost.',
+    title: "brand.errors.saveFailed.title",
+    message: "brand.errors.saveFailed.message",
+    suggestion: "brand.errors.saveFailed.suggestion",
   },
   networkError: {
-    title: 'Connection issue',
-    message: 'We\'re having trouble connecting.',
-    suggestion: 'Check your internet connection and try again.',
+    title: "brand.errors.network.title",
+    message: "brand.errors.network.message",
+    suggestion: "brand.errors.network.suggestion",
   },
   notFound: {
-    title: 'Page not found',
-    message: 'We couldn\'t find what you were looking for.',
-    suggestion: 'The page may have moved or no longer exists.',
+    title: "brand.errors.notFound.title",
+    message: "brand.errors.notFound.message",
+    suggestion: "brand.errors.notFound.suggestion",
   },
 } as const
 
 // ============================================================================
-// BRAND ERROR MESSAGES (Detailed, warm, community-focused)
+// BRAND ERROR MESSAGE KEYS
 // ============================================================================
 
-/**
- * Comprehensive brand-consistent error messages
- *
- * Brand voice: warm, community-focused, supportive, and helpful
- * Guidelines:
- * - Be encouraging, not blaming
- * - Provide clear next steps
- * - Use "we" language where appropriate
- * - Be specific about what went wrong
- * - Maintain a friendly tone without being dismissive
- */
-export const BRAND_ERROR_MESSAGES = {
-  // Network and connectivity errors
+export const BRAND_ERROR_MESSAGE_KEYS = {
   network: {
-    offline: "It looks like we've lost our connection. Here's what you can try:\n1. Check that your WiFi or internet is connected\n2. Refresh the page\n3. Wait a moment and try again\n\nIf you're still having trouble, stop by the library — we're happy to help!",
-    timeout: "This is taking longer than expected. The library's servers might be busy right now. Would you mind trying again in a moment?",
-    serverUnavailable: "Our system is taking a quick break right now. We're working on it! Please try again in a few minutes.",
+    offline: "brand.brandErrors.network.offline",
+    timeout: "brand.brandErrors.network.timeout",
+    serverUnavailable: "brand.brandErrors.network.serverUnavailable",
   },
-
-  // Authentication errors
   auth: {
-    loginFailed: "Hmm, we couldn't find that combination. Double-check your email and password? If you've forgotten your password, the 'Forgot Password' link can help you get back in.",
-    cardLoginFailed: "We couldn't match that library card and PIN. Take a moment to double-check both - your card number starts with L30 followed by 6 digits (like L30123456).",
-    registrationFailed: "We weren't able to create your account just yet. This usually happens when:\n- The email address is already in use\n- The password doesn't meet our requirements\n- There's a connection hiccup\n\nGive it another try, and if it's still not working, stop by the library — we're here to help.",
-    sessionExpired: "Your session has timed out for security. No worries - just sign in again and you'll be right back where you were!",
-    accountLocked: "For your security, we've temporarily locked this account after several login attempts. You can try again in 30 minutes, or stop by the library and we'll help sort it out.",
-    rateLimited: "Whoa, that's a lot of attempts! Let's take a 5-minute breather, then try again. If you're having trouble remembering your password, the 'Forgot Password' link is there for you.",
-    invalidCredentials: "Hmm, we couldn't find that combination. Double-check your email and password? If you've forgotten your password, the 'Forgot Password' link can help you get back in.",
+    loginFailed: "brand.brandErrors.auth.loginFailed",
+    cardLoginFailed: "brand.brandErrors.auth.cardLoginFailed",
+    registrationFailed: "brand.brandErrors.auth.registrationFailed",
+    sessionExpired: "brand.brandErrors.auth.sessionExpired",
+    accountLocked: "brand.brandErrors.auth.accountLocked",
+    rateLimited: "brand.brandErrors.auth.rateLimited",
+    invalidCredentials: "brand.brandErrors.auth.invalidCredentials",
   },
-
-  // Action errors
   actions: {
-    saveFailed: "We couldn't save your changes just now. Your work isn't lost - try saving again in a moment.",
-    deleteFailed: "We couldn't complete that deletion. Please try again.",
-    updateFailed: "Those changes didn't go through. Mind trying again?",
-    submitFailed: "We couldn't submit that just yet. Please check your connection and try again.",
-    sendFailed: "Your message couldn't be sent right now. Please try again in a moment.",
-    loadFailed: "We're having a little trouble loading this right now. Give it another try, or check back in a moment.",
+    saveFailed: "brand.brandErrors.actions.saveFailed",
+    deleteFailed: "brand.brandErrors.actions.deleteFailed",
+    updateFailed: "brand.brandErrors.actions.updateFailed",
+    submitFailed: "brand.brandErrors.actions.submitFailed",
+    sendFailed: "brand.brandErrors.actions.sendFailed",
+    loadFailed: "brand.brandErrors.actions.loadFailed",
   },
-
-  // Permission and access errors
   access: {
-    notFound: "We couldn't find what you're looking for. It might have been moved or removed. Try searching, or head back to the homepage.",
-    forbidden: "This page requires additional permissions. Please contact library staff for access.",
-    unauthorized: "Please sign in to access this page. We'll be waiting for you!",
+    notFound: "brand.brandErrors.access.notFound",
+    forbidden: "brand.brandErrors.access.forbidden",
+    unauthorized: "brand.brandErrors.access.unauthorized",
   },
-
-  // Fallback messages
   fallback: {
-    generic: "We ran into an unexpected issue. Please try again, and if it keeps happening, let us know next time you stop by the library.",
-    tryAgain: "That didn't work as expected. Mind giving it another try?",
-    contactSupport: "If you're still having trouble, we're here to help! Stop by the library and we'll sort it out together.",
+    generic: "brand.brandErrors.fallback.generic",
+    tryAgain: "brand.brandErrors.fallback.tryAgain",
+    contactSupport: "brand.brandErrors.fallback.contactSupport",
   },
 } as const
 
 // ============================================================================
-// FORM VALIDATION MESSAGES (Friendly, encouraging)
+// VALIDATION MESSAGE KEYS
 // ============================================================================
 
-/**
- * Friendly validation messages for form fields
- */
-export const VALIDATION_MESSAGES = {
-  // Required field messages
+export const VALIDATION_MESSAGE_KEYS = {
   required: {
-    default: "We'll need this one to continue",
-    email: "We'll need your email to keep you updated on your account",
-    password: "Please enter your password",
-    firstName: "What should we call you? Your first name helps us personalize your experience",
-    lastName: "We'll need your last name too",
-    libraryCard: "Pop in your library card number - you'll find it on your physical card",
-    pin: "Your PIN is the 4-6 digit number you created when you signed up",
-    field: (fieldName: string) => `We'll need your ${fieldName} to continue`,
+    default: "brand.validation.required.default",
+    email: "brand.validation.required.email",
+    password: "brand.validation.required.password",
+    firstName: "brand.validation.required.firstName",
+    lastName: "brand.validation.required.lastName",
+    libraryCard: "brand.validation.required.libraryCard",
+    pin: "brand.validation.required.pin",
   },
-
-  // Format validation messages
   format: {
-    email: "That email doesn't look quite right. It should look something like: name@example.com",
-    passwordShort: "Your password needs to be at least 8 characters - a bit longer for better security!",
-    passwordNeedsNumber: "Add a number to your password (0-9) to make it stronger",
-    passwordMismatch: "Those passwords don't match. Try typing them both again?",
-    libraryCard: "Library card numbers look like L30 followed by 6 digits - for example, L30123456. Check your physical card!",
-    pin: "PINs are 4 to 6 digits, numbers only - like 1234 or 123456",
-    phone: "That phone number doesn't look quite right. Please double-check and try again.",
-    url: "That URL doesn't look quite right. Make sure it starts with http:// or https://",
-    date: "That date doesn't look quite right. Please check the format.",
-    number: "Please enter a valid number here",
+    email: "brand.validation.format.email",
+    passwordShort: "brand.validation.format.passwordShort",
+    passwordNeedsNumber: "brand.validation.format.passwordNeedsNumber",
+    passwordMismatch: "brand.validation.format.passwordMismatch",
+    libraryCard: "brand.validation.format.libraryCard",
+    pin: "brand.validation.format.pin",
+    phone: "brand.validation.format.phone",
+    url: "brand.validation.format.url",
+    date: "brand.validation.format.date",
+    number: "brand.validation.format.number",
   },
-
-  // Helpful tips
   tips: {
-    password: "A good password is at least 8 characters with a mix of letters and numbers",
-    email: "We only use this to send important updates about your holds and account",
-    phone: "This is optional - we'll only use it to text you when your holds are ready",
-    address: "This helps us verify you live in our service area",
+    password: "brand.validation.tips.password",
+    email: "brand.validation.tips.email",
+    phone: "brand.validation.tips.phone",
+    address: "brand.validation.tips.address",
   },
 } as const
 
 // ============================================================================
-// SUCCESS MESSAGES (For consistency)
+// SUCCESS MESSAGE KEYS
 // ============================================================================
 
-/**
- * Friendly success messages
- */
-export const SUCCESS_MESSAGES = {
-  saved: "All saved! Your changes are safe and sound.",
-  submitted: "Got it! Your submission is on its way.",
-  sent: "Message sent! We'll get back to you soon.",
-  deleted: "Done! That's been removed.",
-  updated: "Updated! Your changes are now live.",
-  loggedIn: "Welcome back! Great to see you.",
-  registered: "Welcome to L30! Your account is all set up.",
-  passwordReset: "Check your email! We've sent you a link to reset your password.",
-  holdPlaced: "Hold placed! We'll let you know when it's ready for pickup.",
-  itemReturned: "Thanks for returning that! It's all checked in.",
+export const SUCCESS_MESSAGE_KEYS = {
+  saved: "brand.success.saved",
+  submitted: "brand.success.submitted",
+  sent: "brand.success.sent",
+  deleted: "brand.success.deleted",
+  updated: "brand.success.updated",
+  loggedIn: "brand.success.loggedIn",
+  registered: "brand.success.registered",
+  passwordReset: "brand.success.passwordReset",
+  holdPlaced: "brand.success.holdPlaced",
+  itemReturned: "brand.success.itemReturned",
 } as const
 
 // ============================================================================
-// CONFIRMATION DIALOG MESSAGES
+// CONFIRMATION DIALOG KEYS
 // ============================================================================
 
-/**
- * Friendly confirmation dialog messages and button text
- */
-export const CONFIRM_MESSAGES = {
+export const CONFIRM_MESSAGE_KEYS = {
   unsavedChanges: {
-    title: "Leave without saving?",
-    message: "You have some unsaved work here. Are you sure you want to leave? Your changes will be lost.",
-    confirmText: "Leave anyway",
-    cancelText: "Stay and save",
+    title: "brand.confirm.unsavedChangesTitle",
+    message: "brand.confirm.unsavedChangesMessage",
+    confirmText: "brand.confirm.unsavedChangesConfirm",
+    cancelText: "brand.confirm.unsavedChangesCancel",
   },
   deleteItem: {
-    title: "Remove this item?",
-    message: "This will permanently remove this item. This action cannot be undone.",
-    confirmText: "Yes, remove it",
-    cancelText: "Keep it",
+    title: "brand.confirm.deleteItemTitle",
+    message: "brand.confirm.deleteItemMessage",
+    confirmText: "brand.confirm.deleteItemConfirm",
+    cancelText: "brand.confirm.deleteItemCancel",
   },
   cancelAction: {
-    title: "Cancel this?",
-    message: "Are you sure you want to cancel? Any progress will be lost.",
-    confirmText: "Yes, cancel",
-    cancelText: "Go back",
+    title: "brand.confirm.cancelActionTitle",
+    message: "brand.confirm.cancelActionMessage",
+    confirmText: "brand.confirm.cancelActionConfirm",
+    cancelText: "brand.confirm.cancelActionCancel",
   },
   logout: {
-    title: "Sign out?",
-    message: "You'll need to sign back in to access your account.",
-    confirmText: "Sign out",
-    cancelText: "Stay signed in",
+    title: "brand.confirm.logoutTitle",
+    message: "brand.confirm.logoutMessage",
+    confirmText: "brand.confirm.logoutConfirm",
+    cancelText: "brand.confirm.logoutCancel",
   },
 } as const
 
 // ============================================================================
-// HELPER FUNCTIONS FOR ERROR MESSAGES
+// RESULT MESSAGE KEYS
 // ============================================================================
 
-/**
- * Get a friendly error message with fallback
- */
-export function getBrandErrorMessage(
-  category: keyof typeof BRAND_ERROR_MESSAGES,
-  key: string,
-  fallback?: string
+export const RESULT_MESSAGE_KEYS = {
+  foundOne: "brand.results.foundOne",
+  foundFew: "brand.results.foundFew",
+  foundSome: "brand.results.foundSome",
+  foundMany: "brand.results.foundMany",
+} as const
+
+// ============================================================================
+// HELPER FUNCTIONS (return keys, not strings)
+// ============================================================================
+
+export function getRandomLoadingMessageKey(): string {
+  const idx = Math.floor(Math.random() * LOADING_MESSAGE_KEYS.length)
+  return LOADING_MESSAGE_KEYS[idx] ?? "brand.loading.default"
+}
+
+export function getPageLoadingMessageKey(
+  page: keyof typeof PAGE_LOADING_MESSAGE_KEYS,
 ): string {
-  const categoryMessages = BRAND_ERROR_MESSAGES[category] as Record<string, string>
-  if (categoryMessages && typeof categoryMessages[key] === 'string') {
-    return categoryMessages[key]
-  }
-  return fallback || BRAND_ERROR_MESSAGES.fallback.generic
+  return PAGE_LOADING_MESSAGE_KEYS[page] || PAGE_LOADING_MESSAGE_KEYS.default
+}
+
+export function getButtonLoadingTextKey(
+  action: keyof typeof BUTTON_LOADING_MESSAGE_KEYS,
+): string {
+  return BUTTON_LOADING_MESSAGE_KEYS[action] || BUTTON_LOADING_MESSAGE_KEYS.default
 }
 
 /**
- * Get a friendly validation message
+ * Get the appropriate result message key and params based on count.
+ * Consumer should call: t(key, params)
  */
-export function getValidationMessage(
-  type: 'required' | 'format' | 'tips',
-  key: string,
-  fallback?: string
-): string {
-  const typeMessages = VALIDATION_MESSAGES[type] as Record<string, string | ((name: string) => string)>
-  if (typeMessages && typeof typeMessages[key] === 'string') {
-    return typeMessages[key] as string
+export function getResultsMessageKey(
+  total: number,
+  hasFilters: boolean = false,
+): { key: string; params?: Record<string, unknown> } {
+  if (total === 0) {
+    return hasFilters
+      ? { key: EMPTY_STATE_KEYS.catalog.noResultsWithFilters.message }
+      : { key: EMPTY_STATE_KEYS.catalog.noResults.message }
   }
-  return fallback || VALIDATION_MESSAGES.required.default
+  if (total === 1) return { key: RESULT_MESSAGE_KEYS.foundOne }
+  if (total <= 5) return { key: RESULT_MESSAGE_KEYS.foundFew, params: { count: total } }
+  if (total <= 20) return { key: RESULT_MESSAGE_KEYS.foundSome, params: { count: total } }
+  return { key: RESULT_MESSAGE_KEYS.foundMany }
 }
+
+// ============================================================================
+// BACKWARD-COMPATIBLE ALIASES (deprecated — prefer *_KEYS exports)
+// ============================================================================
+
+/** @deprecated Use LOADING_MESSAGE_KEYS + t() */
+export const LOADING_MESSAGES = LOADING_MESSAGE_KEYS
+/** @deprecated Use PAGE_LOADING_MESSAGE_KEYS + t() */
+export const PAGE_LOADING_MESSAGES = PAGE_LOADING_MESSAGE_KEYS
+/** @deprecated Use BUTTON_LOADING_MESSAGE_KEYS + t() */
+export const BUTTON_LOADING_MESSAGES = BUTTON_LOADING_MESSAGE_KEYS
+/** @deprecated Use EMPTY_STATE_KEYS + t() */
+export const EMPTY_STATE_MESSAGES = EMPTY_STATE_KEYS
+/** @deprecated Use ERROR_MESSAGE_KEYS + t() */
+export const ERROR_MESSAGES = ERROR_MESSAGE_KEYS
+/** @deprecated Use BRAND_ERROR_MESSAGE_KEYS + t() */
+export const BRAND_ERROR_MESSAGES = BRAND_ERROR_MESSAGE_KEYS
+/** @deprecated Use VALIDATION_MESSAGE_KEYS + t() */
+export const VALIDATION_MESSAGES = VALIDATION_MESSAGE_KEYS
+/** @deprecated Use SUCCESS_MESSAGE_KEYS + t() */
+export const SUCCESS_MESSAGES = SUCCESS_MESSAGE_KEYS
+/** @deprecated Use CONFIRM_MESSAGE_KEYS + t() */
+export const CONFIRM_MESSAGES = CONFIRM_MESSAGE_KEYS
+/** @deprecated Use getRandomLoadingMessageKey + t() */
+export const getRandomLoadingMessage = getRandomLoadingMessageKey
+/** @deprecated Use getPageLoadingMessageKey + t() */
+export const getPageLoadingMessage = getPageLoadingMessageKey
+/** @deprecated Use getButtonLoadingTextKey + t() */
+export const getButtonLoadingText = getButtonLoadingTextKey
+/** @deprecated Use getResultsMessageKey + t() */
+export const getResultsMessage = getResultsMessageKey
