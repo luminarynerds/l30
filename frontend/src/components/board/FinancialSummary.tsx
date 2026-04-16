@@ -1,0 +1,67 @@
+import { DollarSign } from "lucide-react";
+import { CHART_COLORS } from "./BoardReportTypes";
+import type { ReportStats } from "./BoardReportTypes";
+
+export function FinancialSummary({ data }: { data: ReportStats }) {
+  const revenueByType = data.financial.revenue_by_type || {};
+  const chartData = Object.entries(revenueByType).map(([type, info]) => ({
+    name: type.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+    value: info.total,
+    count: info.count,
+  }));
+
+  return (
+    <div className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+      <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+        <DollarSign className="w-5 h-5 text-green-600" />
+        Financial Summary
+      </h3>
+
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3">
+            <p className="text-xs text-green-700 dark:text-green-400">Total Revenue</p>
+            <p className="text-xl font-bold text-green-800 dark:text-green-300">
+              ${data.financial.total_revenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </p>
+          </div>
+          <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-3">
+            <p className="text-xs text-red-700 dark:text-red-400">Outstanding Balance</p>
+            <p className="text-xl font-bold text-red-800 dark:text-red-300">
+              ${data.financial.outstanding_balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-earth-50 dark:bg-earth-800 rounded-lg p-3">
+          <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">Outstanding Fines</p>
+          <p className="text-lg font-bold text-earth-900 dark:text-white">
+            {data.financial.outstanding_fines_count.toLocaleString()} accounts
+          </p>
+        </div>
+
+        {chartData.length > 0 && (
+          <div>
+            <p className="text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">Revenue by Type</p>
+            <div className="space-y-2">
+              {chartData.map((item, idx) => (
+                <div key={item.name} className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2">
+                    <div
+                      className="w-3 h-3 rounded-full"
+                      style={{ backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] }}
+                    />
+                    <span className="text-earth-700 dark:text-earth-300">{item.name}</span>
+                  </div>
+                  <span className="font-medium text-earth-900 dark:text-white">
+                    ${item.value.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

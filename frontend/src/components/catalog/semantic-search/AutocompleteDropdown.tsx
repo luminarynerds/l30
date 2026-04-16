@@ -1,0 +1,78 @@
+import { BookOpen, Brain, X } from 'lucide-react'
+import { type AutocompleteSuggestion } from '@/api/domains/catalog/semantic-search-api'
+import { clsx } from '@/utils/helpers'
+import { t } from '@/i18n'
+import { SourceBadge } from './SearchResultCard'
+
+export function AutocompleteDropdown({
+  suggestions,
+  visible,
+  onSelect,
+  onClose,
+}: {
+  suggestions: AutocompleteSuggestion[]
+  visible: boolean
+  onSelect: (suggestion: AutocompleteSuggestion) => void
+  onClose: () => void
+}) {
+  if (!visible || suggestions.length === 0) return null
+
+  return (
+    <div
+      className="absolute z-50 w-full mt-1 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-xl shadow-lg max-h-80 overflow-y-auto"
+      role="listbox"
+      aria-label={t('aria.headerSearch.searchSuggestions')}
+    >
+      <div className="p-2 border-b border-earth-100 dark:border-earth-700 flex items-center justify-between">
+        <span className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-1">
+          <Brain className="w-3 h-3" />
+          Intelligent suggestions
+        </span>
+        <button
+          onClick={onClose}
+          className="p-1 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded"
+          aria-label={t('aria.semanticSearch.closeSuggestions')}
+        >
+          <X className="w-3 h-3 text-earth-600 dark:text-earth-300" />
+        </button>
+      </div>
+      {suggestions.map((s, i) => (
+        <button
+          key={`${s.id}-${i}`}
+          role="option"
+          className="w-full text-left px-4 py-2.5 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 border-b border-earth-100 dark:border-earth-700 last:border-0 flex items-center gap-3 transition-colors"
+          onClick={() => onSelect(s)}
+        >
+          <div className="flex-shrink-0 w-8 h-10 bg-earth-100 dark:bg-earth-700 rounded flex items-center justify-center overflow-hidden">
+            {s.cover_url ? (
+              <img src={s.cover_url} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <BookOpen className="w-4 h-4 text-earth-600 dark:text-earth-300" />
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate" title={s.title}>
+              {s.title}
+            </div>
+            {s.author && (
+              <div className="text-xs text-earth-600 dark:text-earth-300 truncate" title={s.author}>{s.author}</div>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            <span
+              className={clsx(
+                'text-xs px-1.5 py-0.5 rounded',
+                s.match_type === 'prefix'
+                  ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                  : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
+              )}
+            >
+              {s.match_type === 'prefix' ? 'exact' : `${Math.round(s.similarity_score * 100)}%`}
+            </span>
+            <SourceBadge source={s.source} />
+          </div>
+        </button>
+      ))}
+    </div>
+  )
+}

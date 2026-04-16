@@ -1,0 +1,105 @@
+import { Cpu, Play, Tag, AlertTriangle, Plus, Zap } from "lucide-react"
+import type { RFIDReader, RFIDSession } from "./types"
+import type { TagReadResult, SecurityAlertResult } from "../../api/rfid-simulator-api"
+
+interface OverviewTabProps {
+  readers: RFIDReader[]
+  sessions: RFIDSession[]
+  scanResults: TagReadResult[]
+  securityAlerts: SecurityAlertResult[]
+  onCreateReader: () => void
+  onGoToTags: () => void
+  onGoToSecurity: () => void
+}
+
+export function OverviewTab({
+  readers,
+  sessions,
+  scanResults,
+  securityAlerts,
+  onCreateReader,
+  onGoToTags,
+  onGoToSecurity,
+}: OverviewTabProps) {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-lsc-orange/10 rounded-lg"><Cpu className="w-5 h-5 text-lsc-orange" /></div>
+            <div>
+              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{readers.length}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Readers</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-green-500/10 rounded-lg"><Play className="w-5 h-5 text-green-500" /></div>
+            <div>
+              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{sessions.length}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Sessions</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-earth-500/10 rounded-lg"><Tag className="w-5 h-5 text-earth-600" /></div>
+            <div>
+              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{scanResults.length}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Test Scans</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-red-500/10 rounded-lg"><AlertTriangle className="w-5 h-5 text-red-500" /></div>
+            <div>
+              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{securityAlerts.length}</p>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Test Alerts</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Quick Actions</h3>
+        <div className="grid md:grid-cols-3 gap-4">
+          <button
+            onClick={onCreateReader}
+            className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
+          >
+            <Plus className="w-5 h-5 text-lsc-orange" />
+            <span className="font-medium text-lsc-dark dark:text-lsc-cream">Create Test Reader</span>
+          </button>
+          <button
+            onClick={onGoToTags}
+            className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
+          >
+            <Zap className="w-5 h-5 text-earth-600" />
+            <span className="font-medium text-lsc-dark dark:text-lsc-cream">Simulate Tag Scan</span>
+          </button>
+          <button
+            onClick={onGoToSecurity}
+            className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
+          >
+            <AlertTriangle className="w-5 h-5 text-red-500" />
+            <span className="font-medium text-lsc-dark dark:text-lsc-cream">Test Security Alert</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-yellow-600 mt-0.5" />
+          <div>
+            <p className="font-semibold text-yellow-800 dark:text-yellow-300">Development/Testing Only</p>
+            <p className="text-sm text-yellow-700 dark:text-yellow-400 mt-1">
+              The RFID simulator is only available in development and testing environments. It allows you to test RFID workflows without physical hardware.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

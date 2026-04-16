@@ -1,8 +1,7 @@
-import ConfirmDialog from '@/components/ConfirmDialog'
-import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { API_BASE } from '@/api/types';
+import * as Sentry from "@sentry/browser"
 import {
   MessageSquare,
   AlertCircle,
@@ -10,19 +9,9 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-  User,
-  Calendar,
-  Eye,
   Mic,
   FileText,
-  Video,
-  Plus,
-  Play,
-  Square,
-  Trash2,
-  Reply,
   Filter,
-  ChevronUp,
   Settings,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -50,6 +39,9 @@ import {
 import api from '@/lib/api-client'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../../components/shells/AdminShell'
+import { CommentPeriodsTab } from '../../components/board/CommentPeriodsTab'
+import { SpeakersTab } from '../../components/board/SpeakersTab'
+import { CommentsListTab } from '../../components/board/CommentsListTab'
 
 interface BoardMeeting {
   id: number
@@ -75,7 +67,6 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  // Modal states
   const [selectedComment, setSelectedComment] = useState<PublicComment | null>(null)
   const [moderationAction, setModerationAction] = useState<{
     type: 'approve' | 'reject' | 'read' | 'delete'
@@ -84,11 +75,9 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
   const [moderationNotes, setModerationNotes] = useState('')
   const [rejectionReason, setRejectionReason] = useState('')
 
-  // Staff response state
   const [respondingTo, setRespondingTo] = useState<PublicComment | null>(null)
   const [staffResponse, setStaffResponse] = useState('')
 
-  // Speaker registration state
   const [showSpeakerForm, setShowSpeakerForm] = useState(false)
   const [speakerForm, setSpeakerForm] = useState<PublicCommentSubmit & { type: 'in_person' | 'virtual' }>({
     commenter_name: '',
@@ -101,10 +90,8 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
     type: 'in_person',
   })
 
-  // Active speaker state
   const [activeSpeaker, setActiveSpeaker] = useState<number | null>(null)
 
-  // Comment period form state
   const [showPeriodForm, setShowPeriodForm] = useState(false)
   const [editingPeriod, setEditingPeriod] = useState<CommentPeriod | null>(null)
   const [periodForm, setPeriodForm] = useState<CommentPeriodCreate>({
@@ -122,7 +109,6 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [pendingDeletePeriodId, setPendingDeletePeriodId] = useState<number | null>(null)
 
-  // Fetch meetings on mount
   useEffect(() => {
     const fetchMeetings = async () => {
       try {
@@ -142,7 +128,6 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       setError(null)
 
       if (selectedMeetingId) {
-        // Fetch comments for specific meeting
         const [commentsData, periodsData] = await Promise.all([
           getMeetingComments(selectedMeetingId),
           getMeetingCommentPeriods(selectedMeetingId, false),
@@ -150,7 +135,6 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
         setComments(commentsData)
         setCommentPeriods(periodsData)
       } else {
-        // Fetch all pending comments
         const pendingData = await getPendingComments(100)
         setComments(pendingData)
         setCommentPeriods([])
@@ -404,14 +388,13 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       case 'in_person':
         return <Mic className="w-4 h-4" />
       case 'virtual':
-        return <Video className="w-4 h-4" />
+        return <FileText className="w-4 h-4" />
       case 'written':
       default:
-        return <FileText className="w-4 h-4" />
+        return <MessageSquare className="w-4 h-4" />
     }
   }
 
-  // Filter comments based on active tab
   const pendingComments = comments.filter((c) => c.status === 'pending')
   const approvedComments = comments.filter((c) => c.status === 'approved' || c.status === 'read_into_record')
   const rejectedComments = comments.filter((c) => c.status === 'rejected')
@@ -556,598 +539,58 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
         </div>
       )}
 
-      {/* Comment Periods Tab */}
+      {/* Tab Content */}
       {activeTab === 'periods' && selectedMeetingId && (
-        <div className="space-y-4">
-          <div className="flex justify-end">
-            <button
-              onClick={() => {
-                setEditingPeriod(null)
-                setPeriodForm({
-                  title: '',
-                  description: '',
-                  opens_at: '',
-                  closes_at: '',
-                  is_active: true,
-                  allow_written: true,
-                  allow_in_person: true,
-                  allow_virtual: true,
-                  max_comment_length: 2000,
-                  speaker_time_limit_seconds: 180,
-                })
-                setShowPeriodForm(true)
-              }}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
-            >
-              <Plus className="w-4 h-4" />
-              Add Comment Period
-            </button>
-          </div>
-
-          {showPeriodForm && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-                {editingPeriod ? 'Edit Comment Period' : 'Create Comment Period'}
-              </h3>
-              <form onSubmit={handleCreatePeriod} className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Title *</label>
-                    <input
-                      type="text"
-                      value={periodForm.title}
-                      onChange={(e) => setPeriodForm({ ...periodForm, title: e.target.value })}
-                      required
-                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                      placeholder={t('placeholder.boardPublicCommentsAdmin.egPremeetingPublicComment')}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Description</label>
-                    <input
-                      type="text"
-                      value={periodForm.description || ''}
-                      onChange={(e) => setPeriodForm({ ...periodForm, description: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                      placeholder={t('placeholder.boardPublicCommentsAdmin.optionalDescription')}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Opens At *</label>
-                    <input
-                      type="datetime-local"
-                      value={periodForm.opens_at}
-                      onChange={(e) => setPeriodForm({ ...periodForm, opens_at: e.target.value })}
-                      required
-                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Closes At *</label>
-                    <input
-                      type="datetime-local"
-                      value={periodForm.closes_at}
-                      onChange={(e) => setPeriodForm({ ...periodForm, closes_at: e.target.value })}
-                      required
-                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Max Comments</label>
-                    <input
-                      type="number"
-                      value={periodForm.max_comments || ''}
-                      onChange={(e) => {
-                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                        const { max_comments: _max_comments, ...rest } = periodForm
-                        setPeriodForm(e.target.value ? { ...rest, max_comments: parseInt(e.target.value) } : rest)
-                      }}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                      placeholder={t('placeholder.boardPublicCommentsAdmin.noLimit')}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Max Comment Length</label>
-                    <input
-                      type="number"
-                      value={periodForm.max_comment_length || ''}
-                      onChange={(e) => {
-                        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                        const { max_comment_length: _max_comment_length, ...rest } = periodForm
-                        setPeriodForm(e.target.value ? { ...rest, max_comment_length: parseInt(e.target.value) } : rest)
-                      }}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                      placeholder={t('placeholder.boardPublicCommentsAdmin.2000')}
-                    />
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-4">
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={periodForm.is_active}
-                      onChange={(e) => setPeriodForm({ ...periodForm, is_active: e.target.checked })}
-                      className="rounded"
-                    />
-                    <span className="text-sm">Active</span>
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={periodForm.allow_written}
-                      onChange={(e) => setPeriodForm({ ...periodForm, allow_written: e.target.checked })}
-                      className="rounded"
-                    />
-                    <span className="text-sm">Allow Written</span>
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={periodForm.allow_in_person}
-                      onChange={(e) => setPeriodForm({ ...periodForm, allow_in_person: e.target.checked })}
-                      className="rounded"
-                    />
-                    <span className="text-sm">Allow In-Person</span>
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={periodForm.allow_virtual}
-                      onChange={(e) => setPeriodForm({ ...periodForm, allow_virtual: e.target.checked })}
-                      className="rounded"
-                    />
-                    <span className="text-sm">Allow Virtual</span>
-                  </label>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
-                  >
-                    {submitting ? 'Saving...' : (editingPeriod ? 'Update' : 'Create')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowPeriodForm(false)}
-                    className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {commentPeriods.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-              <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('boardPublicCommentsAdmin.noCommentPeriodsConfigured')}</p>
-            </div>
-          ) : (
-            commentPeriods.map((period) => {
-              const now = new Date()
-              const opens = new Date(period.opens_at)
-              const closes = new Date(period.closes_at)
-              const isOpen = period.is_active && now >= opens && now <= closes
-              const isPast = now > closes
-              const hasStarted = !!period.actual_start_time
-              const hasEnded = !!period.actual_end_time
-
-              return (
-                <div
-                  key={period.id}
-                  className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2 flex-wrap">
-                        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
-                          {period.title}
-                        </h3>
-                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          isOpen ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
-                          isPast ? 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300' :
-                          'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-                        }`}>
-                          {isOpen ? 'Open' : isPast ? 'Closed' : 'Upcoming'}
-                        </span>
-                        {hasStarted && !hasEnded && (
-                          <span className="px-3 py-1 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
-                            In Progress
-                          </span>
-                        )}
-                      </div>
-
-                      {period.description && (
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3">
-                          {period.description}
-                        </p>
-                      )}
-
-                      <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4" />
-                          {opens.toLocaleString()} - {closes.toLocaleString()}
-                        </div>
-                        {period.max_comment_length && (
-                          <div>Max {period.max_comment_length} chars</div>
-                        )}
-                        {period.max_comments && (
-                          <div>Max {period.max_comments} comments</div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {isOpen && !hasStarted && (
-                        <button
-                          onClick={() => handleStartPeriod(period.id)}
-                          className="flex items-center gap-1 px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg"
-                        >
-                          <Play className="w-4 h-4" />
-                          Start
-                        </button>
-                      )}
-                      {hasStarted && !hasEnded && (
-                        <button
-                          onClick={() => handleEndPeriod(period.id)}
-                          className="flex items-center gap-1 px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/50 rounded-lg"
-                        >
-                          <Square className="w-4 h-4" />
-                          End
-                        </button>
-                      )}
-                      <button
-                        onClick={() => {
-                          setEditingPeriod(period)
-                          setPeriodForm({
-                            title: period.title,
-                            description: period.description || '',
-                            opens_at: period.opens_at.slice(0, 16),
-                            closes_at: period.closes_at.slice(0, 16),
-                            is_active: period.is_active,
-                            allow_written: period.allow_written,
-                            allow_in_person: period.allow_in_person,
-                            allow_virtual: period.allow_virtual,
-                            ...(period.max_comments && { max_comments: period.max_comments }),
-                            ...(period.max_comment_length && { max_comment_length: period.max_comment_length }),
-                            ...(period.speaker_time_limit_seconds && { speaker_time_limit_seconds: period.speaker_time_limit_seconds }),
-                          })
-                          setShowPeriodForm(true)
-                        }}
-                        className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 rounded-lg hover:bg-lsc-cream/80"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDeletePeriod(period.id)}
-                        className="flex items-center gap-1 px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/50 rounded-lg"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )
-            })
-          )}
-        </div>
+        <CommentPeriodsTab
+          commentPeriods={commentPeriods}
+          selectedMeetingId={selectedMeetingId}
+          showPeriodForm={showPeriodForm}
+          setShowPeriodForm={setShowPeriodForm}
+          editingPeriod={editingPeriod}
+          setEditingPeriod={setEditingPeriod}
+          periodForm={periodForm}
+          setPeriodForm={setPeriodForm}
+          submitting={submitting}
+          confirmOpen={confirmOpen}
+          setConfirmOpen={setConfirmOpen}
+          setPendingDeletePeriodId={setPendingDeletePeriodId}
+          onCreatePeriod={handleCreatePeriod}
+          onStartPeriod={handleStartPeriod}
+          onEndPeriod={handleEndPeriod}
+          onDeletePeriod={handleDeletePeriod}
+          onDeletePeriodConfirm={handleDeletePeriodConfirm}
+        />
       )}
 
-      {/* Speakers Tab */}
       {activeTab === 'speakers' && selectedMeetingId && (
-        <div className="space-y-4">
-          <div className="flex justify-end">
-            <button
-              onClick={() => setShowSpeakerForm(!showSpeakerForm)}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
-            >
-              {showSpeakerForm ? <ChevronUp className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-              Register Speaker
-            </button>
-          </div>
-
-          {showSpeakerForm && (
-            <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-                Register New Speaker
-              </h3>
-              <form onSubmit={handleRegisterSpeaker} className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Name *</label>
-                    <input
-                      type="text"
-                      value={speakerForm.commenter_name}
-                      onChange={(e) => setSpeakerForm({ ...speakerForm, commenter_name: e.target.value })}
-                      required
-                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Type *</label>
-                    <select
-                      value={speakerForm.type}
-                      onChange={(e) => setSpeakerForm({ ...speakerForm, type: e.target.value as 'in_person' | 'virtual' })}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                    >
-                      <option value="in_person">In-Person</option>
-                      <option value="virtual">Virtual</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Email</label>
-                    <input
-                      type="email"
-                      value={speakerForm.commenter_email || ''}
-                      onChange={(e) => setSpeakerForm({ ...speakerForm, commenter_email: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Organization</label>
-                    <input
-                      type="text"
-                      value={speakerForm.organization || ''}
-                      onChange={(e) => setSpeakerForm({ ...speakerForm, organization: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">Topic/Subject</label>
-                  <input
-                    type="text"
-                    value={speakerForm.subject || ''}
-                    onChange={(e) => setSpeakerForm({ ...speakerForm, subject: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
-                  >
-                    {submitting ? 'Registering...' : 'Register Speaker'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowSpeakerForm(false)}
-                    className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {speakerComments.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-              <Mic className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No speakers registered</p>
-            </div>
-          ) : (
-            speakerComments
-              .sort((a, b) => (a.speaker_order || 0) - (b.speaker_order || 0))
-              .map((comment) => (
-                <div
-                  key={comment.id}
-                  className={`bg-white dark:bg-earth-800 rounded-lg border p-6 ${
-                    activeSpeaker === comment.id
-                      ? 'border-green-500 ring-2 ring-green-500/50'
-                      : 'border-earth-200 dark:border-earth-700'
-                  }`}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-earth-700 flex items-center justify-center font-bold text-lsc-dark dark:text-lsc-cream">
-                        {comment.speaker_order || '-'}
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
-                            {comment.commenter_name}
-                          </span>
-                          {getCommentTypeIcon(comment.comment_type)}
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(comment.status)}`}>
-                            {comment.status?.replace('_', ' ') ?? 'pending'}
-                          </span>
-                        </div>
-                        {comment.subject && (
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
-                            {comment.subject}
-                          </p>
-                        )}
-                        {comment.time_allocated_seconds && (
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
-                            Duration: {Math.floor(comment.time_allocated_seconds / 60)}m {comment.time_allocated_seconds % 60}s
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {comment.status === 'approved' && !comment.actual_start_time && (
-                        <button
-                          onClick={() => handleStartSpeaking(comment.id)}
-                          className="flex items-center gap-1 px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg"
-                        >
-                          <Play className="w-4 h-4" />
-                          Start
-                        </button>
-                      )}
-                      {activeSpeaker === comment.id && (
-                        <button
-                          onClick={() => handleStopSpeaking(comment.id)}
-                          className="flex items-center gap-1 px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/50 rounded-lg"
-                        >
-                          <Square className="w-4 h-4" />
-                          Stop
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))
-          )}
-        </div>
+        <SpeakersTab
+          speakerComments={speakerComments}
+          showSpeakerForm={showSpeakerForm}
+          setShowSpeakerForm={setShowSpeakerForm}
+          speakerForm={speakerForm}
+          setSpeakerForm={setSpeakerForm}
+          submitting={submitting}
+          activeSpeaker={activeSpeaker}
+          getStatusColor={getStatusColor}
+          getCommentTypeIcon={getCommentTypeIcon}
+          onRegisterSpeaker={handleRegisterSpeaker}
+          onStartSpeaking={handleStartSpeaking}
+          onStopSpeaking={handleStopSpeaking}
+        />
       )}
 
-      {/* Comments Lists */}
       {activeTab !== 'periods' && activeTab !== 'speakers' && (
-        <div className="space-y-4">
-          {displayComments.length === 0 ? (
-            <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-              <MessageSquare className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                {activeTab === 'pending' ? 'No comments awaiting moderation' :
-                 activeTab === 'approved' ? 'No approved comments' :
-                 'No rejected comments'}
-              </p>
-            </div>
-          ) : (
-            displayComments.map((comment) => (
-              <div
-                key={comment.id}
-                className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
-              >
-                <div className="flex flex-col gap-4">
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2 flex-wrap">
-                        <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(comment.status)}`}>
-                          {getStatusIcon(comment.status)}
-                          {comment.status?.replace('_', ' ') ?? 'pending'}
-                        </span>
-                        <span className="flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
-                          {getCommentTypeIcon(comment.comment_type)}
-                          {comment.comment_type?.replace('_', ' ') ?? 'written'}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2 mb-2">
-                        <User className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
-                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">
-                          {comment.commenter_name}
-                        </span>
-                        {comment.commenter_email && (
-                          <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
-                            ({comment.commenter_email})
-                          </span>
-                        )}
-                        {comment.organization && (
-                          <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
-                            - {comment.organization}
-                          </span>
-                        )}
-                      </div>
-
-                      {comment.subject && (
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                          {comment.subject}
-                        </p>
-                      )}
-
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3">
-                        {selectedComment?.id === comment.id ? comment.comment_text : (
-                          comment.comment_text.length > 300
-                            ? `${comment.comment_text.substring(0, 300)}...`
-                            : comment.comment_text
-                        )}
-                      </p>
-
-                      <div className="flex flex-wrap gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
-                        <span>Submitted: {new Date(comment.submitted_at).toLocaleString()}</span>
-                        {comment.moderated_at && (
-                          <span>Moderated: {new Date(comment.moderated_at).toLocaleString()}</span>
-                        )}
-                      </div>
-
-                      {comment.moderation_notes && (
-                        <div className="mt-2 p-2 bg-lsc-cream/50 dark:bg-earth-900/50 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                          <strong>Moderation notes:</strong> {comment.moderation_notes}
-                        </div>
-                      )}
-
-                      {comment.rejection_reason && (
-                        <div className="mt-2 p-2 bg-red-50 dark:bg-red-900/20 rounded text-xs text-red-700 dark:text-red-300">
-                          <strong>Rejection reason:</strong> {comment.rejection_reason}
-                        </div>
-                      )}
-
-                      {comment.staff_response && (
-                        <div className="mt-2 p-2 bg-earth-50 dark:bg-earth-800/20 rounded text-xs text-lsc-orange dark:text-lsc-orange-light">
-                          <strong>Staff response:</strong> {comment.staff_response}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      {comment.comment_text.length > 300 && (
-                        <button
-                          onClick={() => setSelectedComment(selectedComment?.id === comment.id ? null : comment)}
-                          className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors"
-                        >
-                          <Eye className="w-4 h-4" />
-                          {selectedComment?.id === comment.id ? 'Less' : 'Full'}
-                        </button>
-                      )}
-
-                      {comment.status === 'pending' && (
-                        <>
-                          <button
-                            onClick={() => setModerationAction({ type: 'approve', comment })}
-                            className="flex items-center gap-1 px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg transition-colors"
-                          >
-                            <CheckCircle className="w-4 h-4" />
-                            Approve
-                          </button>
-                          <button
-                            onClick={() => setModerationAction({ type: 'reject', comment })}
-                            className="flex items-center gap-1 px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/50 rounded-lg transition-colors"
-                          >
-                            <XCircle className="w-4 h-4" />
-                            Reject
-                          </button>
-                        </>
-                      )}
-
-                      {comment.status === 'approved' && (
-                        <>
-                          <button
-                            onClick={() => setModerationAction({ type: 'read', comment })}
-                            className="flex items-center gap-1 px-3 py-1 text-sm bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light hover:bg-earth-200 dark:hover:bg-earth-800/50 rounded-lg transition-colors"
-                          >
-                            <FileText className="w-4 h-4" />
-                            Mark Read
-                          </button>
-                          {!comment.staff_response && (
-                            <button
-                              onClick={() => setRespondingTo(comment)}
-                              className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 rounded-lg hover:bg-lsc-cream/80"
-                            >
-                              <Reply className="w-4 h-4" />
-                              Respond
-                            </button>
-                          )}
-                        </>
-                      )}
-
-                      <button
-                        onClick={() => setModerationAction({ type: 'delete', comment })}
-                        className="flex items-center gap-1 px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/50 rounded-lg transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+        <CommentsListTab
+          activeTab={activeTab as 'pending' | 'approved' | 'rejected'}
+          displayComments={displayComments}
+          selectedComment={selectedComment}
+          setSelectedComment={setSelectedComment}
+          getStatusColor={getStatusColor}
+          getStatusIcon={getStatusIcon}
+          getCommentTypeIcon={getCommentTypeIcon}
+          onModerateAction={(type, comment) => setModerationAction({ type, comment })}
+          onRespond={setRespondingTo}
+        />
       )}
 
       {/* Moderation Dialog */}
@@ -1264,16 +707,6 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
           </div>
         </div>
       )}
-
-      <ConfirmDialog
-        isOpen={confirmOpen}
-        title="Delete comment period?"
-        message="Are you sure you want to delete this comment period? This cannot be undone."
-        confirmText="Delete"
-        confirmVariant="danger"
-        onConfirm={handleDeletePeriodConfirm}
-        onCancel={() => { setConfirmOpen(false); setPendingDeletePeriodId(null) }}
-      />
     </div>
     </AdminShell>
   )

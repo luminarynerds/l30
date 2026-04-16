@@ -1,0 +1,174 @@
+import { Ban, Lock, AlertTriangle, Clock } from 'lucide-react'
+import type { BanStats, BanStatsRaw } from './types'
+
+export const US_STATES_MAP: Record<string, string> = {
+  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
+  CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia',
+  HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
+  KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland',
+  MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri',
+  MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
+  NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio',
+  OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina',
+  SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
+  VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
+  DC: 'District of Columbia',
+}
+
+export const US_STATES_LIST = [
+  'AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA',
+  'HI','ID','IL','IN','IA','KS','KY','LA','ME','MD',
+  'MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ',
+  'NM','NY','NC','ND','OH','OK','OR','PA','RI','SC',
+  'SD','TN','TX','UT','VT','VA','WA','WV','WI','WY',
+  'DC',
+]
+
+export const REASON_LABELS: Record<string, string> = {
+  sexual_content: 'Sexual Content',
+  lgbtq: 'LGBTQ+ Themes',
+  race: 'Race & Racism',
+  suicide_self_harm: 'Suicide / Self-Harm',
+  violence_profanity: 'Violence & Profanity',
+  other: 'Other',
+}
+
+export const SOURCE_LABELS: Record<string, string> = {
+  PEN_AMERICA: 'PEN America',
+  ALA: 'ala',
+  STAFF_ENTRY: 'Staff Entry',
+  NEWS: 'News Report',
+}
+
+export const BAN_TYPES = ['challenged', 'restricted', 'banned', 'pending'] as const
+
+export const TARGET_LEVELS = [
+  { value: 'any', label: 'Any' },
+  { value: 'federal', label: 'Federal' },
+  { value: 'state', label: 'State' },
+  { value: 'local', label: 'Local' },
+] as const
+
+export const REASON_CATEGORIES = [
+  'Sexual Content',
+  'LGBTQIA+ Content',
+  'Race/Racism',
+  'Political Viewpoint',
+  'Religious Viewpoint',
+  'Violence',
+  'Language',
+  'Drug Use',
+  'Age Appropriateness',
+  'Other',
+]
+
+export function formatNumber(n: number): string {
+  return n.toLocaleString()
+}
+
+export function formatReason(raw: string | null): string {
+  if (!raw) return '--'
+  return REASON_LABELS[raw] ?? raw.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+}
+
+export function formatSource(raw: string | null): string {
+  if (!raw) return '--'
+  return SOURCE_LABELS[raw] ?? raw.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+}
+
+export function formatDate(dateStr: string | null): string {
+  if (!dateStr) return '--'
+  try {
+    return new Date(dateStr).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    })
+  } catch {
+    return dateStr
+  }
+}
+
+export function getBanTypeBadge(banType: string): { label: string; className: string } {
+  switch (banType) {
+    case 'banned':
+      return {
+        label: 'Banned',
+        className: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
+      }
+    case 'restricted':
+      return {
+        label: 'Restricted',
+        className: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
+      }
+    case 'challenged':
+      return {
+        label: 'Challenged',
+        className: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300',
+      }
+    case 'pending':
+      return {
+        label: 'Pending',
+        className: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
+      }
+    default:
+      return {
+        label: banType,
+        className: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300',
+      }
+  }
+}
+
+export function getBanTypeIcon(banType: string): React.ReactElement {
+  switch (banType) {
+    case 'banned':
+      return <Ban className="w-4 h-4" aria-hidden="true" />
+    case 'restricted':
+      return <Lock className="w-4 h-4" aria-hidden="true" />
+    case 'challenged':
+      return <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+    case 'pending':
+      return <Clock className="w-4 h-4" aria-hidden="true" />
+    default:
+      return <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+  }
+}
+
+export function banTypeBadgeClasses(type: string): string {
+  switch (type) {
+    case 'banned':
+      return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+    case 'restricted':
+      return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300'
+    case 'challenged':
+      return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
+    case 'pending':
+      return 'bg-gray-100 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300'
+    default:
+      return 'bg-gray-100 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300'
+  }
+}
+
+export function targetLevelBadgeClasses(level: string): string {
+  switch (level) {
+    case 'federal':
+      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+    case 'state':
+      return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
+    case 'local':
+      return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+    default:
+      return 'bg-gray-100 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300'
+  }
+}
+
+export function normalizeStats(raw: BanStatsRaw): BanStats {
+  return {
+    total_reports: raw.total_reports ?? 0,
+    total_states: raw.total_states ?? 0,
+    total_has_in_cataloges: raw.total_catalog_matches ?? raw.total_has_in_cataloges ?? 0,
+    by_state: Object.entries(raw.by_state ?? {}).map(([state, count]) => ({ state, count })),
+    by_type: Object.entries(raw.by_type ?? {}).map(([ban_type, count]) => ({ ban_type, count })),
+    by_reason: Object.entries(raw.by_reason ?? {}).map(([reason_category, count]) => ({ reason_category, count })),
+  }
+}

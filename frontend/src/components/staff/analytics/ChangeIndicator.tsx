@@ -1,0 +1,34 @@
+import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react"
+
+export function ChangeIndicator({ value, inverse = false }: { value: number; inverse?: boolean }) {
+  const isPositive = inverse ? value < 0 : value > 0
+  const isNegative = inverse ? value > 0 : value < 0
+
+  if (value === 0) {
+    return (
+      <span className="flex items-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <Minus className="w-4 h-4 mr-1" aria-hidden="true" />
+        No change
+      </span>
+    )
+  }
+
+  return (
+    <span
+      className={`flex items-center text-sm ${
+        isPositive
+          ? "text-green-600 dark:text-green-400"
+          : isNegative
+          ? "text-red-600 dark:text-red-400"
+          : "text-lsc-dark/70 dark:text-lsc-cream/70"
+      }`}
+    >
+      {isPositive ? (
+        <ArrowUpRight className="w-4 h-4 mr-1" aria-hidden="true" />
+      ) : (
+        <ArrowDownRight className="w-4 h-4 mr-1" aria-hidden="true" />
+      )}
+      {Math.abs(value).toFixed(1)}%
+    </span>
+  )
+}

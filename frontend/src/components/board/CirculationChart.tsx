@@ -1,0 +1,52 @@
+import { BookOpen } from "lucide-react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
+import type { ReportStats } from "./BoardReportTypes";
+
+export function CirculationChart({ data }: { data: ReportStats }) {
+  const chartData = [
+    { name: "Checkouts", current: data.circulation.total_checkouts, previous: data.comparison?.circulation.total_checkouts || 0 },
+    { name: "Completed", current: data.circulation.completed_checkouts, previous: data.comparison?.circulation.completed_checkouts || 0 },
+    { name: "Active", current: data.circulation.active_checkouts, previous: data.comparison?.circulation.active_checkouts || 0 },
+    { name: "Holds", current: data.holds.new_holds, previous: 0 },
+  ];
+
+  return (
+    <div className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+      <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+        <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+        Circulation Metrics
+      </h3>
+      <ResponsiveContainer width="100%" height={280}>
+        <BarChart data={chartData}>
+          <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+          <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+          <YAxis tick={{ fontSize: 12 }} />
+          <Tooltip
+            contentStyle={{
+              backgroundColor: "var(--color-earth-50, #f9f7f4)",
+              border: "1px solid var(--color-earth-200, #e5e0d8)",
+              borderRadius: "8px",
+            }}
+          />
+          <Legend />
+          <Bar dataKey="current" name="Current Period" fill="#1F4E79" radius={[4, 4, 0, 0]} />
+          {data.comparison && (
+            <Bar dataKey="previous" name="Previous Period" fill="#E89B44" radius={[4, 4, 0, 0]} />
+          )}
+        </BarChart>
+      </ResponsiveContainer>
+      <div className="mt-3 text-sm text-earth-600 dark:text-earth-300">
+        Avg checkout duration: <span className="font-medium text-earth-900 dark:text-white">{data.circulation.avg_checkout_duration_days.toFixed(1)} days</span>
+      </div>
+    </div>
+  );
+}

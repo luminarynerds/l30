@@ -1,0 +1,121 @@
+import { useState } from 'react';
+import toast from 'react-hot-toast';
+import { relationshipsApi, type PersonSummary } from '@/api/genealogy-research-api';
+import { useTranslation } from '@/i18n';
+
+type RelationshipType = 'parent' | 'child' | 'spouse' | 'sibling';
+
+interface AddRelationshipModalProps {
+  projectId: number;
+  anchorPersonId: number;
+  persons: PersonSummary[];
+  onClose: () => void;
+  onCreated: () => void;
+}
+
+export function AddRelationshipModal({ projectId, anchorPersonId, persons, onClose, onCreated }: AddRelationshipModalProps) {
+  const { t } = useTranslation();
+  const anchor = persons.find(p => p.id === anchorPersonId);
+  const [targetPersonId, setTargetPersonId] = useState('');
+  const [relationshipType, setRelationshipType] = useState<RelationshipType>('parent');
+  const [marriageDate, setMarriageDate] = useState('');
+  const [marriagePlace, setMarriagePlace] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const relationshipOptions: { value: RelationshipType; label: string; desc: string }[] = [
+    { value: 'parent', label: 'Parent', desc: 'The selected person is a parent of the anchor person' },
+    { value: 'child', label: 'Child', desc: 'The selected person is a child of the anchor person' },
+    { value: 'spouse', label: 'Spouse / Partner', desc: 'The selected person is a spouse or partner' },
+    { value: 'sibling', label: 'Sibling', desc: 'The selected person is a sibling' },
+  ];
+
+  async function handleSubmit() {
+    if (!targetPersonId) return;
+    try {
+      setSaving(true);
+      await relationshipsApi.create(projectId, {
+        person1_id: anchorPersonId,
+        person2_id: Number(targetPersonId),
+        relationship_type: relationshipType,
+        ...(relationshipType === 'spouse' && marriageDate ? { marriage_date: marriageDate } : {}),
+        ...(relationshipType === 'spouse' && marriagePlace ? { marriage_place: marriagePlace } : {}),
+      });
+      toast.success(t('toast.familyTree.relationshipCreated'));
+      onCreated();
+    } catch {
+      toast.error(t('familyTree.failedToCreateRelationship'));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const otherPersons = persons.filter(p => p.id !== anchorPersonId);
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6">
+        <h2 className="text-xl font-bold mb-5 text-earth-900 dark:text-white">Add Relationship</h2>
+        <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+          Relating to: <span className="font-medium text-earth-900 dark:text-white">
+            {anchor ? `${anchor.given_names} ${anchor.surname || ''}`.trim() : `Person #${anchorPersonId}`}
+          </span>
+        </p>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Relationship Type</label>
+            <div className="space-y-2">
+              {relationshipOptions.map(opt => (
+                <label key={opt.value} className="flex items-start gap-3 p-2.5 rounded-lg border cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700 transition-colors"
+                  style={{ borderColor: relationshipType === opt.value ? 'var(--accent-orange)' : undefined }}>
+                  <input type="radio" value={opt.value} checked={relationshipType === opt.value}
+                    onChange={() => setRelationshipType(opt.value)} className="mt-0.5 accent-amber-500" />
+                  <div>
+                    <p className="text-sm font-medium text-earth-900 dark:text-white">{opt.label}</p>
+                    <p className="text-xs text-earth-600 dark:text-earth-300">{opt.desc}</p>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Select Person</label>
+            <select value={targetPersonId} onChange={e => setTargetPersonId(e.target.value)}
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm">
+              <option value="">Choose a person...</option>
+              {otherPersons.map(p => (
+                <option key={p.id} value={p.id}>
+                  {p.given_names} {p.surname || ''} {p.birth_date ? `(b. ${p.birth_date})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {relationshipType === 'spouse' && (
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Marriage Date</label>
+                <input type="text" value={marriageDate} onChange={e => setMarriageDate(e.target.value)}
+                  placeholder={t('placeholder.familyTree.eg12Jun1878')}
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-earth-600 dark:text-earth-300 mb-1">Marriage Place</label>
+                <input type="text" value={marriagePlace} onChange={e => setMarriagePlace(e.target.value)}
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-sm" />
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex justify-end gap-3 mt-6">
+          <button onClick={onClose} className="px-4 py-2 text-earth-600 dark:text-earth-300 hover:text-earth-800">Cancel</button>
+          <button onClick={handleSubmit} disabled={!targetPersonId || saving}
+            className="px-5 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 font-medium">
+            {saving ? 'Creating...' : 'Create Relationship'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

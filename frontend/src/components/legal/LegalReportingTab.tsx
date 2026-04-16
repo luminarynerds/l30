@@ -1,0 +1,93 @@
+import { FileText, Calendar, Users, BookOpen, Calculator, MapPin, BarChart3, AlertCircle } from 'lucide-react'
+import { useTranslation } from '@/i18n'
+
+interface LegalReportingTabProps {
+  formsTotal: number
+  clinicsTotal: number
+  providersTotal: number
+  guidesTotal: number
+  courtsTotal: number
+}
+
+export function LegalReportingTab({ formsTotal, clinicsTotal, providersTotal, guidesTotal, courtsTotal }: LegalReportingTabProps) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Analytics & Reporting</h2>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        {[
+          {
+            title: 'Form Downloads',
+            description: t('admin.adminLegal.trackWhichLegalFormsAre'),
+            metric: `${formsTotal} forms available`,
+            icon: <FileText className="w-5 h-5" />,
+            color: 'text-lsc-orange dark:text-lsc-orange-light',
+          },
+          {
+            title: 'Clinic Registrations',
+            description: t('admin.adminLegal.monitorAttendanceAndWaitlistTrends'),
+            metric: `${clinicsTotal} clinics scheduled`,
+            icon: <Calendar className="w-5 h-5" />,
+            color: 'text-green-600',
+          },
+          {
+            title: 'Provider Directory Usage',
+            description: t('admin.adminLegal.seeWhichLegalAidProviders'),
+            metric: `${providersTotal} providers listed`,
+            icon: <Users className="w-5 h-5" />,
+            color: 'text-purple-600',
+          },
+          {
+            title: 'Guide Helpfulness',
+            description: t('admin.adminLegal.trackHelpfulNotHelpfulRatings'),
+            metric: `${guidesTotal} guides published`,
+            icon: <BookOpen className="w-5 h-5" />,
+            color: 'text-lsc-orange',
+          },
+          {
+            title: 'Calculator Usage',
+            description: t('admin.adminLegal.monitorUseOfDeadlineFee'),
+            metric: '3 calculators active',
+            icon: <Calculator className="w-5 h-5" />,
+            color: 'text-indigo-600',
+          },
+          {
+            title: 'Court Directory Views',
+            description: t('admin.adminLegal.seeWhichCourtLocationsPatrons'),
+            metric: `${courtsTotal} courts listed`,
+            icon: <MapPin className="w-5 h-5" />,
+            color: 'text-rose-700',
+          },
+        ].map(report => (
+          <div key={report.title} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+            <div className={`${report.color} mb-3`}>{report.icon}</div>
+            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1">{report.title}</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{report.description}</p>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-lsc-orange">{report.metric}</span>
+              <button className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-earth-50 flex items-center gap-1">
+                <BarChart3 className="w-3 h-3" />
+                View Report
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+        <div className="flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+          <div>
+            <p className="font-semibold text-amber-800 dark:text-amber-200 text-sm">Detailed Analytics</p>
+            <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">
+              Full reporting is available through the backend API at <code className="font-mono">/legal/reporting/</code>.
+              Use the analytics dashboard for cross-module statistics and trend analysis.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,207 +1,32 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { API_BASE } from '@/api/types';
 import {
   ShieldAlert,
   BookOpen,
   MapPin,
-  Search,
-  Filter,
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
-  AlertTriangle,
   Ban,
-  Lock,
-  Clock,
   Library,
   TrendingUp,
   Megaphone,
-  X,
-  Flame,
-  Hash,
-  Info,
+  ChevronRight,
+  Loader2,
+  AlertTriangle,
   FileQuestion,
+  Info,
+  Globe,
   Scale,
   Users,
-  Globe,
+  ChevronLeft,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
-import api from '@/lib/api-client'
-import { useTranslation} from '@/i18n'
-import { clean } from '@/lib/utils'
+import { useTranslation } from '@/i18n'
 import { t } from '@/i18n'
-
-// ==================== TypeScript Interfaces ====================
-
-interface BanReport {
-  id: number
-  title: string
-  author: string
-  state: string
-  ban_type: 'challenged' | 'restricted' | 'banned' | 'pending'
-  reason_category: string
-  source?: string
-  district?: string
-  date_reported?: string
-  has_in_catalog?: boolean
-  catalog_item_id?: number
-  cover_url?: string
-}
-
-interface BanReportsResponse {
-  items: BanReport[]
-  total: number
-  page: number
-  per_page: number
-  pages: number
-}
-
-interface StateCount {
-  state: string
-  count: number
-}
-
-interface TypeCount {
-  ban_type: string
-  count: number
-}
-
-interface ReasonCount {
-  reason_category: string
-  count: number
-}
-
-interface BanStats {
-  total_reports: number
-  total_states: number
-  total_has_in_cataloges: number
-  by_state: StateCount[]
-  by_type: TypeCount[]
-  by_reason: ReasonCount[]
-}
-
-interface MostBannedBook {
-  title: string
-  author: string
-  report_count: number
-  state_count: number
-  states: string[]
-}
-
-// The API returns dicts, but the UI needs arrays of objects
-interface BanStatsRaw {
-  total_reports: number
-  total_states: number
-  total_catalog_matches?: number
-  total_has_in_cataloges?: number
-  by_state: Record<string, number>
-  by_type: Record<string, number>
-  by_reason: Record<string, number>
-}
-
-function normalizeStats(raw: BanStatsRaw): BanStats {
-  return {
-    total_reports: raw.total_reports ?? 0,
-    total_states: raw.total_states ?? 0,
-    total_has_in_cataloges: raw.total_catalog_matches ?? raw.total_has_in_cataloges ?? 0,
-    by_state: Object.entries(raw.by_state ?? {}).map(([state, count]) => ({ state, count })),
-    by_type: Object.entries(raw.by_type ?? {}).map(([ban_type, count]) => ({ ban_type, count })),
-    by_reason: Object.entries(raw.by_reason ?? {}).map(([reason_category, count]) => ({ reason_category, count })),
-  }
-}
-
-// ==================== Constants ====================
-
-const PER_PAGE = 20
-
-const US_STATES: Record<string, string> = {
-  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
-  CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia',
-  HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
-  KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland',
-  MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri',
-  MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
-  NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio',
-  OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina',
-  SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
-  VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
-  DC: 'District of Columbia',
-}
-
-// ==================== Helper Functions ====================
-
-function getBanTypeBadge(banType: string): { label: string; className: string } {
-  switch (banType) {
-    case 'banned':
-      return {
-        label: 'Banned',
-        className: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
-      }
-    case 'restricted':
-      return {
-        label: 'Restricted',
-        className: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
-      }
-    case 'challenged':
-      return {
-        label: 'Challenged',
-        className: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300',
-      }
-    case 'pending':
-      return {
-        label: 'Pending',
-        className: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
-      }
-    default:
-      return {
-        label: banType,
-        className: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300',
-      }
-  }
-}
-
-function getBanTypeIcon(banType: string): React.ReactElement {
-  switch (banType) {
-    case 'banned':
-      return <Ban className="w-4 h-4" aria-hidden="true" />
-    case 'restricted':
-      return <Lock className="w-4 h-4" aria-hidden="true" />
-    case 'challenged':
-      return <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-    case 'pending':
-      return <Clock className="w-4 h-4" aria-hidden="true" />
-    default:
-      return <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-  }
-}
-
-
-function formatNumber(n: number): string {
-  return n.toLocaleString()
-}
-
-const REASON_LABELS: Record<string, string> = {
-  sexual_content: 'Sexual Content',
-  lgbtq: 'LGBTQ+ Themes',
-  race: 'Race & Racism',
-  suicide_self_harm: 'Suicide / Self-Harm',
-  violence_profanity: 'Violence & Profanity',
-  other: 'Other',
-}
-
-const SOURCE_LABELS: Record<string, string> = {
-  PEN_AMERICA: 'PEN America',
-  ALA: 'ala',
-  STAFF_ENTRY: 'Staff Entry',
-  NEWS: 'News Report',
-}
-
-function formatReason(raw: string): string {
-  return REASON_LABELS[raw] ?? raw.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-}
-
-// ==================== Sub-components ====================
+import { getBanTypeBadge, getBanTypeIcon, formatNumber } from '@/components/ban-tracker/ban-tracker-data'
+import { StateMap } from '@/components/ban-tracker/StateMap'
+import { FilterBar } from '@/components/ban-tracker/FilterBar'
+import { ReportCard } from '@/components/ban-tracker/ReportCard'
+import { CatalogMatchesSection } from '@/components/ban-tracker/CatalogMatchesSection'
+import { MostChallengedSection } from '@/components/ban-tracker/MostChallengedSection'
+import { useBanTracker } from '@/hooks/useBanTracker'
 
 function StatCard({
   value,
@@ -225,421 +50,6 @@ function StatCard({
         {formatNumber(value)}
       </div>
       <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{label}</div>
-    </div>
-  )
-}
-
-// Geographically-arranged tile grid layout (FiveThirtyEight / NPR style)
-// [col, row] — 12 columns x 8 rows
-const TILE_GRID: Record<string, [number, number]> = {
-  ME: [11, 0],
-  VT: [10, 0], NH: [11, 1],
-  WA: [1, 1], MT: [2, 1], ND: [3, 1], MN: [4, 1], WI: [5, 1], MI: [7, 1], NY: [9, 1], MA: [10, 1],
-  OR: [1, 2], ID: [2, 2], SD: [3, 2], IA: [4, 2], IL: [5, 2], IN: [6, 2], OH: [7, 2], PA: [8, 2], NJ: [9, 2], CT: [10, 2], RI: [11, 2],
-  NV: [1, 3], WY: [2, 3], NE: [3, 3], MO: [4, 3], KY: [5, 3], WV: [6, 3], VA: [7, 3], MD: [8, 3], DE: [9, 3],
-  CA: [0, 4], UT: [1, 4], CO: [2, 4], KS: [3, 4], AR: [4, 4], TN: [5, 4], NC: [6, 4], SC: [7, 4], DC: [9, 4],
-  AZ: [1, 5], NM: [2, 5], OK: [3, 5], LA: [4, 5], MS: [5, 5], AL: [6, 5], GA: [7, 5],
-  TX: [3, 6], FL: [7, 6],
-  AK: [0, 7], HI: [2, 7],
-}
-
-function getHeatFill(count: number, maxCount: number, isDark: boolean): string {
-  if (maxCount === 0 || count === 0) return isDark ? '#374151' : '#f3f4f6'
-  const ratio = count / maxCount
-  if (isDark) {
-    if (ratio > 0.75) return '#7f1d1d'
-    if (ratio > 0.5) return '#78350f'
-    if (ratio > 0.25) return '#713f12'
-    return '#422006'
-  }
-  if (ratio > 0.75) return '#fecaca'
-  if (ratio > 0.5) return '#fed7aa'
-  if (ratio > 0.25) return '#fde68a'
-  return '#fef9c3'
-}
-
-function getHeatTextFill(count: number, maxCount: number, isDark: boolean): string {
-  if (maxCount === 0 || count === 0) return '#9ca3af'
-  const ratio = count / maxCount
-  if (isDark) {
-    if (ratio > 0.75) return '#fecaca'
-    if (ratio > 0.5) return '#fed7aa'
-    if (ratio > 0.25) return '#fde68a'
-    return '#fef9c3'
-  }
-  if (ratio > 0.75) return '#991b1b'
-  if (ratio > 0.5) return '#9a3412'
-  if (ratio > 0.25) return '#92400e'
-  return '#854d0e'
-}
-
-function StateMap({
-  stateData,
-  selectedState,
-  onStateClick,
-}: {
-  stateData: StateCount[]
-  selectedState: string
-  onStateClick: (state: string) => void
-}): React.ReactElement {
-  const { t } = useTranslation()
-  const [hoveredState, setHoveredState] = useState<string | null>(null)
-  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
-
-  const stateCountMap = useMemo(() => {
-    const map = new Map<string, number>()
-    for (const item of stateData) {
-      map.set(item.state, item.count)
-    }
-    return map
-  }, [stateData])
-
-  const maxCount = useMemo(() => {
-    let max = 0
-    for (const item of stateData) {
-      if (item.count > max) max = item.count
-    }
-    return max
-  }, [stateData])
-
-  const isDark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-
-  const CELL = 56
-  const GAP = 4
-  const COLS = 12
-  const ROWS = 8
-  const svgWidth = COLS * (CELL + GAP) + GAP
-  const svgHeight = ROWS * (CELL + GAP) + GAP
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top })
-  }
-
-  const hoveredCount = hoveredState ? (stateCountMap.get(hoveredState) ?? 0) : 0
-
-  return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-      <div className="flex items-center gap-2 mb-4">
-        <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
-          Bans by State
-        </h3>
-      </div>
-
-      {/* Color legend */}
-      <div className="flex items-center gap-3 mb-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
-        <span>Fewer</span>
-        <div className="flex gap-0.5">
-          <div className="w-6 h-3 rounded-sm bg-yellow-100 dark:bg-yellow-900/30" />
-          <div className="w-6 h-3 rounded-sm bg-amber-200 dark:bg-amber-900/40" />
-          <div className="w-6 h-3 rounded-sm bg-orange-200 dark:bg-orange-900/40" />
-          <div className="w-6 h-3 rounded-sm bg-red-200 dark:bg-red-900/50" />
-        </div>
-        <span>More</span>
-      </div>
-
-      {/* SVG Tile Grid Map */}
-      <div className="relative w-full" onMouseMove={handleMouseMove}>
-        <svg
-          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-          className="w-full h-auto"
-          role="img"
-          aria-label={t('publicBanTracker.interactiveMapOfBookBans')}
-        >
-          {Object.entries(TILE_GRID).map(([abbrev, [col, row]]) => {
-            const count = stateCountMap.get(abbrev) ?? 0
-            const x = GAP + col * (CELL + GAP)
-            const y = GAP + row * (CELL + GAP)
-            const fill = getHeatFill(count, maxCount, isDark)
-            const textFill = getHeatTextFill(count, maxCount, isDark)
-            const isHovered = hoveredState === abbrev
-            const isSelected = selectedState === abbrev
-
-            return (
-              <g
-                key={abbrev}
-                onClick={() => onStateClick(abbrev === selectedState ? '' : abbrev)}
-                onMouseEnter={() => setHoveredState(abbrev)}
-                onMouseLeave={() => setHoveredState(null)}
-                style={{ cursor: 'pointer' }}
-                role="button"
-                tabIndex={0}
-                aria-label={`${US_STATES[abbrev]}: ${count} ban report${count !== 1 ? 's' : ''}. Click to filter.`}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onStateClick(abbrev === selectedState ? '' : abbrev) } }}
-              >
-                <rect
-                  x={x}
-                  y={y}
-                  width={CELL}
-                  height={CELL}
-                  rx={6}
-                  fill={fill}
-                  stroke={isSelected ? '#ea580c' : isHovered ? (isDark ? '#d97706' : '#f59e0b') : 'transparent'}
-                  strokeWidth={isSelected ? 3 : isHovered ? 2 : 0}
-                  style={{
-                    transition: 'fill 0.15s ease, stroke 0.15s ease, transform 0.15s ease',
-                    transformOrigin: `${x + CELL / 2}px ${y + CELL / 2}px`,
-                    transform: isHovered ? 'scale(1.08)' : 'scale(1)',
-                  }}
-                />
-                <text
-                  x={x + CELL / 2}
-                  y={y + CELL / 2 - 4}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fill={textFill}
-                  fontSize="12"
-                  fontWeight="700"
-                  style={{ pointerEvents: 'none', userSelect: 'none' }}
-                >
-                  {abbrev}
-                </text>
-                <text
-                  x={x + CELL / 2}
-                  y={y + CELL / 2 + 12}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fill={textFill}
-                  fontSize="10"
-                  fontWeight="400"
-                  opacity={0.75}
-                  style={{ pointerEvents: 'none', userSelect: 'none' }}
-                >
-                  {count}
-                </text>
-              </g>
-            )
-          })}
-        </svg>
-
-        {/* Tooltip */}
-        {hoveredState && (
-          <div
-            className="absolute z-10 pointer-events-none px-3 py-2 rounded-lg shadow-lg bg-earth-900 dark:bg-earth-100 text-white dark:text-earth-900 text-xs font-medium whitespace-nowrap"
-            style={{
-              left: `${Math.min(tooltipPos.x + 12, (typeof window !== 'undefined' ? window.innerWidth * 0.8 : 400))}px`,
-              top: `${tooltipPos.y - 40}px`,
-            }}
-          >
-            <span className="font-bold">{US_STATES[hoveredState]}</span>
-            {': '}
-            {hoveredCount} ban{hoveredCount !== 1 ? 's' : ''}
-          </div>
-        )}
-      </div>
-
-      {selectedState && (
-        <div className="mt-3 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          <span>
-            Filtering by <span className="font-semibold text-lsc-orange dark:text-lsc-orange-light">{US_STATES[selectedState]}</span>
-          </span>
-          <button
-            onClick={() => onStateClick('')}
-            className="inline-flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
-            aria-label={t('aria.publicBanTracker.clearStateFilter')}
-          >
-            <X className="w-3 h-3" aria-hidden="true" />
-            Clear
-          </button>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function FilterBar({
-  states,
-  banTypes,
-  reasonCategories,
-  selectedState,
-  selectedBanType,
-  selectedReason,
-  selectedSource,
-  searchQuery,
-  onStateChange,
-  onBanTypeChange,
-  onReasonChange,
-  onSourceChange,
-  onSearchChange,
-  onClearFilters,
-  hasActiveFilters,
-}: {
-  states: StateCount[]
-  banTypes: TypeCount[]
-  reasonCategories: ReasonCount[]
-  selectedState: string
-  selectedBanType: string
-  selectedReason: string
-  selectedSource: string
-  searchQuery: string
-  onStateChange: (val: string) => void
-  onBanTypeChange: (val: string) => void
-  onReasonChange: (val: string) => void
-  onSourceChange: (val: string) => void
-  onSearchChange: (val: string) => void
-  onClearFilters: () => void
-  hasActiveFilters: boolean
-}): React.ReactElement {
-  const { t } = useTranslation()
-  return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4 mb-6">
-      <div className="flex items-center gap-2 mb-3">
-        <Filter className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Filters</span>
-        {hasActiveFilters && (
-          <button
-            onClick={onClearFilters}
-            className="ml-auto inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
-            aria-label={t('aria.catalog.clearAllFilters')}
-          >
-            <X className="w-3 h-3" aria-hidden="true" />
-            Clear all
-          </button>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-        {/* Search */}
-        <div className="relative">
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/60"
-            aria-hidden="true"
-          />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t('publicBanTracker.searchTitleOrAuthor')}
-            className="w-full pl-9 pr-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-            aria-label={t('publicBanTracker.searchByTitleOrAuthor')}
-          />
-        </div>
-
-        {/* State filter */}
-        <select
-          value={selectedState}
-          onChange={(e) => onStateChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-          aria-label={t('aria.publicBanTracker.filterByState')}
-        >
-          <option value="">All States</option>
-          {states
-            .sort((a, b) => a.state.localeCompare(b.state))
-            .map((s) => (
-              <option key={s.state} value={s.state}>
-                {US_STATES[s.state] ?? s.state} ({s.count})
-              </option>
-            ))}
-        </select>
-
-        {/* Ban type filter */}
-        <select
-          value={selectedBanType}
-          onChange={(e) => onBanTypeChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-          aria-label={t('publicBanTracker.filterByBanType')}
-        >
-          <option value="">All Types</option>
-          {banTypes.map((t) => (
-            <option key={t.ban_type} value={t.ban_type}>
-              {t.ban_type.charAt(0) + t.ban_type.slice(1).toLowerCase()} ({t.count})
-            </option>
-          ))}
-        </select>
-
-        {/* Reason filter */}
-        <select
-          value={selectedReason}
-          onChange={(e) => onReasonChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-          aria-label={t('publicBanTracker.filterByReasonCategory')}
-        >
-          <option value="">All Reasons</option>
-          {reasonCategories
-            .sort((a, b) => a.reason_category.localeCompare(b.reason_category))
-            .map((r) => (
-              <option key={r.reason_category} value={r.reason_category}>
-                {formatReason(r.reason_category)} ({r.count})
-              </option>
-            ))}
-        </select>
-
-        {/* Source filter */}
-        <select
-          value={selectedSource}
-          onChange={(e) => onSourceChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-          aria-label={t('aria.publicBanTracker.filterBySource')}
-        >
-          <option value="">All Sources</option>
-          {Object.entries(SOURCE_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </div>
-    </div>
-  )
-}
-
-function ReportCard({ report }: { report: BanReport }): React.ReactElement {
-  const { t } = useTranslation()
-  const badge = getBanTypeBadge(report.ban_type)
-  const icon = getBanTypeIcon(report.ban_type)
-
-  return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <h4 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight truncate" title={report.title}>
-            {report.title}
-          </h4>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
-            by {report.author}
-          </p>
-        </div>
-        {report.has_in_catalog && (
-          <span
-            className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-            title={t('publicBanTracker.availableInOurCatalog')}
-          >
-            <Library className="w-3 h-3" aria-hidden="true" />
-            In Our Catalog
-          </span>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 mt-3">
-        {/* Ban type badge */}
-        <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full ${badge.className}`}>
-          {icon}
-          {badge.label}
-        </span>
-
-        {/* State */}
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
-          <MapPin className="w-3 h-3" aria-hidden="true" />
-          {US_STATES[report.state] ?? report.state}
-        </span>
-
-        {/* Reason category */}
-        <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">
-          {formatReason(report.reason_category)}
-        </span>
-      </div>
-
-      {report.district && (
-        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
-          District: {report.district}
-        </p>
-      )}
-      {report.date_reported && (
-        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
-          Reported: {new Date(report.date_reported).toLocaleDateString()}
-        </p>
-      )}
     </div>
   )
 }
@@ -737,342 +147,35 @@ function Pagination({
   )
 }
 
-function CatalogMatchesSection({
-  reports,
-}: {
-  reports: BanReport[]
-}): React.ReactElement | null {
-  const matched = reports.filter((r) => r.has_in_catalog)
-  if (matched.length === 0) return null
-
-  // Group reports by title+author to deduplicate books banned in multiple states
-  const groupedMap = new Map<string, {
-    title: string
-    author: string
-    cover_url?: string
-    catalog_item_id?: number
-    bans: Array<{ state: string; ban_type: string }>
-  }>()
-
-  for (const report of matched) {
-    const key = `${report.title}|||${report.author}`
-    const existing = groupedMap.get(key)
-    if (existing) {
-      existing.bans.push({ state: report.state, ban_type: report.ban_type })
-    } else {
-      groupedMap.set(key, clean({
-        title: report.title,
-        author: report.author,
-        cover_url: report.cover_url,
-        catalog_item_id: report.catalog_item_id,
-        bans: [{ state: report.state, ban_type: report.ban_type }],
-      }))
-    }
-  }
-
-  const groupedBooks = Array.from(groupedMap.values())
-
-  return (
-    <section aria-labelledby="catalog-matches-heading">
-      <div className="flex items-center gap-2 mb-4">
-        <Library className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
-        <h2
-          id="catalog-matches-heading"
-          className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
-        >
-          In Our Collection
-        </h2>
-        <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
-          ({groupedBooks.length} book{groupedBooks.length !== 1 ? 's' : ''})
-        </span>
-      </div>
-
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-        These books have been banned or challenged elsewhere but remain freely available in our
-        catalog. We believe in the freedom to read.
-      </p>
-
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {groupedBooks.map((book) => (
-          <div
-            key={`${book.title}|||${book.author}`}
-            className="bg-green-50 dark:bg-green-900/10 rounded-xl border border-green-200 dark:border-green-800/30 p-4 hover:shadow-md transition-shadow"
-          >
-            <div className="flex items-start gap-3">
-              {book.cover_url ? (
-                <img
-                  src={book.cover_url}
-                  alt={`Cover of ${book.title}`}
-                  className="w-12 h-[72px] rounded object-cover flex-shrink-0 shadow-sm"
-                  loading="lazy"
-                  onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.classList.remove('hidden') }}
-                />
-              ) : null}
-              <div className={`w-9 h-9 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center flex-shrink-0 ${book.cover_url ? 'hidden' : ''}`}>
-                <BookOpen className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h4 className="font-bold text-sm text-lsc-dark dark:text-lsc-cream leading-tight truncate" title={book.title}>
-                  {book.title}
-                </h4>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
-                  {book.author}
-                </p>
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {book.bans.map((ban) => {
-                    const badge = getBanTypeBadge(ban.ban_type)
-                    return (
-                      <span
-                        key={`${ban.state}-${ban.ban_type}`}
-                        className={`px-2 py-0.5 text-[10px] font-semibold rounded-full ${badge.className}`}
-                      >
-                        {badge.label} in {US_STATES[ban.state] ?? ban.state}
-                      </span>
-                    )
-                  })}
-                </div>
-                {book.catalog_item_id && (
-                  <Link
-                    to={`/catalog/${book.catalog_item_id}`}
-                    className="inline-flex items-center gap-1 text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline mt-2 font-medium"
-                  >
-                    View in catalog
-                    <ChevronRight className="w-3 h-3" aria-hidden="true" />
-                  </Link>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function MostChallengedSection({
-  books,
-}: {
-  books: MostBannedBook[]
-}): React.ReactElement | null {
-  if (books.length === 0) return null
-
-  const getRankStyle = (rank: number): string => {
-    switch (rank) {
-      case 1:
-        return 'bg-amber-400 dark:bg-amber-500 text-white'
-      case 2:
-        return 'bg-gray-300 dark:bg-gray-500 text-white'
-      case 3:
-        return 'bg-amber-600 dark:bg-amber-700 text-white'
-      default:
-        return 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
-    }
-  }
-
-  return (
-    <section aria-labelledby="most-challenged-heading">
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-        <div className="flex items-center gap-2 mb-5">
-          <Flame className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
-          <h2
-            id="most-challenged-heading"
-            className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
-          >
-            Most Challenged Books
-          </h2>
-        </div>
-
-        <div className="space-y-2">
-          {books.map((book, index) => {
-            const rank = index + 1
-            return (
-              <div
-                key={`${book.title}-${book.author}`}
-                className="flex items-center gap-3 p-3 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors"
-              >
-                {/* Rank badge */}
-                <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold ${getRankStyle(rank)}`}
-                  aria-label={`Rank ${rank}`}
-                >
-                  {rank}
-                </div>
-
-                {/* Book info */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-baseline gap-1.5 flex-wrap">
-                    <span className="font-bold text-sm text-lsc-dark dark:text-lsc-cream truncate" title={book.title}>
-                      {book.title}
-                    </span>
-                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-                      — {book.author}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Stats */}
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">
-                    <Hash className="w-3 h-3" aria-hidden="true" />
-                    {book.report_count} {book.report_count === 1 ? 'report' : 'reports'}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
-                    <MapPin className="w-3 h-3" aria-hidden="true" />
-                    {book.state_count} {book.state_count === 1 ? 'state' : 'states'}
-                  </span>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// ==================== Main Page Component ====================
-
 export default function PublicBanTrackerPage(): React.ReactElement {
   const { t } = useTranslation()
-  // Stats
-  const [stats, setStats] = useState<BanStats | null>(null)
-  const [statsLoading, setStatsLoading] = useState(true)
-  const [statsError, setStatsError] = useState<string | null>(null)
-
-  // Reports
-  const [reports, setReports] = useState<BanReport[]>([])
-  const [reportsLoading, setReportsLoading] = useState(true)
-  const [reportsError, setReportsError] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [totalReports, setTotalReports] = useState(0)
-
-  // Catalog matches (dedicated fetch for ALL matches, not just current page)
-  const [catalogMatches, setCatalogMatches] = useState<BanReport[]>([])
-
-  // Most challenged books
-  const [mostBanned, setMostBanned] = useState<MostBannedBook[]>([])
-
-  // Filters
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedState, setSelectedState] = useState('')
-  const [selectedBanType, setSelectedBanType] = useState('')
-  const [selectedReason, setSelectedReason] = useState('')
-  const [selectedSource, setSelectedSource] = useState('')
-  const [searchDebounced, setSearchDebounced] = useState('')
-
-  // Debounce search input
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearchDebounced(searchQuery)
-    }, 350)
-    return () => clearTimeout(timer)
-  }, [searchQuery])
-
-  // Reset page on filter changes
-  useEffect(() => {
-    setPage(1)
-  }, [searchDebounced, selectedState, selectedBanType, selectedReason, selectedSource])
-
-  // Load stats
-  useEffect(() => {
-    let cancelled = false
-    const loadStats = async () => {
-      setStatsLoading(true)
-      setStatsError(null)
-      try {
-        const raw: BanStatsRaw = await api.get(`${API_BASE}/ban-tracker/public/stats`)
-        if (!cancelled) setStats(normalizeStats(raw))
-      } catch (err: unknown) {
-        if (!cancelled) {
-          const e = err as { message?: string }
-          setStatsError(e?.message ?? 'Failed to load statistics')
-        }
-      } finally {
-        if (!cancelled) setStatsLoading(false)
-      }
-    }
-    loadStats()
-    return () => { cancelled = true }
-  }, [])
-
-  // Load all catalog matches (single fetch, no pagination)
-  useEffect(() => {
-    let cancelled = false
-    const loadCatalogMatches = async () => {
-      try {
-        const data: BanReport[] = await api.get(`${API_BASE}/ban-tracker/public/catalog-matches`)
-        if (!cancelled) setCatalogMatches(data)
-      } catch {
-        // Non-critical — section simply won't render
-      }
-    }
-    loadCatalogMatches()
-    return () => { cancelled = true }
-  }, [])
-
-  // Load most challenged books
-  useEffect(() => {
-    let cancelled = false
-    const loadMostBanned = async () => {
-      try {
-        const data: MostBannedBook[] = await api.get(`${API_BASE}/ban-tracker/public/most-banned`)
-        if (!cancelled) setMostBanned(data)
-      } catch {
-        // Non-critical — section simply won't render
-      }
-    }
-    loadMostBanned()
-    return () => { cancelled = true }
-  }, [])
-
-  // Load reports
-  const loadReports = useCallback(async () => {
-    setReportsLoading(true)
-    setReportsError(null)
-    try {
-      const params = new URLSearchParams()
-      params.set('page', String(page))
-      params.set('per_page', String(PER_PAGE))
-      if (selectedState) params.set('state', selectedState)
-      if (selectedBanType) params.set('ban_type', selectedBanType)
-      if (selectedReason) params.set('reason_category', selectedReason)
-      if (selectedSource) params.set('source', selectedSource)
-      if (searchDebounced.trim()) params.set('search', searchDebounced.trim())
-
-      const data: BanReportsResponse = await api.get(
-        `${API_BASE}/ban-tracker/public/reports?${params.toString()}`
-      )
-      setReports(data.items)
-      setTotalPages(data.pages)
-      setTotalReports(data.total)
-    } catch (err: unknown) {
-      const e = err as { message?: string }
-      setReportsError(e?.message ?? 'Failed to load reports')
-    } finally {
-      setReportsLoading(false)
-    }
-  }, [page, selectedState, selectedBanType, selectedReason, selectedSource, searchDebounced])
-
-  useEffect(() => {
-    loadReports()
-  }, [loadReports])
-
-  const hasActiveFilters = !!(selectedState || selectedBanType || selectedReason || selectedSource || searchQuery)
-
-  const clearFilters = () => {
-    setSearchQuery('')
-    setSelectedState('')
-    setSelectedBanType('')
-    setSelectedReason('')
-    setSelectedSource('')
-  }
-
-  const handlePageChange = (newPage: number) => {
-    setPage(newPage)
-    // Scroll to the book list section
-    document.getElementById('book-list-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+  const {
+    stats,
+    statsLoading,
+    statsError,
+    reports,
+    reportsLoading,
+    reportsError,
+    loadReports,
+    page,
+    totalPages,
+    totalReports,
+    catalogMatches,
+    mostBanned,
+    searchQuery,
+    setSearchQuery,
+    selectedState,
+    setSelectedState,
+    selectedBanType,
+    setSelectedBanType,
+    selectedReason,
+    setSelectedReason,
+    selectedSource,
+    setSelectedSource,
+    hasActiveFilters,
+    clearFilters,
+    handlePageChange,
+  } = useBanTracker()
 
   return (
     <StandardPageLayout
@@ -1081,9 +184,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       icon={ShieldAlert}
       isLoading={statsLoading && reportsLoading}
     >
-      {/* ============================================================
-          Hero Section
-      ============================================================ */}
+      {/* Hero Section */}
       <div className="bg-gradient-to-r from-red-600/90 to-lsc-brown/70 rounded-xl p-8 text-white mb-0 -mt-4">
         <div className="flex items-start gap-4">
           <ShieldAlert className="w-10 h-10 flex-shrink-0 mt-0.5 opacity-90" aria-hidden="true" />
@@ -1107,9 +208,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         </div>
       </div>
 
-      {/* ============================================================
-          Stats Bar
-      ============================================================ */}
+      {/* Stats Bar */}
       {statsError && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-4 text-red-700 dark:text-red-300 text-sm">
           {statsError}
@@ -1142,16 +241,12 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         </section>
       )}
 
-      {/* ============================================================
-          Most Challenged Books
-      ============================================================ */}
+      {/* Most Challenged Books */}
       {mostBanned.length > 0 && (
         <MostChallengedSection books={mostBanned} />
       )}
 
-      {/* ============================================================
-          State Breakdown Grid
-      ============================================================ */}
+      {/* State Breakdown Grid */}
       {stats && stats.by_state.length > 0 && (
         <section aria-labelledby="state-breakdown-heading">
           <h2 id="state-breakdown-heading" className="sr-only">State Breakdown</h2>
@@ -1159,16 +254,12 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         </section>
       )}
 
-      {/* ============================================================
-          In Our Collection Highlight
-      ============================================================ */}
+      {/* In Our Collection Highlight */}
       {catalogMatches.length > 0 && (
         <CatalogMatchesSection reports={catalogMatches} />
       )}
 
-      {/* ============================================================
-          Filterable Book List
-      ============================================================ */}
+      {/* Filterable Book List */}
       <section aria-labelledby="book-list-heading">
         <div className="flex items-center gap-2 mb-4">
           <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
@@ -1277,9 +368,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         )}
       </section>
 
-      {/* ============================================================
-          Type Breakdown (compact)
-      ============================================================ */}
+      {/* Type Breakdown (compact) */}
       {stats && stats.by_type.length > 0 && (
         <section aria-labelledby="type-breakdown-heading">
           <div className="flex items-center gap-2 mb-4">
@@ -1326,9 +415,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         </section>
       )}
 
-      {/* ============================================================
-          Report a Ban
-      ============================================================ */}
+      {/* Report a Ban */}
       <section aria-labelledby="report-ban-heading">
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
           <div className="flex items-center gap-2 mb-4">
@@ -1390,9 +477,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* ============================================================
-          About This Data
-      ============================================================ */}
+      {/* About This Data */}
       <section aria-labelledby="about-data-heading">
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
           <div className="flex items-center gap-2 mb-4">
@@ -1437,9 +522,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* ============================================================
-          Learn More Resources
-      ============================================================ */}
+      {/* Learn More Resources */}
       <section aria-labelledby="resources-heading">
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
           <div className="flex items-center gap-2 mb-4">
@@ -1524,9 +607,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* ============================================================
-          Cross-link to Advocacy
-      ============================================================ */}
+      {/* Cross-link to Advocacy */}
       <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-brown/10 dark:from-lsc-orange/20 dark:to-lsc-brown/20 rounded-xl p-8 border border-lsc-orange/20">
         <div className="flex items-start gap-4">
           <Megaphone className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />

@@ -1,0 +1,113 @@
+import { History } from "lucide-react"
+import { getStatusColor, formatResponseTime, type LinkHealthCheck } from "@/api/link-health-api"
+import { useTranslation } from "@/i18n"
+
+interface Props {
+  searchUrl: string
+  selectedUrl: string | null
+  urlHistory: LinkHealthCheck[]
+  onSearchChange: (value: string) => void
+  onSearch: () => void
+  getStatusIcon: (status: string) => React.ReactElement
+}
+
+export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange, onSearch, getStatusIcon }: Props) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <input
+            type="text"
+            value={searchUrl}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder={t('admin.adminLinkHealth.enterUrlToViewHistory')}
+            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+          />
+          <button
+            onClick={onSearch}
+            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+          >
+            Search
+          </button>
+        </div>
+      </div>
+
+      {selectedUrl && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+          <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              History for: <span className="text-lsc-orange break-all">{selectedUrl}</span>
+            </h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              {urlHistory.length} checks in the last 30 days
+            </p>
+          </div>
+          {urlHistory.length === 0 ? (
+            <div className="p-8 text-center">
+              <History className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-300 mb-4" />
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLinkHealth.noHistoryFoundForThis')}</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-lsc-border dark:divide-earth-700">
+              {urlHistory.map((check) => (
+                <div key={check.id} className="p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-2">
+                      {getStatusIcon(check.status)}
+                      <div>
+                        <span className={`text-sm font-medium px-2 py-0.5 rounded ${getStatusColor(check.status)}`}>
+                          {check.status.toUpperCase()}
+                        </span>
+                        {check.http_status_code && (
+                          <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                            HTTP {check.http_status_code}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      {new Date(check.checked_at).toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    {check.response_time_ms !== null && (
+                      <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
+                        {formatResponseTime(check.response_time_ms)}
+                      </span>
+                    )}
+                    {check.redirect_count > 0 && (
+                      <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
+                        {check.redirect_count} redirect{check.redirect_count > 1 ? "s" : ""}
+                      </span>
+                    )}
+                    {check.ssl_valid !== null && (
+                      <span className={`px-2 py-0.5 rounded ${
+                        check.ssl_valid
+                          ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                          : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
+                      }`}>
+                        SSL {check.ssl_valid ? "Valid" : "Invalid"}
+                      </span>
+                    )}
+                  </div>
+                  {check.error_message && (
+                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                      {check.error_message}
+                    </p>
+                  )}
+                  {check.final_url && check.final_url !== check.url && (
+                    <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      Redirected to: {check.final_url}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,64 @@
+import { MapPin, Library } from 'lucide-react'
+import { useTranslation } from '@/i18n'
+import { getBanTypeBadge, getBanTypeIcon, formatReason, US_STATES_MAP } from './ban-tracker-data'
+import type { BanReport } from './types'
+
+export function ReportCard({ report }: { report: BanReport }): React.ReactElement {
+  const { t } = useTranslation()
+  const badge = getBanTypeBadge(report.ban_type)
+  const icon = getBanTypeIcon(report.ban_type)
+
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <h4 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight truncate" title={report.title}>
+            {report.title}
+          </h4>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+            by {report.author}
+          </p>
+        </div>
+        {report.has_in_catalog && (
+          <span
+            className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
+            title={t('publicBanTracker.availableInOurCatalog')}
+          >
+            <Library className="w-3 h-3" aria-hidden="true" />
+            In Our Catalog
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 mt-3">
+        {/* Ban type badge */}
+        <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full ${badge.className}`}>
+          {icon}
+          {badge.label}
+        </span>
+
+        {/* State */}
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
+          <MapPin className="w-3 h-3" aria-hidden="true" />
+          {US_STATES_MAP[report.state] ?? report.state}
+        </span>
+
+        {/* Reason category */}
+        <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">
+          {formatReason(report.reason_category)}
+        </span>
+      </div>
+
+      {report.district && (
+        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+          District: {report.district}
+        </p>
+      )}
+      {report.date_reported && (
+        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          Reported: {new Date(report.date_reported).toLocaleDateString()}
+        </p>
+      )}
+    </div>
+  )
+}

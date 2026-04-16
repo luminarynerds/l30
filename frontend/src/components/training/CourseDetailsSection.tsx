@@ -1,0 +1,178 @@
+import { AlertTriangle } from 'lucide-react';
+import AccessibleFormField, {
+  AccessibleToggle,
+  inputClasses,
+  selectClasses,
+  textareaClasses,
+} from '../admin/AccessibleFormField';
+import { useTranslation } from '@/i18n';
+import { CourseFormData } from './training-types';
+
+interface Props {
+  formData: CourseFormData;
+  errors: Record<string, string>;
+  onUpdate: (field: keyof CourseFormData, value: unknown) => void;
+}
+
+export default function CourseDetailsSection({ formData, errors, onUpdate }: Props) {
+  const { t } = useTranslation();
+
+  return (
+    <section
+      className="
+        bg-lsc-white dark:bg-earth-800
+        shadow-md rounded-xl p-6 md:p-8
+        border border-lsc-border dark:border-earth-700
+        mb-8
+      "
+      aria-labelledby="course-details-heading"
+    >
+      <h2
+        id="course-details-heading"
+        className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6"
+      >
+        Course Details
+      </h2>
+
+      <div className="space-y-6">
+        <AccessibleFormField
+          id="title"
+          label="Course Title"
+          required
+          {...(errors.title && { error: errors.title })}
+        >
+          <input
+            type="text"
+            value={formData.title}
+            onChange={(e) => onUpdate('title', e.target.value)}
+            className={`${inputClasses} ${errors.title ? 'border-red-500 dark:border-red-400' : ''}`}
+            placeholder={t('placeholder.adminCourseForm.egIntroductionToDigital')}
+            maxLength={200}
+          />
+        </AccessibleFormField>
+
+        <AccessibleFormField
+          id="description"
+          label="Description"
+          helpText="Describe what learners will gain from this course."
+        >
+          <textarea
+            value={formData.description}
+            onChange={(e) => onUpdate('description', e.target.value)}
+            className={textareaClasses}
+            rows={4}
+            placeholder={t('admin.adminCourseForm.aBriefOverviewOfThe')}
+          />
+        </AccessibleFormField>
+
+        <AccessibleFormField
+          id="thumbnail_url"
+          label="Thumbnail URL"
+          helpText="URL to an image that represents this course."
+        >
+          <input
+            type="url"
+            value={formData.thumbnail_url}
+            onChange={(e) => onUpdate('thumbnail_url', e.target.value)}
+            className={inputClasses}
+            placeholder={t('placeholder.indie.httpsexamplecomimagejpg')}
+          />
+        </AccessibleFormField>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <AccessibleFormField
+            id="access_level"
+            label="Access Level"
+            helpText="Who can view this course?"
+          >
+            <select
+              value={formData.access_level}
+              onChange={(e) => onUpdate('access_level', e.target.value)}
+              className={selectClasses}
+            >
+              <option value="patron">Patron (Everyone)</option>
+              <option value="staff">Staff Only</option>
+              <option value="admin">Admin Only</option>
+            </select>
+          </AccessibleFormField>
+
+          <AccessibleFormField
+            id="difficulty"
+            label="Difficulty Level"
+          >
+            <select
+              value={formData.difficulty}
+              onChange={(e) => onUpdate('difficulty', e.target.value)}
+              className={selectClasses}
+            >
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </AccessibleFormField>
+
+          <AccessibleFormField
+            id="estimated_minutes"
+            label="Estimated Duration (minutes)"
+            {...(errors.estimated_minutes && { error: errors.estimated_minutes })}
+          >
+            <input
+              type="number"
+              value={formData.estimated_minutes}
+              onChange={(e) => onUpdate('estimated_minutes', e.target.value)}
+              className={`${inputClasses} ${errors.estimated_minutes ? 'border-red-500 dark:border-red-400' : ''}`}
+              placeholder={t('placeholder.adminCourseForm.60')}
+              min="0"
+            />
+          </AccessibleFormField>
+
+          <AccessibleFormField
+            id="quiz_passing_threshold"
+            label="Quiz Passing Score (%)"
+            helpText="Minimum percentage to pass quizzes."
+            {...(errors.quiz_passing_threshold && { error: errors.quiz_passing_threshold })}
+          >
+            <input
+              type="number"
+              value={formData.quiz_passing_threshold}
+              onChange={(e) => onUpdate('quiz_passing_threshold', e.target.value)}
+              className={`${inputClasses} ${errors.quiz_passing_threshold ? 'border-red-500 dark:border-red-400' : ''}`}
+              min="0"
+              max="100"
+            />
+          </AccessibleFormField>
+        </div>
+
+        <AccessibleFormField
+          id="sensory_warning"
+          label="Sensory Warning"
+          helpText="Alert learners about content that may be challenging (flashing images, loud sounds, etc.)"
+        >
+          <div className="relative">
+            <AlertTriangle
+              className="absolute left-3 top-3.5 w-5 h-5 text-amber-500"
+              aria-hidden="true"
+            />
+            <textarea
+              value={formData.sensory_warning}
+              onChange={(e) => onUpdate('sensory_warning', e.target.value)}
+              className={`${textareaClasses} pl-11`}
+              rows={2}
+              placeholder={t('placeholder.adminCourseForm.egThisCourseContains')}
+            />
+          </div>
+        </AccessibleFormField>
+
+        <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
+          <AccessibleToggle
+            id="is_published"
+            label="Publish Course"
+            description="When published, this course will be visible to users based on the access level."
+            checked={formData.is_published}
+            onChange={(checked: boolean) => onUpdate('is_published', checked)}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}

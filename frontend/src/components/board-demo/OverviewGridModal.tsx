@@ -1,0 +1,39 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+import FocusTrap from 'focus-trap-react'
+import { Grid3X3 } from 'lucide-react'
+import { SCENES } from './board-demo-data'
+
+export function OverviewGridModal({ onSelect, currentScene }: { onSelect: (i: number) => void; currentScene: number }) {
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => onSelect(currentScene)}>
+      <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="scene-overview-title" className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto shadow-lg" onClick={(e) => e.stopPropagation()}>
+        <h2 id="scene-overview-title" className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
+          <Grid3X3 className="w-5 h-5 text-lsc-orange" />
+          Scene Overview
+        </h2>
+        <div className="grid grid-cols-3 gap-3">
+          {SCENES.map((s, i) => (
+            <button
+              key={s.id}
+              onClick={() => onSelect(i)}
+              className={`rounded-xl p-4 text-left transition-all hover:scale-[1.03] hover:shadow-md border-2 ${
+                i === currentScene
+                  ? 'border-lsc-orange bg-orange-50 dark:bg-orange-950/20'
+                  : 'border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/50'
+              }`}
+            >
+              <div className={`bg-gradient-to-r ${s.bgGradient} rounded-lg p-3 mb-2 flex items-center gap-2`}>
+                <s.icon className={`w-5 h-5 ${s.color}`} />
+                <span className="font-semibold text-sm text-earth-900 dark:text-earth-50">{s.title}</span>
+              </div>
+              <p className="text-xs text-earth-600 dark:text-earth-300 line-clamp-2" title={s.subtitle}>{s.subtitle}</p>
+              <span className="text-[10px] text-earth-600 mt-1 block">{s.durationMinutes} min</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      </FocusTrap>
+    </div>
+  )
+}

@@ -1,0 +1,89 @@
+import { useTranslation } from '@/i18n';
+import type { HomeDeliveryApplication, HomeDeliveryApplicationStatus } from '../../api/homeDeliveryApi';
+
+interface ReviewApplicationModalProps {
+  application: HomeDeliveryApplication;
+  reviewNotes: string;
+  denialReason: string;
+  onReviewNotesChange: (val: string) => void;
+  onDenialReasonChange: (val: string) => void;
+  onReview: (status: HomeDeliveryApplicationStatus) => void;
+  onClose: () => void;
+}
+
+export function ReviewApplicationModal({
+  application,
+  reviewNotes,
+  denialReason,
+  onReviewNotesChange,
+  onDenialReasonChange,
+  onReview,
+  onClose,
+}: ReviewApplicationModalProps) {
+  const { t } = useTranslation();
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6">
+          <h2 className="text-xl font-bold mb-4">Review Application</h2>
+
+          <div className="space-y-4">
+            <div>
+              <p className="text-sm text-earth-600 dark:text-earth-300">Patron</p>
+              <p className="font-medium">{application.patron_name}</p>
+            </div>
+            <div>
+              <p className="text-sm text-earth-600 dark:text-earth-300">Reason for Service</p>
+              <p className="text-earth-700 dark:text-earth-200">{application.reason}</p>
+            </div>
+            <div>
+              <p className="text-sm text-earth-600 dark:text-earth-300">Delivery Address</p>
+              <p className="text-earth-700 dark:text-earth-200">{application.delivery_address}</p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">Review Notes</label>
+              <textarea
+                value={reviewNotes}
+                onChange={(e) => onReviewNotesChange(e.target.value)}
+                rows={3}
+                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                placeholder={t('placeholder.staff.optionalNotes')}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-earth-700 dark:text-earth-200 mb-1">{t('homeDeliveryManagement.denialReasonIfDenying')}</label>
+              <textarea
+                value={denialReason}
+                onChange={(e) => onDenialReasonChange(e.target.value)}
+                rows={2}
+                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                placeholder={t('placeholder.homeDeliveryManagement.requiredIfDenying')}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 mt-6">
+            <button
+              onClick={onClose}
+              className="px-4 py-2 text-earth-600 hover:text-earth-800 dark:text-earth-100"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={() => onReview('denied')}
+              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+            >
+              Deny
+            </button>
+            <button
+              onClick={() => onReview('approved')}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+            >
+              Approve & Enroll
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
