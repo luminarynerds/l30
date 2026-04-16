@@ -150,7 +150,8 @@ class GutenbergFavorite(Base):
     # Optional notes
     notes = Column(Text, nullable=True)
 
-    # Timestamp, server_default=func.now(), nullable=False)
+    # Timestamp
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
     user = relationship("User", backref="gutenberg_favorites")
