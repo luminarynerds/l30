@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Users, Save, CreditCard, Shield, Bell, UserPlus, Pencil, X, Check } from 'lucide-react';
+import { Users, Save, CreditCard, Shield, Bell, UserPlus, Pencil, X, Check , AlertTriangle } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
 import { t } from '@/i18n'
 
@@ -162,6 +162,13 @@ export default function AdminPatronSettingsPage() {
   return (
 
     <StaffLayout title="Patron Settings">    <div className="max-w-5xl mx-auto p-6 space-y-6">
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-4 mb-6 flex items-start gap-3">
+        <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+        <div>
+          <p className="font-medium text-amber-800 dark:text-amber-200">Preview Mode</p>
+          <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">This page shows sample data. Changes are not saved. Backend integration is pending.</p>
+        </div>
+      </div>
         <div className="flex items-center gap-3">
           <Users className="w-8 h-8 text-yellow-600" />
           <h1 className="text-3xl font-bold text-earth-900 dark:text-white">

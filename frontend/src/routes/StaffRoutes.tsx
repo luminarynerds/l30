@@ -381,9 +381,9 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/semantic-search" element={<Auth><AdminSemanticSearchPage /></Auth>} />
       <Route path="admin/system-limits" element={<AdminAuth><AdminSystemLimitsPage /></AdminAuth>} />
       <Route path="admin/material-costs" element={<AdminAuth><AdminMaterialCostsPage /></AdminAuth>} />
-      <Route path="admin/patron-settings" element={<AdminAuth><AdminPatronSettingsPage /></AdminAuth>} />
-      <Route path="admin/staff-settings" element={<AdminAuth><AdminStaffSettingsPage /></AdminAuth>} />
-      <Route path="admin/circulation-rules" element={<AdminAuth><AdminCirculationRulesPage /></AdminAuth>} />
+      <Route path="admin/patron-settings" element={<RequireFeature feature="advanced_settings_preview"><AdminAuth><AdminPatronSettingsPage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/staff-settings" element={<RequireFeature feature="advanced_settings_preview"><AdminAuth><AdminStaffSettingsPage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/circulation-rules" element={<RequireFeature feature="advanced_settings_preview"><AdminAuth><AdminCirculationRulesPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/api-status" element={<AdminAuth><AdminAPIStatusPage /></AdminAuth>} />
       <Route path="admin/system-health" element={<AdminAuth><AdminSystemHealthPage /></AdminAuth>} />
       <Route path="admin/monitoring" element={<AdminAuth><AdminMonitoringPage /></AdminAuth>} />

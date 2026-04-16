@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { API_BASE } from '@/api/types';
+import { api } from '@/lib/api-client';
 import {
   Activity,
   AlertTriangle,
