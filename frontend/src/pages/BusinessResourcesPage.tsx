@@ -1,41 +1,148 @@
 import { Link } from 'react-router-dom'
-import { Building2, ArrowRight } from 'lucide-react'
+import { Building2, ExternalLink, ArrowRight, BookOpen, Monitor, Users } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
-import { useTranslation } from '@/i18n/I18nContext'
+import { useCommunityResources } from '@/hooks/useCommunityResources'
+
+const federalResources = [
+  { name: 'Small Business Administration (SBA)', url: 'https://www.sba.gov', description: 'Loans, grants, and business development resources' },
+  { name: 'SCORE Mentoring', url: 'https://www.score.org', description: 'Free mentoring from experienced business professionals' },
+  { name: 'Grants.gov', url: 'https://www.grants.gov', description: 'Federal grant opportunities for businesses and nonprofits' },
+]
+
+const libraryResources = [
+  { label: 'Business Databases & Research', to: '/databases', description: 'IBISWorld, Business Source Complete, ReferenceUSA and more' },
+  { label: 'Meeting Rooms', to: '/rooms', description: 'Free for nonprofits, affordable for businesses' },
+  { label: 'Technology & Printing', to: '/tech', description: 'Computers, WiFi, printing, and scanning' },
+  { label: 'Career Services', to: '/business?tab=career', description: 'Resume reviews, interview prep, and job search tools' },
+]
 
 export default function BusinessResourcesPage(): React.ReactElement {
-  const { t } = useTranslation()
+  const { data: categories = [], isLoading } = useCommunityResources('business')
 
   return (
     <StandardPageLayout
-      title={t('business.title')}
-      subtitle={t('business.subtitle')}
+      title="Business Resources"
+      subtitle="Tools, databases, and local support for entrepreneurs, job seekers, and small businesses — all free with your library card."
       icon={Building2}
     >
-      <section className="max-w-2xl mx-auto text-center bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-8 md:p-12 border border-lsc-orange/20 dark:border-lsc-orange/30">
-        <div className="w-14 h-14 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center mx-auto mb-5">
-          <Building2 aria-hidden="true" className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" />
+      {/* Library resources — always shown, real internal links */}
+      <section className="mb-10">
+        <div className="flex items-center gap-3 mb-5">
+          <div className="p-3 rounded-xl text-lsc-orange bg-lsc-orange/10">
+            <BookOpen aria-hidden="true" className="w-6 h-6" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Library Services</h2>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Free with your library card</p>
+          </div>
         </div>
-        <h2 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-          {t('businessResources.comingSoonTitle', "We're rebuilding this section")}
-        </h2>
-        <p className="text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed mb-6">
-          {t(
-            'businessResources.comingSoonBody',
-            "We're rebuilding this section to make sure the information here is accurate and useful. In the meantime, please reach out—we're happy to help in person or by email."
-          )}
+        <div className="grid sm:grid-cols-2 gap-3">
+          {libraryResources.map(({ label, to, description }) => (
+            <Link
+              key={label}
+              to={to}
+              className="flex items-start gap-3 p-4 rounded-xl bg-lsc-cream/50 dark:bg-earth-800/30 hover:bg-lsc-cream dark:hover:bg-earth-700 border border-lsc-border dark:border-earth-700 transition-colors group"
+            >
+              <ArrowRight
+                aria-hidden="true"
+                className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5 group-hover:translate-x-0.5 transition-transform"
+              />
+              <div>
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
+                  {label}
+                </span>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{description}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Dynamic local/regional resources */}
+      {!isLoading && categories.length > 0 && (
+        <section className="mb-10">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="p-3 rounded-xl text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20">
+              <Users aria-hidden="true" className="w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Local & Regional Resources</h2>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Organizations and programs in your area</p>
+            </div>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {categories.map((category) => (
+              <div
+                key={category.category}
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+              >
+                <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-3">{category.title}</h3>
+                <ul className="space-y-2">
+                  {category.links.map((link) => (
+                    <li key={link.name}>
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline flex items-center gap-1"
+                      >
+                        {link.name}
+                        <ExternalLink aria-hidden="true" className="w-3 h-3 flex-shrink-0" />
+                      </a>
+                      {link.description && (
+                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{link.description}</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Federal resources — always shown, real URLs */}
+      <section>
+        <div className="flex items-center gap-3 mb-5">
+          <div className="p-3 rounded-xl text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20">
+            <Monitor aria-hidden="true" className="w-6 h-6" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Federal Resources</h2>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">National programs available to all businesses</p>
+          </div>
+        </div>
+        <div className="grid sm:grid-cols-3 gap-4">
+          {federalResources.map((resource) => (
+            <a
+              key={resource.name}
+              href={resource.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col gap-2 p-5 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+            >
+              <span className="font-medium text-lsc-dark dark:text-earth-50 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors flex items-center gap-1">
+                {resource.name}
+                <ExternalLink aria-hidden="true" className="w-3 h-3 flex-shrink-0" />
+              </span>
+              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{resource.description}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA */}
+      <div className="mt-10 bg-lsc-cream dark:bg-earth-800/20 rounded-xl p-6 text-center">
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          Have a specific question? A librarian can help you find what you need.
         </p>
         <Link
           to="/contact"
-          className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange-dark text-white font-semibold px-6 py-3 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 focus:ring-offset-lsc-cream dark:focus:ring-offset-lsc-brown"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors"
         >
-          {t('businessResources.comingSoonCta', 'Contact us')}
-          <ArrowRight aria-hidden="true" className="w-4 h-4" />
+          Contact Us
         </Link>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-5">
-          {t('businessResources.comingSoonMicrocopy', "We'll be back with real content soon.")}
-        </p>
-      </section>
+      </div>
     </StandardPageLayout>
   )
 }
