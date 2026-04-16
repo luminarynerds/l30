@@ -560,30 +560,45 @@ async def get_random_item(
 @limiter.limit("60/minute")
 async def get_new_arrivals(
     request: Request,
-    days: int = Query(30, ge=1, le=90, description="Days back to look"),
-    per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
-    page: int = Query(1, ge=1),
+    days: int = Query(14, ge=1, le=90, description="Days back to look"),
+    limit: int = Query(12, ge=1, le=50, description="Max items to return"),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get items added in the last N days, sorted by newest first"""
+    """Get items cataloged in the last N days, sorted by newest first.
+    Falls back to 30 days if fewer than 3 items found."""
     from datetime import datetime, timedelta, timezone
 
     cutoff_date = datetime.now(timezone.utc) - timedelta(days=days)
+    period = "week" if days <= 14 else "month"
 
-    count_query = select(func.count(CatalogItem.id)).where(
-        CatalogItem.created_at >= cutoff_date
-    )
+    base_where = [
+        CatalogItem.cataloged_at >= cutoff_date,
+        CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
+        CatalogItem.status.notin_([
+            ItemStatus.withdrawn, ItemStatus.lost, ItemStatus.missing,
+        ]),
+    ]
+
+    count_query = select(func.count(CatalogItem.id)).where(*base_where)
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    offset = (page - 1) * per_page
+    # Fallback to 30 days if fewer than 3 items
+    if total < 3 and days <= 14:
+        days = 30
+        period = "month"
+        cutoff_date = datetime.now(timezone.utc) - timedelta(days=days)
+        base_where[0] = CatalogItem.cataloged_at >= cutoff_date
+        count_query = select(func.count(CatalogItem.id)).where(*base_where)
+        total_result = await db.execute(count_query)
+        total = total_result.scalar() or 0
+
     query = (
         select(CatalogItem)
         .options(selectinload(CatalogItem.images))
-        .where(CatalogItem.created_at >= cutoff_date)
-        .order_by(CatalogItem.created_at.desc())
-        .offset(offset)
-        .limit(per_page)
+        .where(*base_where)
+        .order_by(CatalogItem.cataloged_at.desc())
+        .limit(limit)
     )
 
     result = await db.execute(query)
@@ -592,10 +607,11 @@ async def get_new_arrivals(
     return {
         "items": [CatalogItemResponse.model_validate(item) for item in items],
         "total": total,
-        "page": page,
-        "per_page": per_page,
-        "pages": (total + per_page - 1) // per_page,
+        "page": 1,
+        "per_page": limit,
+        "pages": 1,
         "days": days,
+        "period": period,
     }
 
 
