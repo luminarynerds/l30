@@ -31,31 +31,31 @@ const STEPS: Step[] = [
   {
     id: 'discover',
     title: 'They find an indie book',
-    description: 'The book detail page shows the author bio, Creative Commons license, and a "Support This Author" section. The eBook is available instantly — no waitlist.',
+    description: 'The book detail page shows the author bio, content rating, and lending options. The eBook is available instantly through MetisLib. No waitlist, no vendor middleman.',
     icon: <BookOpen className="w-8 h-8" />,
   },
   {
     id: 'card',
     title: 'They grab a collectible card',
-    description: 'An Access It Now Card costs $25. The patron gets the eBook immediately plus a numbered physical card with original cover art, unique to this library.',
+    description: 'A Vault card costs $20. The patron gets permanent ebook access plus a numbered collectible card with original cover art, unique to this library.',
     icon: <CreditCard className="w-8 h-8" />,
   },
   {
     id: 'breakdown',
     title: 'Every dollar is transparent',
-    description: 'The patron sees exactly where their $25 goes: $9 to the author, $9 to the library, $2.50 card printing, $1.75 shipping, $1.03 Stripe, $1.72 platform.',
+    description: 'The patron sees exactly where their $20 goes: $9.65 to the author, $9.65 to the library, $0.70 platform. Every dollar is accounted for. No hidden fees.',
     icon: <DollarSign className="w-8 h-8" />,
   },
   {
     id: 'author',
     title: 'The author sees the payout',
-    description: 'The author dashboard shows real-time earnings. One library, ten cards sold this month — that\'s $90 in the author\'s pocket from a single title.',
+    description: 'The author dashboard shows real-time earnings. One library, ten cards sold this month. That is $96.50 in the author\'s pocket from a single title.',
     icon: <BarChart3 className="w-8 h-8" />,
   },
   {
     id: 'library',
     title: 'The library\'s collection grows',
-    description: 'Card revenue funds new title purchases. 20 titles generating 2 card sales each per month = $4,320/year in self-sustaining collection growth. No budget impact.',
+    description: 'Card revenue funds new title acquisitions at $10 each. 20 titles generating 2 card sales each per month means $2,316/year flowing back to the library. The collection grows itself.',
     icon: <TrendingUp className="w-8 h-8" />,
   },
 ]
@@ -63,7 +63,7 @@ const STEPS: Step[] = [
 export default function DemoWalkthroughPage(): React.ReactElement {
   usePageMeta({
     title: 'See How It Works',
-    description: 'Watch a 60-second walkthrough of the Indie Author Platform — from patron search to author payout.',
+    description: 'How indie ebooks flow through MetisLib. From author upload to patron checkout to author payout.',
     canonicalPath: '/demo/walkthrough',
   })
 
@@ -151,7 +151,7 @@ export default function DemoWalkthroughPage(): React.ReactElement {
             See how it works
           </h1>
           <p className="text-lg text-earth-600 dark:text-earth-400 max-w-2xl mx-auto">
-            A 60-second walkthrough of the indie author platform from patron discovery to author payout
+            How indie ebooks get from authors into your catalog through MetisLib
           </p>
         </div>
 
@@ -276,7 +276,7 @@ export default function DemoWalkthroughPage(): React.ReactElement {
             </div>
             <div className="flex justify-center gap-4 flex-wrap">
               <Link
-                to="/contact"
+                to="/demo/founding-ten"
                 className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-lsc-orange text-white rounded-lg hover:bg-orange-600 font-semibold transition-colors"
               >
                 I&apos;m a librarian
@@ -391,7 +391,7 @@ function DiscoverMockup(): React.ReactElement {
           {/* Badges */}
           <div className="flex gap-2 flex-wrap">
             <span className="inline-block px-2 py-1 bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 text-xs font-semibold rounded">
-              CC BY-NC
+              LCP Protected
             </span>
             <span className="inline-block px-2 py-1 bg-lsc-orange text-white text-xs font-semibold rounded">
               Indie Author
@@ -404,7 +404,7 @@ function DiscoverMockup(): React.ReactElement {
               Borrow eBook
             </button>
             <button className="w-full bg-lsc-orange hover:bg-orange-600 text-white text-sm font-semibold py-2 px-3 rounded-lg transition-colors">
-              Get Collector Card — $25
+              Get Vault Card - $20
             </button>
           </div>
         </div>
@@ -437,8 +437,8 @@ function CardMockup(): React.ReactElement {
           </div>
 
           <div className="space-y-1">
-            <p className="text-sm text-earth-600 dark:text-earth-400">Card + eBook Access</p>
-            <p className="text-2xl font-bold text-lsc-orange">$25.00</p>
+            <p className="text-sm text-earth-600 dark:text-earth-400">Vault Card + Permanent Access</p>
+            <p className="text-2xl font-bold text-lsc-orange">$20.00</p>
           </div>
 
           <button className="w-full bg-lsc-orange hover:bg-orange-600 text-white text-sm font-semibold py-2 px-3 rounded-lg transition-colors">
@@ -452,18 +452,15 @@ function CardMockup(): React.ReactElement {
 
 function BreakdownMockup(): React.ReactElement {
   const items = [
-    { label: 'Author', amount: 9, color: 'bg-green-500' },
-    { label: 'Library', amount: 9, color: 'bg-blue-500' },
-    { label: 'Card print', amount: 2.5, color: 'bg-amber-500' },
-    { label: 'Shipping', amount: 1.75, color: 'bg-amber-600' },
-    { label: 'Stripe fee', amount: 1.03, color: 'bg-gray-500' },
-    { label: 'Platform', amount: 1.72, color: 'bg-lsc-orange' },
+    { label: 'Author', amount: 9.65, color: 'bg-green-500' },
+    { label: 'Library', amount: 9.65, color: 'bg-blue-500' },
+    { label: 'Platform', amount: 0.70, color: 'bg-lsc-orange' },
   ]
-  const total = 25
+  const total = 20
 
   return (
     <div className="w-full rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 p-6 space-y-4">
-      <h3 className="font-semibold text-earth-900 dark:text-earth-100 mb-4">How your $25 is split:</h3>
+      <h3 className="font-semibold text-earth-900 dark:text-earth-100 mb-4">How your $20 is split:</h3>
 
       {/* Stacked bar */}
       <div className="h-6 rounded-lg overflow-hidden flex bg-earth-200 dark:bg-earth-700 border border-earth-300 dark:border-earth-600">
@@ -501,11 +498,11 @@ function AuthorMockup(): React.ReactElement {
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-green-50 dark:bg-green-900 p-3 rounded-lg">
           <p className="text-xs text-green-700 dark:text-green-300 mb-1">This Month</p>
-          <p className="font-bold text-lg text-green-800 dark:text-green-200">$90</p>
+          <p className="font-bold text-lg text-green-800 dark:text-green-200">$96.50</p>
         </div>
         <div className="bg-green-50 dark:bg-green-900 p-3 rounded-lg">
           <p className="text-xs text-green-700 dark:text-green-300 mb-1">Year to Date</p>
-          <p className="font-bold text-lg text-green-800 dark:text-green-200">$540</p>
+          <p className="font-bold text-lg text-green-800 dark:text-green-200">$579</p>
         </div>
         <div className="bg-blue-50 dark:bg-blue-900 p-3 rounded-lg col-span-2">
           <p className="text-xs text-blue-700 dark:text-blue-300 mb-1">Libraries Carrying Your Book</p>
@@ -517,7 +514,7 @@ function AuthorMockup(): React.ReactElement {
       <div className="pt-2">
         <p className="text-xs text-earth-600 dark:text-earth-400 mb-2">Monthly earnings</p>
         <div className="flex items-end gap-1 h-12">
-          {[20, 25, 22, 30, 35, 40, 45, 50, 55, 60, 65, 90].map((val, i) => (
+          {[20, 25, 22, 35, 40, 48, 55, 62, 70, 78, 85, 96].map((val, i) => (
             <div
               key={i}
               className="flex-1 bg-green-500 rounded-t"
@@ -539,7 +536,7 @@ function LibraryMockup(): React.ReactElement {
       <div className="space-y-3">
         <div className="bg-earth-50 dark:bg-earth-700 p-4 rounded-lg">
           <p className="text-xs text-earth-600 dark:text-earth-400 mb-1">Initial Investment</p>
-          <p className="font-bold text-lg text-earth-900 dark:text-earth-100">$200</p>
+          <p className="font-bold text-lg text-earth-900 dark:text-earth-100">$250</p>
         </div>
 
         <div className="flex justify-center py-2">
@@ -548,13 +545,13 @@ function LibraryMockup(): React.ReactElement {
 
         <div className="bg-green-50 dark:bg-green-900 p-4 rounded-lg">
           <p className="text-xs text-green-700 dark:text-green-300 mb-1">Year 1 Card Revenue</p>
-          <p className="font-bold text-lg text-green-800 dark:text-green-200">$4,320</p>
+          <p className="font-bold text-lg text-green-800 dark:text-green-200">$2,316</p>
         </div>
 
         <div className="bg-blue-50 dark:bg-blue-900 p-4 rounded-lg text-center">
           <p className="text-xs text-blue-700 dark:text-blue-300 mb-2">Reinvest in collection</p>
           <p className="font-semibold text-blue-800 dark:text-blue-200 text-sm">
-            Add 432 new titles
+            Fund 231 new title acquisitions
           </p>
           <div className="flex justify-center mt-2">
             <TrendingUp className="w-4 h-4 text-blue-800 dark:text-blue-200" />
