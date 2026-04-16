@@ -13,7 +13,7 @@ import {
   Info,
   Layers,
   Shield,
-} from 'lucide-react';
+  AlertTriangle } from 'lucide-react';
 import { useTranslation, t} from '@/i18n';
 
 const PATRON_TYPES = ['Adult', 'Juvenile', 'Teen', 'Senior'] as const;
@@ -216,6 +216,13 @@ export default function AdminCirculationRulesPage() {
   return (
     <StaffLayout title="Circulation Rules">
     <div className="max-w-5xl mx-auto p-6 space-y-6">
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-4 mb-6 flex items-start gap-3">
+        <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+        <div>
+          <p className="font-medium text-amber-800 dark:text-amber-200">Preview Mode</p>
+          <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">This page shows sample data. Changes are not saved. Backend integration is pending.</p>
+        </div>
+      </div>
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">

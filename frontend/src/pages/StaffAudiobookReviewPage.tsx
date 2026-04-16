@@ -5,7 +5,7 @@
 
 import { useState } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
-import { API_BASE } from '@/api/types';
+import { api } from '@/lib/api-client';
 import {
   Loader2,
   AlertCircle,
@@ -28,41 +28,20 @@ import { useTranslation} from '@/i18n'
 import { formatGenre } from '@/utils/format-utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
 
-// Placeholder API function - would be implemented in production
 async function getAudiobooksForReview() {
-  const response = await fetch(`${API_BASE}/staff/audiobooks/review-queue?status=submitted&limit=20`)
-  if (!response.ok) throw new Error('Failed to fetch review queue')
-  return response.json()
+  return api.get('/staff/audiobooks/review-queue?status=submitted&limit=20')
 }
 
 async function approveAudiobook(audiobook_id: number, notes?: string) {
-  const response = await fetch(`${API_BASE}/staff/audiobooks/${audiobook_id}/approve`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ notes }),
-  })
-  if (!response.ok) throw new Error('Failed to approve audiobook')
-  return response.json()
+  return api.post(`/staff/audiobooks/${audiobook_id}/approve`, { notes })
 }
 
 async function rejectAudiobook(audiobook_id: number, reason: string, notes?: string) {
-  const response = await fetch(`${API_BASE}/staff/audiobooks/${audiobook_id}/reject`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ rejection_reason: reason, notes }),
-  })
-  if (!response.ok) throw new Error('Failed to reject audiobook')
-  return response.json()
+  return api.post(`/staff/audiobooks/${audiobook_id}/reject`, { rejection_reason: reason, notes })
 }
 
 async function requestRevision(audiobook_id: number, requested_changes: string, notes?: string) {
-  const response = await fetch(`${API_BASE}/staff/audiobooks/${audiobook_id}/request-revision`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ requested_changes, notes }),
-  })
-  if (!response.ok) throw new Error('Failed to request revision')
-  return response.json()
+  return api.post(`/staff/audiobooks/${audiobook_id}/request-revision`, { requested_changes, notes })
 }
 
 interface AudiobookReview {
@@ -363,11 +342,7 @@ export default function StaffAudiobookReviewPage() {
             <ReviewCard
               key={audiobook.id}
               audiobook={audiobook}
-              onAction={(action) => {
-                // Handle action with notes from card state
-                // In production, would pass through actual notes
-                handleAction(audiobook.id, action, '')
-              }}
+              onAction={(action, notes) => handleAction(audiobook.id, action, notes || '')}
             />
           ))}
         </div>
