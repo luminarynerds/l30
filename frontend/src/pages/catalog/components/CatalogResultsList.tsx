@@ -113,54 +113,66 @@ export default function CatalogResultsList({
     }
 
     if (shouldVirtualize) {
+      // TODO: Screen reader users should default to preferPagination=true in the
+      // accessibility hook (useAccessibility) so they bypass virtual scroll entirely.
+      // The SCREEN_READER_PRESET in presets.config.ts is missing preferPagination: true.
+      // Fix in the hook/preset, not here -- another agent may be working on that file.
       return (
-        <ul
-          ref={virtualScrollRef as React.RefObject<HTMLUListElement>}
-          className="h-[600px] overflow-auto"
+        <div
+          role="region"
           aria-label={t('aria.catalogResultsList.catalogResults')}
+          tabIndex={0}
         >
-          <div
-            style={{
-              height: `${virtualizer.getTotalSize()}px`,
-              width: '100%',
-              position: 'relative',
-            }}
+          <ul
+            ref={virtualScrollRef as React.RefObject<HTMLUListElement>}
+            className="h-[600px] overflow-auto"
+            aria-label={`${t('aria.catalogResultsList.catalogResults')} - ${filteredItems.length} items`}
           >
-            {virtualizer.getVirtualItems().map((virtualRow) => {
-              const item = filteredItems[virtualRow.index]
-              if (!item) {
-                console.warn(`[Catalog Bug Guard] Missing item at virtual index ${virtualRow.index}, filtered items length: ${filteredItems.length}`)
-                return null
-              }
-              return (
-                <li
-                  key={`${item.source}-${item.id}`}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: `${virtualRow.size}px`,
-                    transform: `translateY(${virtualRow.start}px)`,
-                  }}
-                  className="pb-3"
-                >
-                  <CatalogListCard
-                    item={item}
-                    {...(item.source != null ? { source: item.source } : {})}
-                    simplifiedView={effectiveSimplifiedView}
-                    quietMode={effectiveQuietMode}
-                    showImages={effectiveShowImages}
-                    isSpeaking={speakingItemId === item.id}
-                    onSpeak={(text) => onSpeak(text, item.id)}
-                    onStopSpeak={onStopSpeak}
-                    shelfStatus={shelfStatusMap.get(item.id)}
-                  />
-                </li>
-              )
-            })}
-          </div>
-        </ul>
+            <div
+              style={{
+                height: `${virtualizer.getTotalSize()}px`,
+                width: '100%',
+                position: 'relative',
+              }}
+            >
+              {virtualizer.getVirtualItems().map((virtualRow) => {
+                const item = filteredItems[virtualRow.index]
+                if (!item) {
+                  console.warn(`[Catalog Bug Guard] Missing item at virtual index ${virtualRow.index}, filtered items length: ${filteredItems.length}`)
+                  return null
+                }
+                return (
+                  <li
+                    key={`${item.source}-${item.id}`}
+                    aria-setsize={filteredItems.length}
+                    aria-posinset={virtualRow.index + 1}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      height: `${virtualRow.size}px`,
+                      transform: `translateY(${virtualRow.start}px)`,
+                    }}
+                    className="pb-3"
+                  >
+                    <CatalogListCard
+                      item={item}
+                      {...(item.source != null ? { source: item.source } : {})}
+                      simplifiedView={effectiveSimplifiedView}
+                      quietMode={effectiveQuietMode}
+                      showImages={effectiveShowImages}
+                      isSpeaking={speakingItemId === item.id}
+                      onSpeak={(text) => onSpeak(text, item.id)}
+                      onStopSpeak={onStopSpeak}
+                      shelfStatus={shelfStatusMap.get(item.id)}
+                    />
+                  </li>
+                )
+              })}
+            </div>
+          </ul>
+        </div>
       )
     }
 
@@ -285,16 +297,20 @@ export default function CatalogResultsList({
       {/* Empty state: search / filters active but no results */}
       {data && filteredItems.length === 0 && (activeQuery || hasActiveFilters) && (
         <div role="status" className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
-          <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
+          {!effectiveQuietMode && (
+            <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
+          )}
           <p className="mb-2 text-lg font-semibold">{getEmptyStateHeadline(activeQuery, hasActiveFilters)}</p>
 
-          <p className="text-sm mb-5 max-w-md mx-auto">
-            {hasActiveFilters && activeQuery
-              ? t('catalog.emptyStateSuggestionBoth', 'Try removing some filters or broadening your search terms.')
-              : hasActiveFilters
-                ? t('catalog.emptyStateSuggestionFilters', 'Try removing or changing your active filters to see more results.')
-                : t('catalog.tryDifferentSearch')}
-          </p>
+          {!effectiveQuietMode && (
+            <p className="text-sm mb-5 max-w-md mx-auto">
+              {hasActiveFilters && activeQuery
+                ? t('catalog.emptyStateSuggestionBoth', 'Try removing some filters or broadening your search terms.')
+                : hasActiveFilters
+                  ? t('catalog.emptyStateSuggestionFilters', 'Try removing or changing your active filters to see more results.')
+                  : t('catalog.tryDifferentSearch')}
+            </p>
+          )}
 
           {didYouMean && (
             <p className="text-sm mb-4">
@@ -316,26 +332,28 @@ export default function CatalogResultsList({
             {hasActiveFilters ? t('catalog.clearAllFilters', 'Clear all filters') : t('catalog.clearSearch', 'Clear search')}
           </button>
 
-          <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
-            <p className="text-sm mb-4 font-medium">{t('catalog.results.exploreByType')}</p>
-            <div className="flex flex-wrap justify-center gap-3">
-              {[
-                { type: 'book', icon: <BookOpen className="w-4 h-4" aria-hidden="true" /> },
-                { type: 'audiobook', icon: <Headphones className="w-4 h-4" aria-hidden="true" /> },
-                { type: 'ebook', icon: <Smartphone className="w-4 h-4" aria-hidden="true" /> },
-                { type: 'dvd', icon: <Film className="w-4 h-4" aria-hidden="true" /> },
-              ].map(({ type, icon }) => (
-                <button
-                  key={type}
-                  onClick={() => onBrowseFormat(type)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-forest-500/30 hover:border-forest-500 hover:bg-forest-500/10 text-lsc-dark dark:text-lsc-cream transition-colors"
-                >
-                  {icon}
-                  <span>{FORMAT_LABELS[type]}</span>
-                </button>
-              ))}
+          {!effectiveQuietMode && !effectiveSimplifiedView && (
+            <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
+              <p className="text-sm mb-4 font-medium">{t('catalog.results.exploreByType')}</p>
+              <div className="flex flex-wrap justify-center gap-3">
+                {[
+                  { type: 'book', icon: <BookOpen className="w-4 h-4" aria-hidden="true" /> },
+                  { type: 'audiobook', icon: <Headphones className="w-4 h-4" aria-hidden="true" /> },
+                  { type: 'ebook', icon: <Smartphone className="w-4 h-4" aria-hidden="true" /> },
+                  { type: 'dvd', icon: <Film className="w-4 h-4" aria-hidden="true" /> },
+                ].map(({ type, icon }) => (
+                  <button
+                    key={type}
+                    onClick={() => onBrowseFormat(type)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-forest-500/30 hover:border-forest-500 hover:bg-forest-500/10 text-lsc-dark dark:text-lsc-cream transition-colors"
+                  >
+                    {icon}
+                    <span>{FORMAT_LABELS[type]}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
     </>

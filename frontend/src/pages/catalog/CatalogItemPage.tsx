@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, AlertCircle, Keyboard, BookMarked, Loader2, Volume2, VolumeX, CircleCheck, BookOpen, Star, ChevronDown } from 'lucide-react'
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
+import { ArrowLeft, AlertCircle, AlertTriangle, Keyboard, BookMarked, Loader2, Volume2, VolumeX, CircleCheck, BookOpen, Star, ChevronDown } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
@@ -45,6 +45,9 @@ function stopSpeaking(): void {
 
 export default function CatalogItemPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const canGoBack = location.state?.fromCatalog === true
   const { user, token } = useAuth()
   const {
     simplifiedView,
@@ -300,13 +303,23 @@ export default function CatalogItemPage(): React.ReactElement {
     <div className="space-y-6">
       {/* Back link */}
       <div className="flex items-center justify-between">
-        <Link
-          to="/catalog"
-          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
-        >
-          <ArrowLeft aria-hidden="true" className="w-4 h-4" />
-          Back to Catalog
-        </Link>
+        {canGoBack ? (
+          <button
+            onClick={() => navigate(-1)}
+            className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+          >
+            <ArrowLeft aria-hidden="true" className="w-4 h-4" />
+            Back to results
+          </button>
+        ) : (
+          <Link
+            to="/catalog"
+            className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+          >
+            <ArrowLeft aria-hidden="true" className="w-4 h-4" />
+            Back to Catalog
+          </Link>
+        )}
 
         {/* Keyboard hints */}
         {!quietMode && (
@@ -362,6 +375,22 @@ export default function CatalogItemPage(): React.ReactElement {
             </button>
           </div>
         </div>
+
+        {/* Content notes - collapsed by default, only if present */}
+        {item.content_notes && (
+          <div className="px-6 md:px-8 pb-4">
+            <details className="group">
+              <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream select-none">
+                <AlertTriangle className="w-4 h-4 text-amber-500" aria-hidden="true" />
+                Content notes
+                <ChevronDown className="w-3 h-3 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="mt-2 pl-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
+                {item.content_notes}
+              </div>
+            </details>
+          </div>
+        )}
 
         {/* Divider */}
         <div className="border-t border-lsc-border dark:border-earth-700" />

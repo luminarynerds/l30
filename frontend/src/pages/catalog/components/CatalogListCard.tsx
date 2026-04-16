@@ -17,6 +17,7 @@ import {
   Users,
   Truck,
   PackageSearch,
+  AlertTriangle,
 } from 'lucide-react'
 import { type CatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
@@ -130,6 +131,7 @@ export default memo(function CatalogListCard({
   return (
     <Link
       to={catalogItemLink(item.id, item.title, source)}
+      state={{ fromCatalog: true }}
       className={clsx(
         'block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
         'border-l-[3px]',
@@ -210,6 +212,14 @@ export default memo(function CatalogListCard({
                   {mood}
                 </span>
               ))}
+            </div>
+          )}
+
+          {/* Content notes indicator */}
+          {!quietMode && item.content_notes && (
+            <div className="flex items-center gap-1 mt-1.5 text-[11px] text-amber-600 dark:text-amber-400">
+              <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+              <span>Content notes available</span>
             </div>
           )}
         </div>
