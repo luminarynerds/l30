@@ -5,6 +5,8 @@ import { useTranslation } from '@/i18n/I18nContext'
 import { ExploreIcon, EXPLORE_CARDS, SHELF_CONFIG } from '@/pages/catalog/utils/catalogLandingConfig'
 import CatalogFormatChips from './CatalogFormatChips'
 import ReadingAdvisor from './ReadingAdvisor'
+import NewArrivalsRow from './NewArrivalsRow'
+import StaffPicksSection from './StaffPicksSection'
 import CatalogShelf from './CatalogShelf'
 import CatalogListCard from '@/pages/catalog/components/CatalogListCard'
 import CatalogGridCard from '@/pages/catalog/components/CatalogGridCard'
@@ -98,6 +100,12 @@ export default function CatalogLandingPanel({
         onSelect={(format) => onBrowseFormat(format)}
       />
       <ReadingAdvisor />
+      {!effectiveQuietMode && (
+        <NewArrivalsRow showImages={effectiveShowImages} />
+      )}
+      {!effectiveQuietMode && (
+        <StaffPicksSection showImages={effectiveShowImages} />
+      )}
       {hasData && filteredItems.length > 0 && (
         <div className="mt-2">
           {SHELF_CONFIG.map((shelf) => {
