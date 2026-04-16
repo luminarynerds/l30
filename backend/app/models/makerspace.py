@@ -25,7 +25,7 @@ from ..core.database import Base
 
 class ResourceType(str, Enum):
     """Types of makerspace equipment/resources."""
-    printer_3d = "3d_printer"
+    printer_3d = "printer_3d"
     laser_cutter = "laser_cutter"
     cnc_router = "cnc_router"
     vinyl_cutter = "vinyl_cutter"
