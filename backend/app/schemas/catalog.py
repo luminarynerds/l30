@@ -258,6 +258,7 @@ class CatalogNewArrivalsResponse(CatalogPaginatedResponse):
     Extends paginated response with the days parameter used.
     """
     days: int = Field(..., ge=1, description="Days back to look for new arrivals")
+    period: str = Field("week", description="Time period used: 'week' or 'month'")
 
     model_config = {
         "json_schema_extra": {
@@ -267,7 +268,8 @@ class CatalogNewArrivalsResponse(CatalogPaginatedResponse):
                 "page": 1,
                 "per_page": 20,
                 "pages": 1,
-                "days": 30,
+                "days": 14,
+                "period": "week",
             }
         }
     }
