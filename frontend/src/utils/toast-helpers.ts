@@ -27,7 +27,8 @@
  */
 
 import toast, { ToastOptions } from 'react-hot-toast'
-import { BRAND_ERROR_MESSAGES, SUCCESS_MESSAGES } from '@/constants/brandMessages'
+import { BRAND_ERROR_MESSAGE_KEYS, SUCCESS_MESSAGE_KEYS } from '@/constants/brandMessages'
+import { t } from '@/i18n'
 import { TOAST_DURATION_MS } from '@/constants/timeouts'
 
 // ============================================================================
@@ -103,7 +104,7 @@ export const toastError = {
    */
   generic: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.fallback.generic,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.fallback.generic),
       errorOptions
     )
   },
@@ -113,7 +114,7 @@ export const toastError = {
    */
   network: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.network.offline,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.network.offline),
       errorOptions
     )
   },
@@ -123,7 +124,7 @@ export const toastError = {
    */
   timeout: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.network.timeout,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.network.timeout),
       errorOptions
     )
   },
@@ -133,7 +134,7 @@ export const toastError = {
    */
   serverUnavailable: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.network.serverUnavailable,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.network.serverUnavailable),
       errorOptions
     )
   },
@@ -143,7 +144,7 @@ export const toastError = {
    */
   authFailed: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.auth.loginFailed,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.auth.loginFailed),
       errorOptions
     )
   },
@@ -153,7 +154,7 @@ export const toastError = {
    */
   sessionExpired: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.auth.sessionExpired,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.auth.sessionExpired),
       errorOptions
     )
   },
@@ -163,7 +164,7 @@ export const toastError = {
    */
   accountLocked: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.auth.accountLocked,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.auth.accountLocked),
       {
         ...errorOptions,
         duration: 8000, // Longer for important security message
@@ -176,7 +177,7 @@ export const toastError = {
    */
   rateLimited: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.auth.rateLimited,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.auth.rateLimited),
       errorOptions
     )
   },
@@ -186,7 +187,7 @@ export const toastError = {
    */
   saveFailed: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.actions.saveFailed,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.actions.saveFailed),
       errorOptions
     )
   },
@@ -196,7 +197,7 @@ export const toastError = {
    */
   deleteFailed: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.actions.deleteFailed,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.actions.deleteFailed),
       errorOptions
     )
   },
@@ -206,7 +207,7 @@ export const toastError = {
    */
   updateFailed: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.actions.updateFailed,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.actions.updateFailed),
       errorOptions
     )
   },
@@ -216,7 +217,7 @@ export const toastError = {
    */
   submitFailed: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.actions.submitFailed,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.actions.submitFailed),
       errorOptions
     )
   },
@@ -226,7 +227,7 @@ export const toastError = {
    */
   loadFailed: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.actions.loadFailed,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.actions.loadFailed),
       errorOptions
     )
   },
@@ -236,7 +237,7 @@ export const toastError = {
    */
   notFound: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.access.notFound,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.access.notFound),
       errorOptions
     )
   },
@@ -246,7 +247,7 @@ export const toastError = {
    */
   forbidden: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.access.forbidden,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.access.forbidden),
       errorOptions
     )
   },
@@ -256,7 +257,7 @@ export const toastError = {
    */
   unauthorized: (message?: string) => {
     return toast.error(
-      message || BRAND_ERROR_MESSAGES.access.unauthorized,
+      message || t(BRAND_ERROR_MESSAGE_KEYS.access.unauthorized),
       errorOptions
     )
   },
@@ -265,7 +266,7 @@ export const toastError = {
    * From API error object
    */
   fromApiError: (error: unknown) => {
-    let message: string = BRAND_ERROR_MESSAGES.fallback.generic
+    let message: string = t(BRAND_ERROR_MESSAGE_KEYS.fallback.generic)
 
     if (error && typeof error === 'object' && 'status' in error) {
       const status = (error as { status: number }).status
@@ -275,22 +276,22 @@ export const toastError = {
           message = 'Please check your input and try again.'
           break
         case 401:
-          message = BRAND_ERROR_MESSAGES.access.unauthorized
+          message = t(BRAND_ERROR_MESSAGE_KEYS.access.unauthorized)
           break
         case 403:
-          message = BRAND_ERROR_MESSAGES.access.forbidden
+          message = t(BRAND_ERROR_MESSAGE_KEYS.access.forbidden)
           break
         case 404:
-          message = BRAND_ERROR_MESSAGES.access.notFound
+          message = t(BRAND_ERROR_MESSAGE_KEYS.access.notFound)
           break
         case 429:
-          message = BRAND_ERROR_MESSAGES.auth.rateLimited
+          message = t(BRAND_ERROR_MESSAGE_KEYS.auth.rateLimited)
           break
         case 500:
         case 502:
         case 503:
         case 504:
-          message = BRAND_ERROR_MESSAGES.network.serverUnavailable
+          message = t(BRAND_ERROR_MESSAGE_KEYS.network.serverUnavailable)
           break
         default:
           if ('detail' in error && typeof error.detail === 'string') {
@@ -317,77 +318,77 @@ export const toastSuccess = {
    * Generic success with custom message
    */
   generic: (message?: string) => {
-    return toast.success(message || SUCCESS_MESSAGES.saved, successOptions)
+    return toast.success(message || t(SUCCESS_MESSAGE_KEYS.saved), successOptions)
   },
 
   /**
    * Saved successfully
    */
   saved: (message?: string) => {
-    return toast.success(message || SUCCESS_MESSAGES.saved, successOptions)
+    return toast.success(message || t(SUCCESS_MESSAGE_KEYS.saved), successOptions)
   },
 
   /**
    * Submitted successfully
    */
   submitted: (message?: string) => {
-    return toast.success(message || SUCCESS_MESSAGES.submitted, successOptions)
+    return toast.success(message || t(SUCCESS_MESSAGE_KEYS.submitted), successOptions)
   },
 
   /**
    * Sent successfully
    */
   sent: (message?: string) => {
-    return toast.success(message || SUCCESS_MESSAGES.sent, successOptions)
+    return toast.success(message || t(SUCCESS_MESSAGE_KEYS.sent), successOptions)
   },
 
   /**
    * Deleted successfully
    */
   deleted: (message?: string) => {
-    return toast.success(message || SUCCESS_MESSAGES.deleted, successOptions)
+    return toast.success(message || t(SUCCESS_MESSAGE_KEYS.deleted), successOptions)
   },
 
   /**
    * Updated successfully
    */
   updated: (message?: string) => {
-    return toast.success(message || SUCCESS_MESSAGES.updated, successOptions)
+    return toast.success(message || t(SUCCESS_MESSAGE_KEYS.updated), successOptions)
   },
 
   /**
    * Logged in successfully
    */
   loggedIn: (message?: string) => {
-    return toast.success(message || SUCCESS_MESSAGES.loggedIn, successOptions)
+    return toast.success(message || t(SUCCESS_MESSAGE_KEYS.loggedIn), successOptions)
   },
 
   /**
    * Registered successfully
    */
   registered: (message?: string) => {
-    return toast.success(message || SUCCESS_MESSAGES.registered, successOptions)
+    return toast.success(message || t(SUCCESS_MESSAGE_KEYS.registered), successOptions)
   },
 
   /**
    * Password reset email sent
    */
   passwordReset: (message?: string) => {
-    return toast.success(message || SUCCESS_MESSAGES.passwordReset, successOptions)
+    return toast.success(message || t(SUCCESS_MESSAGE_KEYS.passwordReset), successOptions)
   },
 
   /**
    * Hold placed successfully
    */
   holdPlaced: (message?: string) => {
-    return toast.success(message || SUCCESS_MESSAGES.holdPlaced, successOptions)
+    return toast.success(message || t(SUCCESS_MESSAGE_KEYS.holdPlaced), successOptions)
   },
 
   /**
    * Item returned successfully
    */
   itemReturned: (message?: string) => {
-    return toast.success(message || SUCCESS_MESSAGES.itemReturned, successOptions)
+    return toast.success(message || t(SUCCESS_MESSAGE_KEYS.itemReturned), successOptions)
   },
 }
 

@@ -2,7 +2,8 @@ import { Loader2, Book, RefreshCw, Calendar, Clock, AlertCircle } from 'lucide-r
 import { Checkout } from '../../api/api'
 import { formatDate, isOverdue } from '../../utils/helpers'
 import { EmptyState } from '../../components/ui/EmptyState'
-import { EMPTY_STATE_MESSAGES } from '../../constants/brandMessages'
+import { EMPTY_STATE_KEYS } from '../../constants/brandMessages'
+import { useTranslation } from '@/i18n/I18nContext'
 
 interface CheckoutsTabProps {
   checkouts: Checkout[]
@@ -19,6 +20,7 @@ export default function CheckoutsTab({
   onRefresh,
   onRenew,
 }: CheckoutsTabProps) {
+  const { t } = useTranslation()
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -40,11 +42,11 @@ export default function CheckoutsTab({
       ) : checkouts.length === 0 ? (
         <EmptyState
           icon={Book}
-          title={EMPTY_STATE_MESSAGES.account.noCheckouts.message}
-          description={EMPTY_STATE_MESSAGES.account.noCheckouts.suggestion}
+          title={t(EMPTY_STATE_KEYS.account.noCheckouts.message)}
+          description={t(EMPTY_STATE_KEYS.account.noCheckouts.suggestion)}
           primaryAction={{
-            label: EMPTY_STATE_MESSAGES.account.noCheckouts.ctaText || 'Browse catalog',
-            href: EMPTY_STATE_MESSAGES.account.noCheckouts.ctaLink,
+            label: 'Browse catalog',
+            href: '/catalog',
           }}
         />
       ) : (
