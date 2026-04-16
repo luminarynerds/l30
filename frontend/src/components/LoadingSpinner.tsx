@@ -22,7 +22,8 @@
 
 import { Loader2 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import { getRandomLoadingMessage, getPageLoadingMessage } from '@/constants/brandMessages'
+import { getRandomLoadingMessageKey, getPageLoadingMessageKey } from '@/constants/brandMessages'
+import { useTranslation } from '@/i18n/I18nContext'
 
 interface LoadingSpinnerProps {
   /** Size variant of the spinner */
@@ -63,8 +64,9 @@ export default function LoadingSpinner({
   color = 'text-lsc-orange',
   showLabel = false,
 }: LoadingSpinnerProps): React.ReactElement {
+  const { t } = useTranslation()
   // Use a friendly branded message if no custom label provided
-  const displayLabel = label ?? getRandomLoadingMessage()
+  const displayLabel = label ?? t(getRandomLoadingMessageKey())
 
   return (
     <span role="status" aria-label={displayLabel} className="inline-flex items-center gap-2">
@@ -102,8 +104,9 @@ export function PageLoadingSpinner({
   /** Page context for branded loading message */
   page?: 'catalog' | 'events' | 'notifications' | 'account'
 }): React.ReactElement {
+  const { t } = useTranslation()
   // Use page-specific message if page is provided, otherwise use custom label or default
-  const displayLabel = label ?? (page ? getPageLoadingMessage(page) : getPageLoadingMessage('default'))
+  const displayLabel = label ?? t(page ? getPageLoadingMessageKey(page) : getPageLoadingMessageKey('default'))
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">

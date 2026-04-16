@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { Search, ChevronLeft, ChevronRight, AlertCircle, Loader } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
 import { pgSearch, type PgSearchResponse } from '@/api/domains/catalog/pg-search-api'
-import { getRandomLoadingMessage } from '@/constants/brandMessages'
+import { getRandomLoadingMessageKey } from '@/constants/brandMessages'
 import { Button } from '@/components/ui/Button'
 import { t } from '@/i18n'
 
@@ -552,7 +552,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
           <div className="flex items-center justify-center py-16" role="status" aria-live="polite">
             <div className="flex flex-col items-center gap-3">
               <Loader className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">{getRandomLoadingMessage()}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">{t(getRandomLoadingMessageKey())}</p>
             </div>
           </div>
         )}

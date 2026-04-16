@@ -2,7 +2,8 @@ import { Loader2, Clock, RefreshCw, Calendar, AlertCircle } from 'lucide-react'
 import { Hold } from '../../api/api'
 import { formatDate } from '../../utils/helpers'
 import { EmptyState } from '../../components/ui/EmptyState'
-import { EMPTY_STATE_MESSAGES } from '../../constants/brandMessages'
+import { EMPTY_STATE_KEYS } from '../../constants/brandMessages'
+import { useTranslation } from '@/i18n/I18nContext'
 
 interface HoldsTabProps {
   holds: Hold[]
@@ -19,6 +20,7 @@ export default function HoldsTab({
   onRefresh,
   onCancelHold,
 }: HoldsTabProps) {
+  const { t } = useTranslation()
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -40,11 +42,11 @@ export default function HoldsTab({
       ) : holds.length === 0 ? (
         <EmptyState
           icon={Clock}
-          title={EMPTY_STATE_MESSAGES.account.noHolds.message}
-          description={EMPTY_STATE_MESSAGES.account.noHolds.suggestion}
+          title={t(EMPTY_STATE_KEYS.account.noHolds.message)}
+          description={t(EMPTY_STATE_KEYS.account.noHolds.suggestion)}
           primaryAction={{
-            label: EMPTY_STATE_MESSAGES.account.noHolds.ctaText || 'Search catalog',
-            href: EMPTY_STATE_MESSAGES.account.noHolds.ctaLink,
+            label: 'Search catalog',
+            href: '/catalog',
           }}
         />
       ) : (
