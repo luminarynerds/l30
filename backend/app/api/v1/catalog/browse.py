@@ -23,6 +23,7 @@ from ....schemas.catalog import (
     CatalogItemResponse,
     CatalogNewArrivalsResponse,
     CatalogPaginatedResponse,
+    CatalogRandomResponse,
     SuggestResponse,
 )
 from ..auth import get_current_user, get_optional_user
@@ -521,6 +522,38 @@ async def get_catalog_item_by_id(
     response_data = CatalogItemResponse.model_validate(item)
     await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
     return response_data
+
+
+@router.get("/special/random", response_model=CatalogRandomResponse)
+@limiter.limit("30/minute")
+async def get_random_item(
+    request: Request,
+    item_type: ItemType | None = Query(None, description="Filter by item type"),
+    status: ItemStatus | None = Query(None, description="Filter by status"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a random catalog item, optionally filtered by type and status."""
+    from sqlalchemy.sql.expression import func as sql_func
+
+    query = select(CatalogItem).options(selectinload(CatalogItem.images)).where(
+        CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
+        CatalogItem.status.notin_([
+            ItemStatus.withdrawn, ItemStatus.lost, ItemStatus.missing,
+            ItemStatus.damaged, ItemStatus.lost_by_patron, ItemStatus.lost_in_transit,
+            ItemStatus.damaged_withdrawn,
+        ]),
+    )
+
+    if item_type:
+        query = query.where(CatalogItem.item_type == item_type)
+    if status:
+        query = query.where(CatalogItem.status == status)
+
+    query = query.order_by(sql_func.random()).limit(1)
+    result = await db.execute(query)
+    item = result.scalar_one_or_none()
+
+    return {"item": CatalogItemResponse.model_validate(item) if item else None}
 
 
 @router.get("/special/new-arrivals", response_model=CatalogNewArrivalsResponse)

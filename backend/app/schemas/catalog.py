@@ -273,6 +273,19 @@ class CatalogNewArrivalsResponse(CatalogPaginatedResponse):
     }
 
 
+class CatalogRandomResponse(BaseModel):
+    """Response for random catalog item endpoint."""
+    item: CatalogItemResponse | None = Field(None, description="Random catalog item, or null if nothing matches")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "item": {"id": 1, "title": "Random Book", "status": "available"},
+            }
+        }
+    }
+
+
 # ============================================================================
 # Cover Management Response Schemas
 # ============================================================================
