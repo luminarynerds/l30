@@ -21,7 +21,7 @@ import {
   type FundCreateData,
 } from '@/api/api'
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 export default function AcquisitionFundsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -147,7 +147,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
   ) || { initial: 0, current: 0, encumbered: 0, spent: 0 }
 
   return (
-    <StaffLayout title="Acquisition Funds">
+    <AdminShell title="Acquisition Funds">
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
@@ -481,6 +481,6 @@ export default function AcquisitionFundsPage(): React.ReactElement {
         )}
       </div>
     </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

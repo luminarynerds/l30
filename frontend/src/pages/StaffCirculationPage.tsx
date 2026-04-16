@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from "../components/staff/StaffLayout"
+import { AdminShell } from "../components/shells/AdminShell"
 import { searchPatrons, getPatronCheckouts, staffCheckoutItem, staffCheckinItem, renewAllEligible, Patron, PatronCheckout } from "../api/api"
 import { Search, User, Book, Calendar, AlertTriangle, Loader2, X, CreditCard, Mail, Phone, Keyboard, CheckCircle2, Barcode, LogOut, LogIn, RefreshCw, Bookmark } from "lucide-react"
 import toast from "react-hot-toast"
@@ -292,7 +292,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   })
 
   return (
-    <StaffLayout
+    <AdminShell
       title="Circulation Desk"
       actions={
         <button
@@ -502,6 +502,6 @@ export default function StaffCirculationPage(): React.ReactElement {
           onRetryCheckout={handleRetryCheckout}
         />
       )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

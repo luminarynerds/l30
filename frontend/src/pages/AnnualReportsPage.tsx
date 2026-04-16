@@ -11,7 +11,7 @@ import {
 import GenerateReportModal from '../components/annual-reports/GenerateReportModal'
 import ReportsList from '../components/annual-reports/ReportsList'
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 const STATES = [
   { code: 'CA', name: 'California' },
@@ -103,7 +103,7 @@ export default function AnnualReportsPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="State Annual Reports" subtitle="Automated state annual report generation with pre-populated statistical data">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 py-8">
+    <AdminShell title="State Annual Reports" subtitle="Automated state annual report generation with pre-populated statistical data">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
@@ -239,6 +239,6 @@ export default function AnnualReportsPage(): React.ReactElement {
         />
       )}
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

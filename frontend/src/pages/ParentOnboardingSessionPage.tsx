@@ -24,7 +24,7 @@ import {
   type ParentOnboardingStatus,
 } from '@/api/parent-onboarding-api'
 import { useTranslation } from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 function formatDate(d: string): string {
   return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -166,7 +166,7 @@ export default function ParentOnboardingSessionPage() {
 
   return (
 
-    <StaffLayout title="Onboarding Session">    <div className="max-w-4xl mx-auto p-6 space-y-6">
+    <AdminShell title="Onboarding Session">    <div className="max-w-4xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
         <button
@@ -460,6 +460,6 @@ export default function ParentOnboardingSessionPage() {
         </div>
       )}
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Loader2, DollarSign, BarChart3, Clock, Search, AlertTriangle,
   CheckCircle, XCircle, CreditCard, Ban, FileText,
@@ -820,7 +820,7 @@ export default function StaffFineManagementPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Fine Management" subtitle="Track fines, process payments, manage waivers and payment plans.">
+    <AdminShell title="Fine Management" subtitle="Track fines, process payments, manage waivers and payment plans.">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">
@@ -858,6 +858,6 @@ export default function StaffFineManagementPage(): React.ReactElement {
         {activeTab === "checks" && <PendingChecksTab token={token} />}
         {activeTab === "analytics" && <AnalyticsTab token={token} />}
 
-    </StaffLayout>
+    </AdminShell>
   )
 }

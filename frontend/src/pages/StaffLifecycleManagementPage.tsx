@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   getItemCopyLifecycle,
   getCatalogItemLifecycle,
@@ -225,7 +225,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Lifecycle Management" subtitle="Track and manage items through their complete lifecycle">
+    <AdminShell title="Lifecycle Management" subtitle="Track and manage items through their complete lifecycle">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-end gap-4">
             <div className="flex items-center gap-3">
               {selectedTimeline && (
@@ -828,6 +828,6 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

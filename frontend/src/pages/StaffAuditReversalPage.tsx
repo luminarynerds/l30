@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { API_BASE } from '@/api/types';
 import {
   RotateCcw,
@@ -229,7 +229,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Audit Reversal Operations">
+    <AdminShell title="Audit Reversal Operations">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -502,6 +502,6 @@ export default function StaffAuditReversalPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

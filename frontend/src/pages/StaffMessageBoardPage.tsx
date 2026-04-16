@@ -6,7 +6,7 @@ import {
   FileText, Building2, MapPin, Coffee, Lightbulb, GraduationCap,
   ChevronLeft, ChevronRight,
 } from 'lucide-react'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { useAuth } from '../contexts/AuthContext'
 import {
   listPosts, getPost, createPost, updatePost, deletePost,
@@ -257,7 +257,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
   // ---- RENDER ----
 
   return (
-    <StaffLayout title="Staff Message Board">
+    <AdminShell title="Staff Message Board">
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
             <Coffee className="w-8 h-8 text-amber-600" />
@@ -578,6 +578,6 @@ export default function StaffMessageBoardPage(): React.ReactElement {
         onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
         onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
       />
-    </StaffLayout>
+    </AdminShell>
   )
 }

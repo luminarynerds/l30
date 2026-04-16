@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import React from 'react'
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Loader2, RefreshCw, DollarSign, Package, AlertTriangle, TrendingUp,
   BarChart3, Download, Calendar, MapPin, Users, XCircle
@@ -128,7 +128,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
   ] : []
 
   return (
-    <StaffLayout title={t('lostDamagedReports.lostDamagedItemsReports')}>
+    <AdminShell title={t('lostDamagedReports.lostDamagedItemsReports')}>
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -592,6 +592,6 @@ export default function LostDamagedReportsPage(): React.ReactElement {
               </div>
             )}
           </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

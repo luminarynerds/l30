@@ -1,4 +1,4 @@
-import { StaffLayout } from '../../components/staff/StaffLayout'
+import { AdminShell } from '../../components/shells/AdminShell'
 import BulkOperationsPanel from "../../components/staff/BulkOperationsPanel"
 import WorkflowNextStep from "../../components/WorkflowNextStep"
 import { Search, Plus, Loader2, AlertTriangle, Trash2 } from "lucide-react"
@@ -15,7 +15,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
   if (!cataloging.user || cataloging.user.role === "patron") return <></>
 
   return (
-    <StaffLayout title="Catalog Management" subtitle="Add, edit, and manage library items">
+    <AdminShell title="Catalog Management" subtitle="Add, edit, and manage library items">
           <div className="flex items-center justify-end">
             <button onClick={cataloging.openAddForm} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors">
               <Plus aria-hidden="true" className="w-4 h-4" />Add Item
@@ -141,6 +141,6 @@ export default function StaffCatalogingPage(): React.ReactElement {
           isUpdating={cataloging.isBulkUpdating}
         />
       )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

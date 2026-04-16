@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { api } from '@/lib/api-client';
 import {
   Code,
@@ -159,7 +159,7 @@ LIMIT 10`)
   }
 
   return (
-    <StaffLayout title="SPARQL Query Interface">
+    <AdminShell title="SPARQL Query Interface">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -343,6 +343,6 @@ LIMIT 10`)
               </div>
             </div>
           )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

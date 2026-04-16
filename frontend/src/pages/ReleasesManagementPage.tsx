@@ -35,7 +35,7 @@ import {
 import { getVendors, getFunds, type Vendor, type Fund } from '../api/acquisition-api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 type ActiveTab = 'releases' | 'authors' | 'settings'
 
@@ -345,7 +345,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Releases Management">    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
+    <AdminShell title="Releases Management">    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
       <div className="max-w-7xl mx-auto px-4">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
@@ -1080,6 +1080,6 @@ export default function ReleasesManagementPage(): React.ReactElement {
         onCancel={() => setConfirmRefreshAll(false)}
       />
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

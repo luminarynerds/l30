@@ -17,7 +17,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   startCheckInSession,
   listActiveSessions,
@@ -371,7 +371,7 @@ export default function FastBookDropProcessPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title={t('fastBookDropProcess.fastBookDropProcessing')}>
+    <AdminShell title={t('fastBookDropProcess.fastBookDropProcessing')}>
         <div className="max-w-6xl mx-auto p-8">
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
@@ -545,6 +545,6 @@ export default function FastBookDropProcessPage(): React.ReactElement {
           )}
 
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

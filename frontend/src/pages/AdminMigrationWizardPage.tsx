@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react'
 import { Plus, RefreshCw } from 'lucide-react'
-import { StaffLayout } from '../components/staff/StaffLayout';
+import { AdminShell } from '../components/shells/AdminShell';
 import { migrationApi, type MigrationHistoryResponse } from '../api/migration-api'
 
 export default function AdminMigrationWizardPage() {
@@ -47,7 +47,7 @@ export default function AdminMigrationWizardPage() {
   }
 
   return (
-    <StaffLayout title="Data Migration" subtitle="Import data from Sirsi, Koha, or CSV sources">
+    <AdminShell title="Data Migration" subtitle="Import data from Sirsi, Koha, or CSV sources">
       <div className="space-y-6">
         {/* Header */}
         <div className="flex justify-between items-center">
@@ -172,6 +172,6 @@ export default function AdminMigrationWizardPage() {
           </ul>
         </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

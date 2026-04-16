@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { API_BASE } from '@/api/types';
 import {
   FileText,
@@ -225,7 +225,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Public Records Requests">
+    <AdminShell title="Public Records Requests">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -557,6 +557,6 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
         </div>
       )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

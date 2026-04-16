@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { Copy, Trash2, Plus, RefreshCw, CheckCircle, AlertCircle, Link2, Sparkles } from 'lucide-react'
 import api from '@/api/api'
 import { API_BASE } from '@/api/types'
-import { StaffLayout } from '@/components/staff/StaffLayout'
+import { AdminShell } from '@/components/shells/AdminShell'
 
 type InviteStatus = 'ACTIVE' | 'USED' | 'REVOKED' | 'EXPIRED'
 
@@ -107,7 +107,7 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Beta Invites" subtitle="Generate and manage beta invite codes">
+    <AdminShell title="Beta Invites" subtitle="Generate and manage beta invite codes">
       <div className="space-y-6 p-4 md:p-6">
         {notice && (
           <div className="flex items-center gap-2 rounded-lg border border-sage-200 bg-sage-50 px-4 py-3 text-sm text-sage-800 dark:border-sage-800 dark:bg-sage-900/30 dark:text-sage-200">
@@ -298,6 +298,6 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
           </table>
         </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

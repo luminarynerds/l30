@@ -6,7 +6,7 @@ import {
   Loader2, Search, Upload, CheckCircle, XCircle, ChevronDown, ChevronUp,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { useTranslation} from '@/i18n'
 import {
   downloadsApi, watermarkApi, accessibilityApi,
@@ -481,7 +481,7 @@ export default function StaffDownloadMonitorPage() {
   const [activeTab, setActiveTab] = useState<Tab>('stats')
 
   return (
-    <StaffLayout>
+    <AdminShell>
       <div className="space-y-6">
         <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
           <Download className="h-6 w-6" /> {t('monitoring.title', 'Download Monitor')}
@@ -510,6 +510,6 @@ export default function StaffDownloadMonitorPage() {
         {activeTab === 'watermark' && <WatermarkTraceTab />}
         {activeTab === 'accessibility' && <AccessibilityTab />}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Loader2,
   RefreshCw,
@@ -356,7 +356,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
   if (!isAuthenticated) return <></>
 
   return (
-    <StaffLayout title="Room Reservation Reports">
+    <AdminShell title="Room Reservation Reports">
       <div>
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -806,6 +806,6 @@ export default function RoomReservationReportsPage(): React.ReactElement {
       </div>
           )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

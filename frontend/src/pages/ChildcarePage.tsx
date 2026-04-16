@@ -20,7 +20,7 @@ import {
   type ChildcareSessionStatus,
 } from '@/api/parent-onboarding-api'
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 function formatDate(d: string): string {
   return new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
@@ -162,7 +162,7 @@ export default function ChildcarePage() {
             const isFull = session.status === 'full' || spotsLeft <= 0
             return (
 
-    <StaffLayout title="Childcare Services">              <div
+    <AdminShell title="Childcare Services">              <div
                 key={session.id}
                 className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 flex flex-col"
               >
@@ -225,7 +225,7 @@ export default function ChildcarePage() {
                   )}
                 </div>
               </div>
-            </StaffLayout>
+            </AdminShell>
   )
           })}
         </div>

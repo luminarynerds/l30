@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Loader2, Package, Tag, Wifi, BookOpen, ArrowRight,
   CheckCircle, RefreshCw, BarChart3, User, Clock, Barcode,
@@ -135,7 +135,7 @@ export default function StaffProcessingQueuePage() {
   }
 
   return (
-    <StaffLayout title="Processing Queue">
+    <AdminShell title="Processing Queue">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center justify-between">
@@ -339,6 +339,6 @@ export default function StaffProcessingQueuePage() {
             })}
           </div>
         )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

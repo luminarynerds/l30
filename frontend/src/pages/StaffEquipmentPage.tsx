@@ -3,7 +3,7 @@ import { useState, useEffect } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Laptop, Loader2, Search, Plus, Calendar,
   AlertTriangle, Wrench, BarChart3,
@@ -396,7 +396,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
   if (!user || user.role === "patron") return <></>
 
   return (
-    <StaffLayout title="Equipment Management">
+    <AdminShell title="Equipment Management">
       <div>
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -1320,6 +1320,6 @@ export default function StaffEquipmentPage(): React.ReactElement {
       )}
       </div>
       <ConfirmDialog isOpen={confirmOpen} title="Retire equipment?" message={<><p>Are you sure you want to retire this equipment?</p><label className="block text-sm font-medium mt-3 mb-1">Retirement notes (optional)</label><input type="text" value={retirementNotes} onChange={(e) => setRetirementNotes(e.target.value)} className="w-full px-3 py-2 border rounded text-sm" placeholder="Reason for retirement" /></>} confirmText="Retire" confirmVariant="warning" onConfirm={() => { if (pendingRetireId) retireEquipmentMutation.mutate({ id: pendingRetireId, ...(retirementNotes && { notes: retirementNotes }) }); setConfirmOpen(false); setPendingRetireId(null) }} onCancel={() => { setConfirmOpen(false); setPendingRetireId(null) }} />
-    </StaffLayout>
+    </AdminShell>
   )
 }

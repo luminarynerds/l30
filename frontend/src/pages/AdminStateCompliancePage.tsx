@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { API_BASE } from '@/api/types';
 import {
   Building2,
@@ -205,7 +205,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="State Compliance Management">
+    <AdminShell title="State Compliance Management">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -499,6 +499,6 @@ export default function AdminStateCompliancePage(): React.ReactElement {
               )}
             </div>
           )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

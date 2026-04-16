@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   AlertTriangle,
   Loader2,
@@ -462,7 +462,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     : 0
 
   return (
-    <StaffLayout title="Smart Hold Shelf">
+    <AdminShell title="Smart Hold Shelf">
         <div className="p-8">
           <div className="mb-8 flex items-start justify-between">
             <div>
@@ -949,6 +949,6 @@ export default function StaffHoldShelfPage(): React.ReactElement {
             </div>
           )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

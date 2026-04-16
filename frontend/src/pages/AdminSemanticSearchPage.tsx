@@ -33,7 +33,7 @@ import { fetchApi } from '@/lib/api-client'
 import { useTranslation} from '@/i18n'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { clean } from '@/lib/utils'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 // ==================== Types ====================
 
@@ -576,7 +576,7 @@ export default function AdminSemanticSearchPage() {
 
   return (
 
-    <StaffLayout title="Semantic Search">    <PageShell
+    <AdminShell title="Semantic Search">    <PageShell
       title="Semantic Search Admin"
       subtitle={t('admin.adminSemanticSearch.manageEmbeddingGenerationMonitorSystem')}
       icon={<Brain className="h-8 w-8 text-indigo-600" />}
@@ -1212,6 +1212,6 @@ export default function AdminSemanticSearchPage() {
       </div>
     </PageShell>
     <ConfirmDialog isOpen={confirmOpen} title={'Delete document?'} message={<>Delete <strong>{confirmTitle}</strong> and its embeddings?</>} confirmText="Delete" confirmVariant="danger" onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }} onCancel={() => { setConfirmOpen(false); setPendingAction(null) }} />
-  </StaffLayout>
+  </AdminShell>
   )
 }

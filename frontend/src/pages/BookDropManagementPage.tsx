@@ -23,7 +23,7 @@ import { useEffect, useState, useCallback, useMemo } from "react"
 import type { CheckInSession } from '../api/domains/circulation/book-drop-api'
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Package,
   Loader2,
@@ -209,7 +209,7 @@ export default function BookDropManagementPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Book Drop Operations">
+    <AdminShell title="Book Drop Operations">
       <div>
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -574,6 +574,6 @@ export default function BookDropManagementPage(): React.ReactElement {
         />
       )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

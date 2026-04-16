@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { BookOpen, Search, Loader2, Eye, ShoppingCart } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { StaffLayout } from '../components/staff/StaffLayout';
+import { AdminShell } from '../components/shells/AdminShell';
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import {
@@ -187,7 +187,7 @@ export default function AdminIndieContentPage() {
   }
 
   return (
-    <StaffLayout>
+    <AdminShell>
       <div className="space-y-6">
         <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
           <BookOpen className="h-6 w-6" /> Content Moderation
@@ -511,6 +511,6 @@ export default function AdminIndieContentPage() {
           </div>
         </div>
       )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

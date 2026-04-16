@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   listTags,
   createTag,
@@ -357,7 +357,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Patron Segmentation">
+    <AdminShell title="Patron Segmentation">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -1028,6 +1028,6 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

@@ -26,7 +26,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useTranslation} from '@/i18n'
 import { formatGenre } from '@/utils/format-utils'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 async function getAudiobooksForReview() {
   return api.get('/staff/audiobooks/review-queue?status=submitted&limit=20')
@@ -324,7 +324,7 @@ export default function StaffAudiobookReviewPage() {
 
   return (
 
-    <StaffLayout title="Audiobook Review Queue">    <div className="space-y-6">
+    <AdminShell title="Audiobook Review Queue">    <div className="space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -360,6 +360,6 @@ export default function StaffAudiobookReviewPage() {
         </Card>
       )}
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

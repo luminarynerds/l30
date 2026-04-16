@@ -13,7 +13,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
-import { StaffLayout } from '../components/staff/StaffLayout';
+import { AdminShell } from '../components/shells/AdminShell';
 import toast from 'react-hot-toast';
 import {
   AlertTriangle,
@@ -861,7 +861,7 @@ export default function StaffMedicalEmergencyPage() {
   }
 
   return (
-    <StaffLayout title={t('staffMedicalEmergency.medicalEmergencyResponseSystem')}>
+    <AdminShell title={t('staffMedicalEmergency.medicalEmergencyResponseSystem')}>
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
             <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-2">{t('staffMedicalEmergency.medicalEmergencyResponseSystem2')}</h1>
@@ -1063,6 +1063,6 @@ export default function StaffMedicalEmergencyPage() {
           )}
         </div>
 
-    </StaffLayout>
+    </AdminShell>
   );
 }

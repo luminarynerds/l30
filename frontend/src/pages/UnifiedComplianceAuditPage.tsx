@@ -38,7 +38,7 @@ import {
   getDashboard,
   runComplianceScan,
 } from '@/api/unified-compliance-api';
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
 
 type Tab = 'overview' | 'violations' | 'incidents' | 'audit-trail' | 'reports';
@@ -186,7 +186,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Unified Compliance Audit">    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
+    <AdminShell title="Unified Compliance Audit">    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -595,6 +595,6 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
         )}
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   );
 }

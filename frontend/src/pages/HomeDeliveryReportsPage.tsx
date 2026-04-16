@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
-import { StaffLayout } from '../components/staff/StaffLayout';
+import { AdminShell } from '../components/shells/AdminShell';
 import {
   BarChart3,
   Users,
@@ -211,7 +211,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
   ];
 
   return (
-    <StaffLayout title="Service Reports">
+    <AdminShell title="Service Reports">
       <div>
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -1026,6 +1026,6 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
             </div>
           )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   );
 }

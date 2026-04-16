@@ -32,7 +32,7 @@ import { useInventoryScanner } from '@/hooks/useInventoryScanner'
 import type { ScanRecord } from '@/hooks/useInventoryScanner'
 import type { SectionItem, InventorySection } from '@/api/mobile-scanning-api'
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
 
 // ==================== Format Helpers ====================
@@ -408,7 +408,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Mobile Inventory Scan">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <AdminShell title="Mobile Inventory Scan">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
       <header className="bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 sticky top-0 z-40">
         <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
@@ -728,6 +728,6 @@ export default function MobileInventoryScanPage(): React.ReactElement {
         />
       )}
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

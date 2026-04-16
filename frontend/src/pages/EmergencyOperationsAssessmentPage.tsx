@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   AlertTriangle,
   ChevronLeft,
@@ -92,7 +92,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
   }
 
   return (
-    <StaffLayout title="Post-Disaster Assessment" subtitle={t('emergencyOperationsAssessment.comprehensiveDamageDocumentationAndRecovery')}>
+    <AdminShell title="Post-Disaster Assessment" subtitle={t('emergencyOperationsAssessment.comprehensiveDamageDocumentationAndRecovery')}>
       <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -432,6 +432,6 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
         </div>
       )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

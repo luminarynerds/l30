@@ -127,7 +127,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
   if (!user || user.role === "patron") return <></>
 
   return (
-    <StaffLayout title="Acquisitions" subtitle={t('staffAcquisition.manageFundsVendorsAndPurchase')}>
+    <AdminShell title="Acquisitions" subtitle={t('staffAcquisition.manageFundsVendorsAndPurchase')}>
           <WorkflowNextStep
             currentStage="Acquisition"
             nextStage="Cataloging"
@@ -161,6 +161,6 @@ export default function StaffAcquisitionPage(): React.ReactElement {
               />
             ) : null}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

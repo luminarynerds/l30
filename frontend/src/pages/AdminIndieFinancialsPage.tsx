@@ -5,7 +5,7 @@ import {
   Download, FileText, Loader2, ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { useTranslation, t} from '@/i18n'
@@ -105,7 +105,7 @@ export default function AdminIndieFinancialsPage() {
   }
 
   return (
-    <StaffLayout>
+    <AdminShell>
       <div className="space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
@@ -245,6 +245,6 @@ export default function AdminIndieFinancialsPage() {
           )}
         </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

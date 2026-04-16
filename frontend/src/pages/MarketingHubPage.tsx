@@ -27,7 +27,7 @@ import {
 } from '@/api/marketing-hub-api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 type TabId = 'create' | 'history' | 'campaigns' | 'analytics'
 
@@ -342,7 +342,7 @@ function CampaignsLinkTab(): React.ReactElement {
 function AnalyticsLinkTab(): React.ReactElement {
   return (
 
-    <StaffLayout title="Marketing Hub">    <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+    <AdminShell title="Marketing Hub">    <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
       <BarChart3 className="w-12 h-12 text-lsc-orange mx-auto mb-4" />
       <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
         Marketing Analytics
@@ -361,6 +361,6 @@ function AnalyticsLinkTab(): React.ReactElement {
         </Link>
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

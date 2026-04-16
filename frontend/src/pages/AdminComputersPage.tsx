@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { Monitor, Plus, Loader2, X, Edit, Wifi, Printer as PrinterIcon } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/api'
@@ -77,7 +77,7 @@ export default function AdminComputersPage(): React.ReactElement {
   const labelCls = "block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
 
   return (
-    <StaffLayout title="Computer Management">
+    <AdminShell title="Computer Management">
       <div>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
@@ -174,6 +174,6 @@ export default function AdminComputersPage(): React.ReactElement {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Building2,
   ChevronLeft,
@@ -173,7 +173,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Building Closure Management" subtitle={t('emergencyOperationsClosure.communicateClosuresAndManagePatron')}>
+    <AdminShell title="Building Closure Management" subtitle={t('emergencyOperationsClosure.communicateClosuresAndManagePatron')}>
       <div>
       <div>
         {/* Header */}
@@ -509,6 +509,6 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
       )}
       </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

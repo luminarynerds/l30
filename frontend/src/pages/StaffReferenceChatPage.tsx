@@ -11,7 +11,7 @@ import {
   type ChatSessionSummary,
   type SessionDetail,
 } from "../api/library-agents-api"
-import { StaffLayout } from "../components/staff/StaffLayout"
+import { AdminShell } from "../components/shells/AdminShell"
 import { t } from '@/i18n'
 
 const QUESTION_TYPES = [
@@ -93,7 +93,7 @@ export default function StaffReferenceChatPage() {
 
   return (
 
-    <StaffLayout title="Reference Chat">    <div className="space-y-6">
+    <AdminShell title="Reference Chat">    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -311,6 +311,6 @@ export default function StaffReferenceChatPage() {
         </div>
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

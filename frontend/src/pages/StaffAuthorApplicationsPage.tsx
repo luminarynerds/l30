@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Users,
   Clock,
@@ -397,7 +397,7 @@ export default function StaffAuthorApplicationsPage(): React.ReactElement {
   const queue = queueQuery.data
 
   return (
-    <StaffLayout>
+    <AdminShell>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -475,6 +475,6 @@ export default function StaffAuthorApplicationsPage(): React.ReactElement {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

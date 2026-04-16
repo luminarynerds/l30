@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Shield,
   ChevronLeft,
@@ -165,7 +165,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
   }
 
   return (
-    <StaffLayout title="Service Continuity Priorities" subtitle={t('emergencyOperationsServicePriority.recoveryTimeObjectivesRtoAnd')}>
+    <AdminShell title="Service Continuity Priorities" subtitle={t('emergencyOperationsServicePriority.recoveryTimeObjectivesRtoAnd')}>
       <div>
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -531,6 +531,6 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
         </div>
       )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

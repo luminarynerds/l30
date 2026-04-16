@@ -42,9 +42,9 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
 
   if (authLoading) {
     return (
-      <StaffLayout title="Comic &amp; Graphic Novel Cataloging">
+      <AdminShell title="Comic &amp; Graphic Novel Cataloging">
         <Loader2 className="w-6 h-6 animate-spin" />
-      </StaffLayout>
+      </AdminShell>
     )
   }
 
@@ -57,7 +57,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
   ]
 
   return (
-    <StaffLayout title="Comic & Graphic Novel Cataloging" subtitle="Manage comic series, issue tracking with variant covers, creator roles, story arc grouping, and reading order for crossover events.">
+    <AdminShell title="Comic & Graphic Novel Cataloging" subtitle="Manage comic series, issue tracking with variant covers, creator roles, story arc grouping, and reading order for crossover events.">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
           <div className="mb-6">
@@ -101,6 +101,6 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
             <CreatorsTab series={series} />
           )}
         </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

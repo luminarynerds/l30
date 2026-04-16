@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from "../components/staff/StaffLayout"
+import { AdminShell } from "../components/shells/AdminShell"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../api/api"
 import { getEnhancedDashboardStats, type EnhancedDashboardStats } from "@/api/reports-api"
 import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
@@ -515,7 +515,7 @@ export default function StaffDashboardPage(): React.ReactElement {
   if (!user || user.role === "patron") return <></>
 
   return (
-    <StaffLayout title="Staff Dashboard" subtitle={`Welcome back, ${user.first_name}!`}>
+    <AdminShell title="Staff Dashboard" subtitle={`Welcome back, ${user.first_name}!`}>
         <div className="space-y-6">
           <div className="flex items-center gap-2 flex-wrap justify-end">
             <div className="flex items-center gap-2 flex-wrap">
@@ -819,6 +819,6 @@ export default function StaffDashboardPage(): React.ReactElement {
             )}
           </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

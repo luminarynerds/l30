@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Printer,
   Loader2,
@@ -144,7 +144,7 @@ export default function StaffPrintManagementPage() {
   const onlinePrinters = printers.filter((p) => p.status === 'online').length
 
   return (
-    <StaffLayout title="Print Management">
+    <AdminShell title="Print Management">
       <div>
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -425,6 +425,6 @@ export default function StaffPrintManagementPage() {
           </div>
         )}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

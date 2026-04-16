@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   BookOpen,
   CheckCircle,
@@ -136,7 +136,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="Indie Author Reviews" subtitle="Review submitted eBooks and verify new authors. Coffee recommended.">
+    <AdminShell title="Indie Author Reviews" subtitle="Review submitted eBooks and verify new authors. Coffee recommended.">
     <div className="space-y-6">
 
       {/* Tabs */}
@@ -546,6 +546,6 @@ export default function StaffIndieReviewPage(): React.ReactElement {
         </>
       )}
     </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

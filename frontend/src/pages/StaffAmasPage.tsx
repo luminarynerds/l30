@@ -8,7 +8,7 @@ import {
   type AmaSession,
   type AmaSessionStatus,
 } from '@/api/domains/content/ama-api'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { CreateAmaSessionModal } from '../components/staff/CreateAmaSessionModal'
 import { t } from '@/i18n'
 
@@ -149,7 +149,7 @@ export default function StaffAmasPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Ask Me Anything">    <div className="max-w-6xl mx-auto px-4 py-8">
+    <AdminShell title="Ask Me Anything">    <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 flex items-center gap-2">
@@ -234,6 +234,6 @@ export default function StaffAmasPage(): React.ReactElement {
         />
       )}
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

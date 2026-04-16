@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import { listStaff, createStaffMember, updateStaffMember, deleteStaffMember, type StaffMember } from '../api/api'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 const ROLES = ['staff', 'admin', 'LIBRARIAN', 'CIRCULATION', 'CATALOGING', 'REFERENCE']
 
@@ -118,7 +118,7 @@ export default function StaffManagementPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Staff Management" subtitle={t('staffManagement.manageLibraryStaffMembers')}>    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
+    <AdminShell title="Staff Management" subtitle={t('staffManagement.manageLibraryStaffMembers')}>    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <div></div>
@@ -272,6 +272,6 @@ export default function StaffManagementPage(): React.ReactElement {
         onCancel={() => setDeleteStaffConfirm(null)}
       />
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   AlertTriangle,
   Shield,
@@ -129,7 +129,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
   )
 
   return (
-    <StaffLayout title="Emergency Operations" subtitle={t('emergencyOperationsDashboard.crisisManagementAndContinuityPlanning')}>
+    <AdminShell title="Emergency Operations" subtitle={t('emergencyOperationsDashboard.crisisManagementAndContinuityPlanning')}>
         {/* Header */}
         <div className="mb-8">
         </div>
@@ -331,6 +331,6 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
           </p>
         </div>
 
-    </StaffLayout>
+    </AdminShell>
   )
 }

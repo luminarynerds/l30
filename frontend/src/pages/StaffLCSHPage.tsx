@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { api } from '@/lib/api-client';
 import {
   Tag,
@@ -119,7 +119,7 @@ export default function StaffLCSHPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title={t('staffLCSH.lcshSubjectHeadingLookup')}>
+    <AdminShell title={t('staffLCSH.lcshSubjectHeadingLookup')}>
           {/* Header */}
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -379,6 +379,6 @@ export default function StaffLCSHPage(): React.ReactElement {
               )}
           </div>
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

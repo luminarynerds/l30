@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
-import { StaffLayout } from '../components/staff/StaffLayout';
+import { AdminShell } from '../components/shells/AdminShell';
 import {
   Users,
   Heart,
@@ -268,7 +268,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
   const volunteers = volunteersData?.volunteers ?? [];
 
   return (
-    <StaffLayout title="Home Delivery Volunteers">
+    <AdminShell title="Home Delivery Volunteers">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -1230,7 +1230,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </StaffLayout>
+    </AdminShell>
   );
 }
 

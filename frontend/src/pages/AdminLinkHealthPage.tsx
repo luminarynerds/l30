@@ -14,7 +14,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Link2,
   RefreshCw,
@@ -352,7 +352,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
   const isAdmin = ["admin", "super_admin"].includes(user.role)
 
   return (
-    <StaffLayout title="Link Health Monitoring">
+    <AdminShell title="Link Health Monitoring">
       <div>
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -1419,6 +1419,6 @@ export default function AdminLinkHealthPage(): React.ReactElement {
         onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
         onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
       />
-    </StaffLayout>
+    </AdminShell>
   )
 }

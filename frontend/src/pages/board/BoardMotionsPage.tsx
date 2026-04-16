@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import api from "../../api/api";
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../../components/staff/StaffLayout'
+import { AdminShell } from '../../components/shells/AdminShell'
 
 interface BoardMotion {
   id: number;
@@ -251,7 +251,7 @@ export default function BoardMotionsPage() {
   }
 
   return (
-    <StaffLayout title="Board Motions" subtitle="View and track motions from board meetings. Motions follow parliamentary procedure and progress through various stages before final resolution.">
+    <AdminShell title="Board Motions" subtitle="View and track motions from board meetings. Motions follow parliamentary procedure and progress through various stages before final resolution.">
     <div className="container mx-auto py-8 px-4">
       {/* Header */}
       <div className="mb-8">
@@ -465,6 +465,6 @@ export default function BoardMotionsPage() {
         </div>
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   );
 }

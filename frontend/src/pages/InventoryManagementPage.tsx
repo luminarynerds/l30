@@ -32,7 +32,7 @@ import {
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 
 type TabType = 'copies' | 'audits' | 'lookup'
 
@@ -203,7 +203,7 @@ export default function InventoryManagementPage(): React.ReactElement {
 
   return (
 
-    <StaffLayout title="Inventory Management" subtitle={t('inventoryManagement.manageItemCopiesConductAudits')}>    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <AdminShell title="Inventory Management" subtitle={t('inventoryManagement.manageItemCopiesConductAudits')}>    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
@@ -760,6 +760,6 @@ export default function InventoryManagementPage(): React.ReactElement {
         />
       </div>
     </div>
-  </StaffLayout>
+  </AdminShell>
   )
 }

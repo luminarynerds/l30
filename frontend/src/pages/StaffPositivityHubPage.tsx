@@ -3,7 +3,7 @@
 import * as Sentry from "@sentry/browser"
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { Heart, Sparkles, Send, Trophy, MessageSquareHeart, BookHeart, SmilePlus, Star, Shield, Megaphone, CheckCircle, XCircle } from 'lucide-react'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   createPositivityEntry,
   listPositivityEntries,
@@ -77,7 +77,7 @@ export default function StaffPositivityHubPage(): React.ReactElement {
   const handleModerate = async (id: number, action: 'approve' | 'reject') => { try { const note = action === 'reject' ? rejectNotes[id] : undefined; await moderateEntry(id, action, note); setModerationEntries(p => p.filter(e => e.id !== id)); setShowRejectInput(null); setRejectNotes(p => { const n = { ...p }; delete n[id]; return n }); const [ud] = await Promise.all([getPositivityDigest(30), action === 'approve' ? listPositivityEntries(1, 15).then(d => setEntries(d.entries)) : Promise.resolve()]); setDigest(ud) } catch (e) { setError(e instanceof Error ? e.message : 'Failed') } }
 
   return (
-    <StaffLayout title="Positivity Hub">
+    <AdminShell title="Positivity Hub">
       <div className="space-y-6">
             <nav className="flex gap-1 bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-1">
               <button onClick={() => setActiveTab('joy-board')} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === 'joy-board' ? 'bg-lsc-orange text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700'}`}><Heart className="w-4 h-4" /> Joy Board</button>
@@ -123,6 +123,6 @@ export default function StaffPositivityHubPage(): React.ReactElement {
 
             {activeTab === 'advocacy' && <section className="bg-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6"><div className="flex items-center justify-between"><div><h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"><Megaphone className="w-5 h-5 text-lsc-orange" />Advocacy pipeline</h2><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{advocacyData ? `${advocacyData.count} stories flagged for advocacy` : 'Loading...'}</p></div><select value={advocacyDays} onChange={e => setAdvocacyDays(Number(e.target.value))} className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 px-3 py-1.5 text-sm"><option value={30}>Last 30 days</option><option value={60}>Last 60 days</option><option value={90}>Last 90 days</option><option value={365}>Last year</option></select></div>{advocacyLoading ? <p className="mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p> : !advocacyData || advocacyData.entries.length === 0 ? <div className="mt-6 text-center py-8"><Star className="w-10 h-10 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto" /><p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPositivityHub.noEntriesFlaggedForAdvocacy')}</p></div> : <ul className="mt-4 space-y-3">{advocacyData.entries.map(entry => <li key={entry.id} className="rounded-lg border border-lsc-border dark:border-earth-700 p-4"><div className="flex items-center gap-2 mb-2"><Star className="w-4 h-4 text-yellow-500 fill-current" /><p className="text-xs uppercase tracking-wide text-lsc-orange font-semibold">{entryTypeLabels[entry.entry_type as PositivityEntryType] || entry.entry_type}</p>{entry.source === 'patron' && <span className="text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light px-2 py-0.5 rounded-full">Patron</span>}</div><p className="text-sm text-lsc-dark dark:text-lsc-cream">{entry.text}</p><div className="mt-2 flex items-center gap-3 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{entry.flagged_by_name && <span>Flagged by {entry.flagged_by_name}</span>}{entry.flagged_at && <span>{new Date(entry.flagged_at).toLocaleDateString()}</span>}{entry.patron_name && <span>From: {entry.patron_name}</span>}</div></li>)}</ul>}</section>}
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

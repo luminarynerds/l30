@@ -17,7 +17,7 @@ import {
   Bell,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { API_BASE } from '@/api/types'
 import api from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
@@ -180,7 +180,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
   ]
 
   return (
-    <StaffLayout title="SMS Configuration">
+    <AdminShell title="SMS Configuration">
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -414,6 +414,6 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
           ))}
 
       </div>
-    </StaffLayout>
+    </AdminShell>
   )
 }

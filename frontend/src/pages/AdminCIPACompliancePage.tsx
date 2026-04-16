@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { API_BASE } from '@/api/types'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   Shield,
   Users,
@@ -214,7 +214,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="CIPA Compliance Dashboard">
+    <AdminShell title="CIPA Compliance Dashboard">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -515,6 +515,6 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
               </div>
             </div>
           )}
-    </StaffLayout>
+    </AdminShell>
   )
 }

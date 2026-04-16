@@ -18,7 +18,7 @@ import {
   Upload,
   XCircle,
 } from 'lucide-react'
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import {
   migrationProjectApi,
   type MigrationProjectData,
@@ -255,17 +255,17 @@ export default function MigrationProjectPage() {
 
   if (loading && !project) {
     return (
-      <StaffLayout title="Library Migration">
+      <AdminShell title="Library Migration">
         <div className="flex items-center justify-center py-20">
           <RefreshCw className="w-8 h-8 text-lsc-orange animate-spin" />
         </div>
         <ConfirmDialog isOpen={confirmOpen} title="Rollback phase?" message={`Are you sure you want to rollback the ${activePhase} phase? This will delete all records created in this phase and re-lock subsequent phases.`} confirmText="Rollback" confirmVariant="danger" onConfirm={() => { executeRollback(); setConfirmOpen(false) }} onCancel={() => setConfirmOpen(false)} />
-    </StaffLayout>
+    </AdminShell>
     )
   }
 
   return (
-    <StaffLayout title="Library Migration" subtitle="Migrate your catalog, patrons, and circulation from any ILS">
+    <AdminShell title="Library Migration" subtitle="Migrate your catalog, patrons, and circulation from any ILS">
       <div className="space-y-6">
         {/* Error Alert */}
         {error && (
@@ -703,6 +703,6 @@ export default function MigrationProjectPage() {
         )}
       </div>
       <ConfirmDialog isOpen={confirmOpen} title="Rollback phase?" message={`Are you sure you want to rollback the ${activePhase} phase? This will delete all records created in this phase and re-lock subsequent phases.`} confirmText="Rollback" confirmVariant="danger" onConfirm={() => { executeRollback(); setConfirmOpen(false) }} onCancel={() => setConfirmOpen(false)} />
-    </StaffLayout>
+    </AdminShell>
   )
 }

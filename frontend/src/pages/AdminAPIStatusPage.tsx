@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
-import { StaffLayout } from '../components/staff/StaffLayout'
+import { AdminShell } from '../components/shells/AdminShell'
 import { api } from '@/lib/api-client';
 import {
   Activity,
@@ -171,7 +171,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
   }
 
   return (
-    <StaffLayout title="API Status Management">
+    <AdminShell title="API Status Management">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -294,6 +294,6 @@ export default function AdminAPIStatusPage(): React.ReactElement {
               Last checked: {new Date(summary.timestamp).toLocaleString()}
             </p>
           )}
-    </StaffLayout>
+    </AdminShell>
   )
 }
