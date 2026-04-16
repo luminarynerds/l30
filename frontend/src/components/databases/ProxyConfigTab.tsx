@@ -1,0 +1,114 @@
+import { Plus, RefreshCw, Settings } from 'lucide-react'
+import { StatusBadge } from '@/components/admin'
+import type { ProxyConfig } from './types'
+
+interface ProxyConfigTabProps {
+  configs: unknown[] | undefined
+  isLoading: boolean
+  isAdmin: boolean
+}
+
+export function ProxyConfigTab({ configs, isLoading, isAdmin }: ProxyConfigTabProps): React.ReactElement {
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-12">
+        <RefreshCw
+          className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin"
+          aria-hidden="true"
+        />
+      </div>
+    )
+  }
+
+  const proxyConfigs = configs as ProxyConfig[]
+
+  return (
+    <div className="space-y-4">
+      {isAdmin && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Add Proxy Configuration
+          </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {proxyConfigs?.map((config) => (
+          <div
+            key={config.id}
+            className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6"
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded-lg">
+                  <Settings
+                    className="h-5 w-5 text-purple-600 dark:text-purple-400"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div>
+                  <h3 className="font-medium text-earth-900 dark:text-white flex items-center gap-2">
+                    {config.name}
+                    {config.is_default && (
+                      <StatusBadge label="Default" tone="info" size="sm" />
+                    )}
+                  </h3>
+                  <p className="text-sm text-earth-600 dark:text-earth-300 capitalize">
+                    {config.proxy_type.replace('_', ' ')}
+                  </p>
+                </div>
+              </div>
+              <StatusBadge
+                label={config.is_active ? 'Active' : 'Inactive'}
+                tone={config.is_active ? 'success' : 'muted'}
+                size="sm"
+              />
+            </div>
+
+            {config.ezproxy_base_url && (
+              <div className="bg-earth-50 dark:bg-earth-700 rounded p-3 font-mono text-sm text-earth-600 dark:text-earth-300">
+                {config.ezproxy_base_url}
+              </div>
+            )}
+
+            {isAdmin && (
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className="text-sm text-red-600 hover:text-red-700 dark:text-red-300"
+                >
+                  Delete
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {(!proxyConfigs || proxyConfigs.length === 0) && (
+        <div className="text-center py-12">
+          <Settings
+            className="h-12 w-12 text-earth-300 dark:text-earth-300 mx-auto mb-4"
+            aria-hidden="true"
+          />
+          <h3 className="text-lg font-medium text-earth-900 dark:text-white">
+            No Proxy Configuration
+          </h3>
+          <p className="mt-2 text-earth-600 dark:text-earth-300">
+            Configure EZproxy or OpenAthens to enable remote database access.
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}

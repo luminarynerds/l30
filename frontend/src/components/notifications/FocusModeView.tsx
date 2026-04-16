@@ -1,0 +1,157 @@
+import { Check, ChevronLeft, ChevronRight, Circle, Loader2, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { clsx } from '../../utils/helpers'
+import { formatDateTime, getNotificationIcon } from './notifications-data'
+import type { Notification } from './notifications-data'
+
+interface FocusModeViewProps {
+  notifications: Notification[]
+  focusIndex: number
+  setFocusIndex: (idx: number) => void
+  processingIds: Set<number>
+  onMarkAsRead: (n: Notification) => void
+  onDelete: (n: Notification) => void
+  onNavigate: (direction: 'prev' | 'next') => void
+  onNotificationClick: (n: Notification) => void
+}
+
+export function FocusModeView({
+  notifications,
+  focusIndex,
+  setFocusIndex,
+  processingIds,
+  onMarkAsRead,
+  onDelete,
+  onNavigate,
+  onNotificationClick,
+}: FocusModeViewProps): React.ReactElement {
+  return (
+    <div className="p-6 sm:p-8">
+      {notifications.length > 0 && (
+        <>
+          <div className="flex items-center justify-between mb-6">
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              {focusIndex + 1} of {notifications.length}
+            </span>
+            <div className="flex items-center gap-1">
+              {notifications.map((_, idx) => (
+                <Button variant="primary"
+                  key={idx}
+                  onClick={() => setFocusIndex(idx)}
+                  aria-label={`Go to notification ${idx + 1}`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {(() => {
+            const notification = notifications[focusIndex]
+            if (!notification) return null
+            const { icon: Icon, colorClass, bgClass, label } = getNotificationIcon(notification.type)
+            const isProcessing = processingIds.has(notification.id)
+
+            return (
+              <div
+                className={clsx(
+                  'p-6 rounded-xl border-2 transition-colors',
+                  notification.is_read
+                    ? 'border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-800'
+                    : 'border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10'
+                )}
+              >
+                <div className="flex items-start gap-4 mb-4">
+                  <div className={clsx('w-12 h-12 rounded-xl flex items-center justify-center', bgClass)}>
+                    <Icon className={clsx('w-6 h-6', colorClass)} />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className={clsx('px-2 py-0.5 rounded text-xs font-medium', bgClass, colorClass)}>
+                        {label}
+                      </span>
+                      {!notification.is_read && (
+                        <span className="px-2 py-0.5 rounded text-xs font-medium bg-lsc-orange/20 text-lsc-orange">
+                          Unread
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream leading-relaxed">
+                      {notification.title}
+                    </h3>
+                  </div>
+                </div>
+
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4 text-base">
+                  {notification.message}
+                </p>
+
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
+                  {formatDateTime(notification.created_at)}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+                  {(notification.link_url || notification.related_goal_id || notification.related_milestone_id) && (
+                    <Button variant="primary"
+                      onClick={() => onNotificationClick(notification)}
+                    >
+                      View details
+                    </Button>
+                  )}
+                  <Button variant="primary"
+                    onClick={() => onMarkAsRead(notification)}
+                    disabled={isProcessing}
+                  >
+                    {isProcessing ? (
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                    ) : notification.is_read ? (
+                      <>
+                        <Circle className="w-4 h-4" />
+                        Mark unread
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-4 h-4" />
+                        Mark as read
+                      </>
+                    )}
+                  </Button>
+                  <Button variant="danger"
+                    onClick={() => onDelete(notification)}
+                    disabled={isProcessing}
+                  >
+                    {isProcessing ? (
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                    ) : (
+                      <>
+                        <Trash2 className="w-4 h-4" />
+                        Delete
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            )
+          })()}
+
+          <div className="flex items-center justify-between mt-6">
+            <Button variant="secondary"
+              onClick={() => onNavigate('prev')}
+              disabled={focusIndex === 0}
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Previous
+              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">(↑/k)</span>
+            </Button>
+            <Button variant="secondary"
+              onClick={() => onNavigate('next')}
+              disabled={focusIndex === notifications.length - 1}
+            >
+              Next
+              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">(↓/j)</span>
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

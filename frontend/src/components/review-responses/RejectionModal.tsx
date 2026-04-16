@@ -1,0 +1,73 @@
+import { useState } from 'react'
+import { XCircle, Loader2 } from 'lucide-react'
+import { useTranslation } from '@/i18n'
+
+export function RejectionModal({
+  onClose,
+  onSubmit,
+  isSubmitting,
+  count,
+}: {
+  onClose: () => void
+  onSubmit: (reason: string) => void
+  isSubmitting: boolean
+  count: number
+}): React.ReactElement {
+  const { t } = useTranslation()
+  const [reason, setReason] = useState('')
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (reason.trim()) {
+      onSubmit(reason.trim())
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
+        <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <XCircle className="w-5 h-5 text-red-500" />
+            Reject Response{count > 1 ? 's' : ''}
+          </h2>
+        </div>
+        <form onSubmit={handleSubmit} className="p-4 space-y-4">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            Please provide a reason for rejecting {count > 1 ? `these ${count} responses` : 'this response'}.
+          </p>
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Reason <span className="text-red-500">*</span>
+            </label>
+            <textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={3}
+              required
+              placeholder={t('staffReviewResponses.explainWhyThisResponseIs')}
+              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange resize-none"
+            />
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={!reason.trim() || isSubmitting}
+              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+            >
+              {isSubmitting && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+              Reject
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,148 @@
+import * as Sentry from "@sentry/browser"
+import { useState } from "react";
+import { Loader2, Send, X } from "lucide-react";
+import { API_BASE } from '@/api/types';
+import api from "../../api/api";
+import toast from "react-hot-toast";
+import { useTranslation } from '@/i18n'
+
+interface EmailModalProps {
+  reportId: number;
+  onClose: () => void;
+  onSuccess: () => void;
+}
+
+export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalProps) {
+  const { t } = useTranslation();
+  const [sending, setSending] = useState(false);
+  const [emails, setEmails] = useState<string[]>([]);
+  const [emailInput, setEmailInput] = useState("");
+
+  const addEmail = () => {
+    const trimmed = emailInput.trim();
+    if (trimmed && !emails.includes(trimmed) && trimmed.includes("@")) {
+      setEmails([...emails, trimmed]);
+      setEmailInput("");
+    }
+  };
+
+  const removeEmail = (email: string) => {
+    setEmails(emails.filter((e) => e !== email));
+  };
+
+  const handleSend = async () => {
+    if (emails.length === 0) {
+      toast.error(t('boardReports.addAtLeastOneEmail'));
+      return;
+    }
+
+    try {
+      setSending(true);
+      const response = await api.post(`${API_BASE}/board/reports/${reportId}/send-email`, emails);
+      if (response.success) {
+        toast.success(response.message);
+        onSuccess();
+      } else {
+        toast.error(response.message || t('toast.boardReports.failedToSendEmails'));
+      }
+    } catch (error: unknown) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
+      toast.error(t('boardReports.failedToSendReportEmail'));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <Send className="w-5 h-5" />
+              Email Report to Board
+            </h2>
+            <button onClick={onClose} className="text-earth-600 hover:text-earth-600 dark:text-earth-200">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
+            Send the report with PowerPoint and PDF attachments to board members.
+          </p>
+
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              Recipient Emails
+            </label>
+            <div className="flex gap-2 mb-2">
+              <input
+                type="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addEmail();
+                  }
+                }}
+                className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm"
+                placeholder={t('placeholder.boardReports.boardmemberexamplecom')}
+              />
+              <button
+                type="button"
+                onClick={addEmail}
+                className="px-3 py-2 bg-earth-300 dark:bg-earth-700 rounded-lg hover:bg-earth-400 dark:hover:bg-earth-600 text-sm"
+              >
+                Add
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {emails.map((email) => (
+                <span
+                  key={email}
+                  className="px-2 py-1 bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80 rounded text-xs flex items-center gap-1"
+                >
+                  {email}
+                  <button
+                    type="button"
+                    onClick={() => removeEmail(email)}
+                    className="ml-1 hover:text-red-600"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex gap-2 justify-end">
+            <button
+              onClick={onClose}
+              className="px-4 py-2 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-800 rounded-lg transition-colors text-sm"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleSend}
+              disabled={sending || emails.length === 0}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2 text-sm"
+            >
+              {sending ? (
+                <>
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                  Sending...
+                </>
+              ) : (
+                <>
+                  <Send className="w-4 h-4" />
+                  Send to {emails.length} Recipient{emails.length !== 1 ? "s" : ""}
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

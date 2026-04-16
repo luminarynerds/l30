@@ -1,0 +1,145 @@
+import {
+  Book, Clock, Calendar, AlertCircle, RefreshCw, Loader2,
+} from 'lucide-react'
+import { useTranslation } from '@/i18n'
+import type { Checkout } from '../../services/api'
+import type { EbookBorrow } from '@/api/domains/content/indie-api'
+
+type UnifiedCheckoutItem =
+  | { type: 'library'; data: Checkout }
+  | { type: 'indie'; data: EbookBorrow }
+
+interface CheckoutsTabProps {
+  unifiedCheckouts: UnifiedCheckoutItem[]
+  checkoutsLoading: boolean
+  indieBorrowsLoading: boolean
+  renewingId: number | null
+  returningBorrowId: number | null
+  onRefresh: () => void
+  onRenew: (id: number) => void
+  onReturnBorrow: (id: number) => void
+  formatDate: (dateStr: string) => string
+  isOverdue: (dueDate: string) => boolean
+}
+
+export function CheckoutsTab({
+  unifiedCheckouts,
+  checkoutsLoading,
+  indieBorrowsLoading,
+  renewingId,
+  returningBorrowId,
+  onRefresh,
+  onRenew,
+  onReturnBorrow,
+  formatDate,
+  isOverdue,
+}: CheckoutsTabProps): React.ReactElement {
+  const { t } = useTranslation()
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myCheckouts')}</h2>
+        <button
+          onClick={onRefresh}
+          disabled={checkoutsLoading || indieBorrowsLoading}
+          aria-label={t('account.refreshCheckouts')}
+          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+        >
+          <RefreshCw className={`w-5 h-5 ${(checkoutsLoading || indieBorrowsLoading) ? 'animate-spin' : ''}`} />
+          {t('account.refresh')}
+        </button>
+      </div>
+
+      {(checkoutsLoading && indieBorrowsLoading) ? (
+        <div className="flex justify-center py-12" role="status">
+          <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+        </div>
+      ) : unifiedCheckouts.length === 0 ? (
+        <div className="text-center py-12">
+          <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noActiveCheckouts')}</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {unifiedCheckouts.map(item => {
+            const isLibrary = item.type === 'library'
+            const key = isLibrary ? `lib-${item.data.id}` : `indie-${item.data.id}`
+            const title = isLibrary ? item.data.item_title : item.data.ebook_title
+            const author = isLibrary ? item.data.item_author : item.data.author_pen_name
+            const checkedOutDate = isLibrary ? item.data.checked_out_at : item.data.borrowed_at
+            const dueDate = isLibrary ? item.data.due_date : item.data.due_at
+            const overdue = isOverdue(dueDate)
+
+            return (
+              <div
+                key={key}
+                className={`p-4 rounded-xl border-2 ${
+                  overdue ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/10' : 'border-sage/20 bg-cream dark:bg-earth-800'
+                }`}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full ${
+                        isLibrary
+                          ? 'bg-[#e0f2fe] text-[#075985] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd]'
+                          : 'bg-[#ede9fe] text-[#5b21b6] dark:bg-[#4c1d95]/50 dark:text-[#c4b5fd]'
+                      }`}>
+                        {isLibrary ? t('account.book') : t('account.ebook')}
+                      </span>
+                    </div>
+                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{title}</h3>
+                    {author && (
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{t('account.byAuthor')} {author}</p>
+                    )}
+                    <div className="flex items-center gap-4 mt-3 text-sm">
+                      <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <Calendar className="w-4 h-4" />
+                        <span>{isLibrary ? t('account.checkedOut', { date: formatDate(checkedOutDate) }) : t('account.borrowed', { date: formatDate(checkedOutDate) })}</span>
+                      </div>
+                      <div className={`flex items-center gap-1 ${
+                        overdue ? 'text-red-600 font-semibold' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                      }`}>
+                        <Clock className="w-4 h-4" />
+                        <span>{t('account.dueDate', { date: formatDate(dueDate) })}</span>
+                        {overdue && <AlertCircle className="w-4 h-4 ml-1" />}
+                      </div>
+                    </div>
+                  </div>
+                  {isLibrary ? (
+                    <button
+                      onClick={() => onRenew(item.data.id)}
+                      disabled={renewingId === item.data.id}
+                      className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+                    >
+                      {renewingId === item.data.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <RefreshCw className="w-4 h-4" />
+                      )}
+                      {t('account.renew')}
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => onReturnBorrow(item.data.id)}
+                      disabled={returningBorrowId === item.data.id}
+                      className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                    >
+                      {returningBorrowId === item.data.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Book className="w-4 h-4" />
+                      )}
+                      {t('account.returnEarly')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}

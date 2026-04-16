@@ -7,9 +7,9 @@ import DOMPurify from 'dompurify';
 import { API_BASE } from '@/api/types';
 import {
   ArrowLeft, CheckCircle, Clock, AlertTriangle,
-  FileText, Puzzle, Volume2, Eye, Type,
+  FileText,
   ChevronLeft, ChevronRight, Bookmark, BookmarkCheck,
-  ThumbsUp, ThumbsDown, Flag, MessageSquare, Keyboard
+  ThumbsUp, ThumbsDown, Flag, Keyboard
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
@@ -17,382 +17,19 @@ import api from '../api/api';
 import toast from 'react-hot-toast';
 import { addToRecentlyViewed, setLastLesson } from '../services/learning-storage';
 import { useTranslation} from '@/i18n'
-
-// Security: Strict DOMPurify config to limit XSS attack surface
-const DOMPURIFY_CONFIG = {
-  ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'code', 'pre', 'div', 'span', 'section'],
-  ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'id'],
-  KEEP_CONTENT: true
-};
-
-interface QuizQuestion {
-  id: number;
-  question_text: string;
-  question_type: string;
-  options: { text: string; is_correct: boolean }[];
-  explanation: string | null;
-}
-
-interface LessonVariant {
-  id: number;
-  variant_type: string;
-  content: unknown;
-}
-
-interface Lesson {
-  id: number;
-  module_id: number;
-  title: string;
-  lesson_type: 'article' | 'video' | 'quiz' | 'sandbox';
-  content: unknown;
-  estimated_minutes: number | null;
-  sensory_notes: string | null;
-  variants: LessonVariant[];
-  quiz_questions: QuizQuestion[];
-}
-
-interface CourseLesson {
-  id: number;
-  title: string;
-  module_id: number;
-}
-
-interface CourseModule {
-  id: number;
-  title: string;
-  lessons: CourseLesson[];
-}
-
-interface CourseStructure {
-  id: number;
-  title: string;
-  modules: CourseModule[];
-}
-
-interface QuizResultFeedback {
-  question_id: number;
-  correct: boolean;
-}
-
-interface QuizResult {
-  passed: boolean;
-  score: number;
-  total_questions: number;
-  percentage: number;
-  feedback: QuizResultFeedback[];
-}
-
-interface ArticleContent {
-  body?: string;
-  text?: string;
-}
-
-interface VideoContent {
-  video_url?: string;
-  transcript?: string;
-}
-
-// Lesson bookmark helpers
-// Uses localStorage as offline cache; will sync to backend when
-// POST/DELETE ${API_BASE}/learning/lessons/{id}/bookmark and
-// GET ${API_BASE}/learning/my-bookmarks endpoints are available.
-const BOOKMARKS_KEY = 'lsc_lesson_bookmarks';
-
-const getBookmarksFromStorage = (): number[] => {
-  try {
-    const stored = localStorage.getItem(BOOKMARKS_KEY);
-    return stored ? JSON.parse(stored) : [];
-  } catch (err) {
-    Sentry.captureException(err);
-    return [];
-  }
-};
-
-const getBookmarks = async (): Promise<number[]> => {
-  try {
-    return await api.get<number[]>(`${API_BASE}/learning/my-bookmarks`);
-  } catch (err) {
-    Sentry.captureException(err);
-  }
-  return getBookmarksFromStorage();
-};
-
-const toggleBookmark = async (lessonId: number): Promise<boolean> => {
-  const bookmarks = getBookmarksFromStorage();
-  const index = bookmarks.indexOf(lessonId);
-  if (index > -1) {
-    bookmarks.splice(index, 1);
-  } else {
-    bookmarks.push(lessonId);
-  }
-  localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
-  try {
-    if (index === -1) {
-      await api.post(`${API_BASE}/learning/lessons/${lessonId}/bookmark`);
-    } else {
-      await api.delete(`${API_BASE}/learning/lessons/${lessonId}/bookmark`);
-    }
-  } catch (err) {
-    Sentry.captureException(err);
-  }
-  return index === -1; // returns true if added, false if removed
-};
-
-const VARIANT_ICONS: Record<string, React.ElementType> = {
-  audio: Volume2,
-  visual: Eye,
-  text_only: Type,
-  default: FileText,
-};
-
-// Interactive Sandbox Player Component
-interface SandboxContent {
-  sandbox_type?: 'code' | 'prompt' | 'drag_drop' | 'fill_blank' | 'matching';
-  instructions?: string;
-  initial_code?: string;
-  expected_output?: string;
-  hints?: string[];
-  prompt_template?: string;
-  items?: { id: string; text: string; correct_zone?: string }[];
-  zones?: { id: string; label: string }[];
-  blanks?: { id: string; answer: string; options?: string[] }[];
-  pairs?: { left: string; right: string }[];
-}
-
-function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null; onComplete: () => void }) {
-  const { t } = useTranslation();
-  const [userInput, setUserInput] = useState('');
-  const [output, setOutput] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(0);
-  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  const [matchingSelections, setMatchingSelections] = useState<Record<string, string>>({});
-  const [fillBlankAnswers, setFillBlankAnswers] = useState<Record<string, string>>({});
-
-  if (!content) {
-    return (
-      <div className="p-6 md:p-8">
-        <div className="bg-lsc-cream dark:bg-lsc-dark rounded-xl p-6 text-center">
-          <Puzzle aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-            No sandbox content available.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  const sandboxType = content.sandbox_type || 'code';
-
-  const checkAnswer = () => {
-    let correct = false;
-
-    switch (sandboxType) {
-      case 'code':
-        // Simple output matching - in production, this would run in a secure sandbox
-        correct = userInput.trim().toLowerCase().includes(content.expected_output?.toLowerCase() || '');
-        break;
-      case 'prompt':
-        // Check if prompt includes key elements
-        const promptLower = userInput.toLowerCase();
-        correct = content.expected_output?.split(',').every(keyword =>
-          promptLower.includes(keyword.trim().toLowerCase())
-        ) || false;
-        break;
-      case 'fill_blank':
-        correct = content.blanks?.every(blank =>
-          fillBlankAnswers[blank.id]?.toLowerCase() === blank.answer.toLowerCase()
-        ) || false;
-        break;
-      case 'matching':
-        correct = content.pairs?.every(pair =>
-          matchingSelections[pair.left] === pair.right
-        ) || false;
-        break;
-    }
-
-    setIsCorrect(correct);
-    if (correct) {
-      onComplete();
-    }
-  };
-
-  const resetSandbox = () => {
-    setUserInput(content.initial_code || '');
-    setOutput(null);
-    setIsCorrect(null);
-    setShowHint(0);
-    setMatchingSelections({});
-    setFillBlankAnswers({});
-  };
-
-  return (
-    <div className="p-6 md:p-8">
-      {/* Instructions */}
-      {content.instructions && (
-        <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
-          <h4 className="font-medium text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2">
-            <MessageSquare className="w-4 h-4" />
-            Instructions
-          </h4>
-          <p className="text-blue-700 dark:text-blue-200 text-sm whitespace-pre-wrap">{content.instructions}</p>
-        </div>
-      )}
-
-      {/* Code Sandbox */}
-      {sandboxType === 'code' && (
-        <div className="space-y-4">
-          <div className="bg-earth-900 rounded-xl overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-2 bg-earth-800 border-b border-earth-700">
-              <span className="text-sm text-earth-600 dark:text-earth-300">Code Editor</span>
-            </div>
-            <textarea
-              value={userInput || content.initial_code || ''}
-              onChange={e => setUserInput(e.target.value)}
-              className="w-full h-48 p-4 bg-transparent text-green-400 font-mono text-sm resize-none focus:outline-none"
-              placeholder={t('lessonViewer.writeYourCodeHere')}
-              spellCheck={false}
-            />
-          </div>
-
-          {output !== null && (
-            <div className="bg-earth-800 rounded-xl p-4">
-              <span className="text-xs text-earth-600 dark:text-earth-300 block mb-2">Output:</span>
-              <pre className="text-sm text-lsc-cream font-mono">{output}</pre>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Prompt Sandbox */}
-      {sandboxType === 'prompt' && (
-        <div className="space-y-4">
-          {content.prompt_template && (
-            <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
-              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 block mb-2">Template:</span>
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream font-mono">{content.prompt_template}</p>
-            </div>
-          )}
-          <textarea
-            value={userInput}
-            onChange={e => setUserInput(e.target.value)}
-            className="w-full h-32 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream resize-none"
-            placeholder={t('lessonViewer.writeYourPromptHere')}
-          />
-        </div>
-      )}
-
-      {/* Fill in the Blanks */}
-      {sandboxType === 'fill_blank' && content.blanks && (
-        <div className="space-y-4">
-          {content.blanks.map((blank, idx) => (
-            <div key={blank.id} className="flex items-center gap-3">
-              <span className="text-lsc-dark dark:text-lsc-cream">{idx + 1}.</span>
-              {blank.options ? (
-                <select
-                  value={fillBlankAnswers[blank.id] || ''}
-                  onChange={e => setFillBlankAnswers(prev => ({ ...prev, [blank.id]: e.target.value }))}
-                  className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-                >
-                  <option value="">Select an answer...</option>
-                  {blank.options.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  type="text"
-                  value={fillBlankAnswers[blank.id] || ''}
-                  onChange={e => setFillBlankAnswers(prev => ({ ...prev, [blank.id]: e.target.value }))}
-                  className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-                  placeholder={t('placeholder.lessonViewer.typeYourAnswer')}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Matching */}
-      {sandboxType === 'matching' && content.pairs && content.pairs.length > 0 && (
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Match these:</span>
-            {content.pairs.map(pair => (
-              <div key={pair.left} className="p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
-                <span className="text-lsc-dark dark:text-lsc-cream">{pair.left}</span>
-              </div>
-            ))}
-          </div>
-          <div className="space-y-2">
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">With:</span>
-            {content.pairs && content.pairs.map(pair => (
-              <select
-                key={pair.left}
-                value={matchingSelections[pair.left] || ''}
-                onChange={e => setMatchingSelections(prev => ({ ...prev, [pair.left]: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-              >
-                <option value="">Select match...</option>
-                {content.pairs!.map(p => (
-                  <option key={p.right} value={p.right}>{p.right}</option>
-                ))}
-              </select>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Hints */}
-      {content.hints && content.hints.length > 0 && (
-        <div className="mt-4">
-          {showHint > 0 && (
-            <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800 mb-3">
-              <span className="text-xs text-yellow-600 dark:text-yellow-400 block mb-1">Hint {showHint}:</span>
-              <p className="text-sm text-yellow-700 dark:text-yellow-300">{content.hints[showHint - 1]}</p>
-            </div>
-          )}
-          {showHint < content.hints.length && (
-            <button
-              onClick={() => setShowHint(prev => prev + 1)}
-              className="text-sm text-lsc-orange hover:underline"
-            >
-              {showHint === 0 ? 'Need a hint?' : 'Show another hint'}
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Result Feedback */}
-      {isCorrect !== null && (
-        <div className={`mt-4 p-4 rounded-xl ${
-          isCorrect
-            ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800'
-            : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800'
-        }`}>
-          <p className={`font-medium ${isCorrect ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
-            {isCorrect ? 'Correct! Well done!' : 'Not quite right. Try again!'}
-          </p>
-        </div>
-      )}
-
-      {/* Action Buttons */}
-      <div className="mt-6 flex gap-3">
-        <button
-          onClick={checkAnswer}
-          className="flex-1 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:brightness-90 transition-colors"
-        >
-          Check Answer
-        </button>
-        <button
-          onClick={resetSandbox}
-          className="px-4 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
-        >
-          Reset
-        </button>
-      </div>
-    </div>
-  );
-}
+import { SandboxPlayer } from '../components/learning/SandboxPlayer'
+import { getBookmarks, toggleBookmark } from '../components/learning/lesson-bookmarks'
+import {
+  DOMPURIFY_CONFIG,
+  VARIANT_ICONS,
+  type Lesson,
+  type CourseLesson,
+  type CourseStructure,
+  type QuizResult,
+  type ArticleContent,
+  type VideoContent,
+  type SandboxContent,
+} from '../components/learning/lesson-types'
 
 export default function LessonViewerPage() {
   const { t } = useTranslation()
@@ -411,28 +48,23 @@ export default function LessonViewerPage() {
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
   const [showKeyboardHelp, setShowKeyboardHelp] = useState(false);
 
-  // Quiz state
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
 
-  // Calculate navigation
   const allLessons = courseStructure?.modules.flatMap(m => m.lessons) || [];
   const currentIndex = allLessons.findIndex(l => l.id === Number(lessonId));
   const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
   const nextLesson = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
 
-  // Navigate to lesson
   const goToLesson = useCallback((lesson: CourseLesson | null) => {
     if (lesson && courseId) {
       navigate(`/learn/course/${courseId}/lesson/${lesson.id}`);
     }
   }, [courseId, navigate]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger if user is typing in an input
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
       switch (e.key) {
@@ -488,7 +120,6 @@ export default function LessonViewerPage() {
     if (courseId && isAuthenticated) {
       api.get(`${API_BASE}/learning/courses/${courseId}`).then(data => {
         setCourseStructure(data);
-        // Add to recently viewed
         addToRecentlyViewed({ id: data.id, title: data.title });
       }).catch((err) => {
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
@@ -497,7 +128,6 @@ export default function LessonViewerPage() {
     }
   }, [courseId, isAuthenticated]);
 
-  // Track last lesson for quick resume feature
   useEffect(() => {
     if (lesson && courseStructure) {
       setLastLesson({
@@ -514,9 +144,8 @@ export default function LessonViewerPage() {
     try {
       const data = await api.get(`${API_BASE}/learning/lessons/${lessonId}`);
       setLesson(data);
-      // Set preferred variant if available
       if (preferences?.preferred_content_variant &&
-          data.variants.some((v: LessonVariant) => v.variant_type === preferences.preferred_content_variant)) {
+          data.variants.some((v: { variant_type: string }) => v.variant_type === preferences.preferred_content_variant)) {
         setActiveVariant(preferences.preferred_content_variant);
       }
     } catch (err: unknown) {
@@ -635,7 +264,6 @@ export default function LessonViewerPage() {
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link
@@ -647,7 +275,6 @@ export default function LessonViewerPage() {
           </Link>
 
           <div className="flex items-center gap-2">
-            {/* Keyboard shortcuts help */}
             <button
               onClick={() => setShowKeyboardHelp(true)}
               className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-lg"
@@ -657,7 +284,6 @@ export default function LessonViewerPage() {
               <Keyboard aria-hidden="true" className="w-5 h-5" />
             </button>
 
-            {/* Bookmark button */}
             <button
               onClick={handleToggleBookmark}
               className={`p-2 rounded-lg transition-colors ${
@@ -694,8 +320,6 @@ export default function LessonViewerPage() {
         </div>
       </div>
 
-      {/* Keyboard Shortcuts Modal */}
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       {showKeyboardHelp && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowKeyboardHelp(false)} onKeyDown={(e) => { if (e.key === 'Escape') setShowKeyboardHelp(false) }} role="presentation">
           {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
@@ -745,7 +369,6 @@ export default function LessonViewerPage() {
       )}
 
       <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* Lesson Title */}
         <div className="mb-6">
           <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             {lesson.title}
@@ -760,7 +383,6 @@ export default function LessonViewerPage() {
           </div>
         </div>
 
-        {/* Sensory warning */}
         {lesson.sensory_notes && (
           <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-xl mb-6">
             <AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5 flex-shrink-0" />
@@ -770,7 +392,6 @@ export default function LessonViewerPage() {
           </div>
         )}
 
-        {/* Content variant selector */}
         {lesson.variants.length > 0 && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6 shadow-sm">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
@@ -809,9 +430,7 @@ export default function LessonViewerPage() {
           </div>
         )}
 
-        {/* Lesson Content */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
-          {/* Article content */}
           {lesson.lesson_type === 'article' && (
             <div className="p-6 md:p-8 prose dark:prose-invert max-w-none">
               {(content as ArticleContent)?.body ? (
@@ -824,7 +443,6 @@ export default function LessonViewerPage() {
             </div>
           )}
 
-          {/* Video content */}
           {lesson.lesson_type === 'video' && (
             <div className="p-6 md:p-8">
               {(content as VideoContent)?.video_url ? (
@@ -853,7 +471,6 @@ export default function LessonViewerPage() {
             </div>
           )}
 
-          {/* Quiz content */}
           {lesson.lesson_type === 'quiz' && (
             <div className="p-6 md:p-8">
               <div className="space-y-8">
@@ -870,7 +487,7 @@ export default function LessonViewerPage() {
                           const isSelected = quizAnswers[question.id] === oIndex;
                           const showCorrect = quizSubmitted && option.is_correct;
                           const showWrong = quizSubmitted && isSelected && !option.is_correct;
-                          
+
                           return (
                             <button
                               key={oIndex}
@@ -909,7 +526,6 @@ export default function LessonViewerPage() {
                 })}
               </div>
 
-              {/* Quiz submit/results - aria-live for screen readers */}
               <div className="mt-8" role="region" aria-live="polite" aria-atomic="true">
                 {!quizSubmitted ? (
                   <button
@@ -945,13 +561,11 @@ export default function LessonViewerPage() {
             </div>
           )}
 
-          {/* Sandbox content */}
           {lesson.lesson_type === 'sandbox' && (
             <SandboxPlayer content={content as SandboxContent | null} onComplete={handleComplete} />
           )}
         </div>
 
-        {/* Feedback Section */}
         {!feedbackSubmitted && (
           <div className="mt-8 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
             {!showFeedback ? (
@@ -1008,9 +622,7 @@ export default function LessonViewerPage() {
           </div>
         )}
 
-        {/* Navigation */}
         <div className="mt-8 flex flex-col sm:flex-row justify-between gap-4">
-          {/* Previous Lesson */}
           {prevLesson ? (
             <Link
               to={`/learn/course/${courseId}/lesson/${prevLesson.id}`}
@@ -1035,7 +647,6 @@ export default function LessonViewerPage() {
             </Link>
           )}
 
-          {/* Next Lesson */}
           {nextLesson ? (
             <Link
               to={`/learn/course/${courseId}/lesson/${nextLesson.id}`}
@@ -1061,7 +672,6 @@ export default function LessonViewerPage() {
           )}
         </div>
 
-        {/* Lesson Progress Indicator */}
         {allLessons.length > 0 && (
           <div className="mt-4 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Lesson {currentIndex + 1} of {allLessons.length}

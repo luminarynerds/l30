@@ -1,0 +1,73 @@
+import { Zap, ExternalLink, History } from "lucide-react"
+import { getSourceLabel, formatResponseTime, type LinkHealthSummary } from "@/api/link-health-api"
+import { useTranslation } from "@/i18n"
+
+interface Props {
+  degradedLinks: LinkHealthSummary[]
+  onViewHistory: (url: string) => void
+  getStatusIcon: (status: string) => React.ReactElement
+}
+
+export function DegradedLinksView({ degradedLinks, onViewHistory, getStatusIcon }: Props) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+      <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          {degradedLinks.length} links with slow response times
+        </span>
+      </div>
+      {degradedLinks.length === 0 ? (
+        <div className="p-8 text-center">
+          <Zap className="w-12 h-12 mx-auto text-green-500 mb-4" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLinkHealth.allLinksRespondingQuickly')}</p>
+        </div>
+      ) : (
+        <div className="divide-y divide-lsc-border dark:divide-earth-700">
+          {degradedLinks.map((link) => (
+            <div key={link.id} className="p-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    {getStatusIcon(link.current_status)}
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange truncate block"
+                    >
+                      {link.url}
+                      <ExternalLink className="w-3 h-3 inline ml-1" />
+                    </a>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
+                      {getSourceLabel(link.source)}
+                    </span>
+                    <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded">
+                      Avg: {formatResponseTime(link.avg_response_time_ms)}
+                    </span>
+                    <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded">
+                      Last: {formatResponseTime(link.last_response_time_ms)}
+                    </span>
+                    <span>
+                      Uptime: {link.uptime_percentage?.toFixed(1)}%
+                    </span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => onViewHistory(link.url)}
+                  className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+                  title="View history"
+                >
+                  <History className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

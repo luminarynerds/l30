@@ -1,0 +1,224 @@
+import { useState, useMemo } from 'react'
+import { MapPin, X } from 'lucide-react'
+import { useTranslation } from '@/i18n'
+import { US_STATES_MAP } from './ban-tracker-data'
+import type { StateCount } from './types'
+
+// Geographically-arranged tile grid layout (FiveThirtyEight / NPR style)
+// [col, row] — 12 columns x 8 rows
+const TILE_GRID: Record<string, [number, number]> = {
+  ME: [11, 0],
+  VT: [10, 0], NH: [11, 1],
+  WA: [1, 1], MT: [2, 1], ND: [3, 1], MN: [4, 1], WI: [5, 1], MI: [7, 1], NY: [9, 1], MA: [10, 1],
+  OR: [1, 2], ID: [2, 2], SD: [3, 2], IA: [4, 2], IL: [5, 2], IN: [6, 2], OH: [7, 2], PA: [8, 2], NJ: [9, 2], CT: [10, 2], RI: [11, 2],
+  NV: [1, 3], WY: [2, 3], NE: [3, 3], MO: [4, 3], KY: [5, 3], WV: [6, 3], VA: [7, 3], MD: [8, 3], DE: [9, 3],
+  CA: [0, 4], UT: [1, 4], CO: [2, 4], KS: [3, 4], AR: [4, 4], TN: [5, 4], NC: [6, 4], SC: [7, 4], DC: [9, 4],
+  AZ: [1, 5], NM: [2, 5], OK: [3, 5], LA: [4, 5], MS: [5, 5], AL: [6, 5], GA: [7, 5],
+  TX: [3, 6], FL: [7, 6],
+  AK: [0, 7], HI: [2, 7],
+}
+
+function getHeatFill(count: number, maxCount: number, isDark: boolean): string {
+  if (maxCount === 0 || count === 0) return isDark ? '#374151' : '#f3f4f6'
+  const ratio = count / maxCount
+  if (isDark) {
+    if (ratio > 0.75) return '#7f1d1d'
+    if (ratio > 0.5) return '#78350f'
+    if (ratio > 0.25) return '#713f12'
+    return '#422006'
+  }
+  if (ratio > 0.75) return '#fecaca'
+  if (ratio > 0.5) return '#fed7aa'
+  if (ratio > 0.25) return '#fde68a'
+  return '#fef9c3'
+}
+
+function getHeatTextFill(count: number, maxCount: number, isDark: boolean): string {
+  if (maxCount === 0 || count === 0) return '#9ca3af'
+  const ratio = count / maxCount
+  if (isDark) {
+    if (ratio > 0.75) return '#fecaca'
+    if (ratio > 0.5) return '#fed7aa'
+    if (ratio > 0.25) return '#fde68a'
+    return '#fef9c3'
+  }
+  if (ratio > 0.75) return '#991b1b'
+  if (ratio > 0.5) return '#9a3412'
+  if (ratio > 0.25) return '#92400e'
+  return '#854d0e'
+}
+
+export function StateMap({
+  stateData,
+  selectedState,
+  onStateClick,
+}: {
+  stateData: StateCount[]
+  selectedState: string
+  onStateClick: (state: string) => void
+}): React.ReactElement {
+  const { t } = useTranslation()
+  const [hoveredState, setHoveredState] = useState<string | null>(null)
+  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
+
+  const stateCountMap = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const item of stateData) {
+      map.set(item.state, item.count)
+    }
+    return map
+  }, [stateData])
+
+  const maxCount = useMemo(() => {
+    let max = 0
+    for (const item of stateData) {
+      if (item.count > max) max = item.count
+    }
+    return max
+  }, [stateData])
+
+  const isDark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+
+  const CELL = 56
+  const GAP = 4
+  const COLS = 12
+  const ROWS = 8
+  const svgWidth = COLS * (CELL + GAP) + GAP
+  const svgHeight = ROWS * (CELL + GAP) + GAP
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top })
+  }
+
+  const hoveredCount = hoveredState ? (stateCountMap.get(hoveredState) ?? 0) : 0
+
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
+      <div className="flex items-center gap-2 mb-4">
+        <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+          Bans by State
+        </h3>
+      </div>
+
+      {/* Color legend */}
+      <div className="flex items-center gap-3 mb-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+        <span>Fewer</span>
+        <div className="flex gap-0.5">
+          <div className="w-6 h-3 rounded-sm bg-yellow-100 dark:bg-yellow-900/30" />
+          <div className="w-6 h-3 rounded-sm bg-amber-200 dark:bg-amber-900/40" />
+          <div className="w-6 h-3 rounded-sm bg-orange-200 dark:bg-orange-900/40" />
+          <div className="w-6 h-3 rounded-sm bg-red-200 dark:bg-red-900/50" />
+        </div>
+        <span>More</span>
+      </div>
+
+      {/* SVG Tile Grid Map */}
+      <div className="relative w-full" onMouseMove={handleMouseMove}>
+        <svg
+          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+          className="w-full h-auto"
+          role="img"
+          aria-label={t('publicBanTracker.interactiveMapOfBookBans')}
+        >
+          {Object.entries(TILE_GRID).map(([abbrev, [col, row]]) => {
+            const count = stateCountMap.get(abbrev) ?? 0
+            const x = GAP + col * (CELL + GAP)
+            const y = GAP + row * (CELL + GAP)
+            const fill = getHeatFill(count, maxCount, isDark)
+            const textFill = getHeatTextFill(count, maxCount, isDark)
+            const isHovered = hoveredState === abbrev
+            const isSelected = selectedState === abbrev
+
+            return (
+              <g
+                key={abbrev}
+                onClick={() => onStateClick(abbrev === selectedState ? '' : abbrev)}
+                onMouseEnter={() => setHoveredState(abbrev)}
+                onMouseLeave={() => setHoveredState(null)}
+                style={{ cursor: 'pointer' }}
+                role="button"
+                tabIndex={0}
+                aria-label={`${US_STATES_MAP[abbrev]}: ${count} ban report${count !== 1 ? 's' : ''}. Click to filter.`}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onStateClick(abbrev === selectedState ? '' : abbrev) } }}
+              >
+                <rect
+                  x={x}
+                  y={y}
+                  width={CELL}
+                  height={CELL}
+                  rx={6}
+                  fill={fill}
+                  stroke={isSelected ? '#ea580c' : isHovered ? (isDark ? '#d97706' : '#f59e0b') : 'transparent'}
+                  strokeWidth={isSelected ? 3 : isHovered ? 2 : 0}
+                  style={{
+                    transition: 'fill 0.15s ease, stroke 0.15s ease, transform 0.15s ease',
+                    transformOrigin: `${x + CELL / 2}px ${y + CELL / 2}px`,
+                    transform: isHovered ? 'scale(1.08)' : 'scale(1)',
+                  }}
+                />
+                <text
+                  x={x + CELL / 2}
+                  y={y + CELL / 2 - 4}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fill={textFill}
+                  fontSize="12"
+                  fontWeight="700"
+                  style={{ pointerEvents: 'none', userSelect: 'none' }}
+                >
+                  {abbrev}
+                </text>
+                <text
+                  x={x + CELL / 2}
+                  y={y + CELL / 2 + 12}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fill={textFill}
+                  fontSize="10"
+                  fontWeight="400"
+                  opacity={0.75}
+                  style={{ pointerEvents: 'none', userSelect: 'none' }}
+                >
+                  {count}
+                </text>
+              </g>
+            )
+          })}
+        </svg>
+
+        {/* Tooltip */}
+        {hoveredState && (
+          <div
+            className="absolute z-10 pointer-events-none px-3 py-2 rounded-lg shadow-lg bg-earth-900 dark:bg-earth-100 text-white dark:text-earth-900 text-xs font-medium whitespace-nowrap"
+            style={{
+              left: `${Math.min(tooltipPos.x + 12, (typeof window !== 'undefined' ? window.innerWidth * 0.8 : 400))}px`,
+              top: `${tooltipPos.y - 40}px`,
+            }}
+          >
+            <span className="font-bold">{US_STATES_MAP[hoveredState]}</span>
+            {': '}
+            {hoveredCount} ban{hoveredCount !== 1 ? 's' : ''}
+          </div>
+        )}
+      </div>
+
+      {selectedState && (
+        <div className="mt-3 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <span>
+            Filtering by <span className="font-semibold text-lsc-orange dark:text-lsc-orange-light">{US_STATES_MAP[selectedState]}</span>
+          </span>
+          <button
+            onClick={() => onStateClick('')}
+            className="inline-flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+            aria-label={t('aria.publicBanTracker.clearStateFilter')}
+          >
+            <X className="w-3 h-3" aria-hidden="true" />
+            Clear
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

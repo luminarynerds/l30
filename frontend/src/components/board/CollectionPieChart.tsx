@@ -1,0 +1,57 @@
+import { Library } from "lucide-react";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import { CHART_COLORS } from "./BoardReportTypes";
+import type { ReportStats } from "./BoardReportTypes";
+
+export function CollectionPieChart({ data }: { data: ReportStats }) {
+  const chartData = [
+    { name: "Available", value: data.collection.available_items },
+    { name: "Checked Out", value: data.collection.checked_out_items },
+    { name: "Other", value: Math.max(0, data.collection.total_items - data.collection.available_items - data.collection.checked_out_items) },
+  ].filter(d => d.value > 0);
+
+  return (
+    <div className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+      <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
+        <Library className="w-5 h-5 text-purple-600" />
+        Collection Status
+      </h3>
+      <ResponsiveContainer width="100%" height={280}>
+        <PieChart>
+          <Pie
+            data={chartData}
+            cx="50%"
+            cy="50%"
+            innerRadius={60}
+            outerRadius={100}
+            paddingAngle={5}
+            dataKey="value"
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            label={({ name, percent }: Record<string, any>) => `${name} ${(percent * 100).toFixed(0)}%`}
+          >
+            {chartData.map((_entry, index) => (
+              <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]!} />
+            ))}
+          </Pie>
+          <Tooltip />
+          <Legend />
+        </PieChart>
+      </ResponsiveContainer>
+      <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+        <div className="text-earth-600 dark:text-earth-300">
+          Total Titles: <span className="font-medium text-earth-900 dark:text-white">{data.collection.total_titles.toLocaleString()}</span>
+        </div>
+        <div className="text-earth-600 dark:text-earth-300">
+          Availability: <span className="font-medium text-earth-900 dark:text-white">{data.collection.availability_rate.toFixed(1)}%</span>
+        </div>
+      </div>
+    </div>
+  );
+}

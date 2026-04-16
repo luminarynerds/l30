@@ -1,0 +1,68 @@
+import { useState, useEffect } from 'react'
+import { Shield, AlertTriangle, Lock, FileText, Scale } from 'lucide-react'
+import { useTranslation } from '@/i18n'
+import { StaggeredList } from './DemoAnimations'
+
+export function SecurityScene() {
+  const { t } = useTranslation()
+  const [showPrivacyDemo, setShowPrivacyDemo] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowPrivacyDemo(true), 1000)
+    return () => clearTimeout(timer)
+  }, [])
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-indigo-50 dark:bg-indigo-950/20 rounded-xl p-6 border border-indigo-200 dark:border-indigo-800">
+        <div className="flex items-center gap-3 mb-4">
+          <Shield className="w-6 h-6 text-indigo-600" />
+          <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">{t('boardDemo.alaPrivacyPrinciplesBuiltIn')}</h3>
+        </div>
+        <p className="text-earth-600 dark:text-earth-300 text-sm">
+          Reading history is private by default. Patrons opt in to reading history tracking&mdash;it&apos;s never assumed.
+          When law enforcement requests come, there&apos;s a documented compliance workflow that protects patron rights.
+        </p>
+      </div>
+
+      {showPrivacyDemo && (
+        <div className="bg-earth-900 dark:bg-earth-950 rounded-xl p-6 font-mono text-sm border-2 border-earth-700">
+          <div className="text-earth-600 mb-3"># Privacy Ledger - What gets logged when patron data is accessed:</div>
+          <div className="space-y-2">
+            <div className="text-green-400">
+              <span className="text-earth-600">2026-02-27 09:14:22</span> {t('boardDemo.staffLookupPatronIdBy')} <span className="text-earth-600">[ROUTINE]</span>
+            </div>
+            <div className="text-yellow-400">
+              <span className="text-earth-600">2026-02-27 09:30:01</span> {t('boardDemo.adminExportTypeQuotReading')} <span className="text-red-400">[REQUIRES_CONSENT]</span> status=BLOCKED
+            </div>
+            <div className="text-green-400">
+              <span className="text-earth-600">2026-02-27 09:30:15</span> PATRON_CONSENT patron_id=4821 grant=&quot;reading_history_export&quot; expires=2026-03-27
+            </div>
+            <div className="text-green-400">
+              <span className="text-earth-600">2026-02-27 09:30:16</span> {t('boardDemo.adminExportTypeQuotReading2')} <span className="text-green-400">[AUTHORIZED]</span> status=OK
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-4">
+        <StaggeredList staggerMs={120}>
+          {[
+            { title: 'Rate Limiting', detail: 'Redis-backed distributed rate limiting prevents automated attacks', icon: AlertTriangle },
+            { title: 'Security Headers', detail: 'CSP, HSTS, X-Frame-Options on every response', icon: Lock },
+            { title: 'Privacy Ledger', detail: 'Every data access is logged and auditable', icon: FileText },
+            { title: 'Law Enforcement Workflow', detail: 'Documented subpoena response with legal review', icon: Scale },
+          ].map((f) => (
+            <div key={f.title} className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
+              <div className="flex items-center gap-2 mb-2">
+                <f.icon className="w-4 h-4 text-indigo-600" />
+                <h4 className="font-medium text-earth-900 dark:text-earth-50 text-sm">{f.title}</h4>
+              </div>
+              <p className="text-xs text-earth-600 dark:text-earth-300">{f.detail}</p>
+            </div>
+          ))}
+        </StaggeredList>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,260 @@
+import { useState, useRef, useEffect } from 'react'
+import { Send, Loader, ThumbsUp, ThumbsDown, X } from 'lucide-react'
+import { clsx, safeInitial } from '@/utils/helpers'
+import { chatWithAgent, submitAgentFeedback } from '../../api/library-agents-api'
+import type { LibraryAgent } from '../../api/library-agents-api'
+import { useTranslation } from '@/i18n'
+import { t } from '@/i18n'
+import type { ChatMessage } from './types'
+import AgentAvatar from './AgentAvatar'
+import { getAvatarStyles } from './patron-agents-data'
+
+function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | null }) {
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [input, setInput] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const [sessionId, setSessionId] = useState<string | undefined>(undefined)
+  const [error, setError] = useState<string | null>(null)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const greeting = agent.greeting_message ||
+      `Hi! I'm ${agent.name}, ${agent.role}. ${agent.bio} How can I help you today?`
+    setMessages([{ role: 'agent', content: greeting, timestamp: new Date() }])
+    setSessionId(undefined)
+  }, [agent.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, isLoading])
+
+  const sendMessage = async (text: string) => {
+    if (!text.trim() || isLoading) return
+
+    setMessages(prev => [...prev, { role: 'user', content: text, timestamp: new Date() }])
+    setInput('')
+    setIsLoading(true)
+    setError(null)
+
+    try {
+      const response = await chatWithAgent(agent.id, text, sessionId, undefined, token || undefined)
+      setSessionId(response.session_id)
+      setMessages(prev => [...prev, {
+        role: 'agent',
+        content: response.response,
+        timestamp: new Date(),
+        ...((response as unknown as Record<string, unknown>).conversation_id != null ? { conversationId: (response as unknown as Record<string, unknown>).conversation_id as number } : {}),
+        ...(response.suggested_followups ? { suggestedFollowups: response.suggested_followups } : {}),
+      }])
+    } catch {
+      setError('Unable to get a response right now. Please try again.')
+      setMessages(prev => prev.slice(0, -1))
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleFeedback = async (msgIndex: number, helpful: boolean) => {
+    const msg = messages[msgIndex]
+    if (!msg || !msg.conversationId || msg.feedbackGiven) return
+    try {
+      await submitAgentFeedback(msg.conversationId, helpful)
+      setMessages(prev => prev.map((m, i) =>
+        i === msgIndex ? { ...m, feedbackGiven: helpful ? 'helpful' : 'not-helpful' } : m
+      ))
+    } catch { /* feedback is nice-to-have */ }
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    void sendMessage(input)
+  }
+
+  const avatarStyles = getAvatarStyles(agent)
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="px-5 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-3 bg-lsc-white dark:bg-earth-800">
+        <AgentAvatar agent={agent} size="md" />
+        <div>
+          <p className="font-bold text-earth-700 dark:text-lsc-cream">{agent.name}</p>
+          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{agent.role}</p>
+        </div>
+        <div className="ml-auto flex items-center gap-1.5 mr-8">
+          <span className="w-2 h-2 rounded-full bg-green-500" aria-hidden="true" />
+          <span className="text-xs text-earth-600 dark:text-earth-400">Online</span>
+        </div>
+      </div>
+
+      <div
+        className="flex-1 overflow-y-auto p-4 space-y-4 bg-earth-50/50 dark:bg-earth-900/30"
+        role="log"
+        aria-label={`Conversation with ${agent.name}`}
+        aria-live="polite"
+      >
+        {messages.map((msg, idx) => (
+          <div key={idx} className={clsx('flex gap-3', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
+            {msg.role === 'agent' && (
+              <div className={clsx(
+                'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold mt-0.5',
+                avatarStyles.bg, avatarStyles.text
+              )}>
+                {agent.emoji || agent.initials || safeInitial(agent.name)}
+              </div>
+            )}
+            <div className={clsx('max-w-[80%] flex flex-col gap-1', msg.role === 'user' ? 'items-end' : 'items-start')}>
+              <div className={clsx(
+                'px-4 py-3 rounded-xl text-sm leading-relaxed',
+                msg.role === 'user'
+                  ? 'bg-lsc-orange text-white rounded-br-sm'
+                  : 'bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-lsc-cream rounded-bl-sm shadow-soft-sm'
+              )}>
+                {msg.content}
+              </div>
+              <div className="flex items-center gap-2 px-1">
+                <span className="text-xs text-earth-600 dark:text-earth-500">
+                  {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+                {msg.role === 'agent' && msg.conversationId && !msg.feedbackGiven && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => void handleFeedback(idx, true)}
+                      className="text-earth-300 hover:text-green-600 transition-colors p-0.5"
+                      aria-label={'Mark response as helpful'}
+                      title="Helpful"
+                    >
+                      <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      onClick={() => void handleFeedback(idx, false)}
+                      className="text-earth-300 hover:text-red-600 transition-colors p-0.5"
+                      aria-label={'Mark response as not helpful'}
+                      title="Not helpful"
+                    >
+                      <ThumbsDown className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+                {msg.feedbackGiven && (
+                  <span className={clsx(
+                    'text-xs font-medium',
+                    msg.feedbackGiven === 'helpful' ? 'text-green-600' : 'text-earth-600'
+                  )}>
+                    {msg.feedbackGiven === 'helpful' ? 'Thanks!' : 'Noted'}
+                  </span>
+                )}
+              </div>
+              {msg.role === 'agent' && msg.suggestedFollowups && msg.suggestedFollowups.length > 0 && idx === messages.length - 1 && (
+                <div className="flex flex-wrap gap-2 mt-1">
+                  {msg.suggestedFollowups.map((fu, i) => (
+                    <button
+                      key={i}
+                      onClick={() => void sendMessage(fu)}
+                      className="text-xs px-3 py-1.5 rounded-full border border-lsc-border dark:border-earth-700 text-earth-600 dark:text-earth-300 hover:border-lsc-orange hover:text-lsc-orange transition-colors bg-lsc-white dark:bg-earth-800"
+                    >
+                      {fu}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+
+        {isLoading && (
+          <div className="flex gap-3 justify-start">
+            <div className={clsx(
+              'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold',
+              avatarStyles.bg, avatarStyles.text
+            )}>
+              {agent.emoji || agent.initials || safeInitial(agent.name)}
+            </div>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl rounded-bl-sm px-4 py-3 shadow-soft-sm flex items-center gap-2">
+              <Loader className="w-4 h-4 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
+              <span className="text-sm text-earth-600 dark:text-earth-400">
+                {agent.name} is typing...
+              </span>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="flex justify-center">
+            <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm px-4 py-2 rounded-xl border border-red-200 dark:border-red-800">
+              {error}
+            </div>
+          </div>
+        )}
+
+        <div ref={messagesEndRef} />
+      </div>
+
+      <form
+        onSubmit={handleSubmit}
+        className="p-4 border-t border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 flex gap-3"
+      >
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          disabled={isLoading}
+          placeholder={`Ask ${agent.name} something...`}
+          aria-label={`Message to ${agent.name}`}
+          className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50 text-earth-700 dark:text-lsc-cream placeholder-earth-400 focus:outline-none focus:border-lsc-orange disabled:opacity-50 text-sm"
+        />
+        <button
+          type="submit"
+          disabled={isLoading || !input.trim()}
+          aria-label={t('aria.bookClubDiscussion.sendMessage')}
+          className="px-4 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          {isLoading ? (
+            <Loader className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
+          ) : (
+            <Send className="w-5 h-5" aria-hidden="true" />
+          )}
+        </button>
+      </form>
+    </div>
+  )
+}
+
+interface ChatModalProps {
+  agent: LibraryAgent
+  token: string | null
+  onClose: () => void
+}
+
+export default function ChatModal({ agent, token, onClose }: ChatModalProps) {
+  const { t } = useTranslation()
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', handler)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', handler)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
+      <div
+        className="absolute inset-0 bg-earth-900/60 dark:bg-black/70 backdrop-blur-sm motion-safe:animate-backdrop-fade"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <div className="relative w-full max-w-2xl h-[min(85vh,700px)] bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-xl overflow-hidden motion-safe:animate-scale-in flex flex-col">
+        <button
+          onClick={onClose}
+          className="absolute right-3 top-3 z-10 p-2 rounded-full bg-earth-100/80 dark:bg-earth-700/80 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+          aria-label={t('aria.libraryAgents.closeChat')}
+        >
+          <X className="w-4 h-4" aria-hidden="true" />
+        </button>
+        <ChatInterface agent={agent} token={token} />
+      </div>
+    </div>
+  )
+}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Scale,
@@ -12,15 +12,12 @@ import {
   Plus,
   Search,
   Edit,
-  CheckCircle,
-  XCircle,
   Clock,
   Loader2,
   AlertCircle,
   Calendar,
   Phone,
   Globe,
-  Shield,
   Eye,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -39,11 +36,15 @@ import {
   getLegalGlossaryTerms,
   getLegalReviewCycles,
   getLegalTopics,
-  type LegalTopic,
 } from '@/api/legal-api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { AdminShell } from '../components/shells'
+import { ClinicFormModal } from '../components/legal/ClinicFormModal'
+import { GuideFormModal } from '../components/legal/GuideFormModal'
+import { LegalCalculatorsTab } from '../components/legal/LegalCalculatorsTab'
+import { LegalReviewsTab } from '../components/legal/LegalReviewsTab'
+import { LegalReportingTab } from '../components/legal/LegalReportingTab'
 
 type AdminTab =
   | 'overview'
@@ -68,329 +69,6 @@ const TABS: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
   { id: 'reporting', label: 'Reporting', icon: <BarChart3 className="w-4 h-4" /> },
 ]
 
-// ==================== Clinic Form Modal ====================
-interface ClinicFormModalProps {
-  onClose: () => void
-  onSave: (data: Record<string, unknown>) => void
-  topics: LegalTopic[]
-  saving: boolean
-}
-
-function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormModalProps) {
-  const { t } = useTranslation()
-  const [form, setForm] = useState({
-    title: '',
-    topic_id: '',
-    description: '',
-    date: '',
-    start_time: '',
-    end_time: '',
-    is_virtual: false,
-    location_name: '',
-    location_address: '',
-    capacity: 20,
-    registration_required: true,
-    eligibility_notes: '',
-    public_notes: '',
-  })
-
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">Schedule Legal Clinic</h2>
-          <button onClick={onClose} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg">
-            <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
-          </button>
-        </div>
-        <div className="p-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Title *</label>
-            <input
-              type="text"
-              value={form.title}
-              onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder={t('placeholder.adminLegal.egFamilyLawFree')}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Topic</label>
-              <select
-                value={form.topic_id}
-                onChange={e => setForm(f => ({ ...f, topic_id: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              >
-                <option value="">Select topic...</option>
-                {topics.map(t => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Capacity</label>
-              <input
-                type="number"
-                value={form.capacity}
-                onChange={e => setForm(f => ({ ...f, capacity: Number(e.target.value) }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-                min={1}
-              />
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Date *</label>
-              <input
-                type="date"
-                value={form.date}
-                onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Start Time *</label>
-              <input
-                type="time"
-                value={form.start_time}
-                onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">End Time *</label>
-              <input
-                type="time"
-                value={form.end_time}
-                onChange={e => setForm(f => ({ ...f, end_time: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              />
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              id="is_virtual"
-              checked={form.is_virtual}
-              onChange={e => setForm(f => ({ ...f, is_virtual: e.target.checked }))}
-              className="w-4 h-4 accent-lsc-orange"
-            />
-            <label htmlFor="is_virtual" className="text-sm text-lsc-dark dark:text-earth-50">Virtual Clinic</label>
-          </div>
-          {!form.is_virtual && (
-            <>
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Location Name</label>
-                <input
-                  type="text"
-                  value={form.location_name}
-                  onChange={e => setForm(f => ({ ...f, location_name: e.target.value }))}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-                  placeholder={t('placeholder.adminLegal.egMainLibraryMeeting')}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Location Address</label>
-                <input
-                  type="text"
-                  value={form.location_address}
-                  onChange={e => setForm(f => ({ ...f, location_address: e.target.value }))}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-                />
-              </div>
-            </>
-          )}
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Description</label>
-            <textarea
-              value={form.description}
-              onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-              rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder={t('admin.adminLegal.whatWillBeCoveredAt')}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Eligibility Notes</label>
-            <textarea
-              value={form.eligibility_notes}
-              onChange={e => setForm(f => ({ ...f, eligibility_notes: e.target.value }))}
-              rows={2}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder={t('admin.adminLegal.whoIsEligibleToAttend')}
-            />
-          </div>
-        </div>
-        <div className="flex justify-end gap-3 p-6 border-t border-lsc-border dark:border-earth-700">
-          <button onClick={onClose} className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm">
-            Cancel
-          </button>
-          <button
-            onClick={() => onSave({
-              ...form,
-              topic_id: form.topic_id ? Number(form.topic_id) : null,
-            })}
-            disabled={saving || !form.title || !form.date || !form.start_time || !form.end_time}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
-          >
-            {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
-            Schedule Clinic
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ==================== Guide Form Modal ====================
-interface GuideFormModalProps {
-  onClose: () => void
-  onSave: (data: Record<string, unknown>) => void
-  topics: LegalTopic[]
-  saving: boolean
-}
-
-function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps) {
-  const { t } = useTranslation();
-  const [form, setForm] = useState({
-    title: '',
-    slug: '',
-    topic_id: '',
-    summary: '',
-    content: '',
-    reading_level: 'plain',
-    is_published: false,
-    is_featured: false,
-  })
-
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">Create Legal Guide</h2>
-          <button onClick={onClose} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg">
-            <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
-          </button>
-        </div>
-        <div className="p-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Title *</label>
-            <input
-              type="text"
-              value={form.title}
-              onChange={e => {
-                const title = e.target.value
-                setForm(f => ({
-                  ...f,
-                  title,
-                  slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-                }))
-              }}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder={t('placeholder.adminLegal.egUnderstandingYourEviction')}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Slug</label>
-            <input
-              type="text"
-              value={form.slug}
-              onChange={e => setForm(f => ({ ...f, slug: e.target.value }))}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 font-mono text-sm"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Topic</label>
-              <select
-                value={form.topic_id}
-                onChange={e => setForm(f => ({ ...f, topic_id: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              >
-                <option value="">Select topic...</option>
-                {topics.map(t => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Reading Level</label>
-              <select
-                value={form.reading_level}
-                onChange={e => setForm(f => ({ ...f, reading_level: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              >
-                <option value="plain">Plain Language</option>
-                <option value="standard">Standard</option>
-                <option value="advanced">Advanced</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Summary</label>
-            <textarea
-              value={form.summary}
-              onChange={e => setForm(f => ({ ...f, summary: e.target.value }))}
-              rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder={t('admin.adminLegal.briefSummaryShownInSearch')}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Content</label>
-            <textarea
-              value={form.content}
-              onChange={e => setForm(f => ({ ...f, content: e.target.value }))}
-              rows={6}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
-              placeholder={t('admin.adminLegal.fullGuideContentSupportsMarkdown')}
-            />
-          </div>
-          <div className="flex items-center gap-6">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={form.is_featured}
-                onChange={e => setForm(f => ({ ...f, is_featured: e.target.checked }))}
-                className="w-4 h-4 accent-lsc-orange"
-              />
-              <span className="text-sm text-lsc-dark dark:text-earth-50">Featured</span>
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={form.is_published}
-                onChange={e => setForm(f => ({ ...f, is_published: e.target.checked }))}
-                className="w-4 h-4 accent-lsc-orange"
-              />
-              <span className="text-sm text-lsc-dark dark:text-earth-50">Publish immediately</span>
-            </label>
-          </div>
-        </div>
-        <div className="flex justify-end gap-3 p-6 border-t border-lsc-border dark:border-earth-700">
-          <button onClick={onClose} className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm">
-            Cancel
-          </button>
-          <button
-            onClick={() => onSave({
-              ...form,
-              topic_id: form.topic_id ? Number(form.topic_id) : null,
-            })}
-            disabled={saving || !form.title || !form.slug}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
-          >
-            {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
-            Create Guide
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ==================== Main Admin Page ====================
-
 export default function AdminLegalPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -401,7 +79,6 @@ export default function AdminLegalPage(): React.ReactElement {
   const [showClinicModal, setShowClinicModal] = useState(false)
   const [showGuideModal, setShowGuideModal] = useState(false)
 
-  // Auth check — must use useEffect to avoid calling hooks conditionally
   const isAuthorized = !user || ['admin', 'super_admin', 'staff', 'director'].includes(user.role)
   useEffect(() => {
     if (user && !isAuthorized) {
@@ -409,7 +86,6 @@ export default function AdminLegalPage(): React.ReactElement {
     }
   }, [user, isAuthorized, navigate])
 
-  // Queries
   const { data: topicsData } = useQuery({
     queryKey: ['legal-topics-admin'],
     queryFn: () => getLegalTopics({ limit: 100 }),
@@ -463,7 +139,6 @@ export default function AdminLegalPage(): React.ReactElement {
     enabled: activeTab === 'reviews',
   })
 
-  // Mutations
   const createClinicMutation = useMutation({
     mutationFn: (data: Parameters<typeof createLegalClinic>[0]) => createLegalClinic(data),
     onSuccess: () => {
@@ -493,7 +168,6 @@ export default function AdminLegalPage(): React.ReactElement {
     onError: () => toast.error(t('admin.adminLegal.failedToPublishGuide')),
   })
 
-  // Early return AFTER all hooks have been called (Rules of Hooks)
   if (!isAuthorized) {
     return <></>
   }
@@ -510,10 +184,8 @@ export default function AdminLegalPage(): React.ReactElement {
     return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   }
 
-  // ==================== Overview Tab ====================
   const renderOverview = () => (
     <div className="space-y-6">
-      {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: 'Clinics Scheduled', value: clinicsData?.total ?? 0, icon: <Calendar className="w-5 h-5" />, color: 'text-lsc-orange dark:text-lsc-orange-light' },
@@ -529,7 +201,6 @@ export default function AdminLegalPage(): React.ReactElement {
         ))}
       </div>
 
-      {/* Quick Actions */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50 mb-4">Quick Actions</h2>
         <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
@@ -564,7 +235,6 @@ export default function AdminLegalPage(): React.ReactElement {
         </div>
       </div>
 
-      {/* Upcoming Clinics */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Upcoming Clinics</h2>
@@ -593,7 +263,6 @@ export default function AdminLegalPage(): React.ReactElement {
         )}
       </div>
 
-      {/* Emergency Notice */}
       <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
         <div className="flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
@@ -609,7 +278,6 @@ export default function AdminLegalPage(): React.ReactElement {
     </div>
   )
 
-  // ==================== Clinics Tab ====================
   const renderClinics = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -670,7 +338,6 @@ export default function AdminLegalPage(): React.ReactElement {
     </div>
   )
 
-  // ==================== Providers Tab ====================
   const renderProviders = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -741,7 +408,6 @@ export default function AdminLegalPage(): React.ReactElement {
     </div>
   )
 
-  // ==================== Forms Tab ====================
   const renderForms = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -821,7 +487,6 @@ export default function AdminLegalPage(): React.ReactElement {
     </div>
   )
 
-  // ==================== Guides Tab ====================
   const renderGuides = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -889,7 +554,6 @@ export default function AdminLegalPage(): React.ReactElement {
     </div>
   )
 
-  // ==================== Courts Tab ====================
   const renderCourts = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -945,253 +609,6 @@ export default function AdminLegalPage(): React.ReactElement {
     </div>
   )
 
-  // ==================== Calculators Tab ====================
-  const renderCalculators = () => (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">{t('admin.adminLegal.legalCalculatorsDeadlineRules')}</h2>
-        <a
-          href="/legal/calculators"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm"
-        >
-          <Eye className="w-4 h-4" />
-          Preview Public View
-        </a>
-      </div>
-
-      {/* Calculator Cards */}
-      <div className="grid md:grid-cols-3 gap-4">
-        {[
-          {
-            title: 'Deadline Calculator',
-            description: t('admin.adminLegal.calculateLegalDeadlinesAccountingFor'),
-            endpoint: '/legal/deadlines/calculate',
-            icon: <Clock className="w-6 h-6" />,
-            color: 'text-lsc-orange dark:text-lsc-orange-light',
-          },
-          {
-            title: 'Fee Waiver Eligibility',
-            description: t('admin.adminLegal.checkPreliminaryEligibilityForCourt'),
-            endpoint: '/legal/fee-waiver/check',
-            icon: <Shield className="w-6 h-6" />,
-            color: 'text-green-600',
-          },
-          {
-            title: 'Expungement Eligibility',
-            description: t('admin.adminLegal.checkBasicExpungementEligibilityBased'),
-            endpoint: '/legal/expungement/check',
-            icon: <CheckCircle className="w-6 h-6" />,
-            color: 'text-purple-600',
-          },
-        ].map(calc => (
-          <div key={calc.title} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
-            <div className={`${calc.color} mb-3`}>{calc.icon}</div>
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{calc.title}</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{calc.description}</p>
-            <code className="text-xs bg-lsc-cream dark:bg-earth-900 px-2 py-1 rounded text-lsc-dark/70 dark:text-lsc-cream/80">{calc.endpoint}</code>
-          </div>
-        ))}
-      </div>
-
-      {/* Deadline Rules */}
-      <div>
-        <h3 className="text-sm font-semibold text-lsc-dark dark:text-earth-50 mb-3">Deadline Rules ({deadlineRules?.length ?? 0})</h3>
-        {rulesLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
-          </div>
-        ) : deadlineRules && deadlineRules.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-lsc-border dark:border-earth-700">
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Rule Name</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Type</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Days</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Business Days</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Jurisdiction</th>
-                </tr>
-              </thead>
-              <tbody>
-                {deadlineRules.map(rule => (
-                  <tr key={rule.id} className="border-b border-lsc-border/50 dark:border-earth-700/50">
-                    <td className="py-2 px-3 font-medium text-lsc-dark dark:text-earth-50">{rule.name}</td>
-                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/80">{rule.deadline_type}</td>
-                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/80">{rule.days}</td>
-                    <td className="py-2 px-3">
-                      {rule.use_business_days ? (
-                        <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
-                      ) : (
-                        <XCircle className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
-                      )}
-                    </td>
-                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/80">{rule.jurisdiction || 'All'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="text-center py-8">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLegal.noDeadlineRulesConfigured')}</p>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-
-  // ==================== Reviews Tab ====================
-  const renderReviews = () => (
-    <div className="space-y-6">
-      <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Reviews & Moderation</h2>
-
-      {/* Review Cycles */}
-      <div>
-        <h3 className="text-sm font-semibold text-lsc-dark dark:text-earth-50 mb-3">Document Review Cycles</h3>
-        {reviewsLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
-          </div>
-        ) : reviewCycles.length > 0 ? (
-          <div className="space-y-3">
-            {reviewCycles.map(cycle => (
-              <div key={cycle.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{cycle.document_title || 'Untitled Document'}</p>
-                    <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                      {cycle.due_date && <span className="flex items-center gap-1"><Clock className="w-3 h-3" />Due: {formatDate(cycle.due_date)}</span>}
-                      {cycle.assigned_to_name && <span>Assigned to: {cycle.assigned_to_name}</span>}
-                      <span>{cycle.review_count} reviews</span>
-                    </div>
-                  </div>
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${cycle.status === 'completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : cycle.status === 'in_progress' ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'}`}>
-                    {cycle.status.replace('_', ' ')}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-8">
-            <Star className="w-10 h-10 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLegal.noReviewCyclesPending')}</p>
-          </div>
-        )}
-      </div>
-
-      {/* Glossary Terms */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-lsc-dark dark:text-earth-50">Legal Glossary Terms ({glossaryData?.total ?? 0})</h3>
-          <button className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange text-white rounded-lg text-xs font-medium">
-            <Plus className="w-3 h-3" />
-            Add Term
-          </button>
-        </div>
-        {glossaryData?.terms && glossaryData.terms.length > 0 ? (
-          <div className="grid sm:grid-cols-2 gap-2">
-            {glossaryData.terms.slice(0, 10).map(term => (
-              <div key={term.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-3 border border-lsc-border dark:border-earth-700 flex items-start justify-between gap-2">
-                <div>
-                  <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{term.term}</p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-1" title={term.definition_standard}>{term.definition_standard}</p>
-                </div>
-                <span className={`px-1.5 py-0.5 rounded text-xs ${term.is_active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
-                  {term.is_active ? 'Active' : 'Inactive'}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-4">No glossary terms.</p>
-        )}
-      </div>
-    </div>
-  )
-
-  // ==================== Reporting Tab ====================
-  const renderReporting = () => (
-    <div className="space-y-6">
-      <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Analytics & Reporting</h2>
-
-      <div className="grid md:grid-cols-2 gap-4">
-        {[
-          {
-            title: 'Form Downloads',
-            description: t('admin.adminLegal.trackWhichLegalFormsAre'),
-            metric: `${formsData?.total ?? 0} forms available`,
-            icon: <FileText className="w-5 h-5" />,
-            color: 'text-lsc-orange dark:text-lsc-orange-light',
-          },
-          {
-            title: 'Clinic Registrations',
-            description: t('admin.adminLegal.monitorAttendanceAndWaitlistTrends'),
-            metric: `${clinicsData?.total ?? 0} clinics scheduled`,
-            icon: <Calendar className="w-5 h-5" />,
-            color: 'text-green-600',
-          },
-          {
-            title: 'Provider Directory Usage',
-            description: t('admin.adminLegal.seeWhichLegalAidProviders'),
-            metric: `${providersData?.total ?? 0} providers listed`,
-            icon: <Users className="w-5 h-5" />,
-            color: 'text-purple-600',
-          },
-          {
-            title: 'Guide Helpfulness',
-            description: t('admin.adminLegal.trackHelpfulNotHelpfulRatings'),
-            metric: `${guidesData?.total ?? 0} guides published`,
-            icon: <BookOpen className="w-5 h-5" />,
-            color: 'text-lsc-orange',
-          },
-          {
-            title: 'Calculator Usage',
-            description: t('admin.adminLegal.monitorUseOfDeadlineFee'),
-            metric: '3 calculators active',
-            icon: <Calculator className="w-5 h-5" />,
-            color: 'text-indigo-600',
-          },
-          {
-            title: 'Court Directory Views',
-            description: t('admin.adminLegal.seeWhichCourtLocationsPatrons'),
-            metric: `${courtsData?.total ?? 0} courts listed`,
-            icon: <MapPin className="w-5 h-5" />,
-            color: 'text-rose-700',
-          },
-        ].map(report => (
-          <div key={report.title} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
-            <div className={`${report.color} mb-3`}>{report.icon}</div>
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1">{report.title}</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{report.description}</p>
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-lsc-orange">{report.metric}</span>
-              <button className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-earth-50 flex items-center gap-1">
-                <BarChart3 className="w-3 h-3" />
-                View Report
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
-        <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold text-amber-800 dark:text-amber-200 text-sm">Detailed Analytics</p>
-            <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">
-              Full reporting is available through the backend API at <code className="font-mono">/legal/reporting/</code>.
-              Use the analytics dashboard for cross-module statistics and trend analysis.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-
   const TAB_CONTENT: Record<AdminTab, React.ReactNode> = {
     overview: renderOverview(),
     clinics: renderClinics(),
@@ -1199,9 +616,9 @@ export default function AdminLegalPage(): React.ReactElement {
     forms: renderForms(),
     guides: renderGuides(),
     courts: renderCourts(),
-    calculators: renderCalculators(),
-    reviews: renderReviews(),
-    reporting: renderReporting(),
+    calculators: <LegalCalculatorsTab deadlineRules={deadlineRules} rulesLoading={rulesLoading} />,
+    reviews: <LegalReviewsTab reviewCycles={reviewCycles} reviewsLoading={reviewsLoading} glossaryData={glossaryData} formatDate={formatDate} />,
+    reporting: <LegalReportingTab formsTotal={formsData?.total ?? 0} clinicsTotal={clinicsData?.total ?? 0} providersTotal={providersData?.total ?? 0} guidesTotal={guidesData?.total ?? 0} courtsTotal={courtsData?.total ?? 0} />,
   }
 
   return (
@@ -1211,7 +628,6 @@ export default function AdminLegalPage(): React.ReactElement {
       icon={<Scale className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />}
     >
         <div className="flex gap-6">
-          {/* Sidebar Nav */}
           <nav className="hidden md:flex flex-col w-48 flex-shrink-0 gap-1">
             {TABS.map(tab => (
               <button
@@ -1229,7 +645,6 @@ export default function AdminLegalPage(): React.ReactElement {
             ))}
           </nav>
 
-          {/* Mobile Tab Strip */}
           <div className="md:hidden w-full mb-4 -mx-4 px-4">
             <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
               {TABS.map(tab => (
@@ -1249,7 +664,6 @@ export default function AdminLegalPage(): React.ReactElement {
             </div>
           </div>
 
-          {/* Content Area */}
           <div className="flex-1 min-w-0">
             {TAB_CONTENT[activeTab]}
           </div>
