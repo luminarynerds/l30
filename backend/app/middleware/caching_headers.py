@@ -37,6 +37,12 @@ class CacheStrategy:
         re.compile(r"^/api/v\d+/patrons/(?:public|search)"),  # Public patron info
     ]
 
+    # Catalog special endpoints - cache briefly (not immutable like catalog browse)
+    CATALOG_DYNAMIC_PATTERNS = [
+        re.compile(r"^/api/v\d+/catalog/special/"),  # new-arrivals, random
+        re.compile(r"^/api/v\d+/staff/picks/public"),  # staff picks
+    ]
+
     # Dynamic/Frequently-changing data - cache briefly (5-10 minutes)
     # These endpoints return data that may change frequently
     DYNAMIC_PATTERNS = [
@@ -76,6 +82,11 @@ def _get_cache_header(path: str, method: str) -> str | None:
     # Only cache GET requests
     if method != "GET":
         return None
+
+    # Catalog special endpoints - cache for 5 minutes (these change with new data)
+    for pattern in CacheStrategy.CATALOG_DYNAMIC_PATTERNS:
+        if pattern.search(path):
+            return "private, max-age=300"
 
     # Immutable content - cache for 24 hours, can be cached by public CDNs
     for pattern in CacheStrategy.IMMUTABLE_PATTERNS:
