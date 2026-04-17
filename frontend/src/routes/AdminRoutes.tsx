@@ -79,6 +79,7 @@ const AdminMigrationWizardPage = lazy(() => import('../pages/AdminMigrationWizar
 const MigrationProjectPage = lazy(() => import('../pages/MigrationProjectPage'))
 const AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPage'))
 const AdminCommunityResourcesPage = lazy(() => import('../pages/AdminCommunityResourcesPage'))
+const AdminExternalResourcesPage = lazy(() => import("../pages/AdminExternalResourcesPage"))
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['admin']}>{children}</RequireAuth>
@@ -112,6 +113,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="courses/templates" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminCourseTemplatesPage /></StaffAuth></RequireFeature>} />
       <Route path="courses/import" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminCourseBulkImportPage /></StaffAuth></RequireFeature>} />
       <Route path="courses/feedback" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminCourseFeedbackPage /></StaffAuth></RequireFeature>} />
+      <Route path="external-resources" element={<RequireFeature feature="learning_platform_enabled"><StaffAuth><AdminExternalResourcesPage /></StaffAuth></RequireFeature>} />
       <Route path="strategic" element={<RequireFeature feature="board_features_enabled"><AdminAuth><StrategicAdminPage /></AdminAuth></RequireFeature>} />
       <Route path="users" element={<AdminAuth><AdminUsersPage /></AdminAuth>} />
       <Route path="events" element={<RequireFeature feature="events_enabled"><StaffAuth><EventManagementPage /></StaffAuth></RequireFeature>} />
