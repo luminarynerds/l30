@@ -81,7 +81,6 @@ class ActivityItem(BaseModel):
     activity_type: str
     description: str
     timestamp: datetime
-    patron_name: Optional[str] = None
     item_title: Optional[str] = None
 
 
@@ -463,10 +462,8 @@ async def get_dashboard_activity(
         SELECT
             'checkout' AS activity_type,
             COALESCE(ci.title, ci2.title, 'Unknown Item') AS item_title,
-            u.first_name || ' ' || u.last_name AS patron_name,
             c.checked_out_at AS timestamp
         FROM checkouts c
-        JOIN users u ON c.user_id = u.id
         LEFT JOIN catalog_items ci ON c.item_id = ci.id
         LEFT JOIN item_copies ic ON c.item_copy_id = ic.id
         LEFT JOIN catalog_items ci2 ON ic.catalog_item_id = ci2.id
@@ -484,8 +481,7 @@ async def get_dashboard_activity(
                 activity_type=row[0],
                 description=f"Checked out: {row[1]}",
                 item_title=row[1],
-                patron_name=row[2],
-                timestamp=row[3],
+                timestamp=row[2],
             )
             for row in rows
         ]
