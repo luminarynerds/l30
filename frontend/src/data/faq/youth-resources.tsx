@@ -1,7 +1,6 @@
 /**
  * FAQ Category: Youth & Homework Help
  */
-import { Link } from 'react-router-dom'
 import { Users } from 'lucide-react'
 import type { FAQCategory } from './types'
 
@@ -10,6 +9,7 @@ export const youthResourcesCategory: FAQCategory = {
   title: 'Youth & Homework Help',
   icon: <Users className="w-5 h-5" aria-hidden="true" />,
   description: 'Homework resources, live tutoring, and coding programs for young people',
+  featureFlag: 'community_features_enabled',
   items: [
     {
       question: 'What is the Homework Hub?',
@@ -74,7 +74,7 @@ export const youthResourcesCategory: FAQCategory = {
           <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
             <strong>Free:</strong> All youth coding programs are available at no cost with a library card.
           </p>
-          <p className="text-sm mt-3">Ask staff or check the <Link to="/programs" className="text-lsc-orange hover:underline">Programs page</Link> for current availability.</p>
+          <p className="text-sm mt-3">Ask staff for current availability.</p>
         </div>
       ),
     },

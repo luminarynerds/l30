@@ -10,6 +10,7 @@ export const programsCategory: FAQCategory = {
   title: 'Programs & Events',
   icon: <Calendar className="w-5 h-5" aria-hidden="true" />,
   description: 'Story times, workshops, and community events',
+  featureFlag: 'events_enabled',
   items: [
     {
       question: 'How do I register for programs?',

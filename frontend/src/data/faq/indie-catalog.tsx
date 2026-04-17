@@ -11,6 +11,7 @@ export const indieCatalogCategory: FAQCategory = {
   title: 'Indie Authors & eBooks',
   icon: <Feather className="w-5 h-5" aria-hidden="true" />,
   description: 'Discover and support independent authors',
+  featureFlag: 'indie_platform_enabled',
   items: [
     {
       question: 'What is the Indie Catalog?',

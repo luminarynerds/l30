@@ -10,6 +10,7 @@ export const readingProgramsCategory: FAQCategory = {
   title: 'Reading Programs & Rewards',
   icon: <Trophy className="w-5 h-5" aria-hidden="true" />,
   description: 'Reading challenges, badges, and the Read to Reduce program',
+  featureFlag: 'reading_programs_enabled',
   items: [
     {
       question: 'What is the Read to Reduce program?',

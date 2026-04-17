@@ -14,44 +14,46 @@ from ..models.announcements import Announcement, AnnouncementStatus
 from ..models.catalog import CatalogItem, CatalogingStatus
 from ..models.event import Event
 from ..models.indie_author import IndieAuthor, AuthorVerificationStatus, IndieEbook, EbookSubmissionStatus
+from ..services.organization_features_service import OrganizationFeaturesService
 
 logger = logging.getLogger(__name__)
 
 # Curated list of patron-facing pages for navigation search.
-# Each entry: (title, url, description, keywords)
+# Each entry: (title, url, description, keywords, feature_flag)
+# feature_flag is None for always-on pages.
 # Add new pages here when new public routes are created.
-_STATIC_PAGES: list[tuple[str, str, str, list[str]]] = [
-    ("Events", "/events", "Library events, workshops, classes, and programs", ["calendar", "classes", "workshops", "programs", "activities", "things to do"]),
-    ("Catalog", "/catalog", "Search and browse books, DVDs, and other library materials", ["books", "search", "browse", "borrow", "checkout", "holds", "dvd", "music"]),
-    ("Digital Resources", "/digital", "Online databases, ebooks, and digital library resources", ["online", "databases", "digital", "resources", "remote access"]),
-    ("eBooks", "/digital", "Borrow digital books and ebooks", ["ebooks", "kindle", "palace project", "digital books", "download"]),
-    ("Streaming", "/streaming", "Stream movies, music, and video content", ["movies", "video", "music", "stream", "palace project"]),
-    ("AI Tools", "/ai", "Artificial intelligence tools and resources for library patrons", ["ai", "artificial intelligence", "chatgpt", "chatbot"]),
-    ("FAQ", "/faq", "Frequently asked questions about library services", ["faq", "questions", "help", "how to", "information"]),
-    ("About", "/about/library", "About L30 Library", ["about", "library", "history", "mission", "hours", "location"]),
-    ("Contact", "/contact", "Contact the library, hours, and location", ["contact", "address", "phone", "email", "hours", "location", "directions"]),
-    ("Programs", "/programs", "Reading programs and challenges", ["reading programs", "summer reading", "challenges", "reading logs"]),
-    ("Room Booking", "/rooms", "Reserve a meeting room or study room", ["room", "meeting room", "study room", "reserve", "book a room", "conference"]),
-    ("Makerspace", "/makerspace", "3D printing, equipment, and makerspace workshops", ["makerspace", "3d printing", "laser", "equipment", "workshop", "make"]),
-    ("WiFi", "/wifi", "Library WiFi access and hotspot information", ["wifi", "internet", "wireless", "hotspot", "network"]),
-    ("Tech Support", "/tech", "Technology help and support for library patrons", ["tech", "technology", "computer", "help", "support", "printing", "wifi"]),
-    ("Donate", "/donate", "Donate to the library", ["donate", "donation", "support", "give", "fundraise"]),
-    ("Get a Library Card", "/card-application", "Apply for a library card", ["library card", "card", "apply", "sign up", "register", "membership"]),
-    ("Announcements", "/announcements", "Library news and announcements", ["announcements", "news", "updates", "notices"]),
-    ("Youth Services", "/youth", "Programs and resources for children and teens", ["youth", "kids", "children", "teen", "homework", "after school"]),
-    ("Book Clubs", "/book-clubs", "Library book clubs and reading groups", ["book club", "reading group", "discussion", "group"]),
-    ("Interlibrary Loan", "/interlibrary-loan", "Request books from other libraries", ["interlibrary loan", "ill", "request", "borrow from other library"]),
-    ("Careers", "/careers", "Job openings at the library", ["careers", "jobs", "employment", "hiring", "work"]),
-    ("Guides", "/guides", "How-to guides for library services", ["guides", "how to", "tutorial", "instructions", "help"]),
-    ("Indie Authors", "/indie", "Local and independent author ebooks and audiobooks", ["indie", "independent", "local authors", "self-published"]),
-    ("Genealogy", "/genealogy", "Genealogy resources and research help", ["genealogy", "family history", "ancestry", "records", "family tree"]),
-    ("Business Resources", "/business", "Resources for local businesses and entrepreneurs", ["business", "entrepreneur", "small business", "research", "economic"]),
-    ("Community Resources", "/community", "Community programs and social services", ["community", "social services", "resources", "nonprofit", "assistance"]),
-    ("Ask a Librarian", "/ask-librarian", "Get help from a librarian", ["ask", "librarian", "reference", "help", "question", "research help"]),
-    ("Privacy Policy", "/privacy", "Library privacy policy", ["privacy", "data", "policy"]),
-    ("Strategic Plan", "/strategic-plan", "Library strategic plan and goals", ["strategic plan", "goals", "mission", "future"]),
-    ("Reading Challenge", "/reading-challenge", "Reading challenges and gamification", ["reading challenge", "gamification", "badges", "achievements"]),
-    ("Learning Paths", "/learning-paths", "Structured learning paths and courses", ["learning", "courses", "education", "training", "skills"]),
+_STATIC_PAGES: list[tuple[str, str, str, list[str], str | None]] = [
+    ("Events", "/events", "Library events, workshops, classes, and programs", ["calendar", "classes", "workshops", "programs", "activities", "things to do"], "events_enabled"),
+    ("Catalog", "/catalog", "Search and browse books, DVDs, and other library materials", ["books", "search", "browse", "borrow", "checkout", "holds", "dvd", "music"], None),
+    ("Digital Resources", "/digital", "Online databases, ebooks, and digital library resources", ["online", "databases", "digital", "resources", "remote access"], None),
+    ("eBooks", "/digital", "Borrow digital books and ebooks", ["ebooks", "kindle", "palace project", "digital books", "download"], None),
+    ("Streaming", "/streaming", "Stream movies, music, and video content", ["movies", "video", "music", "stream", "palace project"], "streaming_enabled"),
+    ("AI Tools", "/ai", "Artificial intelligence tools and resources for library patrons", ["ai", "artificial intelligence", "chatgpt", "chatbot"], "ai_tools_enabled"),
+    ("FAQ", "/faq", "Frequently asked questions about library services", ["faq", "questions", "help", "how to", "information"], None),
+    ("About", "/about/library", "About L30 Library", ["about", "library", "history", "mission", "hours", "location"], None),
+    ("Contact", "/contact", "Contact the library, hours, and location", ["contact", "address", "phone", "email", "hours", "location", "directions"], None),
+    ("Programs", "/programs", "Reading programs and challenges", ["reading programs", "summer reading", "challenges", "reading logs"], "reading_programs_enabled"),
+    ("Room Booking", "/rooms", "Reserve a meeting room or study room", ["room", "meeting room", "study room", "reserve", "book a room", "conference"], "meeting_rooms_enabled"),
+    ("Makerspace", "/makerspace", "3D printing, equipment, and makerspace workshops", ["makerspace", "3d printing", "laser", "equipment", "workshop", "make"], "makerspace_enabled"),
+    ("WiFi", "/wifi", "Library WiFi access and hotspot information", ["wifi", "internet", "wireless", "hotspot", "network"], None),
+    ("Tech Support", "/tech", "Technology help and support for library patrons", ["tech", "technology", "computer", "help", "support", "printing", "wifi"], None),
+    ("Donate", "/donate", "Donate to the library", ["donate", "donation", "support", "give", "fundraise"], None),
+    ("Get a Library Card", "/card-application", "Apply for a library card", ["library card", "card", "apply", "sign up", "register", "membership"], None),
+    ("Announcements", "/announcements", "Library news and announcements", ["announcements", "news", "updates", "notices"], None),
+    ("Youth Services", "/youth", "Programs and resources for children and teens", ["youth", "kids", "children", "teen", "homework", "after school"], "community_features_enabled"),
+    ("Book Clubs", "/book-clubs", "Library book clubs and reading groups", ["book club", "reading group", "discussion", "group"], "book_clubs_enabled"),
+    ("Interlibrary Loan", "/interlibrary-loan", "Request books from other libraries", ["interlibrary loan", "ill", "request", "borrow from other library"], "ill_enabled"),
+    ("Careers", "/careers", "Job openings at the library", ["careers", "jobs", "employment", "hiring", "work"], None),
+    ("Guides", "/guides", "How-to guides for library services", ["guides", "how to", "tutorial", "instructions", "help"], None),
+    ("Indie Authors", "/indie", "Local and independent author ebooks and audiobooks", ["indie", "independent", "local authors", "self-published"], "indie_platform_enabled"),
+    ("Genealogy", "/genealogy", "Genealogy resources and research help", ["genealogy", "family history", "ancestry", "records", "family tree"], "genealogy_enabled"),
+    ("Business Resources", "/business", "Resources for local businesses and entrepreneurs", ["business", "entrepreneur", "small business", "research", "economic"], None),
+    ("Community Resources", "/community", "Community programs and social services", ["community", "social services", "resources", "nonprofit", "assistance"], "community_features_enabled"),
+    ("Ask a Librarian", "/ask-librarian", "Get help from a librarian", ["ask", "librarian", "reference", "help", "question", "research help"], None),
+    ("Privacy Policy", "/privacy", "Library privacy policy", ["privacy", "data", "policy"], None),
+    ("Strategic Plan", "/strategic-plan", "Library strategic plan and goals", ["strategic plan", "goals", "mission", "future"], "strategic_planning_enabled"),
+    ("Reading Challenge", "/reading-challenge", "Reading challenges and gamification", ["reading challenge", "gamification", "badges", "achievements"], "gamification_enabled"),
+    ("Learning Paths", "/learning-paths", "Structured learning paths and courses", ["learning", "courses", "education", "training", "skills"], "learning_platform_enabled"),
 ]
 
 @dataclass
@@ -128,11 +130,18 @@ class SiteSearchService:
 
         catalog_results = await self._search_catalog(search_term, query, limit=per_page * 2)
         ebook_results = await self._search_ebooks(query, limit=per_page)
-        indie_author_results = await self._search_indie_authors(search_term, query, limit=per_page)
-        indie_ebook_results = await self._search_indie_ebooks(search_term, query, limit=per_page)
-        events_results = await self._search_events(search_term, query, limit=per_page)
+        indie_author_results: list[SiteSearchResult] = []
+        indie_ebook_results: list[SiteSearchResult] = []
+        if await OrganizationFeaturesService.is_feature_enabled(self.db, "indie_platform_enabled"):
+            indie_author_results = await self._search_indie_authors(search_term, query, limit=per_page)
+            indie_ebook_results = await self._search_indie_ebooks(search_term, query, limit=per_page)
+
+        events_results: list[SiteSearchResult] = []
+        if await OrganizationFeaturesService.is_feature_enabled(self.db, "events_enabled"):
+            events_results = await self._search_events(search_term, query, limit=per_page)
+
         announcement_results = await self._search_announcements(search_term, query, limit=per_page)
-        page_results = self._search_pages(query)
+        page_results = await self._search_pages(query)
 
         merged = [
             *catalog_results,
@@ -173,11 +182,13 @@ class SiteSearchService:
             has_more=total > (offset + per_page),
         )
 
-    def _search_pages(self, query: str) -> list[SiteSearchResult]:
-        """Search the static page index for navigation results."""
+    async def _search_pages(self, query: str) -> list[SiteSearchResult]:
+        """Search the static page index for navigation results, respecting feature flags."""
         q = query.lower()
         results = []
-        for title, url, description, keywords in _STATIC_PAGES:
+        for title, url, description, keywords, feature_flag in _STATIC_PAGES:
+            if feature_flag and not await OrganizationFeaturesService.is_feature_enabled(self.db, feature_flag):
+                continue
             title_lower = title.lower()
             desc_lower = description.lower()
             matched = (

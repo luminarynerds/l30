@@ -10,6 +10,7 @@ export const ebookProtectionCategory: FAQCategory = {
   title: 'eBook Protection & DRM',
   icon: <ShieldCheck className="w-5 h-5" aria-hidden="true" />,
   description: 'How we protect indie eBooks with open-source technology',
+  featureFlag: 'indie_platform_enabled',
   items: [
     {
       question: 'What eBook protection does the library use?',

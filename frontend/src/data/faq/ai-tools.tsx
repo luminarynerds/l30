@@ -10,6 +10,7 @@ export const aiToolsCategory: FAQCategory = {
   title: 'AI Tools & Assistants',
   icon: <Bot className="w-5 h-5" aria-hidden="true" />,
   description: 'Ernie, book recommendations, and AI-powered library help',
+  featureFlag: 'ai_tools_enabled',
   items: [
     {
       question: 'Who is Ernie?',

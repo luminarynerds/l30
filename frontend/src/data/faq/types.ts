@@ -16,4 +16,6 @@ export interface FAQCategory {
   icon: React.ReactNode
   description: string
   items: FAQItem[]
+  /** When set, this category is only visible when the named feature flag is enabled. */
+  featureFlag?: string
 }
