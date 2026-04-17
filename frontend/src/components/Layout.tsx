@@ -145,6 +145,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
         heading: t('navigation.explore'),
         items: [
           { to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') },
+          ...(isFeatureEnabled('ai_tools_enabled') ? [{ to: '/ai', label: t('navigation.aiTools'), icon: Sparkles, description: t('navigation.aiToolsDesc') }] : []),
           ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
           ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap, description: t('navigation.learningAndClassesDesc') }] : []),
           ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather, description: t('navigation.localAuthorsDesc') }] : []),

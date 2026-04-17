@@ -10,6 +10,7 @@ export const learningCategory: FAQCategory = {
   title: 'Learning & Courses',
   icon: <GraduationCap className="w-5 h-5" aria-hidden="true" />,
   description: 'Online courses, certificates, and educational resources',
+  featureFlag: 'learning_platform_enabled',
   items: [
     {
       question: 'Does the library offer online courses?',
@@ -26,7 +27,6 @@ export const learningCategory: FAQCategory = {
           </ul>
           <p className="font-medium mt-4">Also available:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li><strong>LinkedIn Learning</strong> - thousands of professional courses</li>
             <li><strong>Mango Languages</strong> - learn 70+ languages</li>
           </ul>
           <p className="text-sm mt-3">

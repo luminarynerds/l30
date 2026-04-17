@@ -11,10 +11,29 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...models.knowledge_base import KnowledgeEntry
 from ...models.user import User
+from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user, get_optional_user
 from .dependencies import require_admin, require_staff
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge-base"])
+
+# KB categories that should be hidden when their corresponding feature flag is off
+CATEGORY_FEATURE_FLAGS: dict[str, str] = {
+    "indie": "indie_platform_enabled",
+    "programs": "events_enabled",
+    "makerspace": "makerspace_enabled",
+    "community": "community_features_enabled",
+    "youth_services": "community_features_enabled",
+}
+
+
+async def _get_hidden_categories(db: AsyncSession) -> list[str]:
+    """Return KB category names whose feature flag is currently disabled."""
+    hidden = []
+    for category, flag in CATEGORY_FEATURE_FLAGS.items():
+        if not await OrganizationFeaturesService.is_feature_enabled(db, flag):
+            hidden.append(category)
+    return hidden
 
 
 # ============================================================================
@@ -135,6 +154,11 @@ async def search_knowledge_base(
     search_term = q or search
     query = select(KnowledgeEntry)
 
+    # Exclude categories whose feature flag is disabled
+    hidden = await _get_hidden_categories(db)
+    if hidden:
+        query = query.where(KnowledgeEntry.category.notin_(hidden))
+
     if category:
         query = query.where(KnowledgeEntry.category == category)
 
@@ -183,6 +207,11 @@ async def get_read_alikes(
     """
     query = select(KnowledgeEntry).where(KnowledgeEntry.entry_type == "read-alike")
 
+    # Exclude categories whose feature flag is disabled
+    hidden = await _get_hidden_categories(db)
+    if hidden:
+        query = query.where(KnowledgeEntry.category.notin_(hidden))
+
     # Search in book titles and authors
     if search:
         search_pattern = f"%{search}%"
@@ -211,6 +240,11 @@ async def get_faqs(
 ) -> List[KnowledgeEntryResponse]:
     """Get frequently asked questions."""
     query = select(KnowledgeEntry).where(KnowledgeEntry.entry_type == "faq")
+
+    # Exclude categories whose feature flag is disabled
+    hidden = await _get_hidden_categories(db)
+    if hidden:
+        query = query.where(KnowledgeEntry.category.notin_(hidden))
 
     if category:
         query = query.where(KnowledgeEntry.category == category)

@@ -13,14 +13,14 @@ export const digitalCategory: FAQCategory = {
   items: [
     {
       question: 'How do I access eBooks and audiobooks?',
-      quickAnswer: 'Use Palace Project (open-source ebook app), Project Gutenberg (free classics), or browse Indie Authors.',
+      quickAnswer: 'Use Palace Project (open-source ebook app), Project Gutenberg (free classics), including staff-vetted indie authors.',
       answer: (
         <div className="space-y-3">
           <p className="font-medium">Multiple options, no single vendor:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
             <li>Download the <strong>Palace Project</strong> app (free, open-source) - eBooks and audiobooks from library-controlled collections, no corporate middlemen.</li>
             <li>Visit <strong>Project Gutenberg</strong> - 75,000+ free classic eBooks, no account needed, keep forever</li>
-            <li>Browse our <strong>Indie Author</strong> catalog - staff-vetted independent writers</li>
+            <li>Browse <strong>indie authors</strong> on MetisLibrary - staff-vetted, authors paid directly</li>
           </ol>
 
         </div>
@@ -40,13 +40,10 @@ export const digitalCategory: FAQCategory = {
               <strong>Project Gutenberg</strong> - 75,000+ free classic eBooks
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <strong>Indie Authors</strong> - Staff-vetted independent writers
+              <strong>MetisLibrary</strong> - Indie and open-access eBooks, staff-vetted, authors paid directly
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Freegal Music</strong> - Stream and download music (keep downloads forever)
-            </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <strong>LinkedIn Learning</strong> - Professional courses
             </div>
             <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
               <strong>Mango Languages</strong> - Learn 70+ languages
@@ -70,7 +67,7 @@ export const digitalCategory: FAQCategory = {
       quickAnswer: 'Most yes! Some (like Ancestry) are in-library only.',
       answer: (
         <div className="space-y-3">
-          <p><strong>Most resources:</strong> Yes, use them anywhere with your library card. Palace Project, Project Gutenberg, Freegal, PressReader, LinkedIn Learning, and Mango Languages all work from home.</p>
+          <p><strong>Most resources:</strong> Yes, use them anywhere with your library card. Palace Project, Project Gutenberg, Freegal, PressReader, and Mango Languages all work from home.</p>
           <p className="font-medium mt-3">In-library only:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Ancestry Library Edition</li>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -22,6 +22,7 @@ import {
   type KnowledgeBaseEntry,
 } from '@/api/knowledge-base-api'
 import { useTranslation} from '@/i18n'
+import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
 const ENTRY_TYPE_KEYS = [
   { value: 'faq', labelKey: 'knowledgeBase.entryType.faq', icon: HelpCircle },
@@ -40,19 +41,19 @@ const ENTRY_TYPE_LABEL_KEYS: Record<string, string> = {
   'read-alike': 'knowledgeBase.entryType.readAlike',
 }
 
-const CATEGORY_VALUES = [
-  'Account & Membership',
-  'Borrowing & Returns',
-  'Digital Resources',
-  'Events & Programs',
-  'Services',
-  'Policies',
-  'Technology Help',
-  'Reading Programs',
-  'AI Tools',
-  'Learning & Courses',
-  'Indie Catalog',
-] as const
+const CATEGORY_DEFINITIONS: { value: string; featureFlag?: keyof OrganizationFeatures }[] = [
+  { value: 'Account & Membership' },
+  { value: 'Borrowing & Returns' },
+  { value: 'Digital Resources' },
+  { value: 'Events & Programs', featureFlag: 'events_enabled' },
+  { value: 'Services' },
+  { value: 'Policies' },
+  { value: 'Technology Help' },
+  { value: 'Reading Programs', featureFlag: 'reading_programs_enabled' },
+  { value: 'AI Tools', featureFlag: 'ai_tools_enabled' },
+  { value: 'Learning & Courses', featureFlag: 'learning_platform_enabled' },
+  { value: 'Indie Catalog', featureFlag: 'indie_platform_enabled' },
+]
 
 // Maps backend category values to translation keys for rendering localized labels
 const CATEGORY_LABEL_KEYS: Record<string, string> = {
@@ -71,6 +72,11 @@ const CATEGORY_LABEL_KEYS: Record<string, string> = {
 
 export default function KnowledgeBasePage(): React.ReactElement {
   const { t } = useTranslation()
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const filteredCategories = useMemo(
+    () => CATEGORY_DEFINITIONS.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag)).map(c => c.value),
+    [isFeatureEnabled]
+  )
   const [activeTab, setActiveTab] = useState<'all' | 'faqs' | 'read-alikes'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
@@ -190,7 +196,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               >
                 <option value="">{t('knowledgeBase.allCategories')}</option>
-                {CATEGORY_VALUES.map((cat) => (
+                {filteredCategories.map((cat) => (
                   <option key={cat} value={cat}>{t(CATEGORY_LABEL_KEYS[cat] ?? cat)}</option>
                 ))}
               </select>
@@ -283,7 +289,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                 className="px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
               >
                 <option value="">{t('knowledgeBase.allCategories')}</option>
-                {CATEGORY_VALUES.map((cat) => (
+                {filteredCategories.map((cat) => (
                   <option key={cat} value={cat}>{t(CATEGORY_LABEL_KEYS[cat] ?? cat)}</option>
                 ))}
               </select>

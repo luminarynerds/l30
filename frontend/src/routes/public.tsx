@@ -193,9 +193,9 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="suggest-purchase" element={withAuth(<PurchaseRequestPage />)} />
       <Route path="notifications" element={withFeature('notifications_enabled', withAuth(<NotificationsPage />))} />
       <Route path="my-reading-insights" element={withFeature('gamification_enabled', withAuth(<MyReadingInsightsPage />))} />
-      <Route path="book-clubs" element={withFeature('community_features_enabled', <BookClubsPage />)} />
-      <Route path="book-clubs/:id" element={withFeature('community_features_enabled', <BookClubDetailPage />)} />
-      <Route path="book-clubs/:id/discuss/:meetingId" element={withFeature('community_features_enabled', <BookClubDiscussionPage />)} />
+      <Route path="book-clubs" element={withFeature('book_clubs_enabled', <BookClubsPage />)} />
+      <Route path="book-clubs/:id" element={withFeature('book_clubs_enabled', <BookClubDetailPage />)} />
+      <Route path="book-clubs/:id/discuss/:meetingId" element={withFeature('book_clubs_enabled', <BookClubDiscussionPage />)} />
       <Route path="notifications/preferences" element={withFeature('notifications_enabled', withAuth(<NotificationPreferencesPage />))} />
       <Route path="business" element={<BusinessResourcesPage />} />
       <Route path="community" element={<Navigate to="/help-guide#community" replace />} />

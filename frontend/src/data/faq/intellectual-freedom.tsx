@@ -10,6 +10,7 @@ export const intellectualFreedomCategory: FAQCategory = {
   title: 'Intellectual Freedom & Book Challenges',
   icon: <Scale className="w-5 h-5" aria-hidden="true" />,
   description: 'Our stance on challenged books and how the review process works',
+  featureFlag: 'banned_books_tracking_enabled',
   items: [
     {
       question: "What is the library's policy on challenged books?",

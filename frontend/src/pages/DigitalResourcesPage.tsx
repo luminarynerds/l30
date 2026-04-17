@@ -1,15 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Monitor, Newspaper, GraduationCap, Languages,
+  Monitor, Newspaper, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
   Sparkles, Clock, Zap, ExternalLink, Shield,
-  PenLine, Play, ClipboardCheck,
+  Play, ClipboardCheck,
   ArrowRight, Library,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
-import CrossLink from '@/components/CrossLink'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { isStreamingEnabled } from '@/utils/streamingFeature'
@@ -245,11 +244,9 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
   const useCaseGuide = useMemo(() => [
     { need: t('digitalResources.useCaseGuide.sharedEbookLending'), service: 'Metis Library', note: t('digitalResources.useCaseGuide.multiLibraryIndieCatalog') },
-    { need: t('digitalResources.useCaseGuide.independentAuthors'), service: 'Indie Authors', note: t('digitalResources.useCaseGuide.staffVettedCatalog') },
     { need: t('digitalResources.useCaseGuide.musicToKeep'), service: 'Freegal', note: t('digitalResources.useCaseGuide.fiveDownloadsWeekYoursForever') },
     { need: t('digitalResources.useCaseGuide.newspapersMagazines'), service: 'PressReader', note: t('digitalResources.useCaseGuide.sevenThousandPlusPublications') },
     { need: t('digitalResources.useCaseGuide.learnALanguage'), service: 'Mango Languages', note: t('digitalResources.useCaseGuide.seventyPlusLanguages') },
-    { need: t('digitalResources.useCaseGuide.professionalSkills'), service: 'LinkedIn Learning', note: t('digitalResources.useCaseGuide.certificatesIncluded') },
     { need: t('digitalResources.useCaseGuide.productReviews'), service: 'Consumer Reports', note: t('digitalResources.useCaseGuide.unbiasedTesting') },
   ], [t])
 
@@ -287,6 +284,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       name: 'Metis Library',
       description: t('digitalResources.metisLibrary.description'),
       icon: Library,
+      link: '/indie/discover',
       details: t('digitalResources.metisLibrary.details'),
       timeEstimate: t('digitalResources.metisLibrary.timeEstimate'),
       difficulty: 'easy',
@@ -312,24 +310,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
         dataRemoval: t('digitalResources.metisLibrary.dataRemoval'),
       },
     },
-    {
-      name: 'Indie Authors',
-      description: t('digitalResources.staffVettedIndependentWritersFresh'),
-      icon: PenLine,
-      link: '/indie/discover',
-      details: t('digitalResources.indieAuthors.details'),
-      timeEstimate: t('digitalResources.indieAuthors.timeEstimate'),
-      difficulty: 'easy',
-      accountRequirements: t('digitalResources.indieAuthors.accountRequirements'),
-      deviceSupport: t('digitalResources.indieAuthors.deviceSupport'),
-      features: [t('digitalResources.indieAuthors.feature1'), t('digitalResources.indieAuthors.feature2'), t('digitalResources.indieAuthors.feature3'), t('digitalResources.indieAuthors.feature4')],
-      offlineAccess: true,
-      usageGuide: {
-        service: 'Indie Authors',
-        getStarted: [t('digitalResources.indieAuthors.guideStep1'), t('digitalResources.indieAuthors.guideStep2'), t('digitalResources.indieAuthors.guideStep3')],
-        dataRemoval: t('digitalResources.indieAuthors.dataRemoval'),
-      },
-    },
+
   ], [t])
 
   const otherResources: Resource[] = useMemo(() => [
@@ -386,24 +367,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
         service: 'Consumer Reports',
         getStarted: [t('digitalResources.consumerReports.guideStep1'), t('digitalResources.consumerReports.guideStep2'), t('digitalResources.consumerReports.guideStep3')],
         dataRemoval: t('digitalResources.consumerReports.dataRemoval'),
-      },
-    },
-    {
-      name: 'LinkedIn Learning',
-      description: t('digitalResources.professionalDevelopmentCoursesInBusiness'),
-      icon: GraduationCap,
-      details: t('digitalResources.linkedinLearning.details'),
-      timeEstimate: t('digitalResources.linkedinLearning.timeEstimate'),
-      difficulty: 'easy',
-      accountRequirements: t('digitalResources.linkedinLearning.accountRequirements'),
-      deviceSupport: t('digitalResources.linkedinLearning.deviceSupport'),
-      features: [t('digitalResources.linkedinLearning.feature1'), t('digitalResources.linkedinLearning.feature2'), t('digitalResources.linkedinLearning.feature3'), t('digitalResources.linkedinLearning.feature4'), t('digitalResources.linkedinLearning.feature5')],
-      offlineAccess: true,
-      privacyPolicyUrl: 'https://www.linkedin.com/legal/privacy-policy',
-      usageGuide: {
-        service: 'LinkedIn Learning',
-        getStarted: [t('digitalResources.linkedinLearning.guideStep1'), t('digitalResources.linkedinLearning.guideStep2'), t('digitalResources.linkedinLearning.guideStep3')],
-        dataRemoval: t('digitalResources.linkedinLearning.dataRemoval'),
       },
     },
     {
@@ -628,13 +591,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
         </div>
       </div>
 
-      {/* CrossLink to AI Tools */}
-      <CrossLink
-        text={t('digitalResources.crossLinkAiTools')}
-        linkText={t('digitalResources.crossLinkAiToolsLink')}
-        href="/ai"
-      />
-
       {/* Honest Answers */}
       <section aria-labelledby="faq-heading" className="text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
@@ -669,37 +625,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Build Your Own AI Tools - Promotional Section */}
-      <section aria-labelledby="build-heading" className="rounded-xl bg-gradient-to-br from-lsc-orange/5 to-lsc-orange/10 dark:from-lsc-orange/10 dark:to-lsc-orange/20 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30 p-6 sm:p-8">
-        <div className="max-w-3xl">
-          <div className="flex items-start gap-4 mb-4">
-            <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="flex-1">
-              <h2 id="build-heading" className="text-2xl sm:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-                {t('digitalResources.stopRentingStartBuilding')}
-              </h2>
-              <p className="text-base text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-                {t('digitalResources.stopRentingDesc')}
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <a
-                  href="/events/ai-tools-class"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
-                >
-                  {t('digitalResources.exploreAiToolsClass')}
-                  <ArrowRight className="w-5 h-5" aria-hidden="true" />
-                </a>
-                <a
-                  href="/events"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl transition-colors border border-lsc-border dark:border-lsc-brown focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
-                >
-                  {t('digitalResources.seeAllEvents')}
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </StandardPageLayout>
   )
 }
