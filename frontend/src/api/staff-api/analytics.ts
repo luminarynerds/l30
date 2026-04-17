@@ -35,7 +35,6 @@ export interface ActivityItem {
   id: number
   type: 'checkout' | 'return' | 'hold_placed' | 'hold_ready' | 'patron_created' | 'item_added'
   description: string
-  patron_name?: string
   item_title?: string
   timestamp: string
 }
@@ -44,7 +43,6 @@ export interface ActivityItem {
 interface BackendActivityItem {
   activity_type: ActivityItem['type']
   description: string
-  patron_name?: string
   item_title?: string
   timestamp: string
 }
@@ -61,7 +59,6 @@ function normalizeActivityItem(item: ActivityItem | BackendActivityItem, index: 
     id: index,
     type: item.activity_type,
     description: item.description,
-    ...(item.patron_name !== undefined ? { patron_name: item.patron_name } : {}),
     ...(item.item_title !== undefined ? { item_title: item.item_title } : {}),
     timestamp: item.timestamp,
   }

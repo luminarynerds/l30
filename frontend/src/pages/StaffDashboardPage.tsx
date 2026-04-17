@@ -465,7 +465,7 @@ export default function StaffDashboardPage(): React.ReactElement {
   const jobPlacementSuccesses = Math.max(0, Math.floor((stats?.new_patrons_this_week || 0) / 3))
   const livesChangedDocumented = homeworkHelpImpact + readingLevelImprovements + jobPlacementSuccesses
   const patronSuccessStory = activity[0]?.description
-    ? `${activity[0].description} for ${activity[0].patron_name || 'a patron'}`
+    ? `${activity[0].description} for a patron`
     : 'A first-time patron got the right support and left feeling confident.'
 
   const peakInsights = useMemo(() => {
@@ -799,7 +799,7 @@ export default function StaffDashboardPage(): React.ReactElement {
                   <div className="space-y-3">{activity.map((item) => (
                     <div key={item.id} className="flex items-start gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
                       <div className="w-8 h-8 bg-white dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">{getActivityIcon(item.type)}</div>
-                      <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.patron_name}{item.patron_name && item.item_title && " - "}{item.item_title}</p></div>
+                      <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.item_title}</p></div>
                       <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">{formatTime(item.timestamp)}</span>
                     </div>
                   ))}</div>
