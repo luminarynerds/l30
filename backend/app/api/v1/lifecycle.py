@@ -284,3 +284,112 @@ async def create_manual_lifecycle_event(
         item_title=copy.catalog_item.title if copy.catalog_item else None,
         item_author=copy.catalog_item.author if copy.catalog_item else None,
     )
+
+# --- Batch lifecycle event models and endpoint ---
+
+from typing import Optional
+from pydantic import BaseModel
+
+
+class BatchItemInput(BaseModel):
+    item_copy_id: int
+
+
+class BatchLifecycleEventCreate(BaseModel):
+    event_type: LifecycleEventType
+    description: Optional[str] = None
+    items: List[BatchItemInput]
+
+
+class BatchResultItem(BaseModel):
+    item_copy_id: int
+    status: str
+    event_id: Optional[int] = None
+    message: Optional[str] = None
+
+
+class BatchLifecycleEventResponse(BaseModel):
+    results: List[BatchResultItem]
+    total_processed: int
+    total_success: int
+    total_errors: int
+
+
+@router.post(
+    "/events/batch",
+    response_model=BatchLifecycleEventResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_batch_lifecycle_events(
+    batch_data: BatchLifecycleEventCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Create lifecycle events for multiple item copies in a single batch.
+    Staff only. Max 100 items per batch.
+    """
+    await require_staff(current_user)
+
+    if len(batch_data.items) > 100:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Batch size cannot exceed 100 items",
+        )
+
+    results: List[BatchResultItem] = []
+    total_success = 0
+    total_errors = 0
+
+    for item in batch_data.items:
+        # Verify copy exists
+        result = await db.execute(
+            select(ItemCopy).where(ItemCopy.id == item.item_copy_id)
+        )
+        copy = result.scalar_one_or_none()
+
+        if not copy:
+            results.append(
+                BatchResultItem(
+                    item_copy_id=item.item_copy_id,
+                    status="error",
+                    message=f"Item copy {item.item_copy_id} not found",
+                )
+            )
+            total_errors += 1
+            continue
+
+        try:
+            event = await create_lifecycle_event(
+                db=db,
+                item_copy_id=item.item_copy_id,
+                event_type=batch_data.event_type,
+                description=batch_data.description,
+                performed_by_id=current_user.id,
+            )
+            results.append(
+                BatchResultItem(
+                    item_copy_id=item.item_copy_id,
+                    status="success",
+                    event_id=event.id,
+                )
+            )
+            total_success += 1
+        except Exception as e:
+            results.append(
+                BatchResultItem(
+                    item_copy_id=item.item_copy_id,
+                    status="error",
+                    message=str(e),
+                )
+            )
+            total_errors += 1
+
+    await db.commit()
+
+    return BatchLifecycleEventResponse(
+        results=results,
+        total_processed=len(batch_data.items),
+        total_success=total_success,
+        total_errors=total_errors,
+    )

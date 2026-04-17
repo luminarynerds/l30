@@ -313,3 +313,149 @@ export function getStageForEventType(eventType: LifecycleEventType): LifecycleSt
   }
   return 'other'
 }
+
+// ==================== Alert Detection ====================
+
+// Alert thresholds
+export const ALERT_STUCK_CONDITION_DAYS = 30
+export const ALERT_STUCK_ACQUISITION_DAYS = 60
+export const ALERT_OVERDUE_CHECK_DAYS = 180
+export const ALERT_OVERDUE_CHECK_MIN_CIRC = 5
+export const ALERT_LONG_MISSING_DAYS = 90
+
+export interface LifecycleAlert {
+  type: 'stuck_stage' | 'overdue_check' | 'long_missing'
+  stage: LifecycleStage
+  message: string
+  since: string
+}
+
+function daysSince(dateStr: string): number {
+  const then = new Date(dateStr)
+  const now = new Date()
+  return Math.floor((now.getTime() - then.getTime()) / (1000 * 60 * 60 * 24))
+}
+
+/**
+ * Detect lifecycle alerts for an item based on its timeline
+ */
+export function getLifecycleAlerts(timeline: LifecycleTimeline): LifecycleAlert[] {
+  const alerts: LifecycleAlert[] = []
+  const events = timeline.events
+
+  if (!events || events.length === 0) return alerts
+
+  // stuck_stage: check if most recent event's stage has been idle too long
+  const sorted = [...events].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  )
+  const mostRecent = sorted[0]
+  if (!mostRecent) return alerts
+  const currentStage = getStageForEventType(mostRecent.event_type)
+  const age = daysSince(mostRecent.created_at)
+
+  if (currentStage === 'condition' && age > ALERT_STUCK_CONDITION_DAYS) {
+    alerts.push({
+      type: 'stuck_stage',
+      stage: 'condition',
+      message: `Item stuck in condition stage for ${age} days`,
+      since: mostRecent.created_at,
+    })
+  } else if (currentStage === 'acquisition' && age > ALERT_STUCK_ACQUISITION_DAYS) {
+    alerts.push({
+      type: 'stuck_stage',
+      stage: 'acquisition',
+      message: `Item stuck in acquisition stage for ${age} days`,
+      since: mostRecent.created_at,
+    })
+  }
+
+  // overdue_check: high-circulation items without recent condition check
+  const circEvents = filterEventsByStage(events, 'circulation')
+  if (circEvents.length >= ALERT_OVERDUE_CHECK_MIN_CIRC) {
+    const conditionEvents = filterEventsByStage(events, 'condition')
+    const sortedCondition = [...conditionEvents].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    )
+    const lastCondition = sortedCondition[0]
+
+    if (!lastCondition || daysSince(lastCondition.created_at) > ALERT_OVERDUE_CHECK_DAYS) {
+      const oldest = sorted[sorted.length - 1]
+      const sinceDate = lastCondition
+        ? lastCondition.created_at
+        : oldest?.created_at ?? mostRecent.created_at
+      alerts.push({
+        type: 'overdue_check',
+        stage: 'condition',
+        message: lastCondition
+          ? `No condition check in ${daysSince(lastCondition.created_at)} days with ${circEvents.length} circulations`
+          : `Never checked condition despite ${circEvents.length} circulations`,
+        since: sinceDate,
+      })
+    }
+  }
+
+  // long_missing: item reported missing with no subsequent found event
+  const missingEvents = filterEventsByType(events, ['missing'])
+  if (missingEvents.length > 0) {
+    const sortedMissing = [...missingEvents].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    )
+    const lastMissing = sortedMissing[0]
+    if (lastMissing) {
+      const foundEvents = filterEventsByType(events, ['found'])
+      const hasFoundAfter = foundEvents.some(
+        (f) => new Date(f.created_at).getTime() > new Date(lastMissing.created_at).getTime()
+      )
+
+      if (!hasFoundAfter && daysSince(lastMissing.created_at) > ALERT_LONG_MISSING_DAYS) {
+        alerts.push({
+          type: 'long_missing',
+          stage: 'inventory',
+          message: `Item missing for ${daysSince(lastMissing.created_at)} days`,
+          since: lastMissing.created_at,
+        })
+      }
+    }
+  }
+
+  return alerts
+}
+
+// ==================== Batch API ====================
+
+export interface BatchEventItem {
+  item_copy_id: number
+}
+
+export interface BatchResultItem {
+  item_copy_id: number
+  status: 'success' | 'error'
+  event_id?: number
+  message?: string
+}
+
+export interface BatchEventResponse {
+  results: BatchResultItem[]
+  total_processed: number
+  total_success: number
+  total_errors: number
+}
+
+export async function createBatchLifecycleEvents(
+  token: string,
+  data: { event_type: LifecycleEventType; description?: string | null; items: BatchEventItem[] }
+): Promise<BatchEventResponse> {
+  try {
+    return await fetchApi<BatchEventResponse>('/lifecycle/events/batch', {
+      token,
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Batch event creation failed')
+    }
+    throw error
+  }
+}
