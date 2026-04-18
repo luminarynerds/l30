@@ -111,18 +111,23 @@ Enum drift has caused repeated production issues. These rules are non-negotiable
 
 ## Deploy / Rebuild
 
-```bash
-# Rebuild a service (e.g. backend)
-cd /opt/l30 && docker-compose -f docker-compose.prod.yml build --no-cache l30-backend
+**Frontend changes require a container rebuild** — `npm run build` alone does not deploy.
+The frontend dist is baked into the Docker image, not volume-mounted.
 
-# Restart with new image
-docker-compose -f docker-compose.prod.yml up -d l30-backend
+```bash
+# Frontend: rebuild image, then recreate container
+cd /opt/l30 && docker compose build frontend && docker compose up -d
+
+# Backend: same pattern
+cd /opt/l30 && docker compose build backend && docker compose up -d
 
 # Verify
-docker-compose -f docker-compose.prod.yml ps
+docker compose ps
 curl -s http://localhost:8081/api/health
-docker-compose -f docker-compose.prod.yml logs --tail=50 l30-backend
+docker compose logs --tail=50 frontend
 ```
+
+**Use `docker compose up -d`** (not individual service restart) to avoid network issues.
 
 **Rollback:** `git revert <bad-commit>`, then rebuild and redeploy.
 
