@@ -9631,6 +9631,7 @@
       "searchLists": "Search lists"
     },
     "techSupport": {
+      "filterByCategory": "Filter by category",
       "searchTechResources": "Search tech resources",
       "techSupportSections": "Tech support sections"
     },

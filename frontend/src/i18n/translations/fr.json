@@ -5410,19 +5410,19 @@
       "noSingleVendorNote": "Aucun fournisseur unique. Aucun point de défaillance unique. Personne entre vous et ce dont vous avez besoin."
     },
     "faq": {
-      "q1": "Qu'est-ce que Metis Library ?",
-      "a1": "Metis Library est une plateforme de prêt partagé de livres numériques conçue pour les bibliothèques. Elle relie les bibliothèques participantes à un catalogue partagé de contenu indépendant et en libre accès — sans intermédiaires corporatifs, sans dépendance à un fournisseur. Le contenu est vérifié par le personnel et les auteurs sont payés directement.",
+      "q1": "Qu'est-ce que MetisLibrary ?",
+      "a1": "MetisLibrary est une plateforme de prêt partagé de livres numériques conçue pour les bibliothèques. Elle relie les bibliothèques participantes à un catalogue partagé de contenu indépendant et en libre accès — sans intermédiaires corporatifs, sans dépendance à un fournisseur. Le contenu est vérifié par le personnel et les auteurs sont payés directement.",
       "q2": "Pourquoi la bibliothèque a-t-elle abandonné les plateformes numériques commerciales ?",
-      "a2": "Les coûts étaient insoutenables et la valeur ne cessait de diminuer. La consolidation des fournisseurs signifiait des prix plus élevés et moins de contrôle. Les modèles de paiement à l'utilisation rendaient le budget imprévisible. Entre Metis Library (catalogue indépendant partagé) et notre programme d'Auteurs Indépendants, vous avez maintenant plus de variété provenant de sources ouvertes contrôlées par la bibliothèque. Les économies financent le MakerSpace 3.0.",
+      "a2": "Les coûts étaient insoutenables et la valeur ne cessait de diminuer. La consolidation des fournisseurs signifiait des prix plus élevés et moins de contrôle. Les modèles de paiement à l'utilisation rendaient le budget imprévisible. Entre MetisLibrary (catalogue indépendant partagé) et notre programme d'Auteurs Indépendants, vous avez maintenant plus de variété provenant de sources ouvertes contrôlées par la bibliothèque. Les économies financent le MakerSpace 3.0.",
       "q3": "La plupart de ces services n'ont pas de listes d'attente ?",
-      "a3": "Exact. Metis Library et Freegal utilisent tous deux des modèles où le contenu est toujours disponible instantanément. Pas de réservations, pas d'attente. La plupart du contenu ouvert est toujours disponible.",
+      "a3": "Exact. MetisLibrary et Freegal utilisent tous deux des modèles où le contenu est toujours disponible instantanément. Pas de réservations, pas d'attente. La plupart du contenu ouvert est toujours disponible.",
       "q4": "Pourquoi ne puis-je pas utiliser Ancestry depuis chez moi ?",
       "a4": "Ancestry Library Edition est sous licence pour une utilisation en bibliothèque uniquement. C'est une restriction de l'éditeur, pas la nôtre. La version domestique (Ancestry.com) nécessite un abonnement personnel.",
       "q5": "La bibliothèque utilise-t-elle l'IA pour choisir mes livres ?",
       "a5": "Non. Nos collections sont organisées par de vrais bibliothécaires, pas par des algorithmes.",
       "a5LinkText": "Lisez notre position complète sur l'IA",
       "q6": "Ces applications me suivent-elles ?",
-      "a6": "Metis Library est conçu dans le respect de la vie privée — les données des usagers sont hachées et jamais partagées avec des tiers. Pour les services tiers comme Freegal, nous mettons un lien vers chaque politique de confidentialité pour que vous puissiez décider. Ce que nous contrôlons : nos outils d'IA en bibliothèque fonctionnent localement et n'envoient vos données nulle part. Si vous voulez que nous examinions un service spécifique, demandez-nous."
+      "a6": "MetisLibrary est conçu dans le respect de la vie privée — les données des usagers sont hachées et jamais partagées avec des tiers. Pour les services tiers comme Freegal, nous mettons un lien vers chaque politique de confidentialité pour que vous puissiez décider. Ce que nous contrôlons : nos outils d'IA en bibliothèque fonctionnent localement et n'envoient vos données nulle part. Si vous voulez que nous examinions un service spécifique, demandez-nous."
     },
     "readyIn": "Prêt en {time}",
     "explore": "Explorer {name}",
@@ -5441,7 +5441,7 @@
     "tellUsVendorPrivacy": " — nous négocions avec les fournisseurs en votre nom et voulons savoir ce qui vous importe.",
     "metisLibrary": {
       "description": "Une plateforme de prêt partagé de livres numériques indépendants et en libre accès, conçue pour les bibliothèques.",
-      "details": "Metis Library est une plateforme de prêt de livres numériques multi-bibliothèques axée sur les auteurs indépendants et le contenu en libre accès. Toute bibliothèque participante peut offrir son catalogue aux usagers — sans fournisseurs corporatifs, sans frais de licence gonflés. Le contenu est vérifié par le personnel et les auteurs sont payés directement.",
+      "details": "MetisLibrary est une plateforme de prêt de livres numériques multi-bibliothèques axée sur les auteurs indépendants et le contenu en libre accès. Toute bibliothèque participante peut offrir son catalogue aux usagers — sans fournisseurs corporatifs, sans frais de licence gonflés. Le contenu est vérifié par le personnel et les auteurs sont payés directement.",
       "timeEstimate": "2 minutes",
       "accountRequirements": "Numéro de carte de bibliothèque uniquement",
       "deviceSupport": "Bureau + Mobile + Lecteurs compatibles OPDS",
@@ -5569,14 +5569,14 @@
     "noResourcesFound": "Aucune ressource trouvée dans cette catégorie.",
     "reassurance": "Vous n'avez pas besoin d'utiliser tout cela. Commencez par un seul. Ou commencez par un livre — c'est toujours la meilleure technologie jamais inventée.",
     "aboutOurNumbers": "À propos de nos chiffres :",
-    "aboutOurNumbersText": "Nous avons accès à des milliers de livres numériques via le catalogue partagé de Metis Library et notre programme d'Auteurs Indépendants. Les licences de livres numériques sont souvent beaucoup plus chères que les copies imprimées et peuvent expirer après un certain nombre de prêts ou une période de temps, donc nous ne pouvons pas toujours acheter un accès illimité. Certains services utilisent des limites mensuelles de prêt au lieu de listes d'attente. Nous listons ces limites pour que vous sachiez à quoi vous attendre.",
+    "aboutOurNumbersText": "Nous avons accès à des milliers de livres numériques via le catalogue partagé de MetisLibrary et notre programme d'Auteurs Indépendants. Les licences de livres numériques sont souvent beaucoup plus chères que les copies imprimées et peuvent expirer après un certain nombre de prêts ou une période de temps, donc nous ne pouvons pas toujours acheter un accès illimité. Certains services utilisent des limites mensuelles de prêt au lieu de listes d'attente. Nous listons ces limites pour que vous sachiez à quoi vous attendre.",
     "whyWeChoseOpenContent": "Pourquoi nous avons choisi le contenu ouvert",
-    "openContentMetisDesc": "Metis Library est construite pour les bibliothèques, par les bibliothèques — sans intermédiaires corporatifs prenant une part. Notre programme d'Auteurs Indépendants paie directement les écrivains. Ces choix signifient que plus de vos impôts vont au contenu, pas aux profits des fournisseurs.",
+    "openContentMetisDesc": "MetisLibrary est construite pour les bibliothèques, par les bibliothèques — sans intermédiaires corporatifs prenant une part. Notre programme d'Auteurs Indépendants paie directement les écrivains. Ces choix signifient que plus de vos impôts vont au contenu, pas aux profits des fournisseurs.",
     "openContentAiDesc": "Nous croyons que la créativité humaine mérite des voix humaines. Notre catalogue d'Auteurs Indépendants est organisé par de vrais bibliothécaires, pas par des algorithmes.",
     "readFullAiPosition": "Lisez notre position complète sur l'IA",
     "lookingForOldPlatforms": "Vous cherchez nos anciennes plateformes numériques ?",
     "transitionCompleted": "Transition achevée en mars 2026",
-    "oldPlatformExplanation": "Nous sommes passés à des alternatives open source et indépendantes. Les coûts des plateformes commerciales de médias numériques étaient insoutenables et la valeur ne cessait de diminuer. Plutôt que de continuer à payer plus pour moins, nous avons réinvesti ces dollars dans Metis Library, notre programme d'Auteurs Indépendants et le MakerSpace 3.0.",
+    "oldPlatformExplanation": "Nous sommes passés à des alternatives open source et indépendantes. Les coûts des plateformes commerciales de médias numériques étaient insoutenables et la valeur ne cessait de diminuer. Plutôt que de continuer à payer plus pour moins, nous avons réinvesti ces dollars dans MetisLibrary, notre programme d'Auteurs Indépendants et le MakerSpace 3.0.",
     "completedMarch2026": "Achevé en mars 2026",
     "readFullTransitionPlan": "Lisez le plan de transition complet",
     "crossLinkAiTools": "Vous cherchez de l'aide à l'écriture par IA, des recommandations de livres ou d'autres outils intelligents ?",
@@ -10013,6 +10013,7 @@
       "searchLists": "Rechercher lists"
     },
     "techSupport": {
+      "filterByCategory": "Filter by category",
       "searchTechResources": "Rechercher tech resources",
       "techSupportSections": "[FR] Tech support sections"
     },
