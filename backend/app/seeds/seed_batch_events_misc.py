@@ -400,7 +400,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                      co_organizing_partner_ids, expected_attendance, target_audience,
                      budget, coordinator_ids, created_by_id)
                 VALUES (:title, :desc, :etype, :edate, '10:00', '14:00',
-                        :status, true, 'Main Branch Library', :op_id,
+                        :status, true, 'Main Branch', :op_id,
                         {co_ids_lit}::integer[], :attendance, 'Community members',
                         :budget, {coord_ids_lit}::integer[], :staff)
             """), {
@@ -1007,7 +1007,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0 and ob_ids:
         print("  Seeding orientation_schedules...")
         activities = [
-            ("Welcome and Building Tour", "Tour of all library areas, staff introductions, and key locations", 60, "Main Branch Library"),
+            ("Welcome and Building Tour", "Tour of all library areas, staff introductions, and key locations", 60, "Main Branch"),
             ("ILS Training — Circulation Basics", "Introduction to the integrated library system for checkout/checkin", 120, "Training Room"),
             ("Safety and Emergency Procedures", "Fire exits, AED locations, emergency protocols, and lockdown procedures", 90, "Community Room A"),
             ("Customer Service Standards", "Library service philosophy, patron interaction guidelines, and de-escalation", 60, "Training Room"),
@@ -1230,11 +1230,11 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding found_item_storage_locations...")
         locations = [
-            ("Front Desk Drawer", "FD-01", "Behind circulation desk, left drawer", "Main Branch Library", 20, False, False),
-            ("Lost & Found Bin", "LF-01", "Large bin in staff workroom", "Main Branch Library", 50, False, False),
-            ("Secure Cabinet", "SEC-01", "Locked cabinet in director office for valuables", "Main Branch Library", 10, True, True),
-            ("Children's Desk Basket", "CD-01", "Small basket at children's service desk", "Main Branch Library", 15, False, False),
-            ("North Branch L&F", "NB-LF-01", "Lost and found shelf in break room", "Northern Suburbs Branch", 30, False, False),
+            ("Front Desk Drawer", "FD-01", "Behind circulation desk, left drawer", "Main Branch", 20, False, False),
+            ("Lost & Found Bin", "LF-01", "Large bin in staff workroom", "Main Branch", 50, False, False),
+            ("Secure Cabinet", "SEC-01", "Locked cabinet in director office for valuables", "Main Branch", 10, True, True),
+            ("Children's Desk Basket", "CD-01", "Small basket at children's service desk", "Main Branch", 15, False, False),
+            ("Elmdale Branch L&F", "NB-LF-01", "Lost and found shelf in break room", "Elmdale Branch", 30, False, False),
         ]
         for name, code, desc, branch, max_items, secure, restricted in locations:
             await session.execute(text("""

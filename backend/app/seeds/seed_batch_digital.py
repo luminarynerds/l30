@@ -387,7 +387,7 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
             ("high_demand_hold", "critical", "active", '{"hold_count": 7, "available_copies": 1}', "New Arrivals"),
             ("non_circulating", "info", "active", '{"months_since_checkout": 18}', "Reference"),
             ("long_hold_queue", "warning", "dismissed", '{"pending_holds": 9, "available_copies": 2}', "Fiction"),
-            ("low_inventory", "warning", "resolved", '{"available_copies": 0, "branch": "Northern Suburbs"}', "Children's"),
+            ("low_inventory", "warning", "resolved", '{"available_copies": 0, "branch": "Elmdale"}', "Children's"),
         ]
         for atype, severity, status, context, location in alert_data:
             dismissed_at = _past(5) if status == "dismissed" else None

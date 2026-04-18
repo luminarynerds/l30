@@ -1188,7 +1188,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             for vid in volunteer_ids[:10]:
                 days = random.sample(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], random.randint(2, 4))
                 days_lit = "'{" + ",".join(days) + "}'::varchar[]"
-                loc = random.choice(["Main Branch", "North Branch", "South Branch"])
+                loc = random.choice(["Main Branch", "Elmdale Branch", "Jamie Chick Community Annex"])
                 locs_lit = "'{" + loc + "}'::varchar[]"
                 await session.execute(text(f"""
                     INSERT INTO availability_preferences (volunteer_id, availability_type,
@@ -2121,7 +2121,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "accepted": _past(random.randint(0, 90)),
                 "ip": "10.0.1." + str(random.randint(10, 200)),
                 "ws": random.choice(["WS-01", "WS-02", "WS-03", "WS-04", "WS-05", None]),
-                "branch": random.choice(["Main Branch", "North Branch", "South Branch"]),
+                "branch": random.choice(["Main Branch", "Elmdale Branch", "Jamie Chick Community Annex"]),
             })
             count += 1
         print(f"    Created {count} internet_policy_acceptances")

@@ -107,7 +107,7 @@ async def seed_with_raw_sql(session: AsyncSession):
             
             ('Branch Quick Close',
              'Abbreviated closing procedure for smaller branches',
-             'Northern Branch', true, 20,
+             'Elmdale Branch', true, 20,
              '[{"task_type":"close_registers","required":true},{"task_type":"security_check","required":true}]'::json,
              :user_id)
         """), {"user_id": user_id})

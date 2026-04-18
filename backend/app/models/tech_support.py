@@ -2,7 +2,7 @@
 
 from enum import Enum
 
-from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text
+from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text, text
 from sqlalchemy import Enum as SQLEnum
 from app.models.mixins import TimestampMixin
 
@@ -39,7 +39,7 @@ class TechHelpResource(TimestampMixin, Base):
     duration = Column(String(20))
     href = Column(String(500))
     difficulty_level = Column(String(20), default="beginner")
-    is_active = Column(Boolean, default=True)
+    is_active = Column(Boolean, default=True, server_default=text('true'), nullable=False)
     sort_order = Column(Integer, default=0)
 
 
@@ -55,8 +55,8 @@ class TechClass(TimestampMixin, Base):
     level = Column(SQLEnum(TechClassLevel, values_callable=lambda x: [e.value for e in x]), nullable=False, default=TechClassLevel.beginner)
     instructor = Column(String(100))
     capacity = Column(Integer, default=15)
-    enrolled = Column(Integer, default=0)
-    is_active = Column(Boolean, default=True)
+    enrolled = Column(Integer, default=0, server_default=text('0'), nullable=False)
+    is_active = Column(Boolean, default=True, server_default=text('true'), nullable=False)
 
 
 class TechHelpOption(TimestampMixin, Base):
@@ -70,7 +70,7 @@ class TechHelpOption(TimestampMixin, Base):
     location = Column(String(100))
     phone = Column(String(20))
     icon = Column(String(50))
-    is_active = Column(Boolean, default=True)
+    is_active = Column(Boolean, default=True, server_default=text('true'), nullable=False)
     sort_order = Column(Integer, default=0)
 
 
@@ -84,4 +84,4 @@ class TechQuickLink(TimestampMixin, Base):
     name = Column(String(200), nullable=False)
     url = Column(String(500), nullable=False)
     sort_order = Column(Integer, default=0)
-    is_active = Column(Boolean, default=True)
+    is_active = Column(Boolean, default=True, server_default=text('true'), nullable=False)
