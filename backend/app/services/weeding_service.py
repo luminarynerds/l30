@@ -815,7 +815,7 @@ async def get_weeding_summary(db: AsyncSession) -> dict:
         .group_by(WeedingCandidate.status)
     )
     status_result = await db.execute(status_q)
-    by_status = {row[0].value: row[1] for row in status_result.all()}
+    by_status = {(row[0].value if hasattr(row[0], "value") else row[0]): row[1] for row in status_result.all()}
 
     # By reason
     reason_q = (
@@ -827,7 +827,7 @@ async def get_weeding_summary(db: AsyncSession) -> dict:
         .group_by(WeedingCandidate.reason)
     )
     reason_result = await db.execute(reason_q)
-    by_reason = {row[0].value: row[1] for row in reason_result.all()}
+    by_reason = {(row[0].value if hasattr(row[0], "value") else row[0]): row[1] for row in reason_result.all()}
 
     total_candidates = sum(
         v for k, v in by_status.items()

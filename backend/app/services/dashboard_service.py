@@ -154,7 +154,7 @@ class DashboardMetricsService:
                 LEFT JOIN item_copies ic ON c.item_copy_id = ic.id
                 LEFT JOIN catalog_items ci2 ON ic.catalog_item_id = ci2.id
                 JOIN users u ON c.user_id = u.id
-                LEFT JOIN fines f ON c.id = f.checkout_id AND f.status IN ('outstanding', 'partial')
+                LEFT JOIN fines f ON c.id = f.checkout_id AND f.status IN ('unpaid', 'partial')
                 WHERE c.status = 'overdue'
                 ORDER BY c.due_date ASC
                 LIMIT :limit OFFSET :skip

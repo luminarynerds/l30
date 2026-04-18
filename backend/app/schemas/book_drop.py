@@ -92,7 +92,7 @@ class BookDropResponse(BaseModel):
     backdate_mode: BackdateMode
     backdate_fixed_time: Optional[time]
     backdate_hours: Optional[int]
-    backdate_days: list[int]
+    backdate_days: Optional[list[int]] = None
 
     processing_start_time: Optional[time]
     processing_end_time: Optional[time]
@@ -103,7 +103,7 @@ class BookDropResponse(BaseModel):
     sip2_device_id: Optional[int]
 
     created_at: datetime | None = None
-    updated_at: Optional[datetime]
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
@@ -178,7 +178,7 @@ class SIP2DeviceResponse(BaseModel):
     sort_bin_mapping: dict[str, str]
 
     created_at: datetime | None = None
-    updated_at: Optional[datetime]
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
