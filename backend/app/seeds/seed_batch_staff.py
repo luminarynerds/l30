@@ -490,7 +490,7 @@ async def seed_batch_staff(session: AsyncSession) -> bool:
         print("  Seeding eod_templates, sessions & tasks...")
 
         templates_data = [
-            ("Main Branch Closing", "Standard end-of-day closing procedure for main branch", "Main Branch Library", 25,
+            ("Main Branch Closing", "Standard end-of-day closing procedure for main branch", "Main Branch", 25,
              json.dumps([
                  {"task_type": "close_registers", "required": True, "display_name": "Close Cash Registers"},
                  {"task_type": "process_holds", "required": True, "display_name": "Process Outstanding Holds"},
@@ -500,7 +500,7 @@ async def seed_batch_staff(session: AsyncSession) -> bool:
                  {"task_type": "statistics_summary", "required": False, "display_name": "Daily Statistics Summary"},
                  {"task_type": "tomorrow_events", "required": False, "display_name": "Review Tomorrow Events"},
              ])),
-            ("Branch Closing - Standard", "Standard closing procedure for branch locations", "Northern Suburbs Branch", 20,
+            ("Branch Closing - Standard", "Standard closing procedure for branch locations", "Elmdale Branch", 20,
              json.dumps([
                  {"task_type": "close_registers", "required": True, "display_name": "Close Cash Drawer"},
                  {"task_type": "process_holds", "required": True, "display_name": "Process Holds"},
@@ -508,7 +508,7 @@ async def seed_batch_staff(session: AsyncSession) -> bool:
                  {"task_type": "backup_confirmation", "required": True, "display_name": "Confirm Backup"},
                  {"task_type": "statistics_summary", "required": False, "display_name": "Daily Stats"},
              ])),
-            ("Weekend Closing - Extended", "Extended closing procedure for weekend shifts", "Main Branch Library", 35,
+            ("Weekend Closing - Extended", "Extended closing procedure for weekend shifts", "Main Branch", 35,
              json.dumps([
                  {"task_type": "close_registers", "required": True, "display_name": "Close All Registers"},
                  {"task_type": "process_holds", "required": True, "display_name": "Process Weekend Holds"},

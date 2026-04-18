@@ -430,8 +430,8 @@ async def seed_medium_domains(session: AsyncSession) -> bool:
                 seasonal = 0.8  # holidays
             base_visits = int(4500 * seasonal + random.randint(-300, 300))
 
-            for branch_name in ["Main Branch Library", "Northern Suburbs Branch", "Southern Region Branch"]:
-                branch_factor = {"Main Branch Library": 1.0, "Northern Suburbs Branch": 0.5, "Southern Region Branch": 0.4}[branch_name]
+            for branch_name in ["Main Branch", "Elmdale Branch", "Jamie Chick Community Annex"]:
+                branch_factor = {"Main Branch": 1.0, "Elmdale Branch": 0.5, "Jamie Chick Community Annex": 0.4}[branch_name]
                 visits = int(base_visits * branch_factor)
                 await session.execute(text("""
                     INSERT INTO visit_statistics (period_start, period_end, period_type, branch_location,

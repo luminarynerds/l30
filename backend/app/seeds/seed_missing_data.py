@@ -18,6 +18,10 @@ Populates (in dependency order):
 - Marketing campaigns (~4)
 - Board reports (~3) + meeting briefs (~4)
 - Repair records (~6)
+- Tech classes (~6)
+- Tech help options (~3)
+- Tech quick links (~14)
+- Tech help resources (~10)
 """
 
 from datetime import date, datetime, timedelta, timezone
@@ -110,8 +114,8 @@ async def seed_missing_data(session: AsyncSession) -> bool:
             ('Staff Workroom Printer', 'PRT-STAFF-01', 'multifunction', 'Xerox VersaLink C405', 'online',
                 'Staff Workroom', true, true, 55.0, 50.0, 40.0,
                 22451, 67302, 15230, 0.00, 20.0, 15.0, false, false, true),
-            ('North Branch Printer', 'PRT-NORTH-01', 'laser', 'HP LaserJet Pro M404dn', 'maintenance',
-                'Northern Suburbs Branch - Public Area', false, true, 18.0, NULL, 30.0,
+            ('Elmdale Branch Printer', 'PRT-NORTH-01', 'laser', 'HP LaserJet Pro M404dn', 'maintenance',
+                'Elmdale Branch - Public Area', false, true, 18.0, NULL, 30.0,
                 6780, 18920, 0, 946.00, 20.0, 15.0, true, false, true)
         """))
 
@@ -883,6 +887,121 @@ async def seed_missing_data(session: AsyncSession) -> bool:
                 "leader": s1,
                 "expected": [15, 20, 25, 30, 20, 15][i],
             })
+
+
+    # ========== TECH CLASSES ==========
+    r = await session.execute(text("SELECT COUNT(*) FROM tech_classes"))
+    if r.scalar() == 0:
+        print("  Seeding tech classes...")
+        for i, (title, desc, days_out, hour, loc, level, instructor, cap, enrolled) in enumerate([
+            ("Computer Basics: Getting Started",
+             "Learn the fundamentals of using a computer, including mouse and keyboard skills, file management, and navigating the desktop. Perfect for absolute beginners.",
+             20, 10, "Main Branch - Computer Lab", "beginner", "David Rose", 12, 4),
+            ("Internet & Email Essentials",
+             "Discover how to browse the web safely, set up and use email, and evaluate online information. Covers Chrome, Gmail, and basic search techniques.",
+             22, 14, "Main Branch - Computer Lab", "beginner", "Twyla Sands", 12, 7),
+            ("Smartphone Help: iPhone & Android",
+             "Hands-on help with your smartphone. Learn to make calls, send texts, take photos, download apps, and adjust settings. Bring your own device.",
+             27, 10, "Elmdale Branch - Meeting Room", "beginner", "Alexis Rose", 10, 3),
+            ("Staying Safe Online",
+             "Protect yourself from scams, phishing, and identity theft. Learn to create strong passwords, spot fake websites, and keep your personal information secure.",
+             29, 14, "Main Branch - Computer Lab", "beginner", "Stevie Budd", 12, 9),
+            ("Google Docs & Productivity Apps",
+             "Learn to create documents, spreadsheets, and presentations using free Google tools. Covers Google Docs, Sheets, and Slides with hands-on practice.",
+             34, 18, "Main Branch - Computer Lab", "intermediate", "David Rose", 12, 5),
+            ("Digital Literacy Workshop: Beyond the Basics",
+             "Take your skills further with cloud storage, video calling, online banking safety, and managing digital photos. For those comfortable with basic computer use.",
+             36, 10, "Elmdale Branch - Meeting Room", "intermediate", "Twyla Sands", 10, 6),
+        ]):
+            class_dt = _future(days_out).replace(hour=hour, minute=0, second=0, microsecond=0)
+            await session.execute(text("""
+                INSERT INTO tech_classes (title, description, date, location, level, instructor, capacity, enrolled, is_active)
+                VALUES (:title, :desc, :dt, :loc, :level, :instructor, :cap, :enrolled, true)
+            """), {"title": title, "desc": desc, "dt": class_dt, "loc": loc,
+                   "level": level, "instructor": instructor, "cap": cap, "enrolled": enrolled})
+
+    # ========== TECH HELP OPTIONS ==========
+    r = await session.execute(text("SELECT COUNT(*) FROM tech_help_options"))
+    if r.scalar() == 0:
+        print("  Seeding tech help options...")
+        await session.execute(text("""
+            INSERT INTO tech_help_options (title, description, schedule, location, phone, icon, is_active, sort_order)
+            VALUES
+            ('Drop-In Tech Help',
+             'Walk in with your device or question and get one-on-one help from a tech volunteer. No appointment needed. First come, first served.',
+             'Tuesdays & Thursdays, 10:00 AM - 12:00 PM; Saturdays, 1:00 PM - 3:00 PM',
+             'Main Branch - Computer Lab', NULL, 'help-circle', true, 1),
+            ('Tech Appointments',
+             'Book a 30-minute session with a trained tech helper for focused, personalized assistance with your device, software, or online accounts.',
+             'Monday - Friday, 9:00 AM - 5:00 PM by appointment',
+             'Main Branch or Elmdale Branch', '(555) 310-5544', 'calendar', true, 2),
+            ('Tech Help Hotline',
+             'Call our tech help line for quick questions about your computer, phone, or tablet. Our staff can walk you through common issues over the phone.',
+             'Monday - Friday, 10:00 AM - 4:00 PM',
+             NULL, '(555) 310-5500 x3', 'phone', true, 3)
+        """))
+
+    # ========== TECH QUICK LINKS ==========
+    r = await session.execute(text("SELECT COUNT(*) FROM tech_quick_links"))
+    if r.scalar() == 0:
+        print("  Seeding tech quick links...")
+        await session.execute(text("""
+            INSERT INTO tech_quick_links (section_title, name, url, sort_order, is_active)
+            VALUES
+            ('Internet & WiFi', 'Connect to Library WiFi', 'https://www.gcfglobal.org/en/internetbasics/connecting-to-the-internet/1/', 1, true),
+            ('Internet & WiFi', 'Internet Basics Tutorial', 'https://www.gcfglobal.org/en/internetbasics/', 2, true),
+            ('Internet & WiFi', 'WiFi Troubleshooting Tips', 'https://edu.gcfglobal.org/en/basic-computer-skills/how-to-set-up-a-wifi-network/1/', 3, true),
+            ('Devices', 'Windows 11 Getting Started', 'https://www.gcfglobal.org/en/windows/', 4, true),
+            ('Devices', 'Mac Basics Guide', 'https://www.gcfglobal.org/en/macosbasics/', 5, true),
+            ('Devices', 'iPhone & iPad Help', 'https://support.apple.com/guide/iphone/welcome/ios', 6, true),
+            ('Devices', 'Android Phone Help', 'https://support.google.com/android/', 7, true),
+            ('Learning', 'GCFGlobal Free Tutorials', 'https://edu.gcfglobal.org/en/', 8, true),
+            ('Learning', 'DigitalLearn.org Courses', 'https://www.digitallearn.org/', 9, true),
+            ('Learning', 'Northstar Digital Literacy', 'https://www.digitalliteracyassessment.org/', 10, true),
+            ('Learning', 'LinkedIn Learning (Free with Card)', 'https://www.linkedin.com/learning/', 11, true),
+            ('Printing & Scanning', 'Print from Your Device', 'https://www.printeron.net/help/', 12, true),
+            ('Printing & Scanning', 'Scanning Documents Guide', 'https://edu.gcfglobal.org/en/basic-computer-skills/how-to-use-a-scanner/1/', 13, true),
+            ('Printing & Scanning', 'Printing FAQ', 'https://www.gcfglobal.org/en/basic-computer-skills/common-printing-problems/1/', 14, true)
+        """))
+
+    # ========== TECH HELP RESOURCES ==========
+    r = await session.execute(text("SELECT COUNT(*) FROM tech_help_resources"))
+    if r.scalar() == 0:
+        print("  Seeding tech help resources...")
+        await session.execute(text("""
+            INSERT INTO tech_help_resources (title, description, category, format, duration, href, difficulty_level, is_active, sort_order)
+            VALUES
+            ('Computer Basics: Getting to Know Your Computer',
+             'Learn the parts of a computer, how to turn it on, and navigate the desktop. Covers mouse, keyboard, and basic file management.',
+             'basics', 'Interactive Guide', '30 min', 'https://edu.gcfglobal.org/en/computerbasics/', 'Beginner', true, 1),
+            ('Using a Keyboard & Mouse',
+             'Practice essential keyboard shortcuts and mouse skills with interactive exercises designed for new computer users.',
+             'basics', 'Interactive Guide', '20 min', 'https://edu.gcfglobal.org/en/computerbasics/basic-parts-of-a-computer/1/', 'Beginner', true, 2),
+            ('Email Basics with Gmail',
+             'Step-by-step guide to creating a Gmail account, sending and receiving email, managing attachments, and organizing your inbox.',
+             'internet', 'Video Tutorial', '25 min', 'https://edu.gcfglobal.org/en/gmail/', 'Beginner', true, 3),
+            ('Web Browsing & Online Search',
+             'Learn to navigate websites, use search engines effectively, evaluate online information, and manage bookmarks and tabs.',
+             'internet', 'Interactive Guide', '20 min', 'https://edu.gcfglobal.org/en/internetbasics/', 'Beginner', true, 4),
+            ('iPhone & iPad Basics',
+             'Get comfortable with your Apple device. Covers touchscreen navigation, settings, app downloads, making calls, and taking photos.',
+             'mobile', 'Video Tutorial', '30 min', 'https://edu.gcfglobal.org/en/iphone/', 'Beginner', true, 5),
+            ('Android Phone Essentials',
+             'Learn to set up and use your Android phone, including contacts, camera, text messaging, Google Play Store, and accessibility settings.',
+             'mobile', 'Video Tutorial', '30 min', 'https://edu.gcfglobal.org/en/androidbasics/', 'Beginner', true, 6),
+            ('Protecting Yourself Online',
+             'Understand common online threats like phishing and malware. Learn to create strong passwords, enable two-factor authentication, and recognize scams.',
+             'safety', 'PDF Handout', '15 min', 'https://www.digitallearn.org/courses/online-safety', 'Beginner', true, 7),
+            ('Privacy & Identity Theft Prevention',
+             'Practical steps to protect your personal information online, secure your accounts, and know what to do if your identity is compromised.',
+             'safety', 'Interactive Guide', '25 min', 'https://edu.gcfglobal.org/en/internetsafety/', 'Intermediate', true, 8),
+            ('Getting Started with Google Docs',
+             'Create, edit, format, and share documents online for free. Includes real-time collaboration and basic formatting techniques.',
+             'apps', 'Video Tutorial', '20 min', 'https://edu.gcfglobal.org/en/googledocuments/', 'Beginner', true, 9),
+            ('Introduction to Google Sheets',
+             'Learn spreadsheet basics including entering data, using simple formulas, sorting, filtering, and creating charts.',
+             'apps', 'Interactive Guide', '25 min', 'https://edu.gcfglobal.org/en/googlespreadsheets/', 'Intermediate', true, 10)
+        """))
 
     await session.flush()
     print("  Missing data seed complete.")
