@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MetisLib — Library Leave-Behind</title>
+  <style>
+    @page { size: letter; margin: 0.5in; }
+    @media print {
+      .page { page-break-after: always; }
+      .page:last-child { page-break-after: auto; }
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: #1a1714;
+      line-height: 1.5;
+    }
+    .page {
+      width: 7.5in; height: 10in;
+      padding: 0.25in;
+      display: flex; flex-direction: column;
+    }
+    h1 { font-size: 28px; margin-bottom: 8px; }
+    h2 { font-size: 20px; margin-bottom: 6px; }
+    h3 { font-size: 16px; margin-bottom: 4px; }
+    p, li { font-size: 13px; }
+    .tagline { font-size: 15px; color: #534AB7; margin-bottom: 16px; }
+    .highlight { background: #f5f0e8; padding: 12px; border-radius: 6px; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    th, td { padding: 6px 10px; text-align: left; border-bottom: 1px solid #ddd; }
+    th { background: #f5f0e8; font-weight: bold; }
+    .qr-section { text-align: center; margin-top: auto; padding-top: 16px; }
+    .qr-placeholder {
+      width: 120px; height: 120px;
+      border: 2px solid #1a1714;
+      margin: 0 auto 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: #666;
+    }
+    .cta { font-size: 16px; font-weight: bold; color: #0F6E56; }
+    .footer { font-size: 10px; color: #666; margin-top: auto; text-align: center; }
+  </style>
+</head>
+<body>
+
+<!-- FRONT -->
+<div class="page">
+  <h1>Your patrons are already reading indie authors.</h1>
+  <p class="tagline">Your catalog just cannot carry them yet.</p>
+
+  <p>BookTok authors. Royal Road serials. Self-published fiction. Your community is reading
+  this content right now, but the library ebook pipeline requires a publisher to get into your
+  catalog. No publisher means no ISBN, no MARC record, no library.</p>
+
+  <div class="highlight">
+    <h3>MetisLib Indie Vault</h3>
+    <p>Authors upload directly. Your staff reviews and approves. Patrons borrow for free or buy
+    permanent access. The author gets paid. Full MARC records generated automatically.
+    No vendor lock-in. No per-checkout fees.</p>
+  </div>
+
+  <p><strong>See it working right now.</strong> L30 is a complete library system running live at
+  <strong>l30.org</strong>. The library is fictional. The software is real. Explore the catalog,
+  browse indie ebooks, check the events calendar. Everything works.</p>
+
+  <div class="highlight">
+    <h3>What is included</h3>
+    <table>
+      <tr><td>Catalog with full-text search</td><td>Room and makerspace booking</td></tr>
+      <tr><td>Ebook lending (LCP encrypted)</td><td>Events and program registration</td></tr>
+      <tr><td>Indie author marketplace</td><td>Staff tools and analytics</td></tr>
+      <tr><td>OPDS feed for app integration</td><td>Multi-language support</td></tr>
+    </table>
+  </div>
+
+  <div class="qr-section">
+    <div class="qr-placeholder">[QR code to l30.org]</div>
+    <p class="cta">l30.org</p>
+    <p style="font-size: 11px;">Scan to explore the demo library</p>
+  </div>
+</div>
+
+<!-- BACK -->
+<div class="page">
+  <h2>The Founding Ten</h2>
+  <p>We are looking for 10 libraries to launch Indie Vault together.</p>
+
+  <table>
+    <tr><th>What you commit</th><th>What you get</th></tr>
+    <tr>
+      <td>$250 (from budget or Friends group)</td>
+      <td>$500 in your royalty pool (we match dollar-for-dollar)</td>
+    </tr>
+  </table>
+
+  <div class="highlight">
+    <h3>Your $500 royalty pool covers:</h3>
+    <p>2,000 patron borrows at $0.25 each. At 30 borrows/month, that lasts over 5 years.
+    Vault card sales ($20/book, 50/50 split) feed revenue back into the pool.
+    3 card sales replenish nearly 12% of your original commitment.</p>
+  </div>
+
+  <h3>How authors get paid</h3>
+  <table>
+    <tr><th>Channel</th><th>Author earns</th><th>Library earns</th></tr>
+    <tr><td>Library acquires title ($10/copy)</td><td>$8.00</td><td>Owns the copy</td></tr>
+    <tr><td>Patron borrows (free to patron)</td><td>$0.25</td><td>-</td></tr>
+    <tr><td>Patron buys Vault card ($20)</td><td>$9.65</td><td>$9.65</td></tr>
+  </table>
+
+  <h3>Timeline</h3>
+  <table>
+    <tr><td><strong>Week 1</strong></td><td>You say yes. We schedule onboarding.</td></tr>
+    <tr><td><strong>Week 2</strong></td><td>Your library is connected. Catalog is live. MARC import configured.</td></tr>
+    <tr><td><strong>Week 3</strong></td><td>Staff training (1 hour). Review workflow, curation tools.</td></tr>
+    <tr><td><strong>Week 4</strong></td><td>Coordinated launch with founding authors. Patrons can borrow and buy.</td></tr>
+  </table>
+
+  <div class="highlight">
+    <p><strong>No platform fees during the founding period.</strong> Priority onboarding.
+    Founding Library badge. Input on the roadmap. No patron data leaves your library.</p>
+  </div>
+
+  <div class="qr-section">
+    <div class="qr-placeholder">[QR code to l30.org/demo/founding-ten]</div>
+    <p class="cta">l30.org/demo/founding-ten</p>
+    <p style="font-size: 11px;">Full details and sign-up</p>
+  </div>
+
+  <div class="footer">
+    MetisLib is an open library ebook platform pursuing 501(c)(3) nonprofit status.<br>
+    Sponsored by Luminary Nerds. Contact: sam@metislib.org
+  </div>
+</div>
+
+</body>
+</html>
