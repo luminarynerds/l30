@@ -238,25 +238,25 @@ export default {
       const focusUtilities = {
         '.focus-ring': {
           '&:focus-visible': {
-            outline: '2px solid #C88080',
+            outline: '2px solid var(--focus-ring-color, #C88080)',
             'outline-offset': '2px',
           },
         },
         '.focus-ring-strong': {
           '&:focus-visible': {
-            outline: '3px solid #C88080',
+            outline: '3px solid var(--focus-ring-color, #C88080)',
             'outline-offset': '2px',
           },
         },
         '.focus-ring-inset': {
           '&:focus-visible': {
-            outline: '2px solid #C88080',
+            outline: '2px solid var(--focus-ring-color, #C88080)',
             'outline-offset': '-2px',
           },
         },
         '.focus-ring-dark': {
           '&:focus-visible': {
-            outline: '3px solid #C88080',
+            outline: '3px solid var(--focus-ring-color, #C88080)',
             'outline-offset': '2px',
           },
         },

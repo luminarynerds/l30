@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, CreditCard, Mail, AlertCircle, Shield, BookOpen } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
@@ -49,6 +49,15 @@ export default function LoginPage(): React.ReactElement {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
   const [magicLinkSent, setMagicLinkSent] = useState(false)
+
+  const errorRef = useRef<HTMLDivElement>(null)
+
+  // Focus the error summary when errors appear so screen readers announce it
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.focus()
+    }
+  }, [error])
 
   const [formData, setFormData] = useState({
     email: '',
@@ -358,10 +367,11 @@ export default function LoginPage(): React.ReactElement {
             {/* Error */}
             {error && (
               <div
+                ref={errorRef}
                 id="login-error"
+                tabIndex={-1}
                 className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg"
                 role="alert"
-                aria-live="polite"
               >
                 <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
               </div>

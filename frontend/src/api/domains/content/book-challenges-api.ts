@@ -448,7 +448,6 @@ export async function deleteChallenge(token: string, challengeId: number): Promi
 }
 
 export function getExportChallengesUrl(
-  _token: string,
   params: { status?: ChallengeStatus; outcome?: ChallengeOutcome } = {}
 ): string {
   let url = '/book-challenges/export?'

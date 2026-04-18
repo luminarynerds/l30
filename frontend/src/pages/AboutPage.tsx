@@ -240,7 +240,7 @@ export default function AboutPage(): React.ReactElement {
           </p>
 
           <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-6 border border-lsc-border dark:border-earth-500 mb-6">
-            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProblemWithTheOld')}</h4>
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('about.theProblemWithTheOld')}</h3>
             <div className="grid md:grid-cols-3 gap-6 text-sm">
               <div className="flex items-start gap-3">
                 <span className="text-amber-600 dark:text-amber-400 font-bold whitespace-nowrap">$40-65</span>
@@ -268,7 +268,7 @@ export default function AboutPage(): React.ReactElement {
             </div>
             <div className="space-y-4">
               <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-5 border border-lsc-border dark:border-earth-500">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whatWeReDoingInstead')}</h4>
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whatWeReDoingInstead')}</h3>
                 <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
                   <li className="flex gap-2">
                     <span className="text-lsc-orange font-bold">→</span>
@@ -293,7 +293,7 @@ export default function AboutPage(): React.ReactElement {
                 </ul>
               </div>
               <div className="bg-sage-50 dark:bg-sage-900/30 rounded-lg p-5 border border-sage-200 dark:border-sage-800">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whyPalaceProject')}</h4>
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('about.whyPalaceProject')}</h3>
                 <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
                   <li className="flex gap-2">
                     <span className="text-sage-600 dark:text-sage-400 font-bold">✓</span>
@@ -317,7 +317,7 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-5 border border-amber-200 dark:border-amber-800 mt-6">
-            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whyIndieAuthors')}</h4>
+            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('about.whyIndieAuthors')}</h3>
             <p className="text-sm text-earth-700 dark:text-earth-300 leading-relaxed">
               {t('about.whyIndieAuthorsText')}
             </p>

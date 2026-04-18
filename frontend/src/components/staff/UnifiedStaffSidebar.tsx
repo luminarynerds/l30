@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Shield, LayoutDashboard, ArrowRightLeft, Zap, Users, DoorOpen,
@@ -417,25 +417,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     )
   }
 
-  // Determine which category contains the active route
-  const activeGroupId = useMemo(() => {
-    for (const cat of filteredCategories) {
-      const items = cat.items || cat.subGroups?.flatMap(sg => sg.items) || []
-      if (items.some((item) => isActive(item.path))) {
-        return cat.id
-      }
-    }
-    return filteredCategories[0]?.id || 'dashboard'
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname, filteredCategories])
-
-  // Only one category expanded at a time
-  const [expandedId, setExpandedId] = useState<string>(activeGroupId)
-
-  // Keep active group expanded when route changes
-  useEffect(() => {
-    setExpandedId(activeGroupId)
-  }, [activeGroupId])
+  // Only one category expanded at a time — start collapsed, let user choose
+  const [expandedId, setExpandedId] = useState<string>('')
 
   const toggleCategory = (catId: string) => {
     setExpandedId((prev) => (prev === catId ? '' : catId))

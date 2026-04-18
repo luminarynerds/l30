@@ -602,6 +602,24 @@ textarea:focus-visible,
 }
 
 /* ============================================================================
+   WCAG 1.4.1: Inline text links must not rely on color alone.
+   Underline links inside text-content elements (p, li, td, etc.) by default.
+   :where() keeps specificity at 0 so Tailwind classes like no-underline win.
+   ============================================================================ */
+
+@layer base {
+  main :where(p, li, dd, td, th, blockquote, figcaption, label, span, dt) a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+  main :where(p, li, dd, td, th, blockquote, figcaption, label, span, dt) a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ============================================================================
    High contrast mode support
    ============================================================================ */
 
@@ -635,6 +653,16 @@ textarea:focus-visible,
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* In-app "Reduce Motion" toggle (mirrors @media prefers-reduced-motion) */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* ============================================================================
@@ -741,7 +769,7 @@ textarea:focus-visible,
 /* --- Ring colors --- */
 .ring-blue-500, .ring-blue-600, .ring-indigo-500,
 .ring-violet-400, .ring-violet-500, .ring-purple-500 {
-  --tw-ring-color: #C88080 !important;
+  --tw-ring-color: var(--focus-ring-color, #C88080) !important;
 }
 
 /* --- Focus ring colors --- */
@@ -749,7 +777,7 @@ textarea:focus-visible,
 .focus\:ring-violet-400:focus, .focus\:ring-violet-500:focus,
 .focus-visible\:ring-blue-500:focus-visible,
 .focus-visible\:ring-violet-400:focus-visible {
-  --tw-ring-color: #C88080 !important;
+  --tw-ring-color: var(--focus-ring-color, #C88080) !important;
 }
 
 /* --- Gradient stops --- */
@@ -849,6 +877,14 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
   }
 }
 
+/* In-app toggle mirror */
+.reduce-motion .scroll-reveal,
+.reduce-motion .scroll-reveal-stagger > * {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
 /* ============================================================================
    Gradient text — warm rose to sage
    ============================================================================ */
@@ -881,6 +917,11 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
   }
 }
 
+/* In-app toggle mirror */
+.reduce-motion .card-lift:hover {
+  transform: none;
+}
+
 /* ============================================================================
    Section divider — soft SVG-like curve via CSS
    ============================================================================ */
@@ -902,6 +943,11 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
   .section-curve::after {
     display: none;
   }
+}
+
+/* In-app toggle mirror */
+.reduce-motion .section-curve::after {
+  display: none;
 }
 
 /* ============================================================================

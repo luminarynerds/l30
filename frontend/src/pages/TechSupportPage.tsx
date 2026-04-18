@@ -17,7 +17,6 @@ import {
   BookOpen,
   Users,
   ArrowRight,
-  Scale,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { getUpcomingClasses, getTechHelpOptions, getQuickAccessSections, getTechResources, TechClass, TechHelpOption, QuickAccessSection, TechResource } from '@/api/tech-support-api'
@@ -235,20 +234,20 @@ export default function TechSupportPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                  <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
                   <input
                     type="text"
                     placeholder={t('placeholder.techSupport.searchTechResources')} aria-label={t('aria.techSupport.searchTechResources')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
             </div>
 
             {/* Categories */}
-            <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label={t('aria.legalResources.filterByTopic')}>
+            <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label={t('aria.techSupport.filterByCategory')}>
               {categories.map((cat) => (
                 <button
                   key={cat.id}
@@ -389,9 +388,9 @@ export default function TechSupportPage(): React.ReactElement {
                           </span>
                         </div>
                       </div>
-                      <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap">
+                      <Link to="/events" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap inline-block text-center">
                         Register
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 ))}
@@ -442,9 +441,15 @@ export default function TechSupportPage(): React.ReactElement {
                         </p>
                       )}
                     </div>
-                    <button className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors">
-                      {option.title === 'Tech Appointments' ? 'Book Appointment' : 'Learn More'}
-                    </button>
+                    {option.title === 'Tech Help Hotline' && option.phone ? (
+                      <a href={`tel:${option.phone.replace(/[^\d+]/g, '')}`} className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors block text-center">
+                        Call Now
+                      </a>
+                    ) : (
+                      <Link to={option.title === 'Tech Appointments' ? '/events' : '/guides'} className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors block text-center" aria-label={`Learn more about ${option.title}`}>
+                        {option.title === 'Tech Appointments' ? 'Book Appointment' : 'Learn More'}
+                      </Link>
+                    )}
                   </div>
                 ))}
               </div>
@@ -466,17 +471,47 @@ export default function TechSupportPage(): React.ReactElement {
           <h2 id="related-services-heading" className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4">
             Related Services
           </h2>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Link to="/legal/bankruptcy" className="block">
+          <div className="grid md:grid-cols-3 gap-4">
+            <Link to="/wifi" className="block">
               <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 hover:border-sage-400/60 dark:hover:border-sage-600/50 transition-colors">
                 <div className="flex items-start gap-4">
                   <div className="p-2 bg-sage-100 dark:bg-sage-900/30 rounded-lg flex-shrink-0">
-                    <Scale aria-hidden="true" className="w-5 h-5 text-sage-700 dark:text-sage-400" />
+                    <Wifi aria-hidden="true" className="w-5 h-5 text-sage-700 dark:text-sage-400" />
                   </div>
                   <div>
-                    <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">Bankruptcy Filing Search</h3>
+                    <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">Free WiFi & Internet Access</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                      Search recent federal bankruptcy filings for free. Powered by CourtListener and the RECAP Archive.
+                      Connect to free WiFi throughout the library. Get connection details, hotspot lending info, and more.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Link>
+            <Link to="/guides" className="block">
+              <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 hover:border-sage-400/60 dark:hover:border-sage-600/50 transition-colors">
+                <div className="flex items-start gap-4">
+                  <div className="p-2 bg-sage-100 dark:bg-sage-900/30 rounded-lg flex-shrink-0">
+                    <BookOpen aria-hidden="true" className="w-5 h-5 text-sage-700 dark:text-sage-400" />
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">Self-Service Tech Guides</h3>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      Step-by-step guides for passwords, printing, email setup, and common tech tasks.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Link>
+            <Link to="/digital" className="block">
+              <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 hover:border-sage-400/60 dark:hover:border-sage-600/50 transition-colors">
+                <div className="flex items-start gap-4">
+                  <div className="p-2 bg-sage-100 dark:bg-sage-900/30 rounded-lg flex-shrink-0">
+                    <Monitor aria-hidden="true" className="w-5 h-5 text-sage-700 dark:text-sage-400" />
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">Digital Resources & eBooks</h3>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      Access eBooks, databases, streaming services, and other digital resources with your library card.
                     </p>
                   </div>
                 </div>

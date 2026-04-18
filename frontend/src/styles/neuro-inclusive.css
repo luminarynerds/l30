@@ -613,6 +613,11 @@
   }
 }
 
+/* In-app toggle mirror */
+.reduce-motion .session-time-warning {
+  animation: none;
+}
+
 .dark .session-time-warning {
   background: linear-gradient(135deg, #78350f, #92400e);
   color: #fef3c7;

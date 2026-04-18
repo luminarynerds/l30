@@ -142,7 +142,7 @@ export default function CatalogPage(): React.ReactElement {
       />
 
       {/* Screen reader live region */}
-      <div role="status" aria-live="assertive" aria-atomic="true" className="sr-only">
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {isLoading
           ? t('catalog.loadingResults')
           : data && (activeQuery || hasActiveFilters)

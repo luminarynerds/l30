@@ -24,6 +24,9 @@ import {
 import StandardPageLayout from '@/components/StandardPageLayout'
 import api from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { US_STATES_MAP, normalizeStats } from '@/components/ban-tracker/ban-tracker-data'
+import type { BanStatsRaw, BanStats, MostBannedBook, LetterTemplate } from '@/components/ban-tracker/types'
 
 // ==================== TypeScript Interfaces ====================
 
@@ -43,66 +46,6 @@ interface CivicLookupResponse {
   officials: RepresentativeInfo[]
   error?: string
   not_configured?: boolean
-}
-
-interface LetterTemplate {
-  id: number
-  title: string
-  subject_line: string
-  body_template: string
-  target_level: 'federal' | 'state' | 'local' | 'any'
-}
-
-// ==================== Ban Tracker Interfaces ====================
-
-interface BanStatsRaw {
-  total_reports: number
-  total_states: number
-  total_catalog_matches?: number
-  total_has_in_cataloges?: number
-  by_state: Record<string, number>
-  by_type: Record<string, number>
-  by_reason: Record<string, number>
-}
-
-interface BanStatsNormalized {
-  total_reports: number
-  total_states: number
-  total_catalog_matches: number
-  by_state: { state: string; count: number }[]
-}
-
-interface MostBannedBook {
-  title: string
-  author: string
-  report_count: number
-  state_count: number
-  states?: string[]
-}
-
-function normalizeBanStats(raw: BanStatsRaw): BanStatsNormalized {
-  return {
-    total_reports: raw.total_reports ?? 0,
-    total_states: raw.total_states ?? 0,
-    total_catalog_matches: raw.total_catalog_matches ?? raw.total_has_in_cataloges ?? 0,
-    by_state: Object.entries(raw.by_state ?? {})
-      .map(([state, count]) => ({ state, count }))
-      .sort((a, b) => b.count - a.count),
-  }
-}
-
-const US_STATE_NAMES: Record<string, string> = {
-  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
-  CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia',
-  HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
-  KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland',
-  MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri',
-  MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
-  NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio',
-  OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina',
-  SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
-  VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
-  DC: 'District of Columbia',
 }
 
 // ==================== Static Data ====================
@@ -345,6 +288,8 @@ function RepLevelSection({
 
 export default function AdvocacyPage(): React.ReactElement {
   const { t } = useTranslation()
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const banTrackingEnabled = isFeatureEnabled('banned_books_tracking_enabled')
   const RESOURCES = getResources(t)
   // Section 1: Rep lookup state
   const [address, setAddress] = useState('')
@@ -353,7 +298,7 @@ export default function AdvocacyPage(): React.ReactElement {
   const [selectedRep, setSelectedRep] = useState<RepresentativeInfo | null>(null)
 
   // Ban tracker context state
-  const [banStats, setBanStats] = useState<BanStatsNormalized | null>(null)
+  const [banStats, setBanStats] = useState<BanStats | null>(null)
   const [mostBanned, setMostBanned] = useState<MostBannedBook[]>([])
   const [banDataLoading, setBanDataLoading] = useState(true)
 
@@ -363,15 +308,21 @@ export default function AdvocacyPage(): React.ReactElement {
   const [selectedTemplate, setSelectedTemplate] = useState<LetterTemplate | null>(null)
   const [letterBody, setLetterBody] = useState('')
 
-  // Load ban tracker context on mount
+  // Load ban tracker context on mount (only if feature enabled)
   useEffect(() => {
+    if (!banTrackingEnabled) {
+      setBanDataLoading(false)
+      return
+    }
     const loadBanData = async () => {
       try {
         const [statsRaw, banned] = await Promise.all([
           api.get('/api/v1/ban-tracker/public/stats'),
           api.get('/api/v1/ban-tracker/public/most-banned?limit=5'),
         ])
-        setBanStats(normalizeBanStats(statsRaw as BanStatsRaw))
+        const stats = normalizeStats(statsRaw as BanStatsRaw)
+        stats.by_state.sort((a, b) => b.count - a.count)
+        setBanStats(stats)
         setMostBanned(Array.isArray(banned) ? banned : [])
       } catch {
         // Ban data not available; sections will gracefully hide
@@ -380,7 +331,7 @@ export default function AdvocacyPage(): React.ReactElement {
       }
     }
     loadBanData()
-  }, [])
+  }, [banTrackingEnabled])
 
   // Load letter templates on mount
   useEffect(() => {
@@ -498,22 +449,24 @@ export default function AdvocacyPage(): React.ReactElement {
       </div>
 
       {/* Cross-link to ban tracker */}
-      <div className="flex items-center gap-2 -mt-4 mb-2">
-        <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <Link
-          to="/ban-tracker"
-          className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium flex items-center gap-1"
-        >
-          See what books are being banned
-          <ChevronRight className="w-4 h-4" aria-hidden="true" />
-          Book Ban Tracker
-        </Link>
-      </div>
+      {banTrackingEnabled && (
+        <div className="flex items-center gap-2 -mt-4 mb-2">
+          <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <Link
+            to="/ban-tracker"
+            className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium flex items-center gap-1"
+          >
+            See what books are being banned
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            Book Ban Tracker
+          </Link>
+        </div>
+      )}
 
       {/* ============================================================
           Ban Context: Impact Stats
       ============================================================ */}
-      {!banDataLoading && banStats && banStats.total_reports > 0 && (
+      {banTrackingEnabled && !banDataLoading && banStats && banStats.total_reports > 0 && (
         <section aria-labelledby="ban-stats-heading" className="mb-8">
           <div className="flex items-center gap-2 mb-4">
             <ShieldAlert className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
@@ -554,7 +507,7 @@ export default function AdvocacyPage(): React.ReactElement {
                 </div>
               </div>
               <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
-                {banStats.total_catalog_matches}
+                {banStats.total_has_in_cataloges}
               </div>
               <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">In Our Catalog</div>
             </div>
@@ -565,7 +518,7 @@ export default function AdvocacyPage(): React.ReactElement {
       {/* ============================================================
           Ban Context: Most Targeted Books
       ============================================================ */}
-      {!banDataLoading && mostBanned.length > 0 && (
+      {banTrackingEnabled && !banDataLoading && mostBanned.length > 0 && (
         <section aria-labelledby="most-targeted-heading" className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
@@ -616,7 +569,7 @@ export default function AdvocacyPage(): React.ReactElement {
       {/* ============================================================
           Ban Context: States with Most Bans
       ============================================================ */}
-      {!banDataLoading && banStats && banStats.by_state.length > 0 && (
+      {banTrackingEnabled && !banDataLoading && banStats && banStats.by_state.length > 0 && (
         <section aria-labelledby="state-bans-heading" className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
@@ -651,8 +604,8 @@ export default function AdvocacyPage(): React.ReactElement {
                     <span className="w-8 text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 text-right flex-shrink-0">
                       {entry.count}
                     </span>
-                    <span className="hidden sm:inline text-xs text-lsc-dark/40 dark:text-lsc-cream/60 w-28 truncate" title={US_STATE_NAMES[entry.state] ?? entry.state}>
-                      {US_STATE_NAMES[entry.state] ?? entry.state}
+                    <span className="hidden sm:inline text-xs text-lsc-dark/40 dark:text-lsc-cream/60 w-28 truncate" title={US_STATES_MAP[entry.state] ?? entry.state}>
+                      {US_STATES_MAP[entry.state] ?? entry.state}
                     </span>
                   </div>
                 )

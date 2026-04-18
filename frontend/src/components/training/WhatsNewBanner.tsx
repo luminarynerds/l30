@@ -173,6 +173,7 @@ export function WhatsNewBanner({
               <Link
                 to={announcement.linkUrl}
                 className="inline-flex items-center gap-1 mt-2 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                aria-label={announcement.linkText ? undefined : `Learn more about ${announcement.title}`}
               >
                 {announcement.linkText || 'Learn more'}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

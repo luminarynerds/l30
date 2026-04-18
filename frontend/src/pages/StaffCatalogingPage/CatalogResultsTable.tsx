@@ -1,6 +1,6 @@
 import React from "react"
 import { CatalogItem, CatalogSearchResult } from "../../api/catalog-api"
-import { Edit, Trash2, Loader2, ChevronLeft, ChevronRight, Package } from "lucide-react"
+import { Edit, Trash2, Loader2, ChevronLeft, ChevronRight, Package, Search } from "lucide-react"
 import { ITEM_TYPES, ITEM_STATUSES } from "./constants"
 
 interface CatalogResultsTableProps {
@@ -55,6 +55,7 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
             <tr>
               <th className="px-4 py-3 text-left w-10">
                 <input type="checkbox"
+                  aria-label="Select all items"
                   checked={searchResults?.items.length === selectedCount && selectedCount > 0}
                   onChange={(e) => {
                     if (e.target.checked && searchResults) {
@@ -77,12 +78,18 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
           <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
             {isSearching ? (
               <tr><td colSpan={7} className="px-4 py-12 text-center"><Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange mx-auto" /></td></tr>
-            ) : !searchResults || searchResults.items.length === 0 ? (
+            ) : !searchResults ? (
+              <tr><td colSpan={7} className="px-4 py-16 text-center">
+                <Search aria-hidden="true" className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">Search the catalog to get started</p>
+                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">Search by title, author, ISBN, or barcode</p>
+              </td></tr>
+            ) : searchResults.items.length === 0 ? (
               <tr><td colSpan={7} className="px-4 py-12 text-center text-lsc-dark/70 dark:text-lsc-cream/70">No items found</td></tr>
             ) : searchResults.items.map((item) => (
               <tr key={item.id} className={`hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 ${isSelected(item.id) ? 'bg-lsc-orange/5 dark:bg-lsc-orange/10' : ''}`}>
                 <td className="px-4 py-3">
-                  <input type="checkbox" checked={isSelected(item.id)} onChange={() => toggleSelection(item.id)}
+                  <input type="checkbox" aria-label={`Select ${item.title}`} checked={isSelected(item.id)} onChange={() => toggleSelection(item.id)}
                     className="rounded border-lsc-border dark:border-earth-700" />
                 </td>
                 <td className="px-4 py-3">
@@ -107,11 +114,11 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
                 <td className="px-4 py-3 font-mono text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.isbn || item.barcode || "-"}</td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    <button onClick={() => onEdit(item)} className="p-2 text-lsc-dark/70 hover:text-lsc-orange dark:text-lsc-cream/70 dark:hover:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl" title="Edit">
+                    <button onClick={() => onEdit(item)} aria-label={`Edit ${item.title}`} className="p-2 text-lsc-dark/70 hover:text-lsc-orange dark:text-lsc-cream/70 dark:hover:text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-xl">
                       <Edit aria-hidden="true" className="w-4 h-4" />
                     </button>
-                    <button onClick={() => onDelete(item)} className="p-2 text-lsc-dark/70 hover:text-red-600 dark:text-lsc-cream/70 dark:hover:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-xl" title="Delete">
-                      <Trash2 className="w-4 h-4" />
+                    <button onClick={() => onDelete(item)} aria-label={`Delete ${item.title}`} className="p-2 text-lsc-dark/70 hover:text-red-600 dark:text-lsc-cream/70 dark:hover:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-xl">
+                      <Trash2 aria-hidden="true" className="w-4 h-4" />
                     </button>
                   </div>
                 </td>
@@ -124,10 +131,10 @@ const CatalogResultsTable: React.FC<CatalogResultsTableProps> = ({
         <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Page {currentPage} of {searchResults.pages} ({searchResults.total} items)</p>
           <div className="flex items-center gap-2">
-            <button onClick={() => onPageChange(currentPage - 1)} disabled={currentPage <= 1} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
+            <button onClick={() => onPageChange(currentPage - 1)} disabled={currentPage <= 1} aria-label="Previous page" className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
               <ChevronLeft aria-hidden="true" className="w-5 h-5" />
             </button>
-            <button onClick={() => onPageChange(currentPage + 1)} disabled={currentPage >= searchResults.pages} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
+            <button onClick={() => onPageChange(currentPage + 1)} disabled={currentPage >= searchResults.pages} aria-label="Next page" className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 disabled:opacity-50 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg">
               <ChevronRight aria-hidden="true" className="w-5 h-5" />
             </button>
           </div>

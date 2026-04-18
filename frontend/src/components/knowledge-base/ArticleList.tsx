@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Eye, ThumbsUp, Bookmark } from 'lucide-react'
 import api from '../../api/api';
@@ -26,6 +26,8 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
   const [selectedArticle, setSelectedArticle] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('');
+  const hasInteracted = useRef(false);
+  const [announcement, setAnnouncement] = useState('');
 
   const { data: articles, isLoading, error } = useQuery<Article[]>({
     queryKey: ['articles', searchQuery, selectedCategory, selectedType],
@@ -46,6 +48,26 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
       }
     },
   });
+
+  // Track when user initiates a search or filter change
+  useEffect(() => {
+    if (searchQuery || selectedCategory || selectedType) {
+      hasInteracted.current = true;
+    }
+  }, [searchQuery, selectedCategory, selectedType]);
+
+  // Announce results to screen readers after data loads (only for user-initiated actions)
+  useEffect(() => {
+    if (!hasInteracted.current || isLoading) return;
+    if (!articles) return;
+
+    if (articles.length === 0) {
+      const suffix = searchQuery ? ` for "${searchQuery}"` : '';
+      setAnnouncement(`No articles found${suffix}`);
+    } else {
+      setAnnouncement(`${articles.length} ${articles.length === 1 ? 'article' : 'articles'} found`);
+    }
+  }, [articles, isLoading, searchQuery]);
 
   const categories = [
     'Circulation',
@@ -75,11 +97,15 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
   }
 
   return (
+    <>
+    <div aria-live="polite" aria-atomic="true" className="sr-only">
+      {announcement}
+    </div>
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
       {/* Sidebar Filters */}
       <div className="lg:col-span-1">
         <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 sticky top-20">
-          <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Filters</h3>
+          <h2 className="font-semibold text-earth-900 dark:text-earth-50 mb-4">Filters</h2>
 
           {/* Category Filter */}
           <div className="mb-6">
@@ -89,6 +115,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
             <select
               value={selectedCategory}
               onChange={e => setSelectedCategory(e.target.value)}
+              aria-label="Filter by category"
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
             >
               <option value="">All Categories</option>
@@ -106,6 +133,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
             <select
               value={selectedType}
               onChange={e => setSelectedType(e.target.value)}
+              aria-label="Filter by type"
               className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
             >
               <option value="">All Types</option>
@@ -158,9 +186,9 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
                       {article.category}
                     </span>
                   </div>
-                  <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 truncate" title={article.title}>
+                  <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50 mb-1 truncate" title={article.title}>
                     {article.title}
-                  </h3>
+                  </h2>
                   {article.description && (
                     <p className="text-earth-600 dark:text-earth-300 text-sm line-clamp-2" title={article.description}>
                       {article.description}
@@ -189,5 +217,6 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
         </div>
       </div>
     </div>
+    </>
   );
 }

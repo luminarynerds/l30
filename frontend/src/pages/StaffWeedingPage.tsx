@@ -9,7 +9,6 @@ import {
   ChevronDown, ChevronRight, Archive, TrendingUp, Filter, Zap
 } from "lucide-react"
 import toast from "react-hot-toast"
-import WorkflowNextStep from "../components/WorkflowNextStep"
 import type {
   WeedingCandidate, WeedingSummary, SectionPressure,
   DuplicateGroup, SupersededEdition,
@@ -820,15 +819,6 @@ export default function StaffWeedingPage(): React.ReactElement {
             </div>
           </div>
         </div>
-
-        <WorkflowNextStep
-          currentStage="Weeding"
-          nextStage="Selection"
-          hint="Weeded items free up budget for new acquisitions."
-          nextPath="/staff/acquisition"
-          prevStage="Inventory"
-          prevPath="/staff/inventory"
-        />
 
         {/* Tab Navigation */}
         <div className="flex gap-1 mb-6 bg-white dark:bg-earth-800 rounded-xl p-1 border border-earth-200 dark:border-earth-700 overflow-x-auto">
