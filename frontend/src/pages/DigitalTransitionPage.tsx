@@ -32,7 +32,7 @@ export default function DigitalTransitionPage(): React.ReactElement {
           Why We Made This Change
         </h2>
         <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-          The costs of commercial digital platforms were unsustainable and the value kept shrinking. Vendor consolidation meant rising prices and less control. Pay-per-use models made budgeting unpredictable. Rather than keep paying more for less, we reinvested those dollars in the Palace Project, our Indie Author program, and MakerSpace 3.0.
+          The costs of commercial digital platforms were unsustainable and the value kept shrinking. Vendor consolidation meant rising prices and less control. Pay-per-use models made budgeting unpredictable. Rather than keep paying more for less, we reinvested those dollars in MetisLibrary and MakerSpace 3.0.
         </p>
       </section>
 
@@ -45,7 +45,7 @@ export default function DigitalTransitionPage(): React.ReactElement {
           <div className="p-4 bg-lsc-white dark:bg-earth-800 rounded-xl">
             <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-2">Annual Savings</p>
             <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-              Commercial vendor platforms cost $38,000/year. Palace Project consortium fee is $4,200/year. Net savings: <strong>$33,800/year</strong> redirected to Indie Authors program, MakerSpace equipment, and programming.
+              Commercial vendor platforms cost $38,000/year. Palace Project consortium fee is $4,200/year. Net savings: <strong>$33,800/year</strong> redirected to MetisLibrary, MakerSpace equipment, and programming.
             </p>
           </div>
           <div className="p-4 bg-lsc-white dark:bg-earth-800 rounded-xl">
@@ -78,7 +78,7 @@ export default function DigitalTransitionPage(): React.ReactElement {
           <div className="p-4 bg-lsc-white dark:bg-earth-800 rounded-xl flex items-start gap-3">
             <div className="flex-1">
               <p><strong>Commercial eBook/audiobook platforms</strong></p>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">Replaced by <strong>Palace Project</strong> (open-source, library-built), <strong>Project Gutenberg</strong> (75,000+ free classics), and our <strong>Indie Authors</strong> catalog.</p>
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">Replaced by <strong>Palace Project</strong> (open-source, library-built), <strong>Project Gutenberg</strong> (75,000+ free classics), and our indie author catalog through MetisLibrary.</p>
             </div>
           </div>
           <div className="p-4 bg-lsc-white dark:bg-earth-800 rounded-xl flex items-start gap-3">

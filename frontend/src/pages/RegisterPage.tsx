@@ -89,6 +89,15 @@ export default function RegisterPage(): React.ReactElement {
   const [addressSuggestions, setAddressSuggestions] = useState<AddressSuggestion[]>([])
   const [showAddressSuggestions, setShowAddressSuggestions] = useState(false)
 
+  const errorRef = useRef<HTMLDivElement>(null)
+
+  // Focus the error summary when errors appear so screen readers announce it
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.focus()
+    }
+  }, [error])
+
   // Field refs for auto-focus on error
   const fieldRefs = {
     first_name: useRef<HTMLInputElement>(null),
@@ -764,9 +773,10 @@ export default function RegisterPage(): React.ReactElement {
               {/* Step 1 Error */}
               {error && (
                 <div
+                  ref={errorRef}
+                  tabIndex={-1}
                   className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg"
                   role="alert"
-                  aria-live="polite"
                 >
                   <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
                 </div>
@@ -922,10 +932,11 @@ export default function RegisterPage(): React.ReactElement {
               {/* Error */}
               {error && (
                 <div
+                  ref={errorRef}
                   id="register-error"
+                  tabIndex={-1}
                   className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg"
                   role="alert"
-                  aria-live="polite"
                 >
                   <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
                   {error.toLowerCase().includes('already exists') && (

@@ -262,6 +262,7 @@ export default function BannedBooksPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-sm text-lsc-orange hover:underline inline-flex items-center gap-1"
+                        aria-label={`Learn more about ${resource.title}`}
                       >
                         Learn more <ExternalLink className="w-3 h-3" />
                       </a>

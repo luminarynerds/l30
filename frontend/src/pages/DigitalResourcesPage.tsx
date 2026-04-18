@@ -4,14 +4,12 @@ import {
   Monitor, Newspaper, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
   Sparkles, Clock, Zap, ExternalLink, Shield,
-  Play, ClipboardCheck,
+  ClipboardCheck,
   ArrowRight, Library,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
 import StandardPageLayout from '@/components/StandardPageLayout'
-import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
-import { isStreamingEnabled } from '@/utils/streamingFeature'
 import { useTranslation } from '@/i18n'
 
 // Enhanced Resource interface with new fields for better user guidance
@@ -238,12 +236,9 @@ function ResourceCard({ resource, expanded, onToggle }: {
 
 export default function DigitalResourcesPage(): React.ReactElement {
   const { t } = useTranslation()
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['Metis Library']))
-  const { features } = useOrganizationFeatures()
-  const streamingEnabled = isStreamingEnabled(features)
-
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['MetisLibrary']))
   const useCaseGuide = useMemo(() => [
-    { need: t('digitalResources.useCaseGuide.sharedEbookLending'), service: 'Metis Library', note: t('digitalResources.useCaseGuide.multiLibraryIndieCatalog') },
+    { need: t('digitalResources.useCaseGuide.sharedEbookLending'), service: 'MetisLibrary', note: t('digitalResources.useCaseGuide.multiLibraryIndieCatalog') },
     { need: t('digitalResources.useCaseGuide.musicToKeep'), service: 'Freegal', note: t('digitalResources.useCaseGuide.fiveDownloadsWeekYoursForever') },
     { need: t('digitalResources.useCaseGuide.newspapersMagazines'), service: 'PressReader', note: t('digitalResources.useCaseGuide.sevenThousandPlusPublications') },
     { need: t('digitalResources.useCaseGuide.learnALanguage'), service: 'Mango Languages', note: t('digitalResources.useCaseGuide.seventyPlusLanguages') },
@@ -281,7 +276,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
   const startHereResources: Resource[] = useMemo(() => [
     {
-      name: 'Metis Library',
+      name: 'MetisLibrary',
       description: t('digitalResources.metisLibrary.description'),
       icon: Library,
       link: '/indie/discover',
@@ -301,7 +296,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       offlineAccess: true,
       downloadLimits: t('digitalResources.metisLibrary.downloadLimits'),
       usageGuide: {
-        service: 'Metis Library',
+        service: 'MetisLibrary',
         getStarted: [
           t('digitalResources.metisLibrary.guideStep1'),
           t('digitalResources.metisLibrary.guideStep2'),
@@ -401,10 +396,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       features: [t('digitalResources.ancestryLibrary.feature1'), t('digitalResources.ancestryLibrary.feature2'), t('digitalResources.ancestryLibrary.feature3'), t('digitalResources.ancestryLibrary.feature4'), t('digitalResources.ancestryLibrary.feature5')],
       offlineAccess: false,
       privacyPolicyUrl: 'https://www.ancestrylibrary.com/c/legal/privacystatement',
-      exitStrategy: {
+      usageGuide: {
         service: 'Ancestry Library Edition',
-        steps: ['This is an in-library service with no account', 'No cancellation needed', 'Simply use it during library hours'],
-        timeline: 'Available on library computers during all operating hours',
+        getStarted: ['Visit any library computer during operating hours', 'No account or library card needed for in-library use', 'Search records, save results to USB or email'],
+        dataRemoval: 'No account is created. Browser history is cleared when the session ends.',
       },
     },
   ], [t])
@@ -450,27 +445,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
           {t('digitalResources.useCaseGuide.noSingleVendorNote')}
         </p>
       </div>
-
-      {/* Streaming page link */}
-      {streamingEnabled && (
-        <Link
-          to="/streaming"
-          className="flex items-center gap-4 p-5 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 border border-purple-200 dark:border-purple-800 rounded-xl hover:shadow-md transition-shadow group"
-        >
-          <div className="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center flex-shrink-0">
-            <Play className="w-6 h-6 text-purple-600 dark:text-purple-400" aria-hidden="true" />
-          </div>
-          <div className="flex-1">
-            <span className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
-              {t('digitalResources.browseStreamNow')}
-            </span>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              {t('digitalResources.browseStreamNowDesc')}
-            </p>
-          </div>
-          <ArrowRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors flex-shrink-0" aria-hidden="true" />
-        </Link>
-      )}
 
       {/* Start Here */}
       <section aria-labelledby="essentials-heading">
@@ -613,7 +587,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
                 {'linkHref' in faq && faq.linkHref && (
                   <>
                     {' '}
-                    <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">
+                    <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium" aria-label={!(faq as any).linkText ? `Learn more about ${faq.question}` : undefined}>
                       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                       {(faq as any).linkText || t('digitalResources.learnMore')} &rarr;
                     </Link>

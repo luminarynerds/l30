@@ -350,6 +350,7 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
         role="dialog"
         aria-label={t('catalog.filters')}
         aria-hidden={!isDrawerOpen}
+        inert={!isDrawerOpen ? true : undefined}
       >
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-base font-bold text-lsc-dark dark:text-lsc-cream">

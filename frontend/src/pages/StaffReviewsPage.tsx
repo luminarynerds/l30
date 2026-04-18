@@ -120,6 +120,7 @@ export default function StaffReviewsPage() {
                       <Link
                         to={`/catalog/${review.catalog_item_id}`}
                         className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline ml-auto"
+                        aria-label={`Read more about ${review.title}`}
                       >
                         Read more
                       </Link>

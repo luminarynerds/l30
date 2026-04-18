@@ -281,10 +281,10 @@ export default function DatabasesPage(): React.ReactElement {
 
       {/* Help Section */}
       <div className="mt-12 bg-earth-50 dark:bg-earth-800/20 rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-200 flex items-center gap-2">
+        <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-200 flex items-center gap-2">
           <Info className="h-5 w-5" />
           Need Help?
-        </h3>
+        </h2>
         <div className="mt-3 text-earth-800 dark:text-lsc-orange-light/80 space-y-2">
           <p>
             <strong>From home:</strong> You'll need your library card number and

@@ -222,6 +222,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="terms" element={<TermsOfServicePage />} />
       <Route path="announcements" element={withFeature('notifications_enabled', <AnnouncementsPage />)} />
       <Route path="help" element={<KnowledgeBasePage />} />
+      <Route path="knowledge" element={<Navigate to="/help" replace />} />
       <Route path="knowledge-base" element={<KnowledgeBasePage />} />
       <Route path="strategic-plan" element={withFeature('strategic_planning_enabled', <StrategicPlanPage />)} />
       <Route path="get-help" element={<GetHelpPage />} />

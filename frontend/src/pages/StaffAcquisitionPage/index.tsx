@@ -5,7 +5,6 @@ import { AdminShell } from "../../components/shells/AdminShell"
 import { Loader2, DollarSign, Users, Search, Package, Calendar, FileText, LayoutDashboard } from "lucide-react"
 import toast from "react-hot-toast"
 import AcquisitionReleasesTab from "../../components/acquisition/AcquisitionReleasesTab"
-import WorkflowNextStep from "../../components/WorkflowNextStep"
 import { useTranslation} from "@/i18n"
 import { getOrderTemplates } from "@/api/order-templates-api"
 import { type Fund, type Vendor, type SelectionItem, type PurchaseOrder, type OrderTemplate, apiFetch, formatMoney, RELEASES_API } from "./types"
@@ -128,12 +127,6 @@ export default function StaffAcquisitionPage(): React.ReactElement {
 
   return (
     <AdminShell title="Acquisitions" subtitle={t('staffAcquisition.manageFundsVendorsAndPurchase')}>
-          <WorkflowNextStep
-            currentStage="Acquisition"
-            nextStage="Cataloging"
-            hint="Received items? Catalog them next."
-            nextPath="/staff/cataloging"
-          />
           <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700 overflow-x-auto">
             {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " + (activeTab === tab.id ? "border-earth-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}><tab.icon aria-hidden="true" className="w-4 h-4" />{tab.label}</button>))}
           </div>

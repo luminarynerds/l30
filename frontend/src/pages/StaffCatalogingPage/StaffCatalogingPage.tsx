@@ -1,7 +1,7 @@
 import { AdminShell } from '../../components/shells/AdminShell'
 import BulkOperationsPanel from "../../components/staff/BulkOperationsPanel"
-import WorkflowNextStep from "../../components/WorkflowNextStep"
-import { Search, Plus, Loader2, AlertTriangle, Trash2 } from "lucide-react"
+import { Search, Plus, Loader2 } from "lucide-react"
+import ConfirmDialog from '../../components/ConfirmDialog'
 import { useStaffCataloging } from "./useStaffCataloging"
 import CatalogResultsTable from "./CatalogResultsTable"
 import CatalogItemFormModal from "./CatalogItemFormModal"
@@ -21,15 +21,6 @@ export default function StaffCatalogingPage(): React.ReactElement {
               <Plus aria-hidden="true" className="w-4 h-4" />Add Item
             </button>
           </div>
-
-          <WorkflowNextStep
-            currentStage="Cataloging"
-            nextStage="Circulation"
-            hint="Cataloged items are ready for the shelves."
-            nextPath="/staff/circulation"
-            prevStage="Acquisitions"
-            prevPath="/staff/acquisition"
-          />
 
           {/* Search */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
@@ -103,32 +94,16 @@ export default function StaffCatalogingPage(): React.ReactElement {
       />
 
       {/* Delete Confirmation */}
-      {cataloging.deleteConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md p-6">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
-                <AlertTriangle aria-hidden="true" className="w-6 h-6 text-red-600 dark:text-red-400" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Delete Item</h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">Delete "{cataloging.deleteConfirm.title}"? This cannot be undone.</p>
-              </div>
-            </div>
-            <div className="flex justify-end gap-3 mt-6">
-              <button onClick={() => cataloging.setDeleteConfirm(null)}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium transition-colors">
-                Cancel
-              </button>
-              <button onClick={cataloging.handleDelete} disabled={cataloging.isDeleting}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-xl font-medium flex items-center gap-2 transition-colors">
-                {cataloging.isDeleting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={!!cataloging.deleteConfirm}
+        title="Delete Item"
+        message={`Delete "${cataloging.deleteConfirm?.title}"? This cannot be undone.`}
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={cataloging.handleDelete}
+        onCancel={() => cataloging.setDeleteConfirm(null)}
+        loading={cataloging.isDeleting}
+      />
 
       {/* Bulk Action Modal */}
       {cataloging.bulkModal && (

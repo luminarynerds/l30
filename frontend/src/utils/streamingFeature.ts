@@ -1,13 +1,22 @@
 export interface StreamingFeatureCarrier {
+  streaming_enabled?: boolean
   configuration?: Record<string, unknown> | null
 }
 
 /**
- * Streaming can be disabled via organization feature configuration without schema changes.
- * Supports either a top-level `streaming_enabled` flag or nested `streaming.enabled`.
+ * Check whether streaming is enabled. Checks the top-level boolean field first,
+ * then falls back to configuration.streaming_enabled or configuration.streaming.enabled.
  */
 export function isStreamingEnabled(features: StreamingFeatureCarrier | null): boolean {
-  const config = features?.configuration
+  if (!features) return true
+
+  // Check the direct boolean field from organization features
+  if (typeof features.streaming_enabled === 'boolean') {
+    return features.streaming_enabled
+  }
+
+  // Fall back to configuration blob
+  const config = features.configuration
   if (!config || typeof config !== 'object') return true
 
   const topLevel = config.streaming_enabled
