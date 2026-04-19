@@ -20,6 +20,7 @@ import { Card } from '@/components/ui/card'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyStateCard } from '@/components/ui/EmptyState'
 import { useTranslation} from '@/i18n'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { clean } from '@/lib/utils'
 import { t } from '@/i18n'
 
@@ -321,7 +322,7 @@ export function IndieAudiobookBorrowsPage() {
       queryClient.invalidateQueries({ queryKey: ['audiobooks-borrows'] })
     },
     onError: (error: Error) => {
-      toast.error(error.message || t('toast.indieAudiobookBorrows.failedToReturnAudiobook'))
+      toast.error(friendlyErrorMessage(error))
     },
   })
 
@@ -360,7 +361,7 @@ export function IndieAudiobookBorrowsPage() {
             <div>
               <h2 className="font-semibold text-red-800 dark:text-red-200">Error loading audiobooks</h2>
               <p className="text-sm text-red-700 dark:text-red-300 mt-1">
-                {error instanceof Error ? error.message : 'An unexpected error occurred'}
+                {friendlyErrorMessage(error)}
               </p>
             </div>
           </div>

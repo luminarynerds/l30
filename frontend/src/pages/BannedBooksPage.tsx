@@ -20,6 +20,7 @@ import {
   type ReconsiderationRequest,
 } from '../api/api'
 import { useTranslation} from '@/i18n'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 
 const INITIAL_FORM: ReconsiderationRequest = {
   title: '',
@@ -60,7 +61,7 @@ export default function BannedBooksPage() {
       setShowForm(false)
     },
     onError: (error: Error) => {
-      toast.error(error.message || t('toast.bannedBooks.failedToSubmitRequest'))
+      toast.error(friendlyErrorMessage(error))
     },
   })
 

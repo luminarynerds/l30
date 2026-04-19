@@ -3,8 +3,10 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 import { t } from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export default function WiFiPage() {
+  usePageTitle('Free WiFi', 'Connect to free high-speed WiFi at L/30 Library. Network name, password, and connection instructions.')
   const [showPassword, setShowPassword] = useState(false)
   const [copied, setCopied] = useState<string | null>(null)
 

@@ -6,6 +6,8 @@ import { useRoomBookings } from '../features/rooms/useRoomBookings'
 import type { Room, Booking } from '../features/rooms/useRoomBookings'
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 interface AvailabilitySlot {
   start_time: string
@@ -76,6 +78,7 @@ function canCancel(booking: Booking): boolean {
 }
 
 export default function RoomBookingPage() {
+  usePageTitle('Book a Room', 'Reserve meeting rooms and study spaces at L/30 Library. Free for community groups and individuals.')
   const { t } = useTranslation()
   const { rooms, bookings, loading: roomsLoading, error: roomsError, fetchRooms, fetchBookings, cancelBooking, checkInBooking } = useRoomBookings()
 
@@ -95,6 +98,7 @@ export default function RoomBookingPage() {
   const [availability, setAvailability] = useState<RoomAvailability | null>(null)
   const [loadingAvailability, setLoadingAvailability] = useState(false)
   const [availabilityError, setAvailabilityError] = useState<string | null>(null)
+  const [retryAvailabilityKey, setRetryAvailabilityKey] = useState(0)
 
   const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [checkingInId, setCheckingInId] = useState<number | null>(null)
@@ -138,7 +142,7 @@ export default function RoomBookingPage() {
         }
       } catch (err: unknown) {
         if (!cancelled) {
-          const errorMessage = err instanceof Error ? err.message : 'Failed to load availability'
+          const errorMessage = friendlyErrorMessage(err)
           setAvailabilityError(errorMessage)
           toast.error(errorMessage)
           setAvailability(null)
@@ -150,7 +154,7 @@ export default function RoomBookingPage() {
 
     loadAvailability()
     return () => { cancelled = true }
-  }, [selectedRoom, selectedDate])
+  }, [selectedRoom, selectedDate, retryAvailabilityKey])
 
   const selectedRoomData: Room | undefined = rooms.find(r => r.id === selectedRoom)
 
@@ -216,7 +220,7 @@ export default function RoomBookingPage() {
       await cancelBooking(bookingId)
       toast.success(t('toast.computers.reservationCancelled'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : t('toast.computers.failedToCancelReservation'))
+      toast.error(friendlyErrorMessage(err))
     } finally {
       setCancellingId(null)
     }
@@ -228,7 +232,7 @@ export default function RoomBookingPage() {
       await checkInBooking(bookingId)
       toast.success(t('toast.roomBooking.checkedInSuccessfully'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : t('toast.roomBooking.failedToCheckIn'))
+      toast.error(friendlyErrorMessage(err))
     } finally {
       setCheckingInId(null)
     }
@@ -458,9 +462,15 @@ export default function RoomBookingPage() {
             </div>
           )}
 
-          {roomsError && (
-            <div className="bg-red-50 dark:bg-red-950/20 rounded-xl p-4 border border-red-200 dark:border-red-900/30 mb-6">
-              <p className="text-red-700 dark:text-red-300">{roomsError}</p>
+          {roomsError && !roomsLoading && (
+            <div className="bg-red-50 dark:bg-red-950/20 rounded-xl p-4 border border-red-200 dark:border-red-900/30 mb-6 flex items-center justify-between">
+              <span className="text-red-700 dark:text-red-300 text-sm">{roomsError}</span>
+              <button
+                onClick={() => fetchRooms()}
+                className="text-sm font-medium text-lsc-orange hover:underline ml-4 shrink-0"
+              >
+                Try again
+              </button>
             </div>
           )}
 
@@ -592,10 +602,16 @@ export default function RoomBookingPage() {
                     <div className="bg-red-50 dark:bg-red-950/20 rounded-lg p-4 border border-red-200 dark:border-red-900/30">
                       <div className="flex gap-3">
                         <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-                        <div>
+                        <div className="flex-1">
                           <p className="text-sm text-red-700 dark:text-red-300 font-medium">Unable to load time slots</p>
                           <p className="text-sm text-red-600 dark:text-red-400 mt-1">{availabilityError}</p>
-                          <p className="text-xs text-red-600 dark:text-red-400 mt-2">Try selecting a different date or contact staff for assistance.</p>
+                          <button
+                            type="button"
+                            onClick={() => { setAvailabilityError(null); setRetryAvailabilityKey(k => k + 1) }}
+                            className="text-sm font-medium text-lsc-orange hover:underline mt-2"
+                          >
+                            Try again
+                          </button>
                         </div>
                       </div>
                     </div>

@@ -20,6 +20,7 @@ import {
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
 import { GIVING_EMAIL } from '@/constants/contact'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 interface DonationTier {
   name: string
@@ -36,6 +37,7 @@ interface ImpactArea {
 }
 
 export default function DonatePage(): React.ReactElement {
+  usePageTitle('Support Your Library', 'Support L/30 Library with a tax-deductible donation. Every gift helps us provide free access to books, programs, and technology.')
   const { t } = useTranslation()
 
   const donationTiers: DonationTier[] = useMemo(() => [

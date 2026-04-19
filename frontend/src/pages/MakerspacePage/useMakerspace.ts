@@ -8,6 +8,7 @@ import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../contexts/AuthContext'
 import { useTranslation } from '@/i18n'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 import toast from 'react-hot-toast'
 import {
   getResources,
@@ -131,7 +132,7 @@ export function useMakerspace() {
       setSelectedTime('')
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to create reservation')
+      toast.error(friendlyErrorMessage(error))
     },
   })
 
@@ -145,7 +146,7 @@ export function useMakerspace() {
       toast.success(t('makerspace.enrolledInCertificationSuccessfully'))
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to enroll in certification')
+      toast.error(friendlyErrorMessage(error))
     },
   })
 
@@ -173,7 +174,7 @@ export function useMakerspace() {
       setSelectedJobResource('')
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to submit job')
+      toast.error(friendlyErrorMessage(error))
     },
   })
 

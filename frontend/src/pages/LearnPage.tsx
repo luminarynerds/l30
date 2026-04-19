@@ -13,6 +13,7 @@ import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
 import type { EnrolledCourse, RecentlyViewedCourse, RecommendedCourse, LearningPath, LastLesson } from '../types/learning';
 import { getRecentlyViewed, getLastLesson } from '../services/learning-storage';
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export { addToRecentlyViewed, setLastLesson } from '../services/learning-storage';
 
@@ -45,6 +46,7 @@ const getMotivationalMessage = (completedLessons: number, _totalLessons: number,
 };
 
 export default function LearnPage() {
+  usePageTitle('Learning Center', 'Free courses, workshops, and learning paths at L/30 Library. From digital literacy to professional development.')
   const { t } = useTranslation()
   const { user, isAuthenticated } = useAuth();
   const { preferences } = usePreferences();

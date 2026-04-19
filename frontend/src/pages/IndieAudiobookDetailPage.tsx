@@ -18,6 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { IndieAuthorProfileCard } from '@/components/indie/IndieAuthorProfileCard'
 import { IndieRecommendationsSection } from '@/components/indie/IndieRecommendationsSection'
 import { formatDurationFriendly } from '@/api/indie-audiobook-api'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 
 export function IndieAudiobookDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -44,7 +45,7 @@ export function IndieAudiobookDetailPage() {
       setTimeout(() => navigate('/indie/audiobooks/my-borrows'), 1500)
     },
     onError: (error: Error) => {
-      toast.error(error.message || t('toast.indieAudiobookCatalog.failedToBorrowAudiobook'))
+      toast.error(friendlyErrorMessage(error))
     },
   })
 
@@ -56,7 +57,7 @@ export function IndieAudiobookDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['audiobook-detail', audiobook_id] })
     },
     onError: (error: Error) => {
-      toast.error(error.message || t('toast.indie.failedToJoinWaitlist'))
+      toast.error(friendlyErrorMessage(error))
     },
   })
 
@@ -92,7 +93,7 @@ export function IndieAudiobookDetailPage() {
             <div>
               <h2 className="font-semibold text-red-800 dark:text-red-200">Error loading audiobook</h2>
               <p className="text-sm text-red-700 dark:text-red-300 mt-1">
-                {error instanceof Error ? error.message : 'Audiobook not found'}
+                {friendlyErrorMessage(error)}
               </p>
               <Button
                 onClick={() => navigate('/indie/audiobooks')}

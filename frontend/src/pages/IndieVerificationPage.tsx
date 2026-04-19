@@ -32,6 +32,7 @@ import {
   type EvidenceStatus,
 } from '@/api/verification-api'
 import { useTranslation } from '@/i18n'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { clean } from '@/lib/utils'
 
 const LEVEL_NAMES = [
@@ -94,7 +95,7 @@ export default function IndieVerificationPage(): React.ReactElement {
       setMessage({ type: 'success', text: t('verification.evidenceSubmitted', 'Evidence submitted successfully.') })
       setTimeout(() => setMessage(null), 5000)
     },
-    onError: (err: Error) => setMessage({ type: 'error', text: err.message }),
+    onError: (err: Error) => setMessage({ type: 'error', text: friendlyErrorMessage(err) }),
   })
 
   const uploadMutation = useMutation({
@@ -107,7 +108,7 @@ export default function IndieVerificationPage(): React.ReactElement {
       setMessage({ type: 'success', text: t('verification.fileUploaded', 'File uploaded successfully.') })
       setTimeout(() => setMessage(null), 5000)
     },
-    onError: (err: Error) => setMessage({ type: 'error', text: err.message }),
+    onError: (err: Error) => setMessage({ type: 'error', text: friendlyErrorMessage(err) }),
   })
 
   const level = levelQuery.data ?? {
