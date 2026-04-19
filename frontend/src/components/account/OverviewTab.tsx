@@ -1,4 +1,4 @@
-import { Book, Clock, DollarSign, AlertCircle, Loader2, RefreshCw, BookMarked, BookOpen, ClipboardList, ChevronRight, MapPin } from 'lucide-react'
+import { Book, Clock, DollarSign, AlertCircle, Loader2, RefreshCw, BookMarked, BookOpen, ClipboardList, ChevronRight, MapPin, CheckCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
 import type { Checkout, Hold } from '../../services/api'
@@ -24,6 +24,12 @@ type UnifiedCheckoutItem =
   | { type: 'library'; data: Checkout }
   | { type: 'indie'; data: EbookBorrow }
 
+function getDaysUntilDue(dueDate: string): number {
+  const due = new Date(dueDate)
+  const now = new Date()
+  return Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+}
+
 interface OverviewTabProps {
   user: { first_name: string; onboarding_completed_at?: string | null }
   checkouts: Checkout[]
@@ -38,14 +44,16 @@ interface OverviewTabProps {
   eventsLoading: boolean
   onboardingStatus?: { preferred_genres?: string[] }
   onSetTab: (tab: string) => void
+  onRenew: (id: number) => void
+  renewingId: number | null
   formatDate: (dateStr: string) => string
   isOverdue: (dueDate: string) => boolean
 }
 
 export function OverviewTab({
   user,
-  checkouts,
-  indieBorrows,
+  checkouts: _checkouts,
+  indieBorrows: _indieBorrows,
   holds,
   finesSummary,
   myEvents,
@@ -56,10 +64,29 @@ export function OverviewTab({
   eventsLoading,
   onboardingStatus,
   onSetTab,
+  onRenew,
+  renewingId,
   formatDate,
   isOverdue,
 }: OverviewTabProps): React.ReactElement {
   const { t } = useTranslation()
+
+  const readyHolds = holds.filter(h => h.status === 'ready')
+  const pendingHolds = holds.filter(h => h.status === 'pending')
+  const outstandingFines = Number(finesSummary.total_outstanding ?? 0)
+
+  // Items due in the next 7 days (and overdue), sorted by urgency
+  const dueSoonItems = unifiedCheckouts
+    .filter(item => {
+      const dueDate = item.type === 'library' ? item.data.due_date : item.data.due_at
+      const days = getDaysUntilDue(dueDate)
+      return days <= 7
+    })
+    .sort((a, b) => {
+      const dateA = a.type === 'library' ? a.data.due_date : a.data.due_at
+      const dateB = b.type === 'library' ? b.data.due_date : b.data.due_at
+      return new Date(dateA).getTime() - new Date(dateB).getTime()
+    })
 
   return (
     <div>
@@ -116,36 +143,184 @@ export function OverviewTab({
 
       <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountOverview')}</h2>
 
+      {/* === ACTION DASHBOARD: 3 glanceable cards === */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <div className="bg-sage/10 dark:bg-sage/20 rounded-xl p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <Book className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.activeCheckouts')}</span>
+
+        {/* -- Items Due Soon Card -- */}
+        <div className={`rounded-xl border-2 p-4 ${
+          dueSoonItems.some(item => {
+            const d = item.type === 'library' ? item.data.due_date : item.data.due_at
+            return isOverdue(d)
+          })
+            ? 'border-red-300 dark:border-red-700 bg-red-50/50 dark:bg-red-900/10'
+            : dueSoonItems.length > 0
+              ? 'border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-900/10'
+              : 'border-sage/20 dark:border-earth-700 bg-sage/5 dark:bg-sage/10'
+        }`}>
+          <div className="flex items-center gap-2 mb-3">
+            <Book className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+            <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Items Due Soon</h3>
           </div>
-          <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-            {checkouts.filter(c => c.status === 'active' || c.status === 'overdue').length + indieBorrows.length}
-          </p>
+          {(checkoutsLoading && indieBorrowsLoading) ? (
+            <div role="status" className="flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <span className="sr-only">{t('account.loadingCheckouts')}</span>
+            </div>
+          ) : dueSoonItems.length === 0 ? (
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
+              <span className="text-sm text-green-700 dark:text-green-300">Nothing due in the next 7 days</span>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {dueSoonItems.slice(0, 4).map(item => {
+                const isLibrary = item.type === 'library'
+                const key = isLibrary ? `lib-${item.data.id}` : `indie-${item.data.id}`
+                const title = isLibrary ? item.data.item_title : item.data.ebook_title
+                const dueDate = isLibrary ? item.data.due_date : item.data.due_at
+                const days = getDaysUntilDue(dueDate)
+                const overdue = days < 0
+                const dueToday = days === 0
+                const dueTomorrow = days === 1
+
+                return (
+                  <div key={key} className="flex items-center justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={title ?? undefined}>
+                        {title}
+                      </p>
+                      <p className={`text-xs font-medium ${
+                        overdue ? 'text-red-600 dark:text-red-400' :
+                        (dueToday || dueTomorrow) ? 'text-amber-600 dark:text-amber-400' :
+                        'text-lsc-dark/60 dark:text-lsc-cream/60'
+                      }`}>
+                        {overdue ? 'Overdue' : dueToday ? 'Due today' : dueTomorrow ? 'Due tomorrow' : `Due ${formatDate(dueDate)}`}
+                      </p>
+                    </div>
+                    {isLibrary && (
+                      <button
+                        onClick={() => onRenew(item.data.id)}
+                        disabled={renewingId === item.data.id}
+                        className="flex-shrink-0 px-2.5 py-1 text-xs font-medium bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-1"
+                      >
+                        {renewingId === item.data.id ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <RefreshCw className="w-3 h-3" />
+                        )}
+                        {t('account.renew')}
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+              {dueSoonItems.length > 4 && (
+                <button
+                  onClick={() => onSetTab('checkouts')}
+                  className="text-xs text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                >
+                  +{dueSoonItems.length - 4} more...
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="bg-amber/10 dark:bg-amber-900/20 rounded-xl p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <Clock className="w-6 h-6 text-amber" />
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.activeHolds')}</span>
+        {/* -- Holds Ready Card -- */}
+        <div className={`rounded-xl border-2 p-4 ${
+          readyHolds.length > 0
+            ? 'border-green-300 dark:border-green-700 bg-green-50/50 dark:bg-green-900/10'
+            : 'border-sage/20 dark:border-earth-700 bg-sage/5 dark:bg-sage/10'
+        }`}>
+          <div className="flex items-center gap-2 mb-3">
+            <Clock className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+            <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Holds</h3>
           </div>
-          <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-            {holds.filter(h => h.status === 'pending' || h.status === 'ready').length}
-          </p>
+          {holdsLoading ? (
+            <div role="status" className="flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <span className="sr-only">{t('account.loadingHolds')}</span>
+            </div>
+          ) : readyHolds.length > 0 ? (
+            <div className="space-y-2">
+              {readyHolds.map(hold => (
+                <div key={hold.id} className="flex items-start gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={hold.item_title ?? undefined}>
+                      {hold.item_title}
+                    </p>
+                    <p className="text-xs text-green-700 dark:text-green-300">
+                      Ready for pickup
+                      {hold.expires_at && <span> - pick up by {formatDate(hold.expires_at)}</span>}
+                    </p>
+                  </div>
+                </div>
+              ))}
+              {pendingHolds.length > 0 && (
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  +{pendingHolds.length} pending {pendingHolds.length === 1 ? 'hold' : 'holds'}
+                </p>
+              )}
+              <button
+                onClick={() => onSetTab('holds')}
+                className="text-xs text-lsc-orange hover:text-lsc-orange/80 font-medium flex items-center gap-1"
+              >
+                View all holds <ChevronRight className="w-3 h-3" />
+              </button>
+            </div>
+          ) : pendingHolds.length > 0 ? (
+            <div>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                No holds ready for pickup
+              </p>
+              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                {pendingHolds.length} {pendingHolds.length === 1 ? 'hold' : 'holds'} waiting in queue
+              </p>
+              <button
+                onClick={() => onSetTab('holds')}
+                className="text-xs text-lsc-orange hover:text-lsc-orange/80 font-medium flex items-center gap-1 mt-2"
+              >
+                View holds <ChevronRight className="w-3 h-3" />
+              </button>
+            </div>
+          ) : (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noActiveHolds')}</p>
+          )}
         </div>
 
-        <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <DollarSign className="w-6 h-6 text-red-600 dark:text-red-400" />
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.outstandingFines')}</span>
+        {/* -- Fines/Fees Card -- */}
+        <div className={`rounded-xl border-2 p-4 ${
+          outstandingFines > 0
+            ? 'border-red-300 dark:border-red-700 bg-red-50/50 dark:bg-red-900/10'
+            : 'border-sage/20 dark:border-earth-700 bg-sage/5 dark:bg-sage/10'
+        }`}>
+          <div className="flex items-center gap-2 mb-3">
+            <DollarSign className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+            <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Fines & Fees</h3>
           </div>
-          <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">${Number(finesSummary.total_outstanding ?? 0).toFixed(2)}</p>
+          {outstandingFines > 0 ? (
+            <div>
+              <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                ${outstandingFines.toFixed(2)}
+              </p>
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                {finesSummary.outstanding_count} outstanding {finesSummary.outstanding_count === 1 ? 'fine' : 'fines'}
+              </p>
+              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                Pay at any branch or by phone
+              </p>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
+              <span className="text-sm text-green-700 dark:text-green-300">No outstanding fees</span>
+            </div>
+          )}
         </div>
       </div>
 
+      {/* === E-books quick link === */}
       <div className="mb-8">
         <button
           onClick={() => onSetTab('ebooks')}
@@ -160,6 +335,7 @@ export function OverviewTab({
         </button>
       </div>
 
+      {/* === Recent Checkouts (full list) === */}
       <div className="space-y-6">
         <div>
           <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('account.recentCheckouts')}</h3>

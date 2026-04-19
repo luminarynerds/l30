@@ -1,11 +1,11 @@
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import select
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.cache import invalidate_catalog_cache
-from ....core.database import get_db
+from ....core.database import AsyncSessionLocal, get_db
 from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
@@ -28,6 +28,31 @@ from .helpers import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+async def _fetch_cover_background(item_id: int, isbn: str | None, title: str, author: str | None, item_type: str):
+    """Background task: fetch cover for newly created catalog item."""
+    from ....services.cover_service import get_cover_url, get_music_cover_url, get_movie_cover_url
+    try:
+        cover_url = None
+        if item_type in ("book", "audiobook", "ebook"):
+            cover_url = await get_cover_url(isbn=isbn, title=title, author=author)
+        elif item_type in ("cd", "vinyl"):
+            cover_url = await get_music_cover_url(artist=author, album=title)
+        elif item_type in ("dvd", "bluray"):
+            cover_url = await get_movie_cover_url(title=title)
+        if cover_url:
+            async with AsyncSessionLocal() as db:
+                await db.execute(
+                    text("UPDATE catalog_items SET cover_url = :url WHERE id = :id AND (cover_url IS NULL OR cover_url = '')"),
+                    {"url": cover_url, "id": item_id},
+                )
+                await db.commit()
+                await invalidate_catalog_cache()
+            logger.info("Background cover fetch for item %d: %s", item_id, cover_url)
+    except Exception:
+        logger.exception("Background cover fetch failed for item %d", item_id)
+
 
 router = APIRouter()
 
@@ -169,6 +194,7 @@ async def bulk_update_catalog_items(
 @router.post("/", response_model=CatalogItemResponse, status_code=status.HTTP_201_CREATED)
 async def create_catalog_item(
     item_in: CatalogItemCreate,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
@@ -188,6 +214,13 @@ async def create_catalog_item(
         await db.rollback()
         logger.exception("Failed to create catalog item")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+
+    # Auto-fetch cover image in background if none set
+    if not item.cover_url:
+        item_type_val = item.item_type.value if hasattr(item.item_type, "value") else str(item.item_type)
+        background_tasks.add_task(
+            _fetch_cover_background, item.id, item.isbn, item.title, item.author or getattr(item, "artist", None), item_type_val,
+        )
 
     return item
 

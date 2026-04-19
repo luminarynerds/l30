@@ -112,7 +112,7 @@ const avatarColors = [
 function ShareButtons({ event }: { event: Event }) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { t: _t } = useTranslation()
-  const eventUrl = `${window.location.origin}/events?event=${event.id}`
+  const eventUrl = `${window.location.origin}/events/detail/${event.id}`
   const startDate = new Date(event.start_time)
   const formattedDate = startDate.toLocaleDateString('en-US', {
     month: 'short',
