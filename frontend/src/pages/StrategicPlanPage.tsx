@@ -294,7 +294,7 @@ export default function StrategicPlanPage() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-green-700 dark:text-green-300">{progress.on_track}</p>
-            <p className="text-sm text-green-600 dark:text-green-400">On Track</p>
+            <p className="text-sm text-green-800 dark:text-green-400">On Track</p>
           </div>
           <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{progress.completed}</p>
@@ -302,11 +302,11 @@ export default function StrategicPlanPage() {
           </div>
           <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">{progress.at_risk}</p>
-            <p className="text-sm text-yellow-600 dark:text-yellow-400">At Risk</p>
+            <p className="text-sm text-yellow-800 dark:text-yellow-400">At Risk</p>
           </div>
           <div className="bg-red-50 dark:bg-red-900/20 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-red-700 dark:text-red-300">{progress.delayed}</p>
-            <p className="text-sm text-red-600 dark:text-red-400">Delayed</p>
+            <p className="text-sm text-red-800 dark:text-red-400">Delayed</p>
           </div>
           <div className="bg-earth-50 dark:bg-earth-900/20 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-earth-700 dark:text-earth-300">{progress.not_started}</p>

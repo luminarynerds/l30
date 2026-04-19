@@ -139,7 +139,7 @@ export default function OurStoryPage() {
               </p>
             )}
             {data.plan_period && (
-              <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 backdrop-blur rounded-full text-lsc-cream">
+              <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 backdrop-blur rounded-full text-lsc-dark dark:text-lsc-cream">
                 <Calendar className="h-5 w-5" />
                 <span>Strategic Plan {data.plan_period}</span>
               </div>
@@ -183,7 +183,7 @@ export default function OurStoryPage() {
                     <div className="w-12 h-12 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center mb-4">
                       <IconComponent className="h-6 w-6 text-lsc-orange dark:text-lsc-orange" aria-hidden="true" />
                     </div>
-                    <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-dark dark:text-lsc-cream">
                       {value}
                     </h3>
                   </div>

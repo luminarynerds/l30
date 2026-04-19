@@ -8,7 +8,7 @@ export default function DemoBanner() {
   if (dismissed) return null
 
   return (
-    <div className="bg-[#F5E0E0] dark:bg-[#3D2A2A] border-b border-[#C88080]/20">
+    <div className="bg-[#F5E0E0] dark:bg-[#3D2A2A] border-b border-[#8B5E5E]/20">
       <div className="max-w-7xl mx-auto px-4 py-3">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
@@ -21,14 +21,14 @@ export default function DemoBanner() {
             <div className="flex flex-wrap gap-2">
               <Link
                 to="/catalog"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C88080] hover:text-[#B87070] bg-white dark:bg-earth-800 border border-[#C88080]/30 rounded-lg px-3 py-1.5 transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#8B5E5E] hover:text-[#6E4A4A] bg-white dark:bg-earth-800 border border-[#8B5E5E]/30 rounded-lg px-3 py-1.5 transition-colors"
               >
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                 Explore as a patron
               </Link>
               <Link
                 to="/demo/dashboard"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-white bg-[#C88080] hover:bg-[#B87070] rounded-lg px-3 py-1.5 transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-white bg-[#8B5E5E] hover:bg-[#6E4A4A] rounded-lg px-3 py-1.5 transition-colors"
               >
                 <Users className="w-3.5 h-3.5" aria-hidden="true" />
                 I'm a library director

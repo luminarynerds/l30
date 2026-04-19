@@ -58,8 +58,6 @@ export default function ProgramCard({
           onClick?.()
         }
       }}
-      role="button"
-      tabIndex={0}
     >
       <div className="space-y-3">
         {/* Featured badge */}
