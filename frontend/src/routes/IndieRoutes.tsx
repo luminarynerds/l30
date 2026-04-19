@@ -88,6 +88,7 @@ export default function IndieRoutes(): React.ReactElement {
   return (
     <Routes>
       <Route index element={<IndieCatalogPage />} />
+      <Route path="catalog" element={<IndieCatalogPage />} />
       <Route path="discover" element={<IndieDiscoverPage />} />
       <Route path="feed" element={<IndieFeedPage />} />
       <Route path="my-borrows" element={<RequireAuth><IndieMyBorrowsPage /></RequireAuth>} />

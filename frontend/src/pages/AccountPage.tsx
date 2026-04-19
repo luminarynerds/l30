@@ -518,6 +518,8 @@ export default function AccountPage(): React.ReactElement {
                   onSetTab={(tab) => setActiveTab(tab as AccountTab)}
                   formatDate={formatDate}
                   isOverdue={isOverdue}
+                  onRenew={handleRenew}
+                  renewingId={renewingId}
                 />
               )}
 

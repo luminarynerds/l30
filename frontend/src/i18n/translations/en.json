@@ -2234,6 +2234,11 @@
       "checkedOutToday": "items checked out today",
       "hoursAndLocation": "Hours & Locations"
     },
+    "visitUs": {
+      "title": "Visit Us",
+      "today": "Today",
+      "closedToday": "Closed today"
+    },
     "whatsHappening": {
       "title": "What's Happening This Week",
       "viewAll": "View all events"

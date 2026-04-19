@@ -2199,6 +2199,11 @@
       "opensAt": "Opens at {time}",
       "checkedOutToday": "items checked out today",
       "hoursAndLocation": "Hours & Locations"
+    },
+    "visitUs": {
+      "title": "Visit Us",
+      "today": "Today",
+      "closedToday": "Closed today"
     }
   },
   "getStarted": {

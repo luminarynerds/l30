@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
 import { searchCatalog } from '@/api/catalog-api'
 import { getAnnouncements } from '@/api/announcements-api'
-import { getIsOpen } from '@/api/domains/content/homepage-content-api'
+import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
+import { listBranches, formatBranchAddress } from '@/api/branch-api'
 import {
   BookOpen, Heart, Search as SearchIcon, HelpCircle,
   AlertCircle, Info, X,
@@ -27,6 +28,15 @@ const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
 const ActionGrid = lazy(() => import('@/components/ActionGrid'))
 
 
+
+function formatTo12Hour(time: string): string {
+  const parts = time.split(':').map(Number)
+  const h = parts[0] ?? 0
+  const m = parts[1] ?? 0
+  const suffix = h >= 12 ? 'PM' : 'AM'
+  const hour12 = h % 12 || 12
+  return m === 0 ? `${hour12} ${suffix}` : `${hour12}:${String(m).padStart(2, '0')} ${suffix}`
+}
 
 const LIBRARY_QUOTES = [
   { text: "Nah, who gave yall a whole building full of free books? That is wild.", author: "Druski" },
@@ -89,6 +99,23 @@ export default function HomePage(): React.ReactElement {
     enabled: !isEssentialsMode,
   })
 
+  // Fetch main branch for contact info (Visit Us card)
+  const { data: branches } = useQuery({
+    queryKey: ['branches-main'],
+    queryFn: () => listBranches({ active_only: true }),
+    staleTime: 300_000,
+    enabled: !isEssentialsMode,
+  })
+  const mainBranch = branches?.find((b) => b.branch_type === 'main') ?? branches?.[0]
+
+  // Fetch weekly hours for today's schedule
+  const { data: libraryHours } = useQuery({
+    queryKey: ['library-hours-weekly'],
+    queryFn: getLibraryHours,
+    staleTime: 300_000,
+    enabled: !isEssentialsMode,
+  })
+
   // Fetch published announcements for banner
   const { data: announcementsData } = useQuery({
     queryKey: ['announcements-homepage'],
@@ -117,6 +144,16 @@ export default function HomePage(): React.ReactElement {
       </Suspense>
     )
   }
+
+  // Derive today's hours label from weekly schedule
+  const todayHoursLabel = (() => {
+    if (!libraryHours?.weekly) return null
+    const dayIndex = new Date().getDay()
+    const today = libraryHours.weekly.find((d) => d.day_of_week === dayIndex)
+    if (!today || today.is_closed) return t('home.visitUs.closedToday')
+    if (!today.open_time || !today.close_time) return null
+    return `${t('home.visitUs.today')}: ${formatTo12Hour(today.open_time)} \u2013 ${formatTo12Hour(today.close_time)}`
+  })()
 
   const upcomingEvent = eventsData?.data?.[0]
 
@@ -212,6 +249,78 @@ export default function HomePage(): React.ReactElement {
           start_time: upcomingEvent.start_time,
         } } : {})}
       />
+
+      {/* Visit Us — compact contact card */}
+      {mainBranch && (
+        <section
+          aria-label={t('home.visitUs.title')}
+          className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+        >
+          <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+            {t('home.visitUs.title')}
+          </h2>
+          <div className="space-y-2.5">
+            {/* Open/Closed status with today's hours */}
+            <div className="flex items-start gap-2.5">
+              <Clock className="w-4 h-4 mt-0.5 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+              <div className="text-sm">
+                <span className="inline-flex items-center gap-1.5">
+                  {openStatus?.is_open ? (
+                    <>
+                      <span className="w-2 h-2 rounded-full bg-forest-500 motion-safe:animate-pulse" aria-hidden="true" />
+                      <span className="font-medium text-forest-800 dark:text-forest-400">
+                        {openStatus.closes_at
+                          ? t('home.heartbeat.openUntil', { time: formatTo12Hour(openStatus.closes_at) })
+                          : t('home.heartbeat.open')}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" />
+                      <span className="font-medium text-amber-600 dark:text-amber-400">
+                        {openStatus?.opens_at
+                          ? t('home.heartbeat.opensAt', { time: formatTo12Hour(openStatus.opens_at) })
+                          : t('home.heartbeat.closed')}
+                      </span>
+                    </>
+                  )}
+                </span>
+                {todayHoursLabel && (
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{todayHoursLabel}</p>
+                )}
+              </div>
+            </div>
+
+            {/* Address */}
+            {mainBranch.address_line1 && (
+              <div className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 mt-0.5 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatBranchAddress(mainBranch))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                >
+                  {formatBranchAddress(mainBranch)}
+                </a>
+              </div>
+            )}
+
+            {/* Phone */}
+            {mainBranch.phone && (
+              <div className="flex items-start gap-2.5">
+                <Phone className="w-4 h-4 mt-0.5 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                <a
+                  href={`tel:${mainBranch.phone.replace(/[^\d+]/g, '')}`}
+                  className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                >
+                  {mainBranch.phone}
+                </a>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* What's Happening This Week — upcoming events grid */}
       {!eventsLoading && eventsData?.data && eventsData.data.length > 0 && (
