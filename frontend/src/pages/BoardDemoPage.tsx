@@ -1,5 +1,4 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   BookOpen, ChevronRight, ChevronLeft,

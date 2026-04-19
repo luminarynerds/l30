@@ -266,7 +266,7 @@ export default function AdminZ3950SettingsPage() {
                     {source.host}:{source.port}/{source.database_name}
                   </p>
                   {source.sru_url && (
-                    <p className="text-xs text-earth-600 dark:text-earth-500 mt-1 truncate max-w-lg">
+                    <p className="text-xs text-earth-600 dark:text-earth-600 mt-1 truncate max-w-lg">
                       SRU: {source.sru_url}
                     </p>
                   )}

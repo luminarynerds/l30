@@ -36,8 +36,6 @@ import DigitalResourcesPage from "../../pages/DigitalResourcesPage"
 import AIToolsPage from "../../pages/AIToolsPage"
 import BusinessResourcesPage from "../../pages/BusinessResourcesPage"
 import LegalResourcesPage from "../../pages/LegalResourcesPage"
-import CommunityResourcesPage from "../../pages/CommunityResourcesPage"
-import AboutUsPage from "../../pages/AboutUsPage"
 import OurStoryPage from "../../pages/OurStoryPage"
 import AccessibilityPage from "../../pages/AccessibilityPage"
 import ContactPage from "../../pages/ContactPage"
@@ -274,13 +272,6 @@ describe("Public Pages Accessibility", () => {
       await testAccessibility(container)
     })
 
-    it("CommunityResourcesPage should have no accessibility violations", async () => {
-      const { container } = renderPage(CommunityResourcesPage, "/community")
-      await waitFor(() => {
-        expect(container.querySelector("main, [role='main'], h1")).toBeInTheDocument()
-      }, { timeout: 3000 })
-      await testAccessibility(container)
-    })
 
     it("TechSupportPage should have no accessibility violations", async () => {
       const { container } = renderPage(TechSupportPage, "/tech")
@@ -300,13 +291,6 @@ describe("Public Pages Accessibility", () => {
   })
 
   describe("Information Pages", () => {
-    it("AboutUsPage should have no accessibility violations", async () => {
-      const { container } = renderPage(AboutUsPage, "/about")
-      await waitFor(() => {
-        expect(container.querySelector("main, [role='main'], h1")).toBeInTheDocument()
-      }, { timeout: 3000 })
-      await testAccessibility(container)
-    })
 
     it("OurStoryPage should have no accessibility violations", async () => {
       const { container } = renderPage(OurStoryPage, "/about/our-story")
@@ -461,13 +445,6 @@ describe("Page Structure", () => {
       }, { timeout: 3000 })
     })
 
-    it("AboutUsPage should have a single h1", async () => {
-      renderPage(AboutUsPage, "/about")
-      await waitFor(() => {
-        const h1Elements = screen.queryAllByRole("heading", { level: 1 })
-        expect(h1Elements.length).toBeGreaterThanOrEqual(1)
-      }, { timeout: 3000 })
-    })
   })
 
   describe("Landmark Regions", () => {

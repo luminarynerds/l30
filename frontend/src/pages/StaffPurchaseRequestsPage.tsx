@@ -360,14 +360,14 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
             </div>
           ) : requests.length === 0 ? (
             <div className="text-center py-12 text-earth-600 dark:text-earth-300">
-              <BookOpen className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-500 mb-3" />
+              <BookOpen className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-600 mb-3" />
               <p>{t('staffPurchaseRequests.noPurchaseRequestsFound')}</p>
             </div>
           ) : (
             <div className="space-y-3">
               {/* Select all */}
               <div className="flex items-center gap-2 px-4 py-2">
-                <button onClick={toggleSelectAll} className="text-earth-600 dark:text-earth-500 hover:text-earth-600 dark:hover:text-earth-300">
+                <button onClick={toggleSelectAll} className="text-earth-600 dark:text-earth-600 hover:text-earth-600 dark:hover:text-earth-300">
                   {selected.size === requests.length
                     ? <CheckSquare className="w-5 h-5 text-brand-600" />
                     : <Square className="w-5 h-5" />
@@ -386,7 +386,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                   }`}
                 >
                   <div className="flex items-start gap-3">
-                    <button onClick={() => toggleSelect(req.id)} className="mt-1 text-earth-600 dark:text-earth-500 hover:text-earth-600 dark:hover:text-earth-300">
+                    <button onClick={() => toggleSelect(req.id)} className="mt-1 text-earth-600 dark:text-earth-600 hover:text-earth-600 dark:hover:text-earth-300">
                       {selected.has(req.id)
                         ? <CheckSquare className="w-5 h-5 text-brand-600" />
                         : <Square className="w-5 h-5" />

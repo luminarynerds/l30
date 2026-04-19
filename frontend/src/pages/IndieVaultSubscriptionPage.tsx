@@ -226,7 +226,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
                   : 'border-earth-200 dark:border-earth-700 bg-white/50 dark:bg-earth-800/30 hover:border-earth-300 dark:hover:border-earth-600'
               }`}
             >
-              <lane.icon className={`w-6 h-6 mb-3 ${activeLane === lane.id ? 'text-lsc-orange' : 'text-earth-600 dark:text-earth-500'}`} />
+              <lane.icon className={`w-6 h-6 mb-3 ${activeLane === lane.id ? 'text-lsc-orange' : 'text-earth-600 dark:text-earth-600'}`} />
               <p className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">{lane.label}</p>
               <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{lane.sublabel}</p>
             </button>

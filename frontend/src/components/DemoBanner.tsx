@@ -37,7 +37,7 @@ export default function DemoBanner() {
           </div>
           <button
             onClick={() => setDismissed(true)}
-            className="flex-shrink-0 p-1.5 rounded-lg text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+            className="flex-shrink-0 p-1.5 rounded-lg text-earth-600 hover:text-earth-700 dark:hover:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
             aria-label="Dismiss demo banner"
           >
             <X className="w-4 h-4" />

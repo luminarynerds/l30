@@ -121,7 +121,7 @@ export function SessionsTab({
         </>
       ) : (
         <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-          <CalendarCheck size={40} className="mx-auto text-earth-600 dark:text-earth-500 mb-3" />
+          <CalendarCheck size={40} className="mx-auto text-earth-600 dark:text-earth-600 mb-3" />
           <p className="text-gray-500 dark:text-gray-400">{t('attendanceTracking.noAttendanceSessionsYet')}</p>
           <button
             onClick={onCreateSession}

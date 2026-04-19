@@ -343,7 +343,7 @@ export function FederatedSearchBox({
                         <Clock className="w-3 h-3 inline-block mr-1.5 -mt-0.5" aria-hidden="true" />
                         Recent Searches
                       </span>
-                      <span className="normal-case font-normal text-earth-600 dark:text-earth-500" title="Search history is stored only in your browser and never sent to our servers">
+                      <span className="normal-case font-normal text-earth-600 dark:text-earth-600" title="Search history is stored only in your browser and never sent to our servers">
                         Stored locally
                       </span>
                     </div>

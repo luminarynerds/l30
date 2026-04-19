@@ -97,9 +97,12 @@ export default function CatalogSearchBar({
     setSurpriseLoading(true)
     setSurpriseError(null)
     try {
-      const itemType = searchParams.get('item_type') || undefined
-      const status = searchParams.get('status') || undefined
-      const result = await getRandomItem({ item_type: itemType, status })
+      const itemType = searchParams.get('item_type')
+      const statusParam = searchParams.get('status')
+      const result = await getRandomItem({
+        ...(itemType && { item_type: itemType }),
+        ...(statusParam && { status: statusParam }),
+      })
       if (result.item) {
         navigate(`/catalog/${result.item.id}`)
       } else {

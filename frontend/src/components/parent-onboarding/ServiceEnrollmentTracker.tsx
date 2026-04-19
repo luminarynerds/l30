@@ -105,7 +105,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                       className={`w-8 h-8 rounded-full flex items-center justify-center ${
                         isReached
                           ? 'bg-earth-300 dark:bg-earth-600 text-earth-600 dark:text-earth-300'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-500'
+                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-600'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -158,7 +158,7 @@ export default function ServiceEnrollmentTracker({ enrollment }: ServiceEnrollme
                         ? 'bg-green-500 text-white'
                         : isCurrent
                           ? 'bg-lsc-orange text-white ring-2 ring-lsc-orange/30'
-                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-500'
+                          : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-600'
                     }`}
                   >
                     {isCompleted ? (

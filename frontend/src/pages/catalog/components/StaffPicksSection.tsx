@@ -36,8 +36,9 @@ interface StaffPicksSectionProps {
 
 async function getFirstActiveStaffPicksList(): Promise<StaffPicksList | null> {
   const lists = await fetchApi<Array<{ id: number; title: string; is_active: boolean; display_order: number; created_by_id: number; items_count: number; description: string | null }>>('/staff/picks/public/lists?limit=1')
-  if (!lists || lists.length === 0) return null
-  return await fetchApi<StaffPicksList>(`/staff/picks/public/${lists[0].id}`)
+  const first = lists?.[0]
+  if (!first) return null
+  return await fetchApi<StaffPicksList>(`/staff/picks/public/${first.id}`)
 }
 
 export default function StaffPicksSection({ showImages }: StaffPicksSectionProps) {

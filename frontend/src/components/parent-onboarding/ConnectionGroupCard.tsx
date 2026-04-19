@@ -124,7 +124,7 @@ export default function ConnectionGroupCard({ group, onJoin }: ConnectionGroupCa
           onClick={() => onJoin(group.id)}
           className={`w-full py-2 rounded-lg text-sm font-medium transition-colors ${
             isFull || !group.is_active
-              ? 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-500 cursor-not-allowed'
+              ? 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-600 cursor-not-allowed'
               : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
           }`}
         >

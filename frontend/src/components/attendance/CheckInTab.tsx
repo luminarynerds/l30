@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -111,7 +110,7 @@ export function CheckInTab({
   if (!selectedSessionId) {
     return (
       <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-        <UserCheck size={40} className="mx-auto text-earth-600 dark:text-earth-500 mb-3" />
+        <UserCheck size={40} className="mx-auto text-earth-600 dark:text-earth-600 mb-3" />
         <p className="text-earth-600 dark:text-earth-300">{t('attendanceTracking.selectASessionFromThe')}</p>
       </div>
     )
@@ -329,7 +328,7 @@ export function CheckInTab({
         </h3>
         {checkInsLoading ? (
           <div className="flex justify-center py-4">
-            <Loader2 className="animate-spin text-earth-600 dark:text-earth-500" size={20} />
+            <Loader2 className="animate-spin text-earth-600 dark:text-earth-600" size={20} />
           </div>
         ) : checkIns && checkIns.length > 0 ? (
           <div className="overflow-x-auto">

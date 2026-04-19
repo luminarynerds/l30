@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * BibframeWorkDetail Component
  *
@@ -315,6 +314,9 @@ export default function BibframeWorkDetail({
                  
                 <div
                   key={instance.id}
+                  tabIndex={onInstanceClick ? 0 : undefined}
+                  role={onInstanceClick ? "button" : undefined}
+                  onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onInstanceClick?.(instance); } }}
                   onClick={() => onInstanceClick?.(instance)}
                   className={`p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-orange/50 transition-colors ${
                     onInstanceClick ? 'cursor-pointer' : ''

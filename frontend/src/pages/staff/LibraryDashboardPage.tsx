@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * Library Operations Dashboard - Staff View
  * Real-time circulation metrics, overdue management, and operational alerts.

@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * Public Book Detail Page
  * SEO-friendly page for individual indie ebooks
@@ -624,6 +623,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
         {/* Embed Modal */}
         {showEmbedModal && book && (
            
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowEmbedModal(false)}>
             <FocusTrap active={showEmbedModal} focusTrapOptions={{ escapeDeactivates: true }}>
             {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
