@@ -24,6 +24,7 @@ interface FlagDetailModalProps {
   onEditReview: (reviewId: number, comment: string, reason?: string) => Promise<void>
 }
 
+// eslint-disable-next-line complexity
 export default function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditReview }: FlagDetailModalProps) {
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false)

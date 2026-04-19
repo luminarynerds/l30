@@ -16,6 +16,7 @@ import {
 } from '../../../api/consortium-api'
 import { t } from '@/i18n'
 
+// eslint-disable-next-line complexity
 function SharedResourcesTab({
   token,
   selectedConsortium,

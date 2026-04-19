@@ -1,4 +1,5 @@
 import { useRef } from "react"
+ 
 import { useVirtualizer } from "@tanstack/react-virtual"
 import {
   Users,
@@ -89,6 +90,8 @@ export function PatronListTable({
   }))
 
   // Virtualization for large patron lists
+   
+   
   const shouldVirtualizePatrons = filteredPatrons.length > 50
   const patronVirtualizer = useVirtualizer({
     count: filteredPatrons.length,

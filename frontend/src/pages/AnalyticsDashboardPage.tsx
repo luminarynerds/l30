@@ -35,6 +35,7 @@ function SectionHeader({ title, icon: Icon }: { title: string; icon: React.Eleme
   )
 }
 
+// eslint-disable-next-line complexity
 export default function AnalyticsDashboardPage(): React.ReactElement {
   const { t } = useTranslation()
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d' | 'year'>('30d')

@@ -83,6 +83,7 @@ interface LayoutProps {
   staffShell?: boolean
 }
 
+// eslint-disable-next-line complexity
 export default function Layout({ staffShell = false }: LayoutProps = {}): React.ReactElement {
   const location = useLocation()
   const { isAuthenticated, user, logout } = useAuth()

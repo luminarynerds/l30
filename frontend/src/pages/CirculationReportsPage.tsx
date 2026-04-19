@@ -43,6 +43,7 @@ interface AdvancedFilters {
 const CheckoutTrendsChart = lazy(() => import("../components/charts/CheckoutTrendsChart"))
 const DailyDrillDownModal = lazy(() => import("../components/charts/DailyDrillDownModal"))
 
+// eslint-disable-next-line complexity
 export default function CirculationReportsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()

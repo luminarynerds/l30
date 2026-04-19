@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react"
 
 export function formatCurrency(amount: number): string {

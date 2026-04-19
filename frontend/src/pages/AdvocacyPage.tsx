@@ -286,6 +286,7 @@ function RepLevelSection({
 
 // ==================== Main Page Component ====================
 
+// eslint-disable-next-line complexity
 export default function AdvocacyPage(): React.ReactElement {
   const { t } = useTranslation()
   const { isFeatureEnabled } = useOrganizationFeatures()

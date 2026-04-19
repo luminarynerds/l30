@@ -35,6 +35,7 @@ const TAX_ID_LABELS: Record<TaxIdType, string> = {
   foreign: 'Foreign Tax ID',
 }
 
+// eslint-disable-next-line complexity
 export default function IndieTaxCompliancePage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()

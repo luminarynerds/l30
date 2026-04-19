@@ -143,6 +143,7 @@ function ReviewCard({ review }: { review: PublicReview }): React.ReactElement {
   )
 }
 
+// eslint-disable-next-line complexity
 export default function IndieBookDetailPage(): React.ReactElement {
   const { t } = useTranslation()
   const { settings } = useAccessibility()

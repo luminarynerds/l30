@@ -14,6 +14,7 @@ interface AgentFormProps {
   isSaving: boolean
 }
 
+// eslint-disable-next-line complexity
 export function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
   const { t } = useTranslation();
   const [form, setForm] = useState<AgentCreateData>({

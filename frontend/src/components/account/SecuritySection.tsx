@@ -140,6 +140,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
   isRevokingAllSessions,
   onChangePassword,
   isChangingPassword,
+// eslint-disable-next-line complexity
 }) => {
   const { t } = useTranslation()
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)

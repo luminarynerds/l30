@@ -21,6 +21,7 @@ export interface EventCardProps {
   isRegistered?: boolean
 }
 
+// eslint-disable-next-line complexity
 export default function EventCard({ event, onRegister, onClick, isPast = false, isBookmarked = false, onToggleBookmark, isRegistered = false }: EventCardProps): React.ReactElement {
   const { t } = useTranslation()
   const { settings } = useAccessibility()

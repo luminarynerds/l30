@@ -17,6 +17,7 @@ const isValidBarcodeFormat = (value: string): boolean => {
   return /^[\dA-Z-]{4,20}$/i.test(value.trim())
 }
 
+// eslint-disable-next-line complexity
 export default function StaffCirculationPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()

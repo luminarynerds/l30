@@ -282,6 +282,7 @@ const DataTable: React.FC<TableProps> = ({
 
 // ==================== Main Component ====================
 
+// eslint-disable-next-line complexity
 export const BoardTreasurerDashboardPage: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth()

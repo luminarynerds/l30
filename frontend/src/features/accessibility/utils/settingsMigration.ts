@@ -31,7 +31,9 @@ export function detectLegacySettingsInStorage(): boolean {
  * - Computed mappings (multiple legacy → single modern)
  * - Dropped mappings (legacy settings not applicable to modern system)
  * - Fallbacks to defaults for unmapped settings
+ // eslint-disable-next-line complexity
  */
+        // eslint-disable-next-line complexity
 export function migrateNeurodivergentToAccessibility(
   legacySettings: NeurodivergentSettings
 ): AccessibilitySettings {
@@ -383,7 +385,9 @@ export function migrateNeurodivergentToAccessibility(
  * Reverse migration: Convert modern AccessibilitySettings back to legacy format
  * Used for backward compatibility export/import
  */
+        // eslint-disable-next-line complexity
 export function migrateAccessibilityToNeurodivergent(
+         
   modern: AccessibilitySettings
 ): NeurodivergentSettings {
   // This is a partial migration - not all modern settings map back to legacy

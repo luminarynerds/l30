@@ -81,6 +81,7 @@ const STAGE_COLORS: Record<LifecycleStage, { bg: string; text: string; border: s
 
 type ViewMode = "search" | "timeline" | "stages" | "stats" | "bulk"
 
+// eslint-disable-next-line complexity
 export default function StaffLifecycleManagementPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth()

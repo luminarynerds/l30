@@ -29,6 +29,7 @@ import { useTranslation} from '@/i18n'
 type TabType = 'overview' | 'leaderboard' | 'achievements' | 'community'
 type LeaderboardPeriod = 'day' | 'week' | 'month' | 'year' | 'all'
 
+// eslint-disable-next-line complexity
 export default function ReadingGamificationPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()

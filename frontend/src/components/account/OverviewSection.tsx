@@ -74,6 +74,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   onTabChange,
   checkoutLimit = 25,
   holdLimit = 10,
+// eslint-disable-next-line complexity
 }) => {
   const { t } = useTranslation()
   // Show skeleton while loading

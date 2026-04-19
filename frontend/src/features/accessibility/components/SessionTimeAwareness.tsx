@@ -118,9 +118,7 @@ export function SessionTimeAwareness({
     if (!enabled || session.isOnBreak) return;
 
     activeTimeRef.current = setInterval(() => {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- timer callback, not synchronous effect body
       setNow(Date.now());
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- timer callback, not synchronous effect body
       setSession((prev) => ({
         ...prev,
         totalActiveTime: prev.totalActiveTime + 1000,

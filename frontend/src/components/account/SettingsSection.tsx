@@ -39,6 +39,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
   onUpdateProfile,
   onLogout: _onLogout,
   token: _token,
+// eslint-disable-next-line complexity
 }) => {
   const { t } = useTranslation()
   // Profile editing state

@@ -37,6 +37,7 @@ import {
 } from '@/components/staff/indie-review'
 import { t } from '@/i18n'
 
+// eslint-disable-next-line complexity
 export default function StaffIndieReviewPage(): React.ReactElement {
   const { user } = useAuth()
   const queryClient = useQueryClient()

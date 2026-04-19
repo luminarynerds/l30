@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import { useState, useMemo, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link2, Plus, Trash2, Loader2, ChevronDown, ChevronRight, Sparkles, FolderPlus } from 'lucide-react'
@@ -101,7 +100,7 @@ function ResourceRow({
               defaultValue={link.url || ''}
               placeholder="No URL set"
               onBlur={(e) => handleBlur('url', e.target.value)}
-              className="w-full px-3 py-1.5 text-sm border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder:text-earth-400 dark:placeholder:text-earth-600"
+              className="w-full px-3 py-1.5 text-sm border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder:text-earth-600 dark:placeholder:text-earth-600"
             />
           </div>
         </div>
@@ -131,7 +130,7 @@ function ResourceRow({
           ) : (
             <button
               onClick={() => setConfirmDelete(true)}
-              className="p-1.5 text-earth-400 hover:text-red-600 dark:hover:text-red-400 rounded transition-colors"
+              className="p-1.5 text-earth-600 hover:text-red-600 dark:hover:text-red-400 rounded transition-colors"
               aria-label={`Delete ${link.name}`}
             >
               <Trash2 className="w-4 h-4" />
@@ -358,9 +357,9 @@ export default function AdminCommunityResourcesPage() {
               >
                 <div className="flex items-center gap-2">
                   {collapsed ? (
-                    <ChevronRight className="w-5 h-5 text-earth-400" />
+                    <ChevronRight className="w-5 h-5 text-earth-600" />
                   ) : (
-                    <ChevronDown className="w-5 h-5 text-earth-400" />
+                    <ChevronDown className="w-5 h-5 text-earth-600" />
                   )}
                   <h2 className="text-lg font-semibold text-earth-900 dark:text-white">{label}</h2>
                   <span className="text-xs text-earth-600 dark:text-earth-400">
@@ -405,7 +404,7 @@ export default function AdminCommunityResourcesPage() {
                     value={newCatKey}
                     onChange={(e) => setNewCatKey(e.target.value)}
                     placeholder="e.g. health_wellness"
-                    className="w-full px-3 py-1.5 text-sm border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder:text-earth-400"
+                    className="w-full px-3 py-1.5 text-sm border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder:text-earth-600"
                   />
                 </div>
                 <div>
@@ -415,7 +414,7 @@ export default function AdminCommunityResourcesPage() {
                     value={newCatLabel}
                     onChange={(e) => setNewCatLabel(e.target.value)}
                     placeholder="e.g. Health & Wellness"
-                    className="w-full px-3 py-1.5 text-sm border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder:text-earth-400"
+                    className="w-full px-3 py-1.5 text-sm border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder:text-earth-600"
                   />
                 </div>
               </div>

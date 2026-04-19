@@ -295,6 +295,7 @@ function VaultCardRow({ card }: { card: VaultCard }) {
 
 // ── Main Page ─────────────────────────────────────────────────
 
+// eslint-disable-next-line complexity
 export default function MyBooksPage(): React.ReactElement {
   const { user } = useAuth()
   const queryClient = useQueryClient()

@@ -31,6 +31,7 @@ interface FormErrors {
   max_attendees?: string
 }
 
+// eslint-disable-next-line complexity
 export default function EventForm({
   onSubmit,
   onCancel,

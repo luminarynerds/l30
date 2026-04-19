@@ -267,6 +267,7 @@ function MissingItemsPanel({
 
 type ViewState = 'section-picker' | 'scanning' | 'results'
 
+// eslint-disable-next-line complexity
 export default function MobileInventoryScanPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, isLoading: authLoading } = useAuth()

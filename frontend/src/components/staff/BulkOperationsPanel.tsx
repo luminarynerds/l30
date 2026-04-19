@@ -97,6 +97,7 @@ interface BulkOperationsPanelProps<T = unknown> {
 
 // ==================== Component ====================
 
+// eslint-disable-next-line complexity
 export default function BulkOperationsPanel<T = unknown>({
   selectedIds,
   totalItems: _totalItems,

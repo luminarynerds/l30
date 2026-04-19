@@ -66,7 +66,6 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- screen reader announcement requires setState from effect
       setAnnouncement(`No articles found${suffix}`);
     } else {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- screen reader announcement requires setState from effect
       setAnnouncement(`${articles.length} ${articles.length === 1 ? 'article' : 'articles'} found`);
     }
   }, [articles, isLoading, searchQuery]);

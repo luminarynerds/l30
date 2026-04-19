@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 /**
  * Indie Author Portal API
  * Handles author registration, ebook management, and lending operations

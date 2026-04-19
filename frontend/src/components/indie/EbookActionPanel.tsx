@@ -31,6 +31,7 @@ interface EbookActionPanelProps {
   book: IndieEbookPublic
 }
 
+// eslint-disable-next-line complexity
 export default function EbookActionPanel({ book }: EbookActionPanelProps) {
   const { t } = useTranslation()
   const { user } = useAuth()

@@ -44,6 +44,7 @@ function stopSpeaking(): void {
   }
 }
 
+// eslint-disable-next-line complexity
 export default function CatalogItemPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()

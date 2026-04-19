@@ -381,7 +381,7 @@ export default function StaffStorytimePage(): React.ReactElement {
                 <div className="bg-white dark:bg-earth-800 rounded-xl max-w-md w-full">
                   <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                     <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50 capitalize">Add {contentTab.slice(0, -1)}</h3>
-                    <button onClick={() => setShowAddContent(false)} className="text-earth-400 hover:text-earth-600"><span className="sr-only">Close</span>&times;</button>
+                    <button onClick={() => setShowAddContent(false)} className="text-earth-600 hover:text-earth-700"><span className="sr-only">Close</span>&times;</button>
                   </div>
                   <form onSubmit={handleAddContent} className="p-4 space-y-4">
                     <div>
