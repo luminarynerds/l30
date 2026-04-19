@@ -11,6 +11,7 @@ import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 // Enhanced Resource interface with new fields for better user guidance
 interface Resource {
@@ -235,6 +236,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
 
 
 export default function DigitalResourcesPage(): React.ReactElement {
+  usePageTitle('Digital Resources', 'Access free digital resources including ebooks, databases, and online learning tools at L/30 Library.')
   const { t } = useTranslation()
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set(['MetisLibrary']))
   const useCaseGuide = useMemo(() => [

@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { LearningPathDetail } from "../components/learning-paths/LearningPathDetail";
 import { useAuth } from "../contexts/AuthContext";
 import { getLearningPath, enrollInLearningPath, type LearningPathDetail as LearningPathDetailType } from "../api/learning-paths-api";
-import { getErrorMessage } from "../lib/api-client";
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { Button } from '@/components/ui/Button'
 
 export default function LearningPathDetailPage() {
@@ -25,7 +25,7 @@ export default function LearningPathDetailPage() {
         setPath(data);
       } catch (err: unknown) {
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
-        setError(getErrorMessage(err, "Failed to load learning path"));
+        setError(friendlyErrorMessage(err));
       } finally {
         setLoading(false);
       }
@@ -45,7 +45,7 @@ export default function LearningPathDetailPage() {
       setPath(data);
     } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
-      toast.error(getErrorMessage(err, "Failed to enroll"));
+      toast.error(friendlyErrorMessage(err));
     } finally {
       setEnrolling(false);
     }

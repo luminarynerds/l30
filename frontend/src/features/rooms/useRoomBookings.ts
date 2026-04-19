@@ -47,6 +47,7 @@ export function useRoomBookings() {
 
   const fetchRooms = useCallback(async (filters?: { room_type?: string; min_capacity?: number }) => {
     setLoading(true)
+    setError(null)
     try {
       let url = `${API_BASE}/rooms?`
       if (filters?.room_type) url += `room_type=${filters.room_type}&`

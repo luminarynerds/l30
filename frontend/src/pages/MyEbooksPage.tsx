@@ -18,6 +18,7 @@ import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { getMyMetisLibCheckouts, returnMetisLibEbook, getMetisLibDownloadUrl, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
 
 function DownloadButton({ accessId, title }: { accessId: number; title: string }): React.ReactElement {
@@ -137,7 +138,7 @@ export default function MyEbooksPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['metislib-checkouts'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : t('toast.myBooks.failedToReturnEbook'))
+      toast.error(friendlyErrorMessage(err))
     },
   })
 

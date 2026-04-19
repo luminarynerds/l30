@@ -3,6 +3,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { Loader2, Calendar, BookOpen, Heart, Bell, Search, User, Baby, X, Plus, ChevronLeft, ChevronRight } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const API_BASE = "/api/v1/releases"
 const PAGE_SIZE = 10
@@ -93,6 +94,7 @@ const getAgeIcon = (rating: string) => {
 }
 
 export default function ReleaseRadarPage(): React.ReactElement {
+  usePageTitle('Release Radar', 'Discover new books, movies, and music coming to L/30 Library. Browse upcoming releases and place holds.')
   const { t } = useTranslation()
   const { token, isLoading: authLoading, isAuthenticated } = useAuth()
   const [activeTab, setActiveTab] = useState<"timeline" | "authors">("timeline")

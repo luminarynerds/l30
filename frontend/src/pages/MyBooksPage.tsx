@@ -24,6 +24,7 @@ import { getMyMetisLibCheckouts, returnMetisLibEbook, type MetisLibCheckout } fr
 import { fetchApi } from '@/lib/api-client'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
 
 // ── Types ─────────────────────────────────────────────────────
@@ -327,7 +328,7 @@ export default function MyBooksPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['metislib-checkouts'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : t('toast.myBooks.failedToReturnEbook'))
+      toast.error(friendlyErrorMessage(err))
     },
   })
 
@@ -339,7 +340,7 @@ export default function MyBooksPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['indie-my-borrows'] })
     },
     onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : t('toast.indieMyBorrows.failedToReturnBook'))
+      toast.error(friendlyErrorMessage(err))
     },
   })
 

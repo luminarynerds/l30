@@ -8,16 +8,20 @@ import {
 import { EmptyState } from '../components/ui/EmptyState'
 import { listBookClubs, type BookClubListItem } from '../api/book-clubs-api'
 import { clean } from '@/lib/utils'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const SAMPLE_GENRES = ['Fiction', 'Mystery', 'Sci-Fi', 'Non-Fiction', 'Biography', 'History']
 
 export default function BookClubsPage(): React.ReactElement {
+  usePageTitle('Book Clubs', 'Join a book club at L/30 Library. Browse active clubs, see current reads, and sign up.')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null)
   const [clubs, setClubs] = useState<BookClubListItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [retryKey, setRetryKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -37,7 +41,7 @@ export default function BookClubsPage(): React.ReactElement {
         })
         .catch((err) => {
           if (!cancelled) {
-            setError(err?.message || 'Failed to load book clubs')
+            setError(friendlyErrorMessage(err))
             setLoading(false)
           }
         })
@@ -47,7 +51,7 @@ export default function BookClubsPage(): React.ReactElement {
       cancelled = true
       clearTimeout(timeout)
     }
-  }, [searchQuery, selectedGenre])
+  }, [searchQuery, selectedGenre, retryKey])
 
   return (
     <div className="space-y-6">
@@ -111,8 +115,14 @@ export default function BookClubsPage(): React.ReactElement {
 
       {/* Error State */}
       {error && !loading && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 text-red-700 dark:text-red-300">
-          {error}
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex items-center justify-between">
+          <span className="text-red-700 dark:text-red-300 text-sm">{error}</span>
+          <button
+            onClick={() => { setError(null); setRetryKey(k => k + 1) }}
+            className="text-sm font-medium text-lsc-orange hover:underline ml-4 shrink-0"
+          >
+            Try again
+          </button>
         </div>
       )}
 

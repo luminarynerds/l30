@@ -110,10 +110,14 @@ export default function MakerspacePage(): React.ReactElement {
 
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <nav className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto">
+          <nav role="tablist" aria-label="Workshop sections" className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                role="tab"
+                id={`tab-${tab.id}`}
+                aria-selected={activeTab === tab.id}
+                aria-controls={`tabpanel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
@@ -130,6 +134,7 @@ export default function MakerspacePage(): React.ReactElement {
 
         {/* Tab Content */}
         {activeTab === 'equipment' && (
+          <div role="tabpanel" id="tabpanel-equipment" aria-labelledby="tab-equipment">
           <EquipmentTab
             resourcesData={makerspace.resourcesData}
             resourcesLoading={makerspace.resourcesLoading}
@@ -137,9 +142,11 @@ export default function MakerspacePage(): React.ReactElement {
             setSelectedEquipment={makerspace.setSelectedEquipment}
             setActiveTab={makerspace.setActiveTab}
           />
+          </div>
         )}
 
         {activeTab === 'booking' && (
+          <div role="tabpanel" id="tabpanel-booking" aria-labelledby="tab-booking">
           <BookingTab
             resourcesData={makerspace.resourcesData}
             resourcesLoading={makerspace.resourcesLoading}
@@ -156,9 +163,11 @@ export default function MakerspacePage(): React.ReactElement {
             handleBookingSubmit={makerspace.handleBookingSubmit}
             createReservationMutation={makerspace.createReservationMutation}
           />
+          </div>
         )}
 
         {activeTab === 'certifications' && (
+          <div role="tabpanel" id="tabpanel-certifications" aria-labelledby="tab-certifications">
           <CertificationsTab
             myCertsData={makerspace.myCertsData}
             myCertsLoading={makerspace.myCertsLoading}
@@ -166,9 +175,11 @@ export default function MakerspacePage(): React.ReactElement {
             certTypesLoading={makerspace.certTypesLoading}
             enrollMutation={makerspace.enrollMutation}
           />
+          </div>
         )}
 
         {activeTab === 'my-jobs' && (
+          <div role="tabpanel" id="tabpanel-my-jobs" aria-labelledby="tab-my-jobs">
           <PrintJobsTab
             selectedJobResource={makerspace.selectedJobResource}
             setSelectedJobResource={makerspace.setSelectedJobResource}
@@ -184,14 +195,17 @@ export default function MakerspacePage(): React.ReactElement {
             handleJobSubmit={makerspace.handleJobSubmit}
             submitJobMutation={makerspace.submitJobMutation}
           />
+          </div>
         )}
 
         {activeTab === 'workshops' && (
+          <div role="tabpanel" id="tabpanel-workshops" aria-labelledby="tab-workshops">
           <WorkshopsTab
             workshopsData={makerspace.workshopsData}
             workshopsLoading={makerspace.workshopsLoading}
             setSelectedEvent={makerspace.setSelectedEvent}
           />
+          </div>
         )}
       </div>
 

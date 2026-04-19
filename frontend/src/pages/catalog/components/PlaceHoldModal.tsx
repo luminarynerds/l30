@@ -10,6 +10,7 @@ import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifi
 import { formatItemType } from './ItemOverview'
 import { useRelatedFormats } from '../hooks/useRelatedFormats'
 import { Button } from '@/components/ui/Button'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
 
 interface PlaceHoldModalProps {
@@ -81,7 +82,7 @@ export function PlaceHoldModal({
       onClose()
     },
     onError: (error: Error) => {
-      toast.error(error.message || t('toast.holdFailed'))
+      toast.error(friendlyErrorMessage(error))
       announceToScreenReader('Failed to place hold')
     },
   })

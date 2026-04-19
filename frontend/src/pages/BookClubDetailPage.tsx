@@ -8,6 +8,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { Button } from '@/components/ui/Button'
 import { getBookClub, joinBookClub, leaveBookClub, type BookClubDetail } from '../api/book-clubs-api'
 import { useTranslation } from '@/i18n'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 
 type DetailTab = 'about' | 'discussions' | 'meetings'
 
@@ -29,7 +30,7 @@ export default function BookClubDetailPage(): React.ReactElement {
         setLoading(false)
       })
       .catch((err) => {
-        setError(err?.message || 'Failed to load book club')
+        setError(friendlyErrorMessage(err))
         setLoading(false)
       })
   }, [id])

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { genealogyDashboardApi, type GenealogyDashboard } from '@/api/genealogy-api'
 import { useTranslation } from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 // ============================================================================
 // Stat Card
@@ -144,6 +145,7 @@ function LatestArchivesWidget({ submissions }: { submissions: GenealogyDashboard
 // ============================================================================
 
 export default function GenealogyPage(): React.ReactElement {
+  usePageTitle('Genealogy Services', 'Research your family history with L/30 Library genealogy services, databases, and expert guidance.')
   const { t } = useTranslation()
   const [dashboard, setDashboard] = useState<GenealogyDashboard | null>(null)
   const [isLoading, setIsLoading] = useState(true)

@@ -16,6 +16,7 @@ import {
 import { AudiobookCard } from '@/components/indie/AudiobookCard'
 import { Button } from '@/components/ui/Button'
 import { clean } from '@/lib/utils'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
 
 export function IndieAudiobookCatalogPage() {
@@ -61,7 +62,7 @@ export function IndieAudiobookCatalogPage() {
       toast.success(t('toast.indieAudiobookCatalog.audiobookBorrowedSuccessfully'))
     },
     onError: (error: Error) => {
-      toast.error(error.message || t('toast.indieAudiobookCatalog.failedToBorrowAudiobook'))
+      toast.error(friendlyErrorMessage(error))
     },
   })
 
@@ -72,7 +73,7 @@ export function IndieAudiobookCatalogPage() {
       toast.success(t('toast.indieAudiobookCatalog.addedToWaitlist'))
     },
     onError: (error: Error) => {
-      toast.error(error.message || t('toast.indie.failedToJoinWaitlist'))
+      toast.error(friendlyErrorMessage(error))
     },
   })
 
@@ -246,7 +247,7 @@ export function IndieAudiobookCatalogPage() {
             <div>
               <h3 className="font-semibold text-red-800 dark:text-red-200">Error loading audiobooks</h3>
               <p className="text-sm text-red-700 dark:text-red-300 mt-1">
-                {error instanceof Error ? error.message : 'An unexpected error occurred'}
+                {friendlyErrorMessage(error)}
               </p>
             </div>
           </div>

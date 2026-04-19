@@ -51,6 +51,7 @@ import {
   addToReadingList,
 } from '@/api/domains/content/indie-engagement-api'
 import { useTranslation} from '@/i18n'
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { clean } from '@/lib/utils'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
@@ -209,7 +210,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
       toast.success(t('toast.indieBookDetail.addedToList'))
       setShowListDropdown(false)
     },
-    onError: (err: Error) => toast.error(err.message || t('toast.indieBookDetail.failedToAdd')),
+    onError: (err: Error) => toast.error(friendlyErrorMessage(err)),
   })
 
   const { data: recommendations } = useQuery({

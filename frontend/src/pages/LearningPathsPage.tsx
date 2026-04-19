@@ -5,7 +5,7 @@ import { GraduationCap } from "lucide-react";
 import { LearningPathList } from "../components/learning-paths/LearningPathList";
 import { useAuth } from "../contexts/AuthContext";
 import { getLearningPaths, type LearningPath } from "../api/learning-paths-api";
-import { getErrorMessage } from "../lib/api-client";
+import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { useTranslation } from '@/i18n'
 
 export default function LearningPathsPage() {
@@ -23,7 +23,7 @@ export default function LearningPathsPage() {
         setPaths(data);
       } catch (err: unknown) {
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
-        setError(getErrorMessage(err, "Failed to load learning paths"));
+        setError(friendlyErrorMessage(err));
       } finally {
         setLoading(false);
       }
