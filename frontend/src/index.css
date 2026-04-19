@@ -14,9 +14,9 @@
   --bg-cream: #1E1A24;
   --text-dark: #F0ECF0;
   --brown-header: #14111A;
-  --accent-orange: #C88080;
+  --accent-orange: #8B5E5E;
   --accent-orange-light: #D49898;
-  --accent-orange-rgb: 200 128 128;
+  --accent-orange-rgb: 139 94 94;
   --accent-orange-light-rgb: 212 152 152;
   --card-white: #252030;
   --border-light: #3A3540;
@@ -34,7 +34,7 @@
   --border-medium: #4A4550;
   --border-subtle: #3A3540;
   --text-heading: #F0ECF0;
-  --accent-amber: #C88080;
+  --accent-amber: #8B5E5E;
   --bg-subtle: #252030;
   --bg-muted: #2A2530;
   --dark-card-bg: #252030;
@@ -47,12 +47,12 @@
   --bg-dark: #1E1A24;
   --bg-purple: #2A2530;
   --accent-green: #7BA098;
-  --accent-purple: #C88080;
+  --accent-purple: #8B5E5E;
   --text-primary-light: #F0ECF0;
   --text-primary-dark: #1E1A24;
   --focus-bg-dark: #2A2530;
   --highlight-bg: #302838;
-  --focus-ring-color: #C88080;
+  --focus-ring-color: #8B5E5E;
 }
 
 /* Suppress all transitions during initial render to prevent FOUC/flicker */
@@ -94,10 +94,10 @@ body {
   --bg-cream: #FAF8FA;
   --text-dark: #1E1A24;
   --brown-header: #1E1A24;
-  --accent-orange: #945252;
-  --accent-orange-light: #9E5A5A;
-  --accent-orange-rgb: 148 82 82;
-  --accent-orange-light-rgb: 158 90 90;
+  --accent-orange: #7A4040;
+  --accent-orange-light: #8B5050;
+  --accent-orange-rgb: 122 64 64;
+  --accent-orange-light-rgb: 139 80 80;
   --card-white: #FFFFFF;
   --border-light: #E0DCE4;
   --text-muted: #6E6A76;
@@ -579,7 +579,7 @@ body {
    ============================================================================ */
 
 *:focus-visible {
-  outline: 2px solid var(--focus-ring-color, #C88080);
+  outline: 2px solid var(--focus-ring-color, #8B5E5E);
   outline-offset: 2px;
   z-index: 50;
 }
@@ -597,7 +597,7 @@ textarea:focus-visible,
 [role="link"]:focus-visible,
 [role="tab"]:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--focus-ring-color, #C88080);
+  outline: 2px solid var(--focus-ring-color, #8B5E5E);
   outline-offset: 2px;
 }
 
@@ -719,7 +719,7 @@ textarea:focus-visible,
    ============================================================================ */
 
 ::selection {
-  background-color: #C88080;
+  background-color: #8B5E5E;
   color: #1E1A24;
 }
 
@@ -736,7 +736,7 @@ textarea:focus-visible,
 /* --- Background colors: blue/violet/purple/indigo → dusty rose --- */
 .bg-blue-500, .bg-blue-600, .bg-indigo-500, .bg-indigo-600,
 .bg-violet-500, .bg-violet-600, .bg-purple-500, .bg-purple-600 {
-  background-color: #C88080 !important;
+  background-color: #8B5E5E !important;
 }
 .bg-blue-400, .bg-indigo-400, .bg-violet-400, .bg-purple-400 {
   background-color: #D49898 !important;
@@ -760,16 +760,16 @@ textarea:focus-visible,
 .border-blue-500, .border-blue-600, .border-indigo-500, .border-indigo-600,
 .border-violet-500, .border-violet-600, .border-purple-500, .border-purple-600,
 .border-violet-400, .border-violet-300 {
-  border-color: #C88080 !important;
+  border-color: #8B5E5E !important;
 }
 .hover\:border-violet-400:hover, .hover\:border-blue-500:hover {
-  border-color: #C88080 !important;
+  border-color: #8B5E5E !important;
 }
 
 /* --- Ring colors --- */
 .ring-blue-500, .ring-blue-600, .ring-indigo-500,
 .ring-violet-400, .ring-violet-500, .ring-purple-500 {
-  --tw-ring-color: var(--focus-ring-color, #C88080) !important;
+  --tw-ring-color: var(--focus-ring-color, #8B5E5E) !important;
 }
 
 /* --- Focus ring colors --- */
@@ -777,13 +777,13 @@ textarea:focus-visible,
 .focus\:ring-violet-400:focus, .focus\:ring-violet-500:focus,
 .focus-visible\:ring-blue-500:focus-visible,
 .focus-visible\:ring-violet-400:focus-visible {
-  --tw-ring-color: var(--focus-ring-color, #C88080) !important;
+  --tw-ring-color: var(--focus-ring-color, #8B5E5E) !important;
 }
 
 /* --- Gradient stops --- */
 .from-violet-400, .from-violet-500, .from-violet-600,
 .from-blue-500, .from-blue-600, .from-indigo-500, .from-indigo-600 {
-  --tw-gradient-from: #C88080 !important;
+  --tw-gradient-from: #8B5E5E !important;
 }
 .to-violet-400, .to-cyan-400, .to-cyan-500, .to-cyan-600,
 .to-blue-500, .to-blue-600, .to-indigo-500 {
@@ -802,11 +802,11 @@ textarea:focus-visible,
 /* --- Dark mode variants for the above --- */
 .dark .bg-blue-500, .dark .bg-blue-600, .dark .bg-indigo-500, .dark .bg-indigo-600,
 .dark .bg-violet-500, .dark .bg-violet-600, .dark .bg-purple-500, .dark .bg-purple-600 {
-  background-color: #C88080 !important;
+  background-color: #8B5E5E !important;
 }
 
 .dark .border-blue-500, .dark .border-violet-400, .dark .border-violet-500 {
-  border-color: #C88080 !important;
+  border-color: #8B5E5E !important;
 }
 .dark .border-blue-200, .dark .border-violet-200, .dark .border-violet-300 {
   border-color: #4A3545 !important;
@@ -889,7 +889,7 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
    Gradient text — warm rose to sage
    ============================================================================ */
 .text-gradient-warm {
-  background: linear-gradient(135deg, #C88080 0%, #D49898 40%, #7BA098 100%);
+  background: linear-gradient(135deg, #8B5E5E 0%, #D49898 40%, #7BA098 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -968,7 +968,7 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
 /* Decorative separator line */
 .l30-separator {
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, #C88080 20%, #C88080 80%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, #8B5E5E 20%, #8B5E5E 80%, transparent 100%);
   opacity: 0.2;
 }
 

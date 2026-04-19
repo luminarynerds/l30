@@ -51,7 +51,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
           </p>
           <Link
             to="/login"
-            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors font-medium"
+            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors font-medium" style={{ color: "white" }}
           >
             {t('auth.returnToLogin')}
           </Link>
@@ -107,7 +107,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium rounded-lg transition-colors"
+            className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border disabled:text-gray-500 !text-white font-medium rounded-lg transition-colors"
           >
             {isSubmitting ? t('auth.sending') : t('auth.sendResetLink')}
           </button>

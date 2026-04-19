@@ -24,7 +24,7 @@ function ToggleSwitch({ enabled, onChange, disabled }: {
       onClick={onChange}
       disabled={disabled}
       className={`relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 ${
-        enabled ? 'bg-[#C88080]' : 'bg-earth-300 dark:bg-earth-600'
+        enabled ? 'bg-[#8B5E5E]' : 'bg-earth-300 dark:bg-earth-600'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
       <span
@@ -218,7 +218,7 @@ export default function DemoDashboardPage(): React.ReactElement {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-[#C88080] border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
+          <div className="w-12 h-12 border-4 border-[#8B5E5E] border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
           <p className="text-earth-600">Loading your library...</p>
         </div>
       </div>
@@ -229,17 +229,17 @@ export default function DemoDashboardPage(): React.ReactElement {
     <div className="min-h-screen pb-20">
       {/* Demo Banner — only shown with active demo token */}
       {!staticMode && (
-        <div className="bg-[#C88080]/10 border-b border-[#C88080]/20">
+        <div className="bg-[#8B5E5E]/10 border-b border-[#8B5E5E]/20">
           <div className="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
-              <Clock className="w-4 h-4 text-[#C88080]" aria-hidden="true" />
+              <Clock className="w-4 h-4 text-[#8B5E5E]" aria-hidden="true" />
               <span className="text-lsc-dark dark:text-lsc-cream">
                 Demo — <strong>{daysRemaining} days remaining</strong>
               </span>
             </div>
             <a
               href={`mailto:${CONTACT_EMAIL}?subject=L30 Demo Inquiry`}
-              className="flex items-center gap-1.5 text-sm text-[#C88080] hover:text-[#B87070] transition-colors font-medium min-h-[44px] px-2"
+              className="flex items-center gap-1.5 text-sm text-[#8B5E5E] hover:text-[#6E4A4A] transition-colors font-medium min-h-[44px] px-2"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
               Talk to us
@@ -274,7 +274,7 @@ export default function DemoDashboardPage(): React.ReactElement {
               key={tier.id}
               className={`bg-white dark:bg-earth-800 rounded-lg shadow-sm border transition-colors duration-300 ${
                 enabled
-                  ? 'border-[#C88080]/30 dark:border-[#C88080]/20'
+                  ? 'border-[#8B5E5E]/30 dark:border-[#8B5E5E]/20'
                   : 'border-earth-200 dark:border-earth-700'
               }`}
             >
@@ -283,13 +283,13 @@ export default function DemoDashboardPage(): React.ReactElement {
                 <div
                   className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors duration-300 ${
                     enabled
-                      ? 'bg-[#C88080]/10'
+                      ? 'bg-[#8B5E5E]/10'
                       : 'bg-earth-100 dark:bg-earth-700'
                   }`}
                 >
                   <TierIcon
                     className={`w-5 h-5 transition-colors duration-300 ${
-                      enabled ? 'text-[#C88080]' : 'text-earth-600'
+                      enabled ? 'text-[#8B5E5E]' : 'text-earth-600'
                     }`}
                     aria-hidden="true"
                   />
@@ -361,7 +361,7 @@ export default function DemoDashboardPage(): React.ReactElement {
                         <div
                           className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
                             fEnabled
-                              ? 'bg-[#C88080] scale-100'
+                              ? 'bg-[#8B5E5E] scale-100'
                               : 'bg-earth-200 dark:bg-earth-600 scale-90'
                           }`}
                         >
@@ -374,7 +374,7 @@ export default function DemoDashboardPage(): React.ReactElement {
                           {fEnabled && feature.href ? (
                             <Link
                               to={feature.href}
-                              className="text-sm font-medium text-[#C88080] hover:text-[#B87070] underline underline-offset-2 transition-colors duration-200"
+                              className="text-sm font-medium text-[#8B5E5E] hover:text-[#6E4A4A] underline underline-offset-2 transition-colors duration-200"
                             >
                               {feature.name} →
                             </Link>
@@ -420,7 +420,7 @@ export default function DemoDashboardPage(): React.ReactElement {
           {activeCount === totalCount ? (
             <a
               href={`mailto:${CONTACT_EMAIL}?subject=L30 Demo — Ready to Talk`}
-              className="inline-flex items-center gap-2 bg-[#C88080] hover:bg-[#B87070] text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
+              className="inline-flex items-center gap-2 bg-[#8B5E5E] hover:bg-[#6E4A4A] text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
               Let's talk
@@ -428,7 +428,7 @@ export default function DemoDashboardPage(): React.ReactElement {
           ) : (
             <div className="w-48 h-2 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#C88080] rounded-full transition-all duration-500 ease-out"
+                className="h-full bg-[#8B5E5E] rounded-full transition-all duration-500 ease-out"
                 style={{ width: `${totalCount > 0 ? (activeCount / totalCount) * 100 : 0}%` }}
               />
             </div>

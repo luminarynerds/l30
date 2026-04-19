@@ -529,7 +529,7 @@ export default function RegisterPage(): React.ReactElement {
               </div>
               <div className={`w-8 h-0.5 ${registrationStep >= 2 ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-700'}`} aria-hidden="true" />
               <div
-                className={`flex items-center gap-2 ${registrationStep === 2 ? 'text-lsc-orange font-medium' : 'text-lsc-dark/40 dark:text-lsc-cream/70'}`}
+                className={`flex items-center gap-2 ${registrationStep === 2 ? 'text-lsc-orange font-medium' : 'text-lsc-dark/60 dark:text-lsc-cream/70'}`}
                 {...(registrationStep === 2 ? { 'aria-current': 'step' as const } : {})}
               >
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${registrationStep === 2 ? 'bg-lsc-orange text-white' : 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70'}`}>

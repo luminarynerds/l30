@@ -44,11 +44,11 @@ const STAFF_COLORS = [
   'bg-lsc-orange',
   'bg-earth-500',
   'bg-amber-600',
-  'bg-pink-500',
-  'bg-green-600',
+  'bg-pink-700',
+  'bg-green-800',
   'bg-purple-500',
-  'bg-sky-500',
-  'bg-rose-500',
+  'bg-sky-700',
+  'bg-rose-700',
 ];
 
 function getInitials(name: string): string {

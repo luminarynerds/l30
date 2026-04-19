@@ -32,7 +32,7 @@ export default function HappeningNowSection({
               {t('events.happeningToday')}
             </h2>
             {!settings.noFOMO && (
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-red-500 text-white">
+              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-red-700 text-white">
                 {t('events.eventCount', { count: todayEvents.length })}
               </span>
             )}
@@ -50,7 +50,7 @@ export default function HappeningNowSection({
               >
                 <div className="flex items-start gap-3">
                   <div className="w-14 h-12 flex-shrink-0 bg-red-100 dark:bg-red-900/40 rounded-lg flex items-center justify-center">
-                    <span className="text-xs font-bold text-red-600 dark:text-red-400 text-center leading-tight">
+                    <span className="text-xs font-bold text-red-800 dark:text-red-400 text-center leading-tight">
                       {formatTime(event.start_time)}
                     </span>
                   </div>
