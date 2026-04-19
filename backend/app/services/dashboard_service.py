@@ -141,13 +141,13 @@ class DashboardMetricsService:
                     COALESCE(ci.title, ci2.title, 'Unknown Item') as title,
                     COALESCE(ci.author, ci2.author) as author,
                     COALESCE(ci.isbn, ci2.isbn) as isbn,
-                    COALESCE(ci.item_type, ci2.item_type, 'unknown') as item_type,
+                    COALESCE(ci.item_type::text, ci2.item_type::text, 'unknown') as item_type,
                     u.id as user_id,
                     u.first_name || ' ' || u.last_name as patron_name,
                     u.email as patron_email,
                     u.phone as patron_phone,
                     COALESCE(f.amount, 0) as fine_amount,
-                    COALESCE(f.status, 'none') as fine_status,
+                    COALESCE(f.status::text, 'none') as fine_status,
                     EXTRACT(DAY FROM (NOW() - c.due_date)) as days_overdue
                 FROM checkouts c
                 LEFT JOIN catalog_items ci ON c.item_id = ci.id
