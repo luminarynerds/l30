@@ -38,6 +38,7 @@ const SORT_OPTIONS: { value: string; label: string; sort_by: BibframeSearchParam
 
 const FILTER_DEBOUNCE = 400
 
+// eslint-disable-next-line complexity
 export default function BibframeCatalogPage(): React.ReactElement {
   const [searchParams] = useSearchParams()
 

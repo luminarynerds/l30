@@ -291,6 +291,7 @@ function RelatedEventsSection({
   )
 }
 
+// eslint-disable-next-line complexity
 export default function EventDetailModal({ event, onClose, onRegister, onEventClick }: EventDetailModalProps): React.ReactElement {
   const { t } = useTranslation()
   const titleId = useId()

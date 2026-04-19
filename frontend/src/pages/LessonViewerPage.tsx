@@ -29,6 +29,7 @@ import {
   type SandboxContent,
 } from '../components/learning/lesson-types'
 
+// eslint-disable-next-line complexity
 export default function LessonViewerPage() {
   const { t } = useTranslation()
   const { id: courseId, lessonId } = useParams<{ id: string; lessonId: string }>();

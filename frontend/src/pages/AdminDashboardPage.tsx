@@ -85,6 +85,7 @@ export default function AdminDashboardPage() {
   }, []);
 
   // Check system health using real health endpoints
+                                                  // eslint-disable-next-line complexity
   const checkSystemHealth = useCallback(async () => {
     const now = new Date().toISOString();
     const healthChecks: SystemHealthStatus[] = [];

@@ -1,4 +1,5 @@
 import React, { useMemo } from "react"
+ 
 import { useVirtualizer } from "@tanstack/react-virtual"
 import {
   Search,
@@ -89,6 +90,8 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
 
   const shouldVirtualizePatrons = filteredPatrons.length > 20
   const patronListRef = React.useRef<HTMLDivElement>(null)
+   
+   
 
   const patronVirtualizer = useVirtualizer({
     count: filteredPatrons.length,

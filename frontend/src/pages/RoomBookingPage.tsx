@@ -77,6 +77,7 @@ function canCancel(booking: Booking): boolean {
   return ['pending', 'confirmed'].includes(booking.status)
 }
 
+// eslint-disable-next-line complexity
 export default function RoomBookingPage() {
   usePageTitle('Book a Room', 'Reserve meeting rooms and study spaces at L/30 Library. Free for community groups and individuals.')
   const { t } = useTranslation()

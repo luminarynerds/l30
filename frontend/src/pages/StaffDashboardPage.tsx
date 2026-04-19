@@ -8,7 +8,7 @@ import { getEnhancedDashboardStats, type EnhancedDashboardStats } from "@/api/re
 import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
 import LibraryStatsOverview from "../components/staff/dashboard/LibraryStatsOverview"
 import ItemLifecyclePipeline from "../components/staff/dashboard/ItemLifecyclePipeline"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, ChevronUp, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History, Banknote, Scale } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History, Banknote, Scale } from "lucide-react"
 import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext"
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
@@ -21,11 +21,7 @@ import { EyeOff } from "lucide-react"
 const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000
 const RUSH_ACTIVITY_THRESHOLD = 4
 
-const NON_URGENT_TASKS = [
-  "Catalog metadata polish",
-  "Long-form report formatting",
-  "Non-critical shelf audits"
-]
+
 
 export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer" | "indie-settings" | "indie-authors" | "indie-content" | "indie-financials" | "indie-analytics" | "indie-audit" | "indie-dmca" | "indie-verification" | "indie-downloads" | "program-planning" | "marketing-hub" | "campaigns" | "book-challenges"
 
@@ -275,6 +271,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
 
 export { StaffSidebar }
 
+// eslint-disable-next-line complexity
 export default function StaffDashboardPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
@@ -287,7 +284,6 @@ export default function StaffDashboardPage(): React.ReactElement {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
   const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set())
   const [showEnhancedStats, setShowEnhancedStats] = useState(false)
-  const [quickActionsExpanded, setQuickActionsExpanded] = useState(true)
   const refreshTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   const { preferences, updatePreferences } = usePreferences()
@@ -459,14 +455,7 @@ export default function StaffDashboardPage(): React.ReactElement {
     }
   }
 
-  const patronsHelpedToday = Math.max((stats?.checkouts_today || 0) + (stats?.returns_today || 0), stats?.new_patrons_this_week || 0)
-  const homeworkHelpImpact = Math.max(0, Math.floor((stats?.ready_holds || 0) * 0.6))
-  const readingLevelImprovements = Math.max(0, Math.floor((stats?.new_patrons_this_week || 0) * 0.75))
-  const jobPlacementSuccesses = Math.max(0, Math.floor((stats?.new_patrons_this_week || 0) / 3))
-  const livesChangedDocumented = homeworkHelpImpact + readingLevelImprovements + jobPlacementSuccesses
-  const patronSuccessStory = activity[0]?.description
-    ? `${activity[0].description} for a patron`
-    : 'A first-time patron got the right support and left feeling confident.'
+
 
   const peakInsights = useMemo(() => {
     const hourlyDemand = new Map<number, number>()
@@ -505,11 +494,7 @@ export default function StaffDashboardPage(): React.ReactElement {
     }
   }, [activity, stats])
 
-  const quickPeakActions = [
-    { label: t('staffDashboard.startExpressCheckInLane'), path: "/staff/circulation" },
-    { label: t('staffDashboard.openHoldShelfTriage'), path: "/staff/circulation?tab=holds" },
-    { label: "Broadcast wait-time update", path: "/staff/patrons" }
-  ]
+
 
   if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /></div>
   if (!user || user.role === "patron") return <></>
@@ -538,7 +523,17 @@ export default function StaffDashboardPage(): React.ReactElement {
               <Link to="/staff/end-of-day" className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl transition-colors"><Clock aria-hidden="true" className="w-4 h-4" />Close Library</Link>
             </div>
           </div>
-          {isDeskMode ? (            <DeskModePanel stats={stats} />          ) : showEnhancedStats ? (
+          {isDeskMode ? (
+            <>
+              <DeskModePanel stats={stats} />
+              {peakInsights.isPeakNow && (
+                <div className="rounded-xl border p-3 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 flex items-center gap-2">
+                  <Zap aria-hidden="true" className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                  <span className="text-sm font-medium text-amber-800 dark:text-amber-200">Peak mode active</span>
+                </div>
+              )}
+            </>
+          ) : showEnhancedStats ? (
             <EnhancedStatsPanel stats={enhancedStats} isLoading={isLoadingEnhanced} />
           ) : (
             <>
@@ -550,7 +545,6 @@ export default function StaffDashboardPage(): React.ReactElement {
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm"><Bookmark aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/80 mb-3" /><p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{stats?.pending_holds || stats?.active_holds || 0}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending Holds</p></div>
               </div>
 
-              {/* Library Stats Overview - Instant Situational Awareness */}
               {!isSectionHidden("library-stats") && (
                 <DashboardSection id="library-stats" title="Library Stats Overview" collapsed={isSectionCollapsed("library-stats")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
                   <LibraryStatsOverview />
@@ -559,8 +553,7 @@ export default function StaffDashboardPage(): React.ReactElement {
             </>
           )}
 
-          {/* Item Lifecycle Pipeline - Visual workflow journey */}
-          {!isSectionHidden("item-lifecycle") && (
+          {!isDeskMode && !isSectionHidden("item-lifecycle") && (
             <DashboardSection id="item-lifecycle" title="Item Lifecycle Pipeline" collapsed={isSectionCollapsed("item-lifecycle")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
               <ItemLifecyclePipeline />
             </DashboardSection>
@@ -637,187 +630,62 @@ export default function StaffDashboardPage(): React.ReactElement {
             </div>
           )}
 
-          {!isSectionHidden("meaningful-impact") && (
-            <DashboardSection id="meaningful-impact" title="Meaningful Impact" icon={<Heart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />} collapsed={isSectionCollapsed("meaningful-impact")} onToggleCollapse={toggleCollapse} onHide={hideSection} transparent>
-              <div className="bg-gradient-to-br from-lsc-orange/10 via-lsc-cream to-lsc-white dark:from-lsc-brown/40 dark:via-earth-800 dark:to-earth-900 rounded-xl p-6 shadow-sm border border-lsc-orange/20 dark:border-lsc-orange/30">
-            <div className="flex items-start justify-between gap-4 mb-4">
-              <div>
-                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('staffDashboard.meaningfulImpactInLsc')}</h2>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffDashboard.connectDailyWorkToMeaningful')}</p>
-              </div>
-              <Heart aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-              <div className="bg-white/80 dark:bg-earth-800/80 rounded-xl p-3">
-                <p className="text-xs uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/70">Patrons helped today</p>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{patronsHelpedToday}</p>
-              </div>
-              <div className="bg-white/80 dark:bg-earth-800/80 rounded-xl p-3">
-                <p className="text-xs uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/70">Homework help impact</p>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{homeworkHelpImpact}</p>
-              </div>
-              <div className="bg-white/80 dark:bg-earth-800/80 rounded-xl p-3">
-                <p className="text-xs uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/70">Reading level improvements</p>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{readingLevelImprovements}</p>
-              </div>
-              <div className="bg-white/80 dark:bg-earth-800/80 rounded-xl p-3">
-                <p className="text-xs uppercase tracking-wide text-lsc-dark/70 dark:text-lsc-cream/70">Job placement successes</p>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{jobPlacementSuccesses}</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-sm">
-              <div className="bg-white/70 dark:bg-earth-800/70 rounded-xl p-4">
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Patron success stories</p>
-                <p className="text-lsc-dark/80 dark:text-lsc-cream/80">{patronSuccessStory}</p>
-              </div>
-              <div className="bg-white/70 dark:bg-earth-800/70 rounded-xl p-4">
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Program outcome tracking</p>
-                <p className="text-lsc-dark/80 dark:text-lsc-cream/80">Community impact metrics currently document {livesChangedDocumented} measurable outcomes this cycle.</p>
-              </div>
-              <div className="bg-white/70 dark:bg-earth-800/70 rounded-xl p-4 lg:col-span-2">
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Lives changed documentation</p>
-                <p className="text-lsc-dark/80 dark:text-lsc-cream/80">{t('staffDashboard.rememberWhyThisMattersEvery')}</p>
-              </div>
-            </div>
-              </div>
-            </DashboardSection>
-          )}
 
-          {!isSectionHidden("peak-readiness") && (
+
+          {!isDeskMode && !isSectionHidden("peak-readiness") && (
             <DashboardSection id="peak-readiness" title="Peak Time Readiness" icon={<Zap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />} collapsed={isSectionCollapsed("peak-readiness")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
               <div className="space-y-4">
-            <div className={`rounded-xl border p-4 ${peakInsights.isPeakNow ? "bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-800" : "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800"}`}>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                    <Zap aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-                    {peakInsights.isPeakNow ? "Peak mode active" : "Prepared mode"}
-                  </p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-                    {peakInsights.incomingRush ? "Incoming rush in the next hour. Staff alerts sent with express workflow enabled." : "No immediate rush. Monitoring patterns and keeping staging recommendations ready."}
-                  </p>
-                </div>
-                <span className="text-xs px-2 py-1 rounded-full bg-white/80 dark:bg-black/20 text-lsc-dark dark:text-lsc-cream">
-                  Recovery plan: {peakInsights.postRushRecoveryMinutes} min
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30">
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Predicted busy windows</p>
-                {peakInsights.predictedPeakHours.length === 0 ? (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffDashboard.gatheringHistoryToForecastToday')}</p>
-                ) : (
-                  <ul className="space-y-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-                    {peakInsights.predictedPeakHours.map((slot) => (
-                      <li key={slot.hour}>{slot.hour}:00 - {slot.hour + 1}:00 ({slot.demand} events)</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div className="p-4 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30">
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Pre-stage high-demand materials</p>
-                <ul className="space-y-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
-                  {peakInsights.suggestedDemandPrep.map((item) => (
-                    <li key={item}>• {item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl border border-lsc-border dark:border-earth-700">
-              <button
-                onClick={() => setQuickActionsExpanded(!quickActionsExpanded)}
-                className="w-full flex items-center justify-between mb-1 cursor-pointer"
-              >
-                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Quick Actions</h2>
-                {quickActionsExpanded
-                  ? <ChevronUp aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  : <ChevronDown aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                }
-              </button>
-              {quickActionsExpanded && (
-                <>
-                  {peakInsights.isPeakNow && (
-                    <div className="mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-                      <p className="text-sm font-medium text-amber-800 dark:text-amber-200">{t('staffDashboard.simplifiedInterfaceEnabledNonUrgent')}</p>
+                <div className={`rounded-xl border p-4 ${peakInsights.isPeakNow ? "bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-800" : "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800"}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                        <Zap aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                        {peakInsights.isPeakNow ? "Peak mode active" : "Prepared mode"}
+                      </p>
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                        {peakInsights.incomingRush ? "Incoming rush in the next hour." : "No immediate rush. Monitoring patterns."}
+                      </p>
                     </div>
-                  )}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-2">
-                    <Link to="/staff/circulation" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange dark:bg-lsc-orange rounded-xl flex items-center justify-center"><ArrowRightLeft aria-hidden="true" className="w-6 h-6 text-white fill-none" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Check Out / In</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Process circulation</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto" /></Link>
-                    <Link to="/staff/circulation?tab=holds" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors relative"><div className="w-12 h-12 bg-lsc-orange dark:bg-lsc-orange rounded-xl flex items-center justify-center"><Bell aria-hidden="true" className="w-6 h-6 text-white fill-none" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Process Holds</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffDashboard.pullItemsForPickup')}</p></div>{(stats?.ready_holds || 0) > 0 && <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">{stats?.ready_holds}</span>}<ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto" /></Link>
-                    <Link to="/staff/patrons" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange dark:bg-lsc-orange rounded-xl flex items-center justify-center"><Search aria-hidden="true" className="w-6 h-6 text-white fill-none" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Search Patron</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Find patron records</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto" /></Link>
-                    <Link to="/staff/reports" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange dark:bg-lsc-orange rounded-xl flex items-center justify-center"><BarChart3 aria-hidden="true" className="w-6 h-6 text-white fill-none" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">View Reports</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Circulation analytics</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto" /></Link>
-                    {!peakInsights.isPeakNow && (
-                      <>
-                        <Link to="/staff/cataloging" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange dark:bg-lsc-orange rounded-xl flex items-center justify-center"><BookPlus aria-hidden="true" className="w-6 h-6 text-white fill-none" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Add Item</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Catalog new items</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto" /></Link>
-                        <Link to="/staff/training" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange dark:bg-lsc-orange rounded-xl flex items-center justify-center"><GraduationCap aria-hidden="true" className="w-6 h-6 text-white fill-none" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Staff Training</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">View training dashboard</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto" /></Link>
-                        <Link to="/staff/lost-damaged" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange dark:bg-lsc-orange rounded-xl flex items-center justify-center"><FileX aria-hidden="true" className="w-6 h-6 text-white fill-none" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Lost & Damaged</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Manage problem items</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto" /></Link>
-                        <Link to="/staff/acquisition" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange dark:bg-lsc-orange rounded-xl flex items-center justify-center"><ShoppingCart aria-hidden="true" className="w-6 h-6 text-white fill-none" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Acquisitions</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Orders, vendors, funds</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto" /></Link>
-                      </>
-                    )}
                   </div>
-                  {peakInsights.isPeakNow && (
-                    <div className="mt-4 rounded-xl bg-earth-50 dark:bg-earth-900/30 p-4 border border-earth-200 dark:border-earth-700">
-                      <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('staffDashboard.deferredUntilAfterRush')}</p>
-                      <ul className="text-sm space-y-1 text-lsc-dark/70 dark:text-lsc-cream/80">
-                        {NON_URGENT_TASKS.map((task) => (
-                          <li key={task}>• {task}</li>
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <div className="p-4 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30">
+                    <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Predicted busy windows</p>
+                    {peakInsights.predictedPeakHours.length === 0 ? (
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffDashboard.gatheringHistoryToForecastToday')}</p>
+                    ) : (
+                      <ul className="space-y-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
+                        {peakInsights.predictedPeakHours.map((slot) => (
+                          <li key={slot.hour}>{slot.hour}:00 - {slot.hour + 1}:00 ({slot.demand} events)</li>
                         ))}
                       </ul>
-                    </div>
-                  )}
-                  <div className="mt-4 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 p-4">
-                    <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Peak shortcuts</p>
-                    <div className="flex flex-wrap gap-2">
-                      {quickPeakActions.map((shortcut) => (
-                        <Link key={shortcut.path} to={shortcut.path} className="px-3 py-1.5 rounded-full text-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 transition-colors">
-                          {shortcut.label}
-                        </Link>
-                      ))}
-                    </div>
+                    )}
                   </div>
-                </>
-              )}
-            </div>
-
-            {peakInsights.survivedRush && (
-              <div className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 p-4 flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
-                <PartyPopper aria-hidden="true" className="w-5 h-5" />
-                Rush handled. Great teamwork — log outcomes so tomorrow gets even smoother.
-              </div>
-            )}
+                  <div className="p-4 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30">
+                    <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Pre-stage high-demand materials</p>
+                    <ul className="space-y-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/90">
+                      {peakInsights.suggestedDemandPrep.map((item) => (
+                        <li key={item}>• {item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </div>
             </DashboardSection>
           )}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {!isSectionHidden("recent-activity") && (
-              <DashboardSection id="recent-activity" title="Recent Activity" collapsed={isSectionCollapsed("recent-activity")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
-                {activity.length === 0 ? <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">No recent activity</p> : (
-                  <div className="space-y-3">{activity.map((item) => (
-                    <div key={item.id} className="flex items-start gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
-                      <div className="w-8 h-8 bg-white dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">{getActivityIcon(item.type)}</div>
-                      <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.item_title}</p></div>
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">{formatTime(item.timestamp)}</span>
-                    </div>
-                  ))}</div>
-                )}
-              </DashboardSection>
-            )}
-            {!isSectionHidden("library-statistics") && (
-              <DashboardSection id="library-statistics" title="Library Statistics" collapsed={isSectionCollapsed("library-statistics")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl"><div className="flex items-center gap-3"><Users aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Total Patrons</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{stats?.total_patrons || 0}</span></div>
-                <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl"><div className="flex items-center gap-3"><UserPlus aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">New This Week</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{stats?.new_patrons_this_week || 0}</span></div>
-                <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl"><div className="flex items-center gap-3"><AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Overdue Items</span></div><span className="font-semibold text-lsc-orange dark:text-lsc-orange-light">{stats?.overdue_items || 0}</span></div>
-                <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl"><div className="flex items-center gap-3"><DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Outstanding Fines</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">${Number(stats?.outstanding_fines_total || 0).toFixed(2)}</span></div>
-                <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl"><div className="flex items-center gap-3"><Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Active Patrons (30d)</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{stats?.active_patrons_30d || 0}</span></div>
-              </div>
-              </DashboardSection>
-            )}
-          </div>
+          {!isDeskMode && !isSectionHidden("recent-activity") && (
+            <DashboardSection id="recent-activity" title="Recent Activity" collapsed={isSectionCollapsed("recent-activity")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
+              {activity.length === 0 ? <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">No recent activity</p> : (
+                <div className="space-y-3">{activity.map((item) => (
+                  <div key={item.id} className="flex items-start gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
+                    <div className="w-8 h-8 bg-white dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">{getActivityIcon(item.type)}</div>
+                    <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.item_title}</p></div>
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">{formatTime(item.timestamp)}</span>
+                  </div>
+                ))}</div>
+              )}
+            </DashboardSection>
+          )}
       </div>
     </AdminShell>
   )

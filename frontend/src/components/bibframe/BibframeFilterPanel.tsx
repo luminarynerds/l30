@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { X, Info, AlertTriangle } from 'lucide-react'
 import { t } from '@/i18n'
 

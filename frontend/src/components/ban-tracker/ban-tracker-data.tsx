@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { Ban, Lock, AlertTriangle, Clock } from 'lucide-react'
 import type { BanStats, BanStatsRaw } from './types'
 

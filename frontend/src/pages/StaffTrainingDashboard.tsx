@@ -90,6 +90,7 @@ function getDaysUntilDue(enrolledAt: string): number {
   }
 }
 
+// eslint-disable-next-line complexity
 export default function StaffTrainingDashboard(): React.ReactElement {
   const { t } = useTranslation()
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();

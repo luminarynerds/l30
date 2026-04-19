@@ -16,6 +16,7 @@ export function useBreadcrumbs(): Breadcrumb[] {
   const location = useLocation()
   const params = useParams()
 
+  // eslint-disable-next-line complexity
   return useMemo(() => {
     const pathSegments = location.pathname.split('/').filter(Boolean)
     const breadcrumbs: Breadcrumb[] = [

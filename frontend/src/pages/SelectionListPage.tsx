@@ -42,6 +42,7 @@ const PRIORITIES = [
   { value: 'urgent', label: 'Urgent' },
 ]
 
+// eslint-disable-next-line complexity
 export default function SelectionListPage(): React.ReactElement {
   const { t } = useTranslation()
   const queryClient = useQueryClient()

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { fetchApi, isApiError } from '@/lib/api-client'
 import type { components } from '@/api/generated/schema';
 

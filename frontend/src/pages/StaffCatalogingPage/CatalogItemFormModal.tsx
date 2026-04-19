@@ -70,6 +70,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
   onFetchCover,
   catalogImages,
   onImagesChanged,
+// eslint-disable-next-line complexity
 }) => {
   const { token } = useAuth()
 

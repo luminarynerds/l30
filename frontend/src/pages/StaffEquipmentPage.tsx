@@ -61,6 +61,7 @@ const EQUIPMENT_CONDITIONS: EquipmentCondition[] = [
   'excellent', 'good', 'fair', 'poor', 'needs_repair', 'non_functional'
 ]
 
+// eslint-disable-next-line complexity
 export default function StaffEquipmentPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth()

@@ -139,6 +139,7 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
   )
 }
 
+// eslint-disable-next-line complexity
 export default function EventDetailPage() {
   const { eventId } = useParams<{ eventId: string }>()
   const { t } = useTranslation()

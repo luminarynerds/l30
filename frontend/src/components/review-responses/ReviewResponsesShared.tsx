@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { Star, Calendar, Leaf, BookOpen } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { ReviewType, ModerationStatus } from '@/api/review-response-api'

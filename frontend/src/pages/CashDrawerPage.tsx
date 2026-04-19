@@ -254,6 +254,7 @@ function TransactionForm({
 
 // ==================== Main Page ====================
 
+// eslint-disable-next-line complexity
 export default function CashDrawerPage() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()

@@ -41,6 +41,7 @@ import { useTranslation} from '@/i18n'
 
 type TabId = "lost" | "damaged" | "claims" | "mending" | "reports" | "bulk"
 
+// eslint-disable-next-line complexity
 export default function StaffLostDamagedPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth()

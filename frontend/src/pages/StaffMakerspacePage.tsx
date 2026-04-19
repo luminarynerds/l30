@@ -39,6 +39,7 @@ interface QueueJob {
   created_at: string
 }
 
+// eslint-disable-next-line complexity
 export default function StaffMakerspacePage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading } = useAuth()

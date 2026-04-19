@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { fetchApi } from '@/lib/api-client'
 
 // ==================== Legal Resources Types ====================

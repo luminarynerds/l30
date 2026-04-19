@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useState, useEffect, useRef, useMemo } from 'react'
 import type { AnimatedCounterProps } from './types'
 

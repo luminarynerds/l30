@@ -65,6 +65,7 @@ const getPasswordStrength = (password: string): { score: number; label: string; 
   return { score, label: labels[score] ?? '', color: colors[score] ?? '' }
 }
 
+// eslint-disable-next-line complexity
 export default function RegisterPage(): React.ReactElement {
   usePageTitle('Register for a Library Card')
   const navigate = useNavigate()

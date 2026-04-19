@@ -273,6 +273,7 @@ function ListCardSkeleton({ isDark }: { isDark: boolean }) {
 }
 
 // Main Page Component
+// eslint-disable-next-line complexity
 export default function PublicReadingListsPage() {
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()

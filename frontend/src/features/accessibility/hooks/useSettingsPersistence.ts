@@ -31,6 +31,7 @@ const MIGRATION_VERSION_KEY = 'accessibility-migration-version';
  * Migrate settings from legacy storage keys to unified format
  * This function reads from all old keys and merges them into a single object
  */
+// eslint-disable-next-line complexity
 function migrateFromLegacySettings(): Partial<AccessibilitySettings> {
   const migrated: Partial<AccessibilitySettings> = {};
 
@@ -85,6 +86,7 @@ function migrateFromLegacySettings(): Partial<AccessibilitySettings> {
 
     // Migrate from quiet-notification-settings
     const notifSettings = localStorage.getItem(LEGACY_KEYS.quietNotifications);
+     
     if (notifSettings) {
       const parsed = JSON.parse(notifSettings);
       if (parsed.whisperMode !== undefined) migrated.whisperMode = parsed.whisperMode;

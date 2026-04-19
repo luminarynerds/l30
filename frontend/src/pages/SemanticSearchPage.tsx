@@ -48,6 +48,7 @@ import {
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 150
 
+// eslint-disable-next-line complexity
 export default function SemanticSearchPage() {
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()

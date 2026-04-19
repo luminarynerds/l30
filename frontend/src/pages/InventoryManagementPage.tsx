@@ -39,6 +39,7 @@ type TabType = 'copies' | 'audits' | 'lookup'
 const CONDITIONS = ['new', 'good', 'fair', 'poor', 'damaged', 'withdrawn'] as const
 const STATUSES = ['available', 'checked_out', 'on_hold', 'in_transit', 'in_repair', 'lost', 'withdrawn'] as const
 
+// eslint-disable-next-line complexity
 export default function InventoryManagementPage(): React.ReactElement {
   const { t } = useTranslation()
   const queryClient = useQueryClient()

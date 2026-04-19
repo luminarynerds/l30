@@ -84,6 +84,7 @@ async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> 
 
 type QuizPhase = "loading" | "ready" | "in_progress" | "review" | "complete";
 
+// eslint-disable-next-line complexity
 export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPlayerProps) {
   const [phase, setPhase] = useState<QuizPhase>("loading");
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);

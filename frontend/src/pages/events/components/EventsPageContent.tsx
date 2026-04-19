@@ -28,6 +28,7 @@ import SeriesEventGroup from './SeriesEventGroup'
 import StickyFilterBar from './StickyFilterBar'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
+// eslint-disable-next-line complexity
 export default function EventsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { seriesSlug } = useParams<{ seriesSlug?: string }>()

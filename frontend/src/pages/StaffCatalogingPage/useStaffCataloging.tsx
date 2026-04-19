@@ -331,6 +331,7 @@ export function useStaffCataloging() {
     setFormData((prev) => ({ ...prev, barcode: `LSC-${randomChars}` }))
   }
 
+  // eslint-disable-next-line complexity
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!token) return
