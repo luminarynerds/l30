@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 import { useState } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { useMutation } from '@tanstack/react-query'
@@ -36,6 +35,7 @@ export function CreateSessionModal({
 
   return (
 
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
       <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
@@ -45,7 +45,7 @@ export function CreateSessionModal({
       >
         <div className="flex items-center justify-between mb-4">
           <h2 id="attendance-session-title" className="text-lg font-bold text-gray-900 dark:text-white">New Attendance Session</h2>
-          <button onClick={onClose} className="text-earth-600 dark:text-earth-500 hover:text-earth-600 dark:hover:text-earth-300">
+          <button onClick={onClose} className="text-earth-600 dark:text-earth-600 hover:text-earth-600 dark:hover:text-earth-300">
             <X size={20} />
           </button>
         </div>

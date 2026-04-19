@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react-refresh/only-export-components */
 /**
  * Keyboard Shortcuts Overlay

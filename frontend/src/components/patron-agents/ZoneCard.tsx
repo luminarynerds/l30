@@ -35,7 +35,7 @@ export default function ZoneCard({ zone, agents, isSelected, onSelect }: ZoneCar
         <ChevronDown
           className={clsx(
             'w-4 h-4 transition-transform duration-200',
-            isSelected ? 'rotate-180 text-lsc-orange' : 'text-earth-600 dark:text-earth-500'
+            isSelected ? 'rotate-180 text-lsc-orange' : 'text-earth-600 dark:text-earth-600'
           )}
           aria-hidden="true"
         />

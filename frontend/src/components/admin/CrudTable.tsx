@@ -69,7 +69,7 @@ export function CrudTable<T>({
       <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 py-12 text-center">
         {EmptyIcon && (
           <EmptyIcon
-            className="h-12 w-12 mx-auto text-earth-400 dark:text-earth-500 mb-3"
+            className="h-12 w-12 mx-auto text-earth-400 dark:text-earth-600 mb-3"
             aria-hidden="true"
           />
         )}

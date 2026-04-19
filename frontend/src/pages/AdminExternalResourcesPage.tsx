@@ -324,7 +324,7 @@ export default function AdminExternalResourcesPage() {
         isOpen={!!deleteConfirm}
         title="Delete Resource"
         message={`Are you sure you want to delete "${deleteConfirm?.title}"? This cannot be undone.`}
-        onConfirm={() => deleteConfirm && handleDelete(deleteConfirm.id)}
+        onConfirm={() => { if (deleteConfirm) handleDelete(deleteConfirm.id) }}
         onCancel={() => setDeleteConfirm(null)}
       />
     </AdminShell>

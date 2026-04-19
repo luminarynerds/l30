@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * HorizontalEventCarousel - Scrollable row of compact event cards
  * Used in the "For You" recommended events section

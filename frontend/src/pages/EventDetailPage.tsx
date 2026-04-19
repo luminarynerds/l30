@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Calendar,
@@ -141,7 +141,6 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
 
 export default function EventDetailPage() {
   const { eventId } = useParams<{ eventId: string }>()
-  const navigate = useNavigate()
   const { t } = useTranslation()
   const { settings } = useAccessibility()
   const [showRegistration, setShowRegistration] = useState(false)
@@ -162,12 +161,12 @@ export default function EventDetailPage() {
   })
 
   usePageMeta({
-    title: event?.title,
-    description: event ? truncateDescription(event.description) : undefined,
-    canonicalPath: event ? `/events/detail/${event.id}` : undefined,
-    ogTitle: event?.title,
-    ogDescription: event ? truncateDescription(event.description) : undefined,
-    ogImage: event?.image_url || undefined,
+    ...(event?.title && { title: event.title }),
+    ...(event && { description: truncateDescription(event.description) }),
+    ...(event && { canonicalPath: `/events/detail/${event.id}` }),
+    ...(event?.title && { ogTitle: event.title }),
+    ...(event && { ogDescription: truncateDescription(event.description) }),
+    ...(event?.image_url && { ogImage: event.image_url }),
     ogType: 'event',
   })
 

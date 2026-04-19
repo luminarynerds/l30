@@ -96,7 +96,7 @@ function StatCard({ icon: Icon, label, value, alert }: {
         </div>
         <div>
           <div className="text-2xl font-bold text-earth-900 dark:text-earth-50">{value}</div>
-          <div className="text-xs text-earth-500 dark:text-earth-400">{label}</div>
+          <div className="text-xs text-earth-600 dark:text-earth-400">{label}</div>
         </div>
       </div>
     </div>
@@ -261,7 +261,7 @@ export default function StaffStorytimePage(): React.ReactElement {
                               {series.start_time && <span>{series.start_time}</span>}
                               {!series.day_of_week && !series.start_time && '--'}
                             </div>
-                            <div className="text-xs text-earth-500">{series.duration_minutes} min</div>
+                            <div className="text-xs text-earth-600">{series.duration_minutes} min</div>
                           </td>
                           <td className="px-4 py-3 text-sm text-earth-600 dark:text-earth-400">
                             <div className="flex items-center gap-1">
@@ -364,14 +364,14 @@ export default function StaffStorytimePage(): React.ReactElement {
                   <div key={item.id} className="px-4 py-3 flex items-center justify-between">
                     <div>
                       <span className="font-medium text-earth-900 dark:text-earth-50">{item.title}</span>
-                      {(item.author || item.composer) && <span className="ml-2 text-sm text-earth-500 dark:text-earth-400">by {item.author || item.composer}</span>}
+                      {(item.author || item.composer) && <span className="ml-2 text-sm text-earth-600 dark:text-earth-400">by {item.author || item.composer}</span>}
                     </div>
-                    <span className="text-xs text-earth-500 dark:text-earth-400">{item.times_used ?? item.times_read ?? 0} uses</span>
+                    <span className="text-xs text-earth-600 dark:text-earth-400">{item.times_used ?? item.times_read ?? 0} uses</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-earth-500 dark:text-earth-400 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
+              <div className="text-center py-8 text-earth-600 dark:text-earth-400 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
                 No {contentTab} yet. Add some to build your library.
               </div>
             )}

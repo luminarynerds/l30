@@ -33,7 +33,7 @@ export function NumberField({
         className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1"
       >
         {label}
-        {unit && <span className="text-earth-500 dark:text-earth-400 ml-1">({unit})</span>}
+        {unit && <span className="text-earth-600 dark:text-earth-400 ml-1">({unit})</span>}
       </label>
       <input
         id={inputId}

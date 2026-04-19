@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 import { Edit, Eye, EyeOff, FileText, Loader2, Plus, Save, Trash2, X } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { TARGET_LEVELS, targetLevelBadgeClasses, formatDate } from './ban-tracker-data'

@@ -531,7 +531,7 @@ export default function StaffDonationsPage(): React.ReactElement {
             </div>
           ) : queueDonations.length === 0 ? (
             <div className="text-center py-12 text-earth-600 dark:text-earth-300">
-              <Gift className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-500 mb-3" />
+              <Gift className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-600 mb-3" />
               <p>No donations in queue</p>
             </div>
           ) : (
@@ -657,7 +657,7 @@ export default function StaffDonationsPage(): React.ReactElement {
             </div>
           ) : historyDonations.length === 0 ? (
             <div className="text-center py-12 text-earth-600 dark:text-earth-300">
-              <History className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-500 mb-3" />
+              <History className="w-12 h-12 mx-auto text-earth-600 dark:text-earth-600 mb-3" />
               <p>No donation history yet</p>
             </div>
           ) : (

@@ -101,7 +101,7 @@ function ResourceRow({
               defaultValue={link.url || ''}
               placeholder="No URL set"
               onBlur={(e) => handleBlur('url', e.target.value)}
-              className="w-full px-3 py-1.5 text-sm border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder:text-earth-400 dark:placeholder:text-earth-500"
+              className="w-full px-3 py-1.5 text-sm border border-earth-300 dark:border-earth-600 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder:text-earth-400 dark:placeholder:text-earth-600"
             />
           </div>
         </div>
@@ -154,7 +154,7 @@ function ResourceRow({
           ))}
         </div>
         <div className="flex items-center gap-2 ml-auto">
-          <span className="text-xs text-earth-500 dark:text-earth-400">Active</span>
+          <span className="text-xs text-earth-600 dark:text-earth-400">Active</span>
           <Toggle
             checked={link.is_active}
             onChange={(v) => onUpdate(link.id, { is_active: v })}
@@ -342,7 +342,7 @@ export default function AdminCommunityResourcesPage() {
     >
       <div className="space-y-4">
         {grouped.size === 0 && !isLoading && (
-          <div className="text-center py-12 text-earth-500 dark:text-earth-400">
+          <div className="text-center py-12 text-earth-600 dark:text-earth-400">
             <Link2 className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p>No community resources yet. Add a category or discover resources to get started.</p>
           </div>
@@ -363,7 +363,7 @@ export default function AdminCommunityResourcesPage() {
                     <ChevronDown className="w-5 h-5 text-earth-400" />
                   )}
                   <h2 className="text-lg font-semibold text-earth-900 dark:text-white">{label}</h2>
-                  <span className="text-xs text-earth-500 dark:text-earth-400">
+                  <span className="text-xs text-earth-600 dark:text-earth-400">
                     ({categoryLinks.length} link{categoryLinks.length !== 1 ? 's' : ''})
                   </span>
                 </div>
@@ -438,7 +438,7 @@ export default function AdminCommunityResourcesPage() {
           ) : (
             <button
               onClick={() => setShowAddCategory(true)}
-              className="flex items-center gap-1.5 text-sm text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200 font-medium transition-colors"
+              className="flex items-center gap-1.5 text-sm text-earth-600 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200 font-medium transition-colors"
             >
               <FolderPlus className="w-4 h-4" />
               Add Category
@@ -480,7 +480,7 @@ export default function AdminCommunityResourcesPage() {
             <p className="text-sm text-earth-600 dark:text-earth-400">
               AI is discovering local resources...
             </p>
-            <p className="text-xs text-earth-500 dark:text-earth-500">
+            <p className="text-xs text-earth-600 dark:text-earth-600">
               This may take up to 30 seconds
             </p>
           </div>
@@ -499,7 +499,7 @@ export default function AdminCommunityResourcesPage() {
               {discoverMutation.data.city}, {discoverMutation.data.state} ({discoverMutation.data.zip_code})
             </p>
             {discoverMutation.data.suggestions.length === 0 ? (
-              <p className="text-sm text-earth-500 py-4">No suggestions found.</p>
+              <p className="text-sm text-earth-600 py-4">No suggestions found.</p>
             ) : (
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {discoverMutation.data.suggestions.map((suggestion: DiscoverySuggestion, idx: number) => (
@@ -532,7 +532,7 @@ export default function AdminCommunityResourcesPage() {
                         </a>
                       )}
                       {suggestion.description && (
-                        <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">{suggestion.description}</p>
+                        <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{suggestion.description}</p>
                       )}
                     </div>
                   </label>

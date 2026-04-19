@@ -112,7 +112,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                 {msg.content}
               </div>
               <div className="flex items-center gap-2 px-1">
-                <span className="text-xs text-earth-600 dark:text-earth-500">
+                <span className="text-xs text-earth-600 dark:text-earth-600">
                   {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
                 {msg.role === 'agent' && msg.conversationId && !msg.feedbackGiven && (

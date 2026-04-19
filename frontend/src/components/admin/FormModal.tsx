@@ -43,8 +43,8 @@ export function FormModal({
   }, [open, saving, onClose])
 
   if (!open) return null
-
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
       role="dialog"

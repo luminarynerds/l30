@@ -36,7 +36,7 @@ export function StatCard({
           <p className="text-sm text-earth-600 dark:text-earth-300">{title}</p>
           <p className="text-2xl font-bold text-earth-900 dark:text-white">{value}</p>
           {subtext && (
-            <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">{subtext}</p>
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">{subtext}</p>
           )}
         </div>
       </div>

@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
 /**
  * Multi-phase library migration project wizard.
  *
@@ -504,6 +503,9 @@ export default function MigrationProjectPage() {
 
                     <div
                       onClick={() => fileInputRef.current?.click()}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInputRef.current?.click(); } }}
                       className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition ${
                         file ? 'border-green-400 bg-green-50 dark:bg-green-950' : 'border-gray-300 dark:border-gray-600 hover:border-lsc-orange'
                       }`}
@@ -686,6 +688,9 @@ export default function MigrationProjectPage() {
                     key={p.phase}
                     className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 cursor-pointer hover:ring-2 hover:ring-lsc-orange transition"
                     onClick={() => setActivePhase(p.phase)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActivePhase(p.phase); } }}
                   >
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium text-gray-900 dark:text-white">{config.label}</span>

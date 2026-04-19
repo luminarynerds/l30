@@ -385,7 +385,7 @@ export default function DemoDashboardPage(): React.ReactElement {
                               {feature.name}
                             </p>
                           )}
-                          <p className="text-xs text-earth-600 dark:text-earth-500 mt-0.5">
+                          <p className="text-xs text-earth-600 dark:text-earth-600 mt-0.5">
                             {feature.description}
                           </p>
                         </div>
