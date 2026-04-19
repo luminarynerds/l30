@@ -80,7 +80,7 @@ export function WaiveFineModal({
         setIsProcessing(false)
       }
     },
-    [reason, balance, fineId, isHighValue, amountConfirmed, onWaiveSuccess, onClose]
+    [reason, balance, fineId, isHighValue, amountConfirmed, onWaiveSuccess, onClose, t]
   )
 
   if (!isOpen) return null

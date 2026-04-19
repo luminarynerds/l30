@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { API_BASE } from '@/api/types';
 import {
@@ -241,7 +241,11 @@ export default function StatusPage(): React.ReactElement {
   }
 
   const overallStatus = getOverallStatus()
-  const OverallStatusIcon = getStatusIcon(overallStatus)
+  const overallStatusIcon = useMemo(() => {
+    const Icon = getStatusIcon(overallStatus)
+    // eslint-disable-next-line react-hooks/static-components -- Icon is a stable lucide-react component reference
+    return <Icon aria-hidden="true" className={`w-8 h-8 ${getStatusColor(overallStatus)}`} />
+  }, [overallStatus])
 
   // Fetch status on mount
   useEffect(() => {
@@ -295,10 +299,7 @@ export default function StatusPage(): React.ReactElement {
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-4">
             <div className={`w-14 h-14 rounded-full ${getStatusBgColor(overallStatus)} flex items-center justify-center`}>
-              <OverallStatusIcon
-                aria-hidden="true"
-                className={`w-8 h-8 ${getStatusColor(overallStatus)}`}
-              />
+              {overallStatusIcon}
             </div>
             <div>
               <h2 className={`text-xl font-bold ${getStatusColor(overallStatus)}`}>

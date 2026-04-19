@@ -70,7 +70,7 @@ export default function StaffLCSHPage(): React.ReactElement {
     } finally {
       setIsSearching(false)
     }
-  }, [searchQuery])
+  }, [searchQuery, t])
 
   const handleSelectSubject = useCallback(async (subject: LCSHSubject) => {
     setIsLoadingDetails(true)

@@ -30,3 +30,21 @@ export function getAccessToken(): string | null {
 export function clearAccessToken(): void {
   accessToken = null
 }
+
+// Session hint — lightweight localStorage flag so we know whether to attempt
+// a token refresh on page load.  The actual refresh token is an httpOnly cookie
+// that JavaScript cannot read, so without this hint every anonymous page-load
+// would fire a /auth/refresh request that returns 401 (console noise).
+const SESSION_HINT_KEY = 'lsc_has_session'
+
+export function setSessionHint(): void {
+  try { localStorage.setItem(SESSION_HINT_KEY, '1') } catch { /* private browsing */ }
+}
+
+export function clearSessionHint(): void {
+  try { localStorage.removeItem(SESSION_HINT_KEY) } catch { /* private browsing */ }
+}
+
+export function hasSessionHint(): boolean {
+  try { return localStorage.getItem(SESSION_HINT_KEY) === '1' } catch { return false }
+}

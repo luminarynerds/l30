@@ -146,7 +146,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   useEffect(() => {
     if (isAuthenticated && token && user && user.role !== "patron") {

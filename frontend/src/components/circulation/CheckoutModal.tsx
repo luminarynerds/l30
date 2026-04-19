@@ -274,7 +274,7 @@ export default function CheckoutModal({
         setIsCheckingOut(false)
       }
     },
-    [token, patronState.patron, barcode, isCheckingOut, onCheckoutComplete]
+    [token, patronState.patron, barcode, isCheckingOut, onCheckoutComplete, t]
   )
 
   // Handle place hold
@@ -294,7 +294,7 @@ export default function CheckoutModal({
         setIsPlacingHold(false)
       }
     },
-    [token]
+    [token, t]
   )
 
   // Calculate total fines

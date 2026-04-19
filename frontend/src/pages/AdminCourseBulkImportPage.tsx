@@ -127,7 +127,7 @@ export default function AdminCourseBulkImportPage() {
       const error = _err as Error;
       setParseError(error.message);
     }
-  }, [jsonInput]);
+  }, [jsonInput, t]);
 
   const handleImport = async () => {
     if (!parsedCourses) return;

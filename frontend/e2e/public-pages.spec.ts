@@ -224,10 +224,10 @@ test.describe("Public Pages - Interactive Tests", () => {
     const links = await page.getByRole("link").count()
     expect(buttons + links).toBeGreaterThan(0)
 
-    // Click the first prominent link/button and verify navigation
-    const firstLink = page.getByRole("link").first()
-    if ((await firstLink.count()) > 0) {
-      await firstLink.click()
+    // Click the first link inside main content (skip off-screen skip-links)
+    const mainLink = page.locator("main").getByRole("link").first()
+    if ((await mainLink.count()) > 0) {
+      await mainLink.click()
       await page.waitForLoadState("domcontentloaded")
       await expect(page.locator("body")).toBeVisible()
     }
@@ -282,7 +282,7 @@ test.describe("Public Pages - Interactive Tests", () => {
       await expect(emailInput).toHaveValue("test@example.com")
     }
 
-    const passwordInput = page.getByLabel(/password/i)
+    const passwordInput = page.locator('input[type="password"]')
     if ((await passwordInput.count()) > 0) {
       await passwordInput.fill("TestPass123")
       // Password should be filled (masked)

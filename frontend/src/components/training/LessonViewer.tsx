@@ -170,7 +170,7 @@ export function LessonViewer({
 
   const hasAudioNarration = !!lesson.content.audio_narration_url;
 
-  const FocusModeTabs = () => (
+  const renderFocusModeTabs = () => (
     <div className="mb-6">
       <div className="flex items-center gap-1 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl" role="tablist" aria-label={t('aria.training.focusModeOptions')}>
         <button
@@ -238,7 +238,7 @@ export function LessonViewer({
     </div>
   );
 
-  const BreakReminder = () => (
+  const renderBreakReminder = () => (
     <div
       className="fixed bottom-6 right-6 max-w-sm bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg p-4 z-50"
       role="alert"
@@ -402,7 +402,7 @@ export function LessonViewer({
       </div>
 
       {/* Focus Mode Tabs */}
-      <FocusModeTabs />
+      {renderFocusModeTabs()}
 
       {/* Format Picker */}
       {formatOptions.length > 1 && activeFocusTab === "deep-dive" && (
@@ -522,7 +522,7 @@ export function LessonViewer({
       <PomodoroTimer enabled={pomodoroEnabled} />
 
       {/* Break Reminder */}
-      {showBreakReminder && <BreakReminder />}
+      {showBreakReminder && renderBreakReminder()}
     </div>
   );
 

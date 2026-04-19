@@ -114,7 +114,7 @@ export default function RFIDSimulatorPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token])
+  }, [token, t])
 
   const loadAutoScanStatus = useCallback(async () => {
     if (!token) return

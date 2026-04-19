@@ -115,7 +115,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, user, navigate])
+  }, [authLoading, user, navigate, t])
 
   useEffect(() => {
     const tab = searchParams.get("tab") as TabId

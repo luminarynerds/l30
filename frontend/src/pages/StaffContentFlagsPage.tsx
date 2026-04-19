@@ -53,7 +53,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const fetchFlags = useCallback(async () => {
     if (!token) return

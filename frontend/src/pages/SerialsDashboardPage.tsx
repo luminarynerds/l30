@@ -37,6 +37,7 @@ export default function SerialsDashboardPage(): React.ReactElement {
 
   useEffect(() => {
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- data-fetching effect
     setLoading(true)
     getSerialsDashboard()
       .then((d) => {

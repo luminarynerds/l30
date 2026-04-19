@@ -68,7 +68,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const fetchStates = useCallback(async () => {
     if (!token) return

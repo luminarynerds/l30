@@ -73,10 +73,11 @@ export function AnalyticsDashboard({
       .sort((a, b) => b.value - a.value)
       .slice(0, 6)
 
-    // Trend data (daily for past 30 days)
+    // Trend data (daily for past 30 days) -- deterministic placeholder
+    const baseSessions = [4, 3, 6, 5, 2, 3, 4]
     const trendData = Array.from({ length: 7 }).map((_, i) => ({
       day: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i],
-      sessions: Math.floor(Math.random() * 5) + 2,
+      sessions: (baseSessions[i] ?? 3) + (completed.length % 3),
     }))
 
     // Staff performance

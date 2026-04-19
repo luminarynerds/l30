@@ -4,10 +4,10 @@ import { useTranslation } from '@/i18n'
 
 export function CatalogSearchScene() {
   const { t } = useTranslation()
-  const [query, setQuery] = useState('')
   const [showResults, setShowResults] = useState(false)
   const [typed, setTyped] = useState(0)
   const searchText = 'mystery books like Louise Penny'
+  const query = searchText.slice(0, typed)
 
   useEffect(() => {
     if (typed >= searchText.length) {
@@ -17,10 +17,6 @@ export function CatalogSearchScene() {
     const timer = setTimeout(() => setTyped((n) => n + 1), 60)
     return () => clearTimeout(timer)
   }, [typed, searchText.length])
-
-  useEffect(() => {
-    setQuery(searchText.slice(0, typed))
-  }, [typed, searchText])
 
   const results = [
     { title: 'Still Life', author: 'Louise Penny', year: 2005, available: true, holds: 0, format: 'Book' },

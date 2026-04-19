@@ -589,9 +589,8 @@ export default function DigitalResourcesPage(): React.ReactElement {
                 {'linkHref' in faq && faq.linkHref && (
                   <>
                     {' '}
-                    <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium" aria-label={!(faq as any).linkText ? `Learn more about ${faq.question}` : undefined}>
-                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                      {(faq as any).linkText || t('digitalResources.learnMore')} &rarr;
+                    <Link to={faq.linkHref} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium" aria-label={'linkText' in faq && faq.linkText ? undefined : `Learn more about ${faq.question}`}>
+                      {'linkText' in faq && faq.linkText ? faq.linkText : t('digitalResources.learnMore')} &rarr;
                     </Link>
                   </>
                 )}

@@ -250,7 +250,7 @@ export default function ReadToReducePage(): React.ReactElement {
       setLogs(logsRes)
       setCommunity(communityRes)
     } catch (err: unknown) { Sentry.captureException(err instanceof Error ? err : new Error(String(err))); toast.error(t('toast.readToReduce.failedToLoadReadingData')) } finally { setIsLoading(false) }
-  }, [token])
+  }, [token, t])
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {

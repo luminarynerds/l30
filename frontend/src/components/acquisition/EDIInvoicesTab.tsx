@@ -111,7 +111,7 @@ export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, perPage, statusFilter])
+  }, [page, perPage, statusFilter, t])
 
   useEffect(() => {
     loadInvoices()

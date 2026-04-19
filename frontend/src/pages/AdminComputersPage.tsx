@@ -3,7 +3,7 @@ import { AdminShell } from '../components/shells/AdminShell'
 import { Monitor, Plus, Loader2, X, Edit, Wifi, Printer as PrinterIcon } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/api'
-import { useTranslation } from '@/i18n'
+
 
 interface ComputerData {
   id: number; name: string; computer_number: string; computer_type: string
@@ -17,7 +17,6 @@ const TYPES = ['adult', 'teen', 'kids', 'accessible']
 const STATUSES = ['available', 'in_use', 'maintenance', 'out_of_order', 'reserved', 'retired']
 
 export default function AdminComputersPage(): React.ReactElement {
-  const { t: _t } = useTranslation()
   const [computers, setComputers] = useState<ComputerData[]>([])
   const [branches, setBranches] = useState<Branch[]>([])
   const [loading, setLoading] = useState(true)

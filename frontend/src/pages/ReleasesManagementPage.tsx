@@ -106,7 +106,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [releasesPage, releaseStatusFilter, libraryStatusFilter, ageRatingFilter, minDemandFilter])
+  }, [releasesPage, releaseStatusFilter, libraryStatusFilter, ageRatingFilter, minDemandFilter, t])
 
   // Load authors
   const loadAuthors = useCallback(async () => {
@@ -125,7 +125,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [authorsPage, authorSearch, activeOnly])
+  }, [authorsPage, authorSearch, activeOnly, t])
 
   // Load vendors and funds for PO creation
   const loadVendorsAndFunds = useCallback(async () => {

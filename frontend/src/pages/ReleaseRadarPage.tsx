@@ -131,7 +131,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token, profileFilter, page, sortBy, moodFilter])
+  }, [token, profileFilter, page, sortBy, moodFilter, t])
 
   const loadAuthors = useCallback(async () => {
     if (!token) return
@@ -144,7 +144,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token])
+  }, [token, t])
 
   useEffect(() => {
     if (token && isAuthenticated) {

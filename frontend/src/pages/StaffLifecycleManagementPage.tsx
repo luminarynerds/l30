@@ -121,7 +121,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, user, navigate])
+  }, [authLoading, user, navigate, t])
 
   // Search handler
   const handleSearch = useCallback(async () => {
@@ -163,7 +163,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token, searchId, searchType])
+  }, [token, searchId, searchType, t])
 
   // Load lifecycle for a search result
   const handleSelectResult = useCallback(async (result: LifecycleSearchResult) => {
@@ -180,7 +180,7 @@ export default function StaffLifecycleManagementPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token])
+  }, [token, t])
 
   // Add event handler
   const handleAddEvent = async () => {

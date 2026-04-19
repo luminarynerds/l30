@@ -53,6 +53,40 @@ function AccessibleDataTable({
   )
 }
 
+function CustomTooltip({ active, payload, label, formatDate, showClickHint }: {
+  active?: boolean
+  payload?: Array<{ value: number; name: string; color: string }>
+  label?: string
+  formatDate: (dateStr: string) => string
+  showClickHint: boolean
+}) {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3 shadow-lg">
+        <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          {label ? formatDate(label) : ""}
+        </p>
+        {payload.map((entry, index) => (
+          <div key={index} className="flex items-center gap-2 text-sm">
+            <div
+              className="w-3 h-3 rounded-full"
+              style={{ backgroundColor: entry.color }}
+            />
+            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{entry.name}:</span>
+            <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{entry.value}</span>
+          </div>
+        ))}
+        {showClickHint && (
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 italic">
+            Click for details
+          </p>
+        )}
+      </div>
+    )
+  }
+  return null
+}
+
 export default function CheckoutTrendsChart({
   data,
   formatDate,
@@ -67,38 +101,6 @@ export default function CheckoutTrendsChart({
         onDataPointClick(payload[0].payload.date)
       }
     }
-  }
-
-  const CustomTooltip = ({ active, payload, label }: {
-    active?: boolean
-    payload?: Array<{ value: number; name: string; color: string }>
-    label?: string
-  }) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3 shadow-lg">
-          <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-            {label ? formatDate(label) : ""}
-          </p>
-          {payload.map((entry, index) => (
-            <div key={index} className="flex items-center gap-2 text-sm">
-              <div
-                className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: entry.color }}
-              />
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{entry.name}:</span>
-              <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{entry.value}</span>
-            </div>
-          ))}
-          {onDataPointClick && (
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 italic">
-              Click for details
-            </p>
-          )}
-        </div>
-      )
-    }
-    return null
   }
 
   // Generate summary for screen readers
@@ -154,7 +156,7 @@ export default function CheckoutTrendsChart({
               aria-label={t('aria.charts.dateAxis')}
             />
             <YAxis stroke="#8B7B6A" fontSize={12} aria-label={t('aria.charts.checkoutCountAxis')} />
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip content={<CustomTooltip formatDate={formatDate} showClickHint={!!onDataPointClick} />} />
             {comparisonMode !== "none" && <Legend />}
 
             {/* Current period data - solid line with circle markers */}

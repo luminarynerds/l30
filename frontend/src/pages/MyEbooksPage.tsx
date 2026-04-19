@@ -59,8 +59,9 @@ function DownloadButton({ accessId, title }: { accessId: number; title: string }
 
 function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibCheckout; onReturn: (accessId: number) => void; isReturning: boolean }): React.ReactElement {
   const [coverFailed, setCoverFailed] = useState(false)
+  const [now] = useState(() => Date.now())
   const daysLeft = checkout.expires_at
-    ? Math.max(0, Math.ceil((new Date(checkout.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+    ? Math.max(0, Math.ceil((new Date(checkout.expires_at).getTime() - now) / (1000 * 60 * 60 * 24)))
     : null
 
   return (

@@ -74,7 +74,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const fetchAuditEntries = useCallback(async () => {
     if (!token) return

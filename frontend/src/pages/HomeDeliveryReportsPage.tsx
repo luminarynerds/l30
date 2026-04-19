@@ -43,9 +43,9 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
   const { user, token, isLoading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [analyticsStart, setAnalyticsStart] = useState<string>(
-    new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] ?? ''
+    () => new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] ?? ''
   );
-  const [analyticsEnd, setAnalyticsEnd] = useState<string>(new Date().toISOString().split('T')[0] ?? '');
+  const [analyticsEnd, setAnalyticsEnd] = useState<string>(() => new Date().toISOString().split('T')[0] ?? '');
 
   const [exportType, setExportType] = useState<'deliveries' | 'patrons' | 'volunteers' | 'hours' | 'feedback'>('deliveries');
   const [exportFormat, setExportFormat] = useState<'csv' | 'json' | 'xlsx'>('csv');

@@ -49,6 +49,7 @@ export function SceneTransition({ sceneKey, children }: { sceneKey: number; chil
   const prevKey = useRef(sceneKey)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- animation sequence requires staged state updates
     setDirection(sceneKey > prevKey.current ? 'right' : 'left')
     prevKey.current = sceneKey
     setVisible(false)
@@ -107,16 +108,19 @@ export function StaggeredList({ children, staggerMs = 80 }: { children: React.Re
   )
 }
 
+// Simple deterministic hash for confetti variation
+const pseudoRandom = (seed: number) => (((seed * 2654435761) >>> 0) / 4294967296)
+
 export function ConfettiBurst() {
   const particles = useMemo(() =>
     Array.from({ length: 40 }, (_, i) => ({
       id: i,
-      x: Math.random() * 100,
-      delay: Math.random() * 0.5,
-      duration: 1.5 + Math.random() * 1.5,
-      size: 4 + Math.random() * 6,
+      x: pseudoRandom(i) * 100,
+      delay: pseudoRandom(i + 40) * 0.5,
+      duration: 1.5 + pseudoRandom(i + 80) * 1.5,
+      size: 4 + pseudoRandom(i + 120) * 6,
       color: ['#f59e0b', '#ef4444', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899'][i % 6]!,
-      rotation: Math.random() * 360,
+      rotation: pseudoRandom(i + 160) * 360,
     })),
     []
   )

@@ -3,7 +3,6 @@ import { AdminShell } from '../components/shells/AdminShell'
 import { Truck, Plus, Loader2, X, Package, ArrowRight, CheckCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/api'
-import { useTranslation } from '@/i18n'
 
 interface Branch { id: number; name: string }
 interface TransitRequest {
@@ -21,7 +20,6 @@ const REASONS = ['hold_fulfillment', 'rebalancing', 'return_to_home', 'collectio
 const PRIORITIES = ['low', 'normal', 'high', 'urgent']
 
 export default function StaffTransitPage(): React.ReactElement {
-  const { t: _t } = useTranslation()
   const [tab, setTab] = useState<TabId>('requests')
   const [requests, setRequests] = useState<TransitRequest[]>([])
   const [shipments, setShipments] = useState<TransitShipment[]>([])

@@ -97,7 +97,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const fetchStats = useCallback(async () => {
     if (!token) return

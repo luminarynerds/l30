@@ -256,7 +256,7 @@ export default function EndOfDayPage(): React.ReactElement {
       navigate("/")
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
     }
-  }, [authLoading, user, navigate])
+  }, [authLoading, user, navigate, t])
 
   // Timer effect
   useEffect(() => {

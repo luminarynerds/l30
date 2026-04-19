@@ -56,13 +56,13 @@ export default function ReadingAdvisor() {
     queryFn: async () => {
       const query = mood && mood !== 'any' ? MOOD_KEYWORDS[mood] : undefined
       const itemTypes = format && format !== 'any' ? FORMAT_TYPES[format] : undefined
-      const params: Record<string, string | number> = {
+      const params: Parameters<typeof searchCatalog>[0] = {
         query: query || '',
         status: 'available',
         per_page: 20,
       }
       if (itemTypes?.[0]) params.item_type = itemTypes[0]
-      const res = await searchCatalog(params as any)
+      const res = await searchCatalog(params)
       let items = res.items
       if (itemTypes && itemTypes.length > 1) {
         items = items.filter((i) => itemTypes.includes(i.item_type))

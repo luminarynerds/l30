@@ -5,15 +5,16 @@ import { useComputerSessions } from './useComputerSessions'
 export function ActiveSession() {
   const { currentSession, loading, fetchCurrentSession, extendSession, endSession } = useComputerSessions()
   const [timeLeft, setTimeLeft] = useState<string>('')
+  const [isLowTime, setIsLowTime] = useState(false)
 
   useEffect(() => { fetchCurrentSession() }, [fetchCurrentSession])
 
   useEffect(() => {
     if (!currentSession) return
-    const timer = setInterval(() => {
+    const update = () => {
       const end = new Date(currentSession.extended_until || currentSession.reserved_end_time)
-      const now = new Date()
-      const diff = end.getTime() - now.getTime()
+      const diff = end.getTime() - Date.now()
+      setIsLowTime(diff < 5 * 60000)
       if (diff <= 0) {
         setTimeLeft('Expired')
       } else {
@@ -21,17 +22,14 @@ export function ActiveSession() {
         const secs = Math.floor((diff % 60000) / 1000)
         setTimeLeft(`${mins}:${secs.toString().padStart(2, '0')}`)
       }
-    }, 1000)
+    }
+    update()
+    const timer = setInterval(update, 1000)
     return () => clearInterval(timer)
   }, [currentSession])
 
   if (loading) return <div className="animate-pulse h-24 bg-earth-100 dark:bg-earth-800 rounded-lg" />
   if (!currentSession) return null
-
-  const isLowTime = (() => {
-    const end = new Date(currentSession.extended_until || currentSession.reserved_end_time)
-    return (end.getTime() - Date.now()) < 5 * 60000
-  })()
 
   return (
     <Card className={`w-full ${isLowTime ? 'border-amber-400' : ''}`}>

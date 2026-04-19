@@ -73,7 +73,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, user, navigate])
+  }, [authLoading, user, navigate, t])
 
   // Fetch job queue
   const { data: queueData, isLoading: queueLoading, refetch: refetchQueue } = useQuery({

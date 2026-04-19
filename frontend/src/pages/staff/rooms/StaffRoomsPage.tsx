@@ -275,7 +275,7 @@ export default function StaffRoomsPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate('/account')
     }
-  }, [authLoading, user, navigate])
+  }, [authLoading, user, navigate, t])
 
   // Use extracted hooks
   const roomsHook = useRooms({
@@ -315,7 +315,7 @@ export default function StaffRoomsPage(): React.ReactElement {
     } finally {
       setEquipmentLoading(false)
     }
-  }, [token, includeInactive, activeTab])
+  }, [token, includeInactive, activeTab, t])
 
   // Load equipment when tab changes
   useEffect(() => {
@@ -343,7 +343,7 @@ export default function StaffRoomsPage(): React.ReactElement {
         toast.error(error instanceof Error ? error.message : t('toast.staffRooms.failedToSaveEquipment'))
       }
     },
-    [token, editingEquipment, refetchEquipment]
+    [token, editingEquipment, refetchEquipment, t]
   )
 
   // Load reservation details when modal opens
@@ -354,7 +354,7 @@ export default function StaffRoomsPage(): React.ReactElement {
       })
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedReservationId])
+  }, [selectedReservationId, t])
 
   // Tab configuration
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [

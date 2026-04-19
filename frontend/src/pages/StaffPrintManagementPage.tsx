@@ -88,7 +88,7 @@ export default function StaffPrintManagementPage() {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate('/account')
     }
-  }, [authLoading, user, navigate])
+  }, [authLoading, user, navigate, t])
 
   const fetchData = async () => {
     try {

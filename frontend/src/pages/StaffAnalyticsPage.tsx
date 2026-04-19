@@ -95,7 +95,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, user, navigate])
+  }, [authLoading, user, navigate, t])
 
   const handleExport = async () => {
     if (!token) {

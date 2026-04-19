@@ -68,7 +68,7 @@ export default function StaffPicksPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const fetchLists = useCallback(async () => {
     if (!token) return
@@ -81,7 +81,7 @@ export default function StaffPicksPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token, includeInactive])
+  }, [token, includeInactive, t])
 
   useEffect(() => {
     if (token && isAuthenticated) {

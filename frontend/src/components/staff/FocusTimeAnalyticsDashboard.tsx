@@ -30,6 +30,58 @@ interface AnalyticsMetrics {
   avgDuration: number
 }
 
+const MetricCard: React.FC<{
+  icon: React.ReactNode
+  label: string
+  value: string | number
+  unit?: string
+  trend?: number
+  color?: 'green' | 'blue' | 'orange' | 'red'
+}> = ({ icon, label, value, unit = '', trend, color = 'blue' }) => {
+  const bgColor = {
+    green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700',
+    orange: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800',
+    red: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
+  }[color]
+
+  const textColor = {
+    green: 'text-green-900 dark:text-green-200',
+    blue: 'text-earth-900 dark:text-lsc-orange-light/80',
+    orange: 'text-orange-900 dark:text-orange-200',
+    red: 'text-red-900 dark:text-red-200',
+  }[color]
+
+  const iconColor = {
+    green: 'text-green-600',
+    blue: 'text-lsc-orange dark:text-lsc-orange-light',
+    orange: 'text-orange-600',
+    red: 'text-red-600',
+  }[color]
+
+  return (
+    <Card className={`${bgColor} border`}>
+      <CardContent className="pt-4">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">{label}</p>
+            <div className={`text-2xl font-bold ${textColor}`}>
+              {value}
+              {unit && <span className="text-sm ml-1">{unit}</span>}
+            </div>
+            {trend !== undefined && (
+              <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
+                {trend > 0 ? '↑' : '↓'} {Math.abs(trend)}% from last period
+              </p>
+            )}
+          </div>
+          <div className={`${iconColor} p-2`}>{icon}</div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
 export const FocusTimeAnalyticsDashboard: React.FC = () => {
   const { t } = useTranslation()
   const [period, setPeriod] = useState('30') // days
@@ -88,58 +140,6 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
   }
 
   const metrics = calculateMetrics()
-
-  const MetricCard: React.FC<{
-    icon: React.ReactNode
-    label: string
-    value: string | number
-    unit?: string
-    trend?: number
-    color?: 'green' | 'blue' | 'orange' | 'red'
-  }> = ({ icon, label, value, unit = '', trend, color = 'blue' }) => {
-    const bgColor = {
-      green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
-      blue: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700',
-      orange: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800',
-      red: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
-    }[color]
-
-    const textColor = {
-      green: 'text-green-900 dark:text-green-200',
-      blue: 'text-earth-900 dark:text-lsc-orange-light/80',
-      orange: 'text-orange-900 dark:text-orange-200',
-      red: 'text-red-900 dark:text-red-200',
-    }[color]
-
-    const iconColor = {
-      green: 'text-green-600',
-      blue: 'text-lsc-orange dark:text-lsc-orange-light',
-      orange: 'text-orange-600',
-      red: 'text-red-600',
-    }[color]
-
-    return (
-      <Card className={`${bgColor} border`}>
-        <CardContent className="pt-4">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">{label}</p>
-              <div className={`text-2xl font-bold ${textColor}`}>
-                {value}
-                {unit && <span className="text-sm ml-1">{unit}</span>}
-              </div>
-              {trend !== undefined && (
-                <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
-                  {trend > 0 ? '↑' : '↓'} {Math.abs(trend)}% from last period
-                </p>
-              )}
-            </div>
-            <div className={`${iconColor} p-2`}>{icon}</div>
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
 
   return (
     <div className="space-y-6">

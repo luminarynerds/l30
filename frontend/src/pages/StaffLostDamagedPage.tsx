@@ -92,7 +92,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, user, navigate])
+  }, [authLoading, user, navigate, t])
 
   // Lost items query
   const { data: lostItemsData, isLoading: lostLoading, refetch: refetchLost } = useQuery({

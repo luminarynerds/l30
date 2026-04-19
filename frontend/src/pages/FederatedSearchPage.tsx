@@ -33,6 +33,8 @@ export default function FederatedSearchPage() {
     isError,
   } = useFederatedSearch()
 
+  const [selectedResult, setSelectedResult] = useState<FederatedSearchResult | null>(null)
+
   const handleResultClick = useCallback(
     (result: FederatedSearchResult) => {
       // If it's a local catalog item, navigate to it
@@ -49,8 +51,6 @@ export default function FederatedSearchPage() {
     },
     [navigate]
   )
-
-  const [selectedResult, setSelectedResult] = useState<FederatedSearchResult | null>(null)
 
   const handleRequestILL = useCallback(
     (result: FederatedSearchResult) => {

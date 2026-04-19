@@ -128,12 +128,12 @@ export function WhatsNewBanner({
     onDismiss?.(id);
   }, [fullStorageKey, onDismiss]);
 
-  const handleDismissAll = useCallback(() => {
+  const handleDismissAll = () => {
     const allIds = new Set(announcements.map(a => a.id));
     setDismissedIds(allIds);
     saveDismissedIds(fullStorageKey, allIds);
     announcements.forEach(a => onDismiss?.(a.id));
-  }, [announcements, fullStorageKey, onDismiss]);
+  };
 
   // Don't render if no visible announcements
   if (visibleAnnouncements.length === 0) {

@@ -56,18 +56,19 @@ export default function DatabasesPage(): React.ReactElement {
   })
 
   // Group databases by first letter for A-Z navigation
+  const databases = data?.databases
   const groupedDatabases = useMemo(() => {
-    if (!data?.databases) return {}
+    if (!databases) return {}
 
     const groups: Record<string, PublicDatabase[]> = {}
-    data.databases.forEach((db) => {
+    databases.forEach((db) => {
       const letter = db.name.charAt(0).toUpperCase()
       if (!groups[letter]) groups[letter] = []
       groups[letter]!.push(db)
     })
 
     return groups
-  }, [data?.databases])
+  }, [databases])
 
   // Get featured databases
   const featuredDatabases = useMemo(() => {

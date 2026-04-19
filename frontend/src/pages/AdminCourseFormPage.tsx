@@ -103,7 +103,7 @@ export default function AdminCourseFormPage() {
     } finally {
       setLoading(false);
     }
-  }, [id, navigate]);
+  }, [id, navigate, t]);
 
   useEffect(() => {
     if (isEdit) {
