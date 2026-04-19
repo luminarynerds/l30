@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation} from '@/i18n'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
@@ -32,12 +32,12 @@ export default function EssentialsHomePage() {
   const { isFeatureEnabled } = useOrganizationFeatures()
   const [searchQuery, setSearchQuery] = useState('')
 
-  const now = useMemo(() => new Date(), [])
+  const [now] = useState(() => new Date())
   const today = now.getDay()
 
-  const { isOpen, statusText } = useMemo(() => {
-    const hours = LIBRARY_HOURS[today] ?? { open: 9, close: 20 }
-    const currentTime = now.getHours() + now.getMinutes() / 60
+  const hours = LIBRARY_HOURS[today] ?? { open: 9, close: 20 }
+  const currentTime = now.getHours() + now.getMinutes() / 60
+  const { isOpen, statusText } = (() => {
     const open = currentTime >= hours.open && currentTime < hours.close
     if (open) {
       return { isOpen: true, statusText: `Open until ${formatTime(hours.close)}` }
@@ -48,7 +48,7 @@ export default function EssentialsHomePage() {
     const nextDay = (today + 1) % 7
     const nextHours = LIBRARY_HOURS[nextDay] ?? { open: 9, close: 20 }
     return { isOpen: false, statusText: `Opens ${DAY_NAMES[nextDay]} at ${formatTime(nextHours.open)}` }
-  }, [now, today])
+  })()
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()

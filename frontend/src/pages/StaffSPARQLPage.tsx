@@ -59,7 +59,7 @@ LIMIT 10`)
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const fetchPrefixes = useCallback(async () => {
     try {

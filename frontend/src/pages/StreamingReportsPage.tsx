@@ -53,7 +53,7 @@ export default function StreamingReportsPage() {
     } finally {
       setLoading(false)
     }
-  }, [token, startDate, endDate])
+  }, [token, startDate, endDate, t])
 
   useEffect(() => {
     fetchReport()

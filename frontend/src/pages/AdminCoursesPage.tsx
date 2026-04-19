@@ -127,7 +127,7 @@ export default function AdminCoursesPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchCourses();

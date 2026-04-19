@@ -54,6 +54,7 @@ export default function IndieMySubscriptionPage() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [now] = useState(() => Date.now())
 
   const {
     data: card,
@@ -157,7 +158,7 @@ export default function IndieMySubscriptionPage() {
 
   const daysLeft = Math.max(
     0,
-    Math.ceil((new Date(card.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+    Math.ceil((new Date(card.expires_at).getTime() - now) / (1000 * 60 * 60 * 24))
   )
 
   return (

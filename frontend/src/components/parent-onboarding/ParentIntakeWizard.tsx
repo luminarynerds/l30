@@ -153,7 +153,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
 
   // ---- step indicator ----
 
-  const StepIndicator = () => (
+  const renderStepIndicator = () => (
     <nav aria-label={t('aria.onboarding.wizardSteps')} className="flex items-center justify-between mb-8">
       {STEPS.map((s, i) => {
         const Icon = s.icon
@@ -466,7 +466,7 @@ export default function ParentIntakeWizard({ onComplete, onCancel }: ParentIntak
         30-minute guided intake for new parent onboarding
       </p>
 
-      <StepIndicator />
+      {renderStepIndicator()}
 
       <div className="min-h-[320px]">{renderStep()}</div>
 

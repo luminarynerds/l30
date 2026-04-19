@@ -433,7 +433,7 @@ export default function StaffDashboardPage(): React.ReactElement {
 
     return alerts
   }
-  useEffect(() => { if (!authLoading && (!user || user.role === "patron")) { toast.error(t('toast.acquisitionManagement.staffAccessRequired')); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
+  useEffect(() => { if (!authLoading && (!user || user.role === "patron")) { toast.error(t('toast.acquisitionManagement.staffAccessRequired')); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate, t])
 
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp)

@@ -194,15 +194,15 @@ function isInteractive(status: string): boolean {
 /** Countdown timer for upcoming sessions */
 function CountdownBanner({ scheduledStart }: { scheduledStart: string }) {
   const [timeLeft, setTimeLeft] = useState(formatRelativeTime(scheduledStart))
+  const [isPast, setIsPast] = useState(() => new Date(scheduledStart).getTime() <= Date.now())
 
   useEffect(() => {
     const iv = setInterval(() => {
       setTimeLeft(formatRelativeTime(scheduledStart))
+      setIsPast(new Date(scheduledStart).getTime() <= Date.now())
     }, 1000)
     return () => clearInterval(iv)
   }, [scheduledStart])
-
-  const isPast = new Date(scheduledStart).getTime() <= Date.now()
 
   return (
     <div className="flex items-center gap-3 rounded-xl bg-blue-500/10 dark:bg-blue-900/20 border border-blue-300/30 dark:border-blue-700/30 px-5 py-4">

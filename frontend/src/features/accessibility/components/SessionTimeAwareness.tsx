@@ -61,19 +61,23 @@ export function SessionTimeAwareness({
   const enabled = enabledProp ?? settings.breakReminders;
   const breakInterval = (intervalProp ?? settings.breakIntervalMinutes ?? 25) * 60 * 1000;
 
-  const [session, setSession] = useState<SessionState>({
-    startTime: Date.now(),
-    totalActiveTime: 0,
-    isOnBreak: false,
-    breakStartTime: null,
-    lastBreakTime: Date.now(),
-    remindersDismissed: 0,
+  const [session, setSession] = useState<SessionState>(() => {
+    const t = Date.now()
+    return {
+      startTime: t,
+      totalActiveTime: 0,
+      isOnBreak: false,
+      breakStartTime: null,
+      lastBreakTime: t,
+      remindersDismissed: 0,
+    }
   });
 
   const [showReminder, setShowReminder] = useState(false);
   const [currentMessage, setCurrentMessage] = useState('');
   const [suggestedActivity, setSuggestedActivity] = useState('');
   const [showSessionInfo, setShowSessionInfo] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const activeTimeRef = useRef<NodeJS.Timeout | null>(null);
@@ -114,6 +118,9 @@ export function SessionTimeAwareness({
     if (!enabled || session.isOnBreak) return;
 
     activeTimeRef.current = setInterval(() => {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- timer callback, not synchronous effect body
+      setNow(Date.now());
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- timer callback, not synchronous effect body
       setSession((prev) => ({
         ...prev,
         totalActiveTime: prev.totalActiveTime + 1000,
@@ -133,7 +140,7 @@ export function SessionTimeAwareness({
 
     // Check every minute
     timerRef.current = setInterval(checkBreakTime, 60000);
-    // Initial check
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial break time check on mount
     checkBreakTime();
 
     return () => {
@@ -220,7 +227,7 @@ export function SessionTimeAwareness({
             <div className="flex justify-between">
               <span className="text-earth-600 dark:text-earth-300">Since last break:</span>
               <span className="font-medium">
-                {formatTime(Date.now() - session.lastBreakTime)}
+                {formatTime(now - session.lastBreakTime)}
               </span>
             </div>
             <div className="flex justify-between">
@@ -300,7 +307,7 @@ export function SessionTimeAwareness({
             </h2>
             <p className="text-green-600 dark:text-green-400 mb-2">{suggestedActivity}</p>
             <p className="text-sm text-green-500 dark:text-green-500 mb-6">
-              Break started {formatTime(Date.now() - (session.breakStartTime || Date.now()))} ago
+              Break started {formatTime(now - (session.breakStartTime || now))} ago
             </p>
             <button
               onClick={endBreak}

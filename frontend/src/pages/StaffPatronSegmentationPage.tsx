@@ -83,7 +83,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       toast.error(t('staffPatronSegmentation.toast.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const fetchTags = useCallback(async () => {
     if (!token) return
@@ -99,7 +99,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token, tagSearch, includeInactiveTags])
+  }, [token, tagSearch, includeInactiveTags, t])
 
   const fetchGroups = useCallback(async () => {
     if (!token) return
@@ -115,7 +115,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token, groupSearch, includeInactiveGroups])
+  }, [token, groupSearch, includeInactiveGroups, t])
 
   useEffect(() => {
     if (token && isAuthenticated) {

@@ -14,7 +14,7 @@ import {
   RegisterData,
   UpdateProfileData
 } from '../api/api'
-import { setAccessToken, clearAccessToken } from '../utils/tokenStore'
+import { setAccessToken, clearAccessToken, setSessionHint, clearSessionHint, hasSessionHint } from '../utils/tokenStore'
 import { setTokenRefresher } from '../lib/api-client'
 import SessionTimeoutWarning from '../components/SessionTimeoutWarning'
 
@@ -216,6 +216,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     setToken(null)
     setSessionStartTime(null)
     clearAccessToken() // Clear token from memory store
+    clearSessionHint() // Remove session hint so future page loads skip refresh
     setShowTimeoutWarning(false)
 
     // SECURITY: Notify service worker to clear any cached sensitive data
@@ -397,11 +398,21 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }, [doRefreshToken, startRefreshTimer, user?.id])
 
   const refreshUser = useCallback(async () => {
+    // Skip the refresh attempt entirely when there is no session hint.
+    // The refresh token is an httpOnly cookie (not readable by JS), so
+    // without this guard every anonymous page-load would POST to
+    // /auth/refresh, get a 401, and pollute the browser console.
+    if (!hasSessionHint()) {
+      setIsLoading(false)
+      return
+    }
+
     // On page load, try to refresh the token using httpOnly cookie
     // If successful, we have a valid session
     try {
       const newToken = await doRefreshToken()
       if (newToken) {
+        setSessionHint() // keep hint fresh
         const userData = await getMe(newToken)
         setUser(userData)
         // Set session start time if not already set (resuming existing session)
@@ -409,9 +420,12 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
           setSessionStartTime(new Date())
         }
         startRefreshTimer()
+      } else {
+        clearSessionHint()
       }
     } catch {
       // No valid session, user needs to login
+      clearSessionHint()
       clearAuth()
     } finally {
       setIsLoading(false)
@@ -454,6 +468,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     // Access token stored in memory only (refresh token is in httpOnly cookie)
     setToken(response.access_token)
     setAccessToken(response.access_token)
+    setSessionHint()
 
     const userData = await getMe(response.access_token)
     setUser(userData)
@@ -476,6 +491,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   const completeLogin = async (accessToken: string) => {
     setToken(accessToken)
     setAccessToken(accessToken)
+    setSessionHint()
 
     const userData = await getMe(accessToken)
     setUser(userData)
@@ -498,6 +514,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     // Access token stored in memory only (refresh token is in httpOnly cookie)
     setToken(response.access_token)
     setAccessToken(response.access_token)
+    setSessionHint()
 
     const userData = await getMe(response.access_token)
     setUser(userData)

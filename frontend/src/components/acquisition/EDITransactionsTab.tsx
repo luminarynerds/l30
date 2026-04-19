@@ -143,7 +143,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
     } finally {
       setTableLoading(false)
     }
-  }, [token, page, messageType, statusFilter, direction])
+  }, [token, page, messageType, statusFilter, direction, t])
 
   useEffect(() => {
     loadStats()

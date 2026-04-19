@@ -3,7 +3,7 @@
  * Provides in-app state management for neurodivergent accessibility preferences.
  */
 
-import { createContext, useContext, useState, useCallback, useRef, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useRef, useEffect, ReactNode } from 'react';
 import type {
   NeurodivergentSettings,
   NeurodivergentSettingsContextType,
@@ -24,7 +24,7 @@ export function NeurodivergentSettingsProvider({ children }: NeurodivergentSetti
 
   // Use ref to avoid circular dependency in applyPreset callback
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  useEffect(() => { settingsRef.current = settings; }, [settings]);
 
   const updateSettings = useCallback((updates: Partial<NeurodivergentSettings>) => {
     setSettings((prev) => ({

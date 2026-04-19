@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { BookOpen, Clock, Download, RotateCcw, Loader2, ExternalLink } from 'lucide-react'
@@ -23,6 +24,7 @@ interface ActiveBorrow {
 
 export default function IndieMyBorrowsPage() {
   const { t } = useTranslation()
+  const [now] = useState(() => Date.now())
   const queryClient = useQueryClient()
 
   const { data: borrows, isLoading } = useQuery<ActiveBorrow[]>({
@@ -44,7 +46,7 @@ export default function IndieMyBorrowsPage() {
   })
 
   const daysLeft = (due: string) => {
-    const d = Math.ceil((new Date(due).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+    const d = Math.ceil((new Date(due).getTime() - now) / (1000 * 60 * 60 * 24))
     return d
   }
 
@@ -172,6 +174,7 @@ export default function IndieMyBorrowsPage() {
 // Embeddable version for Account page tab
 export function IndieBorrowsTab() {
   const { t } = useTranslation();
+  const [now] = useState(() => Date.now())
   const queryClient = useQueryClient()
 
   const { data: borrows, isLoading } = useQuery<ActiveBorrow[]>({
@@ -193,7 +196,7 @@ export function IndieBorrowsTab() {
   })
 
   const daysLeft = (due: string) => {
-    const d = Math.ceil((new Date(due).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+    const d = Math.ceil((new Date(due).getTime() - now) / (1000 * 60 * 60 * 24))
     return d
   }
 

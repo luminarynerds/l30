@@ -147,6 +147,7 @@ export default function EventDetailPage() {
   const [showReviewForm, setShowReviewForm] = useState(false)
   const [showCalendarMenu, setShowCalendarMenu] = useState(false)
   const [imageError, setImageError] = useState(false)
+  const [now] = useState(() => Date.now())
   const calendarMenuRef = useRef<HTMLDivElement>(null)
   const calendarButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -206,7 +207,7 @@ export default function EventDetailPage() {
   const isPastEvent = new Date(event.start_time) < new Date()
   const isNew = event.created_at && !isPastEvent && (() => {
     const created = new Date(event.created_at)
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+    const sevenDaysAgo = new Date(now - 7 * 24 * 60 * 60 * 1000)
     return created >= sevenDaysAgo
   })()
   const capacityInfo = getCapacityUrgencyShared(event.spots_remaining, event.max_attendees, t, settings.noUrgentLanguage)
@@ -260,7 +261,7 @@ export default function EventDetailPage() {
 
         {/* Hero: image or gradient header */}
         {event.image_url && !imageError ? (
-          <div className="relative h-56 sm:h-72 md:h-80 rounded-2xl overflow-hidden mb-8">
+          <div className="relative h-56 sm:h-72 md:h-80 rounded-xl overflow-hidden mb-8">
             <img
               src={event.image_url}
               alt={`Image for ${event.title}`}
@@ -306,7 +307,7 @@ export default function EventDetailPage() {
             </div>
           </div>
         ) : (
-          <div className={`bg-gradient-to-r ${headerGradient} p-6 sm:p-8 rounded-2xl mb-8`}>
+          <div className={`bg-gradient-to-r ${headerGradient} p-6 sm:p-8 rounded-xl mb-8`}>
             <div className="flex items-start gap-2 mb-3">
               <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white">
                 {event.title}

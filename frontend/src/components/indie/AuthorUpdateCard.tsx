@@ -3,7 +3,7 @@
  * Reusable card for the author updates feed.
  * Shows author info, update type badge, body text, linked content, and reactions.
  */
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -69,7 +69,11 @@ export default function AuthorUpdateCard({
   const [reacted, setReacted] = useState(update.user_reacted)
   const [reactionCount, setReactionCount] = useState(update.reaction_count)
 
-  const TypeIcon = getUpdateIcon(update.update_type.icon)
+  const typeIcon = useMemo(() => {
+    const Icon = getUpdateIcon(update.update_type.icon)
+    // eslint-disable-next-line react-hooks/static-components -- Icon is a stable module-level component from getUpdateIcon
+    return <Icon className="w-3 h-3" aria-hidden="true" />
+  }, [update.update_type.icon])
 
   const reactMutation = useMutation({
     mutationFn: () =>
@@ -135,7 +139,7 @@ export default function AuthorUpdateCard({
 
         {/* Type badge */}
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80">
-          <TypeIcon className="w-3 h-3" aria-hidden="true" />
+          {typeIcon}
           {update.update_type.label}
         </span>
       </div>

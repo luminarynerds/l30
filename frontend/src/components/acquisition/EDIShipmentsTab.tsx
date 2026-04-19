@@ -48,7 +48,7 @@ export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
     } finally {
       setIsLoading(false)
     }
-  }, [token, page])
+  }, [token, page, t])
 
   useEffect(() => {
     loadShipments()

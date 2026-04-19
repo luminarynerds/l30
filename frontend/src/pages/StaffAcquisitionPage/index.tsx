@@ -46,7 +46,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const loadData = useCallback(async () => {
     if (!token) return
@@ -94,7 +94,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token, activeTab])
+  }, [token, activeTab, t])
 
   useEffect(() => {
     if (token && isAuthenticated && user?.role !== "patron") loadData()

@@ -2,7 +2,7 @@
  * Text-to-Speech Component
  * Reads lesson content aloud for accessibility
  */
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { Volume2, VolumeX, Play, Pause, RotateCcw } from 'lucide-react';
 import { useTranslation} from '@/i18n'
@@ -19,9 +19,17 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
   const [isPaused, setIsPaused] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
+  const stop = useCallback(() => {
+    window.speechSynthesis.cancel();
+    setIsPlaying(false);
+    setIsPaused(false);
+    utteranceRef.current = null;
+  }, []);
+
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cleanup external speech synth on disable
     if (!enabled) stop();
-  }, [enabled]);
+  }, [enabled, stop]);
 
   const speak = () => {
     if (!('speechSynthesis' in window)) {
@@ -52,13 +60,6 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
       window.speechSynthesis.resume();
       setIsPaused(false);
     }
-  };
-
-  const stop = () => {
-    window.speechSynthesis.cancel();
-    setIsPlaying(false);
-    setIsPaused(false);
-    utteranceRef.current = null;
   };
 
   if (!enabled) {

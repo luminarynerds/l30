@@ -134,12 +134,12 @@ export default function AdminBetaInvitesPage(): React.ReactElement {
             <button
               type="button"
               onClick={() => setMode('single')}
-              className={`px-3 py-1.5 text-sm rounded-md transition-colors ${mode === 'single' ? 'bg-lsc-orange text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${mode === 'single' ? 'bg-lsc-orange text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
             >Single</button>
             <button
               type="button"
               onClick={() => setMode('batch')}
-              className={`px-3 py-1.5 text-sm rounded-md transition-colors ${mode === 'batch' ? 'bg-lsc-orange text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${mode === 'batch' ? 'bg-lsc-orange text-white' : 'text-lsc-dark/70 dark:text-lsc-cream/70'}`}
             >Batch</button>
           </div>
 

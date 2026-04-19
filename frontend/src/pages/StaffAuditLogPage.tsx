@@ -66,7 +66,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   // Fetch logs
   const fetchLogs = useCallback(async () => {
@@ -89,7 +89,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token, staffEmail, action, startDate, endDate, page, pageSize])
+  }, [token, staffEmail, action, startDate, endDate, page, pageSize, t])
 
   useEffect(() => {
     if (token && isAuthenticated) {

@@ -102,7 +102,7 @@ export default function StaffOutreachPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, user, navigate])
+  }, [authLoading, user, navigate, t])
 
   const { data: overdueSummary, isLoading: overdueLoading, refetch: refetchOverdue } = useQuery({
     queryKey: ["outreach-overdue-summary"],

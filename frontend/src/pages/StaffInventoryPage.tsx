@@ -56,7 +56,7 @@ export default function StaffInventoryPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const loadData = useCallback(async () => {
     if (!token) return
@@ -77,7 +77,7 @@ export default function StaffInventoryPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token, activeTab, conditionFilter, locationFilter])
+  }, [token, activeTab, conditionFilter, locationFilter, t])
 
   useEffect(() => {
     if (token && isAuthenticated && user?.role !== "patron") loadData()

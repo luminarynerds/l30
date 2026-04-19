@@ -86,7 +86,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [selectedType, selectedFormat, startDate, endDate, branchId])
+  }, [selectedType, selectedFormat, startDate, endDate, branchId, t])
 
   const handleClearCache = useCallback(async () => {
     try {
@@ -96,7 +96,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('toast.unifiedReports.failedToClearCache'))
     }
-  }, [selectedType])
+  }, [selectedType, t])
 
   if (!user || !['staff', 'admin', 'super_admin', 'director'].includes(user.role)) {
     return (

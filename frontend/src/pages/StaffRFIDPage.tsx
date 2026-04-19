@@ -88,7 +88,7 @@ export default function StaffRFIDPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const loadDashboard = useCallback(async () => {
     if (!token) return
@@ -101,7 +101,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token])
+  }, [token, t])
 
   const loadReaders = useCallback(async () => {
     if (!token) return
@@ -114,7 +114,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token])
+  }, [token, t])
 
   const loadTags = useCallback(async () => {
     if (!token) return
@@ -127,7 +127,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token])
+  }, [token, t])
 
   const loadAlerts = useCallback(async () => {
     if (!token) return
@@ -140,7 +140,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token])
+  }, [token, t])
 
   const handleWebSocketMessage = useCallback((message: WebSocketMessage) => {
     const event = message as unknown as RFIDWebSocketEvent

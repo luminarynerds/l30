@@ -135,7 +135,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
     } finally {
       setIsLoading(false)
     }
-  }, [token, libraryStatusFilter, ageFilter, page, perPage])
+  }, [token, libraryStatusFilter, ageFilter, page, perPage, t])
 
   useEffect(() => {
     loadReleases()

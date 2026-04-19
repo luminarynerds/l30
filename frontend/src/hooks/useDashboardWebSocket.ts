@@ -38,6 +38,7 @@ export const useDashboardWebSocket = (options: UseDashboardWebSocketOptions = {}
 
   const [isConnected, setIsConnected] = useState(false);
   const [lastMessage, setLastMessage] = useState<WebSocketMessage | null>(null);
+  const [reconnectAttempts, setReconnectAttempts] = useState(0);
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectAttemptRef = useRef(0);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout>();
@@ -52,6 +53,7 @@ export const useDashboardWebSocket = (options: UseDashboardWebSocketOptions = {}
   }, []);
 
   // Connect to WebSocket
+  const connectRef = useRef<() => void>();
   const connect = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       return; // Already connected
@@ -67,7 +69,8 @@ export const useDashboardWebSocket = (options: UseDashboardWebSocketOptions = {}
       ws.onopen = () => {
         console.log('Dashboard WebSocket connected');
         setIsConnected(true);
-        reconnectAttemptRef.current = 0; // Reset reconnect attempts
+        reconnectAttemptRef.current = 0;
+        setReconnectAttempts(0);
         onConnect?.();
 
         // Send ping every 30 seconds to keep connection alive
@@ -148,10 +151,11 @@ export const useDashboardWebSocket = (options: UseDashboardWebSocketOptions = {}
         // Attempt reconnect with exponential backoff
         const delay = getReconnectDelay();
         reconnectAttemptRef.current++;
+        setReconnectAttempts(reconnectAttemptRef.current);
         console.log(`Reconnecting in ${delay}ms (attempt ${reconnectAttemptRef.current})`);
 
         reconnectTimeoutRef.current = setTimeout(() => {
-          connect();
+          connectRef.current?.();
         }, delay);
       };
 
@@ -161,11 +165,14 @@ export const useDashboardWebSocket = (options: UseDashboardWebSocketOptions = {}
       // Schedule retry
       const delay = getReconnectDelay();
       reconnectAttemptRef.current++;
+      setReconnectAttempts(reconnectAttemptRef.current);
       reconnectTimeoutRef.current = setTimeout(() => {
-        connect();
+        connectRef.current?.();
       }, delay);
     }
   }, [getReconnectDelay, onConnect, onDisconnect, onMessage, autoInvalidateQueries, queryClient]);
+
+  useEffect(() => { connectRef.current = connect; }, [connect]);
 
   // Connect on mount
   useEffect(() => {
@@ -187,6 +194,6 @@ export const useDashboardWebSocket = (options: UseDashboardWebSocketOptions = {}
   return {
     isConnected,
     lastMessage,
-    reconnectAttempts: reconnectAttemptRef.current,
+    reconnectAttempts,
   };
 };

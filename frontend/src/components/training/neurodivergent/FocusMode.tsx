@@ -109,6 +109,7 @@ function AutoScroll({ enabled, onToggle, containerRef }: AutoScrollProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const animationRef = useRef<number>();
   const lastTimeRef = useRef<number>();
+  const scrollRef = useRef<(timestamp: number) => void>();
 
   const scroll = useCallback((timestamp: number) => {
     if (!containerRef.current) return;
@@ -130,8 +131,10 @@ function AutoScroll({ enabled, onToggle, containerRef }: AutoScrollProps) {
       return;
     }
 
-    animationRef.current = requestAnimationFrame(scroll);
+    animationRef.current = requestAnimationFrame((t) => scrollRef.current?.(t));
   }, [speed, containerRef]);
+
+  useEffect(() => { scrollRef.current = scroll; }, [scroll]);
 
   useEffect(() => {
     if (isPlaying && enabled) {

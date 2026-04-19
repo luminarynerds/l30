@@ -143,7 +143,7 @@ export function usePatronKeyboardShortcuts(config: KeyboardShortcutsConfig): voi
 
   // Use refs to avoid stale closures
   const configRef = useRef(config)
-  configRef.current = config
+  useEffect(() => { configRef.current = config; }, [config])
 
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
     if (!enabled) return

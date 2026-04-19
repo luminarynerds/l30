@@ -286,7 +286,7 @@ export default function MobileInventoryScanPage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate('/account')
     }
-  }, [authLoading, user, navigate])
+  }, [authLoading, user, navigate, t])
 
   // Fetch sections
   const { data: sectionsData, isLoading: loadingSections } = useQuery({

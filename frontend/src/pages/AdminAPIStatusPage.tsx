@@ -65,7 +65,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const fetchEndpoints = useCallback(async () => {
     if (!token) return

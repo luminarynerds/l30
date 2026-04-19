@@ -29,12 +29,13 @@ const WORK_TYPE_COLORS: Record<FocusWorkType, string> = {
  * Compact status indicator - Show in staff directory or list
  */
 const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
+  const [now] = useState(() => Date.now())
   if (!status.in_focus_time) {
     return <span className="text-xs text-earth-600 dark:text-earth-300">Available</span>
   }
 
   const endTime = status.block?.end_time ? new Date(status.block.end_time) : null
-  const minutesLeft = endTime ? Math.ceil((endTime.getTime() - Date.now()) / 60000) : 0
+  const minutesLeft = endTime ? Math.ceil((endTime.getTime() - now) / 60000) : 0
 
   return (
     <div className="flex items-center gap-1">
@@ -49,6 +50,7 @@ const CompactIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => 
  * Expanded status card - Show detailed information
  */
 const ExpandedIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) => {
+  const [now] = useState(() => Date.now())
   if (!status.in_focus_time) {
     return (
       <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
@@ -61,7 +63,7 @@ const ExpandedIndicator: React.FC<{ status: UserFocusStatus }> = ({ status }) =>
   }
 
   const endTime = status.block?.end_time ? new Date(status.block.end_time) : null
-  const minutesLeft = endTime ? Math.ceil((endTime.getTime() - Date.now()) / 60000) : 0
+  const minutesLeft = endTime ? Math.ceil((endTime.getTime() - now) / 60000) : 0
   const workType = status.block?.work_type || 'Focus Work'
 
   return (
@@ -187,6 +189,7 @@ export const FocusTimeStatusIndicator: React.FC<FocusTimeStatusIndicatorProps> =
  * Embeddable status badge for staff directories
  */
 export const FocusTimeStatusBadge: React.FC<{ userId: number }> = ({ userId }) => {
+  const [now] = useState(() => Date.now())
   const { data: statusData } = useQuery({
     queryKey: ['focusTimeStatus', userId],
     queryFn: () => getUserFocusStatus(userId),
@@ -198,7 +201,7 @@ export const FocusTimeStatusBadge: React.FC<{ userId: number }> = ({ userId }) =
   }
 
   const endTime = statusData.block?.end_time ? new Date(statusData.block.end_time) : null
-  const minutesLeft = endTime ? Math.ceil((endTime.getTime() - Date.now()) / 60000) : 0
+  const minutesLeft = endTime ? Math.ceil((endTime.getTime() - now) / 60000) : 0
 
   return (
     <Badge variant="destructive" className="animate-pulse">

@@ -118,7 +118,7 @@ export default function AdminCourseFeedbackPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, filterType, filterStatus]);
+  }, [page, filterType, filterStatus, t]);
 
   useEffect(() => {
     fetchFeedback();

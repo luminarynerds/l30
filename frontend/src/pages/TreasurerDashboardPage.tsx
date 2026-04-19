@@ -135,7 +135,7 @@ export default function TreasurerDashboardPage() {
     }
 
     loadBillingData()
-  }, [token, filters])
+  }, [token, filters, t])
 
   // Download invoice
   const handleDownload = async (billingId: number, format: 'pdf' | 'csv') => {

@@ -89,7 +89,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const fetchDashboard = useCallback(async () => {
     if (!token) return

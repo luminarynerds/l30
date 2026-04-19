@@ -63,6 +63,7 @@ export function BreakReminder({
   const { settings } = useAccessibility();
   const [isVisible, setIsVisible] = useState(false);
   const [nextBreakTime, setNextBreakTime] = useState<Date | null>(null);
+  const [sessionDurationText, setSessionDurationText] = useState('');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startTimeRef = useRef<Date>(new Date());
 
@@ -85,6 +86,16 @@ export function BreakReminder({
 
       if (shouldShow) {
         setIsVisible(true);
+        // Compute session duration from ref in callback context (not during render)
+        const diff = Date.now() - startTimeRef.current.getTime();
+        const mins = Math.floor(diff / 60000);
+        if (mins < 60) {
+          setSessionDurationText(`${mins} minute${mins !== 1 ? 's' : ''}`);
+        } else {
+          const hrs = Math.floor(mins / 60);
+          const rem = mins % 60;
+          setSessionDurationText(rem > 0 ? `${hrs} hour${hrs !== 1 ? 's' : ''} and ${rem} minute${rem !== 1 ? 's' : ''}` : `${hrs} hour${hrs !== 1 ? 's' : ''}`);
+        }
 
         // Play subtle sound if not in quiet mode
         if (!settings.quietMode && typeof Audio !== 'undefined') {
@@ -107,6 +118,7 @@ export function BreakReminder({
    */
   useEffect(() => {
     if (!enabled) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- cleanup on disable
       setIsVisible(false);
       setNextBreakTime(null);
       if (timerRef.current) {
@@ -173,22 +185,6 @@ export function BreakReminder({
     return `${minutes} minutes`;
   };
 
-  /**
-   * Calculate session duration
-   */
-  const getSessionDuration = (): string => {
-    const now = new Date();
-    const diff = now.getTime() - startTimeRef.current.getTime();
-    const minutes = Math.floor(diff / 60000);
-
-    if (minutes < 60) {
-      return `${minutes} minute${minutes !== 1 ? 's' : ''}`;
-    }
-
-    const hours = Math.floor(minutes / 60);
-    const remainingMinutes = minutes % 60;
-    return `${hours} hour${hours !== 1 ? 's' : ''}${remainingMinutes > 0 ? ` ${remainingMinutes} min` : ''}`;
-  };
 
   if (!enabled) return null;
 
@@ -243,7 +239,7 @@ export function BreakReminder({
                 Time for a break?
               </h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                You've been focused for {getSessionDuration()}. Taking short breaks helps maintain focus and well-being.
+                You've been focused for {sessionDurationText}. Taking short breaks helps maintain focus and well-being.
               </p>
             </div>
           </div>

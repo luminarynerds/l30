@@ -1,16 +1,18 @@
+import { useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 
 export default function TemporaryCardBanner(): React.ReactElement | null {
   const { user } = useAuth()
+  const [now] = useState(() => Date.now())
 
   if (!user || user.card_type !== 'temporary') return null
 
   const trialExpired = user.card_trial_expires_at
-    ? new Date(user.card_trial_expires_at) <= new Date()
+    ? new Date(user.card_trial_expires_at) <= new Date(now)
     : false
 
   const daysLeft = user.card_trial_expires_at
-    ? Math.max(0, Math.ceil((new Date(user.card_trial_expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+    ? Math.max(0, Math.ceil((new Date(user.card_trial_expires_at).getTime() - now) / (1000 * 60 * 60 * 24)))
     : 0
 
   return (

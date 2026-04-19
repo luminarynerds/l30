@@ -133,7 +133,7 @@ export default function NotificationPreferencesPage(): React.ReactElement {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     if (!isAuthenticated) return

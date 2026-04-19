@@ -111,7 +111,7 @@ export default function StaffSIP2Page(): React.ReactElement {
       toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   // Fetch stats
   const fetchStats = useCallback(async () => {
@@ -147,7 +147,7 @@ export default function StaffSIP2Page(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token, terminalPage, terminalSearch, terminalFilter])
+  }, [token, terminalPage, terminalSearch, terminalFilter, t])
 
   // Fetch transactions
   const fetchTransactions = useCallback(async () => {
@@ -168,7 +168,7 @@ export default function StaffSIP2Page(): React.ReactElement {
     } finally {
       setIsLoading(false)
     }
-  }, [token, transactionPage, transactionFilters])
+  }, [token, transactionPage, transactionFilters, t])
 
   useEffect(() => {
     if (token && isAuthenticated) {

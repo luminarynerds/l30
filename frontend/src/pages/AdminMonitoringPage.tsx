@@ -92,7 +92,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
       toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate])
+  }, [authLoading, isAuthenticated, user, navigate, t])
 
   const fetchSystemHealth = useCallback(async () => {
     if (!token) return

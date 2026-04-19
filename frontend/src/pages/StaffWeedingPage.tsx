@@ -255,7 +255,7 @@ function CandidatesTab({ token }: { token: string }) {
     } finally {
       setLoading(false)
     }
-  }, [token, statusFilter, reasonFilter, page])
+  }, [token, statusFilter, reasonFilter, page, t])
 
   useEffect(() => { load() }, [load])
 
