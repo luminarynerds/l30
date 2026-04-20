@@ -1,9 +1,11 @@
-import { Loader2, Clock, RefreshCw, Calendar, AlertCircle } from 'lucide-react'
+import { useState } from 'react'
+import { Loader2, Clock, RefreshCw, Calendar, AlertCircle, CheckCircle, Hourglass } from 'lucide-react'
 import { Hold } from '../../api/api'
 import { formatDate } from '../../utils/helpers'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { EMPTY_STATE_KEYS } from '../../constants/brandMessages'
 import { useTranslation } from '@/i18n/I18nContext'
+import ConfirmDialog from '../../components/ConfirmDialog'
 
 interface HoldsTabProps {
   holds: Hold[]
@@ -21,6 +23,9 @@ export default function HoldsTab({
   onCancelHold,
 }: HoldsTabProps) {
   const { t } = useTranslation()
+  const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null)
+  const holdToCancel = holds.find(h => h.id === confirmCancelId)
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -57,12 +62,14 @@ export default function HoldsTab({
                 <div className="flex-1">
                   <div className="flex items-start gap-3">
                     <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
-                    <span className={`px-3 py-1 text-xs rounded-full font-medium ${
+                    <span className={`inline-flex items-center gap-1 px-3 py-1 text-xs rounded-full font-medium ${
                       hold.status === 'ready' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
                       hold.status === 'pending' ? 'bg-amber/20 text-amber' :
                       'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                     }`}>
-                      {hold.status}
+                      {hold.status === 'ready' && <CheckCircle className="w-3 h-3" />}
+                      {hold.status === 'pending' && <Hourglass className="w-3 h-3" />}
+                      {hold.status === 'ready' ? 'Ready for pickup' : hold.status === 'pending' ? 'Pending' : hold.status}
                     </span>
                   </div>
                   {hold.item_author && (
@@ -73,22 +80,22 @@ export default function HoldsTab({
                       <Calendar className="w-4 h-4" />
                       <span>Placed: {formatDate(hold.created_at)}</span>
                     </div>
-                    {hold.status === 'pending' && (
+                    {hold.status === 'pending' && hold.position && (
                       <div className="flex items-center gap-1">
-                        <span>Position in queue: {hold.position}</span>
+                        <span>Position #{hold.position} in queue</span>
                       </div>
                     )}
                     {hold.status === 'ready' && hold.expires_at && (
                       <div className="flex items-center gap-1 text-amber font-medium">
                         <AlertCircle className="w-4 h-4" />
-                        <span>Expires: {formatDate(hold.expires_at)}</span>
+                        <span>Pick up by {formatDate(hold.expires_at)}</span>
                       </div>
                     )}
                   </div>
                 </div>
                 {(hold.status === 'pending' || hold.status === 'ready') && (
                   <button
-                    onClick={() => onCancelHold(hold.id)}
+                    onClick={() => setConfirmCancelId(hold.id)}
                     disabled={cancellingId === hold.id}
                     className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                   >
@@ -104,6 +111,22 @@ export default function HoldsTab({
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={confirmCancelId !== null}
+        title="Cancel Hold"
+        message={`Are you sure you want to cancel your hold on "${holdToCancel?.item_title || 'this item'}"? You can place a new hold later, but you may lose your current queue position.`}
+        confirmText="Cancel Hold"
+        cancelText="Keep Hold"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (confirmCancelId !== null) {
+            onCancelHold(confirmCancelId)
+            setConfirmCancelId(null)
+          }
+        }}
+        onCancel={() => setConfirmCancelId(null)}
+      />
     </div>
   )
 }
