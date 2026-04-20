@@ -1,58 +1,65 @@
-import { Link } from 'react-router-dom'
-import { Settings, X, BookOpen, Loader2 } from 'lucide-react'
-import { clsx } from '@/utils/helpers'
-import { useTranslation } from '@/i18n/I18nContext'
-import type { CatalogItem } from '@/api/api'
-import { useItemReviews, type SimilarItemsPreferences } from '../hooks/useItemReviews'
-import { Button } from '@/components/ui/Button'
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import { Settings, X, BookOpen, Loader2, Star, Pencil } from "lucide-react"
+import { clsx } from "@/utils/helpers"
+import { useTranslation } from "@/i18n/I18nContext"
+import { useAuth } from "@/contexts/AuthContext"
+import { useItemReviews, type SimilarItemsPreferences, type RecommendationItem } from "../hooks/useItemReviews"
+import { Button } from "@/components/ui/Button"
+import { CurationPanel } from "./CurationPanel"
 
 const FORMAT_ICONS: Record<string, { icon: React.ReactNode; label: string }> = {
-  book: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Book' },
-  ebook: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'E-Book' },
-  audiobook: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Audiobook' },
-  dvd: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'DVD' },
-  bluray: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Blu-ray' },
-  cd: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'CD' },
-  vinyl: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Vinyl' },
-  magazine: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Magazine' },
-  game: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Video Game' },
-  equipment: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Equipment' },
-  kit: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Kit' },
-  other: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: 'Other' },
+  book: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Book" },
+  ebook: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "E-Book" },
+  audiobook: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Audiobook" },
+  dvd: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "DVD" },
+  bluray: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Blu-ray" },
+  cd: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "CD" },
+  vinyl: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Vinyl" },
+  magazine: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Magazine" },
+  game: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Video Game" },
+  equipment: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Equipment" },
+  kit: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Kit" },
+  other: { icon: <BookOpen className="w-16 h-16" aria-hidden="true" />, label: "Other" },
 }
 
+const STAFF_ROLES = ["staff", "admin", "super_admin"]
+
 interface ItemReviewsProps {
-  item: CatalogItem
+  item: { id: number; item_type: string; subjects?: string | null; author?: string | null }
 }
 
 export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const { preferences, showSettings, setShowSettings, similarItems, isLoading, handlePreferenceChange } = useItemReviews(item)
+  const [showCuration, setShowCuration] = useState(false)
 
-  const similarItemStrategies: Array<{ value: SimilarItemsPreferences['strategy']; label: string; desc: string }> = [
-    { value: 'mixed', label: t('catalog.similarItems.strategyMixed'), desc: t('catalog.similarItems.strategyMixedDesc') },
-    { value: 'subject', label: t('catalog.similarItems.strategySubject'), desc: t('catalog.similarItems.strategySubjectDesc') },
-    { value: 'author', label: t('catalog.similarItems.strategyAuthor'), desc: t('catalog.similarItems.strategyAuthorDesc') },
-    { value: 'type', label: t('catalog.similarItems.strategyType'), desc: t('catalog.similarItems.strategyTypeDesc') },
+  const isStaff = user && STAFF_ROLES.includes(user.role)
+
+  const similarItemStrategies: Array<{ value: SimilarItemsPreferences["strategy"]; label: string; desc: string }> = [
+    { value: "mixed", label: t("catalog.similarItems.strategyMixed"), desc: t("catalog.similarItems.strategyMixedDesc") },
+    { value: "subject", label: t("catalog.similarItems.strategySubject"), desc: t("catalog.similarItems.strategySubjectDesc") },
+    { value: "author", label: t("catalog.similarItems.strategyAuthor"), desc: t("catalog.similarItems.strategyAuthorDesc") },
+    { value: "type", label: t("catalog.similarItems.strategyType"), desc: t("catalog.similarItems.strategyTypeDesc") },
   ]
 
   const renderSettingsPanel = () => (
     <div className="mb-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl border border-lsc-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('catalog.similarItems.similarItemsSettings')}</h3>
+        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t("catalog.similarItems.similarItemsSettings")}</h3>
         <Button variant="tertiary" size="sm"
           onClick={() => setShowSettings(false)}
-          aria-label={t('catalog.closeFilters')}
+          aria-label={t("catalog.closeFilters")}
         >
           <X className="w-4 h-4" />
         </Button>
       </div>
 
       <div className="space-y-4">
-        {/* Number of items */}
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-            {t('catalog.similarItems.numberOfItems')}
+            {t("catalog.similarItems.numberOfItems")}
           </label>
           <div className="flex gap-2">
             {[3, 6, 9].map((count) => (
@@ -66,10 +73,9 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           </div>
         </div>
 
-        {/* Matching strategy */}
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-            {t('catalog.similarItems.matchingStrategy')}
+            {t("catalog.similarItems.matchingStrategy")}
           </label>
           <div className="grid grid-cols-2 gap-2">
             {similarItemStrategies.map((strategy) => (
@@ -79,10 +85,10 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
               >
                 <div className="font-medium">{strategy.label}</div>
                 <div className={clsx(
-                  'text-sm mt-1',
+                  "text-sm mt-1",
                   preferences.strategy === strategy.value
-                    ? 'text-white/90'
-                    : 'text-lsc-dark/80 dark:text-lsc-cream/80'
+                    ? "text-white/90"
+                    : "text-lsc-dark/80 dark:text-lsc-cream/80"
                 )}>
                   {strategy.desc}
                 </div>
@@ -91,12 +97,11 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           </div>
         </div>
 
-        {/* Toggle similar items */}
         <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
           <Button variant="danger"
             onClick={() => handlePreferenceChange({ enabled: false })}
           >
-            {t('catalog.similarItems.hideSimilarItems')}
+            {t("catalog.similarItems.hideSimilarItems")}
           </Button>
         </div>
       </div>
@@ -110,7 +115,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           onClick={() => handlePreferenceChange({ enabled: true })}
           className="text-sm text-earth-600 dark:text-earth-400 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors underline underline-offset-2"
         >
-          {t('catalog.similarItems.showSimilarItems')}
+          {t("catalog.similarItems.showSimilarItems")}
         </button>
       </div>
     )
@@ -119,7 +124,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-label={t('catalogItem.loadingSimilarItems')} />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-label={t("catalogItem.loadingSimilarItems")} />
       </div>
     )
   }
@@ -129,18 +134,32 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
       <div>
         <div className="flex items-center justify-between mb-4">
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-            {t('catalog.similarItems.noSimilarItems')}
+            {t("catalog.similarItems.noSimilarItems")}
           </p>
-          <Button variant="secondary" size="sm"
-            onClick={() => setShowSettings(!showSettings)}
-            aria-label={t('catalog.similarItems.similarItemsSettings')}
-            title="Customize how similar items are matched and displayed"
-          >
-            <Settings className="w-4 h-4" aria-hidden="true" />
-            <span className="text-xs">Customize</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            {isStaff && (
+              <Button variant="secondary" size="sm"
+                onClick={() => setShowCuration(!showCuration)}
+                aria-label="Edit recommendations"
+                title="Curate recommendations for this item"
+              >
+                <Pencil className="w-4 h-4" aria-hidden="true" />
+              </Button>
+            )}
+            <Button variant="secondary" size="sm"
+              onClick={() => setShowSettings(!showSettings)}
+              aria-label={t("catalog.similarItems.similarItemsSettings")}
+              title="Customize how similar items are matched and displayed"
+            >
+              <Settings className="w-4 h-4" aria-hidden="true" />
+              <span className="text-xs">Customize</span>
+            </Button>
+          </div>
         </div>
         {showSettings && renderSettingsPanel()}
+        {showCuration && (
+          <CurationPanel itemId={item.id} onClose={() => setShowCuration(false)} />
+        )}
       </div>
     )
   }
@@ -149,64 +168,83 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
     <div>
       <div className="flex items-center justify-between mb-4">
         <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-          {t('catalog.similarItems.foundSimilar', { count: similarItems.length })}
+          {t("catalog.similarItems.foundSimilar", { count: similarItems.length })}
         </p>
-        <Button variant="secondary" size="sm"
-          onClick={() => setShowSettings(!showSettings)}
-          aria-label={t('catalog.similarItems.similarItemsSettings')}
-          title="Customize how similar items are matched and displayed"
-        >
-          <Settings className="w-4 h-4" aria-hidden="true" />
-          <span className="text-xs">Customize</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          {isStaff && (
+            <Button variant="secondary" size="sm"
+              onClick={() => setShowCuration(!showCuration)}
+              aria-label="Edit recommendations"
+              title="Curate recommendations for this item"
+            >
+              <Pencil className="w-4 h-4" aria-hidden="true" />
+            </Button>
+          )}
+          <Button variant="secondary" size="sm"
+            onClick={() => setShowSettings(!showSettings)}
+            aria-label={t("catalog.similarItems.similarItemsSettings")}
+            title="Customize how similar items are matched and displayed"
+          >
+            <Settings className="w-4 h-4" aria-hidden="true" />
+            <span className="text-xs">Customize</span>
+          </Button>
+        </div>
       </div>
 
       {showSettings && renderSettingsPanel()}
 
       <div className={clsx(
-        'grid gap-4',
-        preferences.count === 3 && 'grid-cols-1 sm:grid-cols-3',
-        preferences.count === 6 && 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-        preferences.count === 9 && 'grid-cols-1 sm:grid-cols-3'
+        "grid gap-4",
+        preferences.count === 3 && "grid-cols-1 sm:grid-cols-3",
+        preferences.count === 6 && "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+        preferences.count === 9 && "grid-cols-1 sm:grid-cols-3"
       )}>
-        {similarItems.map((similarItem: CatalogItem) => (
+        {similarItems.map((recItem: RecommendationItem) => (
           <Link
-            key={similarItem.id}
-            to={`/catalog/${similarItem.id}`}
-            className="block p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            key={recItem.id}
+            to={`/catalog/${recItem.id}`}
+            className="block p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange relative"
           >
+            {recItem.is_pinned && (
+              <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 rounded text-xs font-medium">
+                <Star className="w-3 h-3 fill-current" aria-hidden="true" />
+                Staff Pick
+              </span>
+            )}
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 bg-lsc-white dark:bg-earth-800 rounded flex items-center justify-center flex-shrink-0">
-                {FORMAT_ICONS[similarItem.item_type] ? (
-                  <span className="text-lsc-orange scale-[0.4]">
-                    {FORMAT_ICONS[similarItem.item_type]?.icon}
-                  </span>
+                {recItem.cover_image ? (
+                  <img src={recItem.cover_image} alt="" className="w-10 h-10 rounded object-cover" />
                 ) : (
                   <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-medium text-base text-lsc-dark dark:text-lsc-cream truncate">
-                  {similarItem.title}
+                  {recItem.title}
                 </h3>
-                {similarItem.author && (
+                {recItem.author && (
                   <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate">
-                    {similarItem.author}
+                    {recItem.author}
                   </p>
                 )}
                 <span className={clsx(
-                  'inline-block mt-1 text-sm px-2 py-0.5 rounded',
-                  similarItem.status === 'available'
-                    ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                    : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light'
+                  "inline-block mt-1 text-sm px-2 py-0.5 rounded",
+                  recItem.available
+                    ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
+                    : "bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light"
                 )}>
-                  {similarItem.status === 'available' ? t('catalog.available') : similarItem.status.replace('_', ' ')}
+                  {recItem.available ? t("catalog.available") : "Checked out"}
                 </span>
               </div>
             </div>
           </Link>
         ))}
       </div>
+
+      {showCuration && (
+        <CurationPanel itemId={item.id} onClose={() => setShowCuration(false)} />
+      )}
     </div>
   )
 }
