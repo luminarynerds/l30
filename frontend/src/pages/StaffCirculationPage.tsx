@@ -5,6 +5,7 @@ import { AdminShell } from "../components/shells/AdminShell"
 import { searchPatrons, getPatronCheckouts, staffCheckoutItem, staffCheckinItem, renewAllEligible, Patron, PatronCheckout } from "../api/api"
 import { Search, User, Book, Calendar, AlertTriangle, Loader2, X, CreditCard, Mail, Phone, Keyboard, CheckCircle2, Barcode, LogOut, LogIn, RefreshCw, Bookmark } from "lucide-react"
 import toast from "react-hot-toast"
+import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
 import { usePatronKeyboardShortcuts } from "../hooks/usePatronKeyboardShortcuts"
 import KeyboardShortcutsHelpModal from "../components/staff/KeyboardShortcutsHelpModal"
 import ProblemResolutionModal from "../components/staff/ProblemResolutionModal"
@@ -42,9 +43,21 @@ export default function StaffCirculationPage(): React.ReactElement {
   const [checkoutSuccess, setCheckoutSuccess] = useState(false)
   const [checkinSuccess, setCheckinSuccess] = useState(false)
   const [isRenewingAll, setIsRenewingAll] = useState(false)
+  const [showRenewConfirm, setShowRenewConfirm] = useState(false)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [problemModal, setProblemModal] = useState<any>(null)
   const [pendingBarcode, setPendingBarcode] = useState("")
+
+  // Warn before leaving with active patron session
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (selectedPatron) {
+        e.preventDefault()
+      }
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [selectedPatron])
 
   // Refs for keyboard navigation
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -437,7 +450,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                     <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Current Checkouts ({patronCheckouts.length})</h2>
                     {patronCheckouts.length > 0 && selectedPatron.is_active && (
                       <button
-                        onClick={handleRenewAll}
+                        onClick={() => setShowRenewConfirm(true)}
                         disabled={isRenewingAll}
                         className="flex items-center gap-2 px-2 md:px-3 py-1.5 text-xs md:text-sm font-medium bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-lg transition-colors"
                         aria-label={t('staffCirculation.renewAllEligibleItemsR')}
@@ -485,6 +498,18 @@ export default function StaffCirculationPage(): React.ReactElement {
       />
 
       {/* Problem Resolution Modal */}
+      {/* Renew All Confirmation */}
+      <DestructiveActionDialog
+        isOpen={showRenewConfirm}
+        title="Renew All Items"
+        message={`Renew all eligible items for ${selectedPatron?.first_name || ''} ${selectedPatron?.last_name || ''}? This will extend due dates on all renewable checkouts.`}
+        onConfirm={() => {
+          setShowRenewConfirm(false)
+          handleRenewAll()
+        }}
+        onCancel={() => setShowRenewConfirm(false)}
+      />
+
       {problemModal && selectedPatron && (
         <ProblemResolutionModal
           problem={problemModal}
