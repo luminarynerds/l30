@@ -1663,7 +1663,13 @@
       "shareOnX": "Share on X",
       "shareViaEmail": "Share via Email",
       "virtualEvent": "Virtual Event",
-      "youMayAlsoLike": "You May Also Like"
+      "youMayAlsoLike": "You May Also Like",
+      "backToEvents": "العودة إلى الفعاليات",
+      "eventNotFound": "تعذر العثور على هذه الفعالية",
+      "eventNotFoundHint": "ربما تمت إزالتها أو أن الرابط غير صحيح.",
+      "viewOnMap": "عرض على خرائط جوجل",
+      "partOfSeries": "جزء من سلسلة",
+      "loadingEvent": "جاري تحميل تفاصيل الفعالية"
     },
     "emailNotFound": "Email not found. Please register again.",
     "eventCapacity": "Capacity",
@@ -1771,7 +1777,8 @@
       "oneGoing": "1 person is going",
       "popular": "{count} people are going - popular event!"
     },
-    "discoverWorkshopsClassesAndCommunity": "Discover workshops, classes, and community gatherings."
+    "discoverWorkshopsClassesAndCommunity": "Discover workshops, classes, and community gatherings.",
+    "full": "ممتلئ"
   },
   "faq": {
     "all": "الكل",

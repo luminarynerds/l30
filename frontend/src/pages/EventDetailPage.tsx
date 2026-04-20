@@ -35,8 +35,8 @@ async function getEventById(eventId: number): Promise<Event> {
   return fetchApi<Event>(`/events/${eventId}`)
 }
 
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('en-US', {
+function formatDate(dateStr: string, locale = 'en'): string {
+  return new Date(dateStr).toLocaleDateString(locale, {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -44,8 +44,8 @@ function formatDate(dateStr: string): string {
   })
 }
 
-function formatTime(dateStr: string): string {
-  return new Date(dateStr).toLocaleTimeString('en-US', {
+function formatTime(dateStr: string, locale = 'en'): string {
+  return new Date(dateStr).toLocaleTimeString(locale, {
     hour: 'numeric',
     minute: '2-digit',
   })
@@ -62,7 +62,7 @@ function buildGoogleMapsUrl(location: string): string {
 }
 
 function RelatedEventsSection({ eventId }: { eventId: number }) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const { data, isLoading } = useQuery({
     queryKey: ['related-events', eventId],
     queryFn: () => getRelatedEvents(eventId, 3),
@@ -109,7 +109,7 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
           >
             <div className="w-12 h-12 flex-shrink-0 bg-lsc-white dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
               <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium leading-none">
-                {new Date(relatedEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
+                {new Date(relatedEvent.start_time).toLocaleDateString(language, { month: 'short' })}
               </span>
               <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream leading-none">
                 {new Date(relatedEvent.start_time).getDate()}
@@ -122,7 +122,7 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
               <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 <span className="flex items-center gap-1">
                   <Clock aria-hidden="true" className="w-3 h-3" />
-                  {formatTime(relatedEvent.start_time)}
+                  {formatTime(relatedEvent.start_time, language)}
                 </span>
                 {relatedEvent.category && (
                   <span className={`px-1.5 py-0.5 rounded text-xs ${getCategoryColorClasses(relatedEvent.category)}`}>
@@ -142,7 +142,7 @@ function RelatedEventsSection({ eventId }: { eventId: number }) {
 // eslint-disable-next-line complexity
 export default function EventDetailPage() {
   const { eventId } = useParams<{ eventId: string }>()
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const { settings } = useAccessibility()
   const [showRegistration, setShowRegistration] = useState(false)
   const [showReviewForm, setShowReviewForm] = useState(false)
@@ -174,7 +174,7 @@ export default function EventDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8" role="status" aria-label={t('events.detail.loadingEvent')}>
         <div className="motion-safe:animate-pulse space-y-6">
           <div className="h-6 w-32 bg-earth-200 dark:bg-earth-700 rounded" />
           <div className="h-48 bg-earth-200 dark:bg-earth-700 rounded-xl" />
@@ -193,12 +193,14 @@ export default function EventDetailPage() {
     return (
       <div className="max-w-4xl mx-auto px-4 py-8">
         <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
-          <p className="text-red-600 dark:text-red-400 text-lg">Event not found.</p>
+          <AlertTriangle className="w-10 h-10 text-earth-400 dark:text-earth-500" aria-hidden="true" />
+          <p className="text-lsc-dark/80 dark:text-lsc-cream/80 text-lg">{t('events.detail.eventNotFound')}</p>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('events.detail.eventNotFoundHint')}</p>
           <Link
             to="/events"
             className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
           >
-            Back to Events
+            {t('events.detail.backToEvents')}
           </Link>
         </div>
       </div>
@@ -257,7 +259,7 @@ export default function EventDetailPage() {
           className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors mb-6"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-          Back to Events
+          {t('events.detail.backToEvents')}
         </Link>
 
         {/* Hero: image or gradient header */}
@@ -419,11 +421,11 @@ export default function EventDetailPage() {
                 <Calendar className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 flex-shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                    {formatDate(event.start_time)}
+                    {formatDate(event.start_time, language)}
                   </p>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                    {formatTime(event.start_time)}
-                    {event.end_time && ` - ${formatTime(event.end_time)}`}
+                    {formatTime(event.start_time, language)}
+                    {event.end_time && ` - ${formatTime(event.end_time, language)}`}
                   </p>
                 </div>
               </div>
@@ -445,7 +447,7 @@ export default function EventDetailPage() {
                       rel="noopener noreferrer"
                       className="block mt-1 text-sm text-lsc-orange hover:underline dark:text-lsc-orange-light"
                     >
-                      View on Google Maps
+                      {t('events.detail.viewOnMap')}
                     </a>
                   </div>
                 </div>
@@ -456,7 +458,14 @@ export default function EventDetailPage() {
                 <div className="flex items-start gap-3">
                   <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.capacity')}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.capacity')}</p>
+                      {!isPastEvent && isFull && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 font-semibold" role="status">
+                          {t('events.full')}
+                        </span>
+                      )}
+                    </div>
                     <p className={`text-sm ${
                       !isPastEvent && (capacityInfo.level === 'critical' || capacityInfo.level === 'urgent')
                         ? capacityInfo.level === 'critical'
@@ -477,7 +486,7 @@ export default function EventDetailPage() {
                 <div className="flex items-start gap-3">
                   <Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Part of a series</p>
+                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.partOfSeries')}</p>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{event.series_name}</p>
                   </div>
                 </div>
@@ -582,7 +591,7 @@ export default function EventDetailPage() {
                 resourceId={event.id}
                 title={event.title}
                 {...(event.description ? { description: event.description } : {})}
-                date={new Date(event.start_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                date={new Date(event.start_time).toLocaleDateString(language, { month: 'short', day: 'numeric', year: 'numeric' })}
                 {...(event.image_url ? { imageUrl: event.image_url } : {})}
                 customUrl={eventDetailUrl}
                 variant="default"
