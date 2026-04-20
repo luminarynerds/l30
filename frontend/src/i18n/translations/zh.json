@@ -617,7 +617,16 @@
     "borrowed": "Borrowed: {date}",
     "authorDashboard": "Author Dashboard",
     "authorDashboardDesc": "Manage your indie author profile, books, and earnings.",
-    "goToAuthorDashboard": "Go to Author Dashboard"
+    "goToAuthorDashboard": "Go to Author Dashboard",
+    "navMyLibrary": "我的图书馆",
+    "navCollections": "收藏",
+    "navAccount": "账户",
+    "itemsOverdue": "{{count}} 已逾期",
+    "itemsDueSoon": "{{count}} 即将到期",
+    "cardLabel": "借书证 #{{num}}",
+    "ariaHoldsReady": "{{count}} 个预约可取",
+    "ariaCheckoutsOverdue": "{{count}} 个借阅已逾期",
+    "ariaNotificationsUnread": "未读通知"
   },
   "accountSecurity": {
     "checklist": {

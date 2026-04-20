@@ -640,7 +640,16 @@
     "borrowed": "Prestado: {date}",
     "authorDashboard": "Panel de autor",
     "authorDashboardDesc": "Administre su perfil de autor independiente, libros e ingresos.",
-    "goToAuthorDashboard": "Ir al panel de autor"
+    "goToAuthorDashboard": "Ir al panel de autor",
+    "navMyLibrary": "Mi Biblioteca",
+    "navCollections": "Colecciones",
+    "navAccount": "Cuenta",
+    "itemsOverdue": "{{count}} vencidos",
+    "itemsDueSoon": "{{count}} por vencer",
+    "cardLabel": "Tarjeta #{{num}}",
+    "ariaHoldsReady": "{{count}} reservas listas para recoger",
+    "ariaCheckoutsOverdue": "{{count}} prestamos vencidos",
+    "ariaNotificationsUnread": "Notificaciones sin leer"
   },
   "accountSecurity": {
     "checklist": {
