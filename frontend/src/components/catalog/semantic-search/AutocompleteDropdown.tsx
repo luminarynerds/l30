@@ -1,4 +1,4 @@
-import { BookOpen, Brain, X } from 'lucide-react'
+import { BookOpen, Brain, Loader2, X } from 'lucide-react'
 import { type AutocompleteSuggestion } from '@/api/domains/catalog/semantic-search-api'
 import { clsx } from '@/utils/helpers'
 import { t } from '@/i18n'
@@ -7,15 +7,18 @@ import { SourceBadge } from './SearchResultCard'
 export function AutocompleteDropdown({
   suggestions,
   visible,
+  loading = false,
   onSelect,
   onClose,
 }: {
   suggestions: AutocompleteSuggestion[]
   visible: boolean
+  loading?: boolean
   onSelect: (suggestion: AutocompleteSuggestion) => void
   onClose: () => void
 }) {
-  if (!visible || suggestions.length === 0) return null
+  if (!visible && !loading) return null
+  if (!loading && suggestions.length === 0) return null
 
   return (
     <div
@@ -25,8 +28,17 @@ export function AutocompleteDropdown({
     >
       <div className="p-2 border-b border-earth-100 dark:border-earth-700 flex items-center justify-between">
         <span className="text-xs text-earth-600 dark:text-earth-300 flex items-center gap-1">
-          <Brain className="w-3 h-3" />
-          Intelligent suggestions
+          {loading ? (
+            <>
+              <Loader2 className="w-3 h-3 animate-spin" />
+              Finding suggestions...
+            </>
+          ) : (
+            <>
+              <Brain className="w-3 h-3" />
+              Intelligent suggestions
+            </>
+          )}
         </span>
         <button
           onClick={onClose}
@@ -36,6 +48,12 @@ export function AutocompleteDropdown({
           <X className="w-3 h-3 text-earth-600 dark:text-earth-300" />
         </button>
       </div>
+      {loading && suggestions.length === 0 && (
+        <div className="p-4 text-center text-xs text-earth-600 dark:text-earth-300">
+          <Loader2 className="w-4 h-4 animate-spin inline-block mr-2" />
+          Searching catalog for matches...
+        </div>
+      )}
       {suggestions.map((s, i) => (
         <button
           key={`${s.id}-${i}`}
