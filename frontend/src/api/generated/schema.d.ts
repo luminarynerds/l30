@@ -101106,16 +101106,15 @@ export interface components {
              * @default 0
              */
             demand_progress: number;
-            /**
-             * From Our Community
-             * @default false
-             */
-            from_our_community: boolean;
-            /**
-             * Source Label
-             * @default From the network
-             */
-            source_label: string;
+            /** Provenance — where this catalog item came from. */
+            source?: {
+                /** @default l30 */
+                provider: string;
+                external_id?: string | null;
+                borrow_url?: string | null;
+                /** @default From our library */
+                label: string;
+            };
         };
         /**
          * IndieEbookResponse

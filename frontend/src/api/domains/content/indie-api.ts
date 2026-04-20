@@ -111,9 +111,14 @@ export interface IndieEbookPublic {
   demand_level?: 'none' | 'growing' | 'high' | 'card_available'
   demand_progress?: number
   catalog_item_id?: number | null
-  external_borrow_url?: string | null
-  is_external?: boolean
-  source_label?: string
+  source?: IndieEbookSource
+}
+
+export interface IndieEbookSource {
+  provider: string
+  external_id?: string | null
+  borrow_url?: string | null
+  label: string
 }
 
 export interface PreorderPublic {

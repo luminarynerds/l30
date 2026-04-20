@@ -25,7 +25,8 @@ from ....models.indie_author import (
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
 from ....schemas.indie_author import (
-    IndieAuthorPublicResponse, IndieEbookPublicResponse, IndieEbookListResponse
+    IndieAuthorPublicResponse, IndieEbookPublicResponse, IndieEbookListResponse,
+    IndieEbookSource,
 )
 from ....services.buy_now_service import get_buy_now_config, get_active_holds_count, compute_demand_level
 from ....services.recommendation_service import get_recommendation_service
@@ -168,9 +169,10 @@ async def _browse_via_metis_opds(
     """Fetch the indie catalog from Metis's OPDS feed.
 
     OPDS entries don't carry L30's pricing/lending metadata, so numeric
-    fields (borrow duration, ratings, borrow counts) are zeroed and the
-    item is flagged with `external_borrow_url` so the frontend links out
-    to the upstream acquisition URL instead of trying to borrow locally.
+    fields (borrow duration, ratings, borrow counts) are zeroed. The
+    response's `source` block carries provenance so the frontend can
+    suppress internal-borrow controls and, when the upstream provides
+    one, link out to the acquisition URL instead.
     """
     client = get_metis_opds_client()
     feed = await client.fetch_indie(page=page, per_page=per_page, q=q)
@@ -200,10 +202,12 @@ async def _browse_via_metis_opds(
             catalog_item_id=None,
             demand_level="none",
             demand_progress=0.0,
-            from_our_community=False,
-            source_label="From Metis Library",
-            external_borrow_url=entry.acquisition_url,
-            is_external=True,
+            source=IndieEbookSource(
+                provider="metis",
+                external_id=entry.entry_id or str(entry.numeric_id),
+                borrow_url=entry.acquisition_url,
+                label="From Metis Library",
+            ),
         ))
 
     total = feed.total if feed.total is not None else len(items) + (page - 1) * per_page

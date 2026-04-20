@@ -67,6 +67,8 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
   const { settings } = useAccessibility()
   const isAvailable = ebook.available_copies > 0
   const ratingInfo = getRatingInfo(ebook.content_rating)
+  const isExternal = (ebook.source?.provider ?? 'l30') !== 'l30'
+  const externalBorrowUrl = ebook.source?.borrow_url ?? null
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow">
@@ -199,7 +201,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
 
           {/* Actions */}
           <div className="mt-3 flex items-center gap-2">
-            {!ebook.is_external && (
+            {!isExternal && (
               <Link
                 to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
                 className="text-sm text-lsc-orange underline hover:text-lsc-orange/80"
@@ -217,24 +219,24 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
               {...(ebook.author_pen_name ? { author: ebook.author_pen_name } : {})}
               {...(ebook.cover_url ? { imageUrl: ebook.cover_url } : {})}
             />
-            {ebook.external_borrow_url ? (
+            {externalBorrowUrl ? (
               <a
-                href={ebook.external_borrow_url}
+                href={externalBorrowUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Borrow ${ebook.title} via Metis Library`}
+                aria-label={`Borrow ${ebook.title} via ${ebook.source?.label ?? 'upstream library'}`}
                 className="ml-auto px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-1"
               >
                 <ExternalLink className="w-3 h-3" />
                 Borrow via Metis
               </a>
-            ) : ebook.is_external ? (
+            ) : isExternal ? (
               <span
                 className="ml-auto text-xs px-2 py-1 rounded bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1"
                 title="Available on the Metis Library network"
               >
                 <ExternalLink className="w-3 h-3" />
-                {ebook.source_label || 'From Metis Library'}
+                {ebook.source?.label ?? 'From Metis Library'}
               </span>
             ) : user && (
               <>

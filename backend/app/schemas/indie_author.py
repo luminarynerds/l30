@@ -689,6 +689,18 @@ class IndieEbookResponse(IndieEbookBase):
         from_attributes = True
 
 
+class IndieEbookSource(BaseModel):
+    """Provenance for a catalog item — where it came from and how to
+    act on it. Local L30 items leave most fields empty; items pulled
+    from an upstream OPDS feed populate `external_id`, optionally
+    `borrow_url`, and a human-readable `label`.
+    """
+    provider: str = "l30"               # "l30" | "metis" | future providers
+    external_id: Optional[str] = None   # upstream id (URN, slug, int-as-string)
+    borrow_url: Optional[str] = None    # upstream acquisition URL when available
+    label: str = "From our library"     # display label for the source chip
+
+
 class IndieEbookPublicResponse(BaseModel):
     """Public catalog view of an ebook"""
     id: int
@@ -725,20 +737,12 @@ class IndieEbookPublicResponse(BaseModel):
     demand_level: str = "none"  # none | growing | high | card_available
     demand_progress: float = 0.0  # 0.0 to 1.0
 
-    # Community tagging (populated when served via MetisLib)
-    from_our_community: bool = False
-    source_label: str = "From the network"
-
-    # External borrow URL (set when the catalog is served from an upstream
-    # OPDS feed). When populated the frontend links out to the upstream
-    # acquisition URL instead of attempting an in-app borrow.
-    external_borrow_url: Optional[str] = None
-
-    # True when this item came from an upstream OPDS feed rather than
-    # L30's own database. The frontend uses this to suppress internal
-    # borrow/waitlist/preorder controls, since the numeric id is
-    # synthesized and won't resolve against L30's indie_ebooks table.
-    is_external: bool = False
+    # Provenance — nested so consumers have one obvious place to check
+    # whether an item is local or from an upstream feed. External items
+    # (provider != "l30") should suppress internal borrow/waitlist
+    # controls since their numeric `id` is synthesized and will not
+    # resolve against L30's indie_ebooks table.
+    source: IndieEbookSource = Field(default_factory=IndieEbookSource)
 
     class Config:
         from_attributes = True
