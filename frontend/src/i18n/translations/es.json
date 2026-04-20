@@ -2785,7 +2785,17 @@
       "cacheCleared": "[ES] Cache cleared"
     },
     "adminCirculationRules": {
-      "ruleDeleted": "[ES] Rule deleted"
+      "ruleDeleted": "[ES] Rule deleted",
+      "ruleAdded": "[ES] Rule added",
+      "ruleUpdated": "[ES] Rule updated",
+      "descriptionRequired": "[ES] Please enter a rule description",
+      "addRule": "[ES] Add Rule",
+      "editRule": "[ES] Edit Rule",
+      "descriptionPlaceholder": "[ES] e.g., New releases: 14-day loan, 0 renewals",
+      "active": "[ES] Active",
+      "inactive": "[ES] Inactive",
+      "cancel": "[ES] Cancel",
+      "save": "[ES] Save"
     },
     "adminCourseBulkImport": {
       "importFailed": "[ES] Import failed",
@@ -11409,5 +11419,32 @@
     "sortLastLogin": "Último acceso",
     "sortAscending": "Ascendente",
     "sortDescending": "Descendente"
+  },
+  "patronAccountSettings": {
+    "title": "Configuracion de cuenta",
+    "titleWithName": "Configuracion para {{name}}",
+    "accountStatus": "Estado de la cuenta",
+    "status": {
+      "active": "Activa",
+      "suspended": "Suspendida",
+      "expired": "Vencida"
+    },
+    "statusReadOnly": "Gestionado en el ciclo de vida del usuario",
+    "notifications": "Preferencias de notificaciones",
+    "holdsReady": "Reservas listas para recoger",
+    "holdsReadyDesc": "Correo cuando un material reservado esta disponible",
+    "itemsDue": "Materiales por vencer",
+    "itemsDueDesc": "Recordatorio antes del vencimiento",
+    "events": "Eventos de la biblioteca",
+    "eventsDesc": "Novedades sobre programas y eventos",
+    "privacy": "Controles de privacidad",
+    "retainHistory": "Conservar historial de lectura",
+    "retainHistoryDesc": "Guardar un registro de prestamos anteriores para este usuario",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "saved": "Configuracion de cuenta guardada",
+    "failedToLoad": "Error al cargar la configuracion de cuenta",
+    "failedToSave": "Error al guardar la configuracion de cuenta",
+    "endpointNotReady": "El servicio de configuracion aun no esta disponible"
   }
 }

@@ -2785,7 +2785,17 @@
       "cacheCleared": "Cache cleared"
     },
     "adminCirculationRules": {
-      "ruleDeleted": "Rule deleted"
+      "ruleDeleted": "Rule deleted",
+      "ruleAdded": "Rule added",
+      "ruleUpdated": "Rule updated",
+      "descriptionRequired": "Please enter a rule description",
+      "addRule": "Add Rule",
+      "editRule": "Edit Rule",
+      "descriptionPlaceholder": "e.g., New releases: 14-day loan, 0 renewals",
+      "active": "Active",
+      "inactive": "Inactive",
+      "cancel": "Cancel",
+      "save": "Save"
     },
     "adminCourseBulkImport": {
       "importFailed": "Import failed",
@@ -11409,5 +11419,32 @@
     "sortLastLogin": "Last Login",
     "sortAscending": "Ascending",
     "sortDescending": "Descending"
+  },
+  "patronAccountSettings": {
+    "title": "Account Settings",
+    "titleWithName": "Settings for {{name}}",
+    "accountStatus": "Account Status",
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "expired": "Expired"
+    },
+    "statusReadOnly": "Managed in patron lifecycle",
+    "notifications": "Notification Preferences",
+    "holdsReady": "Holds ready for pickup",
+    "holdsReadyDesc": "Email when a held item is available",
+    "itemsDue": "Items due soon",
+    "itemsDueDesc": "Reminder before items are due",
+    "events": "Library events",
+    "eventsDesc": "Updates about upcoming programs and events",
+    "privacy": "Privacy Controls",
+    "retainHistory": "Retain reading history",
+    "retainHistoryDesc": "Keep a record of past checkouts for this patron",
+    "save": "Save Changes",
+    "cancel": "Cancel",
+    "saved": "Account settings saved",
+    "failedToLoad": "Failed to load account settings",
+    "failedToSave": "Failed to save account settings",
+    "endpointNotReady": "Settings endpoint not available yet"
   }
 }

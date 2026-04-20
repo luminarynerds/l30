@@ -13,7 +13,8 @@ import {
   Info,
   Layers,
   Shield,
-  AlertTriangle } from 'lucide-react';
+  AlertTriangle,
+  X } from 'lucide-react';
 import { useTranslation, t} from '@/i18n';
 
 const PATRON_TYPES = ['Adult', 'Juvenile', 'Teen', 'Senior'] as const;
@@ -140,6 +141,9 @@ export default function AdminCirculationRulesPage() {
   const [editRenewalLimit, setEditRenewalLimit] = useState(0);
   const [specialRules, setSpecialRules] = useState<SpecialRule[]>(INITIAL_SPECIAL_RULES);
   const [materialConfigs, setMaterialConfigs] = useState<MaterialTypeConfig[]>(buildInitialMaterialConfigs);
+  const [editingSpecialRuleId, setEditingSpecialRuleId] = useState<number | 'new' | null>(null);
+  const [editRuleDescription, setEditRuleDescription] = useState('');
+  const [editRuleActive, setEditRuleActive] = useState(true);
 
   const handleDefaultChange = (field: keyof DefaultRules, value: string) => {
     if (field === 'overdueFinePerDay' || field === 'maxFine') {
@@ -204,6 +208,43 @@ export default function AdminCirculationRulesPage() {
     setMaterialConfigs((prev) =>
       prev.map((c, i) => (i === index ? { ...c, [field]: numValue } : c))
     );
+  };
+
+  const startAddSpecialRule = () => {
+    setEditingSpecialRuleId('new');
+    setEditRuleDescription('');
+    setEditRuleActive(true);
+  };
+
+  const startEditSpecialRule = (rule: SpecialRule) => {
+    setEditingSpecialRuleId(rule.id);
+    setEditRuleDescription(rule.description);
+    setEditRuleActive(rule.active);
+  };
+
+  const saveSpecialRule = () => {
+    const desc = editRuleDescription.trim();
+    if (!desc) {
+      toast.error(t('toast.adminCirculationRules.descriptionRequired'));
+      return;
+    }
+    if (editingSpecialRuleId === 'new') {
+      const nextId = specialRules.length > 0 ? Math.max(...specialRules.map((r) => r.id)) + 1 : 1;
+      setSpecialRules((prev) => [...prev, { id: nextId, description: desc, active: editRuleActive }]);
+      toast.success(t('toast.adminCirculationRules.ruleAdded'));
+    } else if (editingSpecialRuleId !== null) {
+      setSpecialRules((prev) =>
+        prev.map((r) =>
+          r.id === editingSpecialRuleId ? { ...r, description: desc, active: editRuleActive } : r
+        )
+      );
+      toast.success(t('toast.adminCirculationRules.ruleUpdated'));
+    }
+    setEditingSpecialRuleId(null);
+  };
+
+  const cancelEditSpecialRule = () => {
+    setEditingSpecialRuleId(null);
   };
 
   const handleSave = async () => {
@@ -454,7 +495,7 @@ export default function AdminCirculationRulesPage() {
               </h2>
             </div>
             <button
-              onClick={() => toast('Coming soon')}
+              onClick={startAddSpecialRule}
               className="flex items-center gap-1 px-3 py-1.5 text-sm bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors"
             >
               <Plus className="w-4 h-4" />
@@ -462,52 +503,141 @@ export default function AdminCirculationRulesPage() {
             </button>
           </div>
 
-          <div className="space-y-3">
-            {specialRules.map((rule) => (
-              <div
-                key={rule.id}
-                className="flex items-center justify-between py-3 px-4 border border-earth-200 dark:border-earth-700 rounded-lg"
-              >
-                <div className="flex items-center gap-3 flex-1">
+          {editingSpecialRuleId === 'new' && (
+            <div className="border border-yellow-300 dark:border-yellow-700 rounded-lg p-4 bg-yellow-50/50 dark:bg-yellow-900/10 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-earth-900 dark:text-white">{t('toast.adminCirculationRules.addRule')}</span>
+                <button onClick={cancelEditSpecialRule} className="p-1 text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <input
+                type="text"
+                value={editRuleDescription}
+                onChange={(e) => setEditRuleDescription(e.target.value)}
+                placeholder={t('toast.adminCirculationRules.descriptionPlaceholder')}
+                className="w-full px-3 py-2 text-sm border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-400 dark:placeholder-earth-500"
+                autoFocus
+              />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => toggleSpecialRule(rule.id)}
+                    onClick={() => setEditRuleActive(!editRuleActive)}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${
-                      rule.active
-                        ? 'bg-yellow-600'
-                        : 'bg-earth-200 dark:bg-earth-700'
+                      editRuleActive ? 'bg-yellow-600' : 'bg-earth-200 dark:bg-earth-700'
                     }`}
                   >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
-                        rule.active ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
+                    <span className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
+                      editRuleActive ? 'translate-x-6' : 'translate-x-1'
+                    }`} />
                   </button>
-                  <span
-                    className={`text-sm ${
-                      rule.active
-                        ? 'text-earth-900 dark:text-white'
-                        : 'text-earth-600 dark:text-earth-400'
-                    }`}
-                  >
-                    {rule.description}
+                  <span className="text-sm text-earth-600 dark:text-earth-400">
+                    {editRuleActive ? t('toast.adminCirculationRules.active') : t('toast.adminCirculationRules.inactive')}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 ml-3">
-                  <button
-                    onClick={() => toast('Coming soon')}
-                    className="p-1.5 text-earth-600 hover:text-yellow-600 dark:text-earth-400 dark:hover:text-yellow-500 transition-colors"
-                  >
-                    <Pencil className="w-4 h-4" />
+                <div className="flex gap-2">
+                  <button onClick={cancelEditSpecialRule} className="px-3 py-1.5 text-sm bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-500 transition-colors">
+                    {t('toast.adminCirculationRules.cancel')}
                   </button>
-                  <button
-                    onClick={() => deleteSpecialRule(rule.id)}
-                    className="p-1.5 text-earth-600 hover:text-red-600 dark:text-earth-400 dark:hover:text-red-500 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
+                  <button onClick={saveSpecialRule} className="px-3 py-1.5 text-sm bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors">
+                    {t('toast.adminCirculationRules.save')}
                   </button>
                 </div>
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            {specialRules.map((rule) => (
+              <div key={rule.id}>
+                {editingSpecialRuleId === rule.id ? (
+                  <div className="border border-yellow-300 dark:border-yellow-700 rounded-lg p-4 bg-yellow-50/50 dark:bg-yellow-900/10 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-earth-900 dark:text-white">{t('toast.adminCirculationRules.editRule')}</span>
+                      <button onClick={cancelEditSpecialRule} className="p-1 text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={editRuleDescription}
+                      onChange={(e) => setEditRuleDescription(e.target.value)}
+                      placeholder={t('toast.adminCirculationRules.descriptionPlaceholder')}
+                      className="w-full px-3 py-2 text-sm border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white placeholder-earth-400 dark:placeholder-earth-500"
+                      autoFocus
+                    />
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditRuleActive(!editRuleActive)}
+                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${
+                            editRuleActive ? 'bg-yellow-600' : 'bg-earth-200 dark:bg-earth-700'
+                          }`}
+                        >
+                          <span className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
+                            editRuleActive ? 'translate-x-6' : 'translate-x-1'
+                          }`} />
+                        </button>
+                        <span className="text-sm text-earth-600 dark:text-earth-400">
+                          {editRuleActive ? t('toast.adminCirculationRules.active') : t('toast.adminCirculationRules.inactive')}
+                        </span>
+                      </div>
+                      <div className="flex gap-2">
+                        <button onClick={cancelEditSpecialRule} className="px-3 py-1.5 text-sm bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-500 transition-colors">
+                          {t('toast.adminCirculationRules.cancel')}
+                        </button>
+                        <button onClick={saveSpecialRule} className="px-3 py-1.5 text-sm bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors">
+                          {t('toast.adminCirculationRules.save')}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between py-3 px-4 border border-earth-200 dark:border-earth-700 rounded-lg">
+                    <div className="flex items-center gap-3 flex-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleSpecialRule(rule.id)}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${
+                          rule.active
+                            ? 'bg-yellow-600'
+                            : 'bg-earth-200 dark:bg-earth-700'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
+                            rule.active ? 'translate-x-6' : 'translate-x-1'
+                          }`}
+                        />
+                      </button>
+                      <span
+                        className={`text-sm ${
+                          rule.active
+                            ? 'text-earth-900 dark:text-white'
+                            : 'text-earth-600 dark:text-earth-400'
+                        }`}
+                      >
+                        {rule.description}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 ml-3">
+                      <button
+                        onClick={() => startEditSpecialRule(rule)}
+                        className="p-1.5 text-earth-600 hover:text-yellow-600 dark:text-earth-400 dark:hover:text-yellow-500 transition-colors"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => deleteSpecialRule(rule.id)}
+                        className="p-1.5 text-earth-600 hover:text-red-600 dark:text-earth-400 dark:hover:text-red-500 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>

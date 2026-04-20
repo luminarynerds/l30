@@ -2736,7 +2736,17 @@
       "cacheCleared": "Cache cleared"
     },
     "adminCirculationRules": {
-      "ruleDeleted": "Rule 已删除"
+      "ruleDeleted": "Rule 已删除",
+      "ruleAdded": "[ZH] Rule added",
+      "ruleUpdated": "[ZH] Rule updated",
+      "descriptionRequired": "[ZH] Please enter a rule description",
+      "addRule": "[ZH] Add Rule",
+      "editRule": "[ZH] Edit Rule",
+      "descriptionPlaceholder": "[ZH] e.g., New releases: 14-day loan, 0 renewals",
+      "active": "[ZH] Active",
+      "inactive": "[ZH] Inactive",
+      "cancel": "[ZH] Cancel",
+      "save": "[ZH] Save"
     },
     "adminCourseBulkImport": {
       "importFailed": "Import failed",
@@ -10709,5 +10719,32 @@
       "egTueThuSat": "e.g., Tue, Thu, Sat 2-5 PM",
       "suggested1020hour": "Suggested: $10-20/hour"
     }
+  },
+  "patronAccountSettings": {
+    "title": "账户设置",
+    "titleWithName": "{{name}} 的设置",
+    "accountStatus": "账户状态",
+    "status": {
+      "active": "活跃",
+      "suspended": "已暂停",
+      "expired": "已过期"
+    },
+    "statusReadOnly": "在用户生命周期中管理",
+    "notifications": "通知偏好",
+    "holdsReady": "预约已就绪",
+    "holdsReadyDesc": "预约资料可取时发送邮件",
+    "itemsDue": "即将到期",
+    "itemsDueDesc": "到期前提醒",
+    "events": "图书馆活动",
+    "eventsDesc": "活动和讲座更新",
+    "privacy": "隐私控制",
+    "retainHistory": "保留阅读记录",
+    "retainHistoryDesc": "保存该用户的借阅历史记录",
+    "save": "保存更改",
+    "cancel": "取消",
+    "saved": "账户设置已保存",
+    "failedToLoad": "加载账户设置失败",
+    "failedToSave": "保存账户设置失败",
+    "endpointNotReady": "设置服务尚不可用"
   }
 }

@@ -2785,7 +2785,17 @@
       "cacheCleared": "[FR] Cache cleared"
     },
     "adminCirculationRules": {
-      "ruleDeleted": "[FR] Rule deleted"
+      "ruleDeleted": "[FR] Rule deleted",
+      "ruleAdded": "[FR] Rule added",
+      "ruleUpdated": "[FR] Rule updated",
+      "descriptionRequired": "[FR] Please enter a rule description",
+      "addRule": "[FR] Add Rule",
+      "editRule": "[FR] Edit Rule",
+      "descriptionPlaceholder": "[FR] e.g., New releases: 14-day loan, 0 renewals",
+      "active": "[FR] Active",
+      "inactive": "[FR] Inactive",
+      "cancel": "[FR] Cancel",
+      "save": "[FR] Save"
     },
     "adminCourseBulkImport": {
       "importFailed": "[FR] Import failed",
@@ -11409,5 +11419,32 @@
     "sortLastLogin": "Dernière connexion",
     "sortAscending": "Croissant",
     "sortDescending": "Décroissant"
+  },
+  "patronAccountSettings": {
+    "title": "Parametres du compte",
+    "titleWithName": "Parametres pour {{name}}",
+    "accountStatus": "Statut du compte",
+    "status": {
+      "active": "Actif",
+      "suspended": "Suspendu",
+      "expired": "Expire"
+    },
+    "statusReadOnly": "Gere dans le cycle de vie de l'usager",
+    "notifications": "Preferences de notification",
+    "holdsReady": "Reservations pretes",
+    "holdsReadyDesc": "Courriel lorsqu'un document reserve est disponible",
+    "itemsDue": "Documents bientot en retard",
+    "itemsDueDesc": "Rappel avant la date de retour",
+    "events": "Evenements de la bibliotheque",
+    "eventsDesc": "Mises a jour sur les programmes et evenements",
+    "privacy": "Controles de confidentialite",
+    "retainHistory": "Conserver l'historique de lecture",
+    "retainHistoryDesc": "Garder un historique des emprunts pour cet usager",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "saved": "Parametres du compte enregistres",
+    "failedToLoad": "Echec du chargement des parametres",
+    "failedToSave": "Echec de l'enregistrement des parametres",
+    "endpointNotReady": "Le service de parametres n'est pas encore disponible"
   }
 }
