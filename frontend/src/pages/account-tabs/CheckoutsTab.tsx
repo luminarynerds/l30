@@ -1,16 +1,31 @@
+import { useState } from 'react'
 import { Loader2, Book, RefreshCw, Calendar, Clock, AlertCircle } from 'lucide-react'
 import { Checkout } from '../../api/api'
 import { formatDate, isOverdue } from '../../utils/helpers'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { EMPTY_STATE_KEYS } from '../../constants/brandMessages'
 import { useTranslation } from '@/i18n/I18nContext'
+import toast from 'react-hot-toast'
 
 interface CheckoutsTabProps {
   checkouts: Checkout[]
   loading: boolean
   renewingId: number | null
   onRefresh: () => void
-  onRenew: (checkoutId: number) => void
+  onRenew: (checkoutId: number) => Promise<void>
+}
+
+function daysOverdue(dueDate: string): number {
+  const due = new Date(dueDate)
+  const now = new Date()
+  return Math.floor((now.getTime() - due.getTime()) / (1000 * 60 * 60 * 24))
+}
+
+function isRenewable(checkout: Checkout): boolean {
+  if (checkout.renewals_remaining !== undefined) {
+    return checkout.renewals_remaining > 0
+  }
+  return true
 }
 
 export default function CheckoutsTab({
@@ -21,23 +36,87 @@ export default function CheckoutsTab({
   onRenew,
 }: CheckoutsTabProps) {
   const { t } = useTranslation()
+  const [renewingAll, setRenewingAll] = useState(false)
+
+  const renewableItems = checkouts.filter(isRenewable)
+  const showRenewAll = renewableItems.length >= 2
+
+  const handleRenewAll = async () => {
+    setRenewingAll(true)
+    let succeeded = 0
+    let failed = 0
+    const errors: string[] = []
+
+    for (const checkout of renewableItems) {
+      try {
+        await onRenew(checkout.id)
+        succeeded++
+      } catch (err) {
+        failed++
+        const msg = err instanceof Error ? err.message : ''
+        if (msg && !errors.includes(msg)) errors.push(msg)
+      }
+    }
+
+    if (failed === 0) {
+      toast.success(`Renewed all ${succeeded} items successfully.`)
+    } else if (succeeded === 0) {
+      toast.error(`Unable to renew any items. ${errors[0] || 'Items may have holds or have reached the renewal limit.'}`)
+    } else {
+      toast.error(`Renewed ${succeeded} of ${succeeded + failed} items. ${failed} could not be renewed.`)
+    }
+
+    setRenewingAll(false)
+  }
+
+  const handleRenew = async (checkoutId: number) => {
+    try {
+      await onRenew(checkoutId)
+      toast.success("Item renewed successfully.")
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : ''
+      if (/reserved|hold/i.test(msg)) {
+        toast.error('This item has a hold from another patron and cannot be renewed.')
+      } else {
+        toast.error('Unable to renew. The item may have a hold or you\'ve reached the renewal limit.')
+      }
+    }
+  }
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Checkouts</h2>
-        <button
-          onClick={onRefresh}
-          disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
-        >
-          <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
-          Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          {showRenewAll && (
+            <button
+              onClick={handleRenewAll}
+              disabled={loading || renewingAll || renewingId !== null}
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            >
+              {renewingAll ? (
+                <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+              ) : (
+                <RefreshCw className="w-4 h-4" />
+              )}
+              Renew All Eligible
+            </button>
+          )}
+          <button
+            onClick={onRefresh}
+            disabled={loading}
+            className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-12">
+        <div className="flex flex-col items-center justify-center py-12 gap-3">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Loading your checkouts...</p>
         </div>
       ) : checkouts.length === 0 ? (
         <EmptyState
@@ -64,7 +143,7 @@ export default function CheckoutsTab({
                   {checkout.item_author && (
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">by {checkout.item_author}</p>
                   )}
-                  <div className="flex items-center gap-4 mt-3 text-sm">
+                  <div className="flex items-center gap-4 mt-3 text-sm flex-wrap">
                     <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                       <Calendar className="w-4 h-4" />
                       <span>Checked out: {formatDate(checkout.checked_out_at)}</span>
@@ -77,11 +156,18 @@ export default function CheckoutsTab({
                       {isOverdue(checkout.due_date) && <AlertCircle className="w-4 h-4 ml-1" />}
                     </div>
                   </div>
+                  {isOverdue(checkout.due_date) && (
+                    <p className="text-red-600 dark:text-red-400 text-sm mt-2 font-medium">
+                      {daysOverdue(checkout.due_date) === 1
+                        ? 'This item is 1 day overdue. Please return it as soon as possible.'
+                        : `This item is ${daysOverdue(checkout.due_date)} days overdue. Please return it as soon as possible.`}
+                    </p>
+                  )}
                 </div>
                 <button
-                  onClick={() => onRenew(checkout.id)}
-                  disabled={renewingId === checkout.id}
-                  className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center gap-2"
+                  onClick={() => handleRenew(checkout.id)}
+                  disabled={renewingId === checkout.id || renewingAll}
+                  className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                   {renewingId === checkout.id ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

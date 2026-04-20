@@ -1,4 +1,5 @@
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { AuthError } from '@/utils/authErrors'
 import { MessageResponse } from '@/api/types'
 
 // ==================== Auth Types ====================
@@ -91,9 +92,9 @@ export async function login(email: string, password: string): Promise<TokenRespo
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      if (error.status === 423) throw new Error('Account is temporarily locked. Please try again later.')
-      if (error.status === 429) throw new Error('Too many login attempts. Please wait a minute.')
-      throw new Error(error.detail || 'Login failed')
+      if (error.status === 423) throw new AuthError('Account is temporarily locked. Please try again later.', 423, false)
+      if (error.status === 429) throw new AuthError('Too many login attempts. Please wait a minute.', 429, true)
+      throw new AuthError(error.detail || 'Login failed', error.status, error.status >= 500)
     }
     throw error
   }
@@ -211,7 +212,7 @@ export async function verifyMagicLink(token: string): Promise<TokenResponse> {
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      if (error.status === 423) throw new Error('Account is temporarily locked. Please try again later.')
+      if (error.status === 423) throw new AuthError('Account is temporarily locked. Please try again later.', 423, false)
       if (error.status === 401) throw new Error(error.detail || 'Invalid or expired magic link')
       throw new Error(error.detail || 'Magic link verification failed')
     }

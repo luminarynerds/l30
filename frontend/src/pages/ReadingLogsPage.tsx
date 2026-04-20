@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, Loader2, TrendingUp, Award, Calendar, Trophy, Star } from 'lucide-react'
+import { BookOpen, Loader2, TrendingUp, Award, Calendar, Trophy, Star, RefreshCw, AlertCircle } from 'lucide-react'
 import { getMyRegistrations, getProgramProgress } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import ReadingLogEntryForm from '@/components/ReadingLogEntryForm'
@@ -11,9 +11,10 @@ export default function ReadingLogsPage(): React.ReactElement {
   const { token, isAuthenticated } = useAuth()
   const [selectedRegistrationId, setSelectedRegistrationId] = useState<number | null>(null)
   const [showForm, setShowForm] = useState(false)
+  const previousProgressRef = useRef<typeof progress>(null)
 
   // Fetch user registrations
-  const { data: registrations = [], isLoading: isLoadingRegistrations, error: registrationsError } = useQuery({
+  const { data: registrations = [], isLoading: isLoadingRegistrations, error: registrationsError, refetch: refetchRegistrations } = useQuery({
     queryKey: ['my-registrations'],
     queryFn: () => (token ? getMyRegistrations(token) : Promise.resolve([])),
     enabled: isAuthenticated && !!token,
@@ -21,11 +22,17 @@ export default function ReadingLogsPage(): React.ReactElement {
 
   // Fetch progress for selected registration
   const selectedReg = registrations.find((r) => r.id === selectedRegistrationId)
-  const { data: progress, isLoading: isLoadingProgress } = useQuery({
+  const { data: progress, isLoading: isLoadingProgress, error: progressError, refetch: refetchProgress } = useQuery({
     queryKey: ['program-progress', selectedRegistrationId],
     queryFn: () => (token && selectedRegistrationId ? getProgramProgress(token, selectedRegistrationId) : null),
     enabled: isAuthenticated && !!token && !!selectedRegistrationId,
   })
+
+  // Keep reference to previous progress for smooth transitions
+  if (progress) {
+    previousProgressRef.current = progress
+  }
+  const displayProgress = progress || previousProgressRef.current
 
   if (!isAuthenticated) {
     return (
@@ -63,16 +70,28 @@ export default function ReadingLogsPage(): React.ReactElement {
                 <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : registrationsError ? (
-              <div className="text-red-500 text-sm">{t('readingLogs.failedToLoadPrograms')}</div>
+              <div className="py-6 text-center space-y-3" role="alert">
+                <AlertCircle className="w-8 h-8 text-red-500 mx-auto" aria-hidden="true" />
+                <p className="text-sm text-red-600 dark:text-red-400">
+                  Failed to load reading programs. Please refresh or try again later.
+                </p>
+                <button
+                  onClick={() => refetchRegistrations()}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 border border-lsc-orange/30 rounded-lg transition-colors"
+                >
+                  <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                  Retry
+                </button>
+              </div>
             ) : registrations.length === 0 ? (
               <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
                 <BookOpen className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">{t('readingLogs.noProgramsJoinedYet')}</p>
+                <p className="text-sm">Join a reading program to start tracking your progress</p>
                 <a
                   href="/programs"
                   className="mt-3 inline-block text-lsc-orange hover:text-lsc-orange/80 font-medium text-sm"
                 >
-                  Browse programs →
+                  View available programs →
                 </a>
               </div>
             ) : (
@@ -103,16 +122,35 @@ export default function ReadingLogsPage(): React.ReactElement {
 
         {/* Detail and form area */}
         <div className="lg:col-span-2 space-y-6">
-          {selectedRegistrationId && selectedReg && progress ? (
-            <>
+          {/* Progress error state */}
+          {progressError && selectedRegistrationId && (
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex items-center gap-3" role="alert">
+              <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" aria-hidden="true" />
+              <div className="flex-1">
+                <p className="text-sm text-red-700 dark:text-red-300">
+                  Failed to load program progress. Please try again.
+                </p>
+              </div>
+              <button
+                onClick={() => refetchProgress()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+              >
+                <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                Retry
+              </button>
+            </div>
+          )}
+
+          {selectedRegistrationId && selectedReg && displayProgress ? (
+            <div className={`space-y-6 transition-opacity duration-200 ${isLoadingProgress ? 'opacity-50' : 'opacity-100'}`}>
               {/* Program details card */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-4">
                 <div>
                   <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                    {progress.program.name}
+                    {displayProgress.program.name}
                   </h2>
-                  {progress.program.description && (
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{progress.program.description}</p>
+                  {displayProgress.program.description && (
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{displayProgress.program.description}</p>
                   )}
                 </div>
 
@@ -121,36 +159,36 @@ export default function ReadingLogsPage(): React.ReactElement {
                   <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
                     <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Progress</div>
                     <div className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-1">
-                      {progress.completion_percentage.toFixed(0)}%
+                      {displayProgress.completion_percentage.toFixed(0)}%
                     </div>
                   </div>
 
-                  {progress.program.reading_goal_type === 'minutes' && (
+                  {displayProgress.program.reading_goal_type === 'minutes' && (
                     <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
                       <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes</div>
                       <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
-                        {progress.total_minutes}
-                        <span className="text-xs font-normal opacity-75">/{progress.registration.goal_target}</span>
+                        {displayProgress.total_minutes}
+                        <span className="text-xs font-normal opacity-75">/{displayProgress.registration.goal_target}</span>
                       </div>
                     </div>
                   )}
 
-                  {progress.program.reading_goal_type === 'books' && (
+                  {displayProgress.program.reading_goal_type === 'books' && (
                     <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
                       <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Books</div>
                       <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
-                        {progress.total_books}
-                        <span className="text-xs font-normal opacity-75">/{progress.registration.goal_target}</span>
+                        {displayProgress.total_books}
+                        <span className="text-xs font-normal opacity-75">/{displayProgress.registration.goal_target}</span>
                       </div>
                     </div>
                   )}
 
-                  {progress.program.reading_goal_type === 'pages' && (
+                  {displayProgress.program.reading_goal_type === 'pages' && (
                     <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
                       <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Pages</div>
                       <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
-                        {progress.total_pages}
-                        <span className="text-xs font-normal opacity-75">/{progress.registration.goal_target}</span>
+                        {displayProgress.total_pages}
+                        <span className="text-xs font-normal opacity-75">/{displayProgress.registration.goal_target}</span>
                       </div>
                     </div>
                   )}
@@ -158,7 +196,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                   <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg">
                     <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Days Active</div>
                     <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
-                      {progress.days_participated}
+                      {displayProgress.days_participated}
                     </div>
                   </div>
                 </div>
@@ -168,28 +206,30 @@ export default function ReadingLogsPage(): React.ReactElement {
                   <div className="w-full bg-lsc-cream dark:bg-lsc-brown/30 rounded-full h-3 overflow-hidden">
                     <div
                       className="bg-lsc-orange h-full transition-all duration-300 rounded-full"
-                      style={{ width: `${Math.min(progress.completion_percentage, 100)}%` }}
+                      style={{ width: `${Math.min(displayProgress.completion_percentage, 100)}%` }}
                       role="progressbar"
-                      aria-valuenow={Math.min(progress.completion_percentage, 100)}
+                      aria-valuenow={Math.min(displayProgress.completion_percentage, 100)}
                       aria-valuemin={0}
                       aria-valuemax={100}
-                      aria-label={`${progress.completion_percentage.toFixed(1)}% toward goal`}
+                      aria-label={`${displayProgress.completion_percentage.toFixed(1)}% toward goal`}
                     />
                   </div>
                 </div>
 
                 {/* Achievements */}
-                {progress.achievements && progress.achievements.length > 0 && (
+                {displayProgress.achievements && displayProgress.achievements.length > 0 && (
                   <div className="space-y-2 pt-2 border-t border-lsc-border dark:border-earth-700">
                     <div className="flex items-center gap-2">
                       <Award className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                       <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Achievements</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {progress.achievements.map((badge) => (
+                      {displayProgress.achievements.map((badge) => (
                         <div
                           key={badge.id}
                           className="px-3 py-1 bg-lsc-orange/20 text-lsc-orange rounded-full text-xs font-medium flex items-center gap-1"
+                          role="img"
+                          aria-label={badge.badge_name + ': ' + (badge.badge_description || 'Achievement badge')}
                           title={badge.badge_description || ''}
                         >
                           <Trophy className="w-3 h-3" aria-hidden="true" />
@@ -216,7 +256,7 @@ export default function ReadingLogsPage(): React.ReactElement {
               {showForm && (
                 <ReadingLogEntryForm
                   registration={selectedReg}
-                  program={progress.program}
+                  program={displayProgress.program}
                   onSuccess={() => {
                     setShowForm(false)
                     // Refetch progress
@@ -226,7 +266,7 @@ export default function ReadingLogsPage(): React.ReactElement {
               )}
 
               {/* Recent logs */}
-              {progress.log_entries && progress.log_entries.length > 0 && (
+              {displayProgress.log_entries && displayProgress.log_entries.length > 0 && (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-4">
                   <h3 className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                     <Calendar className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
@@ -234,7 +274,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                   </h3>
 
                   <div className="space-y-3">
-                    {progress.log_entries.slice(0, 5).map((entry) => (
+                    {displayProgress.log_entries.slice(0, 5).map((entry) => (
                       <div
                         key={entry.id}
                         className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg space-y-2"
@@ -245,7 +285,7 @@ export default function ReadingLogsPage(): React.ReactElement {
                               <div className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-1">
                                 {entry.title}
                                 {entry.rating && (
-                                  <span className="ml-2 inline-flex items-center">
+                                  <span className="ml-2 inline-flex items-center" aria-label={`Rating: ${entry.rating} out of 5 stars`}>
                                     {Array.from({ length: entry.rating }).map((_, i) => (
                                       <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" aria-hidden="true" />
                                     ))}
@@ -286,18 +326,18 @@ export default function ReadingLogsPage(): React.ReactElement {
                       </div>
                     ))}
 
-                    {progress.log_entries.length > 5 && (
+                    {displayProgress.log_entries.length > 5 && (
                       <div className="text-center pt-2">
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          +{progress.log_entries.length - 5} more entries
+                          +{displayProgress.log_entries.length - 5} more entries
                         </p>
                       </div>
                     )}
                   </div>
                 </div>
               )}
-            </>
-          ) : selectedRegistrationId && isLoadingProgress ? (
+            </div>
+          ) : selectedRegistrationId && isLoadingProgress && !displayProgress ? (
             <div className="flex justify-center py-20">
               <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
             </div>

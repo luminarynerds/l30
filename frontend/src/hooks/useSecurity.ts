@@ -35,7 +35,7 @@ export function useSessions(token: string | null) {
     setRevokingId(sessionId)
     try {
       await revokeSession(token, sessionId)
-      toast.success('Session revoked successfully')
+      toast.success('Session revoked successfully', { duration: 5000 })
       await fetch()
     } catch (_err) {
       toast.error("We couldn't revoke that session. Please try again.")
@@ -49,7 +49,7 @@ export function useSessions(token: string | null) {
     setRevokingAll(true)
     try {
       const result = await revokeAllOtherSessions(token)
-      toast.success(result.message)
+      toast.success(result.message, { duration: 5000 })
       await fetch()
     } catch (_err) {
       toast.error("We couldn't revoke those sessions. Please try again.")
@@ -97,7 +97,7 @@ export function usePasswordChange(token: string | null) {
       setIsChanging(true)
       try {
         await changePassword(token, formData.currentPassword, formData.newPassword)
-        toast.success('Password changed successfully')
+        toast.success('Password changed successfully', { duration: 5000 })
         return true
       } catch (_err) {
         toast.error(_err instanceof Error ? _err.message : "We couldn't update your password. Please try again.")
