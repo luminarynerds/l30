@@ -1663,7 +1663,13 @@
       "shareOnX": "Share on X",
       "shareViaEmail": "Share via Email",
       "virtualEvent": "Virtual Event",
-      "youMayAlsoLike": "You May Also Like"
+      "youMayAlsoLike": "You May Also Like",
+      "backToEvents": "返回活动列表",
+      "eventNotFound": "未能找到此活动",
+      "eventNotFoundHint": "该活动可能已被删除或链接不正确。",
+      "viewOnMap": "在Google地图上查看",
+      "partOfSeries": "系列活动",
+      "loadingEvent": "正在加载活动详情"
     },
     "emailNotFound": "Email not found. Please register again.",
     "eventCapacity": "Capacity",
@@ -1771,7 +1777,8 @@
       "oneGoing": "1 person is going",
       "popular": "{count} people are going - popular event!"
     },
-    "discoverWorkshopsClassesAndCommunity": "Discover workshops, classes, and community gatherings."
+    "discoverWorkshopsClassesAndCommunity": "Discover workshops, classes, and community gatherings.",
+    "full": "已满"
   },
   "faq": {
     "all": "全部",

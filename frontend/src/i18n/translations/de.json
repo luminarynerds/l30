@@ -1663,7 +1663,13 @@
       "shareOnX": "Share on X",
       "shareViaEmail": "Share via Email",
       "virtualEvent": "Virtual Event",
-      "youMayAlsoLike": "You May Also Like"
+      "youMayAlsoLike": "You May Also Like",
+      "backToEvents": "Zurueck zu Veranstaltungen",
+      "eventNotFound": "Diese Veranstaltung konnte nicht gefunden werden",
+      "eventNotFoundHint": "Sie wurde moeglicherweise entfernt oder der Link ist fehlerhaft.",
+      "viewOnMap": "Auf Google Maps ansehen",
+      "partOfSeries": "Teil einer Reihe",
+      "loadingEvent": "Veranstaltungsdetails werden geladen"
     },
     "emailNotFound": "Email not found. Please register again.",
     "eventCapacity": "Capacity",
@@ -1771,7 +1777,8 @@
       "oneGoing": "1 person is going",
       "popular": "{count} people are going - popular event!"
     },
-    "discoverWorkshopsClassesAndCommunity": "Discover workshops, classes, and community gatherings."
+    "discoverWorkshopsClassesAndCommunity": "Discover workshops, classes, and community gatherings.",
+    "full": "Ausgebucht"
   },
   "faq": {
     "all": "Alle",

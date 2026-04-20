@@ -1697,7 +1697,13 @@
       "shareOnX": "Partager sur X",
       "shareViaEmail": "Partager par courriel",
       "virtualEvent": "Événement virtuel",
-      "youMayAlsoLike": "Vous pourriez aussi aimer"
+      "youMayAlsoLike": "Vous pourriez aussi aimer",
+      "backToEvents": "Retour aux evenements",
+      "eventNotFound": "Cet evenement est introuvable",
+      "eventNotFoundHint": "Il a peut-etre ete supprime ou le lien est incorrect.",
+      "viewOnMap": "Voir sur Google Maps",
+      "partOfSeries": "Fait partie d'une serie",
+      "loadingEvent": "Chargement des details de l'evenement"
     },
     "emailNotFound": "Adresse courriel introuvable. Veuillez vous inscrire à nouveau.",
     "eventCapacity": "Capacité",
@@ -1805,7 +1811,8 @@
       "oneGoing": "1 personne participera",
       "popular": "{count} personnes participeront — événement populaire !"
     },
-    "discoverWorkshopsClassesAndCommunity": "Découvrez des ateliers, des cours et des rencontres communautaires."
+    "discoverWorkshopsClassesAndCommunity": "Découvrez des ateliers, des cours et des rencontres communautaires.",
+    "full": "Complet"
   },
   "faq": {
     "all": "Toutes",

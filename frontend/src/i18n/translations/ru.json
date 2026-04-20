@@ -1663,7 +1663,13 @@
       "shareOnX": "Share on X",
       "shareViaEmail": "Share via Email",
       "virtualEvent": "Virtual Event",
-      "youMayAlsoLike": "You May Also Like"
+      "youMayAlsoLike": "You May Also Like",
+      "backToEvents": "Назад к мероприятиям",
+      "eventNotFound": "Это мероприятие не найдено",
+      "eventNotFoundHint": "Возможно, оно было удалено или ссылка неверна.",
+      "viewOnMap": "Посмотреть на Google Картах",
+      "partOfSeries": "Часть серии",
+      "loadingEvent": "Загрузка информации о мероприятии"
     },
     "emailNotFound": "Email not found. Please register again.",
     "eventCapacity": "Capacity",
@@ -1771,7 +1777,8 @@
       "oneGoing": "1 person is going",
       "popular": "{count} people are going - popular event!"
     },
-    "discoverWorkshopsClassesAndCommunity": "Discover workshops, classes, and community gatherings."
+    "discoverWorkshopsClassesAndCommunity": "Discover workshops, classes, and community gatherings.",
+    "full": "Мест нет"
   },
   "faq": {
     "all": "Все",
