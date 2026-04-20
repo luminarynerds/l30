@@ -285,21 +285,7 @@
       "open": "Ouvrir les paramètres d'accessibilité"
     },
     "ourCommitmentToInclusiveAccess": "Notre engagement pour un accès inclusif",
-    "switchAccessEyeTracking": "Accès par contacteur, suivi oculaire",
-    "skipToContent": "Aller au contenu",
-    "menuOpen": "Ouvrir le menu",
-    "menuClose": "Fermer le menu",
-    "expandSection": "Développer la section",
-    "collapseSection": "Réduire la section",
-    "newWindow": "Ouvre dans une nouvelle fenêtre",
-    "externalLink": "Lien externe",
-    "closeDialog": "Fermer le dialogue",
-    "currentPage": "Page actuelle",
-    "pagination": "Pagination",
-    "goToPage": "Aller à la page {page}",
-    "itemsPerPage": "Éléments par page",
-    "sortBy": "Trier par",
-    "filterBy": "Filtrer par"
+    "switchAccessEyeTracking": "Accès par contacteur, suivi oculaire"
   },
   "account": {
     "accountActive": "Active",
@@ -1015,7 +1001,6 @@
     "moreOptions": "Plus d'options",
     "multiResultNextStep": "Utilisez les filtres ou ouvrez un élément pour voir les détails.",
     "new": "Nouveau",
-    "newArrivals": "Nouveautés",
     "newArrivalsFilter": "Afficher uniquement les nouveautés (30 derniers jours)",
     "noFilterMatches": "Aucune correspondance pour vos filtres actuels. Retirez un filtre ou essayez un mot-clé plus large.",
     "noMatchFilters": "Aucun élément ne correspond à vos filtres actuels.",
@@ -1158,7 +1143,8 @@
       "picksForYou": "Voici quelques suggestions pour vous :",
       "noExactMatches": "Aucune correspondance exacte — essayez d'autres choix !",
       "startOver": "Recommencer",
-      "tryAgain": "Réessayer"
+      "tryAgain": "Réessayer",
+      "finding": "Recherche en cours pour vous..."
     },
     "shelves": {
       "quickAndGentle": "Rapide et doux",
@@ -1228,6 +1214,25 @@
       "strategyAuthorDesc": "Correspondre uniquement par même auteur",
       "strategyType": "Par type",
       "strategyTypeDesc": "Correspondre uniquement par type d'élément"
+    },
+    "newArrivals": {
+      "label": "Nouveautés",
+      "titleWeek": "Nouveau cette semaine",
+      "titleMonth": "Nouveau ce mois-ci",
+      "subtitle": "Récemment ajoutés à la collection",
+      "ariaLabel": "Nouveautés"
+    },
+    "surprise": {
+      "button": "Surprenez-moi",
+      "buttonAriaLabel": "Choisir un article au hasard dans le catalogue",
+      "noMatch": "Aucun résultat ne correspond à vos filtres. Essayez de les élargir.",
+      "loading": "Recherche en cours pour vous..."
+    },
+    "staffPicks": {
+      "title": "Sélection du personnel",
+      "subtitle": "Choisi à la main par nos bibliothécaires",
+      "ariaLabel": "Sélection du personnel",
+      "attribution": "-- {{name}}"
     }
   },
   "catalogItem": {
@@ -1377,29 +1382,6 @@
     "upload": "Téléverser",
     "view": "Voir",
     "yes": "Oui",
-    "warning": "Avertissement",
-    "info": "Information",
-    "add": "Ajouter",
-    "update": "Mettre à jour",
-    "create": "Créer",
-    "none": "Aucun",
-    "settings": "Paramètres",
-    "notifications": "Notifications",
-    "profile": "Profil",
-    "logout": "Déconnexion",
-    "login": "Connexion",
-    "register": "S'inscrire",
-    "email": "Courriel",
-    "password": "Mot de passe",
-    "username": "Nom d'utilisateur",
-    "name": "Nom",
-    "description": "Description",
-    "status": "Statut",
-    "date": "Date",
-    "time": "Heure",
-    "actions": "Actions",
-    "details": "Détails",
-    "noResults": "Aucun résultat",
     "toast": {
       "staffAccessRequired": "Accès au personnel requis",
       "adminAccessRequired": "Accès administrateur requis",
@@ -1574,14 +1556,7 @@
     "weeksFromNow": "{count, plural, =1 {Dans 1 semaine} other {Dans # semaines}}",
     "yearsAgo": "{count, plural, =1 {il y a 1 an} other {il y a # ans}}",
     "yearsFromNow": "{count, plural, =1 {Dans 1 an} other {Dans # ans}}",
-    "yesterday": "Hier",
-    "thisWeek": "Cette semaine",
-    "nextWeek": "Semaine prochaine",
-    "thisMonth": "Ce mois-ci",
-    "nextMonth": "Mois prochain",
-    "hoursAgo": "il y a {count} heures",
-    "at": "à",
-    "on": "le"
+    "yesterday": "Hier"
   },
   "errors": {
     "contactSupport": "Contacter le support",
@@ -1600,15 +1575,7 @@
     "unauthorized": "Vous n'êtes pas autorisé à voir cette page.",
     "userNotFound": "Utilisateur introuvable",
     "validationError": "Veuillez vérifier vos données et réessayer",
-    "generic": "Une erreur est survenue. Veuillez réessayer.",
-    "validation": "Veuillez corriger les erreurs ci-dessous.",
-    "rateLimited": "Trop de requêtes. Veuillez patienter un moment.",
-    "maintenance": "Le système est en maintenance. Veuillez revenir bientôt.",
-    "loadFailed": "Impossible de charger le contenu. Veuillez réessayer.",
-    "saveFailed": "Impossible d'enregistrer les modifications. Veuillez réessayer.",
-    "deleteFailed": "Impossible de supprimer. Veuillez réessayer.",
-    "uploadFailed": "Impossible de téléverser le fichier. Veuillez réessayer.",
-    "unknown": "Une erreur inconnue est survenue."
+    "loadFailed": "Impossible de charger le contenu. Veuillez réessayer."
   },
   "events": {
     "a11y": {
@@ -1980,19 +1947,7 @@
     "saveFailed": "Échec de l'enregistrement des modifications. Veuillez réessayer.",
     "savingChanges": "Enregistrement des modifications...",
     "unsavedChanges": "Vous avez des modifications non enregistrées. Êtes-vous sûr de vouloir quitter ?",
-    "uploadError": "Échec du téléversement. Veuillez réessayer.",
-    "required": "Ce champ est obligatoire",
-    "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères",
-    "passwordMismatch": "Les mots de passe ne correspondent pas",
-    "invalidUrl": "Veuillez entrer une URL valide",
-    "fileTooLarge": "Le fichier est trop volumineux",
-    "selectOption": "Sélectionnez une option",
-    "enterValue": "Entrez une valeur",
-    "uniqueRequired": "Cette valeur est déjà utilisée",
-    "termsRequired": "Vous devez accepter les conditions d'utilisation",
-    "ageRequired": "Vous devez avoir au moins {age} ans",
-    "numberOnly": "Seuls les chiffres sont autorisés",
-    "lettersOnly": "Seules les lettres sont autorisées"
+    "uploadError": "Échec du téléversement. Veuillez réessayer."
   },
   "header": {
     "accessibilitySettings": "Paramètres d'accessibilité",
@@ -2006,17 +1961,7 @@
     "switchToDarkMode": "Passer en mode sombre",
     "switchToEssentialsMode": "Passer en mode apaisé",
     "switchToFullMode": "Passer en mode amélioré",
-    "switchToLightMode": "Passer en mode clair",
-    "search": "Rechercher",
-    "searchPlaceholder": "Rechercher des livres, événements, ressources...",
-    "notifications": "Notifications",
-    "account": "Compte",
-    "signIn": "Connexion",
-    "signOut": "Déconnexion",
-    "library": "Bibliothèque",
-    "essentialsModeDesc": "Interface simplifiée avec moins d'options",
-    "quietMode": "Mode silencieux",
-    "quietModeDesc": "Réduire les animations et distractions"
+    "switchToLightMode": "Passer en mode clair"
   },
   "home": {
     "about": {
@@ -2302,6 +2247,11 @@
     "whatsHappening": {
       "title": "Ce qui se passe cette semaine",
       "viewAll": "Voir tous les événements"
+    },
+    "visitUs": {
+      "title": "Visitez-nous",
+      "today": "Aujourd'hui",
+      "closedToday": "Fermé aujourd'hui"
     }
   },
   "getStarted": {
@@ -2488,7 +2438,9 @@
     "staff": "Personnel",
     "techSupport": "Soutien technique",
     "techSupportDesc": "Aide avec les appareils, compétences numériques et cours d'informatique",
-    "visit": "Visiter"
+    "visit": "Visiter",
+    "staffDashboard": "Tableau de bord du personnel",
+    "admin": "Admin"
   },
   "notFound": {
     "backToHome": "Retour à l'accueil",
@@ -4003,13 +3955,7 @@
     "pleaseWait": "Please wait...",
     "processing": "Traitement...",
     "somethingWentWrong": "Nous avons eu un problème lors du chargement de ce contenu",
-    "tryAgain": "Try again",
-    "empty": "Aucune donnée disponible",
-    "error": "Erreur de chargement",
-    "searching": "Recherche en cours...",
-    "saving": "Enregistrement...",
-    "deleting": "Suppression...",
-    "uploading": "Téléversement..."
+    "tryAgain": "Try again"
   },
   "terms": {
     "accountTermination": "Résiliation du compte",
@@ -5566,7 +5512,11 @@
       "feature2": "Documents historiques",
       "feature3": "Constructeur d'arbres généalogiques",
       "feature4": "Correspondances ADN",
-      "feature5": "Conseils d'experts"
+      "feature5": "Conseils d'experts",
+      "guideStep1": "Visitez la bibliothèque pendant les heures d'ouverture",
+      "guideStep2": "Utilisez n'importe quel ordinateur de la bibliothèque pour accéder à Ancestry Library Edition",
+      "guideStep3": "Aucun compte ou identifiant nécessaire",
+      "dataRemoval": "Aucun compte personnel n'est créé. Ce service est uniquement disponible en bibliothèque."
     },
     "browseStreamNow": "Parcourir et diffuser maintenant",
     "browseStreamNowDesc": "Recherchez dans nos catalogues de diffusion, consultez du contenu et gérez vos emprunts numériques — le tout en un seul endroit.",
@@ -10242,9 +10192,9 @@
       "libraryBooksCatalog": "[FR] library, books, catalog"
     },
     "adminProgramForm": {
-      "100": "[FR] 100",
-      "12": "[FR] 12",
       "5": "[FR] 5",
+      "12": "[FR] 12",
+      "100": "[FR] 100",
       "egChildrenTeensAll": "[FR] e.g., Children, Teens, All Ages",
       "egJoinUsFor": "[FR] e.g., Join us for an exciting summer reading adventure...",
       "egSummerReadingChallenge": "[FR] e.g., Summer Reading Challenge 2024"
@@ -10354,10 +10304,10 @@
       "to": "[FR] To"
     },
     "board": {
+      "7": "[FR] 7",
       "1024000": "[FR] 1024000",
       "15558675309": "[FR] +1 (555) 867-5309",
       "1OpeningRemarks102Approval": "[FR] 1. Opening remarks&#10;2. Approval of minutes&#10;3. Reports...",
-      "7": "[FR] 7",
       "applicationpdf": "[FR] application/pdf",
       "boardMeetingJanuary2026": "[FR] Board Meeting - January 2026",
       "directorManagerEtc": "[FR] Director, Manager, etc.",
@@ -10444,8 +10394,8 @@
       "title": "[FR] Title..."
     },
     "catalogItemFormModal": {
-      "14Players": "[FR] 1-4 players",
       "2024": "[FR] 2024",
+      "14Players": "[FR] 1-4 players",
       "9780123456789": "[FR] 978-0-123456-78-9",
       "actionRpgEtc": "[FR] Action, RPG, etc.",
       "commaseparated": "[FR] Comma-separated",
@@ -10959,8 +10909,8 @@
       "purchaseOrderId": "[FR] Purchase Order ID"
     },
     "staffRFID": {
-      "1921681100": "[FR] 192.168.1.100",
       "6001": "[FR] 6001",
+      "1921681100": "[FR] 192.168.1.100",
       "enterPatronId": "Saisir patron ID...",
       "mainDeskReader1": "[FR] Main Desk Reader 1",
       "mainEntranceGate1": "[FR] Main Entrance Gate 1"
@@ -11049,7 +10999,7 @@
     },
     "twoFactorVerify": {
       "000000": "[FR] 000000",
-      "xxxxxxxx": "[FR] XXXX-XXXX"
+      "xxxxxxxx": "XXXX-XXXX"
     },
     "ui": {
       "enterAuthorName": "Saisir author name",
