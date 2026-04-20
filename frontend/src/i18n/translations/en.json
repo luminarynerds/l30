@@ -1555,6 +1555,7 @@
     "general": "We had trouble completing that request. Please try again, or contact us if it keeps happening.",
     "goHome": "Go to Home Page",
     "itemNotFound": "Item not found",
+    "loadFailed": "Failed to load content. Please try again.",
     "maintenanceMode": "The system is currently under maintenance. Please try again later.",
     "networkError": "Network error. Please check your connection and try again.",
     "notFound": "Page not found",

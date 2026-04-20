@@ -285,21 +285,7 @@
       "open": "Abrir ajustes de accesibilidad"
     },
     "ourCommitmentToInclusiveAccess": "Nuestro compromiso con el acceso inclusivo",
-    "switchAccessEyeTracking": "Acceso por conmutador, seguimiento ocular",
-    "skipToContent": "Ir al contenido",
-    "menuOpen": "Abrir menú",
-    "menuClose": "Cerrar menú",
-    "expandSection": "Expandir sección",
-    "collapseSection": "Contraer sección",
-    "newWindow": "Abre en nueva ventana",
-    "externalLink": "Enlace externo",
-    "closeDialog": "Cerrar diálogo",
-    "currentPage": "Página actual",
-    "pagination": "Paginación",
-    "goToPage": "Ir a la página {page}",
-    "itemsPerPage": "Elementos por página",
-    "sortBy": "Ordenar por",
-    "filterBy": "Filtrar por"
+    "switchAccessEyeTracking": "Acceso por conmutador, seguimiento ocular"
   },
   "account": {
     "accountActive": "Activa",
@@ -1006,7 +992,6 @@
     "moreOptions": "Más opciones",
     "multiResultNextStep": "Use los filtros o abra un elemento para ver los detalles.",
     "new": "Nuevo",
-    "newArrivals": "Novedades",
     "newArrivalsFilter": "Mostrar solo novedades (últimos 30 días)",
     "noFilterMatches": "Sin coincidencias para sus filtros actuales. Quite un filtro o pruebe una palabra clave más amplia.",
     "noMatchFilters": "Ningún elemento coincide con sus filtros actuales.",
@@ -1149,7 +1134,8 @@
       "picksForYou": "Aquí tiene algunas selecciones para usted:",
       "noExactMatches": "Sin coincidencias exactas — ¡pruebe con otras opciones!",
       "startOver": "Empezar de nuevo",
-      "tryAgain": "Intentar de nuevo"
+      "tryAgain": "Intentar de nuevo",
+      "finding": "Buscando algo para ti..."
     },
     "shelves": {
       "quickAndGentle": "Rápido y suave",
@@ -1219,6 +1205,25 @@
       "strategyAuthorDesc": "Coincidir solo por mismo autor",
       "strategyType": "Por tipo",
       "strategyTypeDesc": "Coincidir solo por tipo de elemento"
+    },
+    "newArrivals": {
+      "label": "Novedades",
+      "titleWeek": "Nuevos esta semana",
+      "titleMonth": "Nuevos este mes",
+      "subtitle": "Recientemente añadidos a la colección",
+      "ariaLabel": "Novedades"
+    },
+    "surprise": {
+      "button": "Sorpréndeme",
+      "buttonAriaLabel": "Elige un artículo al azar del catálogo",
+      "noMatch": "Nada coincidió con tus filtros. Prueba a ampliarlos.",
+      "loading": "Buscando algo para ti..."
+    },
+    "staffPicks": {
+      "title": "Selección del personal",
+      "subtitle": "Elegido a mano por nuestros bibliotecarios",
+      "ariaLabel": "Selección del personal",
+      "attribution": "-- {{name}}"
     }
   },
   "catalogItem": {
@@ -1368,29 +1373,6 @@
     "upload": "Subir",
     "view": "Ver",
     "yes": "Sí",
-    "warning": "Advertencia",
-    "info": "Información",
-    "add": "Agregar",
-    "update": "Actualizar",
-    "create": "Crear",
-    "none": "Ninguno",
-    "settings": "Configuración",
-    "notifications": "Notificaciones",
-    "profile": "Perfil",
-    "logout": "Cerrar sesión",
-    "login": "Iniciar sesión",
-    "register": "Registrarse",
-    "email": "Correo electrónico",
-    "password": "Contraseña",
-    "username": "Nombre de usuario",
-    "name": "Nombre",
-    "description": "Descripción",
-    "status": "Estado",
-    "date": "Fecha",
-    "time": "Hora",
-    "actions": "Acciones",
-    "details": "Detalles",
-    "noResults": "Sin resultados",
     "toast": {
       "staffAccessRequired": "Acceso solo para personal requerido",
       "adminAccessRequired": "Acceso de administrador requerido",
@@ -1565,14 +1547,7 @@
     "weeksFromNow": "{count, plural, =1 {En 1 semana} other {En # semanas}}",
     "yearsAgo": "{count, plural, =1 {hace 1 año} other {hace # años}}",
     "yearsFromNow": "{count, plural, =1 {En 1 año} other {En # años}}",
-    "yesterday": "Ayer",
-    "thisWeek": "Esta semana",
-    "nextWeek": "Próxima semana",
-    "thisMonth": "Este mes",
-    "nextMonth": "Próximo mes",
-    "hoursAgo": "hace {count} horas",
-    "at": "a las",
-    "on": "el"
+    "yesterday": "Ayer"
   },
   "errors": {
     "contactSupport": "Contactar con soporte",
@@ -1591,15 +1566,7 @@
     "unauthorized": "No tiene autorización para ver esta página.",
     "userNotFound": "Usuario no encontrado",
     "validationError": "Compruebe sus datos e inténtelo de nuevo",
-    "generic": "Algo salió mal. Por favor, inténtelo de nuevo.",
-    "validation": "Por favor, corrija los errores a continuación.",
-    "rateLimited": "Demasiadas solicitudes. Por favor, espere un momento.",
-    "maintenance": "El sistema está en mantenimiento. Por favor, vuelva pronto.",
-    "loadFailed": "No se pudo cargar el contenido. Por favor, inténtelo de nuevo.",
-    "saveFailed": "No se pudieron guardar los cambios. Por favor, inténtelo de nuevo.",
-    "deleteFailed": "No se pudo eliminar. Por favor, inténtelo de nuevo.",
-    "uploadFailed": "No se pudo subir el archivo. Por favor, inténtelo de nuevo.",
-    "unknown": "Ocurrió un error desconocido."
+    "loadFailed": "No se pudo cargar el contenido. Por favor, inténtelo de nuevo."
   },
   "events": {
     "a11y": {
@@ -1971,19 +1938,7 @@
     "saveFailed": "No se pudieron guardar los cambios. Inténtelo de nuevo.",
     "savingChanges": "Guardando cambios...",
     "unsavedChanges": "Tiene cambios sin guardar. ¿Está seguro de que desea salir?",
-    "uploadError": "Error al cargar. Inténtelo de nuevo.",
-    "required": "Este campo es obligatorio",
-    "passwordTooShort": "La contraseña debe tener al menos 8 caracteres",
-    "passwordMismatch": "Las contraseñas no coinciden",
-    "invalidUrl": "Por favor, ingrese una URL válida",
-    "fileTooLarge": "El archivo es demasiado grande",
-    "selectOption": "Seleccione una opción",
-    "enterValue": "Ingrese un valor",
-    "uniqueRequired": "Este valor ya está en uso",
-    "termsRequired": "Debe aceptar los términos y condiciones",
-    "ageRequired": "Debe tener al menos {age} años",
-    "numberOnly": "Solo se permiten números",
-    "lettersOnly": "Solo se permiten letras"
+    "uploadError": "Error al cargar. Inténtelo de nuevo."
   },
   "header": {
     "accessibilitySettings": "Configuración de accesibilidad",
@@ -1997,17 +1952,7 @@
     "switchToDarkMode": "Cambiar a modo oscuro",
     "switchToEssentialsMode": "Cambiar a modo tranquilo",
     "switchToFullMode": "Cambiar a modo mejorado",
-    "switchToLightMode": "Cambiar a modo claro",
-    "search": "Buscar",
-    "searchPlaceholder": "Buscar libros, eventos, recursos...",
-    "notifications": "Notificaciones",
-    "account": "Cuenta",
-    "signIn": "Iniciar sesión",
-    "signOut": "Cerrar sesión",
-    "library": "Biblioteca",
-    "essentialsModeDesc": "Interfaz simplificada con menos opciones",
-    "quietMode": "Modo silencioso",
-    "quietModeDesc": "Reducir animaciones y distracciones"
+    "switchToLightMode": "Cambiar a modo claro"
   },
   "home": {
     "about": {
@@ -2293,6 +2238,11 @@
     "whatsHappening": {
       "title": "Qué está pasando esta semana",
       "viewAll": "Ver todos los eventos"
+    },
+    "visitUs": {
+      "title": "Visítanos",
+      "today": "Hoy",
+      "closedToday": "Cerrado hoy"
     }
   },
   "getStarted": {
@@ -2479,7 +2429,9 @@
     "staff": "Personal",
     "techSupport": "Soporte técnico",
     "techSupportDesc": "Ayuda con dispositivos, habilidades digitales y clases de tecnología",
-    "visit": "Visitar"
+    "visit": "Visitar",
+    "staffDashboard": "Panel del personal",
+    "admin": "Administración"
   },
   "notFound": {
     "backToHome": "Volver al inicio",
@@ -3994,13 +3946,7 @@
     "pleaseWait": "Please wait...",
     "processing": "Procesando...",
     "somethingWentWrong": "Tuvimos un problema al cargar este contenido",
-    "tryAgain": "Try again",
-    "empty": "No hay datos disponibles",
-    "error": "Error al cargar",
-    "searching": "Buscando...",
-    "saving": "Guardando...",
-    "deleting": "Eliminando...",
-    "uploading": "Subiendo..."
+    "tryAgain": "Try again"
   },
   "terms": {
     "accountTermination": "Cancelación de la cuenta",
@@ -5557,7 +5503,11 @@
       "feature2": "Documentos históricos",
       "feature3": "Constructor de árboles genealógicos",
       "feature4": "Coincidencias de ADN",
-      "feature5": "Orientación experta"
+      "feature5": "Orientación experta",
+      "guideStep1": "Visita la biblioteca durante el horario de apertura",
+      "guideStep2": "Utiliza cualquier ordenador de la biblioteca para acceder a Ancestry Library Edition",
+      "guideStep3": "No es necesario crear cuenta ni iniciar sesión",
+      "dataRemoval": "No se crea ninguna cuenta personal. Este es un servicio disponible solo en la biblioteca."
     },
     "browseStreamNow": "Explorar y transmitir ahora",
     "browseStreamNowDesc": "Busque en nuestros catálogos de transmisión, consulte contenido y administre sus préstamos digitales, todo en un solo lugar.",
@@ -10233,9 +10183,9 @@
       "libraryBooksCatalog": "[ES] library, books, catalog"
     },
     "adminProgramForm": {
-      "100": "[ES] 100",
-      "12": "[ES] 12",
       "5": "[ES] 5",
+      "12": "[ES] 12",
+      "100": "[ES] 100",
       "egChildrenTeensAll": "[ES] e.g., Children, Teens, All Ages",
       "egJoinUsFor": "[ES] e.g., Join us for an exciting summer reading adventure...",
       "egSummerReadingChallenge": "[ES] e.g., Summer Reading Challenge 2024"
@@ -10345,10 +10295,10 @@
       "to": "[ES] To"
     },
     "board": {
+      "7": "[ES] 7",
       "1024000": "[ES] 1024000",
       "15558675309": "[ES] +1 (555) 867-5309",
       "1OpeningRemarks102Approval": "[ES] 1. Opening remarks&#10;2. Approval of minutes&#10;3. Reports...",
-      "7": "[ES] 7",
       "applicationpdf": "[ES] application/pdf",
       "boardMeetingJanuary2026": "[ES] Board Meeting - January 2026",
       "directorManagerEtc": "[ES] Director, Manager, etc.",
@@ -10435,8 +10385,8 @@
       "title": "[ES] Title..."
     },
     "catalogItemFormModal": {
-      "14Players": "[ES] 1-4 players",
       "2024": "[ES] 2024",
+      "14Players": "[ES] 1-4 players",
       "9780123456789": "[ES] 978-0-123456-78-9",
       "actionRpgEtc": "[ES] Action, RPG, etc.",
       "commaseparated": "[ES] Comma-separated",
@@ -10950,8 +10900,8 @@
       "purchaseOrderId": "[ES] Purchase Order ID"
     },
     "staffRFID": {
-      "1921681100": "[ES] 192.168.1.100",
       "6001": "[ES] 6001",
+      "1921681100": "[ES] 192.168.1.100",
       "enterPatronId": "Ingrese patron ID...",
       "mainDeskReader1": "[ES] Main Desk Reader 1",
       "mainEntranceGate1": "[ES] Main Entrance Gate 1"
@@ -11040,7 +10990,7 @@
     },
     "twoFactorVerify": {
       "000000": "[ES] 000000",
-      "xxxxxxxx": "[ES] XXXX-XXXX"
+      "xxxxxxxx": "XXXX-XXXX"
     },
     "ui": {
       "enterAuthorName": "Ingrese author name",

@@ -103,11 +103,14 @@ function checkEmptyOrPlaceholder(value, key) {
       return { isEmpty: true, reason: 'empty string' };
     }
 
-    // Check for common placeholder patterns
+    // Check for common placeholder patterns. TODO/FIXME/XXX are matched
+    // case-sensitively so the Spanish word "Todo"/"Todos" and format literals
+    // like "XXXX-XXXX" don't trigger false positives — only all-caps
+    // developer markers do.
     const placeholderPatterns = [
-      /^TODO/i,
-      /^FIXME/i,
-      /^XXX/i,
+      /^TODO\b/,
+      /^FIXME\b/,
+      /^XXX\b/,
       /^\[.*\]$/,  // [placeholder]
       /^<.*>$/,    // <placeholder>
       /^_+$/,      // underscores only
