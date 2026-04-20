@@ -275,7 +275,7 @@ export default function CatalogItemPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]" role="status" aria-label={t('aria.catalogItem.loadingItemDetails')}>
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <div className="flex flex-col items-center gap-3"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" /><p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Loading item details...</p></div>
       </div>
     )
   }
@@ -478,7 +478,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 </div>
 
                 {/* Star Rating */}
-                <div className="flex items-center gap-2">
+                <div className={clsx("flex items-center gap-2 transition-opacity", reviews.isSubmitting && "opacity-50")}>
                   <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Rate this item:</span>
                   <div
                     className="flex items-center gap-0.5"
@@ -524,6 +524,7 @@ export default function CatalogItemPage(): React.ReactElement {
                       Clear
                     </button>
                   )}
+                  {reviews.isSubmitting && <span className="text-xs text-lsc-orange dark:text-lsc-orange-light animate-pulse">Saving...</span>}
                 </div>
 
                 {/* Aggregate Rating */}

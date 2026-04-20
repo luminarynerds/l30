@@ -81,6 +81,7 @@ export default function AccountPage(): React.ReactElement {
   const [myEvents, setMyEvents] = useState<MyEventRegistration[]>([])
   const [finesSummary, setFinesSummary] = useState<FinesSummary>({ total_outstanding: 0, total_paid: 0, outstanding_count: 0, paid_count: 0 })
   const [indieBorrows, setIndieBorrows] = useState<EbookBorrow[]>([])
+  const [indieBorrowError, setIndieBorrowError] = useState(false)
 
   const [checkoutsLoading, setCheckoutsLoading] = useState(false)
   const [indieBorrowsLoading, setIndieBorrowsLoading] = useState(false)
@@ -128,8 +129,10 @@ export default function AccountPage(): React.ReactElement {
     try {
       const data = await getActiveBorrows()
       setIndieBorrows(data)
+      setIndieBorrowError(false)
     } catch {
-      // Non-critical — don't toast, just silently fail
+      // Non-critical — inline message instead of toast
+      setIndieBorrowError(true)
     } finally {
       setIndieBorrowsLoading(false)
     }
@@ -352,7 +355,7 @@ export default function AccountPage(): React.ReactElement {
     setDeletingListId(listId)
     try {
       await deleteList(token, listId)
-      toast.success(t('account.listDeleted'))
+      toast.success(t('account.listDeleted'), { duration: 5000 })
       await fetchLists()
     } catch (_err) {
       toast.error(t('account.failedToDeleteList'))
@@ -638,6 +641,13 @@ export default function AccountPage(): React.ReactElement {
               )}
 
               {activeTab === 'checkouts' && (
+                <>
+                {indieBorrowError && (
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                    Some ebook data couldn&apos;t be loaded. Library checkouts are still shown below.
+                  </p>
+                )}
                 <CheckoutsTab
                   unifiedCheckouts={unifiedCheckouts}
                   checkoutsLoading={checkoutsLoading}
@@ -650,6 +660,7 @@ export default function AccountPage(): React.ReactElement {
                   formatDate={formatDate}
                   isOverdue={isOverdue}
                 />
+                </>
               )}
 
               {activeTab === 'ebooks' && (
@@ -674,14 +685,21 @@ export default function AccountPage(): React.ReactElement {
               )}
 
               {activeTab === 'favorites' && (
-                <FavoritesTab
-                  favorites={favorites}
-                  favoritesLoading={favoritesLoading}
-                  removingFavId={removingFavId}
-                  onRefresh={fetchFavorites}
-                  onRemove={handleRemoveFavorite}
-                  formatDate={formatDate}
-                />
+                favoritesLoading && favorites.length === 0 ? (
+                  <div className="flex justify-center py-12" role="status">
+                    <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                    <span className="sr-only">Loading favorites...</span>
+                  </div>
+                ) : (
+                  <FavoritesTab
+                    favorites={favorites}
+                    favoritesLoading={favoritesLoading}
+                    removingFavId={removingFavId}
+                    onRefresh={fetchFavorites}
+                    onRemove={handleRemoveFavorite}
+                    formatDate={formatDate}
+                  />
+                )
               )}
 
               {activeTab === 'lists' && (
@@ -700,12 +718,19 @@ export default function AccountPage(): React.ReactElement {
               )}
 
               {activeTab === 'history' && (
-                <HistoryTab
-                  history={history}
-                  historyLoading={historyLoading}
-                  onRefresh={fetchHistory}
-                  formatDate={formatDate}
-                />
+                historyLoading && history.length === 0 ? (
+                  <div className="flex justify-center py-12" role="status">
+                    <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                    <span className="sr-only">Loading history...</span>
+                  </div>
+                ) : (
+                  <HistoryTab
+                    history={history}
+                    historyLoading={historyLoading}
+                    onRefresh={fetchHistory}
+                    formatDate={formatDate}
+                  />
+                )
               )}
 
               {activeTab === 'settings' && <SettingsTab />}

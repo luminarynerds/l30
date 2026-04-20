@@ -16,6 +16,7 @@ import {
   Star,
   X,
   CreditCard,
+  RefreshCw,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -95,8 +96,11 @@ function RatingDialog({
           </button>
         </div>
 
-        <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+        <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
           Returning <strong className="text-lsc-dark dark:text-lsc-cream">{title}</strong>
+        </p>
+        <p className="text-xs text-earth-500 dark:text-earth-500 mb-4">
+          This will remove the book from your library. You can borrow it again later if available.
         </p>
 
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
@@ -221,7 +225,7 @@ function BookCard({
               {overdue
                 ? `Overdue by ${Math.abs(days)} day${Math.abs(days) !== 1 ? 's' : ''}`
                 : days === 0 ? 'Expires today'
-                : `${days} day${days !== 1 ? 's' : ''} left`}
+                : `Expires in ${days} day${days !== 1 ? 's' : ''}`}
             </span>
           )}
 
@@ -355,6 +359,11 @@ export default function MyBooksPage(): React.ReactElement {
     setReturningBook(null)
   }
 
+  function handleRetry() {
+    if (metislib.error) metislib.refetch()
+    if (indie.error) indie.refetch()
+  }
+
   if (!user) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
@@ -473,11 +482,17 @@ export default function MyBooksPage(): React.ReactElement {
         <div className="text-center py-8 mb-4">
           <p className="text-earth-600 dark:text-earth-400 text-sm">
             {metislib.error && indie.error
-              ? 'Unable to load your books. Please try again later.'
+              ? 'Unable to load your books.'
               : metislib.error
                 ? 'Unable to load library eBooks. Showing indie borrows only.'
                 : 'Unable to load indie borrows. Showing library eBooks only.'}
           </p>
+          <button
+            onClick={handleRetry}
+            className="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 text-sm text-lsc-orange border border-lsc-orange/40 rounded-lg hover:bg-lsc-orange/5 transition-colors"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Retry
+          </button>
         </div>
       )}
 
