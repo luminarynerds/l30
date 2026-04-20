@@ -1,4 +1,3 @@
-import * as Sentry from "@sentry/browser"
 /**
  * Unified Accessibility Hook
  *
@@ -84,42 +83,9 @@ export function useUnifiedAccessibility(): UseUnifiedAccessibilityReturn {
 
   const { settings, updateSetting: originalUpdateSetting, ...rest } = context;
 
-  /**
-   * Enhanced updateSetting with analytics tracking
-   * Tracks all setting changes for analytics and debugging
-   */
   const updateSetting = useCallback<UpdateSetting>((key, value) => {
-    // Track usage analytics (only in production)
-    if (typeof window !== 'undefined' && import.meta.env.PROD) {
-      try {
-        const analytics = {
-          feature: key,
-          action: 'changed',
-          previousValue: settings[key as keyof AccessibilitySettings],
-          newValue: value,
-          timestamp: Date.now(),
-          userAgent: navigator.userAgent,
-          url: window.location.href,
-        };
-
-        const existing = localStorage.getItem('lsc-accessibility-analytics') || '[]';
-        const analyticsData = JSON.parse(existing);
-        analyticsData.push(analytics);
-
-        // Keep only last 100 entries
-        if (analyticsData.length > 100) {
-          analyticsData.splice(0, analyticsData.length - 100);
-        }
-
-        localStorage.setItem('lsc-accessibility-analytics', JSON.stringify(analyticsData));
-      } catch (_error: unknown) {
-        Sentry.captureMessage('Accessibility analytics tracking failed:', 'warning');
-      }
-    }
-
-    // Call original update
     originalUpdateSetting(key, value);
-  }, [originalUpdateSetting, settings]);
+  }, [originalUpdateSetting]);
 
   /**
    * Announce a message to screen readers

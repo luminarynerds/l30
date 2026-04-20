@@ -326,6 +326,8 @@ class UserPreferencesBase(BaseModel):
     break_duration: int = 5
     enable_focus_timer: bool = False
     enable_break_reminders: bool = False
+    ui_state: dict = Field(default_factory=dict)
+    language_preference: str | None = None
 
 
 class UserPreferencesUpdate(BaseModel):
@@ -362,6 +364,8 @@ class UserPreferencesUpdate(BaseModel):
     break_duration: Optional[int] = None
     enable_focus_timer: Optional[bool] = None
     enable_break_reminders: Optional[bool] = None
+    ui_state: Optional[dict] = None
+    language_preference: Optional[str] = None
 
 
 class UserPreferencesResponse(UserPreferencesBase):

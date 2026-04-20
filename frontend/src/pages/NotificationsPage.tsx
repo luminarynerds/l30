@@ -19,6 +19,7 @@ import { KeyboardShortcutsHelp } from '../components/notifications/KeyboardShort
 import { groupNotificationsByDate } from '../components/notifications/notifications-data'
 import ConfirmDialog from '../components/ConfirmDialog'
 import type { Notification, ViewDensity, ViewMode, TypeFilter, ReadFilter } from '../components/notifications/notifications-data'
+import { usePersistedState } from '@/hooks/usePersistedState'
 
 function formatRelativeTime(timestamp: number): string {
   const seconds = Math.floor((Date.now() - timestamp) / 1000)
@@ -49,18 +50,8 @@ export default function NotificationsPage(): React.ReactElement {
   const [, setRefreshTick] = useState(0)
   const perPage = 20
 
-  const [viewDensity, setViewDensity] = useState<ViewDensity>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('notifications-density') as ViewDensity) || 'comfortable'
-    }
-    return 'comfortable'
-  })
-  const [viewMode, setViewMode] = useState<ViewMode>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('notifications-view-mode') as ViewMode) || 'list'
-    }
-    return 'list'
-  })
+  const [viewDensity, setViewDensity] = usePersistedState<ViewDensity>('notifications-density', 'comfortable')
+  const [viewMode, setViewMode] = usePersistedState<ViewMode>('notifications-view-mode', 'list')
   const [focusIndex, setFocusIndex] = useState(0)
   const [deletedNotification, setDeletedNotification] = useState<Notification | null>(null)
   const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null)
@@ -70,14 +61,6 @@ export default function NotificationsPage(): React.ReactElement {
     const interval = setInterval(() => setRefreshTick(t => t + 1), 30000)
     return () => clearInterval(interval)
   }, [])
-
-  useEffect(() => {
-    localStorage.setItem('notifications-density', viewDensity)
-  }, [viewDensity])
-
-  useEffect(() => {
-    localStorage.setItem('notifications-view-mode', viewMode)
-  }, [viewMode])
 
   const fetchNotifications = useCallback(async () => {
     setLoading(true)

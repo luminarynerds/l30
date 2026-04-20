@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { API_BASE } from '@/api/types';
+import { getAccessToken } from '@/utils/tokenStore';
 import {
   AlertTriangle,
   CheckCircle,
@@ -135,7 +136,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
           `${API_BASE}/staff/patrons/${patronId}/context-card`,
           {
             headers: {
-              Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+              Authorization: `Bearer ${getAccessToken()}`,
             },
           }
         )

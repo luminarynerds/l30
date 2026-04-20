@@ -16,6 +16,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 import { clsx } from '../../utils/helpers'
+import { usePersistedState } from '@/hooks/usePersistedState'
 import { t } from '@/i18n'
 
 type FeatureFlag = keyof OrganizationFeatures
@@ -435,31 +436,32 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     }
   }, [location.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Sub-group collapse state — persisted to localStorage
-  const [collapsedSubGroups, setCollapsedSubGroups] = useState<Set<string>>(() => {
-    try {
-      const stored = localStorage.getItem('staff-sidebar-collapsed-subgroups')
-      if (stored) return new Set(JSON.parse(stored))
-    } catch { /* ignore */ }
-    const defaults = new Set<string>()
+  // Sub-group collapse state — persisted via usePersistedState
+  const defaultCollapsedKeys = useMemo(() => {
+    const defaults: string[] = []
     for (const cat of MENU_CATEGORIES) {
       if (cat.subGroups) {
         for (const sg of cat.subGroups) {
-          if (sg.defaultCollapsed) defaults.add(`${cat.id}:${sg.label}`)
+          if (sg.defaultCollapsed) defaults.push(`${cat.id}:${sg.label}`)
         }
       }
     }
     return defaults
-  })
+  }, [])
+
+  const [collapsedSubGroupsList, setCollapsedSubGroupsList] = usePersistedState<string[]>(
+    'staff-sidebar-collapsed-subgroups',
+    defaultCollapsedKeys,
+  )
+  const collapsedSubGroups = useMemo(() => new Set(collapsedSubGroupsList), [collapsedSubGroupsList])
 
   const toggleSubGroup = (catId: string, sgLabel: string) => {
-    setCollapsedSubGroups((prev) => {
+    setCollapsedSubGroupsList((prev) => {
       const key = `${catId}:${sgLabel}`
-      const next = new Set(prev)
-      if (next.has(key)) next.delete(key)
-      else next.add(key)
-      try { localStorage.setItem('staff-sidebar-collapsed-subgroups', JSON.stringify([...next])) } catch { /* ignore */ }
-      return next
+      const s = new Set(prev)
+      if (s.has(key)) s.delete(key)
+      else s.add(key)
+      return [...s]
     })
   }
 

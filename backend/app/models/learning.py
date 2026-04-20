@@ -5,7 +5,7 @@ from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Integer,
                         Index, String, Text, UniqueConstraint)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql import func
+from sqlalchemy.sql import func, text
 
 from ..core.database import Base
 
@@ -296,6 +296,11 @@ class UserPreferences(Base):
     break_duration = Column(Integer, default=5)  # minutes
     enable_focus_timer = Column(Boolean, default=False)
     enable_break_reminders = Column(Boolean, default=False)
+
+    # Generic UI state (catch-all for client-side preferences synced to DB)
+    ui_state = Column(JSONB, default=dict, server_default=text("'{}'::jsonb"))
+    language_preference = Column(String(10), nullable=True)
+
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
