@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/browser"
-import { useEffect, useRef, useState, useCallback } from "react";
-import { Calendar, MapPin, Video, Clock, Search, X, Filter } from "lucide-react";
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
+import { Calendar, MapPin, Video, Clock, Search, X, XCircle, Filter } from "lucide-react";
 import api from "../../api/api";
 import { searchMeetings } from "../../api/board-api";
 import type { MeetingSearchParams } from "../../api/board-api";
@@ -199,20 +199,32 @@ export default function BoardMeetingsPage() {
     });
   };
 
+  const density = useSyncExternalStore(
+    (cb) => {
+      const observer = new MutationObserver(cb);
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-density"] });
+      return () => observer.disconnect();
+    },
+    () => (document.documentElement.dataset.density as string) || "comfortable"
+  );
+
   const MeetingCard = ({ meeting }: { meeting: BoardMeeting }) => (
-    <div className={"bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 " + (meeting.is_cancelled ? "opacity-60" : "")}>
+    <div className={"bg-lsc-white dark:bg-earth-800 rounded-xl shadow " + (density === "compact" ? "p-4 " : density === "spacious" ? "p-8 " : "p-6 ") + (meeting.is_cancelled ? "bg-red-50/30 dark:bg-red-900/10 border border-red-200/50 dark:border-red-800/30" : "")}>
       <div className="pb-2">
         <div className="flex justify-between items-start">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{meeting.title}</h3>
+          <h3 className={"text-lg font-semibold text-lsc-dark dark:text-lsc-cream" + (meeting.is_cancelled ? " line-through decoration-red-400/60" : "")}>{meeting.title}</h3>
           {meeting.is_cancelled && (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">Cancelled</span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300" aria-label="Status: Cancelled">
+              <XCircle className="h-3 w-3" aria-hidden="true" />
+              Cancelled
+            </span>
           )}
         </div>
         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark dark:text-lsc-cream mt-2">
           {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
         </span>
       </div>
-      <div className="space-y-2 text-sm mt-4">
+      <div className={`text-sm ${density === "spacious" ? "space-y-3 mt-6" : "space-y-2 mt-4"}`}>
         <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/90">
           <Calendar className="h-4 w-4" />
           <span>{formatDate(meeting.scheduled_date)}</span>
@@ -248,7 +260,7 @@ export default function BoardMeetingsPage() {
         {meeting.description && (
           <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mt-2">{meeting.description}</p>
         )}
-        <a href={"/board/meetings/" + meeting.id} className="inline-block mt-2 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown">View Details</a>
+        <a href={"/board/meetings/" + meeting.id} aria-label={`View details for ${meeting.title}`} className="inline-block mt-2 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown">View Details</a>
       </div>
     </div>
   );
@@ -302,7 +314,7 @@ export default function BoardMeetingsPage() {
         </div>
 
         {/* Filter row */}
-        <div className="flex flex-wrap gap-3 items-end">
+        <div className="flex flex-wrap gap-3 items-end" role="group" aria-label="Meeting filters">
           {/* Meeting type */}
           <div className="flex flex-col gap-1 min-w-[160px]">
             <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 flex items-center gap-1">
@@ -379,13 +391,18 @@ export default function BoardMeetingsPage() {
         </div>
       </div>
 
+      {/* Screen reader announcement for search/filter results */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {!loading && !searchLoading && isSearchActive && `${searchTotal} meeting${searchTotal === 1 ? '' : 's'} found`}
+      </div>
+
       {error ? (
         <div className="text-center py-12">
           <p className="text-lsc-dark/70 dark:text-lsc-cream/90">{error}</p>
         </div>
       ) : isSearchActive ? (
         /* Search results view */
-        <section>
+        <section aria-label="Search results">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
               Search Results
@@ -425,7 +442,7 @@ export default function BoardMeetingsPage() {
       ) : (
         /* Default view: upcoming + past */
         <>
-          <section className="mb-12">
+          <section className="mb-12" aria-label="Upcoming meetings">
             <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Upcoming Meetings</h2>
             {upcomingMeetings.length === 0 ? (
               <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
@@ -441,7 +458,7 @@ export default function BoardMeetingsPage() {
           </section>
 
           {pastMeetings.length > 0 && (
-            <section>
+            <section aria-label="Past meetings">
               <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Past Meetings</h2>
               <div className="grid gap-4">
                 {pastMeetings.map((meeting) => (

@@ -1,3 +1,4 @@
+import { Modal } from "@/components/ui/Modal"
 import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog";
@@ -6,7 +7,6 @@ import api from "../../api/api";
 import toast from "react-hot-toast";
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
-import { AdminShell } from '../../components/shells/AdminShell'
 
 interface ReportSchedule {
   id: number;
@@ -217,14 +217,16 @@ export default function BoardReportSchedulesPage() {
                     setEditingId(schedule.id);
                     setShowForm(true);
                   }}
+                  aria-label={`Edit schedule: ${schedule.name}`}
                   className="flex items-center gap-1 px-3 py-2 text-sm bg-earth-500 text-white rounded hover:bg-lsc-orange transition-colors"
                 >
-                  <Edit2 className="w-3 h-3" />
+                  <Edit2 className="w-3 h-3" aria-hidden="true" />
                   Edit
                 </button>
                 <button
                   onClick={() => deleteSchedule(schedule.id)}
                   disabled={deleting === schedule.id}
+                  aria-label={`Delete schedule: ${schedule.name}`}
                   className="flex items-center gap-1 px-3 py-2 text-sm bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 transition-colors"
                 >
                   {deleting === schedule.id ? (
@@ -346,33 +348,34 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
   };
 
   return (
-    <AdminShell title="Report Schedules">
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full my-8">
-        <div className="p-6">
-          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-            {scheduleId ? "Edit Schedule" : "New Schedule"}
-          </h2>
-
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={scheduleId ? "Edit Schedule" : "New Schedule"}
+      size="md"
+    >
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="schedule-name" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Schedule Name *
               </label>
               <input
+                id="schedule-name"
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
                 required
+                aria-required="true"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="schedule-frequency" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Frequency *
               </label>
               <select
+                id="schedule-frequency"
                 value={formData.frequency}
                 onChange={(e) => setFormData({ ...formData, frequency: e.target.value })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
@@ -385,10 +388,11 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
 
             {(formData.frequency === "monthly" || formData.frequency === "quarterly") && (
               <div>
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                <label htmlFor="schedule-day" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                   Day of Month (1-31)
                 </label>
                 <input
+                  id="schedule-day"
                   type="number"
                   min="1"
                   max="31"
@@ -402,10 +406,11 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
             )}
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="schedule-time" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Time of Day
               </label>
               <input
+                id="schedule-time"
                 type="time"
                 value={formData.time_of_day}
                 onChange={(e) => setFormData({ ...formData, time_of_day: e.target.value })}
@@ -414,10 +419,11 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="schedule-format" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Report Format
               </label>
               <select
+                id="schedule-format"
                 value={formData.report_format}
                 onChange={(e) => setFormData({ ...formData, report_format: e.target.value })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
@@ -429,11 +435,12 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="schedule-email" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Recipient Emails
               </label>
               <div className="flex gap-2 mb-2">
                 <input
+                  id="schedule-email"
                   type="email"
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
@@ -510,9 +517,6 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
               </button>
             </div>
           </form>
-        </div>
-      </div>
-    </div>
-  </AdminShell>
+    </Modal>
   );
 }
