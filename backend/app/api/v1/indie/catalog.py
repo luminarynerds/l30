@@ -16,6 +16,8 @@ from sqlalchemy import select, func, or_, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ....clients.metis_opds_client import MetisOpdsError, get_metis_opds_client
+from ....core.config import get_settings
 from ....core.database import get_db
 from ....models.user import User
 from ....models.indie_author import (
@@ -52,8 +54,21 @@ async def browse_indie_catalog(
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db)
 ):
-    """Browse the indie ebook catalog."""
-    # Always use local DB
+    """Browse the indie ebook catalog.
+
+    When INDIE_CATALOG_SOURCE=metis_opds the feed is pulled from Metis's
+    public OPDS endpoints. Structured filters (genre, content_rating,
+    author_id) are ignored in that mode because OPDS does not expose them
+    as facets. `q` maps to Metis's `/opds/search`. On upstream failure we
+    fall back to the DB-backed catalog so the page keeps serving content.
+    """
+    settings = get_settings()
+    if settings.indie_catalog_source == "metis_opds":
+        try:
+            return await _browse_via_metis_opds(q=q, page=page, per_page=per_page)
+        except MetisOpdsError as e:
+            logger.warning("Metis OPDS fetch failed, falling back to DB: %s", e)
+
     base_filter = and_(
         IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
         IndieEbook.lending_enabled == True
@@ -144,6 +159,60 @@ async def browse_indie_catalog(
         page=page,
         per_page=per_page,
         pages=(total + per_page - 1) // per_page
+    )
+
+
+async def _browse_via_metis_opds(
+    *, q: Optional[str], page: int, per_page: int
+) -> IndieEbookListResponse:
+    """Fetch the indie catalog from Metis's OPDS feed.
+
+    OPDS entries don't carry L30's pricing/lending metadata, so numeric
+    fields (borrow duration, ratings, borrow counts) are zeroed and the
+    item is flagged with `external_borrow_url` so the frontend links out
+    to the upstream acquisition URL instead of trying to borrow locally.
+    """
+    client = get_metis_opds_client()
+    feed = await client.fetch_indie(page=page, per_page=per_page, q=q)
+
+    items: list[IndieEbookPublicResponse] = []
+    for entry in feed.entries:
+        primary_genre = entry.categories[0] if entry.categories else None
+        items.append(IndieEbookPublicResponse(
+            id=entry.numeric_id,
+            title=entry.title,
+            description=entry.description or "",
+            cover_url=entry.cover_url or entry.thumbnail_url,
+            genre=primary_genre,
+            subjects=entry.categories,
+            language=entry.language,
+            word_count=None,
+            content_rating=ContentRating.E,
+            content_warnings=[],
+            author_id=0,
+            author_pen_name=entry.author_name,
+            available_copies=entry.available_copies,
+            total_copies=entry.total_copies,
+            borrow_duration_days=0,
+            average_rating=None,
+            rating_count=0,
+            total_borrows=0,
+            catalog_item_id=None,
+            demand_level="none",
+            demand_progress=0.0,
+            from_our_community=False,
+            source_label="From Metis Library",
+            external_borrow_url=entry.acquisition_url,
+        ))
+
+    total = feed.total if feed.total is not None else len(items) + (page - 1) * per_page
+    pages = max(1, (total + per_page - 1) // per_page) if total else page
+    return IndieEbookListResponse(
+        items=items,
+        total=total,
+        page=page,
+        per_page=per_page,
+        pages=pages,
     )
 
 

@@ -14,8 +14,6 @@ import {
   Users,
   AlertCircle,
   CheckCircle,
-  Filter,
-  X,
   User,
   BookMarked,
   ShieldCheck,
@@ -24,6 +22,7 @@ import {
   Bell,
   ShoppingCart,
   TrendingUp,
+  ExternalLink,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -37,7 +36,6 @@ import {
   generateSlug,
   getDiscoveryPage,
   type IndieEbookPublic,
-  type ContentRating,
 } from '@/api/indie-api'
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
 import StaffPicksSection from '@/components/indie/StaffPicksSection'
@@ -57,23 +55,6 @@ function formatGenre(genre: string): string {
     return genre.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
   }
 }
-
-const GENRES = [
-  'Fiction',
-  'Non-Fiction',
-  'Mystery',
-  'Romance',
-  'Science Fiction',
-  'Fantasy',
-  'Thriller',
-  'Horror',
-  'Historical',
-  'Biography',
-  'Self-Help',
-  'Poetry',
-  'Local History',
-  'Other',
-]
 
 function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }: {
   ebook: IndieEbookPublic
@@ -234,7 +215,18 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
               {...(ebook.author_pen_name ? { author: ebook.author_pen_name } : {})}
               {...(ebook.cover_url ? { imageUrl: ebook.cover_url } : {})}
             />
-            {user && (
+            {ebook.external_borrow_url ? (
+              <a
+                href={ebook.external_borrow_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Borrow ${ebook.title} via Metis Library`}
+                className="ml-auto px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-1"
+              >
+                <ExternalLink className="w-3 h-3" />
+                Borrow via Metis
+              </a>
+            ) : user && (
               <>
                 {ebook.is_preorder ? (
                   <button
@@ -313,18 +305,13 @@ export default function IndieCatalogPage(): React.ReactElement {
 
   const [searchQuery, setSearchQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
-  const [selectedGenre, setSelectedGenre] = useState('')
-  const [selectedRating, setSelectedRating] = useState<ContentRating | ''>('')
-  const [showFilters, setShowFilters] = useState(false)
   const [page, setPage] = useState(1)
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['indie-catalog', submittedQuery, selectedGenre, selectedRating, page],
+    queryKey: ['indie-catalog', submittedQuery, page],
     queryFn: () => {
       const params: Parameters<typeof browseIndieCatalog>[0] = { page, per_page: 20 }
       if (submittedQuery) params.q = submittedQuery
-      if (selectedGenre) params.genre = selectedGenre
-      if (selectedRating) params.content_rating = selectedRating
       return browseIndieCatalog(params)
     },
   })
@@ -368,14 +355,6 @@ export default function IndieCatalogPage(): React.ReactElement {
     setSubmittedQuery(searchQuery)
     setPage(1)
   }
-
-  const handleClearFilters = () => {
-    setSelectedGenre('')
-    setSelectedRating('')
-    setPage(1)
-  }
-
-  const hasFilters = selectedGenre || selectedRating
 
   return (
     
@@ -570,83 +549,8 @@ export default function IndieCatalogPage(): React.ReactElement {
           >
             Search
           </button>
-          <button
-            type="button"
-            onClick={() => setShowFilters(!showFilters)}
-            aria-expanded={showFilters}
-            aria-label={showFilters ? 'Hide filters' : 'Show filters'}
-            className={clsx(
-              'px-4 py-3 rounded-xl border flex items-center gap-2',
-              showFilters
-                ? 'bg-lsc-orange text-white border-lsc-orange'
-                : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream'
-            )}
-          >
-            <Filter className="w-5 h-5" />
-            {hasFilters && (
-              <span className="bg-white dark:bg-earth-800 text-lsc-orange text-xs px-1.5 rounded-full">
-                {(selectedGenre ? 1 : 0) + (selectedRating ? 1 : 0)}
-              </span>
-            )}
-          </button>
         </div>
       </form>
-
-      {/* Filters */}
-      {showFilters && (
-        <div className="max-w-2xl mx-auto bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Filters</h3>
-            {hasFilters && (
-              <button
-                onClick={handleClearFilters}
-                className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
-              >
-                <X className="w-4 h-4" /> Clear
-              </button>
-            )}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-2 text-lsc-dark dark:text-lsc-cream">
-                Genre
-              </label>
-              <select
-                value={selectedGenre}
-                onChange={(e) => {
-                  setSelectedGenre(e.target.value)
-                  setPage(1)
-                }}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
-              >
-                <option value="">All Genres</option>
-                {GENRES.map((genre) => (
-                  <option key={genre} value={genre}>{genre}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2 text-lsc-dark dark:text-lsc-cream">
-                Content Rating
-              </label>
-              <select
-                value={selectedRating}
-                onChange={(e) => {
-                  setSelectedRating(e.target.value as ContentRating | '')
-                  setPage(1)
-                }}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
-              >
-                <option value="">All Ratings</option>
-                <option value="e">All Ages (E)</option>
-                <option value="pg">Parental Guidance (PG)</option>
-                <option value="pg13">Teen (PG-13)</option>
-                <option value="r">Mature (R)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Results */}
       {isLoading && (
@@ -695,7 +599,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             <div className="text-center py-12">
               <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                No indie eBooks found. Try adjusting your filters.
+                No indie eBooks found.
               </p>
             </div>
           )}

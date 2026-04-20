@@ -228,6 +228,14 @@ class Settings(BaseSettings):
     metislib_library_id: str = Field(default="", alias="METISLIB_LIBRARY_ID")
     metislib_timeout_seconds: int = Field(default=10, alias="METISLIB_TIMEOUT_SECONDS")
 
+    # MetisLib OPDS (public Atom feeds, separate from the JSON platform API)
+    # "db" keeps the DB-backed catalog; "metis_opds" serves /indie/catalog from Metis's OPDS feed.
+    indie_catalog_source: str = Field(default="db", alias="INDIE_CATALOG_SOURCE")
+    metis_opds_base_url: str = Field(
+        default="https://metislib.com/api/v1/opds", alias="METIS_OPDS_BASE_URL"
+    )
+    metis_opds_timeout_seconds: int = Field(default=10, alias="METIS_OPDS_TIMEOUT_SECONDS")
+
     # Watermark / Social DRM
     watermark_enabled: bool = Field(default=False, alias="WATERMARK_ENABLED")
     watermark_secret_salt: str = Field(default="change-me-watermark-salt", alias="WATERMARK_SECRET_SALT")

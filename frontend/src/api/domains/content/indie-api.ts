@@ -111,6 +111,7 @@ export interface IndieEbookPublic {
   demand_level?: 'none' | 'growing' | 'high' | 'card_available'
   demand_progress?: number
   catalog_item_id?: number | null
+  external_borrow_url?: string | null
 }
 
 export interface PreorderPublic {

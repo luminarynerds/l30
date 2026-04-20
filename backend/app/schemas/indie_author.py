@@ -729,6 +729,11 @@ class IndieEbookPublicResponse(BaseModel):
     from_our_community: bool = False
     source_label: str = "From the network"
 
+    # External borrow URL (set when the catalog is served from an upstream
+    # OPDS feed). When populated the frontend links out to the upstream
+    # acquisition URL instead of attempting an in-app borrow.
+    external_borrow_url: Optional[str] = None
+
     class Config:
         from_attributes = True
 
