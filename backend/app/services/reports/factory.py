@@ -130,25 +130,37 @@ class ReportFactory:
         Returns:
             Serialized report bytes (JSON, CSV, Excel, or PDF).
         """
+        data, _ = await self.generate_with_meta(
+            report_type, filters, output, use_cache=use_cache, cache_ttl=cache_ttl
+        )
+        return data
+
+    async def generate_with_meta(
+        self,
+        report_type: ReportType,
+        filters: ReportFilters,
+        output: OutputFormat = OutputFormat.JSON,
+        *,
+        use_cache: bool = True,
+        cache_ttl: Optional[int] = None,
+    ) -> tuple[bytes, bool]:
+        """Same as generate() but also returns whether the result came from cache."""
         cache_key = self._cache_key(report_type, filters, output)
 
-        # Try cache
         if use_cache and self.redis:
             cached = await self._cache_get(cache_key)
             if cached is not None:
                 logger.debug("Cache hit for %s", cache_key)
-                return cached
+                return cached, True
 
-        # Generate
         builder = self.get_builder(report_type)
         result = await builder.generate(filters, output)
 
-        # Populate cache
         if use_cache and self.redis:
             ttl = cache_ttl or DEFAULT_CACHE_TTL.get(report_type, 300)
             await self._cache_set(cache_key, result, ttl)
 
-        return result
+        return result, False
 
     async def generate_async(
         self,

@@ -454,3 +454,44 @@ class TestReportFactoryExportIntegration:
         data = json.loads(result)
         assert "title" in data
         assert data["title"] == "Financial Report"
+
+    @pytest.mark.asyncio
+    async def test_generate_with_meta_no_cache(self, mock_db):
+        """generate_with_meta returns cache_hit=False when Redis is absent."""
+        factory = ReportFactory(mock_db, redis=None)
+        filters = ReportFilters()
+        data, cache_hit = await factory.generate_with_meta(
+            ReportType.FINANCIAL, filters, OutputFormat.JSON, use_cache=False
+        )
+        assert isinstance(data, bytes) and len(data) > 0
+        assert cache_hit is False
+
+    @pytest.mark.asyncio
+    async def test_generate_with_meta_cache_hit(self, mock_db):
+        """Second call with cache enabled returns cache_hit=True."""
+        import base64
+
+        store: dict = {}
+
+        class FakeRedis:
+            async def get(self, key):
+                return store.get(key)
+
+            async def setex(self, key, _ttl, value):
+                store[key] = value
+
+        factory = ReportFactory(mock_db, redis=FakeRedis())
+        filters = ReportFilters()
+
+        first, hit1 = await factory.generate_with_meta(
+            ReportType.FINANCIAL, filters, OutputFormat.JSON
+        )
+        assert hit1 is False
+        # Verify the fake Redis was populated (base64-encoded bytes).
+        assert any(isinstance(v, str) for v in store.values())
+
+        second, hit2 = await factory.generate_with_meta(
+            ReportType.FINANCIAL, filters, OutputFormat.JSON
+        )
+        assert hit2 is True
+        assert second == first

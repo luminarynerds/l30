@@ -23,6 +23,7 @@ from ...core.cache import get_redis
 from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.user import User
+from ...services import operations_audit_service as ops_audit
 from ...services.reports.base import OutputFormat, ReportFilters
 from ...services.reports.factory import ReportFactory, ReportType
 from .auth import get_current_user
@@ -125,7 +126,7 @@ async def generate_report(
     factory = await _get_factory(db)
 
     try:
-        result_bytes = await factory.generate(
+        result_bytes, cache_hit = await factory.generate_with_meta(
             report_type,
             filters,
             format,
@@ -139,18 +140,31 @@ async def generate_report(
             detail=f"Failed to generate {report_type.value} report",
         )
 
+    # Audit-log every fresh generation (cache hits don't touch the DB or builders).
+    if not cache_hit:
+        await _audit_report_generated(
+            db, user=current_user, report_type=report_type, output=format, filters=filters
+        )
+
     content_type = _CONTENT_TYPES[format]
     ext = _FILE_EXTENSIONS[format]
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"{report_type.value}_report_{timestamp}.{ext}"
+    cache_header = {
+        "X-Cache-Hit": "1" if cache_hit else "0",
+        "Access-Control-Expose-Headers": "X-Cache-Hit, Content-Disposition",
+    }
 
     if format == OutputFormat.JSON:
-        return Response(content=result_bytes, media_type=content_type)
+        return Response(content=result_bytes, media_type=content_type, headers=cache_header)
 
     return Response(
         content=result_bytes,
         media_type=content_type,
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            **cache_header,
+        },
     )
 
 
@@ -197,6 +211,10 @@ async def generate_report_async(
 
     factory = await _get_factory(db)
     report_id = await factory.generate_async(report_type, filters, format)
+
+    await _audit_report_generated(
+        db, user=current_user, report_type=report_type, output=format, filters=filters
+    )
 
     return {
         "report_id": report_id,
@@ -298,3 +316,37 @@ def _parse_date(value: str) -> datetime:
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt
+
+
+async def _audit_report_generated(
+    db: AsyncSession,
+    *,
+    user: User,
+    report_type: ReportType,
+    output: OutputFormat,
+    filters: ReportFilters,
+) -> None:
+    """Record a fresh report generation to the operations audit log.
+
+    Failures here never propagate — audit logging must not break report delivery.
+    """
+    from ...models.operations_audit_log import OperationType
+
+    details = {
+        "report_type": report_type.value,
+        "output": output.value,
+        "start_date": filters.start_date.isoformat() if filters.start_date else None,
+        "end_date": filters.end_date.isoformat() if filters.end_date else None,
+        "branch_id": filters.branch_id,
+        "fiscal_year": filters.fiscal_year,
+        "state_code": filters.state_code,
+    }
+    try:
+        await ops_audit.log_system_operation(
+            db,
+            operation_type=OperationType.SYSTEM_REPORT_GENERATED,
+            details=details,
+            staff=user,
+        )
+    except Exception:
+        logger.exception("Failed to audit-log report generation")
