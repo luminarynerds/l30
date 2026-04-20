@@ -1,3 +1,4 @@
+import { Modal } from "@/components/ui/Modal"
 import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog";
@@ -6,7 +7,6 @@ import api from "../../api/api";
 import toast from "react-hot-toast";
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
-import { AdminShell } from '../../components/shells/AdminShell'
 
 interface ReportTemplate {
   id: number;
@@ -176,14 +176,16 @@ export default function BoardReportTemplatesPage() {
                     setEditingId(template.id);
                     setShowForm(true);
                   }}
+                  aria-label={`Edit template: ${template.name}`}
                   className="flex items-center gap-1 px-3 py-2 text-sm bg-earth-500 text-white rounded hover:bg-lsc-orange transition-colors"
                 >
-                  <Edit2 className="w-3 h-3" />
+                  <Edit2 className="w-3 h-3" aria-hidden="true" />
                   Edit
                 </button>
                 <button
                   onClick={() => deleteTemplate(template.id)}
                   disabled={deleting === template.id}
+                  aria-label={`Delete template: ${template.name}`}
                   className="flex items-center gap-1 px-3 py-2 text-sm bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 transition-colors"
                 >
                   {deleting === template.id ? (
@@ -288,33 +290,34 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
   };
 
   return (
-    <AdminShell title="Report Templates">
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
-        <div className="p-6">
-          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-            {templateId ? "Edit Template" : "New Template"}
-          </h2>
-
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={templateId ? "Edit Template" : "New Template"}
+      size="md"
+    >
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="template-name" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Template Name *
               </label>
               <input
+                id="template-name"
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
                 required
+                aria-required="true"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="template-description" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Description
               </label>
               <textarea
+                id="template-description"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-white"
@@ -379,9 +382,6 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
               </button>
             </div>
           </form>
-        </div>
-      </div>
-    </div>
-  </AdminShell>
+    </Modal>
   );
 }

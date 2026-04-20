@@ -332,7 +332,7 @@ export default function MeetingDetailPage() {
         <div className="space-y-6">
           {/* Checklist - Only for authenticated users */}
           {isAuthenticated && checklist.length > 0 && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
+            <aside aria-label="Pre-meeting checklist" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
               <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Pre-Meeting Checklist</h2>
               <ul className="space-y-3">
                 {checklist.map((item, i) => (
@@ -348,11 +348,11 @@ export default function MeetingDetailPage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </aside>
           )}
 
           {/* Quick Links */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
+          <nav aria-label="Meeting resources" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
             <div className="space-y-3">
               <a
@@ -374,7 +374,7 @@ export default function MeetingDetailPage() {
                 Board Members
               </Link>
             </div>
-          </div>
+          </nav>
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useSyncExternalStore } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { API_BASE } from '@/api/types';
 import {
@@ -84,6 +84,17 @@ const motionTypeLabels: Record<string, string> = {
   incidental: "Incidental Motion",
 };
 
+function useDensity(): "compact" | "comfortable" | "spacious" {
+  return useSyncExternalStore(
+    (cb) => {
+      const observer = new MutationObserver(cb);
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-density"] });
+      return () => observer.disconnect();
+    },
+    () => (document.documentElement.dataset.density as "compact" | "comfortable" | "spacious") || "comfortable"
+  );
+}
+
 const StatusIcon = ({ status }: { status: string }) => {
   switch (status) {
     case "passed":
@@ -110,6 +121,8 @@ const StatusIcon = ({ status }: { status: string }) => {
 
 export default function BoardMotionsPage() {
   const { t } = useTranslation()
+  const density = useDensity();
+  const [expandedMotions, setExpandedMotions] = useState<Set<number>>(new Set());
   const [searchParams, setSearchParams] = useSearchParams();
   const [motions, setMotions] = useState<BoardMotion[]>([]);
   const [meetings, setMeetings] = useState<BoardMeeting[]>([]);
@@ -167,6 +180,17 @@ export default function BoardMotionsPage() {
   }, [searchQuery, statusFilter, meetingFilter, typeFilter, sortBy, setSearchParams]);
 
   // Filter and sort motions
+  const toggleMotionExpanded = (id: number, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setExpandedMotions(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
   const filteredMotions = useMemo(() => {
     let result = [...motions];
 
@@ -304,7 +328,7 @@ export default function BoardMotionsPage() {
 
           {/* Filters */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-4 mb-6">
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-4" role="group" aria-label="Motion filters">
               {/* Search */}
               <div className="flex-1 min-w-[200px]">
                 <div className="relative">
@@ -322,10 +346,11 @@ export default function BoardMotionsPage() {
 
               {/* Status Filter */}
               <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                <Filter className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
+                  aria-label="Filter by status"
                   className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                 >
                   <option value="all">All Statuses</option>
@@ -341,6 +366,7 @@ export default function BoardMotionsPage() {
               <select
                 value={meetingFilter}
                 onChange={(e) => setMeetingFilter(e.target.value)}
+                aria-label="Filter by meeting"
                 className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
                 <option value="all">All Meetings</option>
@@ -355,6 +381,7 @@ export default function BoardMotionsPage() {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
+                aria-label="Filter by motion type"
                 className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
                 <option value="all">All Types</option>
@@ -369,6 +396,7 @@ export default function BoardMotionsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as "date" | "status" | "meeting")}
+                aria-label="Sort motions"
                 className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
                 <option value="date">Sort by Date</option>
@@ -379,6 +407,11 @@ export default function BoardMotionsPage() {
           </div>
 
           {/* Motions List */}
+          {/* Screen reader announcement for filter results */}
+          <div aria-live="polite" aria-atomic="true" className="sr-only">
+            {!loading && `${filteredMotions.length} motion${filteredMotions.length === 1 ? '' : 's'} shown`}
+          </div>
+
           {filteredMotions.length === 0 ? (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-12 text-center">
               <Gavel className="h-12 w-12 text-lsc-border mx-auto mb-4" />
@@ -397,7 +430,7 @@ export default function BoardMotionsPage() {
                   to={`/board/motions/${motion.id}`}
                   className="block bg-lsc-white dark:bg-earth-800 rounded-xl shadow hover:shadow-md transition-shadow"
                 >
-                  <div className="p-6">
+                  <div className={density === "compact" ? "p-4" : density === "spacious" ? "p-8" : "p-6"}>
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3 mb-2 flex-wrap">
@@ -408,6 +441,7 @@ export default function BoardMotionsPage() {
                             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
                               statusColors[motion.status] || statusColors.draft
                             }`}
+                            aria-label={`Status: ${statusLabels[motion.status] || motion.status}`}
                           >
                             <StatusIcon status={motion.status} />
                             {statusLabels[motion.status] || motion.status}
@@ -416,13 +450,22 @@ export default function BoardMotionsPage() {
                             {motionTypeLabels[motion.motion_type] || motion.motion_type}
                           </span>
                         </div>
-                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-1" title={motion.title}>
+                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2" title={motion.title}>
                           {motion.title}
                         </h3>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3" title={motion.motion_text}>
+                        <p className={`text-sm text-lsc-dark/70 dark:text-lsc-cream/80 ${expandedMotions.has(motion.id) || density === "spacious" ? "" : density === "compact" ? "line-clamp-1" : "line-clamp-2"}`}>
                           {motion.motion_text}
                         </p>
-                        <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 flex-wrap">
+                        {motion.motion_text && motion.motion_text.length > 120 && density !== "spacious" && (
+                          <button
+                            onClick={(e) => toggleMotionExpanded(motion.id, e)}
+                            aria-expanded={expandedMotions.has(motion.id)}
+                            className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline mt-1 mb-2"
+                          >
+                            {expandedMotions.has(motion.id) ? "Show less" : "Show more"}
+                          </button>
+                        )}
+                        <div className={`text-sm text-lsc-dark/60 dark:text-lsc-cream/70 ${density === "spacious" ? "flex flex-col gap-1" : "flex items-center gap-4 flex-wrap"}`}>
                           <span>Meeting: {getMeetingTitle(motion.meeting_id)}</span>
                           {motion.moved_by_name && <span>Moved by: {motion.moved_by_name}</span>}
                           {motion.seconded_by_name && <span>Seconded by: {motion.seconded_by_name}</span>}
@@ -441,6 +484,7 @@ export default function BoardMotionsPage() {
 
       {/* Info Section */}
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
+        <section aria-label="About board motions">
         <h2 className="text-xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About Board Motions</h2>
         <div className="grid md:grid-cols-2 gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
           <div>
@@ -463,6 +507,7 @@ export default function BoardMotionsPage() {
             </ul>
           </div>
         </div>
+        </section>
       </div>
     </div>
   </AdminShell>

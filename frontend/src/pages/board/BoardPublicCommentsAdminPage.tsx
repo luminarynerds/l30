@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { Modal } from '@/components/ui/Modal'
 import { useSearchParams } from 'react-router-dom'
 import { API_BASE } from '@/api/types';
 import * as Sentry from "@sentry/browser"
@@ -594,15 +595,23 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       )}
 
       {/* Moderation Dialog */}
+      <Modal
+        isOpen={!!moderationAction}
+        onClose={() => {
+          setModerationAction(null)
+          setModerationNotes('')
+          setRejectionReason('')
+        }}
+        title={
+          moderationAction?.type === 'approve' ? 'Approve Comment?' :
+          moderationAction?.type === 'reject' ? 'Reject Comment?' :
+          moderationAction?.type === 'read' ? 'Mark as Read into Record?' :
+          'Delete Comment?'
+        }
+        size="md"
+      >
       {moderationAction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-              {moderationAction.type === 'approve' ? 'Approve Comment?' :
-               moderationAction.type === 'reject' ? 'Reject Comment?' :
-               moderationAction.type === 'read' ? 'Mark as Read into Record?' :
-               'Delete Comment?'}
-            </h2>
+        <>
             <p className="mb-4 text-lsc-dark/70 dark:text-lsc-cream/70">
               {moderationAction.type === 'approve'
                 ? 'This comment will be approved and may be displayed publicly.'
@@ -614,11 +623,12 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
             </p>
             {moderationAction.type !== 'delete' && (
               <div className="mb-4">
-                <label className="block text-sm font-medium mb-2 text-lsc-dark dark:text-lsc-cream">
+                <label htmlFor="moderation-notes" className="block text-sm font-medium mb-2 text-lsc-dark dark:text-lsc-cream">
                   {moderationAction.type === 'reject' ? 'Rejection Reason' : 'Notes'} (optional)
                 </label>
                 {moderationAction.type === 'reject' && (
                   <input
+                    id="rejection-reason"
                     type="text"
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
@@ -627,6 +637,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                   />
                 )}
                 <textarea
+                  id="moderation-notes"
                   value={moderationNotes}
                   onChange={(e) => setModerationNotes(e.target.value)}
                   rows={2}
@@ -664,21 +675,28 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                 )}
               </button>
             </div>
-          </div>
-        </div>
+        </>
       )}
+      </Modal>
 
       {/* Staff Response Dialog */}
+      <Modal
+        isOpen={!!respondingTo}
+        onClose={() => {
+          setRespondingTo(null)
+          setStaffResponse('')
+        }}
+        title="Add Staff Response"
+        size="md"
+      >
       {respondingTo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-              Add Staff Response
-            </h2>
+        <>
             <p className="mb-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Add an official staff response to this comment. This may be shared with the commenter and/or included in meeting records.
             </p>
             <textarea
+              id="staff-response"
+              aria-label="Staff response"
               value={staffResponse}
               onChange={(e) => setStaffResponse(e.target.value)}
               rows={4}
@@ -704,9 +722,9 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
                 {submitting ? 'Submitting...' : 'Submit Response'}
               </button>
             </div>
-          </div>
-        </div>
+        </>
       )}
+      </Modal>
     </div>
     </AdminShell>
   )

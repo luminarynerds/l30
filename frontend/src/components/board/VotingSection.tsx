@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { DestructiveActionDialog } from '@/components/dialogs/DestructiveActionDialog'
 import { API_BASE } from '@/api/types';
 import {
   Plus,
@@ -47,6 +48,7 @@ export default function VotingSection({
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [filterStatus, setFilterStatus] = useState<VoteItem['status'] | 'ALL'>('ALL')
+  const [pendingVote, setPendingVote] = useState<{ voteId: number; choice: 'yes' | 'no' | 'abstain'; title: string } | null>(null)
 
   const isAdmin = ['admin', 'super_admin'].includes(userRole)
 
@@ -324,19 +326,22 @@ export default function VotingSection({
                 {vote.status === 'open' && !vote.user_vote && (
                   <div className="flex gap-2 pt-4 border-t border-earth-200 dark:border-earth-700">
                     <button
-                      onClick={() => handleCastVote(vote.id, 'yes')}
+                      onClick={() => setPendingVote({ voteId: vote.id, choice: 'yes', title: vote.title })}
+                      aria-label={`Vote for on: ${vote.title}`}
                       className="flex-1 px-3 py-2 bg-green-100 hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50 text-green-800 dark:text-green-300 rounded-lg font-medium transition-colors"
                     >
                       Vote For
                     </button>
                     <button
-                      onClick={() => handleCastVote(vote.id, 'no')}
+                      onClick={() => setPendingVote({ voteId: vote.id, choice: 'no', title: vote.title })}
+                      aria-label={`Vote against on: ${vote.title}`}
                       className="flex-1 px-3 py-2 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-800 dark:text-red-300 rounded-lg font-medium transition-colors"
                     >
                       Vote Against
                     </button>
                     <button
-                      onClick={() => handleCastVote(vote.id, 'abstain')}
+                      onClick={() => setPendingVote({ voteId: vote.id, choice: 'abstain', title: vote.title })}
+                      aria-label={`Abstain on: ${vote.title}`}
                       className="flex-1 px-3 py-2 bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 rounded-lg font-medium transition-colors"
                     >
                       Abstain
@@ -345,8 +350,8 @@ export default function VotingSection({
                 )}
 
                 {vote.user_vote && (
-                  <div className="flex items-center gap-2 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm">
-                    <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
+                  <div role="status" aria-live="polite" className="flex items-center gap-2 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm">
+                    <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
                     <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                       You voted: <span className="font-medium">{vote.user_vote}</span>
                     </span>
@@ -357,6 +362,20 @@ export default function VotingSection({
           })
         )}
       </div>
+
+      {/* Vote Confirmation Dialog */}
+      <DestructiveActionDialog
+        isOpen={!!pendingVote}
+        title="Confirm Your Vote"
+        message={pendingVote ? `Cast vote "${pendingVote.choice === 'yes' ? 'For' : pendingVote.choice === 'no' ? 'Against' : 'Abstain'}" on "${pendingVote.title}"? This cannot be changed.` : ''}
+        onConfirm={async () => {
+          if (pendingVote) {
+            await handleCastVote(pendingVote.voteId, pendingVote.choice)
+            setPendingVote(null)
+          }
+        }}
+        onCancel={() => setPendingVote(null)}
+      />
 
       {/* Voting Detail Modal */}
       {selectedVote && (
