@@ -54,7 +54,7 @@ export default function HomePage(): React.ReactElement {
   usePageTitle('')
   const [quoteIndex, setQuoteIndex] = useState(() => Math.floor(Math.random() * LIBRARY_QUOTES.length))
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const { isAuthenticated } = useAuth()
   const { shouldShowPatronOnboarding } = useOnboarding()
   const { isEssentialsMode } = useEssentialsMode()
@@ -84,7 +84,7 @@ export default function HomePage(): React.ReactElement {
   })
 
   // Fetch recently added catalog items
-  const { data: recentItems } = useQuery({
+  const { data: recentItems, isLoading: recentItemsLoading } = useQuery({
     queryKey: ['catalog', { is_new: true, per_page: 3 }],
     queryFn: () => searchCatalog({ is_new: true, per_page: 3 }),
     enabled: !isEssentialsMode,
@@ -100,7 +100,7 @@ export default function HomePage(): React.ReactElement {
   })
 
   // Fetch main branch for contact info (Visit Us card)
-  const { data: branches } = useQuery({
+  const { data: branches, isLoading: branchesLoading } = useQuery({
     queryKey: ['branches-main'],
     queryFn: () => listBranches({ active_only: true }),
     staleTime: 300_000,
@@ -251,6 +251,16 @@ export default function HomePage(): React.ReactElement {
       />
 
       {/* Visit Us — compact contact card */}
+      {branchesLoading && (
+        <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+          <Skeleton variant="text" className="w-32 h-5 mb-3" />
+          <div className="space-y-2.5">
+            <Skeleton variant="text" className="w-48 h-4" />
+            <Skeleton variant="text" className="w-40 h-4" />
+            <Skeleton variant="text" className="w-36 h-4" />
+          </div>
+        </section>
+      )}
       {mainBranch && (
         <section
           aria-label={t('home.visitUs.title')}
@@ -323,6 +333,19 @@ export default function HomePage(): React.ReactElement {
       )}
 
       {/* What's Happening This Week — upcoming events grid */}
+      {eventsLoading && (
+        <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
+          <div className="flex items-center gap-2 mb-4">
+            <Skeleton variant="avatar" size="sm" className="!w-5 !h-5 !rounded" />
+            <Skeleton variant="text" className="w-48 h-6" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} variant="card" className="h-24" />
+            ))}
+          </div>
+        </section>
+      )}
       {!eventsLoading && eventsData?.data && eventsData.data.length > 0 && (
         <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-4">
@@ -343,7 +366,7 @@ export default function HomePage(): React.ReactElement {
                   {/* Date badge */}
                   <div className="flex-shrink-0 w-12 h-12 bg-lsc-white dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
                     <span className="text-[10px] leading-tight font-medium text-lsc-orange dark:text-lsc-orange-light uppercase">
-                      {eventDate.toLocaleDateString('en-US', { month: 'short' })}
+                      {eventDate.toLocaleDateString(language, { month: 'short' })}
                     </span>
                     <span className="text-base font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
                       {eventDate.getDate()}
@@ -357,7 +380,7 @@ export default function HomePage(): React.ReactElement {
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                       <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                         <Clock className="w-3 h-3" aria-hidden="true" />
-                        {eventDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                        {eventDate.toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit' })}
                       </span>
                       {event.location && (
                         <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
@@ -436,6 +459,7 @@ export default function HomePage(): React.ReactElement {
             <input
               type="search"
               name="faqSearch"
+              aria-label={t('home.quickAnswers.searchPlaceholder')}
               placeholder={t('home.quickAnswers.searchPlaceholder')}
               className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
             />
@@ -479,6 +503,19 @@ export default function HomePage(): React.ReactElement {
           <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream mb-4">
             {t('home.featured.justAdded')}
           </h2>
+          {recentItemsLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <Skeleton variant="card" className="!w-8 !h-10 !rounded" />
+                  <div className="flex-1">
+                    <Skeleton variant="text" className="w-3/4 h-4 mb-1" />
+                    <Skeleton variant="text" className="w-1/2 h-3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
           <div className="space-y-3">
             {recentItems?.items?.slice(0, 3).map((item) => (
               <Link key={item.id} to={`/catalog/${item.id}`} className="flex items-center gap-3 group">
@@ -497,6 +534,7 @@ export default function HomePage(): React.ReactElement {
               </p>
             )}
           </div>
+          )}
           <Link to="/catalog?is_new=true" className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
             {t('home.featured.browseFullCatalog')} →
           </Link>

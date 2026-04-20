@@ -221,6 +221,7 @@ export default function LoginPage(): React.ReactElement {
 
             {/* Email Login */}
             {loginMethod === 'email' && (
+              <div role="tabpanel" aria-labelledby="email-tab">
               <fieldset className="space-y-5">
                 <legend className="sr-only">{t('auth.email')} login credentials</legend>
                 <div>
@@ -273,10 +274,12 @@ export default function LoginPage(): React.ReactElement {
                   </div>
                 </div>
               </fieldset>
+              </div>
             )}
 
             {/* Magic Link */}
             {loginMethod === 'magic' && (
+              <div role="tabpanel" aria-labelledby="magic-tab">
               <fieldset className="space-y-3">
                 <legend className="sr-only">{t('auth.magicLink')} login</legend>
                 <label htmlFor="magic-email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream">
@@ -306,10 +309,12 @@ export default function LoginPage(): React.ReactElement {
                   </p>
                 )}
               </fieldset>
+              </div>
             )}
 
             {/* Library Card Login */}
             {loginMethod === 'card' && (
+              <div role="tabpanel" aria-labelledby="card-tab">
               <fieldset className="space-y-5">
                 <legend className="sr-only">{t('auth.libraryCard')} login credentials</legend>
                 <div>
@@ -319,6 +324,7 @@ export default function LoginPage(): React.ReactElement {
                   <input
                     id="card"
                     type="text"
+                    autoComplete="username"
                     required
                     aria-required="true"
                     aria-invalid={!!error}
@@ -342,6 +348,7 @@ export default function LoginPage(): React.ReactElement {
                     <input
                       id="pin"
                       type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
                       required
                       aria-required="true"
                       aria-invalid={!!error}
@@ -362,6 +369,7 @@ export default function LoginPage(): React.ReactElement {
                   </div>
                 </div>
               </fieldset>
+              </div>
             )}
 
             {/* Error */}
@@ -397,13 +405,13 @@ export default function LoginPage(): React.ReactElement {
             <div className="space-y-3 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
               <p className="text-lsc-dark/70 dark:text-earth-300">
                 {t('auth.dontHaveAccount')}{' '}
-                <a href="/register" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
+                <Link to="/register" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
                   {t('auth.createAccountNow')}
-                </a>
+                </Link>
               </p>
-              <a href="/forgot-password" className="block text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">
+              <Link to="/forgot-password" className="block text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">
                 {t('auth.forgotPassword')}
-              </a>
+              </Link>
             </div>
           </form>
 
@@ -414,7 +422,7 @@ export default function LoginPage(): React.ReactElement {
             </div>
             <div className="relative flex justify-center text-sm">
               <span className="px-2 bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400">
-                or
+                {t('common.or')}
               </span>
             </div>
           </div>
@@ -427,15 +435,15 @@ export default function LoginPage(): React.ReactElement {
           <Shield className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           <p>
             {t('accountSecurity.loginTrustLine')}{' '}
-            <a href="/privacy" className="text-lsc-orange dark:text-lsc-orange-light underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded">
+            <Link to="/privacy" className="text-lsc-orange dark:text-lsc-orange-light underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded">
               {t('accountSecurity.learnMore')}
-            </a>
+            </Link>
           </p>
         </div>
 
         {/* Footer */}
         <p className="text-center mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          {t('auth.needHelp')} <a href="/contact" className="underline underline-offset-2 text-lsc-orange dark:text-lsc-orange-light focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded">{t('auth.contactUs')}</a>
+          {t('auth.needHelp')} <Link to="/contact" className="underline underline-offset-2 text-lsc-orange dark:text-lsc-orange-light focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark rounded">{t('auth.contactUs')}</Link>
         </p>
 
         {/* Indie Ebook Showcase */}
