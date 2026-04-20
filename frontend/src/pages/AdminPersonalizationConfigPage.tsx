@@ -18,6 +18,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { AdminShell } from '../components/shells/AdminShell'
+import ConfirmDialog from '../components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
 interface OptionConfig {
   id: string;
@@ -176,6 +177,7 @@ export default function AdminPersonalizationConfigPage() {
     enabled_focus_modes: '',
   });
   const [configs, setConfigs] = useState<ConfigSection[]>([]);
+  const [removeConfirm, setRemoveConfirm] = useState<{ sectionKey: ConfigSection['key']; value: string } | null>(null);
 
   useEffect(() => {
     if (features) {
@@ -490,10 +492,7 @@ export default function AdminPersonalizationConfigPage() {
                               <ChevronDown className="w-4 h-4" />
                             </button>
                             <button
-                              onClick={() => {
-                                handleRemoveOption(config.key, option.value);
-                                toast.success(t('toast.adminPersonalizationConfig.valueRemoved', { value: option.value }));
-                              }}
+                              onClick={() => setRemoveConfirm({ sectionKey: config.key, value: option.value })}
                               className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded transition-colors"
                               title="Remove option"
                             >
@@ -568,6 +567,23 @@ export default function AdminPersonalizationConfigPage() {
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={removeConfirm !== null}
+        title="Remove this option?"
+        message={`This will remove "${removeConfirm?.value}" from the available options. You can re-add it later. Remember to save your changes.`}
+        confirmText="Yes, remove it"
+        cancelText="Keep it"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (removeConfirm) {
+            handleRemoveOption(removeConfirm.sectionKey, removeConfirm.value);
+            toast.success(t('toast.adminPersonalizationConfig.valueRemoved', { value: removeConfirm.value }));
+            setRemoveConfirm(null);
+          }
+        }}
+        onCancel={() => setRemoveConfirm(null)}
+      />
     </AdminShell>
   );
 }

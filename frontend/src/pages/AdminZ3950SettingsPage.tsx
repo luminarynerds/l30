@@ -14,6 +14,7 @@ import {
   Info,
 } from 'lucide-react';
 import { AdminShell } from '../components/shells/AdminShell'
+import ConfirmDialog from '../components/ConfirmDialog'
 import z3950AdminApi, {
   type Z3950Source,
   type Z3950SourceCreate,
@@ -47,6 +48,7 @@ export default function AdminZ3950SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [testingId, setTestingId] = useState<number | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [seeding, setSeeding] = useState(false);
 
   const fetchSources = useCallback(async () => {
@@ -120,13 +122,16 @@ export default function AdminZ3950SettingsPage() {
   };
 
   const handleDelete = async (id: number) => {
+    setIsDeleting(true);
     try {
       await z3950AdminApi.delete(id);
       toast.success(t('toast.adminZ3950Settings.sourceDeleted'));
-      setDeleteConfirmId(null);
       fetchSources();
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : t('toast.adminZ3950Settings.failedToDeleteSource'));
+    } finally {
+      setIsDeleting(false);
+      setDeleteConfirmId(null);
     }
   };
 
@@ -313,38 +318,31 @@ export default function AdminZ3950SettingsPage() {
                     <Pencil className="w-4 h-4" />
                   </button>
                   {/* Delete */}
-                  {deleteConfirmId === source.id ? (
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => handleDelete(source.id)}
-                        className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                        title="Confirm Delete"
-                      >
-                        <Check className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => setDeleteConfirmId(null)}
-                        className="p-2 text-earth-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
-                        title="Cancel"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => setDeleteConfirmId(source.id)}
-                      className="p-2 text-earth-600 hover:text-red-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
-                      title="Delete"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
+                  <button
+                    onClick={() => setDeleteConfirmId(source.id)}
+                    className="p-2 text-earth-600 hover:text-red-600 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg transition-colors"
+                    title="Delete"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
             </div>
           ))}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={deleteConfirmId !== null}
+        title="Delete this Z39.50 source?"
+        message="This will permanently remove this source configuration. This action cannot be undone."
+        confirmText="Yes, delete it"
+        cancelText="Keep it"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteConfirmId !== null) handleDelete(deleteConfirmId); }}
+        onCancel={() => setDeleteConfirmId(null)}
+        loading={isDeleting}
+      />
 
       {/* Modal */}
       {modalOpen && (
