@@ -49,6 +49,17 @@ export const StreamlinedCheckoutPage: React.FC = () => {
   const [receipt, setReceipt] = useState<string | null>(null);
   const [printInProgress, setPrintInProgress] = useState(false);
 
+  // Warn before leaving with scanned items
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (checkedOutItems.length > 0) {
+        e.preventDefault()
+      }
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [checkedOutItems])
+
   useEffect(() => {
     // Focus barcode input
     if (barcodeInputRef.current) {
@@ -559,6 +570,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                     onChange={handleBarcodeChange}
                     onKeyDown={handleBarcodeKeyDown}
                     placeholder={t('placeholder.streamlinedCheckout.scanPatronCard')}
+                    aria-label={t('placeholder.streamlinedCheckout.scanPatronCard')}
                     disabled={isProcessing}
                     className="w-full px-6 py-4 text-xl border-2 border-earth-200 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
                     autoFocus
@@ -721,6 +733,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
                   onChange={handleBarcodeChange}
                   onKeyDown={handleBarcodeKeyDown}
                   placeholder={t('placeholder.streamlinedCheckout.scanItemBarcode')}
+                  aria-label={t('placeholder.streamlinedCheckout.scanItemBarcode')}
                   disabled={isProcessing}
                   className="w-full px-6 py-6 text-2xl font-bold text-center border-2 border-earth-200 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100 rounded-lg focus:border-accent-orange focus:outline-none focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900 disabled:bg-earth-100 dark:disabled:bg-earth-900"
                   autoFocus
