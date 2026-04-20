@@ -1,3 +1,4 @@
+import { DestructiveActionDialog } from "@/components/dialogs/DestructiveActionDialog"
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -140,6 +141,8 @@ export default function StaffHoldShelfPage(): React.ReactElement {
   const [viewMode, setViewMode] = useState<ViewMode>("pull-list")
   const [expiringHolds, setExpiringHolds] = useState<ExpiringHoldsResponse | null>(null)
   const [batchAssigning, setBatchAssigning] = useState(false)
+  const [pendingNotPickedUp, setPendingNotPickedUp] = useState<number | null>(null)
+  const [pendingRequeue, setPendingRequeue] = useState<number | null>(null)
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
@@ -949,6 +952,34 @@ export default function StaffHoldShelfPage(): React.ReactElement {
             </div>
           )}
       </div>
+      {/* Confirmation: Mark Not Picked Up */}
+      <DestructiveActionDialog
+        isOpen={pendingNotPickedUp !== null}
+        title="Mark as Not Picked Up"
+        message="This hold will be marked as not picked up. The item will be returned to the shelf and the next patron in the queue will be notified."
+        onConfirm={() => {
+          if (pendingNotPickedUp !== null) {
+            handleMarkNotPickedUp(pendingNotPickedUp)
+            setPendingNotPickedUp(null)
+          }
+        }}
+        onCancel={() => setPendingNotPickedUp(null)}
+      />
+
+      {/* Confirmation: Re-queue Hold */}
+      <DestructiveActionDialog
+        isOpen={pendingRequeue !== null}
+        title="Re-queue Hold"
+        message="This will move the hold to the end of the queue. The patron will need to wait for the item again."
+        onConfirm={() => {
+          if (pendingRequeue !== null) {
+            handleRequeue(pendingRequeue)
+            setPendingRequeue(null)
+          }
+        }}
+        onCancel={() => setPendingRequeue(null)}
+      />
+
     </AdminShell>
   )
 }

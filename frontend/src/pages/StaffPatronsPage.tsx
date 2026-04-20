@@ -74,7 +74,7 @@ export default function StaffPatronsPage(): React.ReactElement {
     setStatsLoading(true)
     getPatronStatistics(token)
       .then(setPatronStats)
-      .catch(() => setPatronStats(null))
+      .catch((err) => { setPatronStats(null); toast.error(err instanceof Error ? err.message : 'Failed to load patron statistics') })
       .finally(() => setStatsLoading(false))
   }, [token])
 
@@ -138,7 +138,7 @@ export default function StaffPatronsPage(): React.ReactElement {
       perPage: 10,
     })
       .then(setActivityData)
-      .catch(() => setActivityData(null))
+      .catch((err) => { setActivityData(null); toast.error(err instanceof Error ? err.message : 'Failed to load activity data') })
       .finally(() => setActivityLoading(false))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, selectedPatron?.id, activeTab, activityPage, activityTypeFilter])
