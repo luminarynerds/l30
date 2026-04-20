@@ -286,10 +286,9 @@ export default function AccountPage(): React.ReactElement {
     setRenewingId(checkoutId)
     try {
       await renewCheckout(token, checkoutId)
-      toast.success(t('account.itemRenewedSuccessfully'))
       await fetchCheckouts()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('account.failedToRenew'))
+      throw err
     } finally {
       setRenewingId(null)
     }
