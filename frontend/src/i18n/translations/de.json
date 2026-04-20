@@ -2736,7 +2736,17 @@
       "cacheCleared": "Cache cleared"
     },
     "adminCirculationRules": {
-      "ruleDeleted": "Rule gelöscht"
+      "ruleDeleted": "Rule gelöscht",
+      "ruleAdded": "[DE] Rule added",
+      "ruleUpdated": "[DE] Rule updated",
+      "descriptionRequired": "[DE] Please enter a rule description",
+      "addRule": "[DE] Add Rule",
+      "editRule": "[DE] Edit Rule",
+      "descriptionPlaceholder": "[DE] e.g., New releases: 14-day loan, 0 renewals",
+      "active": "[DE] Active",
+      "inactive": "[DE] Inactive",
+      "cancel": "[DE] Cancel",
+      "save": "[DE] Save"
     },
     "adminCourseBulkImport": {
       "importFailed": "Import failed",
@@ -10709,5 +10719,32 @@
       "egTueThuSat": "e.g., Tue, Thu, Sat 2-5 PM",
       "suggested1020hour": "Suggested: $10-20/hour"
     }
+  },
+  "patronAccountSettings": {
+    "title": "Kontoeinstellungen",
+    "titleWithName": "Einstellungen fuer {{name}}",
+    "accountStatus": "Kontostatus",
+    "status": {
+      "active": "Aktiv",
+      "suspended": "Gesperrt",
+      "expired": "Abgelaufen"
+    },
+    "statusReadOnly": "Wird im Lebenszyklus des Nutzers verwaltet",
+    "notifications": "Benachrichtigungseinstellungen",
+    "holdsReady": "Vormerkungen abholbereit",
+    "holdsReadyDesc": "E-Mail wenn ein vorgemerktes Medium verfuegbar ist",
+    "itemsDue": "Medien bald faellig",
+    "itemsDueDesc": "Erinnerung vor dem Faelligkeitsdatum",
+    "events": "Bibliotheksveranstaltungen",
+    "eventsDesc": "Informationen zu Programmen und Veranstaltungen",
+    "privacy": "Datenschutzeinstellungen",
+    "retainHistory": "Lesehistorie aufbewahren",
+    "retainHistoryDesc": "Ausleihhistorie fuer diesen Nutzer speichern",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "saved": "Kontoeinstellungen gespeichert",
+    "failedToLoad": "Kontoeinstellungen konnten nicht geladen werden",
+    "failedToSave": "Kontoeinstellungen konnten nicht gespeichert werden",
+    "endpointNotReady": "Der Einstellungsdienst ist noch nicht verfuegbar"
   }
 }

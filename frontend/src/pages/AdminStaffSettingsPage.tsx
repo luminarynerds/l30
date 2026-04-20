@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Save, RefreshCw, Users, Building2, Lock, Calendar, GraduationCap, ChevronDown, ChevronRight, Plus, Shield , AlertTriangle } from 'lucide-react';
+import { Save, RefreshCw, Users, Building2, Lock, Calendar, GraduationCap, ChevronDown, ChevronRight, Plus, Shield, AlertTriangle, X } from 'lucide-react';
 import { AdminShell } from '../components/shells/AdminShell'
 
 const safeInt = (val: string, fallback: number) => { const n = parseInt(val); return isNaN(n) ? fallback : n; };
@@ -138,6 +138,9 @@ export default function AdminStaffSettingsPage() {
   const [expandedRole, setExpandedRole] = useState<string | null>(null);
   const [roles, setRoles] = useState<Role[]>(initialRoles);
   const [departments, setDepartments] = useState<Department[]>(initialDepartments);
+  const [showAddDept, setShowAddDept] = useState(false);
+  const [newDeptName, setNewDeptName] = useState('');
+  const [newDeptColor, setNewDeptColor] = useState('bg-blue-500');
 
   const [policies, setPolicies] = useState<StaffPolicies>({
     require_2fa: false,
@@ -182,6 +185,29 @@ export default function AdminStaffSettingsPage() {
       updated[index] = { ...updated[index]!, active: !updated[index]!.active };
       return updated;
     });
+  };
+
+  const deptColorOptions = [
+    'bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-pink-500',
+    'bg-orange-500', 'bg-cyan-500', 'bg-amber-500', 'bg-red-500',
+    'bg-teal-500', 'bg-indigo-500',
+  ];
+
+  const handleAddDepartment = () => {
+    const trimmed = newDeptName.trim();
+    if (!trimmed) {
+      toast.error('Department name is required');
+      return;
+    }
+    if (departments.some(d => d.name.toLowerCase() === trimmed.toLowerCase())) {
+      toast.error('A department with that name already exists');
+      return;
+    }
+    setDepartments(prev => [...prev, { name: trimmed, color: newDeptColor, headCount: 0, active: true }]);
+    setNewDeptName('');
+    setNewDeptColor('bg-blue-500');
+    setShowAddDept(false);
+    toast.success('Department added');
   };
 
   const handleSave = async () => {
@@ -336,13 +362,63 @@ export default function AdminStaffSettingsPage() {
               </h2>
             </div>
             <button
-              onClick={() => toast('Coming soon')}
+              onClick={() => setShowAddDept(v => !v)}
               className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors font-medium"
             >
-              <Plus className="w-4 h-4" />
-              Add Department
+              {showAddDept ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+              {showAddDept ? 'Cancel' : 'Add Department'}
             </button>
           </div>
+
+          {showAddDept && (
+            <div className="bg-earth-50 dark:bg-earth-900/50 rounded-lg p-4 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                    Department Name
+                  </label>
+                  <input
+                    type="text"
+                    value={newDeptName}
+                    onChange={(e) => setNewDeptName(e.target.value)}
+                    placeholder="e.g. Archives"
+                    className={inputClasses}
+                    onKeyDown={(e) => { if (e.key === 'Enter') handleAddDepartment(); }}
+                    autoFocus
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                    Color
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {deptColorOptions.map(c => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setNewDeptColor(c)}
+                        className={`w-7 h-7 rounded-full ${c} border-2 transition-all ${
+                          newDeptColor === c
+                            ? 'border-earth-900 dark:border-white scale-110'
+                            : 'border-transparent hover:scale-105'
+                        }`}
+                        title={c.replace('bg-', '').replace('-500', '')}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <button
+                  onClick={handleAddDepartment}
+                  className="inline-flex items-center gap-1 px-4 py-2 text-sm bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors font-medium"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Department
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="space-y-3">
             {departments.map((dept, index) => (

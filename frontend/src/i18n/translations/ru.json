@@ -2736,7 +2736,17 @@
       "cacheCleared": "Cache cleared"
     },
     "adminCirculationRules": {
-      "ruleDeleted": "Rule удалено"
+      "ruleDeleted": "Rule удалено",
+      "ruleAdded": "[RU] Rule added",
+      "ruleUpdated": "[RU] Rule updated",
+      "descriptionRequired": "[RU] Please enter a rule description",
+      "addRule": "[RU] Add Rule",
+      "editRule": "[RU] Edit Rule",
+      "descriptionPlaceholder": "[RU] e.g., New releases: 14-day loan, 0 renewals",
+      "active": "[RU] Active",
+      "inactive": "[RU] Inactive",
+      "cancel": "[RU] Cancel",
+      "save": "[RU] Save"
     },
     "adminCourseBulkImport": {
       "importFailed": "Import failed",
@@ -10709,5 +10719,32 @@
       "egTueThuSat": "e.g., Tue, Thu, Sat 2-5 PM",
       "suggested1020hour": "Suggested: $10-20/hour"
     }
+  },
+  "patronAccountSettings": {
+    "title": "Настройки аккаунта",
+    "titleWithName": "Настройки для {{name}}",
+    "accountStatus": "Статус аккаунта",
+    "status": {
+      "active": "Активен",
+      "suspended": "Приостановлен",
+      "expired": "Истёк"
+    },
+    "statusReadOnly": "Управляется в жизненном цикле пользователя",
+    "notifications": "Настройки уведомлений",
+    "holdsReady": "Брони готовы к выдаче",
+    "holdsReadyDesc": "Письмо когда забронированный материал доступен",
+    "itemsDue": "Скоро истекает срок",
+    "itemsDueDesc": "Напоминание перед датой возврата",
+    "events": "Мероприятия библиотеки",
+    "eventsDesc": "Обновления о программах и мероприятиях",
+    "privacy": "Настройки конфиденциальности",
+    "retainHistory": "Хранить историю чтения",
+    "retainHistoryDesc": "Сохранять запись о предыдущих выдачах этого пользователя",
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "saved": "Настройки аккаунта сохранены",
+    "failedToLoad": "Не удалось загрузить настройки",
+    "failedToSave": "Не удалось сохранить настройки",
+    "endpointNotReady": "Сервис настроек ещё не доступен"
   }
 }

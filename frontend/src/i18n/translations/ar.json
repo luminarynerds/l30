@@ -2736,7 +2736,17 @@
       "cacheCleared": "Cache cleared"
     },
     "adminCirculationRules": {
-      "ruleDeleted": "Rule تم الحذف"
+      "ruleDeleted": "Rule تم الحذف",
+      "ruleAdded": "[AR] Rule added",
+      "ruleUpdated": "[AR] Rule updated",
+      "descriptionRequired": "[AR] Please enter a rule description",
+      "addRule": "[AR] Add Rule",
+      "editRule": "[AR] Edit Rule",
+      "descriptionPlaceholder": "[AR] e.g., New releases: 14-day loan, 0 renewals",
+      "active": "[AR] Active",
+      "inactive": "[AR] Inactive",
+      "cancel": "[AR] Cancel",
+      "save": "[AR] Save"
     },
     "adminCourseBulkImport": {
       "importFailed": "Import failed",
@@ -10709,5 +10719,32 @@
       "egTueThuSat": "e.g., Tue, Thu, Sat 2-5 PM",
       "suggested1020hour": "Suggested: $10-20/hour"
     }
+  },
+  "patronAccountSettings": {
+    "title": "إعدادات الحساب",
+    "titleWithName": "إعدادات {{name}}",
+    "accountStatus": "حالة الحساب",
+    "status": {
+      "active": "نشط",
+      "suspended": "معلّق",
+      "expired": "منتهي الصلاحية"
+    },
+    "statusReadOnly": "يُدار في دورة حياة المستفيد",
+    "notifications": "تفضيلات الإشعارات",
+    "holdsReady": "الحجوزات جاهزة للاستلام",
+    "holdsReadyDesc": "بريد إلكتروني عند توفر مادة محجوزة",
+    "itemsDue": "مواد قارب موعد إرجاعها",
+    "itemsDueDesc": "تذكير قبل موعد الإرجاع",
+    "events": "فعاليات المكتبة",
+    "eventsDesc": "مستجدات حول البرامج والفعاليات",
+    "privacy": "إعدادات الخصوصية",
+    "retainHistory": "الاحتفاظ بسجل القراءة",
+    "retainHistoryDesc": "حفظ سجل الإعارات السابقة لهذا المستفيد",
+    "save": "حفظ التغييرات",
+    "cancel": "إلغاء",
+    "saved": "تم حفظ إعدادات الحساب",
+    "failedToLoad": "فشل تحميل إعدادات الحساب",
+    "failedToSave": "فشل حفظ إعدادات الحساب",
+    "endpointNotReady": "خدمة الإعدادات غير متاحة بعد"
   }
 }
