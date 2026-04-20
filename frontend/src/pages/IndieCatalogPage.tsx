@@ -199,13 +199,15 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
 
           {/* Actions */}
           <div className="mt-3 flex items-center gap-2">
-            <Link
-              to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
-              className="text-sm text-lsc-orange underline hover:text-lsc-orange/80"
-              aria-label={`View details for ${ebook.title}`}
-            >
-              View Details
-            </Link>
+            {!ebook.is_external && (
+              <Link
+                to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
+                className="text-sm text-lsc-orange underline hover:text-lsc-orange/80"
+                aria-label={`View details for ${ebook.title}`}
+              >
+                View Details
+              </Link>
+            )}
             <ShareButton
               resourceType="book"
               resourceId={ebook.id}
@@ -226,6 +228,14 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                 <ExternalLink className="w-3 h-3" />
                 Borrow via Metis
               </a>
+            ) : ebook.is_external ? (
+              <span
+                className="ml-auto text-xs px-2 py-1 rounded bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1"
+                title="Available on the Metis Library network"
+              >
+                <ExternalLink className="w-3 h-3" />
+                {ebook.source_label || 'From Metis Library'}
+              </span>
             ) : user && (
               <>
                 {ebook.is_preorder ? (

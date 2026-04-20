@@ -72,12 +72,15 @@ def _ns(tag: str, ns: str = ATOM_NS) -> str:
 def _numeric_id_from(entry_id: str, acquisition_url: Optional[str]) -> int:
     """Extract a stable int id for an entry.
 
-    Prefer a trailing integer in the acquisition URL (e.g. `/opds/borrow/42`),
-    then the Atom id. Fall back to a hash so the frontend (which keys by int
-    id) always has a non-colliding value.
+    Metis emits URN ids like `urn:metislib:indie_ebook:85` where the
+    trailing integer is the primary key. We also fall back to a numeric
+    segment in the acquisition URL (post-Phase-2), then to a hash so the
+    frontend always has a non-colliding integer to key by.
     """
-    for candidate in (acquisition_url or "", entry_id or ""):
-        match = re.search(r"/(\d+)(?:[/?#]|$)", candidate)
+    for candidate in (entry_id or "", acquisition_url or ""):
+        if not candidate:
+            continue
+        match = re.search(r"[:/](\d+)(?:[/?#]|$)", candidate)
         if match:
             return int(match.group(1))
     digest = hashlib.sha256((entry_id or "").encode()).digest()

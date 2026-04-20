@@ -203,6 +203,7 @@ async def _browse_via_metis_opds(
             from_our_community=False,
             source_label="From Metis Library",
             external_borrow_url=entry.acquisition_url,
+            is_external=True,
         ))
 
     total = feed.total if feed.total is not None else len(items) + (page - 1) * per_page

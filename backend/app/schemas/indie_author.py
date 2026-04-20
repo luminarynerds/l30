@@ -734,6 +734,12 @@ class IndieEbookPublicResponse(BaseModel):
     # acquisition URL instead of attempting an in-app borrow.
     external_borrow_url: Optional[str] = None
 
+    # True when this item came from an upstream OPDS feed rather than
+    # L30's own database. The frontend uses this to suppress internal
+    # borrow/waitlist/preorder controls, since the numeric id is
+    # synthesized and won't resolve against L30's indie_ebooks table.
+    is_external: bool = False
+
     class Config:
         from_attributes = True
 
