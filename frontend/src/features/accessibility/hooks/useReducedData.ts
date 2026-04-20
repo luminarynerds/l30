@@ -7,6 +7,7 @@
  * and optimizes network requests.
  */
 
+import { usePersistedState } from '@/hooks/usePersistedState'
 import { useState, useEffect, useCallback, useMemo } from 'react';
 
 /**
@@ -142,17 +143,11 @@ const STORAGE_KEY = 'a11y-reduced-data-mode';
  * {shouldLoadResource('video') && <video src={videoUrl} />}
  */
 export function useReducedData(): ReducedDataState {
-  const [manualOverride, setManualOverride] = useState<boolean | null>(null);
+  const [manualOverrideStr, setManualOverrideStr] = usePersistedState<string | null>(STORAGE_KEY, null)
+  const manualOverride = manualOverrideStr === null ? null : manualOverrideStr === 'true'
+  const setManualOverride = (val: boolean) => setManualOverrideStr(String(val))
   const [isOffline, setIsOffline] = useState(false);
   const [networkInfo, setNetworkInfo] = useState<NetworkInformation | null>(null);
-
-  // Load manual preference from storage
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored !== null) {
-      setManualOverride(stored === 'true');
-    }
-  }, []);
 
   // Monitor online/offline status
   useEffect(() => {
@@ -229,7 +224,6 @@ export function useReducedData(): ReducedDataState {
    */
   const enable = useCallback(() => {
     setManualOverride(true);
-    localStorage.setItem(STORAGE_KEY, 'true');
   }, []);
 
   /**
@@ -237,16 +231,13 @@ export function useReducedData(): ReducedDataState {
    */
   const disable = useCallback(() => {
     setManualOverride(false);
-    localStorage.setItem(STORAGE_KEY, 'false');
   }, []);
 
   /**
    * Toggle reduced data mode
    */
   const toggle = useCallback(() => {
-    const newValue = !isReducedData;
-    setManualOverride(newValue);
-    localStorage.setItem(STORAGE_KEY, String(newValue));
+    setManualOverride(!isReducedData);
   }, [isReducedData]);
 
   /**

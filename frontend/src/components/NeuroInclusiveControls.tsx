@@ -1,4 +1,3 @@
-import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import PresetSwitcher from './PresetSwitcher'
 import { DEFAULT_NEURODIVERGENT_SETTINGS } from '../lib/neurodivergent-presets'
@@ -10,31 +9,7 @@ import type { NeurodivergentSettings } from '../types/neurodivergent-settings'
  * neurodivergent-friendly presets
  */
 export default function NeuroInclusiveControls() {
-  const [settings, setSettings] = useState<NeurodivergentSettings>(() => {
-    // Load from localStorage or use defaults
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('lsc-neurodivergent-settings')
-      if (stored) {
-        try {
-          return JSON.parse(stored)
-        } catch (_err) {
-          Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
-        }
-      }
-    }
-    return DEFAULT_NEURODIVERGENT_SETTINGS
-  })
-
-  // Persist settings to localStorage whenever they change
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem('lsc-neurodivergent-settings', JSON.stringify(settings))
-      } catch (_err) {
-        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
-      }
-    }
-  }, [settings])
+  const [settings, setSettings] = useState<NeurodivergentSettings>(DEFAULT_NEURODIVERGENT_SETTINGS)
 
   // Apply settings to document when they change
   useEffect(() => {

@@ -7,6 +7,7 @@
  * step-by-step wizard. Helps users discover features they might need.
  */
 
+import { usePersistedState } from '@/hooks/usePersistedState'
 import { useState, useCallback, useEffect } from 'react';
 import FocusTrap from 'focus-trap-react';
 import type { LucideIcon } from 'lucide-react';
@@ -268,15 +269,17 @@ export function AccessibilityOnboarding({
   /**
    * Go to next step
    */
+  const [, setOnboardingComplete] = usePersistedState<boolean>('a11y-onboarding-complete', false)
+
   const handleNext = useCallback(() => {
     if (isLastStep) {
       // Mark onboarding as complete
-      localStorage.setItem('a11y-onboarding-complete', 'true');
+      setOnboardingComplete(true);
       onComplete?.();
     } else {
       setCurrentStepIndex((prev) => prev + 1);
     }
-  }, [isLastStep, onComplete]);
+  }, [isLastStep, onComplete, setOnboardingComplete]);
 
   /**
    * Go to previous step
@@ -289,9 +292,9 @@ export function AccessibilityOnboarding({
    * Skip onboarding
    */
   const handleSkip = useCallback(() => {
-    localStorage.setItem('a11y-onboarding-complete', 'true');
+    setOnboardingComplete(true);
     onSkip?.();
-  }, [onSkip]);
+  }, [onSkip, setOnboardingComplete]);
 
   // Handle Escape key
   useEffect(() => {

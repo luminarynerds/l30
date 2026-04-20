@@ -14,7 +14,9 @@ import { logger } from '@/utils/logger';
 
 const STORAGE_KEY = 'accessibility-settings';
 
-// Legacy storage keys that will be migrated
+// Legacy storage keys that will be migrated.
+// TODO: Safe to remove this migration after 2026-07-01 (90 days post-deploy).
+// By then all active users will have visited and had their settings migrated.
 const LEGACY_KEYS = {
   neurodivergent: 'neurodivergent-settings',
   calmCatalog: 'calm-catalog-settings',

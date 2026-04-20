@@ -1,17 +1,16 @@
 /**
  * API Sync Hook for Accessibility Settings
- * Handles synchronization between localStorage and backend API for authenticated users
+ * Handles synchronization between local state and backend API for authenticated users
  */
 
 import { useEffect, useCallback, useRef } from 'react';
 import type { AccessibilitySettings } from '../types/accessibility.types';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
 import { validateAndMergeSettings } from '../utils/cssApplicator';
+import { fetchApi } from '@/lib/api-client';
 import { getAccessToken } from '@/utils/tokenStore';
 import { logger } from '@/utils/logger';
-import { API_BASE as API_ROOT } from '@/api/types'
 
-const API_BASE = `${API_ROOT}`;
 const SYNC_DEBOUNCE_MS = 1000; // Wait 1s after last change before syncing
 
 interface UseAccessibilitySyncProps {
@@ -20,14 +19,35 @@ interface UseAccessibilitySyncProps {
   userId?: string;
 }
 
+/** Map API snake_case response to frontend AccessibilitySettings fields.
+ * Only maps fields with clean 1:1 correspondence (booleans).
+ * font_size, theme, and focus_mode have different value enums between systems. */
+function mapApiToSettings(data: Record<string, unknown>): Partial<AccessibilitySettings> {
+  const mapped: Partial<AccessibilitySettings> = {};
+  if (typeof data.dyslexia_font === 'boolean') mapped.dyslexiaFont = data.dyslexia_font;
+  if (typeof data.reduced_motion === 'boolean') mapped.reduceMotion = data.reduced_motion;
+  if (typeof data.high_contrast === 'boolean') mapped.highContrast = data.high_contrast;
+  return mapped;
+}
+
+/** Map frontend AccessibilitySettings to API snake_case fields.
+ * Only syncs fields with clean 1:1 correspondence (booleans). */
+function mapSettingsToApi(settings: AccessibilitySettings): Record<string, unknown> {
+  return {
+    dyslexia_font: settings.dyslexiaFont,
+    reduced_motion: settings.reduceMotion,
+    high_contrast: settings.highContrast,
+  };
+}
+
 /**
  * Hook to sync accessibility settings with backend API
  *
  * Behavior:
- * - On mount (if authenticated): Load settings from API, merge with localStorage
- * - On settings change (if authenticated): Debounced PATCH to API
- * - On logout: Keep localStorage only
- * - On login: Merge localStorage with API (API takes precedence)
+ * - On mount (if authenticated): Load settings from API, merge with current
+ * - On settings change (if authenticated): Debounced PUT to API
+ * - On logout: Keep local state only
+ * - On login: Merge local with API (API takes precedence)
  */
 export function useAccessibilitySync({
   settings,
@@ -42,36 +62,17 @@ export function useAccessibilitySync({
   /**
    * Fetch settings from API
    */
-  const fetchFromAPI = useCallback(async (): Promise<AccessibilitySettings | null> => {
+  const fetchFromAPI = useCallback(async (): Promise<Partial<AccessibilitySettings> | null> => {
     if (!userId) return null;
 
     try {
       const token = getAccessToken();
       if (!token) return null;
-      const response = await fetch(`${API_BASE}/preferences`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const data = await fetchApi<Record<string, unknown>>('/learning/preferences', { token });
 
-      if (!response.ok) {
-        if (response.status === 404) {
-          // No preferences yet, that's fine
-          return null;
-        }
-        logger.error('Failed to fetch accessibility settings:', new Error(response.statusText));
-        return null;
-      }
-
-      const data = await response.json();
-      // Defensive check - ensure we got valid data
-      if (!data || typeof data !== 'object') {
-        return null;
-      }
-      const settings = (data as { accessibility_settings?: AccessibilitySettings }).accessibility_settings;
-      // Return null if settings is not a valid object
-      if (!settings || typeof settings !== 'object') {
-        return null;
-      }
-      return settings;
+      if (!data || typeof data !== 'object') return null;
+      const mapped = mapApiToSettings(data);
+      return Object.keys(mapped).length > 0 ? mapped : null;
     } catch (error: unknown) {
       logger.error('Error fetching accessibility settings:', error);
       return null;
@@ -90,18 +91,11 @@ export function useAccessibilitySync({
     try {
       const token = getAccessToken();
       if (!token) return;
-      const response = await fetch(`${API_BASE}/preferences/accessibility`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(settingsToSave),
+      await fetchApi('/learning/preferences', {
+        method: 'PUT',
+        token,
+        body: mapSettingsToApi(settingsToSave),
       });
-
-      if (!response.ok) {
-        logger.error('Failed to save accessibility settings:', new Error(response.statusText));
-      }
     } catch (error: unknown) {
       logger.error('Error saving accessibility settings:', error);
     } finally {
@@ -110,7 +104,7 @@ export function useAccessibilitySync({
   }, [isAuthenticated]);
 
   /**
-   * On mount: Load from API and merge with localStorage
+   * On mount: Load from API and merge with current settings
    */
   useEffect(() => {
     if (!isAuthenticated || hasSyncedOnMountRef.current) return;
@@ -122,14 +116,10 @@ export function useAccessibilitySync({
 
       if (apiSettings) {
         // API settings exist - merge with defaults
-        const merged = validateAndMergeSettings(apiSettings, DEFAULT_SETTINGS);
-
-        // Store merged settings back to localStorage
-        try {
-          localStorage.setItem('accessibility-settings', JSON.stringify(merged));
-        } catch (error: unknown) {
-          logger.error('Failed to save merged settings to localStorage:', error);
-        }
+        const merged = validateAndMergeSettings(
+          { ...DEFAULT_SETTINGS, ...apiSettings } as AccessibilitySettings,
+          DEFAULT_SETTINGS
+        );
 
         // Trigger reload by dispatching custom event
         window.dispatchEvent(new CustomEvent('accessibility-settings-synced', {
@@ -203,16 +193,11 @@ export function useMergePreferencesOnLogin(
     try {
       const token = getAccessToken();
       if (!token) return;
-      const response = await fetch(`${API_BASE}/preferences`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        const apiSettings = ((data as { accessibility_settings?: AccessibilitySettings })?.accessibility_settings) || DEFAULT_SETTINGS;
-        // Prompt user to choose
-        onMergePrompt(localSettings, apiSettings);
-      }
+      const data = await fetchApi<Record<string, unknown>>('/learning/preferences', { token });
+      const apiPartial = data ? mapApiToSettings(data) : {};
+      const apiSettings = { ...DEFAULT_SETTINGS, ...apiPartial } as AccessibilitySettings;
+      // Prompt user to choose
+      onMergePrompt(localSettings, apiSettings);
     } catch (error: unknown) {
       logger.error('Error checking preferences for merge:', error);
     }
@@ -230,22 +215,11 @@ export async function saveMergedSettings(
   try {
     const token = getAccessToken();
     if (!token) return false;
-    const response = await fetch(`${API_BASE}/preferences/accessibility`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(mergedSettings),
+    await fetchApi('/learning/preferences', {
+      method: 'PUT',
+      token,
+      body: mapSettingsToApi(mergedSettings),
     });
-
-    if (!response.ok) {
-      logger.error('Failed to save merged settings', new Error(response.statusText));
-      return false;
-    }
-
-    // Update localStorage
-    localStorage.setItem('accessibility-settings', JSON.stringify(mergedSettings));
 
     return true;
   } catch (error: unknown) {

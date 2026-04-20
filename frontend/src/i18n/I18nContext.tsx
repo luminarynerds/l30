@@ -6,6 +6,8 @@
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
 import { Language, getTranslation, isRTL, loadLanguage, isLanguageLoaded, setCurrentLanguage } from './translations'
+import { fetchApi } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
 
 interface I18nContextType {
   language: Language
@@ -60,6 +62,34 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // On mount: if authenticated, fetch language_preference from API and override localStorage
+  useEffect(() => {
+    const token = getAccessToken()
+    if (!token) return
+
+    fetchApi<{ language_preference?: string | null }>('/learning/preferences', { token })
+      .then((data) => {
+        const apiLang = data?.language_preference
+        if (apiLang && isValidLanguage(apiLang) && apiLang !== language) {
+          localStorage.setItem(STORAGE_KEY, apiLang)
+          const lang = apiLang as Language
+          if (!isLanguageLoaded(lang)) {
+            loadLanguage(lang).then(() => {
+              setLanguageState(lang)
+              setRtl(isRTL(lang))
+            })
+          } else {
+            setLanguageState(lang)
+            setRtl(isRTL(lang))
+          }
+        }
+      })
+      .catch(() => {
+        // Silent fail -- localStorage value is fine as fallback
+      })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const setLanguage = useCallback((lang: Language) => {
     // Save to localStorage immediately
     if (typeof window !== 'undefined') {
@@ -69,6 +99,18 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     // Update document properties
     document.documentElement.lang = lang
     document.documentElement.dir = isRTL(lang) ? 'rtl' : 'ltr'
+
+    // If authenticated, sync to API
+    const token = getAccessToken()
+    if (token) {
+      fetchApi('/learning/preferences', {
+        method: 'PUT',
+        token,
+        body: { language_preference: lang },
+      }).catch(() => {
+        // Silent fail -- localStorage is the primary source
+      })
+    }
 
     // Load translations on demand, then switch language
     if (!isLanguageLoaded(lang)) {

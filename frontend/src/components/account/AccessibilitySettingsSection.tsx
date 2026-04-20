@@ -8,7 +8,8 @@
  * - Preset profiles for quick setup
  * - Grouped settings by need type
  */
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
+import { usePersistedState } from '@/hooks/usePersistedState'
 import {
   Eye,
   Type,
@@ -148,37 +149,9 @@ const VIEW_MODE_KEY = 'lsc-catalog-view-mode'
 const CONTENT_NOTES_KEY = 'lsc-show-content-notes'
 
 function ReadingPreferencesSection() {
-  const [preferredFormats, setPreferredFormats] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem(FORMATS_KEY)
-      return saved ? JSON.parse(saved) : []
-    } catch { return [] }
-  })
-
-  const [defaultView, setDefaultView] = useState<'grid' | 'list'>(() => {
-    try {
-      const saved = localStorage.getItem(VIEW_MODE_KEY)
-      return saved === 'grid' ? 'grid' : 'list'
-    } catch { return 'list' }
-  })
-
-  const [showContentNotes, setShowContentNotes] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(CONTENT_NOTES_KEY) !== 'false'
-    } catch { return true }
-  })
-
-  useEffect(() => {
-    try { localStorage.setItem(FORMATS_KEY, JSON.stringify(preferredFormats)) } catch {}
-  }, [preferredFormats])
-
-  useEffect(() => {
-    try { localStorage.setItem(VIEW_MODE_KEY, defaultView) } catch {}
-  }, [defaultView])
-
-  useEffect(() => {
-    try { localStorage.setItem(CONTENT_NOTES_KEY, String(showContentNotes)) } catch {}
-  }, [showContentNotes])
+  const [preferredFormats, setPreferredFormats] = usePersistedState<string[]>(FORMATS_KEY, [])
+  const [defaultView, setDefaultView] = usePersistedState<'grid' | 'list'>(VIEW_MODE_KEY, 'list')
+  const [showContentNotes, setShowContentNotes] = usePersistedState<boolean>(CONTENT_NOTES_KEY, true)
 
   const toggleFormat = (format: string) => {
     setPreferredFormats(prev =>

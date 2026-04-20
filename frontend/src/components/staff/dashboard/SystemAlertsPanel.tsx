@@ -4,34 +4,20 @@
  * Shows operational alerts sorted by severity with dismissible state.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import { AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 import { useSystemAlerts } from '@/hooks/useDashboardMetrics';
 import { useTranslation} from '@/i18n'
+import { usePersistedState } from '@/hooks/usePersistedState'
 
 const SystemAlertsPanel: React.FC = () => {
   const { t } = useTranslation()
   const { data: alertsResponse, isLoading } = useSystemAlerts();
-  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  const [dismissedList, setDismissedList] = usePersistedState<string[]>('dismissed_alerts', []);
+  const dismissed = useMemo(() => new Set(dismissedList), [dismissedList]);
 
-  // Load dismissed alerts from localStorage
-  useEffect(() => {
-    const stored = localStorage.getItem('dismissed_alerts');
-    if (stored) {
-      try {
-        setDismissed(new Set(JSON.parse(stored)));
-      } catch {
-        // Ignore parse errors
-      }
-    }
-  }, []);
-
-  // Save dismissed alerts to localStorage
   const handleDismiss = (alertId: string) => {
-    const updated = new Set(dismissed);
-    updated.add(alertId);
-    setDismissed(updated);
-    localStorage.setItem('dismissed_alerts', JSON.stringify(Array.from(updated)));
+    setDismissedList((prev) => prev.includes(alertId) ? prev : [...prev, alertId]);
   };
 
   // Filter out dismissed alerts
@@ -147,8 +133,7 @@ const SystemAlertsPanel: React.FC = () => {
           {' • '}
           <button
             onClick={() => {
-              setDismissed(new Set());
-              localStorage.removeItem('dismissed_alerts');
+              setDismissedList([]);
             }}
             className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
           >

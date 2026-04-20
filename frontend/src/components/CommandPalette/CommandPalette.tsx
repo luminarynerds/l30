@@ -16,6 +16,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { t } from '@/i18n'
+import { usePersistedState } from '@/hooks/usePersistedState'
 
 const ICON_MAP: Record<string, React.ElementType> = {
   ArrowRightLeft, Users, BookOpen, Package, BarChart3, TrendingUp,
@@ -254,25 +255,14 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
     !cmd.featureFlag || isFeatureEnabled(cmd.featureFlag as keyof OrganizationFeatures)
   )
 
-  // Get recent commands from localStorage
-  const getRecentCommands = useCallback((): string[] => {
-    try {
-      const stored = localStorage.getItem('lsc-command-palette-recent')
-      return stored ? JSON.parse(stored) : []
-    } catch {
-      return []
-    }
-  }, [])
+  // Recent commands — persisted via usePersistedState
+  const [recentCommandIds, setRecentCommandIds] = usePersistedState<string[]>('lsc-command-palette-recent', [])
+
+  const getRecentCommands = useCallback((): string[] => recentCommandIds, [recentCommandIds])
 
   const saveRecentCommand = useCallback((commandId: string) => {
-    try {
-      const recent = getRecentCommands()
-      const updated = [commandId, ...recent.filter(id => id !== commandId)].slice(0, 5)
-      localStorage.setItem('lsc-command-palette-recent', JSON.stringify(updated))
-    } catch {
-      // Ignore storage errors
-    }
-  }, [getRecentCommands])
+    setRecentCommandIds((prev) => [commandId, ...prev.filter(id => id !== commandId)].slice(0, 5))
+  }, [setRecentCommandIds])
 
   // Filter commands based on query
   const filteredCommands = query.trim()
