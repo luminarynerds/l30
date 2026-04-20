@@ -119,10 +119,21 @@ export default function SemanticSearchPage() {
 
   const [suggestions, setSuggestions] = useState<AutocompleteSuggestion[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
+  const [autocompleteLoading, setAutocompleteLoading] = useState(false)
 
   const [semanticWeight, setSemanticWeight] = useState(0.6)
   const [selectedSources, setSelectedSources] = useState<string[]>(['local', 'gutenberg', 'palace'])
   const [minSimilarity, setMinSimilarity] = useState(0.3)
+  const [filtersDirty, setFiltersDirty] = useState(false)
+
+  const DEFAULT_SEMANTIC_WEIGHT = 0.6
+  const DEFAULT_MIN_SIMILARITY = 0.3
+  const DEFAULT_SOURCES_COUNT = 3
+  const hasNonDefaultOptions =
+    semanticWeight !== DEFAULT_SEMANTIC_WEIGHT ||
+    minSimilarity !== DEFAULT_MIN_SIMILARITY ||
+    selectedSources.length !== DEFAULT_SOURCES_COUNT ||
+    gemSource !== ''
 
   const searchInputRef = useRef<HTMLDivElement>(null)
   const autocompleteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -140,6 +151,7 @@ export default function SemanticSearchPage() {
     if (value.length < 2) {
       setSuggestions([])
       setShowSuggestions(false)
+      setAutocompleteLoading(false)
       return
     }
     try {
@@ -148,6 +160,8 @@ export default function SemanticSearchPage() {
       setShowSuggestions(result.suggestions.length > 0)
     } catch {
       setSuggestions([])
+    } finally {
+      setAutocompleteLoading(false)
     }
   }, [])
 
@@ -156,6 +170,13 @@ export default function SemanticSearchPage() {
       const value = e.target.value
       setQuery(value)
       if (autocompleteTimerRef.current) clearTimeout(autocompleteTimerRef.current)
+      if (value.length >= 2) {
+        setAutocompleteLoading(true)
+        setShowSuggestions(true)
+      } else {
+        setAutocompleteLoading(false)
+        setShowSuggestions(false)
+      }
       autocompleteTimerRef.current = setTimeout(() => {
         handleAutocomplete(value)
       }, AUTOCOMPLETE_DEBOUNCE_MS)
@@ -177,6 +198,7 @@ export default function SemanticSearchPage() {
     setShowSuggestions(false)
     setError(null)
     setHasSearched(true)
+    setFiltersDirty(false)
 
     if (mode === 'hidden-gems') {
       setLoading(true)
@@ -439,10 +461,13 @@ export default function SemanticSearchPage() {
         })}
       </div>
 
-      <p className="text-sm text-earth-600 dark:text-earth-300 mb-4 flex items-center gap-2">
-        <ModeIcon className="w-4 h-4" />
-        {currentMode.description}
-      </p>
+      <div className="mb-4 px-3 py-2 bg-earth-50 dark:bg-earth-700/30 border-l-2 border-earth-300 dark:border-earth-600 rounded-r-lg flex items-center gap-2">
+        <ModeIcon className="w-4 h-4 text-earth-600 dark:text-earth-300 flex-shrink-0" />
+        <p className="text-sm text-earth-600 dark:text-earth-300">
+          <span className="font-medium text-earth-700 dark:text-earth-200">{currentMode.label}:</span>{' '}
+          {currentMode.description}
+        </p>
+      </div>
 
       <div className="relative mb-4" ref={searchInputRef}>
         <div className="flex gap-2">
@@ -519,21 +544,29 @@ export default function SemanticSearchPage() {
           <button
             onClick={() => setShowOptions(!showOptions)}
             className={clsx(
-              'px-3 py-3 rounded-xl border text-sm font-medium transition-colors',
+              'relative px-3 py-3 rounded-xl border text-sm font-medium transition-colors',
               showOptions
                 ? 'bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-200'
                 : 'bg-white dark:bg-earth-800 border-earth-200 dark:border-earth-700 text-earth-600 dark:text-earth-300 hover:border-earth-300'
             )}
             aria-expanded={showOptions}
             aria-label={t('aria.semanticSearch.toggleSearchOptions')}
+            title={hasNonDefaultOptions ? 'Search options (custom values set)' : 'Search options'}
           >
             <Settings className="w-4 h-4" />
+            {hasNonDefaultOptions && (
+              <span
+                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-500 ring-2 ring-white dark:ring-earth-800"
+                aria-hidden="true"
+              />
+            )}
           </button>
         </div>
 
         <AutocompleteDropdown
           suggestions={suggestions}
           visible={showSuggestions}
+          loading={autocompleteLoading}
           onSelect={handleSuggestionSelect}
           onClose={() => setShowSuggestions(false)}
         />
@@ -544,14 +577,25 @@ export default function SemanticSearchPage() {
           <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 flex items-center gap-2">
             <Settings className="w-4 h-4" />
             Search Options
+            {hasSearched && filtersDirty && (
+              <span className="ml-auto text-xs font-normal text-amber-700 dark:text-amber-400">
+                (re-search to apply)
+              </span>
+            )}
           </h3>
 
           {mode === 'hybrid' && (
-            <HybridWeightSlider semanticWeight={semanticWeight} onChange={setSemanticWeight} />
+            <HybridWeightSlider
+              semanticWeight={semanticWeight}
+              onChange={(v) => { setSemanticWeight(v); setFiltersDirty(true) }}
+            />
           )}
 
           {(mode === 'semantic' || mode === 'hybrid') && (
-            <CollectionFilter selected={selectedSources} onChange={setSelectedSources} />
+            <CollectionFilter
+              selected={selectedSources}
+              onChange={(v) => { setSelectedSources(v); setFiltersDirty(true) }}
+            />
           )}
 
           {mode === 'semantic' && (
@@ -565,7 +609,7 @@ export default function SemanticSearchPage() {
                 max={0.9}
                 step={0.05}
                 value={minSimilarity}
-                onChange={(e) => setMinSimilarity(parseFloat(e.target.value))}
+                onChange={(e) => { setMinSimilarity(parseFloat(e.target.value)); setFiltersDirty(true) }}
                 className="flex-1 h-1.5 accent-purple-600"
                 aria-label={t('aria.semanticSearch.minimumSimilarityThreshold')}
               />
@@ -687,13 +731,17 @@ export default function SemanticSearchPage() {
           <div className="text-center py-16 text-earth-600 dark:text-earth-300">
             <Search className="w-12 h-12 mx-auto mb-4 text-earth-300 dark:text-earth-300" />
             <p className="text-base font-medium text-earth-600 dark:text-earth-300 mb-1">
-              No results found
+              {mode === 'hidden-gems'
+                ? 'No hidden gems found for this topic'
+                : mode === 'similar-authors'
+                ? 'No similar authors found'
+                : 'No results found'}
             </p>
             <p className="text-sm mb-6">
               {mode === 'hidden-gems'
-                ? 'No hidden gems found for that subject. Try a broader term or leave it blank.'
+                ? 'Try a broader term, or leave the subject blank to see gems across all genres.'
                 : mode === 'similar-authors'
-                ? 'No similar authors found. Make sure the author name is spelled correctly.'
+                ? 'Make sure the author name is spelled correctly, or try a different author.'
                 : 'Try rephrasing your query, or switch to a different search mode.'}
             </p>
             <div className="flex items-center justify-center gap-3">
