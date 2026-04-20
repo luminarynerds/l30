@@ -17,7 +17,18 @@ import { FocusModeView } from '../components/notifications/FocusModeView'
 import { NotificationListItem } from '../components/notifications/NotificationListItem'
 import { KeyboardShortcutsHelp } from '../components/notifications/KeyboardShortcutsHelp'
 import { groupNotificationsByDate } from '../components/notifications/notifications-data'
+import ConfirmDialog from '../components/ConfirmDialog'
 import type { Notification, ViewDensity, ViewMode, TypeFilter, ReadFilter } from '../components/notifications/notifications-data'
+
+function formatRelativeTime(timestamp: number): string {
+  const seconds = Math.floor((Date.now() - timestamp) / 1000)
+  if (seconds < 10) return 'Updated just now'
+  if (seconds < 60) return `Updated ${seconds}s ago`
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `Updated ${minutes} min ago`
+  const hours = Math.floor(minutes / 60)
+  return `Updated ${hours}h ago`
+}
 
 export default function NotificationsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -33,6 +44,9 @@ export default function NotificationsPage(): React.ReactElement {
   const [totalCount, setTotalCount] = useState(0)
   const [processingIds, setProcessingIds] = useState<Set<number>>(new Set())
   const [markingAllRead, setMarkingAllRead] = useState(false)
+  const [showMarkAllConfirm, setShowMarkAllConfirm] = useState(false)
+  const [lastRefreshed, setLastRefreshed] = useState<number | null>(null)
+  const [, setRefreshTick] = useState(0)
   const perPage = 20
 
   const [viewDensity, setViewDensity] = useState<ViewDensity>(() => {
@@ -50,6 +64,12 @@ export default function NotificationsPage(): React.ReactElement {
   const [focusIndex, setFocusIndex] = useState(0)
   const [deletedNotification, setDeletedNotification] = useState<Notification | null>(null)
   const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  // Update "last refreshed" display every 30s
+  useEffect(() => {
+    const interval = setInterval(() => setRefreshTick(t => t + 1), 30000)
+    return () => clearInterval(interval)
+  }, [])
 
   useEffect(() => {
     localStorage.setItem('notifications-density', viewDensity)
@@ -86,6 +106,7 @@ export default function NotificationsPage(): React.ReactElement {
       setNotifications(data.notifications || data || [])
       setTotalPages(data.total_pages || 1)
       setTotalCount(data.total || (data.notifications || data || []).length)
+      setLastRefreshed(Date.now())
     } catch {
       toast.error(t('notifications.failedToLoadNotifications'))
       setNotifications([])
@@ -138,7 +159,7 @@ export default function NotificationsPage(): React.ReactElement {
 
       undoTimeoutRef.current = setTimeout(() => {
         setDeletedNotification(null)
-      }, 8000)
+      }, 12000)
 
       toast.success(
         <div className="flex items-center gap-2">
@@ -373,7 +394,7 @@ export default function NotificationsPage(): React.ReactElement {
                   </div>
                 </div>
                 <Button variant="primary"
-                  onClick={handleMarkAllRead}
+                  onClick={() => setShowMarkAllConfirm(true)}
                   disabled={markingAllRead}
                 >
                   {markingAllRead ? (
@@ -414,6 +435,12 @@ export default function NotificationsPage(): React.ReactElement {
           totalCount={totalCount}
           unreadCount={unreadCount}
         />
+
+        {lastRefreshed && !loading && (
+          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-3">
+            {formatRelativeTime(lastRefreshed)}
+          </p>
+        )}
 
         <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
           {loading ? (
@@ -523,6 +550,20 @@ export default function NotificationsPage(): React.ReactElement {
           Use Focus mode for a calmer, one-at-a-time view. Your preferences are saved automatically.
         </p>
       </div>
+
+      <ConfirmDialog
+        isOpen={showMarkAllConfirm}
+        title="Mark all as read"
+        message="This will mark all unread notifications as read. You won't be able to undo this."
+        confirmText="Mark all read"
+        confirmVariant="warning"
+        onConfirm={() => {
+          setShowMarkAllConfirm(false)
+          handleMarkAllRead()
+        }}
+        onCancel={() => setShowMarkAllConfirm(false)}
+        loading={markingAllRead}
+      />
     </div>
   )
 }

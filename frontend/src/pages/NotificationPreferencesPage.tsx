@@ -53,6 +53,8 @@ interface NotificationType {
   isDigest: boolean
 }
 
+const CRITICAL_NOTIFICATION_TYPES = ['hold_ready', 'hold_expiring', 'overdue_notice']
+
 const DEFAULT_NOTIFICATION_TYPES: NotificationType[] = [
   { id: 'checkout_receipt', label: 'Checkout Receipt', description: 'Email confirmation when you check out items', category: 'Circulation', channelEmail: true, channelInApp: true, channelSms: false, isDigest: false },
   { id: 'due_date_reminder', label: 'Due Date Reminder', description: 'Reminder before items are due', category: 'Circulation', channelEmail: true, channelInApp: true, channelSms: false, isDigest: false },
@@ -141,6 +143,16 @@ export default function NotificationPreferencesPage(): React.ReactElement {
   }, [isAuthenticated, loadSettings])
 
   const handleSave = async () => {
+    // Validate critical notification types have at least one channel
+    const criticalWithNoChannels = preferences.filter(
+      p => CRITICAL_NOTIFICATION_TYPES.includes(p.id) &&
+        !p.channelEmail && !p.channelInApp && !p.channelSms
+    )
+    if (criticalWithNoChannels.length > 0) {
+      toast.error('Hold and overdue notifications must have at least one channel enabled.')
+      return
+    }
+
     setSaving(true)
     try {
       await fetchApi('/notifications/preferences', {
@@ -298,7 +310,14 @@ export default function NotificationPreferencesPage(): React.ReactElement {
                   {categoryPrefs.map(pref => (
                     <div key={pref.id} className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] gap-4 px-6 py-4 border-t border-lsc-border/50 dark:border-earth-700/50 items-center">
                       <div>
-                        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{pref.label}</p>
+                        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                          {pref.label}
+                          {CRITICAL_NOTIFICATION_TYPES.includes(pref.id) && (
+                            <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-lsc-orange/10 text-lsc-orange border border-lsc-orange/20">
+                              Required
+                            </span>
+                          )}
+                        </p>
                         <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{pref.description}</p>
                       </div>
                       <label className="w-16 flex items-center justify-center cursor-pointer">
@@ -428,6 +447,13 @@ export default function NotificationPreferencesPage(): React.ReactElement {
               />
             </div>
           </div>
+        )}
+
+        {quietHoursEnabled && (
+          <p className="mt-3 pl-8 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 flex items-start gap-1.5">
+            <Info className="w-3.5 h-3.5 text-lsc-orange flex-shrink-0 mt-0.5" />
+            Urgent notifications (hold ready, overdue) are always delivered regardless of quiet hours settings.
+          </p>
         )}
       </div>
 

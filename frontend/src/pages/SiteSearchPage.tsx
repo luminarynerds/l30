@@ -14,7 +14,7 @@ export default function SiteSearchPage(): React.ReactElement {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
+  const runSearch = () => {
     if (!query) {
       setResult(null)
       return
@@ -45,6 +45,10 @@ export default function SiteSearchPage(): React.ReactElement {
       })
       .catch(() => setError('Unable to search the full site right now. Please try again.'))
       .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    runSearch()
   }, [query, page])
 
   const entityLabel: Record<string, string> = {
@@ -74,7 +78,7 @@ export default function SiteSearchPage(): React.ReactElement {
       {query && (
         <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-4">
           <p className="text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
-            Results for <span className="font-semibold text-lsc-brown dark:text-lsc-cream">“{query}”</span>
+            Results for <span className="font-semibold text-lsc-brown dark:text-lsc-cream">&quot;{query}&quot;</span>
           </p>
         </div>
       )}
@@ -86,20 +90,31 @@ export default function SiteSearchPage(): React.ReactElement {
       )}
 
       {error && (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/20 dark:text-red-300">
-          {error}
+        <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-700 dark:bg-red-900/20 dark:text-red-300 flex items-center justify-between gap-4">
+          <span>{error}</span>
+          <button
+            onClick={runSearch}
+            className="shrink-0 rounded-lg bg-red-100 dark:bg-red-800/30 px-3 py-1.5 text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800/50 transition"
+          >
+            Try Again
+          </button>
         </div>
       )}
 
       {result && !loading && (
         <div className="space-y-3">
           <p className="text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
-            {result.total_results} result{result.total_results === 1 ? '' : 's'}
+            Found {result.total_results} result{result.total_results === 1 ? '' : 's'} 
           </p>
 
           {result.results.length === 0 ? (
-            <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
-              No results found.
+            <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70 space-y-2">
+              <p>No results found. Try:</p>
+              <ul className="list-disc list-inside space-y-1">
+                <li>Check your spelling or use different keywords</li>
+                <li>Use fewer or broader search terms</li>
+                <li><Link to="/catalog" className="text-lsc-orange hover:underline">Browse the catalog</Link> directly</li>
+              </ul>
             </div>
           ) : (
             result.results.map((item) => (
