@@ -93,6 +93,7 @@ export function PatronListTable({
    
    
   const shouldVirtualizePatrons = filteredPatrons.length > 50
+  // eslint-disable-next-line react-compiler/react-compiler
   const patronVirtualizer = useVirtualizer({
     count: filteredPatrons.length,
     getScrollElement: () => patronListRef.current,
