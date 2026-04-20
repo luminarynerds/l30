@@ -617,7 +617,16 @@
     "borrowed": "Borrowed: {date}",
     "authorDashboard": "Author Dashboard",
     "authorDashboardDesc": "Manage your indie author profile, books, and earnings.",
-    "goToAuthorDashboard": "Go to Author Dashboard"
+    "goToAuthorDashboard": "Go to Author Dashboard",
+    "navMyLibrary": "مكتبتي",
+    "navCollections": "المجموعات",
+    "navAccount": "الحساب",
+    "itemsOverdue": "{{count}} متأخرة",
+    "itemsDueSoon": "{{count}} قريبة الاستحقاق",
+    "cardLabel": "بطاقة #{{num}}",
+    "ariaHoldsReady": "{{count}} حجوزات جاهزة للاستلام",
+    "ariaCheckoutsOverdue": "{{count}} إعارات متأخرة",
+    "ariaNotificationsUnread": "إشعارات غير مقروءة"
   },
   "accountSecurity": {
     "checklist": {

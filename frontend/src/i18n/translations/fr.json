@@ -640,7 +640,16 @@
     "borrowed": "Emprunté : {date}",
     "authorDashboard": "Tableau de bord auteur",
     "authorDashboardDesc": "Gérez votre profil d'auteur indépendant, vos livres et vos revenus.",
-    "goToAuthorDashboard": "Aller au tableau de bord auteur"
+    "goToAuthorDashboard": "Aller au tableau de bord auteur",
+    "navMyLibrary": "Ma Bibliothèque",
+    "navCollections": "Collections",
+    "navAccount": "Compte",
+    "itemsOverdue": "{{count}} en retard",
+    "itemsDueSoon": "{{count}} bientôt dus",
+    "cardLabel": "Carte #{{num}}",
+    "ariaHoldsReady": "{{count}} réservations prêtes",
+    "ariaCheckoutsOverdue": "{{count}} emprunts en retard",
+    "ariaNotificationsUnread": "Notifications non lues"
   },
   "accountSecurity": {
     "checklist": {

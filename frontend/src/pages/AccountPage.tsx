@@ -29,7 +29,7 @@ import {
 import {
   User, LogOut, Book, Clock,
   Loader2, Settings, Bell, Shield, History,
-  ChevronRight, Heart, List, BookMarked,
+  Heart, List, BookMarked, AlertCircle,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
@@ -442,19 +442,48 @@ export default function AccountPage(): React.ReactElement {
     return <AuthForm />
   }
 
-  const tabs = [
-    { id: 'overview' as const, label: t('account.tabOverview'), icon: User },
-    { id: 'checkouts' as const, label: t('account.tabCheckouts'), icon: Book },
-    { id: 'ebooks' as const, label: t('account.tabEbooks'), icon: BookMarked },
-    { id: 'holds' as const, label: t('account.tabHolds'), icon: Clock },
-    { id: 'favorites' as const, label: t('account.tabFavorites'), icon: Heart },
-    { id: 'lists' as const, label: t('account.tabLists'), icon: List },
-    { id: 'history' as const, label: t('account.tabHistory'), icon: History },
-    { id: 'settings' as const, label: t('account.tabSettings'), icon: Settings },
-    { id: 'notifications' as const, label: t('account.tabNotifications'), icon: Bell },
-    { id: 'security' as const, label: t('account.tabSecurity'), icon: Shield },
-    ...(user?.indie_author ? [{ id: 'author-dashboard' as const, label: t('account.tabAuthorDashboard'), icon: BookMarked }] : []),
+  const overdueCount = checkouts.filter(c => isOverdue(c.due_date)).length
+  const holdsReadyCount = holds.filter(h => h.status === 'ready').length
+  const dueSoonCount = checkouts.filter(c => {
+    const due = new Date(c.due_date)
+    const now = new Date()
+    const threeDays = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000)
+    return due > now && due <= threeDays
+  }).length
+
+  type NavItem = { id: AccountTab; label: string; icon: React.ElementType; badge?: number | undefined; alert?: boolean | undefined; dot?: boolean | undefined }
+  type NavSection = { label: string; items: NavItem[] }
+
+  const navSections: NavSection[] = [
+    {
+      label: t('account.navMyLibrary'),
+      items: [
+        { id: 'overview' as const, label: t('account.tabOverview'), icon: User },
+        { id: 'checkouts' as const, label: t('account.tabCheckouts'), icon: Book, badge: checkouts.length + indieBorrows.length || undefined, alert: overdueCount > 0 },
+        { id: 'ebooks' as const, label: t('account.tabEbooks'), icon: BookMarked, badge: indieBorrows.length || undefined },
+        { id: 'holds' as const, label: t('account.tabHolds'), icon: Clock, badge: holds.length || undefined, dot: holdsReadyCount > 0 },
+      ],
+    },
+    {
+      label: t('account.navCollections'),
+      items: [
+        { id: 'favorites' as const, label: t('account.tabFavorites'), icon: Heart, badge: favorites.length || undefined },
+        { id: 'lists' as const, label: t('account.tabLists'), icon: List, badge: lists.length || undefined },
+        { id: 'history' as const, label: t('account.tabHistory'), icon: History },
+      ],
+    },
+    {
+      label: t('account.navAccount'),
+      items: [
+        { id: 'settings' as const, label: t('account.tabSettings'), icon: Settings },
+        { id: 'notifications' as const, label: t('account.tabNotifications'), icon: Bell },
+        { id: 'security' as const, label: t('account.tabSecurity'), icon: Shield },
+        ...(user?.indie_author ? [{ id: 'author-dashboard' as const, label: t('account.tabAuthorDashboard'), icon: BookMarked }] : []),
+      ],
+    },
   ]
+
+  const initials = user ? `${(user.first_name || '')[0] || ''}${(user.last_name || '')[0] || ''}`.toUpperCase() : '?'
 
   return (
     <div className="min-h-screen bg-cream dark:bg-lsc-dark">
@@ -473,28 +502,113 @@ export default function AccountPage(): React.ReactElement {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md p-4">
-              <nav className="space-y-1">
-                {tabs.map((tab) => {
-                  const Icon = tab.icon
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
-                        activeTab === tab.id
+        {/* Mobile horizontal pill nav */}
+        <div className="lg:hidden mb-4">
+          <nav className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4" aria-label={t('account.navAccount')}>
+            {navSections.flatMap(s => s.items).map((tab) => {
+              const Icon = tab.icon
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm whitespace-nowrap flex-shrink-0 transition-colors ${
+                    isActive
+                      ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange font-semibold'
+                      : 'bg-white dark:bg-earth-800 text-lsc-dark/60 dark:text-lsc-cream/80 shadow-sm'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 flex-shrink-0" />
+                  <span>{tab.label}</span>
+                  {'badge' in tab && tab.badge != null && (
+                    <span className={`text-xs font-semibold min-w-4 h-4 px-1 rounded-full flex items-center justify-center ${
+                      'alert' in tab && tab.alert
+                        ? 'bg-red-600 text-white'
+                        : isActive
                           ? 'bg-lsc-orange text-white'
-                          : 'text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-sage/10'
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" />
-                      <span>{tab.label}</span>
-                      <ChevronRight className="w-4 h-4 ml-auto" />
-                    </button>
-                  )
-                })}
+                          : 'bg-lsc-dark/[.08] dark:bg-lsc-cream/10'
+                    }`}>
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </nav>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Desktop sidebar nav */}
+          <div className="hidden lg:block lg:col-span-1">
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden sticky top-4">
+              {/* Patron summary */}
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-3">
+                <div className="w-11 h-11 bg-lsc-orange/10 dark:bg-lsc-orange/15 rounded-xl flex items-center justify-center text-lsc-orange font-bold flex-shrink-0">
+                  {initials}
+                </div>
+                <div>
+                  <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">{user?.first_name} {user?.last_name}</p>
+                  {user?.library_card && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{t('account.cardLabel', { num: user.library_card })}</p>}
+                  {(dueSoonCount > 0 || overdueCount > 0) && (
+                    <p className="text-xs font-semibold mt-0.5 flex items-center gap-1">
+                      {overdueCount > 0 ? (
+                        <span className="text-red-600 dark:text-red-400 flex items-center gap-1">
+                          <AlertCircle className="w-3 h-3" />
+                          {t('account.itemsOverdue', { count: overdueCount })}
+                        </span>
+                      ) : (
+                        <span className="text-lsc-orange flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {t('account.itemsDueSoon', { count: dueSoonCount })}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Grouped navigation */}
+              <nav className="p-2" aria-label={t('account.navAccount')}>
+                {navSections.map((section, si) => (
+                  <div key={section.label} className={si > 0 ? 'mt-1 pt-1 border-t border-lsc-border/50 dark:border-earth-700/50' : ''}>
+                    <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-lsc-dark/40 dark:text-lsc-cream/40">
+                      {section.label}
+                    </p>
+                    {section.items.map((tab) => {
+                      const Icon = tab.icon
+                      const isActive = activeTab === tab.id
+                      return (
+                        <button
+                          key={tab.id}
+                          onClick={() => setActiveTab(tab.id)}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${
+                            isActive
+                              ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange font-semibold'
+                              : 'text-lsc-dark/60 dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                          }`}
+                        >
+                          <Icon className="w-5 h-5 flex-shrink-0" />
+                          <span className="flex-1 text-left">{tab.label}</span>
+                          {'badge' in tab && tab.badge != null && (
+                            <span className={`text-xs font-semibold min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center ${
+                              'alert' in tab && tab.alert
+                                ? 'bg-red-600 text-white'
+                                : isActive
+                                  ? 'bg-lsc-orange text-white'
+                                  : 'bg-lsc-dark/[.08] dark:bg-lsc-cream/10 text-lsc-dark/60 dark:text-lsc-cream/60'
+                            }`}>
+                              {tab.badge}
+                            </span>
+                          )}
+                          {'alert' in tab && tab.alert && <span className="w-1.5 h-1.5 rounded-full bg-red-600 flex-shrink-0" role="status" aria-label={t('account.ariaCheckoutsOverdue', { count: overdueCount })} />}
+                          {'dot' in tab && tab.dot && <span className="w-1.5 h-1.5 rounded-full bg-lsc-orange flex-shrink-0" role="status" aria-label={t('account.ariaHoldsReady', { count: holdsReadyCount })} />}
+                        </button>
+                      )
+                    })}
+                  </div>
+                ))}
               </nav>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Shield, LayoutDashboard, ArrowRightLeft, Zap, Users, DoorOpen,
@@ -424,6 +424,17 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     setExpandedId((prev) => (prev === catId ? '' : catId))
   }
 
+  // Auto-expand the category containing the active route
+  useEffect(() => {
+    for (const cat of filteredCategories) {
+      const catItems = cat.items || cat.subGroups?.flatMap(sg => sg.items) || []
+      if (catItems.some(item => isActive(item.path))) {
+        setExpandedId(cat.id)
+        return
+      }
+    }
+  }, [location.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Sub-group collapse state — persisted to localStorage
   const [collapsedSubGroups, setCollapsedSubGroups] = useState<Set<string>>(() => {
     try {
@@ -501,12 +512,12 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         isMobile
           ? 'fixed inset-0 top-0 z-50 w-72 shadow-lg'
           : collapsed
-            ? 'w-16 flex-shrink-0 hidden lg:block'
-            : 'w-64 flex-shrink-0 hidden lg:block',
+            ? 'w-16 flex-shrink-0 hidden lg:block rounded-2xl m-2'
+            : 'w-64 flex-shrink-0 hidden lg:block rounded-2xl m-2',
       )}
     >
       {/* Sidebar header */}
-      <div className="p-4 bg-earth-900 dark:bg-earth-950 text-white">
+      <div className="p-4 bg-earth-900 dark:bg-earth-950 text-white rounded-t-2xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white/10 dark:bg-white/10 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -619,7 +630,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
 
       {/* Collapse toggle — desktop only */}
       {!isMobile && onToggleCollapse && (
-        <div className="mt-auto p-2 border-t border-earth-200 dark:border-earth-700">
+        <div className="mt-auto p-2 border-t border-earth-200 dark:border-earth-700 rounded-b-2xl">
           <button
             onClick={onToggleCollapse}
             className={clsx(

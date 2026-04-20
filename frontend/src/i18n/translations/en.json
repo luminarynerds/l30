@@ -626,7 +626,16 @@
     "borrowed": "Borrowed: {date}",
     "authorDashboard": "Author Dashboard",
     "authorDashboardDesc": "Manage your indie author profile, books, and earnings.",
-    "goToAuthorDashboard": "Go to Author Dashboard"
+    "goToAuthorDashboard": "Go to Author Dashboard",
+    "navMyLibrary": "My Library",
+    "navCollections": "Collections",
+    "navAccount": "Account",
+    "itemsOverdue": "{{count}} overdue",
+    "itemsDueSoon": "{{count}} due soon",
+    "cardLabel": "Card #{{num}}",
+    "ariaHoldsReady": "{{count}} holds ready for pickup",
+    "ariaCheckoutsOverdue": "{{count}} checkouts overdue",
+    "ariaNotificationsUnread": "Unread notifications"
   },
   "accountSecurity": {
     "checklist": {

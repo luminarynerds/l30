@@ -617,7 +617,16 @@
     "borrowed": "Borrowed: {date}",
     "authorDashboard": "Author Dashboard",
     "authorDashboardDesc": "Manage your indie author profile, books, and earnings.",
-    "goToAuthorDashboard": "Go to Author Dashboard"
+    "goToAuthorDashboard": "Go to Author Dashboard",
+    "navMyLibrary": "Моя библиотека",
+    "navCollections": "Коллекции",
+    "navAccount": "Аккаунт",
+    "itemsOverdue": "{{count}} просрочено",
+    "itemsDueSoon": "{{count}} скоро к возврату",
+    "cardLabel": "Карта #{{num}}",
+    "ariaHoldsReady": "{{count}} бронирований готово к выдаче",
+    "ariaCheckoutsOverdue": "{{count}} выдач просрочено",
+    "ariaNotificationsUnread": "Непрочитанные уведомления"
   },
   "accountSecurity": {
     "checklist": {
