@@ -685,11 +685,18 @@ async def log_system_operation(
     details: Optional[dict] = None,
     reason: Optional[str] = None,
     correlation_id: Optional[str] = None,
+    staff: Optional[User] = None,
 ) -> bool:
-    """Log system-level operations (data retention runs, bulk ops, etc.)."""
+    """Log system-level operations (data retention runs, bulk ops, etc.).
+
+    ``staff`` populates ``staff_id`` / ``staff_identifier`` when a user
+    triggered the system action (e.g. manually-generated report).
+    """
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.SYSTEM.value,
         operation_type=operation_type.value,
+        staff_id=staff.id if staff else None,
+        staff_identifier=_user_identifier(staff),
         after_state=details,
         reason=reason,
         correlation_id=correlation_id,

@@ -93,6 +93,42 @@ export async function generateReport(params: GenerateReportParams): Promise<unkn
   }
 }
 
+export interface GenerateJsonReportResult {
+  data: unknown
+  cacheHit: boolean
+  bytes: number
+}
+
+/**
+ * Generate a JSON report and return both the parsed data and response metadata
+ * (cache-hit status + payload size). Used by the unified reports page so it can
+ * show "Cached / Fresh" and avoid rendering enormous payloads inline.
+ */
+export async function generateJsonReport(params: GenerateReportParams): Promise<GenerateJsonReportResult> {
+  const token = getAccessToken()
+  const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
+  const { report_type, ...queryParams } = params
+  const query = buildQueryString({ ...queryParams, format: 'json' })
+
+  const res = await fetch(`${API_BASE}/unified-reports/generate/${report_type}${query}`, {
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  })
+  if (!res.ok) {
+    let detail = `Request failed with status ${res.status}`
+    try {
+      const body = await res.json() as { detail?: string }
+      if (body?.detail) detail = body.detail
+    } catch { /* non-JSON error body */ }
+    throw new Error(detail)
+  }
+  const text = await res.text()
+  return {
+    data: text ? JSON.parse(text) : null,
+    cacheHit: res.headers.get('X-Cache-Hit') === '1',
+    bytes: new Blob([text]).size,
+  }
+}
+
 /**
  * Start async report generation and return a tracking ID.
  */
