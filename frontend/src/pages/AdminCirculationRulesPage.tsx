@@ -13,9 +13,9 @@ import {
   Info,
   Layers,
   Shield,
-  AlertTriangle,
   X } from 'lucide-react';
 import { useTranslation, t} from '@/i18n';
+import { useConfigurationSection } from '@/hooks/useConfigurationSection';
 
 const PATRON_TYPES = ['Adult', 'Juvenile', 'Teen', 'Senior'] as const;
 
@@ -73,13 +73,12 @@ interface MaterialTypeConfig {
 
 type EditingCell = { material: string; patron: string } | null;
 
-const INITIAL_DEFAULTS: DefaultRules = {
-  loanPeriodDays: 21,
-  renewalLimit: 2,
-  holdLimit: 10,
-  overdueFinePerDay: '0.25',
-  maxFine: '10.00',
-};
+interface CirculationRulesConfig extends Record<string, unknown> {
+  defaults: DefaultRules;
+  matrix: Record<string, Record<string, CellRule>>;
+  special_rules: SpecialRule[];
+  material_types: MaterialTypeConfig[];
+}
 
 function buildInitialMatrix(): Record<string, Record<string, CellRule>> {
   const matrix: Record<string, Record<string, CellRule>> = {};
@@ -104,13 +103,6 @@ function buildInitialMatrix(): Record<string, Record<string, CellRule>> {
   return matrix;
 }
 
-const INITIAL_SPECIAL_RULES: SpecialRule[] = [
-  { id: 1, description: 'New releases: 14-day loan, 0 renewals (all patron types)', active: true },
-  { id: 2, description: 'Reference materials: In-library use only', active: true },
-  { id: 3, description: 'Inter-library loans: 21-day loan, 0 renewals', active: true },
-  { id: 4, description: 'Holiday extended: +7 days during Dec 15 - Jan 5', active: false },
-];
-
 function buildInitialMaterialConfigs(): MaterialTypeConfig[] {
   return ALL_MATERIAL_TYPES.map((name) => {
     const configs: Record<string, Omit<MaterialTypeConfig, 'name'>> = {
@@ -130,28 +122,60 @@ function buildInitialMaterialConfigs(): MaterialTypeConfig[] {
   });
 }
 
+const DEFAULT_CONFIG: CirculationRulesConfig = {
+  defaults: {
+    loanPeriodDays: 21,
+    renewalLimit: 2,
+    holdLimit: 10,
+    overdueFinePerDay: '0.25',
+    maxFine: '10.00',
+  },
+  matrix: buildInitialMatrix(),
+  special_rules: [
+    { id: 1, description: 'New releases: 14-day loan, 0 renewals (all patron types)', active: true },
+    { id: 2, description: 'Reference materials: In-library use only', active: true },
+    { id: 3, description: 'Inter-library loans: 21-day loan, 0 renewals', active: true },
+    { id: 4, description: 'Holiday extended: +7 days during Dec 15 - Jan 5', active: false },
+  ],
+  material_types: buildInitialMaterialConfigs(),
+};
+
 export default function AdminCirculationRulesPage() {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { t: _t } = useTranslation();
-  const [saving, setSaving] = useState(false);
-  const [defaults, setDefaults] = useState<DefaultRules>(INITIAL_DEFAULTS);
-  const [matrix, setMatrix] = useState<Record<string, Record<string, CellRule>>>(buildInitialMatrix);
+  const {
+    value: config,
+    setField,
+    loading,
+    saving,
+    dirty,
+    save,
+    reset,
+  } = useConfigurationSection<CirculationRulesConfig>('circulation_rules', DEFAULT_CONFIG, {
+    successMessage: 'Circulation rules updated',
+    errorMessage: 'Failed to update circulation rules',
+    defaultReason: 'Admin update via circulation rules UI',
+  });
+
+  const defaults = config.defaults;
+  const matrix = config.matrix;
+  const specialRules = config.special_rules;
+  const materialConfigs = config.material_types;
+
   const [editingCell, setEditingCell] = useState<EditingCell>(null);
   const [editLoanDays, setEditLoanDays] = useState(0);
   const [editRenewalLimit, setEditRenewalLimit] = useState(0);
-  const [specialRules, setSpecialRules] = useState<SpecialRule[]>(INITIAL_SPECIAL_RULES);
-  const [materialConfigs, setMaterialConfigs] = useState<MaterialTypeConfig[]>(buildInitialMaterialConfigs);
   const [editingSpecialRuleId, setEditingSpecialRuleId] = useState<number | 'new' | null>(null);
   const [editRuleDescription, setEditRuleDescription] = useState('');
   const [editRuleActive, setEditRuleActive] = useState(true);
 
   const handleDefaultChange = (field: keyof DefaultRules, value: string) => {
     if (field === 'overdueFinePerDay' || field === 'maxFine') {
-      setDefaults({ ...defaults, [field]: value });
+      setField('defaults', { ...defaults, [field]: value });
     } else {
       const numValue = parseInt(value);
       if (!isNaN(numValue)) {
-        setDefaults({ ...defaults, [field]: numValue });
+        setField('defaults', { ...defaults, [field]: numValue });
       }
     }
   };
@@ -167,13 +191,13 @@ export default function AdminCirculationRulesPage() {
   const saveCell = () => {
     if (!editingCell) return;
     const { material, patron } = editingCell;
-    setMatrix((prev) => ({
-      ...prev,
+    setField('matrix', {
+      ...matrix,
       [material]: {
-        ...prev[material],
+        ...matrix[material],
         [patron]: { loanDays: editLoanDays, renewalLimit: editRenewalLimit },
       },
-    }));
+    });
     setEditingCell(null);
   };
 
@@ -186,27 +210,27 @@ export default function AdminCirculationRulesPage() {
   };
 
   const toggleSpecialRule = (id: number) => {
-    setSpecialRules((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, active: !r.active } : r))
+    setField('special_rules',
+      specialRules.map((r) => (r.id === id ? { ...r, active: !r.active } : r))
     );
   };
 
   const deleteSpecialRule = (id: number) => {
-    setSpecialRules((prev) => prev.filter((r) => r.id !== id));
+    setField('special_rules', specialRules.filter((r) => r.id !== id));
     toast.success(t('toast.adminCirculationRules.ruleDeleted'));
   };
 
   const toggleMaterialConfig = (index: number, field: 'holdable' | 'renewable') => {
-    setMaterialConfigs((prev) =>
-      prev.map((c, i) => (i === index ? { ...c, [field]: !c[field] } : c))
+    setField('material_types',
+      materialConfigs.map((c, i) => (i === index ? { ...c, [field]: !c[field] } : c))
     );
   };
 
   const updateMaterialConfig = (index: number, field: 'defaultLoanPeriod' | 'maxRenewals', value: string) => {
     const numValue = parseInt(value);
     if (isNaN(numValue)) return;
-    setMaterialConfigs((prev) =>
-      prev.map((c, i) => (i === index ? { ...c, [field]: numValue } : c))
+    setField('material_types',
+      materialConfigs.map((c, i) => (i === index ? { ...c, [field]: numValue } : c))
     );
   };
 
@@ -230,11 +254,11 @@ export default function AdminCirculationRulesPage() {
     }
     if (editingSpecialRuleId === 'new') {
       const nextId = specialRules.length > 0 ? Math.max(...specialRules.map((r) => r.id)) + 1 : 1;
-      setSpecialRules((prev) => [...prev, { id: nextId, description: desc, active: editRuleActive }]);
+      setField('special_rules', [...specialRules, { id: nextId, description: desc, active: editRuleActive }]);
       toast.success(t('toast.adminCirculationRules.ruleAdded'));
     } else if (editingSpecialRuleId !== null) {
-      setSpecialRules((prev) =>
-        prev.map((r) =>
+      setField('special_rules',
+        specialRules.map((r) =>
           r.id === editingSpecialRuleId ? { ...r, description: desc, active: editRuleActive } : r
         )
       );
@@ -247,23 +271,19 @@ export default function AdminCirculationRulesPage() {
     setEditingSpecialRuleId(null);
   };
 
-  const handleSave = async () => {
-    setSaving(true);
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    setSaving(false);
-    toast('Preview only — changes not saved (backend pending)');
-  };
+  if (loading) {
+    return (
+      <AdminShell title="Circulation Rules">
+        <div className="max-w-5xl mx-auto p-6 flex items-center justify-center min-h-[200px]">
+          <RefreshCw className="w-6 h-6 motion-safe:animate-spin text-yellow-600" />
+        </div>
+      </AdminShell>
+    );
+  }
 
   return (
     <AdminShell title="Circulation Rules">
     <div className="max-w-5xl mx-auto p-6 space-y-6">
-      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-4 mb-6 flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-        <div>
-          <p className="font-medium text-amber-800 dark:text-amber-200">Preview Mode</p>
-          <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">This page shows sample data. Changes are not saved. Backend integration is pending.</p>
-        </div>
-      </div>
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
@@ -674,20 +694,20 @@ export default function AdminCirculationRulesPage() {
                 </tr>
               </thead>
               <tbody>
-                {materialConfigs.map((config, index) => (
+                {materialConfigs.map((mtConfig, index) => (
                   <tr
-                    key={config.name}
+                    key={mtConfig.name}
                     className="border-b border-earth-100 dark:border-earth-700"
                   >
                     <td className="py-3 px-3 font-medium text-earth-900 dark:text-white">
-                      {config.name}
+                      {mtConfig.name}
                     </td>
                     <td className="py-2 px-3 text-center">
                       <input
                         type="number"
                         min="0"
                         max="365"
-                        value={config.defaultLoanPeriod}
+                        value={mtConfig.defaultLoanPeriod}
                         onChange={(e) =>
                           updateMaterialConfig(index, 'defaultLoanPeriod', e.target.value)
                         }
@@ -699,7 +719,7 @@ export default function AdminCirculationRulesPage() {
                         type="number"
                         min="0"
                         max="10"
-                        value={config.maxRenewals}
+                        value={mtConfig.maxRenewals}
                         onChange={(e) =>
                           updateMaterialConfig(index, 'maxRenewals', e.target.value)
                         }
@@ -709,16 +729,16 @@ export default function AdminCirculationRulesPage() {
                     <td className="py-2 px-3 text-center">
                       <button
                         type="button"
-                        role="switch" aria-checked={config.holdable} aria-label={`${config.name} holdable`} onClick={() => toggleMaterialConfig(index, 'holdable')}
+                        role="switch" aria-checked={mtConfig.holdable} aria-label={`${mtConfig.name} holdable`} onClick={() => toggleMaterialConfig(index, 'holdable')}
                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                          config.holdable
+                          mtConfig.holdable
                             ? 'bg-yellow-600'
                             : 'bg-earth-200 dark:bg-earth-700'
                         }`}
                       >
                         <span
                           className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
-                            config.holdable ? 'translate-x-6' : 'translate-x-1'
+                            mtConfig.holdable ? 'translate-x-6' : 'translate-x-1'
                           }`}
                         />
                       </button>
@@ -726,16 +746,16 @@ export default function AdminCirculationRulesPage() {
                     <td className="py-2 px-3 text-center">
                       <button
                         type="button"
-                        role="switch" aria-checked={config.renewable} aria-label={`${config.name} renewable`} onClick={() => toggleMaterialConfig(index, 'renewable')}
+                        role="switch" aria-checked={mtConfig.renewable} aria-label={`${mtConfig.name} renewable`} onClick={() => toggleMaterialConfig(index, 'renewable')}
                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                          config.renewable
+                          mtConfig.renewable
                             ? 'bg-yellow-600'
                             : 'bg-earth-200 dark:bg-earth-700'
                         }`}
                       >
                         <span
                           className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-earth-800 transition-transform ${
-                            config.renewable ? 'translate-x-6' : 'translate-x-1'
+                            mtConfig.renewable ? 'translate-x-6' : 'translate-x-1'
                           }`}
                         />
                       </button>
@@ -747,12 +767,12 @@ export default function AdminCirculationRulesPage() {
           </div>
         </div>
 
-        {/* Save Button */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
+        {/* Save / Reset Buttons */}
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 flex gap-3">
           <button
-            onClick={handleSave}
-            disabled={saving}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
+            onClick={() => save()}
+            disabled={saving || !dirty}
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
           >
             {saving ? (
               <RefreshCw className="w-5 h-5 motion-safe:animate-spin" />
@@ -761,6 +781,15 @@ export default function AdminCirculationRulesPage() {
             )}
             {saving ? 'Saving...' : 'Save Settings'}
           </button>
+          {dirty && (
+            <button
+              onClick={reset}
+              disabled={saving}
+              className="px-4 py-3 bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-500 transition-colors disabled:opacity-50 font-medium"
+            >
+              Reset
+            </button>
+          )}
         </div>
     </div>
     </AdminShell>
