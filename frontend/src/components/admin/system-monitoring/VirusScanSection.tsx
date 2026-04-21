@@ -52,7 +52,7 @@ export function VirusScanSection({ onBack }: VirusScanSectionProps) {
       onBack={onBack}
     >
       {() => (
-        <SettingsFormPage
+        <SettingsFormPage bare
           title="Virus Scanning Settings"
           icon={ShieldCheck}
           loading={loading}

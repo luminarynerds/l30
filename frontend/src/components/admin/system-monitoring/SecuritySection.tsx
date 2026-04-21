@@ -56,7 +56,7 @@ export function SecuritySection({ onBack }: SecuritySectionProps) {
       onBack={onBack}
     >
       {() => (
-        <SettingsFormPage
+        <SettingsFormPage bare
           title="Security Settings"
           icon={Shield}
           loading={loading}

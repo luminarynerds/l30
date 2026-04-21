@@ -14,6 +14,8 @@ export interface SettingsFormPageProps {
   banner?: React.ReactNode
   footer?: React.ReactNode
   children: React.ReactNode
+  /** When true, skip StaffLayout wrapper (use when embedded in another layout like AdminShell) */
+  bare?: boolean
 }
 
 export function SettingsFormPage({
@@ -27,23 +29,22 @@ export function SettingsFormPage({
   banner,
   footer,
   children,
+  bare = false,
 }: SettingsFormPageProps): React.ReactElement {
   if (loading) {
-    return (
-      <StaffLayout title={title}>
-        <div className="flex items-center justify-center h-64">
-          <RefreshCw
-            className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light"
-            aria-hidden="true"
-          />
-        </div>
-      </StaffLayout>
+    const spinner = (
+      <div className="flex items-center justify-center h-64">
+        <RefreshCw
+          className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light"
+          aria-hidden="true"
+        />
+      </div>
     )
+    return bare ? spinner : <StaffLayout title={title}>{spinner}</StaffLayout>
   }
 
-  return (
-    <StaffLayout title={title}>
-      <div className="max-w-5xl mx-auto p-6 space-y-6">
+  const content = (
+    <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3 mb-2">
           {Icon && (
             <Icon className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
@@ -80,6 +81,7 @@ export function SettingsFormPage({
           </button>
         </div>
       </div>
-    </StaffLayout>
-  )
+    )
+
+  return bare ? content : <StaffLayout title={title}>{content}</StaffLayout>
 }

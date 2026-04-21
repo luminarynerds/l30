@@ -70,7 +70,7 @@ export function StorageSection({ onBack }: StorageSectionProps) {
       onBack={onBack}
     >
       {() => (
-        <SettingsFormPage
+        <SettingsFormPage bare
           title="Storage Settings"
           icon={HardDrive}
           loading={loading}
