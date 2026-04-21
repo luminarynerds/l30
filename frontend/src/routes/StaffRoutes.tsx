@@ -101,6 +101,7 @@ const SerialIssuesPage = lazy(() => import('../pages/SerialIssuesPage'))
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
 const AdminAISettingsPage = lazy(() => import('../pages/AdminAISettingsPage'))
+const AdminComplianceDashboardPage = lazy(() => import("../pages/AdminComplianceDashboardPage"))
 const AdminAboutUsPage = lazy(() => import('../pages/AdminAboutUsPage'))
 const AdminOrganizationFeaturesPage = lazy(() => import('../pages/AdminOrganizationFeaturesPage'))
 const AdminPersonalizationConfigPage = lazy(() => import('../pages/AdminPersonalizationConfigPage'))
@@ -135,11 +136,6 @@ const ReadingBundleDistributionPage = lazy(() => import('../pages/ReadingBundleD
 const AnalyticsDashboardPage = lazy(() => import('../pages/AnalyticsDashboardPage'))
 const AdminSharingAnalyticsPage = lazy(() => import('../pages/AdminSharingAnalyticsPage'))
 const AdminLegalPage = lazy(() => import('../pages/AdminLegalPage'))
-const UnifiedComplianceAuditPage = lazy(() => import('../pages/UnifiedComplianceAuditPage'))
-const AdminCIPACompliancePage = lazy(() => import('../pages/AdminCIPACompliancePage'))
-const AdminStateCompliancePage = lazy(() => import('../pages/AdminStateCompliancePage'))
-const AdminLawEnforcementPage = lazy(() => import('../pages/AdminLawEnforcementPage'))
-const AdminPublicRecordsPage = lazy(() => import('../pages/AdminPublicRecordsPage'))
 const AdminSMSSettingsPage = lazy(() => import('../pages/AdminSMSSettingsPage'))
 const AdminMetaTagsPage = lazy(() => import('../pages/AdminMetaTagsPage'))
 const AdminSocialSharingPage = lazy(() => import('../pages/AdminSocialSharingPage'))
@@ -156,7 +152,6 @@ const BoardTreasurerDashboardPage = lazy(() => import('../pages/BoardTreasurerDa
 const StrategicAnalyticsPage = lazy(() => import('../pages/StrategicAnalyticsPage'))
 const AdminAudiobooksPage = lazy(() => import('../pages/AdminAudiobooksPage'))
 const JourneyAnalyticsDashboard = lazy(() => import('../pages/JourneyAnalyticsDashboard'))
-const AdminBanTrackerPage = lazy(() => import('../pages/AdminBanTrackerPage'))
 const AdminSettingsHubPage = lazy(() => import("../pages/AdminSettingsHubPage"))
 const AdminSchedulerSettingsPage = lazy(() => import('../pages/AdminSchedulerSettingsPage'))
 const AdminSecuritySettingsPage = lazy(() => import('../pages/AdminSecuritySettingsPage'))
@@ -331,12 +326,13 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/analytics/sharing" element={<Auth><AdminSharingAnalyticsPage /></Auth>} />
       <Route path="admin/analytics/journeys" element={<RequireFeature feature="outreach_enabled"><Auth><JourneyAnalyticsDashboard /></Auth></RequireFeature>} />
       <Route path="admin/legal" element={<RequireFeature feature="legal_services_enabled"><Auth><AdminLegalPage /></Auth></RequireFeature>} />
-      <Route path="admin/unified-compliance" element={<RequireFeature feature="compliance_enabled"><AdminAuth><UnifiedComplianceAuditPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/cipa" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminCIPACompliancePage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/state-compliance" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminStateCompliancePage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/law-enforcement" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminLawEnforcementPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/ban-tracker" element={<RequireFeature feature="banned_books_tracking_enabled"><AdminAuth><AdminBanTrackerPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/public-records" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminPublicRecordsPage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/compliance" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminComplianceDashboardPage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/unified-compliance" element={<Navigate to="/staff/admin/compliance#audit" replace />} />
+      <Route path="admin/cipa" element={<Navigate to="/staff/admin/compliance#cipa" replace />} />
+      <Route path="admin/state-compliance" element={<Navigate to="/staff/admin/compliance#state" replace />} />
+      <Route path="admin/law-enforcement" element={<Navigate to="/staff/admin/compliance#law-enforcement" replace />} />
+      <Route path="admin/ban-tracker" element={<Navigate to="/staff/admin/compliance#ban-tracker" replace />} />
+      <Route path="admin/public-records" element={<Navigate to="/staff/admin/compliance#public-records" replace />} />
       <Route path="admin/sms" element={<AdminAuth><AdminSMSSettingsPage /></AdminAuth>} />
       <Route path="admin/meta-tags" element={<AdminAuth><AdminMetaTagsPage /></AdminAuth>} />
       <Route path="admin/social-sharing" element={<AdminAuth><AdminSocialSharingPage /></AdminAuth>} />

@@ -1,4 +1,5 @@
 import { lazy } from 'react'
+const AdminComplianceDashboardPage = lazy(() => import("../pages/AdminComplianceDashboardPage"))
 import { Routes, Route, Navigate } from 'react-router-dom'
 import RequireAuth from '../components/RequireAuth'
 import RequireFeature from '../components/RequireFeature'
@@ -38,11 +39,6 @@ const ReadingBundleDistributionPage = lazy(() => import('../pages/ReadingBundleD
 const AnalyticsDashboardPage = lazy(() => import('../pages/AnalyticsDashboardPage'))
 const AdminSharingAnalyticsPage = lazy(() => import('../pages/AdminSharingAnalyticsPage'))
 const AdminLegalPage = lazy(() => import('../pages/AdminLegalPage'))
-const UnifiedComplianceAuditPage = lazy(() => import('../pages/UnifiedComplianceAuditPage'))
-const AdminCIPACompliancePage = lazy(() => import('../pages/AdminCIPACompliancePage'))
-const AdminStateCompliancePage = lazy(() => import('../pages/AdminStateCompliancePage'))
-const AdminLawEnforcementPage = lazy(() => import('../pages/AdminLawEnforcementPage'))
-const AdminPublicRecordsPage = lazy(() => import('../pages/AdminPublicRecordsPage'))
 const AdminSMSSettingsPage = lazy(() => import('../pages/AdminSMSSettingsPage'))
 const AdminMetaTagsPage = lazy(() => import('../pages/AdminMetaTagsPage'))
 const AdminSocialSharingPage = lazy(() => import('../pages/AdminSocialSharingPage'))
@@ -61,7 +57,6 @@ const AdminAudiobooksPage = lazy(() => import('../pages/AdminAudiobooksPage'))
 const ReleasesManagementPage = lazy(() => import('../pages/ReleasesManagementPage'))
 const JourneyAnalyticsDashboard = lazy(() => import('../pages/JourneyAnalyticsDashboard'))
 const AttendanceTrackingPage = lazy(() => import('../pages/AttendanceTrackingPage'))
-const AdminBanTrackerPage = lazy(() => import('../pages/AdminBanTrackerPage'))
 const AdminSettingsHubPage = lazy(() => import("../pages/AdminSettingsHubPage"))
 const AdminSchedulerSettingsPage = lazy(() => import('../pages/AdminSchedulerSettingsPage'))
 const AdminSecuritySettingsPage = lazy(() => import('../pages/AdminSecuritySettingsPage'))
@@ -134,12 +129,13 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="analytics/sharing" element={<StaffAuth><AdminSharingAnalyticsPage /></StaffAuth>} />
       <Route path="analytics/journeys" element={<RequireFeature feature="outreach_enabled"><StaffAuth><JourneyAnalyticsDashboard /></StaffAuth></RequireFeature>} />
       <Route path="legal" element={<StaffAuth><AdminLegalPage /></StaffAuth>} />
-      <Route path="unified-compliance" element={<AdminAuth><UnifiedComplianceAuditPage /></AdminAuth>} />
-      <Route path="cipa" element={<AdminAuth><AdminCIPACompliancePage /></AdminAuth>} />
-      <Route path="state-compliance" element={<AdminAuth><AdminStateCompliancePage /></AdminAuth>} />
-      <Route path="law-enforcement" element={<AdminAuth><AdminLawEnforcementPage /></AdminAuth>} />
-      <Route path="ban-tracker" element={<AdminAuth><AdminBanTrackerPage /></AdminAuth>} />
-      <Route path="public-records" element={<AdminAuth><AdminPublicRecordsPage /></AdminAuth>} />
+      <Route path="compliance" element={<RequireFeature feature="compliance_enabled"><AdminAuth><AdminComplianceDashboardPage /></AdminAuth></RequireFeature>} />
+      <Route path="unified-compliance" element={<Navigate to="/staff/admin/compliance#audit" replace />} />
+      <Route path="cipa" element={<Navigate to="/staff/admin/compliance#cipa" replace />} />
+      <Route path="state-compliance" element={<Navigate to="/staff/admin/compliance#state" replace />} />
+      <Route path="law-enforcement" element={<Navigate to="/staff/admin/compliance#law-enforcement" replace />} />
+      <Route path="ban-tracker" element={<Navigate to="/staff/admin/compliance#ban-tracker" replace />} />
+      <Route path="public-records" element={<Navigate to="/staff/admin/compliance#public-records" replace />} />
       <Route path="sms" element={<AdminAuth><AdminSMSSettingsPage /></AdminAuth>} />
       <Route path="meta-tags" element={<AdminAuth><AdminMetaTagsPage /></AdminAuth>} />
       <Route path="social-sharing" element={<AdminAuth><AdminSocialSharingPage /></AdminAuth>} />
