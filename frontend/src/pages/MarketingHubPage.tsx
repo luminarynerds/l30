@@ -28,6 +28,7 @@ import {
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { StaffLayout } from '@/components/staff/StaffLayout'
 
 type TabId = 'create' | 'history' | 'campaigns' | 'analytics'
 
@@ -62,8 +63,8 @@ export default function MarketingHubPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
-      <div className="max-w-7xl mx-auto px-4">
+    <StaffLayout title="Marketing Hub">
+      <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
@@ -105,7 +106,7 @@ export default function MarketingHubPage(): React.ReactElement {
         {activeTab === 'campaigns' && <CampaignsLinkTab />}
         {activeTab === 'analytics' && <AnalyticsLinkTab />}
       </div>
-    </div>
+    </StaffLayout>
   )
 }
 

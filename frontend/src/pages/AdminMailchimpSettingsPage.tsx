@@ -9,7 +9,6 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
-import { AdminShell } from '../components/shells'
 
 interface MailchimpConfig extends Record<string, unknown> {
   mailchimp_api_key: string
@@ -45,7 +44,6 @@ export default function AdminMailchimpSettingsPage() {
     })
 
   return (
-    <AdminShell title="Mailchimp Settings">
       <SettingsFormPage
         title="Email Marketing Settings"
         icon={Mail}
@@ -139,6 +137,5 @@ export default function AdminMailchimpSettingsPage() {
           </SettingsGrid>
         </SettingsCard>
       </SettingsFormPage>
-    </AdminShell>
   )
 }

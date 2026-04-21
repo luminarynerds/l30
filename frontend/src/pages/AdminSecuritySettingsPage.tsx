@@ -9,7 +9,6 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
-import { AdminShell } from '../components/shells/AdminShell'
 
 interface SecurityConfig extends Record<string, unknown> {
   access_token_expire_minutes: number
@@ -42,7 +41,6 @@ export default function AdminSecuritySettingsPage() {
   )
 
   return (
-      <AdminShell title="Security Settings">
     <SettingsFormPage
       title="Security Settings"
       icon={Shield}
@@ -152,7 +150,5 @@ export default function AdminSecuritySettingsPage() {
         </div>
       </SettingsCard>
     </SettingsFormPage>
-  
-      </AdminShell>
     )
 }

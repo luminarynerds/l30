@@ -10,7 +10,6 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
-import { AdminShell } from '../components/shells'
 
 interface VirusScanConfig extends Record<string, unknown> {
   virus_scan_enabled: boolean
@@ -38,7 +37,6 @@ export default function AdminVirusScanSettingsPage() {
     })
 
   return (
-    <AdminShell title="Virus Scan Settings">
       <SettingsFormPage
         title="Virus Scanning Settings"
         icon={ShieldCheck}
@@ -101,6 +99,5 @@ export default function AdminVirusScanSettingsPage() {
           </SettingsGrid>
         </SettingsCard>
       </SettingsFormPage>
-    </AdminShell>
   )
 }
