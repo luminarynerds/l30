@@ -103,15 +103,10 @@ const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
 const AdminAISettingsPage = lazy(() => import('../pages/AdminAISettingsPage'))
 const AdminComplianceDashboardPage = lazy(() => import("../pages/AdminComplianceDashboardPage"))
 const AdminAboutUsPage = lazy(() => import('../pages/AdminAboutUsPage'))
-const AdminOrganizationFeaturesPage = lazy(() => import('../pages/AdminOrganizationFeaturesPage'))
 const AdminPersonalizationConfigPage = lazy(() => import('../pages/AdminPersonalizationConfigPage'))
-const AdminEmailNotificationConfigPage = lazy(() => import('../pages/AdminEmailNotificationConfigPage'))
-const AdminFinancialConfigPage = lazy(() => import('../pages/AdminFinancialConfigPage'))
-const AdminSiteSettingsPage = lazy(() => import('../pages/AdminSiteSettingsPage'))
 const AdminUsersPage = lazy(() => import('../pages/AdminUsersPage'))
 const AdminBetaInvitesPage = lazy(() => import('../pages/AdminBetaInvitesPage'))
 const EventManagementPage = lazy(() => import('../pages/EventManagementPage'))
-const EventMarketingDashboard = lazy(() => import('../components/EventMarketingDashboard'))
 const AdminLearningPathsPage = lazy(() => import('../pages/AdminLearningPathsPage'))
 const AdminLearningPathFormPage = lazy(() => import('../pages/AdminLearningPathFormPage'))
 const AdminCoursesPage = lazy(() => import('../pages/AdminCoursesPage'))
@@ -136,15 +131,9 @@ const ReadingBundleDistributionPage = lazy(() => import('../pages/ReadingBundleD
 const AnalyticsDashboardPage = lazy(() => import('../pages/AnalyticsDashboardPage'))
 const AdminSharingAnalyticsPage = lazy(() => import('../pages/AdminSharingAnalyticsPage'))
 const AdminLegalPage = lazy(() => import('../pages/AdminLegalPage'))
-const AdminSMSSettingsPage = lazy(() => import('../pages/AdminSMSSettingsPage'))
 const AdminMetaTagsPage = lazy(() => import('../pages/AdminMetaTagsPage'))
 const AdminSocialSharingPage = lazy(() => import('../pages/AdminSocialSharingPage'))
 const AdminEDISettingsPage = lazy(() => import('../pages/AdminEDISettingsPage'))
-const AdminSystemLimitsPage = lazy(() => import('../pages/AdminSystemLimitsPage'))
-const AdminAPIStatusPage = lazy(() => import('../pages/AdminAPIStatusPage'))
-const AdminSystemHealthPage = lazy(() => import('../pages/AdminSystemHealthPage'))
-const AdminMonitoringPage = lazy(() => import('../pages/AdminMonitoringPage'))
-const AdminCacheMetricsPage = lazy(() => import('../pages/AdminCacheMetricsPage'))
 const AdminLinkHealthPage = lazy(() => import('../pages/AdminLinkHealthPage'))
 const ConsortiumManagementPage = lazy(() => import('../pages/ConsortiumManagementPage'))
 const TreasurerDashboardPage = lazy(() => import('../pages/TreasurerDashboardPage'))
@@ -153,21 +142,12 @@ const StrategicAnalyticsPage = lazy(() => import('../pages/StrategicAnalyticsPag
 const AdminAudiobooksPage = lazy(() => import('../pages/AdminAudiobooksPage'))
 const JourneyAnalyticsDashboard = lazy(() => import('../pages/JourneyAnalyticsDashboard'))
 const AdminSettingsHubPage = lazy(() => import("../pages/AdminSettingsHubPage"))
-const AdminSchedulerSettingsPage = lazy(() => import('../pages/AdminSchedulerSettingsPage'))
-const AdminSecuritySettingsPage = lazy(() => import('../pages/AdminSecuritySettingsPage'))
 const AdminSIP2SettingsPage = lazy(() => import('../pages/AdminSIP2SettingsPage'))
 const AdminHomeDeliverySettingsPage = lazy(() => import('../pages/AdminHomeDeliverySettingsPage'))
-const AdminMailchimpSettingsPage = lazy(() => import('../pages/AdminMailchimpSettingsPage'))
-const AdminVirusScanSettingsPage = lazy(() => import('../pages/AdminVirusScanSettingsPage'))
 const AdminSearchEngineSettingsPage = lazy(() => import('../pages/AdminSearchEngineSettingsPage'))
-const AdminStorageSettingsPage = lazy(() => import('../pages/AdminStorageSettingsPage'))
 const AdminZ3950SettingsPage = lazy(() => import("../pages/AdminZ3950SettingsPage"))
 const AdminMigrationWizardPage = lazy(() => import('../pages/AdminMigrationWizardPage'))
 const MigrationProjectPage = lazy(() => import('../pages/MigrationProjectPage'))
-const AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPage'))
-const AdminPatronSettingsPage = lazy(() => import('../pages/AdminPatronSettingsPage'))
-const AdminStaffSettingsPage = lazy(() => import('../pages/AdminStaffSettingsPage'))
-const AdminCirculationRulesPage = lazy(() => import('../pages/AdminCirculationRulesPage'))
 const ParentOnboardingDashboardPage = lazy(() => import('../pages/ParentOnboardingDashboardPage'))
 const ParentOnboardingSessionPage = lazy(() => import('../pages/ParentOnboardingSessionPage'))
 const ChildcarePage = lazy(() => import('../pages/ChildcarePage'))
@@ -176,6 +156,10 @@ const ParentConnectionGroupsPage = lazy(() => import('../pages/ParentConnectionG
 const ParentResourcesPage = lazy(() => import('../pages/ParentResourcesPage'))
 const StaffTransitPage = lazy(() => import('../pages/StaffTransitPage'))
 const AdminComputersPage = lazy(() => import('../pages/AdminComputersPage'))
+const AdminSystemDashboardPage = lazy(() => import('../pages/AdminSystemDashboardPage'))
+const AdminOutreachDashboardPage = lazy(() => import('../pages/AdminOutreachDashboardPage'))
+const AdminCirculationPolicyDashboardPage = lazy(() => import('../pages/AdminCirculationPolicyDashboardPage'))
+const AdminLibraryConfigDashboardPage = lazy(() => import('../pages/AdminLibraryConfigDashboardPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['staff', 'admin', 'director']}>{children}</RequireAuth>
@@ -284,15 +268,19 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
       <Route path="admin/dashboard" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
       <Route path="admin/settings" element={<AdminAuth><AdminSettingsHubPage /></AdminAuth>} />
+      <Route path="admin/system" element={<AdminAuth><AdminSystemDashboardPage /></AdminAuth>} />
+      <Route path="admin/outreach" element={<Auth><AdminOutreachDashboardPage /></Auth>} />
+      <Route path="admin/circulation-policy" element={<AdminAuth><AdminCirculationPolicyDashboardPage /></AdminAuth>} />
+      <Route path="admin/library-config" element={<AdminAuth><AdminLibraryConfigDashboardPage /></AdminAuth>} />
       <Route path="admin/ai" element={<RequireFeature feature="ai_tools_enabled"><Auth><AdminAISettingsPage /></Auth></RequireFeature>} />
       <Route path="admin/ai/agents" element={<Navigate to="/staff/admin/ai#agents" replace />} />
       <Route path="admin/ai/training" element={<Navigate to="/staff/admin/ai#training" replace />} />
       <Route path="admin/about" element={<Auth><AdminAboutUsPage /></Auth>} />
-      <Route path="admin/features" element={<AdminAuth><AdminOrganizationFeaturesPage /></AdminAuth>} />
+      <Route path="admin/features" element={<Navigate to="/staff/admin/library-config#features" replace />} />
       <Route path="admin/personalization" element={<AdminAuth><AdminPersonalizationConfigPage /></AdminAuth>} />
-      <Route path="admin/email-notifications" element={<RequireFeature feature="email_notifications_enabled"><AdminAuth><AdminEmailNotificationConfigPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/financial-config" element={<AdminAuth><AdminFinancialConfigPage /></AdminAuth>} />
-      <Route path="admin/site-settings" element={<AdminAuth><AdminSiteSettingsPage /></AdminAuth>} />
+      <Route path="admin/email-notifications" element={<Navigate to="/staff/admin/outreach#email" replace />} />
+      <Route path="admin/financial-config" element={<Navigate to="/staff/admin/circulation-policy#financial" replace />} />
+      <Route path="admin/site-settings" element={<Navigate to="/staff/admin/library-config#site-settings" replace />} />
       <Route path="admin/learning-paths" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminLearningPathsPage /></Auth></RequireFeature>} />
       <Route path="admin/learning-paths/new" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminLearningPathFormPage /></Auth></RequireFeature>} />
       <Route path="admin/learning-paths/:id/edit" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminLearningPathFormPage /></Auth></RequireFeature>} />
@@ -307,7 +295,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/users" element={<AdminAuth><AdminUsersPage /></AdminAuth>} />
       <Route path="admin/beta-invites" element={<AdminAuth><AdminBetaInvitesPage /></AdminAuth>} />
       <Route path="admin/events" element={<RequireFeature feature="events_enabled"><Auth><EventManagementPage /></Auth></RequireFeature>} />
-      <Route path="admin/event-marketing" element={<RequireFeature feature="events_enabled"><Auth><EventMarketingDashboard /></Auth></RequireFeature>} />
+      <Route path="admin/event-marketing" element={<Navigate to="/staff/admin/outreach#event-marketing" replace />} />
       <Route path="admin/board" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardManagementPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/board/public-comments" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardPublicCommentsAdminPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/staff" element={<AdminAuth><StaffManagementPage /></AdminAuth>} />
@@ -333,21 +321,21 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/law-enforcement" element={<Navigate to="/staff/admin/compliance#law-enforcement" replace />} />
       <Route path="admin/ban-tracker" element={<Navigate to="/staff/admin/compliance#ban-tracker" replace />} />
       <Route path="admin/public-records" element={<Navigate to="/staff/admin/compliance#public-records" replace />} />
-      <Route path="admin/sms" element={<AdminAuth><AdminSMSSettingsPage /></AdminAuth>} />
+      <Route path="admin/sms" element={<Navigate to="/staff/admin/outreach#sms" replace />} />
       <Route path="admin/meta-tags" element={<AdminAuth><AdminMetaTagsPage /></AdminAuth>} />
       <Route path="admin/social-sharing" element={<AdminAuth><AdminSocialSharingPage /></AdminAuth>} />
       <Route path="admin/edi" element={<RequireFeature feature="acquisition_enabled"><AdminAuth><AdminEDISettingsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/recommendations" element={<Navigate to="/staff/admin/ai#recommendations" replace />} />
       <Route path="admin/semantic-search" element={<Navigate to="/staff/admin/ai#search" replace />} />
-      <Route path="admin/system-limits" element={<AdminAuth><AdminSystemLimitsPage /></AdminAuth>} />
-      <Route path="admin/material-costs" element={<AdminAuth><AdminMaterialCostsPage /></AdminAuth>} />
-      <Route path="admin/patron-settings" element={<RequireFeature feature="advanced_settings_preview"><AdminAuth><AdminPatronSettingsPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/staff-settings" element={<RequireFeature feature="advanced_settings_preview"><AdminAuth><AdminStaffSettingsPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/circulation-rules" element={<RequireFeature feature="advanced_settings_preview"><AdminAuth><AdminCirculationRulesPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/api-status" element={<AdminAuth><AdminAPIStatusPage /></AdminAuth>} />
-      <Route path="admin/system-health" element={<AdminAuth><AdminSystemHealthPage /></AdminAuth>} />
-      <Route path="admin/monitoring" element={<AdminAuth><AdminMonitoringPage /></AdminAuth>} />
-      <Route path="admin/cache" element={<AdminAuth><AdminCacheMetricsPage /></AdminAuth>} />
+      <Route path="admin/system-limits" element={<Navigate to="/staff/admin/circulation-policy#limits" replace />} />
+      <Route path="admin/material-costs" element={<Navigate to="/staff/admin/circulation-policy#material-costs" replace />} />
+      <Route path="admin/patron-settings" element={<Navigate to="/staff/admin/circulation-policy#patron-settings" replace />} />
+      <Route path="admin/staff-settings" element={<Navigate to="/staff/admin/circulation-policy#staff-settings" replace />} />
+      <Route path="admin/circulation-rules" element={<Navigate to="/staff/admin/circulation-policy#circulation-rules" replace />} />
+      <Route path="admin/api-status" element={<Navigate to="/staff/admin/system#api-status" replace />} />
+      <Route path="admin/system-health" element={<Navigate to="/staff/admin/system#health" replace />} />
+      <Route path="admin/monitoring" element={<Navigate to="/staff/admin/system#monitoring" replace />} />
+      <Route path="admin/cache" element={<Navigate to="/staff/admin/system#cache" replace />} />
       <Route path="admin/link-health" element={<AdminAuth><AdminLinkHealthPage /></AdminAuth>} />
       <Route path="admin/consortium" element={<RequireFeature feature="outreach_enabled"><AdminAuth><ConsortiumManagementPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/treasurer" element={<RequireFeature feature="financial_reports_enabled"><RequireAuth requiredRoles={['admin', 'staff']}><TreasurerDashboardPage /></RequireAuth></RequireFeature>} />
@@ -359,15 +347,15 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/serials/issues" element={<RequireFeature feature="serials_enabled"><Auth><SerialIssuesPage /></Auth></RequireFeature>} />
       <Route path="admin/releases" element={<RequireFeature feature="acquisition_enabled"><Auth><ReleasesManagementPage /></Auth></RequireFeature>} />
       <Route path="admin/attendance" element={<RequireFeature feature="events_enabled"><Auth><AttendanceTrackingPage /></Auth></RequireFeature>} />
-      <Route path="admin/scheduler" element={<RequireFeature feature="staff_scheduling_enabled"><AdminAuth><AdminSchedulerSettingsPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/security" element={<AdminAuth><AdminSecuritySettingsPage /></AdminAuth>} />
+      <Route path="admin/scheduler" element={<Navigate to="/staff/admin/system#scheduler" replace />} />
+      <Route path="admin/security" element={<Navigate to="/staff/admin/system#security" replace />} />
       <Route path="admin/sip2" element={<RequireFeature feature="sip2_rfid_enabled"><AdminAuth><AdminSIP2SettingsPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/z3950" element={<AdminAuth><AdminZ3950SettingsPage /></AdminAuth>} />
       <Route path="admin/home-delivery-settings" element={<RequireFeature feature="home_delivery_enabled"><AdminAuth><AdminHomeDeliverySettingsPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/email-marketing" element={<RequireFeature feature="marketing_enabled"><AdminAuth><AdminMailchimpSettingsPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/virus-scan" element={<AdminAuth><AdminVirusScanSettingsPage /></AdminAuth>} />
+      <Route path="admin/email-marketing" element={<Navigate to="/staff/admin/outreach#email-marketing" replace />} />
+      <Route path="admin/virus-scan" element={<Navigate to="/staff/admin/system#virus-scan" replace />} />
       <Route path="admin/search-engine" element={<AdminAuth><AdminSearchEngineSettingsPage /></AdminAuth>} />
-      <Route path="admin/storage" element={<AdminAuth><AdminStorageSettingsPage /></AdminAuth>} />
+      <Route path="admin/storage" element={<Navigate to="/staff/admin/system#storage" replace />} />
       <Route path="admin/amas" element={<RequireFeature feature="ama_enabled"><Auth><StaffAmasPage /></Auth></RequireFeature>} />
       <Route path="admin/book-clubs" element={<RequireFeature feature="book_clubs_enabled"><Auth><StaffBookClubsPage /></Auth></RequireFeature>} />
       <Route path="storytime" element={<RequireFeature feature="storytime_enabled"><Auth><StaffStorytimePage /></Auth></RequireFeature>} />
