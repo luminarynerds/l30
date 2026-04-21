@@ -2,7 +2,7 @@ import { Book, Clock, DollarSign, AlertCircle, Loader2, RefreshCw, BookMarked, B
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
 import type { Checkout, Hold } from '../../services/api'
-import type { EbookBorrow } from '@/api/domains/content/indie-api'
+import type { EbookBorrow } from '@/api/indie-catalog-api'
 import type { MyEventRegistration, FinesSummary } from '../../services/api'
 
 const GENRE_LABELS: Record<string, string> = {

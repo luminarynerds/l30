@@ -8,6 +8,7 @@ import {
   type AmaSession,
   type AmaSessionStatus,
 } from '@/api/domains/content/ama-api'
+import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
 import { CreateAmaSessionModal } from '../components/staff/CreateAmaSessionModal'
 import { t } from '@/i18n'
@@ -77,7 +78,7 @@ function SessionRow({ session, onDelete, onTransition, onEdit }: {
           )}
           {session.status === 'live' && (
             <button
-              onClick={() => onTransition(session.id, 'archived')}
+              onClick={() => onTransition(session.id, 'grace_period')}
               className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500"
               title="End Session"
               aria-label={t('aria.staffAmas.endLiveSession')}
@@ -115,7 +116,7 @@ export default function StaffAmasPage(): React.ReactElement {
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteAmaSession(id),
     onMutate: async (deletedId) => {
-      await queryClient.cancelQueries({ queryKey: ['staff-ama-sessions'] })
+      await queryClient.cancelQueries({ queryKey: ['staff-ama-sessions', statusFilter] })
       const queryKey = ['staff-ama-sessions', statusFilter]
       const previous = queryClient.getQueryData<{ items: AmaSession[] }>(queryKey)
       if (previous) {
@@ -133,6 +134,7 @@ export default function StaffAmasPage(): React.ReactElement {
       if (context?.previous) {
         queryClient.setQueryData(context.queryKey, context.previous)
       }
+      toast.error('Failed to delete session')
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['staff-ama-sessions'] })
@@ -143,6 +145,9 @@ export default function StaffAmasPage(): React.ReactElement {
     mutationFn: ({ id, status }: { id: number; status: string }) =>
       transitionAmaSessionStatus(id, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff-ama-sessions'] }),
+    onError: () => {
+      toast.error('Failed to update session status')
+    },
   })
 
   const sessions = data?.items ?? []

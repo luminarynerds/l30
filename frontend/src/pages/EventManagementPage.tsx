@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -19,23 +18,11 @@ export default function EventManagementPage(): React.ReactElement {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<Event | null>(null)
   const [filterMode, setFilterMode] = useState<'all' | 'upcoming' | 'past'>('all')
   const [searchQuery, setSearchQuery] = useState('')
-
-  if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('eventManagement.staffOrAdminAccessRequired')}</p>
-        </div>
-      </div>
-    )
-  }
-
   const { data: eventsData, isLoading } = useQuery({
     queryKey: ['admin-events', filterMode, searchQuery],
     queryFn: () => {
-      const filters: Record<string, unknown> = { per_page: 100 }
+      // Intentional high limit; full pagination TBD
+      const filters: Record<string, unknown> = { per_page: 500 }
       if (filterMode === 'upcoming') filters.upcoming = true
       else if (filterMode === 'past') filters.upcoming = false
       if (searchQuery) filters.search = searchQuery
@@ -95,6 +82,18 @@ export default function EventManagementPage(): React.ReactElement {
     },
   })
 
+
+  if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('eventManagement.staffOrAdminAccessRequired')}</p>
+        </div>
+      </div>
+    )
+  }
   const handleCreateEvent = async (formData: EventFormData) => {
     const eventData: EventCreate = {
       title: formData.title,
@@ -193,6 +192,7 @@ export default function EventManagementPage(): React.ReactElement {
             <div className="flex gap-2">
               <button
                 onClick={() => setFilterMode('all')}
+                aria-pressed={filterMode === 'all'}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'all'
                     ? 'bg-lsc-orange text-white'
@@ -203,6 +203,7 @@ export default function EventManagementPage(): React.ReactElement {
               </button>
               <button
                 onClick={() => setFilterMode('upcoming')}
+                aria-pressed={filterMode === 'upcoming'}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'upcoming'
                     ? 'bg-lsc-orange text-white'
@@ -213,6 +214,7 @@ export default function EventManagementPage(): React.ReactElement {
               </button>
               <button
                 onClick={() => setFilterMode('past')}
+                aria-pressed={filterMode === 'past'}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'past'
                     ? 'bg-lsc-orange text-white'

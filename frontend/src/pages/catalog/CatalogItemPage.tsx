@@ -6,7 +6,7 @@ import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
-import { borrowEbookByCatalogItem } from '@/api/domains/content/indie-api'
+import { borrowEbookByCatalogItem } from '@/api/indie-catalog-api'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 
 import { useReadingStatus } from '@/hooks/useReadingStatus'

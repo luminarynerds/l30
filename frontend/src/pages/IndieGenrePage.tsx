@@ -24,7 +24,7 @@ import {
   getRssFeedUrl,
   type BookCard as BookCardType,
   type ContentRating,
-} from '@/api/indie-api'
+} from '@/api/indie-catalog-api'
 import { t } from '@/i18n'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; description: string; color: string }> = {

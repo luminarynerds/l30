@@ -72,12 +72,10 @@ export default function BookClubDiscussionPage(): React.ReactElement {
 
             {/* Chat Input */}
             <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700">
+              <p className="text-sm text-gray-500 italic mb-2">Live discussion coming soon</p>
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
-                  if (newMessage.trim()) {
-                    setNewMessage('')
-                  }
                 }}
                 className="flex gap-2"
               >
@@ -88,10 +86,11 @@ export default function BookClubDiscussionPage(): React.ReactElement {
                   placeholder={t('placeholder.bookClubDiscussion.typeAMessage')}
                   className="flex-1 px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                   maxLength={500}
+                  disabled
                 />
                 <button
                   type="submit"
-                  disabled={!newMessage.trim()}
+                  disabled
                   className="p-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
                   aria-label={t('aria.bookClubDiscussion.sendMessage')}
                 >

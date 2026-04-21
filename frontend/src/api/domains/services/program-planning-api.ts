@@ -245,19 +245,19 @@ export async function getTemplate(templateId: number): Promise<ProgramTemplate> 
   return fetchApi(`${BASE}/templates/${templateId}`)
 }
 
-export async function createTemplate(data: Partial<ProgramTemplate>): Promise<ProgramTemplate> {
-  return fetchApi(`${BASE}/templates`, { method: 'POST', body: data })
+export async function createTemplate(data: Partial<ProgramTemplate>, token?: string): Promise<ProgramTemplate> {
+  return fetchApi(`${BASE}/templates`, { method: 'POST', body: data, token })
 }
 
-export async function updateTemplate(templateId: number, data: Partial<ProgramTemplate>): Promise<ProgramTemplate> {
-  return fetchApi(`${BASE}/templates/${templateId}`, { method: 'PATCH', body: data })
+export async function updateTemplate(templateId: number, data: Partial<ProgramTemplate>, token?: string): Promise<ProgramTemplate> {
+  return fetchApi(`${BASE}/templates/${templateId}`, { method: 'PATCH', body: data, token })
 }
 
-export async function deleteTemplate(templateId: number): Promise<void> {
-  return fetchApi(`${BASE}/templates/${templateId}`, { method: 'DELETE', skipJsonParse: true })
+export async function deleteTemplate(templateId: number, token?: string): Promise<void> {
+  return fetchApi(`${BASE}/templates/${templateId}`, { method: 'DELETE', skipJsonParse: true, token })
 }
 
-export async function createTemplateFromProgram(programId: number, templateName: string): Promise<ProgramTemplate> {
+export async function createTemplateFromProgram(programId: number, templateName: string, token?: string): Promise<ProgramTemplate> {
   return fetchApi(`${BASE}/templates/from-program/${programId}?template_name=${encodeURIComponent(templateName)}`, { method: 'POST' })
 }
 

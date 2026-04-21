@@ -58,7 +58,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
   const { data: achievements, isLoading: loadingAchievements } = useQuery({
     queryKey: ['reading', 'achievements'],
     queryFn: getReadingAchievements,
-    enabled: activeTab === 'achievements',
+    enabled: !!user && activeTab === 'achievements',
   })
 
   const { data: community, isLoading: loadingCommunity } = useQuery({
@@ -89,8 +89,10 @@ export default function ReadingGamificationPage(): React.ReactElement {
 
   const handleLogSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    const minutes = parseInt(logMinutes, 10)
+    if (isNaN(minutes) || minutes < 1) return
     logMutation.mutate({
-      minutes: parseInt(logMinutes),
+      minutes,
       ...(logBookTitle ? { book_title: logBookTitle } : {}),
       ...(logNotes ? { notes: logNotes } : {}),
     })
@@ -140,7 +142,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
         )}
 
         {/* Tabs */}
-        <div className="flex justify-center gap-2 mb-8">
+        <div className="flex justify-center gap-2 mb-8" role="tablist">
           {[
             { id: 'overview' as const, label: 'My Stats', icon: TrendingUp },
             { id: 'leaderboard' as const, label: 'Leaderboard', icon: Trophy },
@@ -149,6 +151,8 @@ export default function ReadingGamificationPage(): React.ReactElement {
           ].map((tab) => (
             <button
               key={tab.id}
+              role="tab"
+              aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                 activeTab === tab.id
@@ -164,7 +168,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
 
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <>
+          <div role="tabpanel">
             {loadingStats ? (
               <div className="flex items-center justify-center h-64">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
@@ -266,12 +270,12 @@ export default function ReadingGamificationPage(): React.ReactElement {
                 <p className="text-earth-600 dark:text-earth-300">{t('readingGamification.logInToSeeYour')}</p>
               </div>
             )}
-          </>
+          </div>
         )}
 
         {/* Leaderboard Tab */}
         {activeTab === 'leaderboard' && (
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700">
+          <div role="tabpanel" className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700">
             <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Top Readers</h3>
               <select
@@ -295,7 +299,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
               <div className="divide-y divide-earth-200 dark:divide-earth-700">
                 {leaderboard?.map((entry, index) => (
                   <div
-                    key={`${entry.rank}-${entry.display_name}`}
+                    key={entry.rank}
                     className="p-4 flex items-center gap-4"
                   >
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
@@ -326,7 +330,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
 
         {/* Achievements Tab */}
         {activeTab === 'achievements' && (
-          <>
+          <div role="tabpanel">
             {loadingAchievements ? (
               <div className="flex items-center justify-center h-64">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
@@ -366,12 +370,12 @@ export default function ReadingGamificationPage(): React.ReactElement {
                 ))}
               </div>
             )}
-          </>
+          </div>
         )}
 
         {/* Community Tab */}
         {activeTab === 'community' && (
-          <>
+          <div role="tabpanel">
             {loadingCommunity ? (
               <div className="flex items-center justify-center h-64">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
@@ -411,12 +415,17 @@ export default function ReadingGamificationPage(): React.ReactElement {
                 </div>
               </div>
             ) : null}
-          </>
+          </div>
         )}
 
         {/* Log Reading Modal */}
         {showLogModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div
+            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+            role="dialog"
+            aria-modal="true"
+            onKeyDown={(e) => { if (e.key === 'Escape') setShowLogModal(false) }}
+          >
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-md w-full">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700">
                 <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Log Reading Time</h3>
@@ -453,23 +462,23 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
+                <div className="pt-2 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowLogModal(false)}
+                    className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={logMutation.isPending || !logMinutes}
+                    className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  >
+                    {logMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Log Reading'}
+                  </button>
+                </div>
               </form>
-              <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowLogModal(false)}
-                  className="px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-earth-700 dark:text-earth-300"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleLogSubmit}
-                  disabled={logMutation.isPending || !logMinutes}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
-                >
-                  {logMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Log Reading'}
-                </button>
-              </div>
             </div>
           </div>
         )}

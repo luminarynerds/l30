@@ -10,7 +10,7 @@
     "booksRemoved": "Books removed due to a challenge",
     "branchComingSoon": "Visit our branches page for locations and hours.",
     "builtForEveryone": "Built for Everyone",
-    "builtForEveryoneSub": "Not an add-on. Not an afterthought. The foundation.",
+    "builtForEveryoneSub": "Accessibility is built in from the start.",
     "communityShaped": "Community-Shaped",
     "communityShapedText": "Listening sessions informed every decision, from how our AI talks to what biases we test for.",
     "contactUs": "Contact Us",
@@ -43,7 +43,7 @@
     "ourLocations": "Our Locations",
     "ourPosition": "Our position",
     "ourPositionText": "Every person has the right to choose what they read, and the right not to read something. No one has the right to make that choice for someone else. We curate our collection thoughtfully (that's our job), but we don't remove materials because they make some people uncomfortable. Discomfort and harm are different things.",
-    "pageSubtitle": "Not a museum for books. A platform for people.",
+    "pageSubtitle": "Figure it out, make it work, help everyone.",
     "pageTitle": "The Most Useful Place in Town",
     "palace1": "Built by LYRASIS, a nonprofit library cooperative",
     "palace2": "No per-circulation fees, no platform lock-in",
@@ -80,8 +80,8 @@
       "cardHolders": "Card Holders",
       "totalItems": "Total Items"
     },
-    "storyParagraph1": "In 1952, a group of book lovers pooled their personal collections and opened in a donated storefront with 500 books. Seventy years later, we've become something they never imagined — a place where you can borrow a laptop, consult a lawyer, fix your bike, learn to weld, get your taxes done, print a resume, record a podcast, and yes, still check out a book. But we never lost the spirit of that first lending library: figure it out, make it work, help everyone.",
-    "storyParagraph2": "Today we're a living room for democracy, a launchpad for people building new lives, a quiet refuge for minds that work differently, and a workshop where teenagers discover what they're capable of. We're also honest about what we're still figuring out.",
+    "storyParagraph1": "In 1952, a group of book lovers pooled their personal collections and opened in a donated storefront with 500 books. Seventy years later, we’ve become something they never imagined. You can borrow a laptop, consult a lawyer, fix your bike, learn to weld, get your taxes done, print a resume, record a podcast, and yes, still check out a book. The spirit of that first lending library never went anywhere: figure it out, make it work, help everyone.",
+    "storyParagraph2": "Today we’re the place where people come to figure things out. A place where every brain can find what it needs, where teenagers discover what they’re capable of, and where newcomers start building a life. We’re also still figuring some things out ourselves.",
     "testimonial1Name": "Eleanor Chen, 74",
     "testimonial1Text": "\"I used to be afraid of computers. Now I come in three times a week. She helped me find books about my mother's village in Taiwan, books I didn't even know existed. And she never makes me feel slow.\"",
     "testimonial2Name": "Marcus Williams, Parent",
@@ -89,7 +89,7 @@
     "theProblem": "The Problem",
     "theProcess": "The process",
     "thisIsYourLibrary": "This Is Your Library",
-    "thisIsYourLibrarySub": "Stop by. Bring a question. Bring a project. Bring nothing at all. We're here.",
+    "thisIsYourLibrarySub": "Stop by with a question, a project, or nothing at all. We’re here.",
     "timeline": {
       "1952": {
         "description": "Opens in a donated storefront on Main Street with 500 books and volunteer staff.",
@@ -108,8 +108,8 @@
         "title": "Pandemic Pivot"
       },
       "2026": {
-        "description": "Tool lending, legal clinics, workforce development, maker spaces, and community-built AI go live. The library becomes the most useful building in town.",
-        "title": "The Platform"
+        "description": "Tool lending, legal clinics, workforce development, maker spaces, and community-built AI tools launch. We keep growing.",
+        "title": "Today"
       }
     },
     "transitionNote": "This transition is complete. We're now running entirely on open platforms we control. Our digital collection lives on infrastructure that answers to libraries instead of shareholders.",
@@ -123,7 +123,7 @@
     "whatWeWorryAbout": "What we worry about",
     "whatWeWorryAboutText": "Is it perfect? No. We worry about over-reliance on tools our small team has to maintain. We worry that future budget pressures could turn \"staff have more time\" into \"we need fewer staff.\" We worry about the biases we haven't found yet. We publish our scorecard not because we're proud of every number, but because accountability requires sunlight. We'd rather you see where we fall short than trust us blindly.",
     "whyBuiltOwnTools": "Why We Built Our Own Tools",
-    "whyBuiltOwnToolsSub": "And why we're honest about what they can't do",
+    "whyBuiltOwnToolsSub": "And what they can’t do",
     "whyIndieAuthors": "Why indie authors?",
     "whyIndieAuthorsText": "The Big Five publishers set the terms that make digital lending so expensive. Independent authors, on the other hand, are often thrilled to work with libraries directly. We can negotiate fair prices, get files we truly own, and introduce our patrons to voices they won't find on bestseller lists. It's better for authors (who get a real partnership instead of pennies from Amazon), better for patrons (who get a more diverse catalog), and better for our budget. Every submission goes through automated quality checks and staff review before it reaches the catalog, so the collection stays curated without gatekeeping based on viewpoint or genre.",
     "whyPalaceProject": "Why Palace Project?",
@@ -131,9 +131,9 @@
     "opensInADonatedStorefront": "Opens in a donated storefront on Main Street with 500 books and volunteer staff.",
     "movesIntoOurCurrentBuilding": "Moves into our current building on Oak Street, with room to grow.",
     "curbsidePickupVirtualStoryTimes": "Curbside pickup, virtual story times, and WiFi hotspot lending keep us connected.",
-    "toolLendingLegalClinicsWorkforce": "Tool lending, legal clinics, workforce development, maker spaces, and community-built AI go live. The library becomes the most useful building in town.",
+    "toolLendingLegalClinicsWorkforce": "Tool lending, legal clinics, workforce development, maker spaces, and community-built AI tools launch. We keep growing.",
     "theMostUsefulPlaceIn": "The Most Useful Place in Town",
-    "notAMuseumForBooks": "Not a museum for books. A platform for people.",
+    "notAMuseumForBooks": "Figure it out, make it work, help everyone.",
     "theProblemWithTheOld": "The problem with the old model",
     "whatWeReDoingInstead": "What we're doing instead",
     "partneringDirectlyWithIndependentAuthors": "Partnering directly with independent authors and small presses",
@@ -164,13 +164,15 @@
     "branchInformationComingSoon": "Visit our branches page for locations and hours.",
     "aboutTheLibrary": "About the Library",
     "directorNote": "A Note From the Director",
-    "directorNoteParagraph1": "I started this library because I believe the tools we build should belong to the communities that use them. When we looked at how digital lending works today — the licensing fees, the restrictions, the corporate gatekeeping — we decided to build our own path. Every piece of software that runs this library is ours. Every ebook in our indie collection goes directly to the author. Every dollar stays in the community.",
-    "directorNoteParagraph2": "We're small. We're scrappy. And we're proving that a library can own its digital future without a six-figure vendor contract. If you're a librarian, an author, or just someone who believes public knowledge matters — we'd love to hear from you.",
-    "whatsNext": "What's Next",
-    "roadmapQ2": "5 pilot libraries using MetisLib",
-    "roadmapQ3": "First author payout report published",
-    "roadmapQ4": "50+ indie authors, 1,000+ ebook titles",
-    "roadmap2027": "Open-source release of library tools"
+    "directorNoteParagraph1": "If you've been here, you already know what this place is. Kids sprawled on the floor with picture books. Regulars saving their favorite chair by the window. Somebody's grandma asking about interlibrary loan for the third time this week (we love her). What started as a shared table and a handful of donated books became this -- a place that belongs to you.",
+    "directorNoteParagraph2": "We’re small, and we like it that way. That means we can say yes to the programs our community actually needs, move fast when something isn’t working, and put every dollar toward the people who walk through our doors.",
+    "whatsNext": "Coming Up",
+    "roadmapQ2": "Summer reading program launch with local business partners",
+    "roadmapQ3": "Expanded after-school programming and teen maker space",
+    "roadmapQ4": "Community oral history project with longtime residents",
+    "roadmap2027": "Accessibility improvements and outdoor reading garden",
+    "enablePresets": "Turn on a preset in your account settings",
+    "sectionNavLabel": "Page sections"
   },
   "aboutUs": {
     "available": "Available",

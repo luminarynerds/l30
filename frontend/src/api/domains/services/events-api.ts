@@ -258,8 +258,10 @@ export async function registerForEvent(eventId: number, data: RegistrationCreate
 
 export async function cancelRegistration(eventId: number, registrationId: number, patronEmail: string): Promise<void> {
   try {
-    await fetchApi<void>(`/events/${eventId}/register/${registrationId}?patron_email=${encodeURIComponent(patronEmail)}`, {
+    await fetchApi<void>(`/events/${eventId}/register/${registrationId}`, {
       method: 'DELETE',
+      body: JSON.stringify({ patron_email: patronEmail }),
+      headers: { 'Content-Type': 'application/json' },
       skipJsonParse: true,
     })
   } catch {

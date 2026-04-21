@@ -38,7 +38,7 @@ import {
   getDiscoveryPage,
   type IndieEbookPublic,
   type ContentRating,
-} from '@/api/indie-api'
+} from '@/api/indie-catalog-api'
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
 import StaffPicksSection from '@/components/indie/StaffPicksSection'
 import NewThisWeekSection from '@/components/indie/NewThisWeekSection'

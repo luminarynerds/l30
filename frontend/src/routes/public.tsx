@@ -40,11 +40,8 @@ const ReleaseRadarPage = lazy(() => import('../pages/ReleaseRadarPage'))
 const StrategicPlanPage = lazy(() => import('../pages/StrategicPlanPage'))
 const AskLibrarianPage = lazy(() => import('../pages/AskLibrarianPage'))
 const YouthPage = lazy(() => import('../pages/YouthPage'))
-const IndieAuthorRegisterPage = lazy(() => import('../pages/IndieAuthorRegisterPage'))
 const IndieAuthorProfilePage = lazy(() => import('../pages/IndieAuthorProfilePage'))
 const IndieAuthorBrowsePage = lazy(() => import('../pages/IndieAuthorBrowsePage'))
-const IndieAuthorEditProfilePage = lazy(() => import('../pages/IndieAuthorEditProfilePage'))
-const IndieBookFormPage = lazy(() => import('../pages/IndieBookFormPage'))
 const AnnouncementsPage = lazy(() => import('../pages/AnnouncementsPage'))
 const NotificationsPage = lazy(() => import('../pages/NotificationsPage'))
 const KnowledgeBasePage = lazy(() => import('../pages/KnowledgeBasePage'))
@@ -282,12 +279,6 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="guides/placing-holds" element={<PlacingHoldsGuide />} />
       <Route path="get-started" element={<GetStartedPage />} />
       <Route path="new-patron" element={<Navigate to="/get-started" replace />} />
-      <Route path="indie-authors/register" element={withFeature('indie_platform_enabled', <IndieAuthorRegisterPage />)} />
-      <Route path="indie/author/edit" element={withFeature('indie_platform_enabled', withAuth(<IndieAuthorEditProfilePage />))} />
-      <Route path="indie/author/register" element={withFeature('indie_platform_enabled', <IndieAuthorRegisterPage />)} />
-      <Route path="indie-authors/books/new" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
-      <Route path="indie/book/new" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
-      <Route path="indie/book/edit/:id" element={withFeature('indie_platform_enabled', withAuth(<IndieBookFormPage />))} />
       <Route path="indie/author/browse" element={withFeature('indie_platform_enabled', <IndieAuthorBrowsePage />)} />
       <Route path="indie/author/:slug" element={withFeature('indie_platform_enabled', <IndieAuthorProfilePage />)} />
       {/* interlibrary-loan and shift-swap use StaffLayout and live in publicStaffShellRoutes (below) */}

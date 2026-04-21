@@ -32,14 +32,14 @@ import {
   getAuthorEmbedUrl,
   type BookCard,
   type ContentRating,
-} from '@/api/indie-api'
+} from '@/api/indie-catalog-api'
 import {
   followAuthor,
   unfollowAuthor,
   getFollowStatus,
   getFollowerCount,
   getAuthorUpdates,
-} from '@/api/domains/content/indie-engagement-api'
+} from '@/api/indie-engagement-api'
 import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
 import { t } from '@/i18n'
 

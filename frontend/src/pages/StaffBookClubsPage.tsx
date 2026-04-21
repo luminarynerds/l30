@@ -32,7 +32,7 @@ const STATUS_COLORS: Record<string, string> = {
 function ClubRow({ club, onEdit }: { club: BookClub; onEdit: (club: BookClub) => void }) {
   const memberCount = club.members?.length ?? 0
   const nextMeeting = club.meetings
-    ?.filter(m => m.status !== 'completed')
+    ?.filter(m => m.status !== 'completed' && m.status !== 'cancelled')
     .sort((a, b) => a.meeting_date.localeCompare(b.meeting_date))[0]
 
   return (

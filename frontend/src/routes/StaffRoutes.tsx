@@ -29,15 +29,6 @@ const StreamingReportsPage = lazy(() => import('../pages/StreamingReportsPage'))
 const StaffPanicAlertsPage = lazy(() => import('../pages/StaffPanicAlertsPage'))
 const StaffMedicalEmergencyPage = lazy(() => import('../pages/StaffMedicalEmergencyPage'))
 const StaffKnowledgeBase = lazy(() => import('../pages/StaffKnowledgeBase'))
-const StaffIndieReviewPage = lazy(() => import('../pages/StaffIndieReviewPage'))
-const AdminIndieSettingsPage = lazy(() => import('../pages/AdminIndieSettingsPage'))
-const AdminIndieAuthorsPage = lazy(() => import('../pages/AdminIndieAuthorsPage'))
-const AdminIndieContentPage = lazy(() => import('../pages/AdminIndieContentPage'))
-const AdminIndieAnalyticsPage = lazy(() => import('../pages/AdminIndieAnalyticsPage'))
-const AdminIndieAuditPage = lazy(() => import("../pages/AdminIndieAuditPage"))
-const AdminIndieCardsPage = lazy(() => import('../pages/AdminIndieCardsPage'))
-const AdminIndieFinancialsPage = lazy(() => import('../pages/AdminIndieFinancialsPage'))
-const AdminIndieCurationPage = lazy(() => import("../pages/AdminIndieCurationPage"))
 const StaffMakerspacePage = lazy(() => import('../pages/StaffMakerspacePage'))
 const StaffLostDamagedPage = lazy(() => import('../pages/StaffLostDamagedPage'))
 const StaffPicksPage = lazy(() => import('../pages/StaffPicksPage'))
@@ -93,14 +84,7 @@ const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanP
 const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
 const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagementPage'))
 const StaffReferenceChatPage = lazy(() => import('../pages/StaffReferenceChatPage'))
-const StaffDmcaReviewPage = lazy(() => import('../pages/StaffDmcaReviewPage'))
-const StaffVerificationReviewPage = lazy(() => import('../pages/StaffVerificationReviewPage'))
-const StaffDownloadMonitorPage = lazy(() => import('../pages/StaffDownloadMonitorPage'))
-const StaffAuthorApplicationsPage = lazy(() => import('../pages/StaffAuthorApplicationsPage'))
 const UnifiedReportsPage = lazy(() => import('../pages/UnifiedReportsPage'))
-const StaffEditorialManagerPage = lazy(() => import('../pages/StaffEditorialManagerPage'))
-const StaffIndiePlatformSettingsPage = lazy(() => import('../pages/StaffIndiePlatformSettingsPage'))
-const StaffAuthorUpdatesQueuePage = lazy(() => import('../pages/StaffAuthorUpdatesQueuePage'))
 const StaffHomepageManagerPage = lazy(() => import('../pages/StaffHomepageManagerPage'))
 const StaffAmasPage = lazy(() => import('../pages/StaffAmasPage'))
 const StaffBookClubsPage = lazy(() => import('../pages/StaffBookClubsPage'))
@@ -239,22 +223,6 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="panic-alerts" element={<RequireFeature feature="emergency_services_enabled"><Auth><StaffPanicAlertsPage /></Auth></RequireFeature>} />
       <Route path="medical-emergency" element={<RequireFeature feature="emergency_services_enabled"><Auth><StaffMedicalEmergencyPage /></Auth></RequireFeature>} />
       <Route path="knowledge-base" element={<Auth><StaffKnowledgeBase /></Auth>} />
-      <Route path="indie-review" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffIndieReviewPage /></Auth></RequireFeature>} />
-      <Route path="indie-settings" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieSettingsPage /></Auth></RequireFeature>} />
-      <Route path="indie-authors" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieAuthorsPage /></Auth></RequireFeature>} />
-      <Route path="indie-content" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieContentPage /></Auth></RequireFeature>} />
-      <Route path="indie-analytics" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieAnalyticsPage /></Auth></RequireFeature>} />
-      <Route path="indie-audit" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieAuditPage /></Auth></RequireFeature>} />
-      <Route path="indie-cards" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieCardsPage /></Auth></RequireFeature>} />
-      <Route path="indie-financials" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieFinancialsPage /></Auth></RequireFeature>} />
-      <Route path="indie-dmca" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffDmcaReviewPage /></Auth></RequireFeature>} />
-      <Route path="indie-verification" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffVerificationReviewPage /></Auth></RequireFeature>} />
-      <Route path="indie-downloads" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffDownloadMonitorPage /></Auth></RequireFeature>} />
-      <Route path="indie-curation" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieCurationPage /></Auth></RequireFeature>} />
-      <Route path="indie-editorial" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffEditorialManagerPage /></Auth></RequireFeature>} />
-      <Route path="indie-platform-settings" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffIndiePlatformSettingsPage /></Auth></RequireFeature>} />
-      <Route path="indie-updates-queue" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffAuthorUpdatesQueuePage /></Auth></RequireFeature>} />
-      <Route path="author-applications" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffAuthorApplicationsPage /></Auth></RequireFeature>} />
       <Route path="makerspace" element={<RequireFeature feature="makerspace_enabled"><Auth><StaffMakerspacePage /></Auth></RequireFeature>} />
       <Route path="lost-damaged" element={<Auth><StaffLostDamagedPage /></Auth>} />
       <Route path="picks" element={<Auth><StaffPicksPage /></Auth>} />
