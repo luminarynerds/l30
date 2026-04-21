@@ -1,8 +1,7 @@
-import { useState, useEffect, useCallback } from "react"
-import { useNavigate } from "react-router-dom"
-import { useAuth } from "../contexts/AuthContext"
+import { useState, useEffect, useCallback } from 'react'
+import { useAuth } from '@/contexts/AuthContext'
 import { API_BASE } from '@/api/types'
-import { AdminShell } from '../components/shells/AdminShell'
+import { SectionShell } from '../ai-settings/SectionShell'
 import {
   Shield,
   Users,
@@ -17,9 +16,9 @@ import {
   Activity,
   BarChart3,
   UserX,
-} from "lucide-react"
-import toast from "react-hot-toast"
-import { useTranslation} from '@/i18n'
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
 
 interface CIPADashboardStats {
   active_sessions: number
@@ -72,24 +71,22 @@ interface ComputerSession {
   is_overtime: boolean
 }
 
-export default function AdminCIPACompliancePage(): React.ReactElement {
+interface CIPASectionProps {
+  onBack: () => void
+}
+
+const TABS = [{ id: 'dashboard', label: 'Dashboard', icon: Monitor }] as const
+
+export function CIPASection({ onBack }: CIPASectionProps) {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
-  const navigate = useNavigate()
+  const { token, isAuthenticated } = useAuth()
 
   const [isLoading, setIsLoading] = useState(true)
   const [stats, setStats] = useState<CIPADashboardStats | null>(null)
   const [sessions, setSessions] = useState<ComputerSession[]>([])
   const [bypasses, setBypasses] = useState<FilterBypass[]>([])
-  const [viewMode, setViewMode] = useState<"dashboard" | "sessions" | "bypasses" | "reports">("dashboard")
-  const [reportPeriod, setReportPeriod] = useState({ start: "", end: "" })
-
-  useEffect(() => {
-    if (!authLoading && (!user || !["staff", "admin", "super_admin"].includes(user.role))) {
-      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
-      navigate("/account")
-    }
-  }, [authLoading, isAuthenticated, user, navigate, t])
+  const [viewMode, setViewMode] = useState<'dashboard' | 'sessions' | 'bypasses' | 'reports'>('dashboard')
+  const [reportPeriod, setReportPeriod] = useState({ start: '', end: '' })
 
   const fetchDashboard = useCallback(async () => {
     if (!token) return
@@ -98,7 +95,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       const response = await fetch(`${API_BASE}/cipa/dashboard`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      if (!response.ok) throw new Error("Failed to fetch dashboard")
+      if (!response.ok) throw new Error('Failed to fetch dashboard')
       const data = await response.json()
       setStats(data)
     } catch (_error: unknown) {
@@ -115,7 +112,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       const response = await fetch(`${API_BASE}/cipa/sessions/active`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      if (!response.ok) throw new Error("Failed to fetch sessions")
+      if (!response.ok) throw new Error('Failed to fetch sessions')
       const data = await response.json()
       setSessions(data.sessions || [])
     } catch (_error: unknown) {
@@ -130,7 +127,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
       const response = await fetch(`${API_BASE}/cipa/bypass?active_only=true`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      if (!response.ok) throw new Error("Failed to fetch bypasses")
+      if (!response.ok) throw new Error('Failed to fetch bypasses')
       const data = await response.json()
       setBypasses(data.bypasses || [])
     } catch (_error: unknown) {
@@ -151,14 +148,14 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
     if (!token) return
     try {
       const response = await fetch(`${API_BASE}/cipa/bypass/${bypassId}/revoke`, {
-        method: "POST",
+        method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ reason: "Revoked by staff" }),
+        body: JSON.stringify({ reason: 'Revoked by staff' }),
       })
-      if (!response.ok) throw new Error("Failed to revoke bypass")
+      if (!response.ok) throw new Error('Failed to revoke bypass')
       toast.success(t('toast.adminCIPACompliance.bypassRevokedSuccessfully'))
       fetchBypasses()
       fetchDashboard()
@@ -174,17 +171,17 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
     }
     try {
       const response = await fetch(`${API_BASE}/cipa/report/generate`, {
-        method: "POST",
+        method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           start_date: reportPeriod.start,
           end_date: reportPeriod.end,
         }),
       })
-      if (!response.ok) throw new Error("Failed to generate report")
+      if (!response.ok) throw new Error('Failed to generate report')
       const data = await response.json()
       toast.success(data.message || t('toast.adminCIPACompliance.reportGeneratedSuccessfully'))
     } catch (_error: unknown) {
@@ -193,36 +190,31 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleString("en-US", {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
+    return new Date(dateStr).toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
     })
   }
 
-  if (authLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
-      </div>
-    )
-  }
-
-  if (!user || !["staff", "admin", "super_admin"].includes(user.role)) {
-    return <></>
-  }
-
   return (
-    <AdminShell title="CIPA Compliance Dashboard">
+    <SectionShell
+      title="Internet Filtering (CIPA)"
+      description="Internet filtering for children's safety. Required for E-Rate funding."
+      tabs={[...TABS]}
+      onBack={onBack}
+    >
+      {() => (
+        <div className="space-y-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 CIPA Compliance Dashboard
-              </h1>
+              </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Children's Internet Protection Act monitoring and management
+                {"Children's Internet Protection Act monitoring and management"}
               </p>
             </div>
             <button
@@ -240,28 +232,27 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
 
           {/* View Toggle */}
           <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
-            {(["dashboard", "sessions", "bypasses", "reports"] as const).map((mode) => (
+            {(['dashboard', 'sessions', 'bypasses', 'reports'] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? 'bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                    : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
-                {mode === "dashboard" && <BarChart3 className="w-4 h-4" />}
-                {mode === "sessions" && <Monitor className="w-4 h-4" />}
-                {mode === "bypasses" && <Shield className="w-4 h-4" />}
-                {mode === "reports" && <Download className="w-4 h-4" />}
+                {mode === 'dashboard' && <BarChart3 className="w-4 h-4" />}
+                {mode === 'sessions' && <Monitor className="w-4 h-4" />}
+                {mode === 'bypasses' && <Shield className="w-4 h-4" />}
+                {mode === 'reports' && <Download className="w-4 h-4" />}
                 {mode}
               </button>
             ))}
           </div>
 
-          {viewMode === "dashboard" && (
+          {viewMode === 'dashboard' && (
             <>
-              {/* Stats Grid */}
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
                   <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
@@ -355,7 +346,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                       <AlertTriangle className="w-4 h-4" />
                       <span className="text-xs uppercase">Overtime Sessions</span>
                     </div>
-                    <p className={`text-2xl font-bold ${stats.overtime_sessions > 0 ? "text-red-600 dark:text-red-400" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                    <p className={`text-2xl font-bold ${stats.overtime_sessions > 0 ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                       {stats.overtime_sessions}
                     </p>
                   </div>
@@ -364,7 +355,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
             </>
           )}
 
-          {viewMode === "sessions" && (
+          {viewMode === 'sessions' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -383,8 +374,8 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                       <div className="flex items-center gap-4">
                         <div className={`p-2 rounded-lg ${
                           session.is_minor
-                            ? "bg-earth-100 dark:bg-earth-800/30"
-                            : "bg-earth-100 dark:bg-earth-700"
+                            ? 'bg-earth-100 dark:bg-earth-800/30'
+                            : 'bg-earth-100 dark:bg-earth-700'
                         }`}>
                           {session.is_minor ? (
                             <UserX className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
@@ -409,11 +400,11 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                             )}
                           </div>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                            {session.patron_name || "Guest"} - Started {formatDate(session.started_at)}
+                            {session.patron_name || 'Guest'} - Started {formatDate(session.started_at)}
                           </p>
                           <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
-                            Filtering: {session.content_filtering_enabled ? "Enabled" : "Disabled"}
-                            {session.minor_filtering_enabled && " (Enhanced for minors)"}
+                            Filtering: {session.content_filtering_enabled ? 'Enabled' : 'Disabled'}
+                            {session.minor_filtering_enabled && ' (Enhanced for minors)'}
                           </p>
                         </div>
                       </div>
@@ -429,7 +420,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
             </div>
           )}
 
-          {viewMode === "bypasses" && (
+          {viewMode === 'bypasses' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -474,7 +465,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
             </div>
           )}
 
-          {viewMode === "reports" && (
+          {viewMode === 'reports' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
                 Generate CIPA Compliance Report
@@ -515,6 +506,8 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
               </div>
             </div>
           )}
-    </AdminShell>
+        </div>
+      )}
+    </SectionShell>
   )
 }

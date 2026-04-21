@@ -42,15 +42,6 @@ def validate_email_allow_test(value: str) -> str:
 TestableEmail = Annotated[str, BeforeValidator(validate_email_allow_test)]
 
 
-class IndieAuthorInfo(BaseModel):
-    """Minimal indie author info embedded in user profile."""
-    id: int
-    pen_name: str
-
-    class Config:
-        from_attributes = True
-
-
 class UserBase(BaseModel):
     email: TestableEmail
     first_name: str = Field(..., min_length=1, max_length=100)
@@ -164,7 +155,6 @@ class UserResponse(BaseModel):
     # UI Preferences
     ui_mode: str = Field(default='full', description='UI preference: essentials or full')
     # Indie author info (if user is an indie author)
-    indie_author: IndieAuthorInfo | None = None
     # Temporary card fields
     card_type: str | None = None
     card_trial_expires_at: datetime | None = None

@@ -1,4 +1,4 @@
-import { Search, Database, Zap } from 'lucide-react'
+import { Search, Database } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import {
   SettingsFormPage,
@@ -6,7 +6,6 @@ import {
   SettingsGrid,
   SelectField,
   TextField,
-  NumberField,
   ToggleRow,
   InfoBanner,
 } from '@/components/admin'
@@ -17,9 +16,6 @@ interface SearchEngineConfig extends Record<string, unknown> {
   elasticsearch_url: string
   elasticsearch_index_prefix: string
   elasticsearch_enabled: boolean
-  embedding_api_url: string
-  embedding_model: string
-  embedding_dimension: number
 }
 
 const DEFAULT_SEARCH_ENGINE_CONFIG: SearchEngineConfig = {
@@ -27,9 +23,6 @@ const DEFAULT_SEARCH_ENGINE_CONFIG: SearchEngineConfig = {
   elasticsearch_url: '',
   elasticsearch_index_prefix: 'lsc_',
   elasticsearch_enabled: false,
-  embedding_api_url: 'https://api.openai.com/v1/embeddings',
-  embedding_model: 'text-embedding-3-small',
-  embedding_dimension: 1536,
 }
 
 export default function AdminSearchEngineSettingsPage() {
@@ -93,30 +86,6 @@ export default function AdminSearchEngineSettingsPage() {
               </SettingsGrid>
             </>
           )}
-        </SettingsCard>
-
-        <SettingsCard title="Embedding Configuration" icon={Zap}>
-          <TextField
-            label="Embedding API URL"
-            value={config.embedding_api_url}
-            onChange={(v) => setField('embedding_api_url', v)}
-            help={t('admin.adminSearchEngineSettings.openaiCompatibleEndpointWorksWith')}
-          />
-          <SettingsGrid cols={2}>
-            <TextField
-              label="Embedding Model"
-              value={config.embedding_model}
-              onChange={(v) => setField('embedding_model', v)}
-            />
-            <NumberField
-              label="Embedding Dimension"
-              min={64}
-              max={4096}
-              value={config.embedding_dimension}
-              onChange={(v) => setField('embedding_dimension', v)}
-              help={t('admin.adminSearchEngineSettings.mustMatchTheModelS')}
-            />
-          </SettingsGrid>
         </SettingsCard>
       </SettingsFormPage>
   )

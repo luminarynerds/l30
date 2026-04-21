@@ -743,7 +743,7 @@ async def list_patrons(
     total_count = total_result.scalar() or 0
 
     # Execute main query with pagination
-    result = await db.execute(query.options(selectinload(User.indie_author)).offset(offset).limit(limit))
+    result = await db.execute(query.offset(offset).limit(limit))
     patrons = result.scalars().all()
 
     # Fuzzy fallback for minor misspellings in names when normal search has no results.
@@ -759,7 +759,7 @@ async def list_patrons(
             )
         ).limit(50)
 
-        candidate_result = await db.execute(candidate_query.options(selectinload(User.indie_author)))
+        candidate_result = await db.execute(candidate_query)
         candidates = candidate_result.scalars().all()
 
         fuzzy_matches = []
@@ -1333,11 +1333,11 @@ async def update_patron(
 
     await db.commit()
 
-    # Re-fetch with indie_author relationship to avoid MissingGreenlet
+    # Re-fetch to avoid MissingGreenlet
     # error during UserResponse serialization
     from sqlalchemy import select as sa_select
     result = await db.execute(
-        sa_select(User).where(User.id == patron_id).options(selectinload(User.indie_author))
+        sa_select(User).where(User.id == patron_id)
     )
     patron = result.scalar_one()
     return patron

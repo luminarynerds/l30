@@ -94,7 +94,6 @@ class DigitalAccessOrder(Base):
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="digital_access_orders")
-    ebook = relationship("IndieEbook", foreign_keys=[ebook_id])
     approved_by = relationship("User", foreign_keys=[approved_by_id])
     card = relationship("DigitalAccessCard", back_populates="order", uselist=False)
 
@@ -134,38 +133,5 @@ class DigitalAccessCard(Base):
     # Relationships
     order = relationship("DigitalAccessOrder", back_populates="card")
     user = relationship("User", foreign_keys=[user_id], backref="digital_access_cards")
-    ebook = relationship("IndieEbook", foreign_keys=[ebook_id])
 
 
-class IndieEbookCopyLimit(Base):
-    """
-    Track digital copy limits for indie ebooks sold through the vault.
-
-    Controls how many digital access cards can be issued per ebook
-    (artificial scarcity to protect author revenue).
-    """
-    __tablename__ = "indie_ebook_copy_limits"
-
-    id = Column(Integer, primary_key=True, index=True)
-    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), unique=True, nullable=False, index=True)
-
-    # Copy limits
-    max_digital_copies = Column(Integer, default=100, nullable=False)
-    current_sold = Column(Integer, default=0, nullable=False)
-
-    # Timestamps
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
-
-    # Relationships
-    ebook = relationship("IndieEbook", foreign_keys=[ebook_id])
-
-    @property
-    def copies_remaining(self) -> int:
-        """Calculate remaining copies available for sale."""
-        return max(0, self.max_digital_copies - self.current_sold)
-
-    @property
-    def is_sold_out(self) -> bool:
-        """Check if all copies have been sold."""
-        return self.current_sold >= self.max_digital_copies

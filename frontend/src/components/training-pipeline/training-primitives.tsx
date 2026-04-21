@@ -1,0 +1,62 @@
+import type React from 'react'
+
+export function StatCard({ label, value, icon: Icon, sublabel, color }: {
+  label: string; value: string | number; icon: React.ElementType; sublabel?: string; color?: string
+}) {
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{label}</p>
+          <p className={`text-2xl font-bold mt-1 ${color || 'text-lsc-dark dark:text-lsc-cream'}`}>{value}</p>
+          {sublabel && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-0.5">{sublabel}</p>}
+        </div>
+        <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
+          <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function ProgressBar({ value, max, label }: { value: number; max: number; label: string }) {
+  const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0
+  const color = pct >= 100 ? 'bg-green-500' : pct >= 50 ? 'bg-lsc-orange' : 'bg-amber-500'
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between text-sm">
+        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
+        <span className="font-medium text-lsc-dark dark:text-lsc-cream">{value.toLocaleString()} / {max.toLocaleString()}</span>
+      </div>
+      <div className="w-full h-2.5 bg-gray-200 dark:bg-earth-700 rounded-full overflow-hidden">
+        <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
+      </div>
+      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{pct.toFixed(1)}% ready</p>
+    </div>
+  )
+}
+
+export function BucketBadge({ bucket }: { bucket: string }) {
+  const styles: Record<string, string> = {
+    approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+    review: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+    rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  }
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${styles[bucket] || 'bg-gray-100 text-gray-800'}`}>
+      {bucket}
+    </span>
+  )
+}
+
+export function ScoreBar({ score }: { score: number }) {
+  const color = score >= 80 ? 'bg-green-500' : score >= 40 ? 'bg-amber-500' : 'bg-red-500'
+  return (
+    <div className="flex items-center gap-2">
+      <div className="w-16 h-1.5 bg-gray-200 dark:bg-earth-700 rounded-full overflow-hidden">
+        <div className={`h-full rounded-full ${color}`} style={{ width: `${score}%` }} />
+      </div>
+      <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{score}</span>
+    </div>
+  )
+}
