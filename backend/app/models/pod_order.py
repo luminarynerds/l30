@@ -39,8 +39,6 @@ class PodTitleConfig(Base):
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime(timezone=True), onupdate=lambda: datetime.now(timezone.utc))
 
-    ebook = relationship("IndieEbook", backref="pod_config")
-    author = relationship("IndieAuthor", backref="pod_title_configs")
 
 
 class PodOrder(Base):
@@ -67,5 +65,4 @@ class PodOrder(Base):
     shipped_at = Column(DateTime(timezone=True), nullable=True)
 
     user = relationship("User", backref="pod_orders")
-    ebook = relationship("IndieEbook", backref="pod_orders")
     pod_config = relationship("PodTitleConfig")

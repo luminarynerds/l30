@@ -161,7 +161,6 @@ class AuditAction(str, Enum):
     ALL_SESSIONS_REVOKED = "all_sessions_revoked"
     NEW_DEVICE_DETECTED = "new_device_detected"
 
-# Indie Author Platform    INDIE_AUTHOR_VERIFIED = "indie_author_verified"    INDIE_AUTHOR_SUSPENDED = "indie_author_suspended"    INDIE_AUTHOR_REINSTATED = "indie_author_reinstated"    INDIE_CONTENT_APPROVED = "indie_content_approved"    INDIE_CONTENT_DECLINED = "indie_content_declined"    INDIE_CONTENT_RETURNED = "indie_content_returned"    INDIE_SETTINGS_UPDATED = "indie_settings_updated"    INDIE_PAYOUT_INITIATED = "indie_payout_initiated"
 
 
 class AuditLog(Base):

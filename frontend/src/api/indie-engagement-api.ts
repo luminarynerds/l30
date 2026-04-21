@@ -1,15 +1,8 @@
 /**
- * Indie Engagement API (patron-facing only)
- * Follows, favorites, reading lists, discovery feed.
- * Staff/author management endpoints have moved to metislib.org
+ * Indie Engagement API - stubbed after indie backend removal
+ * All /indie/* engagement endpoints have been removed.
+ * Functions return safe defaults so consuming pages don't crash.
  */
-import { fetchApi, type RequestOptions } from '@/lib/api-client'
-import { getAccessToken } from '../utils/tokenStore'
-
-function authOpts(extra?: Partial<RequestOptions>): RequestOptions {
-  const token = getAccessToken()
-  return { ...(token ? { token } : {}), ...extra } as RequestOptions
-}
 
 // ==================== Types ====================
 
@@ -120,88 +113,68 @@ export interface ForYouFeedResponse {
   page: number
 }
 
-// ==================== Follows ====================
+// ==================== Follows (stubbed) ====================
 
-export async function followAuthor(authorId: number): Promise<void> {
-  await fetchApi(`/indie/follows/${authorId}`, { method: 'POST', ...authOpts() })
+export async function followAuthor(_authorId: number): Promise<void> {}
+
+export async function unfollowAuthor(_authorId: number): Promise<void> {}
+
+export async function getFollowStatus(_authorId: number): Promise<{ following: boolean }> {
+  return { following: false }
 }
 
-export async function unfollowAuthor(authorId: number): Promise<void> {
-  await fetchApi(`/indie/follows/${authorId}`, { method: 'DELETE', ...authOpts(), skipJsonParse: true })
+export async function getFollowerCount(_authorId: number): Promise<{ count: number }> {
+  return { count: 0 }
 }
 
-export async function getFollowStatus(authorId: number): Promise<{ following: boolean }> {
-  return fetchApi<{ following: boolean }>(`/indie/follows/${authorId}/status`, authOpts())
+// ==================== Favorites (stubbed) ====================
+
+export async function favoriteEbook(_ebookId: number): Promise<void> {}
+
+export async function unfavoriteEbook(_ebookId: number): Promise<void> {}
+
+export async function getFavoriteStatus(_ebookId: number): Promise<{ favorited: boolean }> {
+  return { favorited: false }
 }
 
-export async function getFollowerCount(authorId: number): Promise<{ count: number }> {
-  return fetchApi<{ count: number }>(`/indie/follows/${authorId}/count`)
+export async function getFavoriteCount(_ebookId: number): Promise<{ count: number }> {
+  return { count: 0 }
 }
 
-// ==================== Favorites ====================
-
-export async function favoriteEbook(ebookId: number): Promise<void> {
-  await fetchApi(`/indie/favorites/${ebookId}`, { method: 'POST', ...authOpts() })
-}
-
-export async function unfavoriteEbook(ebookId: number): Promise<void> {
-  await fetchApi(`/indie/favorites/${ebookId}`, { method: 'DELETE', ...authOpts(), skipJsonParse: true })
-}
-
-export async function getFavoriteStatus(ebookId: number): Promise<{ favorited: boolean }> {
-  return fetchApi<{ favorited: boolean }>(`/indie/favorites/${ebookId}/status`, authOpts())
-}
-
-export async function getFavoriteCount(ebookId: number): Promise<{ count: number }> {
-  return fetchApi<{ count: number }>(`/indie/favorites/${ebookId}/count`)
-}
-
-// ==================== Reading Lists ====================
+// ==================== Reading Lists (stubbed) ====================
 
 export async function getMyReadingLists(): Promise<ReadingListResponse[]> {
-  return fetchApi<ReadingListResponse[]>('/indie/reading-lists', authOpts())
+  return []
 }
 
-export async function addToReadingList(listId: number, ebookId: number): Promise<void> {
-  await fetchApi(`/indie/reading-lists/${listId}/items`, {
-    method: 'POST',
-    body: JSON.stringify({ ebook_id: ebookId }),
-    ...authOpts(),
-  })
+export async function addToReadingList(_listId: number, _ebookId: number): Promise<void> {}
+
+// ==================== Author Updates (stubbed) ====================
+
+export async function getAuthorUpdates(_authorId: number): Promise<AuthorUpdateResponse[]> {
+  return []
 }
 
-// ==================== Author Updates ====================
+export async function reactToUpdate(_updateId: number): Promise<void> {}
 
-export async function getAuthorUpdates(authorId: number): Promise<AuthorUpdateResponse[]> {
-  return fetchApi<AuthorUpdateResponse[]>(`/indie/updates/author/${authorId}`)
+export async function unreactToUpdate(_updateId: number): Promise<void> {}
+
+// ==================== Discovery (stubbed) ====================
+
+export async function getEditorialFeatures(_page?: number, _typeSlug?: string): Promise<EditorialFeatureResponse[]> {
+  return []
 }
 
-export async function reactToUpdate(updateId: number): Promise<void> {
-  await fetchApi(`/indie/updates/${updateId}/react`, { method: 'POST', ...authOpts() })
-}
-
-export async function unreactToUpdate(updateId: number): Promise<void> {
-  await fetchApi(`/indie/updates/${updateId}/react`, { method: 'DELETE', ...authOpts(), skipJsonParse: true })
-}
-
-// ==================== Discovery ====================
-
-export async function getEditorialFeatures(page?: number, typeSlug?: string): Promise<EditorialFeatureResponse[]> {
-  return fetchApi<EditorialFeatureResponse[]>('/indie/editorial', {
-    params: {
-      ...(page ? { page } : {}),
-      ...(typeSlug ? { type: typeSlug } : {}),
-    },
-  })
-}
-
-export async function getForYouFeed(page?: number): Promise<ForYouFeedResponse> {
-  return fetchApi<ForYouFeedResponse>('/indie/discovery/for-you', {
-    ...(page ? { params: { page } } : {}),
-    ...authOpts(),
-  })
+export async function getForYouFeed(_page?: number): Promise<ForYouFeedResponse> {
+  return { items: [], total: 0, page: 1 }
 }
 
 export async function getHappeningNow(): Promise<HappeningNowResponse> {
-  return fetchApi<HappeningNowResponse>('/indie/discovery/happening-now')
+  return {
+    events: [],
+    live_amas: [],
+    recent_updates: [],
+    new_releases: [],
+    active_readers: 0,
+  }
 }

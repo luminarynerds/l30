@@ -17,7 +17,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.models.catalog import CatalogItem, ItemType, ItemStatus, CatalogImage
-from app.models.indie_author import IndieEbook, EbookSubmissionStatus
 
 router = APIRouter(prefix="/opds", tags=["opds"])
 
@@ -112,67 +111,6 @@ def build_opds_entry(
     return entry
 
 
-def build_indie_opds_entry(
-    ebook: IndieEbook,
-    base_url: str
-) -> str:
-    """Build OPDS entry for indie ebook."""
-    
-    ebook_id = ebook.isbn or f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, f'l30-indie-{ebook.id}')}"
-    
-    # Cover URL
-    cover_url = None
-    if ebook.cover_url:
-        if ebook.cover_url.startswith("http"):
-            cover_url = ebook.cover_url
-        else:
-            cover_url = f"{base_url}{ebook.cover_url}"
-    
-    # Download link for indie ebook
-    download_url = f"{base_url}/api/v1/indie/lending/download/{ebook.id}"
-    
-    entry = f'''  <entry>
-    <id>{escape_xml(ebook_id)}</id>
-    <title>{escape_xml(ebook.title)}</title>
-'''
-    
-    if ebook.author_id:
-        # Simplified: assume author name available via relationship
-        entry += f'    <author><name>Indie Author</name></author>\n'
-    
-    pub_date = f"{ebook.publication_year}-01-01" if ebook.publication_year else None
-    if pub_date:
-        entry += f'    <published>{pub_date}</published>\n'
-    
-    entry += f'    <updated>{datetime.utcnow().isoformat()}Z</updated>\n'
-    
-    if ebook.description:
-        entry += f'    <summary>{escape_xml(ebook.description[:500])}</summary>\n'
-    
-    if cover_url:
-        entry += f'    <link rel="cover" href="{escape_xml(cover_url)}" type="image/jpeg"/>\n'
-        entry += f'    <link rel="thumbnail" href="{escape_xml(cover_url)}" type="image/jpeg"/>\n'
-    
-    # Acquisition link
-    entry += f'    <link rel="http://opds-spec.org/acquisition" href="{escape_xml(download_url)}" type="application/epub+zip"/>\n'
-    
-    # Metadata
-    if ebook.genre:
-        entry += f'    <category term="{escape_xml(ebook.genre)}" label="{escape_xml(ebook.genre)}"/>\n'
-    
-    if ebook.subjects:
-        for subject in ebook.subjects:
-            entry += f'    <category term="{escape_xml(subject)}" label="{escape_xml(subject)}"/>\n'
-    
-    if ebook.isbn:
-        entry += f'    <dc:identifier>{escape_xml(ebook.isbn)}</dc:identifier>\n'
-    
-    if ebook.page_count_estimate:
-        entry += f'    <dc:extent>{ebook.page_count_estimate}</dc:extent>\n'
-    
-    entry += '  </entry>\n'
-    
-    return entry
 
 
 @router.get("/catalog.xml", response_class=Response)
@@ -202,18 +140,11 @@ async def get_opds_catalog(
     )
     catalog_items = result.scalars().all()
     
-    # Fetch approved indie ebooks
-    indie_result = await db.execute(
-        select(IndieEbook)
-        .where(IndieEbook.submission_status == EbookSubmissionStatus.APPROVED)
-        .order_by(IndieEbook.approved_at.desc())
-    )
-    indie_ebooks = indie_result.scalars().all()
     
     # Build OPDS feed
     feed_id = str(uuid.uuid4())
     feed_updated = datetime.utcnow().isoformat() + "Z"
-    total_entries = len(catalog_items) + len(indie_ebooks)
+    total_entries = len(catalog_items)
     
     xml = f'''<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xmlns:opds="http://opds-spec.org/2010/catalog" xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -234,16 +165,13 @@ async def get_opds_catalog(
   <dc:issued>{feed_updated}</dc:issued>
   <dc:language>en</dc:language>
   
-  <!-- Entries: {total_entries} books total ({len(catalog_items)} library + {len(indie_ebooks)} indie) -->
+  <!-- Entries: {total_entries} books -->
 '''
     
     # Add catalog items
     for item in catalog_items:
         xml += build_opds_entry(item, base_url, "catalog")
     
-    # Add indie ebooks
-    for ebook in indie_ebooks:
-        xml += build_indie_opds_entry(ebook, base_url)
     
     xml += '</feed>\n'
 

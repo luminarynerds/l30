@@ -1,9 +1,6 @@
-import { useState, useEffect, useCallback } from "react"
-import { useNavigate } from "react-router-dom"
-import { useAuth } from "../contexts/AuthContext"
-import { AdminShell } from '../components/shells/AdminShell'
-import { API_BASE } from '@/api/types';
+import { useState, useEffect, useCallback } from 'react'
 import {
+  MapPin,
   Building2,
   FileText,
   AlertCircle,
@@ -18,9 +15,12 @@ import {
   ChevronRight,
   AlertTriangle,
   Bell,
-} from "lucide-react"
-import toast from "react-hot-toast"
-import { useTranslation} from '@/i18n'
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
+import { useAuth } from '@/contexts/AuthContext'
+import { API_BASE } from '@/api/types'
+import { SectionShell } from '../ai-settings/SectionShell'
 
 interface StateConfig {
   state_code: string
@@ -50,10 +50,17 @@ interface ComplianceAlert {
   created_at: string
 }
 
-export default function AdminStateCompliancePage(): React.ReactElement {
+const TABS = [
+  { id: 'management', label: 'Management', icon: MapPin },
+] as const
+
+interface StateComplianceSectionProps {
+  onBack: () => void
+}
+
+export function StateComplianceSection({ onBack }: StateComplianceSectionProps) {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
-  const navigate = useNavigate()
+  const { token } = useAuth()
 
   const [isLoading, setIsLoading] = useState(true)
   const [states, setStates] = useState<StateConfig[]>([])
@@ -61,14 +68,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
   const [stateDetails, setStateDetails] = useState<Record<string, unknown> | null>(null)
   const [deadlines, setDeadlines] = useState<UpcomingDeadline[]>([])
   const [alerts, setAlerts] = useState<ComplianceAlert[]>([])
-  const [viewMode, setViewMode] = useState<"overview" | "states" | "deadlines" | "alerts">("overview")
-
-  useEffect(() => {
-    if (!authLoading && (!user || !["staff", "admin", "super_admin", "director"].includes(user.role))) {
-      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
-      navigate("/account")
-    }
-  }, [authLoading, isAuthenticated, user, navigate, t])
+  const [viewMode, setViewMode] = useState<'overview' | 'states' | 'deadlines' | 'alerts'>('overview')
 
   const fetchStates = useCallback(async () => {
     if (!token) return
@@ -77,7 +77,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       const response = await fetch(`${API_BASE}/state-compliance/states`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      if (!response.ok) throw new Error("Failed to fetch states")
+      if (!response.ok) throw new Error('Failed to fetch states')
       const data = await response.json()
       setStates(data)
     } catch (_error: unknown) {
@@ -94,7 +94,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       const response = await fetch(`${API_BASE}/state-compliance/deadlines?days_ahead=90`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      if (!response.ok) throw new Error("Failed to fetch deadlines")
+      if (!response.ok) throw new Error('Failed to fetch deadlines')
       const data = await response.json()
       setDeadlines(data)
     } catch (_error: unknown) {
@@ -109,7 +109,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       const response = await fetch(`${API_BASE}/state-compliance/alerts`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      if (!response.ok) throw new Error("Failed to fetch alerts")
+      if (!response.ok) throw new Error('Failed to fetch alerts')
       const data = await response.json()
       setAlerts(data)
     } catch (_error: unknown) {
@@ -124,7 +124,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
       const response = await fetch(`${API_BASE}/state-compliance/states/${stateCode}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      if (!response.ok) throw new Error("Failed to fetch state details")
+      if (!response.ok) throw new Error('Failed to fetch state details')
       const data = await response.json()
       setStateDetails(data)
     } catch (_error: unknown) {
@@ -134,12 +134,12 @@ export default function AdminStateCompliancePage(): React.ReactElement {
   }, [token])
 
   useEffect(() => {
-    if (token && isAuthenticated) {
+    if (token) {
       fetchStates()
       fetchDeadlines()
       fetchAlerts()
     }
-  }, [token, isAuthenticated, fetchStates, fetchDeadlines, fetchAlerts])
+  }, [token, fetchStates, fetchDeadlines, fetchAlerts])
 
   useEffect(() => {
     if (selectedState && token) {
@@ -151,14 +151,14 @@ export default function AdminStateCompliancePage(): React.ReactElement {
     if (!token) return
     try {
       const response = await fetch(`${API_BASE}/state-compliance/alerts/${alertId}/resolve`, {
-        method: "POST",
+        method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ resolution_notes: "Resolved by staff" }),
+        body: JSON.stringify({ resolution_notes: 'Resolved by staff' }),
       })
-      if (!response.ok) throw new Error("Failed to resolve alert")
+      if (!response.ok) throw new Error('Failed to resolve alert')
       toast.success(t('toast.adminLinkHealth.alertResolved'))
       fetchAlerts()
     } catch (_error: unknown) {
@@ -168,50 +168,45 @@ export default function AdminStateCompliancePage(): React.ReactElement {
 
   const getConfidentialityColor = (strength: string) => {
     switch (strength.toLowerCase()) {
-      case "strong":
-        return "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30"
-      case "moderate":
-        return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
-      case "weak":
-        return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
+      case 'strong':
+        return 'text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30'
+      case 'moderate':
+        return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
+      case 'weak':
+        return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
       default:
-        return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
+        return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
     }
   }
 
   const getPriorityColor = (priority: string) => {
     switch (priority.toLowerCase()) {
-      case "critical":
-        return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
-      case "high":
-        return "text-orange-600 dark:text-orange-400 bg-orange-100 dark:bg-orange-900/30"
-      case "medium":
-        return "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
+      case 'critical':
+        return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30'
+      case 'high':
+        return 'text-orange-600 dark:text-orange-400 bg-orange-100 dark:bg-orange-900/30'
+      case 'medium':
+        return 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30'
       default:
-        return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
+        return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
     }
   }
 
-  if (authLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
-      </div>
-    )
-  }
-
-  if (!user || !["staff", "admin", "super_admin", "director"].includes(user.role)) {
-    return <></>
-  }
-
   return (
-    <AdminShell title="State Compliance Management">
+    <SectionShell
+      title="State Reporting"
+      description="State library reporting requirements. Tracks deadlines and submissions so nothing slips through."
+      tabs={[...TABS]}
+      onBack={onBack}
+    >
+      {() => (
+        <div className="space-y-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 State Compliance Management
-              </h1>
+              </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 Manage state-specific compliance requirements and regulations
               </p>
@@ -231,27 +226,27 @@ export default function AdminStateCompliancePage(): React.ReactElement {
 
           {/* View Toggle */}
           <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
-            {(["overview", "states", "deadlines", "alerts"] as const).map((mode) => (
+            {(['overview', 'states', 'deadlines', 'alerts'] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? 'bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                    : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
                 }`}
               >
-                {mode === "overview" && <Building2 className="w-4 h-4" />}
-                {mode === "states" && <FileText className="w-4 h-4" />}
-                {mode === "deadlines" && <Calendar className="w-4 h-4" />}
-                {mode === "alerts" && <Bell className="w-4 h-4" />}
+                {mode === 'overview' && <Building2 className="w-4 h-4" />}
+                {mode === 'states' && <FileText className="w-4 h-4" />}
+                {mode === 'deadlines' && <Calendar className="w-4 h-4" />}
+                {mode === 'alerts' && <Bell className="w-4 h-4" />}
                 {mode}
               </button>
             ))}
           </div>
 
           {/* Stats Cards */}
-          {viewMode === "overview" && (
+          {viewMode === 'overview' && (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
@@ -276,7 +271,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                   <AlertCircle className="w-4 h-4" />
                   <span className="text-xs uppercase">Unresolved Alerts</span>
                 </div>
-                <p className={`text-2xl font-bold ${alerts.length > 0 ? "text-red-600 dark:text-red-400" : "text-green-600 dark:text-green-400"}`}>
+                <p className={`text-2xl font-bold ${alerts.length > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
                   {alerts.length}
                 </p>
               </div>
@@ -286,14 +281,14 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                   <span className="text-xs uppercase">Status</span>
                 </div>
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                  {alerts.length === 0 ? "Compliant" : "Action Required"}
+                  {alerts.length === 0 ? 'Compliant' : 'Action Required'}
                 </p>
               </div>
             </div>
           )}
 
           {/* States List */}
-          {viewMode === "states" && (
+          {viewMode === 'states' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 <div className="p-4 border-b border-lsc-border dark:border-earth-700">
@@ -317,7 +312,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                         key={state.state_code}
                         onClick={() => setSelectedState(state.state_code)}
                         className={`w-full p-4 flex items-center justify-between hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors ${
-                          selectedState === state.state_code ? "bg-lsc-cream dark:bg-lsc-brown/30" : ""
+                          selectedState === state.state_code ? 'bg-lsc-cream dark:bg-lsc-brown/30' : ''
                         }`}
                       >
                         <div className="text-left">
@@ -325,7 +320,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                             {state.state_name} ({state.state_code})
                           </p>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                            {state.confidentiality_statute || "No statute specified"}
+                            {state.confidentiality_statute || 'No statute specified'}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -344,7 +339,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 <div className="p-4 border-b border-lsc-border dark:border-earth-700">
                   <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                    {selectedState ? `${selectedState} Details` : "Select a State"}
+                    {selectedState ? `${selectedState} Details` : 'Select a State'}
                   </h3>
                 </div>
                 {!selectedState ? (
@@ -361,8 +356,8 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                           Confidentiality
                         </h4>
                         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
-                          <p>Strength: {(stateDetails.confidentiality as Record<string, string>).strength || "N/A"}</p>
-                          <p>Statute: {(stateDetails.confidentiality as Record<string, string>).statute || "N/A"}</p>
+                          <p>Strength: {(stateDetails.confidentiality as Record<string, string>).strength || 'N/A'}</p>
+                          <p>Statute: {(stateDetails.confidentiality as Record<string, string>).statute || 'N/A'}</p>
                         </div>
                       </div>
                     )}
@@ -373,8 +368,8 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                           Data Retention
                         </h4>
                         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
-                          <p>Checkout Records: {(stateDetails.retention as Record<string, number>).checkout_record_retention_years || "N/A"} years</p>
-                          <p>Financial Records: {(stateDetails.retention as Record<string, number>).financial_record_retention_years || "N/A"} years</p>
+                          <p>Checkout Records: {(stateDetails.retention as Record<string, number>).checkout_record_retention_years || 'N/A'} years</p>
+                          <p>Financial Records: {(stateDetails.retention as Record<string, number>).financial_record_retention_years || 'N/A'} years</p>
                         </div>
                       </div>
                     )}
@@ -385,7 +380,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                           Law Enforcement
                         </h4>
                         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          <p>Requires court order: {(stateDetails.law_enforcement as Record<string, boolean>).requires_court_order ? "Yes" : "No"}</p>
+                          <p>Requires court order: {(stateDetails.law_enforcement as Record<string, boolean>).requires_court_order ? 'Yes' : 'No'}</p>
                         </div>
                       </div>
                     )}
@@ -400,7 +395,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
           )}
 
           {/* Deadlines */}
-          {viewMode === "deadlines" && (
+          {viewMode === 'deadlines' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -421,16 +416,16 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                           {deadline.state_name} ({deadline.state_code})
                         </p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          {deadline.state_library_name || "State Library Report"}
+                          {deadline.state_library_name || 'State Library Report'}
                         </p>
                       </div>
                       <div className="text-right">
                         <p className={`font-medium ${
                           deadline.days_until_due <= 7
-                            ? "text-red-600 dark:text-red-400"
+                            ? 'text-red-600 dark:text-red-400'
                             : deadline.days_until_due <= 30
-                            ? "text-amber-600 dark:text-amber-400"
-                            : "text-lsc-dark dark:text-lsc-cream"
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-lsc-dark dark:text-lsc-cream'
                         }`}>
                           {deadline.days_until_due} days
                         </p>
@@ -446,7 +441,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
           )}
 
           {/* Alerts */}
-          {viewMode === "alerts" && (
+          {viewMode === 'alerts' && (
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700">
                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -464,11 +459,11 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                     <div key={alert.id} className="p-4 flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3">
                         <AlertTriangle className={`w-5 h-5 mt-0.5 ${
-                          alert.priority === "critical"
-                            ? "text-red-500"
-                            : alert.priority === "high"
-                            ? "text-orange-500"
-                            : "text-amber-500"
+                          alert.priority === 'critical'
+                            ? 'text-red-500'
+                            : alert.priority === 'high'
+                            ? 'text-orange-500'
+                            : 'text-amber-500'
                         }`} />
                         <div>
                           <div className="flex items-center gap-2">
@@ -499,6 +494,8 @@ export default function AdminStateCompliancePage(): React.ReactElement {
               )}
             </div>
           )}
-    </AdminShell>
+        </div>
+      )}
+    </SectionShell>
   )
 }

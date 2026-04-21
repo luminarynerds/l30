@@ -12,16 +12,10 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
-from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...core.config import get_settings
-from ...models.indie_author import (
-    IndieAuthor, IndieEbook,
-    AuthorVerificationStatus, EbookSubmissionStatus,
-)
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import MetisLibError
 
@@ -123,22 +117,6 @@ def _escape(s: str) -> str:
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-@router.get("/seo/indie/author/{slug}", response_class=HTMLResponse)
-async def seo_author_profile(slug: str, db: AsyncSession = Depends(get_db)):
-    """Return index.html with author-specific meta tags for crawlers."""
-    from .indie.discovery import resolve_author_from_slug
-    try:
-        author = await resolve_author_from_slug(db, slug)
-    except Exception:
-        return HTMLResponse(await _get_index_html())
-
-    bio_snippet = (author.bio or "")[:160]
-    title = f"{author.pen_name} | Indie Author | L30 Library"
-    desc = f"Read books by {author.pen_name}. {bio_snippet}"
-    image = author.profile_image_url
-
-    return HTMLResponse(await _inject_meta(title, desc, image))
-
 
 @router.get("/seo/ebooks/{ebook_id}", response_class=HTMLResponse)
 async def seo_ebook_detail(ebook_id: int, db: AsyncSession = Depends(get_db)):
@@ -158,20 +136,3 @@ async def seo_ebook_detail(ebook_id: int, db: AsyncSession = Depends(get_db)):
             pass
 
     return HTMLResponse(await _get_index_html())
-
-
-@router.get("/seo/indie/book/{slug}", response_class=HTMLResponse)
-async def seo_book_detail(slug: str, db: AsyncSession = Depends(get_db)):
-    """Return index.html with indie book-specific meta tags for crawlers."""
-    from .indie.discovery import resolve_book_from_slug
-    try:
-        ebook = await resolve_book_from_slug(db, slug)
-    except Exception:
-        return HTMLResponse(await _get_index_html())
-
-    author_name = ebook.author.pen_name if ebook.author else "Unknown"
-    title = f"{ebook.title} by {author_name} | L30 Library"
-    desc = (ebook.description or f"Borrow {ebook.title} from L30 Library.")[:200]
-    image = ebook.cover_url
-
-    return HTMLResponse(await _inject_meta(title, desc, image))

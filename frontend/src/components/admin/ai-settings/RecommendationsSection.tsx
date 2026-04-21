@@ -1,16 +1,9 @@
-/* eslint-disable react-hooks/set-state-in-effect */
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-  Sparkles,
-  Settings,
-  BarChart3,
-  Sliders,
-} from 'lucide-react'
+import { Settings, Sliders, BarChart3 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useNavigate } from 'react-router-dom'
 
-import { useAuth } from '../contexts/AuthContext'
+import { useTranslation } from '@/i18n'
 import {
   getRecommendationSettings,
   updateRecommendationSettings,
@@ -21,39 +14,38 @@ import {
   rebuildRecommendationIndex,
   type RecommendationSettings,
   type SimilarityAlgorithm,
-} from '../api/recommendations-api'
-import { useTranslation} from '@/i18n'
-import { SettingsTab } from '../components/recommendations/SettingsTab'
-import { AlgorithmsTab } from '../components/recommendations/AlgorithmsTab'
-import { StatisticsTab } from '../components/recommendations/StatisticsTab'
-import { DEFAULT_SETTINGS, DEFAULT_ALGORITHMS, DEFAULT_STATS } from '../components/recommendations/recommendations-data'
-import { AdminShell } from '../components/shells/AdminShell'
+} from '@/api/recommendations-api'
+import { SettingsTab } from '@/components/recommendations/SettingsTab'
+import { AlgorithmsTab } from '@/components/recommendations/AlgorithmsTab'
+import { StatisticsTab } from '@/components/recommendations/StatisticsTab'
+import { DEFAULT_SETTINGS, DEFAULT_ALGORITHMS, DEFAULT_STATS } from '@/components/recommendations/recommendations-data'
+import { SectionShell } from './SectionShell'
 
-type TabType = 'settings' | 'algorithms' | 'statistics'
+interface RecommendationsSectionProps {
+  onBack: () => void
+}
 
-export default function AdminRecommendationsPage(): React.ReactElement {
+const TABS = [
+  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'algorithms', label: 'Algorithms', icon: Sliders },
+  { id: 'statistics', label: 'Statistics', icon: BarChart3 },
+]
+
+export function RecommendationsSection({ onBack }: RecommendationsSectionProps): React.ReactElement {
   const { t } = useTranslation()
-  const { user } = useAuth()
-  const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [activeTab, setActiveTab] = useState<TabType>('settings')
   const [localSettings, setLocalSettings] = useState<RecommendationSettings>(DEFAULT_SETTINGS)
   const [localAlgorithms, setLocalAlgorithms] = useState<SimilarityAlgorithm[]>(DEFAULT_ALGORITHMS)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [expandedSections, setExpandedSections] = useState<string[]>(['general', 'weights'])
-
-  // Redirect non-admin users
-  useEffect(() => {
-    if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
-      navigate('/')
-    }
-  }, [user, navigate])
+  const [visitedTabs, setVisitedTabs] = useState<Set<string>>(new Set(['settings']))
+  const currentTabRef = useRef('settings')
 
   // Fetch settings
   const { data: settings, isLoading: settingsLoading, error: settingsError } = useQuery({
     queryKey: ['recommendation-settings'],
     queryFn: getRecommendationSettings,
-    enabled: activeTab === 'settings',
+    enabled: visitedTabs.has('settings'),
     retry: false,
   })
 
@@ -61,7 +53,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
   const { data: algorithms, isLoading: algorithmsLoading, error: algorithmsError } = useQuery({
     queryKey: ['similarity-algorithms'],
     queryFn: getSimilarityAlgorithms,
-    enabled: activeTab === 'algorithms',
+    enabled: visitedTabs.has('algorithms'),
     retry: false,
   })
 
@@ -69,7 +61,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
   const { data: stats, isLoading: statsLoading, error: statsError } = useQuery({
     queryKey: ['recommendation-stats'],
     queryFn: () => getRecommendationStats(30),
-    enabled: activeTab === 'statistics',
+    enabled: visitedTabs.has('statistics'),
     retry: false,
   })
 
@@ -155,81 +147,68 @@ export default function AdminRecommendationsPage(): React.ReactElement {
     )
   }
 
-  const tabs = [
-    { id: 'settings' as TabType, label: 'Settings', icon: Settings },
-    { id: 'algorithms' as TabType, label: 'Algorithms', icon: Sliders },
-    { id: 'statistics' as TabType, label: 'Statistics', icon: BarChart3 },
-  ]
-
   return (
-      <AdminShell
-        title="Recommendations Settings"
-        subtitle="Configure similarity algorithms, recommendation settings, and view performance metrics."
-        icon={<Sparkles className="h-8 w-8 text-lsc-orange" />}
-      >
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <SectionShell
+      title="Recommendations"
+      description="Suggests similar books based on catalog data. Runs locally using your existing embeddings."
+      tabs={TABS}
+      onBack={onBack}
+    >
+      {(activeTab) => {
+        // Track visited tabs for lazy query enabling
+        if (activeTab !== currentTabRef.current) {
+          currentTabRef.current = activeTab
+          if (!visitedTabs.has(activeTab)) {
+            // Schedule state update to avoid setState during render
+            queueMicrotask(() => setVisitedTabs((prev) => new Set(prev).add(activeTab)))
+          }
+        }
 
-      {/* Tabs */}
-      <div className="border-b border-earth-200 dark:border-earth-700 mb-6">
-        <nav className="flex gap-4">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-3 font-medium text-sm border-b-2 transition-colors ${
-                activeTab === tab.id
-                  ? 'border-lsc-orange text-lsc-orange'
-                  : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200'
-              }`}
-            >
-              <tab.icon className="h-4 w-4" />
-              {tab.label}
-            </button>
-          ))}
-        </nav>
-      </div>
+        if (activeTab === 'settings') {
+          return (
+            <SettingsTab
+              settings={localSettings}
+              isLoading={settingsLoading}
+              hasError={!!settingsError}
+              hasUnsavedChanges={hasUnsavedChanges}
+              expandedSections={expandedSections}
+              onToggleSection={toggleSection}
+              onSettingChange={handleSettingChange}
+              onSave={() => updateSettingsMutation.mutate(localSettings)}
+              onClearCache={() => clearCacheMutation.mutate()}
+              onRebuildIndex={() => rebuildIndexMutation.mutate()}
+              isSaving={updateSettingsMutation.isPending}
+              isClearingCache={clearCacheMutation.isPending}
+              isRebuildingIndex={rebuildIndexMutation.isPending}
+            />
+          )
+        }
 
-      {/* Settings Tab */}
-      {activeTab === 'settings' && (
-        <SettingsTab
-          settings={localSettings}
-          isLoading={settingsLoading}
-          hasError={!!settingsError}
-          hasUnsavedChanges={hasUnsavedChanges}
-          expandedSections={expandedSections}
-          onToggleSection={toggleSection}
-          onSettingChange={handleSettingChange}
-          onSave={() => updateSettingsMutation.mutate(localSettings)}
-          onClearCache={() => clearCacheMutation.mutate()}
-          onRebuildIndex={() => rebuildIndexMutation.mutate()}
-          isSaving={updateSettingsMutation.isPending}
-          isClearingCache={clearCacheMutation.isPending}
-          isRebuildingIndex={rebuildIndexMutation.isPending}
-        />
-      )}
+        if (activeTab === 'algorithms') {
+          return (
+            <AlgorithmsTab
+              algorithms={localAlgorithms}
+              isLoading={algorithmsLoading}
+              hasError={!!algorithmsError}
+              onAlgorithmChange={handleAlgorithmChange}
+              onSave={saveAlgorithmChanges}
+              isSaving={updateAlgorithmMutation.isPending}
+            />
+          )
+        }
 
-      {/* Algorithms Tab */}
-      {activeTab === 'algorithms' && (
-        <AlgorithmsTab
-          algorithms={localAlgorithms}
-          isLoading={algorithmsLoading}
-          hasError={!!algorithmsError}
-          onAlgorithmChange={handleAlgorithmChange}
-          onSave={saveAlgorithmChanges}
-          isSaving={updateAlgorithmMutation.isPending}
-        />
-      )}
+        if (activeTab === 'statistics') {
+          return (
+            <StatisticsTab
+              stats={stats || DEFAULT_STATS}
+              isLoading={statsLoading}
+              hasError={!!statsError}
+            />
+          )
+        }
 
-      {/* Statistics Tab */}
-      {activeTab === 'statistics' && (
-        <StatisticsTab
-          stats={stats || DEFAULT_STATS}
-          isLoading={statsLoading}
-          hasError={!!statsError}
-        />
-      )}
-    </div>
-  
-      </AdminShell>
-    )
+        return null
+      }}
+    </SectionShell>
+  )
 }

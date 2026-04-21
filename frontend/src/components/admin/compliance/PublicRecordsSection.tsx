@@ -1,9 +1,8 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from "react"
-import { useNavigate } from "react-router-dom"
-import { useAuth } from "../contexts/AuthContext"
-import { AdminShell } from '../components/shells/AdminShell'
-import { API_BASE } from '@/api/types';
+import { useAuth } from "@/contexts/AuthContext"
+import { API_BASE } from "@/api/types"
+import { SectionShell } from "../ai-settings/SectionShell"
 import {
   FileText,
   Search,
@@ -22,7 +21,7 @@ import {
   User,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation} from '@/i18n'
+import { useTranslation } from "@/i18n"
 
 interface PublicRecordsRequest {
   id: number
@@ -53,10 +52,15 @@ interface PublicRecordsStats {
   this_month: number
 }
 
-export default function AdminPublicRecordsPage(): React.ReactElement {
+interface PublicRecordsSectionProps {
+  onBack: () => void
+}
+
+const TABS = [{ id: "requests", label: "Requests", icon: FileText }] as const
+
+export function PublicRecordsSection({ onBack }: PublicRecordsSectionProps) {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
-  const navigate = useNavigate()
+  const { token } = useAuth()
 
   const [isLoading, setIsLoading] = useState(true)
   const [requests, setRequests] = useState<PublicRecordsRequest[]>([])
@@ -76,13 +80,6 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
 
   const pageSize = 20
 
-  useEffect(() => {
-    if (!authLoading && (!user || !["staff", "admin", "super_admin", "director"].includes(user.role))) {
-      toast.error(t('toast.acquisitionManagement.staffAccessRequired'))
-      navigate("/account")
-    }
-  }, [authLoading, isAuthenticated, user, navigate, t])
-
   const fetchRequests = useCallback(async () => {
     if (!token) return
     setIsLoading(true)
@@ -101,7 +98,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       setRequests(data.items || [])
       setTotalPages(Math.ceil((data.total || 0) / pageSize))
     } catch (_error: unknown) {
-      toast.error(t('admin.adminPublicRecords.failedToLoadPublicRecords'))
+      toast.error(t("admin.adminPublicRecords.failedToLoadPublicRecords"))
     } finally {
       setIsLoading(false)
     }
@@ -123,15 +120,15 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
   }, [token])
 
   useEffect(() => {
-    if (token && isAuthenticated) {
+    if (token) {
       fetchRequests()
       fetchStats()
     }
-  }, [token, isAuthenticated, fetchRequests, fetchStats])
+  }, [token, fetchRequests, fetchStats])
 
   const handleCreateRequest = async () => {
     if (!token || !newRequest.requester_name || !newRequest.description) {
-      toast.error(t('admin.adminPublicRecords.nameAndDescriptionAreRequired'))
+      toast.error(t("admin.adminPublicRecords.nameAndDescriptionAreRequired"))
       return
     }
     try {
@@ -151,7 +148,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
         }),
       })
       if (!response.ok) throw new Error("Failed to create request")
-      toast.success(t('toast.adminLawEnforcement.requestCreatedSuccessfully'))
+      toast.success(t("toast.adminLawEnforcement.requestCreatedSuccessfully"))
       setShowCreateModal(false)
       setNewRequest({
         requester_name: "",
@@ -164,7 +161,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
       fetchRequests()
       fetchStats()
     } catch (_error: unknown) {
-      toast.error(t('admin.adminPublicRecords.failedToCreateRequest'))
+      toast.error(t("admin.adminPublicRecords.failedToCreateRequest"))
     }
   }
 
@@ -180,11 +177,11 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
         body: JSON.stringify({ status: newStatus }),
       })
       if (!response.ok) throw new Error("Failed to update status")
-      toast.success(t('toast.adminMaterialCosts.statusUpdated'))
+      toast.success(t("toast.adminMaterialCosts.statusUpdated"))
       fetchRequests()
       fetchStats()
     } catch (_error: unknown) {
-      toast.error(t('admin.adminPublicRecords.failedToUpdateStatus'))
+      toast.error(t("admin.adminPublicRecords.failedToUpdateStatus"))
     }
   }
 
@@ -212,26 +209,21 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
     })
   }
 
-  if (authLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
-      </div>
-    )
-  }
-
-  if (!user || !["staff", "admin", "super_admin", "director"].includes(user.role)) {
-    return <></>
-  }
-
   return (
-    <AdminShell title="Public Records Requests">
+    <SectionShell
+      title="Public Records Requests"
+      description="Manage public records requests. Track deadlines and maintain response documentation."
+      tabs={[...TABS]}
+      onBack={onBack}
+    >
+      {() => (
+        <div className="space-y-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Public Records Requests
-              </h1>
+              </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
                 Manage FOIA and public records requests
               </p>
@@ -325,7 +317,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                 setStatusFilter(e.target.value)
                 setPage(1)
               }}
-              aria-label={t('admin.adminPublicRecords.filterByRequestStatus')}
+              aria-label={t("admin.adminPublicRecords.filterByRequestStatus")}
               className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">All Statuses</option>
@@ -442,129 +434,131 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                 </div>
               </div>
             )}
-
-      {/* Create Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onKeyDown={(e) => { if (e.key === 'Escape') setShowCreateModal(false); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="pr-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 id="pr-modal-title" className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                Log New Public Records Request
-              </h3>
-              <button
-                onClick={() => setShowCreateModal(false)}
-                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-4 space-y-4">
-              <div>
-                <label htmlFor="pr-requester-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Requester Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="pr-requester-name"
-                  type="text"
-                  value={newRequest.requester_name}
-                  onChange={(e) => setNewRequest({ ...newRequest, requester_name: e.target.value })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="pr-requester-email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Email
-                  </label>
-                  <input
-                    id="pr-requester-email"
-                    type="email"
-                    value={newRequest.requester_email}
-                    onChange={(e) => setNewRequest({ ...newRequest, requester_email: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="pr-requester-org" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Organization
-                  </label>
-                  <input
-                    id="pr-requester-org"
-                    type="text"
-                    value={newRequest.requester_organization}
-                    onChange={(e) => setNewRequest({ ...newRequest, requester_organization: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="pr-request-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Request Type
-                  </label>
-                  <select
-                    id="pr-request-type"
-                    value={newRequest.request_type}
-                    onChange={(e) => setNewRequest({ ...newRequest, request_type: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                  >
-                    <option value="general">General Request</option>
-                    <option value="financial">Financial Records</option>
-                    <option value="personnel">Personnel Records</option>
-                    <option value="policy">Policy Documents</option>
-                    <option value="statistics">Statistics</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="pr-response-format" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                    Response Format
-                  </label>
-                  <select
-                    id="pr-response-format"
-                    value={newRequest.response_format}
-                    onChange={(e) => setNewRequest({ ...newRequest, response_format: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                  >
-                    <option value="electronic">Electronic</option>
-                    <option value="paper">Paper Copy</option>
-                    <option value="inspect">Inspection Only</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label htmlFor="pr-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Description <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  id="pr-description"
-                  value={newRequest.description}
-                  onChange={(e) => setNewRequest({ ...newRequest, description: e.target.value })}
-                  rows={4}
-                  placeholder={t('admin.adminPublicRecords.describeTheRecordsBeingRequested')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                />
-              </div>
-            </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
-              <button
-                onClick={() => setShowCreateModal(false)}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleCreateRequest}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
-              >
-                <Save className="w-4 h-4" />
-                Create Request
-              </button>
-            </div>
           </div>
+
+          {/* Create Modal */}
+          {showCreateModal && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onKeyDown={(e) => { if (e.key === "Escape") setShowCreateModal(false); }}>
+              <div role="dialog" aria-modal="true" aria-labelledby="pr-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
+                <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                  <h3 id="pr-modal-title" className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                    Log New Public Records Request
+                  </h3>
+                  <button
+                    onClick={() => setShowCreateModal(false)}
+                    className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <div className="p-4 space-y-4">
+                  <div>
+                    <label htmlFor="pr-requester-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                      Requester Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id="pr-requester-name"
+                      type="text"
+                      value={newRequest.requester_name}
+                      onChange={(e) => setNewRequest({ ...newRequest, requester_name: e.target.value })}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="pr-requester-email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        Email
+                      </label>
+                      <input
+                        id="pr-requester-email"
+                        type="email"
+                        value={newRequest.requester_email}
+                        onChange={(e) => setNewRequest({ ...newRequest, requester_email: e.target.value })}
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="pr-requester-org" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        Organization
+                      </label>
+                      <input
+                        id="pr-requester-org"
+                        type="text"
+                        value={newRequest.requester_organization}
+                        onChange={(e) => setNewRequest({ ...newRequest, requester_organization: e.target.value })}
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="pr-request-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        Request Type
+                      </label>
+                      <select
+                        id="pr-request-type"
+                        value={newRequest.request_type}
+                        onChange={(e) => setNewRequest({ ...newRequest, request_type: e.target.value })}
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      >
+                        <option value="general">General Request</option>
+                        <option value="financial">Financial Records</option>
+                        <option value="personnel">Personnel Records</option>
+                        <option value="policy">Policy Documents</option>
+                        <option value="statistics">Statistics</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="pr-response-format" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        Response Format
+                      </label>
+                      <select
+                        id="pr-response-format"
+                        value={newRequest.response_format}
+                        onChange={(e) => setNewRequest({ ...newRequest, response_format: e.target.value })}
+                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      >
+                        <option value="electronic">Electronic</option>
+                        <option value="paper">Paper Copy</option>
+                        <option value="inspect">Inspection Only</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="pr-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                      Description <span className="text-red-500">*</span>
+                    </label>
+                    <textarea
+                      id="pr-description"
+                      value={newRequest.description}
+                      onChange={(e) => setNewRequest({ ...newRequest, description: e.target.value })}
+                      rows={4}
+                      placeholder={t("admin.adminPublicRecords.describeTheRecordsBeingRequested")}
+                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    />
+                  </div>
+                </div>
+                <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+                  <button
+                    onClick={() => setShowCreateModal(false)}
+                    className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleCreateRequest}
+                    className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                  >
+                    <Save className="w-4 h-4" />
+                    Create Request
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
-      </div>
-    </AdminShell>
+    </SectionShell>
   )
 }

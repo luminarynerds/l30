@@ -230,9 +230,6 @@ class UnifiedNotificationService(BaseNotificationService):
     # Review delegation
     # =========================================================================
 
-    @staticmethod
-    async def notify_ebook_response_created(db, response, responder):
-        return await ReviewNotificationService.notify_ebook_response_created(db, response, responder)
 
     @staticmethod
     async def notify_event_response_created(db, response, responder):
