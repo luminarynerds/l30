@@ -61,6 +61,7 @@ class BoardMotion(Base):
     title = Column(String(500), nullable=False)
     motion_text = Column(Text, nullable=False)  # The actual motion wording
     rationale = Column(Text)  # Why this motion is being proposed
+    plain_language_summary = Column(Text, nullable=True)
 
     # If this is an amendment, link to parent motion
     parent_motion_id = Column(Integer, ForeignKey("board_motions.id", ondelete="SET NULL"), nullable=True)

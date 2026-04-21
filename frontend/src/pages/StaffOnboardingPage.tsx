@@ -4,6 +4,7 @@ import { CreateOnboardingForm } from '../components/staff/CreateOnboardingForm'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '../i18n/I18nContext'
 import { onboardingApi } from '../api/onboarding-api'
+import { AdminShell } from '../components/shells'
 
 const MANAGER_ROLES = ['admin', 'director', 'super_admin']
 
@@ -37,6 +38,7 @@ export default function StaffOnboardingPage(): React.ReactElement {
   const inactiveClass = 'px-4 py-2 text-sm font-medium border-b-2 border-transparent text-earth-600 hover:text-earth-700'
 
   return (
+      <AdminShell title="Staff Onboarding">
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">
         {t('staff.onboarding.title', 'Staff Onboarding')}
@@ -82,5 +84,7 @@ export default function StaffOnboardingPage(): React.ReactElement {
       )}
       {tab === 'new' && isManager && <CreateOnboardingForm onSuccess={() => { setSearchParams({ tab: 'overview' }); setLoading(true) }} />}
     </div>
-  )
+  
+      </AdminShell>
+    )
 }

@@ -26,6 +26,7 @@ from ....models.user import User, UserRole
 from ....schemas.board import (
     AgendaItemBase,
     AgendaItemResponse,
+    AgendaPreviewItem,
     AttendanceCheckIn,
     AttendanceCreate,
     AttendanceResponse,
@@ -180,13 +181,158 @@ async def get_public_meetings(
     db: AsyncSession = Depends(get_db),
 ):
     """Get public meeting schedule."""
-    query = select(BoardMeeting).where(BoardMeeting.is_cancelled == False)
+    query = select(BoardMeeting).options(
+        selectinload(BoardMeeting.agenda_items)
+    ).where(BoardMeeting.is_cancelled == False)
     if upcoming_only:
         query = query.where(BoardMeeting.scheduled_date >= datetime.now(timezone.utc))
     query = query.order_by(BoardMeeting.scheduled_date.desc()).limit(limit)
 
     result = await db.execute(query)
-    return result.scalars().all()
+    meetings = result.scalars().all()
+
+    # Build response with agenda preview (first 3 items by sort_order)
+    responses = []
+    for meeting in meetings:
+        meeting_dict = BoardMeetingResponse.model_validate(meeting)
+        sorted_items = sorted(meeting.agenda_items, key=lambda x: x.sort_order)[:3]
+        meeting_dict.agenda_preview = [
+            AgendaPreviewItem(title=item.title, item_number=item.item_number)
+            for item in sorted_items
+        ]
+        responses.append(meeting_dict)
+    return responses
+
+
+
+
+@router.get("/calendar.ics")
+async def meetings_ical_feed(db: AsyncSession = Depends(get_db)):
+    """iCal feed of upcoming board meetings (next 6 months)."""
+    from datetime import timedelta
+    from fastapi.responses import Response
+
+    now = datetime.now(timezone.utc)
+    six_months = now + timedelta(days=180)
+
+    query = (
+        select(BoardMeeting)
+        .where(
+            BoardMeeting.is_cancelled == False,
+            BoardMeeting.scheduled_date >= now,
+            BoardMeeting.scheduled_date <= six_months,
+        )
+        .order_by(BoardMeeting.scheduled_date)
+    )
+    result = await db.execute(query)
+    meetings = result.scalars().all()
+
+    def fmt_dt(dt):
+        if dt is None:
+            return None
+        return dt.strftime("%Y%m%dT%H%M%SZ")
+
+    def escape_ical(text):
+        if not text:
+            return ""
+        return text.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
+
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//L30//Board Meetings//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:L30 Board Meetings",
+    ]
+
+    for m in meetings:
+        dtstart = fmt_dt(m.start_time or m.scheduled_date)
+        dtend = fmt_dt(m.end_time) if m.end_time else None
+        uid = f"meeting-{m.id}@l30.library"
+
+        lines.append("BEGIN:VEVENT")
+        lines.append(f"UID:{uid}")
+        lines.append(f"DTSTAMP:{fmt_dt(now)}")
+        lines.append(f"DTSTART:{dtstart}")
+        if dtend:
+            lines.append(f"DTEND:{dtend}")
+        lines.append(f"SUMMARY:{escape_ical(m.title)}")
+        if m.location:
+            lines.append(f"LOCATION:{escape_ical(m.location)}")
+        if m.description:
+            lines.append(f"DESCRIPTION:{escape_ical(m.description)}")
+        lines.append(f"URL:/board/meetings/{m.id}")
+        lines.append("END:VEVENT")
+
+    lines.append("END:VCALENDAR")
+
+    cal_text = "\r\n".join(lines) + "\r\n"
+    return Response(content=cal_text, media_type="text/calendar")
+
+
+@router.get("/feed.xml")
+async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
+    """RSS feed of board meetings (last 3 months + next 3 months)."""
+    from datetime import timedelta
+    from fastapi.responses import Response
+
+    now = datetime.now(timezone.utc)
+    three_months_ago = now - timedelta(days=90)
+    three_months_ahead = now + timedelta(days=90)
+
+    query = (
+        select(BoardMeeting)
+        .where(
+            BoardMeeting.is_cancelled == False,
+            BoardMeeting.scheduled_date >= three_months_ago,
+            BoardMeeting.scheduled_date <= three_months_ahead,
+        )
+        .order_by(BoardMeeting.scheduled_date.desc())
+    )
+    result = await db.execute(query)
+    meetings = result.scalars().all()
+
+    def escape_xml(text):
+        if not text:
+            return ""
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+    def rfc822(dt):
+        if dt is None:
+            return ""
+        return dt.strftime("%a, %d %b %Y %H:%M:%S +0000")
+
+    items_xml = ""
+    for m in meetings:
+        desc = escape_xml(m.description or "")
+        if m.location:
+            desc += f" | Location: {escape_xml(m.location)}"
+        items_xml += (
+            "    <item>\n"
+            f"      <title>{escape_xml(m.title)}</title>\n"
+            f"      <link>/board/meetings/{m.id}</link>\n"
+            f'      <guid isPermaLink="false">meeting-{m.id}</guid>\n'
+            f"      <pubDate>{rfc822(m.scheduled_date)}</pubDate>\n"
+            f"      <description>{desc}</description>\n"
+            "    </item>\n"
+        )
+
+    rss = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0">\n'
+        "  <channel>\n"
+        "    <title>L30 Board Meetings</title>\n"
+        "    <link>/board/meetings</link>\n"
+        "    <description>Board meeting schedule for the L/30 Community Library</description>\n"
+        f"    <lastBuildDate>{rfc822(now)}</lastBuildDate>\n"
+        f"{items_xml}"
+        "  </channel>\n"
+        "</rss>"
+    )
+
+    return Response(content=rss, media_type="application/rss+xml")
+
 
 
 @router.get("/{meeting_id}", response_model=BoardMeetingResponse)

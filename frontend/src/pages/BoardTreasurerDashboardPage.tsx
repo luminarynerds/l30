@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import * as Sentry from "@sentry/browser"
 import React, { useCallback, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -13,7 +12,7 @@ import {
   Calendar,
   Lock,
 } from 'lucide-react'
-import { format, subMonths, startOfMonth, endOfMonth } from 'date-fns'
+import { format, subMonths, startOfMonth, endOfMonth, differenceInDays } from 'date-fns'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
 
@@ -280,33 +279,27 @@ const DataTable: React.FC<TableProps> = ({
   )
 }
 
-// ==================== Main Component ====================
+// ==================== Dashboard Body Component ====================
+
+interface TreasurerDashboardBodyProps {
+  startDate: Date
+  endDate: Date
+  setStartDate: (d: Date) => void
+  setEndDate: (d: Date) => void
+  hideSensitiveData: boolean
+  setHideSensitiveData: (v: boolean) => void
+}
 
 // eslint-disable-next-line complexity
-export const BoardTreasurerDashboardPage: React.FC = () => {
+const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
+  startDate,
+  endDate,
+  setStartDate,
+  setEndDate,
+  hideSensitiveData,
+  setHideSensitiveData,
+}) => {
   const { t } = useTranslation();
-  const { user } = useAuth()
-  const [startDate, setStartDate] = useState(
-    startOfMonth(subMonths(new Date(), 3))
-  )
-  const [endDate, setEndDate] = useState(endOfMonth(new Date()))
-  const [hideSensitiveData, setHideSensitiveData] = useState(false)
-
-  // Permission check
-  if (
-    !user ||
-    !['admin', 'super_admin'].includes(user.role)
-  ) {
-    return (
-      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
-        <div className="text-center">
-          <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Staff-Only Area</h1>
-          <p className="text-earth-600 dark:text-earth-300">{t('boardTreasurerDashboard.youDonTHavePermission')}</p>
-        </div>
-      </div>
-    )
-  }
 
   // ==================== API Queries ====================
 
@@ -334,7 +327,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       format(endDate, 'yyyy-MM-dd'),
     ],
     queryFn: async () => {
-      return fetchApi<FineTrendsData>('/financial/reports/fine-trends?days=90')
+      return fetchApi<FineTrendsData>(`/financial/reports/fine-trends?days=${differenceInDays(endDate, startDate) || 90}`)
     },
     staleTime: 5 * 60 * 1000,
   })
@@ -732,6 +725,45 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
       </div>
     </div>
   </AdminShell>
+  )
+}
+
+// ==================== Main Component ====================
+
+export const BoardTreasurerDashboardPage: React.FC = () => {
+  const { t } = useTranslation();
+  const { user } = useAuth()
+  const [startDate, setStartDate] = useState(
+    startOfMonth(subMonths(new Date(), 3))
+  )
+  const [endDate, setEndDate] = useState(endOfMonth(new Date()))
+  const [hideSensitiveData, setHideSensitiveData] = useState(false)
+
+  // Permission check
+  if (
+    !user ||
+    !['admin', 'super_admin'].includes(user.role)
+  ) {
+    return (
+      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 flex items-center justify-center">
+        <div className="text-center">
+          <Lock className="w-16 h-16 text-red-600 mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-2">Staff-Only Area</h1>
+          <p className="text-earth-600 dark:text-earth-300">{t('boardTreasurerDashboard.youDonTHavePermission')}</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <TreasurerDashboardBody
+      startDate={startDate}
+      endDate={endDate}
+      setStartDate={setStartDate}
+      setEndDate={setEndDate}
+      hideSensitiveData={hideSensitiveData}
+      setHideSensitiveData={setHideSensitiveData}
+    />
   )
 }
 

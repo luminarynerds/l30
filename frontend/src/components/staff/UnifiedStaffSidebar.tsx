@@ -193,14 +193,38 @@ const MENU_CATEGORIES: MenuCategory[] = [
     icon: Building2,
     access: ['board'],
     featureFlag: 'board_features_enabled',
-    items: [
-      { label: 'Meetings', path: '/board/meetings', icon: Building2 },
-      { label: 'Management', path: '/staff/admin/board', icon: Building2 },
-      { label: 'Treasurer', path: '/staff/admin/board-treasurer', icon: Wallet },
-      { label: 'Strategic Planning', path: '/staff/admin/strategic', icon: Target },
-      { label: 'Financial Reports', path: '/staff/admin/financial', icon: FileText },
-      { label: 'Annual Reports', path: '/staff/admin/annual-reports', icon: FileText },
-      { label: 'Public Comments', path: '/staff/admin/board/public-comments', icon: MessageSquare },
+    subGroups: [
+      {
+        label: 'Public',
+        items: [
+          { label: 'Members', path: '/board/members', icon: Users },
+          { label: 'Meetings', path: '/board/meetings', icon: Calendar },
+          { label: 'Minutes', path: '/board/minutes', icon: ScrollText },
+          { label: 'Motions', path: '/board/motions', icon: Gavel },
+          { label: 'Committees', path: '/board/committees', icon: Building2 },
+          { label: 'Documents', path: '/board/documents', icon: FileText },
+          { label: 'Public Comments', path: '/board/public-comments', icon: MessageSquare },
+        ],
+      },
+      {
+        label: 'Administration',
+        items: [
+          { label: 'Management', path: '/staff/admin/board', icon: Building2 },
+          { label: 'Treasurer', path: '/staff/admin/board-treasurer', icon: Wallet },
+          { label: 'Strategic Planning', path: '/staff/admin/strategic', icon: Target },
+          { label: 'Financial Reports', path: '/staff/admin/financial', icon: FileText },
+          { label: 'Annual Reports', path: '/staff/admin/annual-reports', icon: FileText },
+        ],
+      },
+      {
+        label: 'Reports',
+        defaultCollapsed: true,
+        items: [
+          { label: 'Report Generator', path: '/board/reports', icon: ClipboardCheck },
+          { label: 'Templates', path: '/board/reports/templates', icon: FileText },
+          { label: 'Schedules', path: '/board/reports/schedules', icon: Calendar },
+        ],
+      },
     ],
   },
   {

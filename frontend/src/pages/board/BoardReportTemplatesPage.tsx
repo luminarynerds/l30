@@ -72,160 +72,164 @@ export default function BoardReportTemplatesPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
-          <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-20 bg-earth-200 dark:bg-earth-600 rounded"></div>
-            ))}
+      <>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="motion-safe:animate-pulse space-y-4">
+            <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-20 bg-earth-200 dark:bg-earth-600 rounded"></div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <div className="mb-8 flex justify-between items-start">
-        <div></div>
-        <button
-          onClick={() => {
-            setEditingId(null);
-            setShowForm(true);
-          }}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          New Template
-        </button>
-      </div>
-
-      {/* Templates Grid */}
-      {templates.length === 0 ? (
-        <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-          <p className="text-earth-600 dark:text-earth-300 mb-4">{t('boardReportTemplates.noTemplatesCreatedYet')}</p>
+    <>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8 flex justify-between items-start">
+          <div></div>
           <button
-            onClick={() => setShowForm(true)}
-            className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
+            onClick={() => {
+              setEditingId(null);
+              setShowForm(true);
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90 transition-colors"
           >
-            Create First Template
+            <Plus className="w-4 h-4" />
+            New Template
           </button>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {templates.map((template) => (
-            <div
-              key={template.id}
-              className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-lg transition-shadow"
+
+        {/* Templates Grid */}
+        {templates.length === 0 ? (
+          <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
+            <p className="text-earth-600 dark:text-earth-300 mb-4">{t('boardReportTemplates.noTemplatesCreatedYet')}</p>
+            <button
+              onClick={() => setShowForm(true)}
+              className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
             >
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                    {template.name}
-                  </h3>
-                  {template.description && (
-                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
-                      {template.description}
-                    </p>
+              Create First Template
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {templates.map((template) => (
+              <div
+                key={template.id}
+                className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-lg transition-shadow"
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex-1">
+                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                      {template.name}
+                    </h3>
+                    {template.description && (
+                      <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                        {template.description}
+                      </p>
+                    )}
+                  </div>
+                  {template.is_default && (
+                    <Star className="w-5 h-5 text-yellow-500 fill-current ml-2" />
                   )}
                 </div>
-                {template.is_default && (
-                  <Star className="w-5 h-5 text-yellow-500 fill-current ml-2" />
-                )}
-              </div>
 
-              {/* Sections */}
-              <div className="mb-4">
-                <p className="text-xs font-medium text-earth-600 dark:text-earth-300 mb-2">
-                  Included Sections:
-                </p>
-                <div className="flex flex-wrap gap-1">
-                  {Object.entries(template.include_sections).map(
-                    ([section, included]) =>
-                      included && (
-                        <span
-                          key={section}
-                          className="px-2 py-1 bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded text-xs"
-                        >
-                          {section.charAt(0).toUpperCase() + section.slice(1)}
-                        </span>
-                      )
-                  )}
+                {/* Sections */}
+                <div className="mb-4">
+                  <p className="text-xs font-medium text-earth-600 dark:text-earth-300 mb-2">
+                    Included Sections:
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    {Object.entries(template.include_sections).map(
+                      ([section, included]) =>
+                        included && (
+                          <span
+                            key={section}
+                            className="px-2 py-1 bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded text-xs"
+                          >
+                            {section.charAt(0).toUpperCase() + section.slice(1)}
+                          </span>
+                        )
+                    )}
+                  </div>
+                </div>
+
+                {/* Status */}
+                <div className="mb-4 flex gap-2">
+                  <span
+                    className={`px-2 py-1 rounded text-xs font-medium ${
+                      template.is_active
+                        ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                        : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                    }`}
+                  >
+                    {template.is_active ? "Active" : "Inactive"}
+                  </span>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      setEditingId(template.id);
+                      setShowForm(true);
+                    }}
+                    aria-label={`Edit template: ${template.name}`}
+                    className="flex items-center gap-1 px-3 py-2 text-sm bg-earth-500 text-white rounded hover:bg-lsc-orange transition-colors"
+                  >
+                    <Edit2 className="w-3 h-3" aria-hidden="true" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => deleteTemplate(template.id)}
+                    disabled={deleting === template.id}
+                    aria-label={`Delete template: ${template.name}`}
+                    className="flex items-center gap-1 px-3 py-2 text-sm bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 transition-colors"
+                  >
+                    {deleting === template.id ? (
+                      <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
+                    ) : (
+                      <Trash2 className="w-3 h-3" />
+                    )}
+                    Delete
+                  </button>
                 </div>
               </div>
+            ))}
+          </div>
+        )}
 
-              {/* Status */}
-              <div className="mb-4 flex gap-2">
-                <span
-                  className={`px-2 py-1 rounded text-xs font-medium ${
-                    template.is_active
-                      ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                      : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                  }`}
-                >
-                  {template.is_active ? "Active" : "Inactive"}
-                </span>
-              </div>
+        {/* Form Modal */}
+        {showForm && (
+          <TemplateFormModal
+            templateId={editingId}
+            onClose={() => {
+              setShowForm(false);
+              setEditingId(null);
+            }}
+            onSuccess={() => {
+              setShowForm(false);
+              setEditingId(null);
+              fetchTemplates();
+            }}
+          />
+        )}
 
-              {/* Actions */}
-              <div className="flex gap-2">
-                <button
-                  onClick={() => {
-                    setEditingId(template.id);
-                    setShowForm(true);
-                  }}
-                  aria-label={`Edit template: ${template.name}`}
-                  className="flex items-center gap-1 px-3 py-2 text-sm bg-earth-500 text-white rounded hover:bg-lsc-orange transition-colors"
-                >
-                  <Edit2 className="w-3 h-3" aria-hidden="true" />
-                  Edit
-                </button>
-                <button
-                  onClick={() => deleteTemplate(template.id)}
-                  disabled={deleting === template.id}
-                  aria-label={`Delete template: ${template.name}`}
-                  className="flex items-center gap-1 px-3 py-2 text-sm bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 transition-colors"
-                >
-                  {deleting === template.id ? (
-                    <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
-                  ) : (
-                    <Trash2 className="w-3 h-3" />
-                  )}
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Form Modal */}
-      {showForm && (
-        <TemplateFormModal
-          templateId={editingId}
-          onClose={() => {
-            setShowForm(false);
-            setEditingId(null);
-          }}
-          onSuccess={() => {
-            setShowForm(false);
-            setEditingId(null);
-            fetchTemplates();
-          }}
+        <DestructiveActionDialog
+          isOpen={showDeleteConfirm}
+          title="Delete Template"
+          message="Are you sure you want to delete this template? This action cannot be undone."
+          isLoading={deleting !== null}
+          onConfirm={confirmDeleteTemplate}
+          onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
         />
-      )}
-
-      <DestructiveActionDialog
-        isOpen={showDeleteConfirm}
-        title="Delete Template"
-        message="Are you sure you want to delete this template? This action cannot be undone."
-        isLoading={deleting !== null}
-        onConfirm={confirmDeleteTemplate}
-        onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
-      />
-    </div>
+      </div>
+    </>
   );
 }
 

@@ -131,6 +131,28 @@ async def get_meeting_comment_periods(
     return result.scalars().all()
 
 
+@router.get(
+    "/board/comment-periods/active",
+    response_model=List[CommentPeriodResponse],
+)
+async def get_active_comment_periods(
+    db: AsyncSession = Depends(get_db),
+):
+    """List all currently-open comment periods across all meetings (public)."""
+    now = datetime.now(timezone.utc)
+    query = (
+        select(PublicCommentPeriod)
+        .where(
+            PublicCommentPeriod.is_active == True,  # noqa: E712
+            PublicCommentPeriod.opens_at <= now,
+            PublicCommentPeriod.closes_at >= now,
+        )
+        .order_by(PublicCommentPeriod.closes_at.asc())
+    )
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
 @router.post(
     "/board/meetings/{meeting_id}/public-comments/submit",
     response_model=PublicCommentResponse,

@@ -14,7 +14,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 import api from "../../api/api";
-import { AdminShell } from '../../components/shells/AdminShell'
 
 interface Committee {
   id: number;
@@ -179,17 +178,20 @@ export default function BoardCommitteeDetail() {
 
   if (loading) {
     return (
+      <>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
         </div>
       </div>
+      </>
     );
   }
 
   if (error || !committee) {
     return (
+      <>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link
           to="/board/committees"
@@ -204,6 +206,7 @@ export default function BoardCommitteeDetail() {
           </div>
         </div>
       </div>
+      </>
     );
   }
 
@@ -215,6 +218,7 @@ export default function BoardCommitteeDetail() {
   );
 
   return (
+    <>
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Link
         to="/board/committees"
@@ -568,6 +572,7 @@ export default function BoardCommitteeDetail() {
         </div>
       )}
     </div>
+    </>
   );
 }
 
@@ -581,7 +586,6 @@ function MeetingCard({
   formatTime: (date: string | null) => string | null;
 }) {
   return (
-    <AdminShell title="Committee Detail">
     <div className={"p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-xl " + (meeting.is_cancelled ? "opacity-60" : "")}>
       <div className="flex justify-between items-start">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{meeting.title}</h3>
@@ -637,6 +641,5 @@ function MeetingCard({
         View Details
       </Link>
     </div>
-  </AdminShell>
   );
 }

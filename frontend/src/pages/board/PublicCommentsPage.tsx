@@ -16,9 +16,10 @@ import { CONTACT_EMAIL } from '@/constants/contact'
 import api from '../../api/api'
 import {
   getMeetingCommentPeriods,
+  getActiveCommentPeriods,
   type CommentPeriod,
 } from '../../api/board-public-comments-api'
-import { AdminShell } from '../../components/shells/AdminShell'
+
 
 interface BoardMeeting {
   id: number
@@ -44,8 +45,158 @@ const meetingTypeLabels: Record<string, string> = {
   public_hearing: 'Public Hearing',
 }
 
+
+function PublicCommentsLanding() {
+  const [meetings, setMeetings] = useState<BoardMeeting[]>([])
+  const [activePeriods, setActivePeriods] = useState<CommentPeriod[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [meetingsData, periods] = await Promise.all([
+          api.get(`${API_BASE}/board/meetings?limit=100`) as Promise<{ meetings?: BoardMeeting[] } | BoardMeeting[]>,
+          getActiveCommentPeriods(),
+        ])
+        const allMeetings = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || [])
+        const commentMeetings = allMeetings.filter(m => !m.is_cancelled && m.public_comment_enabled)
+        const upcoming = commentMeetings
+          .filter(m => new Date(m.scheduled_date) >= new Date(new Date().toDateString()))
+          .sort((a, b) => new Date(a.scheduled_date).getTime() - new Date(b.scheduled_date).getTime())
+        setMeetings(upcoming)
+        setActivePeriods(periods)
+      } catch (err) {
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchData()
+  }, [])
+
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString('en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+    })
+
+  const meetingIdsWithActivePeriods = new Set(activePeriods.map(p => p.meeting_id))
+
+  if (loading) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-8">
+        <div className="flex items-center gap-3 mb-2">
+          <MessageSquare className="h-7 w-7 text-lsc-orange" />
+          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Public Comments</h1>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          Members of the public may submit written comments on upcoming board meeting agenda items.
+        </p>
+      </div>
+
+      {activePeriods.length > 0 && (
+        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 mb-6">
+          <div className="flex items-center gap-2 mb-1">
+            <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
+            <span className="font-semibold text-green-800 dark:text-green-200">
+              {activePeriods.length} open comment {activePeriods.length === 1 ? 'period' : 'periods'}
+            </span>
+          </div>
+          <p className="text-sm text-green-700 dark:text-green-300 ml-7">
+            Select a meeting below to submit your comment.
+          </p>
+        </div>
+      )}
+
+      {meetings.length === 0 ? (
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
+          <Calendar className="h-12 w-12 text-earth-400 mx-auto mb-3" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No upcoming meetings with public comments enabled.</p>
+          <Link to="/board/meetings" className="text-sm text-lsc-orange hover:underline">
+            View all board meetings
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {meetings.map(meeting => {
+            const hasActivePeriod = meetingIdsWithActivePeriods.has(meeting.id)
+            return (
+              <Link
+                key={meeting.id}
+                to={`/board/public-comments/${meeting.id}`}
+                className="block bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md transition-all"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{meeting.title}</h2>
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="h-4 w-4" />
+                        {formatDate(meeting.scheduled_date)}
+                      </span>
+                      {meeting.location && (
+                        <span className="text-xs">{meeting.location}</span>
+                      )}
+                      <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full text-xs">
+                        {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex-shrink-0">
+                    {hasActivePeriod ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full text-xs font-medium">
+                        <span className="w-2 h-2 bg-green-500 rounded-full" />
+                        Open
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded-full text-xs font-medium">
+                        Upcoming
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+      )}
+
+      <div className="mt-8 bg-earth-50 dark:bg-earth-800/50 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
+        <div className="flex items-center gap-2 mb-2">
+          <Info className="h-5 w-5 text-lsc-orange" />
+          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">How Public Comments Work</h2>
+        </div>
+        <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ml-7">
+          <li>Comments are reviewed by staff before being shared with the board</li>
+          <li>Be respectful and constructive in your feedback</li>
+          <li>Comments become part of the public record</li>
+          <li>You may also attend meetings in person to address the board</li>
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 export default function PublicCommentsPage() {
   const { meetingId } = useParams()
+
+  if (!meetingId) {
+    return <PublicCommentsLanding />
+  }
+
+  return <PublicCommentsMeeting meetingId={meetingId} />
+}
+
+function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
   const [meeting, setMeeting] = useState<BoardMeeting | null>(null)
   const [commentPeriods, setCommentPeriods] = useState<CommentPeriod[]>([])
   const [loading, setLoading] = useState(true)
@@ -55,11 +206,6 @@ export default function PublicCommentsPage() {
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!meetingId) {
-        setError('Meeting ID is required')
-        setLoading(false)
-        return
-      }
 
       try {
         // Fetch meeting details
@@ -257,7 +403,7 @@ export default function PublicCommentsPage() {
                   const isPast = now > closes
 
                   return (
-    <AdminShell title="Public Comments">
+
                     <div
                       key={period.id}
                       className="p-3 rounded-lg bg-lsc-cream/50 dark:bg-earth-900/50"
@@ -287,7 +433,7 @@ export default function PublicCommentsPage() {
                         </p>
                       )}
                     </div>
-                  </AdminShell>
+
   )
                 })}
               </div>

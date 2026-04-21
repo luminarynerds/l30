@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 
 export interface NumberFieldProps {
   label: string
@@ -26,6 +26,12 @@ export function NumberField({
   id,
 }: NumberFieldProps): React.ReactElement {
   const inputId = id ?? `numfield-${label.replace(/\s+/g, '-').toLowerCase()}`
+  const [rawValue, setRawValue] = useState(String(value))
+
+  useEffect(() => {
+    setRawValue(String(value))
+  }, [value])
+
   return (
     <div>
       <label
@@ -41,11 +47,18 @@ export function NumberField({
         min={min}
         max={max}
         step={step}
-        value={value}
+        value={rawValue}
         disabled={disabled}
-        onChange={(e) => {
-          const next = parseFloat(e.target.value)
-          if (!isNaN(next)) onChange(next)
+        onChange={(e) => setRawValue(e.target.value)}
+        onBlur={() => {
+          const n = parseFloat(rawValue)
+          if (!isNaN(n)) {
+            const clamped = Math.min(max ?? n, Math.max(min ?? n, n))
+            onChange(clamped)
+            setRawValue(String(clamped))
+          } else {
+            setRawValue(String(value))
+          }
         }}
         className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white disabled:opacity-50"
       />

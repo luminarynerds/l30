@@ -320,10 +320,42 @@ export default function AdminDashboardPage() {
 
             {/* System Status Indicator */}
             <div className="mt-4 flex items-center gap-2">
-              <div className="flex items-center gap-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg px-3 py-2">
-                <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
-                <span className="text-sm font-medium text-green-700 dark:text-green-300">System Status: Operational</span>
-              </div>
+              {(() => {
+                const allHealthy = systemHealth.length > 0 && systemHealth.every(h => h.status === 'healthy');
+                const hasError = systemHealth.some(h => h.status === 'error');
+                const hasDegraded = systemHealth.some(h => h.status === 'degraded');
+
+                if (allHealthy) {
+                  return (
+                    <div className="flex items-center gap-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg px-3 py-2">
+                      <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
+                      <span className="text-sm font-medium text-green-700 dark:text-green-300">System Status: Operational</span>
+                    </div>
+                  );
+                }
+                if (hasError) {
+                  return (
+                    <div className="flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2">
+                      <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
+                      <span className="text-sm font-medium text-red-700 dark:text-red-300">System Status: System Error</span>
+                    </div>
+                  );
+                }
+                if (hasDegraded) {
+                  return (
+                    <div className="flex items-center gap-2 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg px-3 py-2">
+                      <AlertTriangle className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
+                      <span className="text-sm font-medium text-yellow-700 dark:text-yellow-300">System Status: Degraded</span>
+                    </div>
+                  );
+                }
+                return (
+                  <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-900/20 border border-gray-200 dark:border-gray-800 rounded-lg px-3 py-2">
+                    <Clock className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">System Status: Checking...</span>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
@@ -346,12 +378,8 @@ export default function AdminDashboardPage() {
           <div>
             <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Configuration Overview</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {configCards.map((card) => (
-                <div
-                  key={card.id}
-                  className="group rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:shadow-lg dark:hover:shadow-earth-700/50 transition-all cursor-pointer"
-                  onClick={() => card.link && window.location.assign(card.link)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => card.link && window.location.assign(card.link))(); } }}
-                >
+              {configCards.map((card) => {
+                const content = (
                   <div className="p-5">
                     <div className="flex items-start justify-between mb-3">
                       <div className={`bg-gradient-to-br ${card.color} p-2 rounded-lg text-white`}>{card.icon}</div>
@@ -360,8 +388,24 @@ export default function AdminDashboardPage() {
                     <p className="text-sm text-earth-600 dark:text-earth-400 mb-3">{card.description}</p>
                     <p className="text-sm font-semibold uppercase tracking-wide text-earth-700 dark:text-earth-300">{card.stats}</p>
                   </div>
-                </div>
-              ))}
+                );
+                return card.link ? (
+                  <Link
+                    key={card.id}
+                    to={card.link}
+                    className="group rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:shadow-lg dark:hover:shadow-earth-700/50 transition-all"
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <div
+                    key={card.id}
+                    className="group rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800"
+                  >
+                    {content}
+                  </div>
+                );
+              })}
             </div>
           </div>
 

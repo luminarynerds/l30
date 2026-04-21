@@ -11,6 +11,7 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
+import { AdminShell } from '../components/shells'
 
 interface SearchEngineConfig extends Record<string, unknown> {
   search_engine: string
@@ -47,77 +48,79 @@ export default function AdminSearchEngineSettingsPage() {
   ]
 
   return (
-    <SettingsFormPage
-      title="Search Engine Settings"
-      icon={Search}
-      loading={loading}
-      saving={saving}
-      onSave={() => save()}
-      banner={
-        <InfoBanner tone="info">
-          Configure the search backend for the catalog. PostgreSQL full-text search is the default
-          and requires no additional infrastructure. Elasticsearch provides advanced features like
-          fuzzy matching and faceted search.
-        </InfoBanner>
-      }
-    >
-      <SettingsCard title="Search Backend" icon={Database}>
-        <SelectField
-          label="Search Engine"
-          value={config.search_engine}
-          onChange={(v) => setField('search_engine', v)}
-          options={SEARCH_ENGINE_OPTIONS}
-        />
-        {config.search_engine === 'elasticsearch' && (
-          <>
-            <ToggleRow
-              label="Elasticsearch Enabled"
-              description={t('admin.adminSearchEngineSettings.activateElasticsearchIndexingAndQueries')}
-              checked={config.elasticsearch_enabled}
-              onChange={(v) => setField('elasticsearch_enabled', v)}
-            />
-            <SettingsGrid cols={2}>
-              <TextField
-                label="Elasticsearch URL"
-                value={config.elasticsearch_url}
-                onChange={(v) => setField('elasticsearch_url', v)}
-                placeholder={t('placeholder.adminSearchEngineSettings.httpelasticsearch9200')}
+    <AdminShell title="Search Engine Settings">
+      <SettingsFormPage
+        title="Search Engine Settings"
+        icon={Search}
+        loading={loading}
+        saving={saving}
+        onSave={() => save()}
+        banner={
+          <InfoBanner tone="info">
+            Configure the search backend for the catalog. PostgreSQL full-text search is the default
+            and requires no additional infrastructure. Elasticsearch provides advanced features like
+            fuzzy matching and faceted search.
+          </InfoBanner>
+        }
+      >
+        <SettingsCard title="Search Backend" icon={Database}>
+          <SelectField
+            label="Search Engine"
+            value={config.search_engine}
+            onChange={(v) => setField('search_engine', v)}
+            options={SEARCH_ENGINE_OPTIONS}
+          />
+          {config.search_engine === 'elasticsearch' && (
+            <>
+              <ToggleRow
+                label="Elasticsearch Enabled"
+                description={t('admin.adminSearchEngineSettings.activateElasticsearchIndexingAndQueries')}
+                checked={config.elasticsearch_enabled}
+                onChange={(v) => setField('elasticsearch_enabled', v)}
               />
-              <TextField
-                label="Index Prefix"
-                value={config.elasticsearch_index_prefix}
-                onChange={(v) => setField('elasticsearch_index_prefix', v)}
-                placeholder={t('placeholder.adminSearchEngineSettings.lsc')}
-                help={t('admin.adminSearchEngineSettings.prefixForAllElasticsearchIndex')}
-              />
-            </SettingsGrid>
-          </>
-        )}
-      </SettingsCard>
+              <SettingsGrid cols={2}>
+                <TextField
+                  label="Elasticsearch URL"
+                  value={config.elasticsearch_url}
+                  onChange={(v) => setField('elasticsearch_url', v)}
+                  placeholder={t('placeholder.adminSearchEngineSettings.httpelasticsearch9200')}
+                />
+                <TextField
+                  label="Index Prefix"
+                  value={config.elasticsearch_index_prefix}
+                  onChange={(v) => setField('elasticsearch_index_prefix', v)}
+                  placeholder={t('placeholder.adminSearchEngineSettings.lsc')}
+                  help={t('admin.adminSearchEngineSettings.prefixForAllElasticsearchIndex')}
+                />
+              </SettingsGrid>
+            </>
+          )}
+        </SettingsCard>
 
-      <SettingsCard title="Embedding Configuration" icon={Zap}>
-        <TextField
-          label="Embedding API URL"
-          value={config.embedding_api_url}
-          onChange={(v) => setField('embedding_api_url', v)}
-          help={t('admin.adminSearchEngineSettings.openaiCompatibleEndpointWorksWith')}
-        />
-        <SettingsGrid cols={2}>
+        <SettingsCard title="Embedding Configuration" icon={Zap}>
           <TextField
-            label="Embedding Model"
-            value={config.embedding_model}
-            onChange={(v) => setField('embedding_model', v)}
+            label="Embedding API URL"
+            value={config.embedding_api_url}
+            onChange={(v) => setField('embedding_api_url', v)}
+            help={t('admin.adminSearchEngineSettings.openaiCompatibleEndpointWorksWith')}
           />
-          <NumberField
-            label="Embedding Dimension"
-            min={64}
-            max={4096}
-            value={config.embedding_dimension}
-            onChange={(v) => setField('embedding_dimension', v)}
-            help={t('admin.adminSearchEngineSettings.mustMatchTheModelS')}
-          />
-        </SettingsGrid>
-      </SettingsCard>
-    </SettingsFormPage>
+          <SettingsGrid cols={2}>
+            <TextField
+              label="Embedding Model"
+              value={config.embedding_model}
+              onChange={(v) => setField('embedding_model', v)}
+            />
+            <NumberField
+              label="Embedding Dimension"
+              min={64}
+              max={4096}
+              value={config.embedding_dimension}
+              onChange={(v) => setField('embedding_dimension', v)}
+              help={t('admin.adminSearchEngineSettings.mustMatchTheModelS')}
+            />
+          </SettingsGrid>
+        </SettingsCard>
+      </SettingsFormPage>
+    </AdminShell>
   )
 }

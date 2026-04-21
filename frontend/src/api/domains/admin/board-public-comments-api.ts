@@ -132,6 +132,13 @@ export async function getMeetingCommentPeriods(
 }
 
 /**
+ * Get all currently-open comment periods across all meetings (public endpoint)
+ */
+export async function getActiveCommentPeriods(): Promise<CommentPeriod[]> {
+  return api.get(`${API_BASE}/board/comment-periods/active`)
+}
+
+/**
  * Submit a public comment for a meeting (public endpoint)
  */
 export async function submitPublicComment(

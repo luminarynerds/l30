@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Mail, Clock } from 'lucide-react'
 
 interface BoardMemberCardProps {
@@ -11,6 +12,7 @@ interface BoardMemberCardProps {
   photo_url?: string | null
   public_email?: string | null
   office_hours?: string | null
+  committees?: Array<{ id: number; name: string }> | undefined
 }
 
 const positionLabels: Record<string, string> = {
@@ -53,6 +55,7 @@ export default function BoardMemberCard({
   photo_url,
   public_email,
   office_hours,
+  committees,
 }: BoardMemberCardProps): React.ReactElement {
   const [imgError, setImgError] = useState(false)
 
@@ -132,6 +135,20 @@ export default function BoardMemberCard({
             <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
               <span className="font-medium">Office hours:</span> {office_hours}
             </p>
+          )}
+
+          {committees && committees.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-1">
+              {committees.map((c) => (
+                <Link
+                  key={c.id}
+                  to={`/board/committees/${c.id}`}
+                  className="text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80 px-2 py-0.5 rounded hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors"
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </div>
           )}
         </div>
       </div>

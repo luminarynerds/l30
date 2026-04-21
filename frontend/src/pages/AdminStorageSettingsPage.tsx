@@ -9,6 +9,7 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
+import { AdminShell } from '../components/shells'
 
 interface StorageConfig extends Record<string, unknown> {
   storage_backend: string
@@ -55,69 +56,71 @@ export default function AdminStorageSettingsPage() {
   )
 
   return (
-    <SettingsFormPage
-      title="Storage Settings"
-      icon={HardDrive}
-      loading={loading}
-      saving={saving}
-      onSave={() => save()}
-      banner={
-        <InfoBanner tone="info">
-          Configure where uploaded files (patron documents, cover images, digital assets) are stored.
-          Local storage works for single-server deployments. S3 is required for horizontal scaling.
-        </InfoBanner>
-      }
-    >
-      <SettingsCard title="Storage Backend" icon={FolderOpen}>
-        <SelectField
-          label="Backend Type"
-          value={config.storage_backend}
-          onChange={(v) => setField('storage_backend', v)}
-          options={BACKEND_OPTIONS}
-        />
-      </SettingsCard>
-
-      {config.storage_backend === 'local' && (
-        <SettingsCard title="Local Storage" icon={FolderOpen}>
-          <TextField
-            label="Upload Directory"
-            value={config.storage_local_path}
-            onChange={(v) => setField('storage_local_path', v)}
-            help={t('admin.adminStorageSettings.absolutePathWhereUploadedFiles')}
+    <AdminShell title="Storage Settings">
+      <SettingsFormPage
+        title="Storage Settings"
+        icon={HardDrive}
+        loading={loading}
+        saving={saving}
+        onSave={() => save()}
+        banner={
+          <InfoBanner tone="info">
+            Configure where uploaded files (patron documents, cover images, digital assets) are stored.
+            Local storage works for single-server deployments. S3 is required for horizontal scaling.
+          </InfoBanner>
+        }
+      >
+        <SettingsCard title="Storage Backend" icon={FolderOpen}>
+          <SelectField
+            label="Backend Type"
+            value={config.storage_backend}
+            onChange={(v) => setField('storage_backend', v)}
+            options={BACKEND_OPTIONS}
           />
-          <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-earth-700 dark:text-earth-300">
-            Local storage is suitable for single-server deployments. For multi-server or
-            containerized deployments, use S3-compatible storage to ensure files are accessible from
-            all instances.
-          </div>
         </SettingsCard>
-      )}
 
-      {config.storage_backend === 's3' && (
-        <SettingsCard title="S3 Configuration" icon={Cloud}>
-          <SettingsGrid cols={2}>
+        {config.storage_backend === 'local' && (
+          <SettingsCard title="Local Storage" icon={FolderOpen}>
             <TextField
-              label="Bucket Name"
-              value={config.s3_bucket}
-              onChange={(v) => setField('s3_bucket', v)}
-              placeholder={t('placeholder.adminStorageSettings.lsclibraryuploads')}
+              label="Upload Directory"
+              value={config.storage_local_path}
+              onChange={(v) => setField('storage_local_path', v)}
+              help={t('admin.adminStorageSettings.absolutePathWhereUploadedFiles')}
             />
-            <SelectField
-              label="Region"
-              value={config.s3_region}
-              onChange={(v) => setField('s3_region', v)}
-              options={S3_REGION_OPTIONS}
+            <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-earth-700 dark:text-earth-300">
+              Local storage is suitable for single-server deployments. For multi-server or
+              containerized deployments, use S3-compatible storage to ensure files are accessible from
+              all instances.
+            </div>
+          </SettingsCard>
+        )}
+
+        {config.storage_backend === 's3' && (
+          <SettingsCard title="S3 Configuration" icon={Cloud}>
+            <SettingsGrid cols={2}>
+              <TextField
+                label="Bucket Name"
+                value={config.s3_bucket}
+                onChange={(v) => setField('s3_bucket', v)}
+                placeholder={t('placeholder.adminStorageSettings.lsclibraryuploads')}
+              />
+              <SelectField
+                label="Region"
+                value={config.s3_region}
+                onChange={(v) => setField('s3_region', v)}
+                options={S3_REGION_OPTIONS}
+              />
+            </SettingsGrid>
+            <TextField
+              label="Custom Endpoint URL (optional)"
+              value={config.s3_endpoint_url}
+              onChange={(v) => setField('s3_endpoint_url', v)}
+              placeholder={t('placeholder.adminStorageSettings.httpss3customprovidercom')}
+              help={t('admin.adminStorageSettings.forSCompatibleServicesMinio')}
             />
-          </SettingsGrid>
-          <TextField
-            label="Custom Endpoint URL (optional)"
-            value={config.s3_endpoint_url}
-            onChange={(v) => setField('s3_endpoint_url', v)}
-            placeholder={t('placeholder.adminStorageSettings.httpss3customprovidercom')}
-            help={t('admin.adminStorageSettings.forSCompatibleServicesMinio')}
-          />
-        </SettingsCard>
-      )}
-    </SettingsFormPage>
+          </SettingsCard>
+        )}
+      </SettingsFormPage>
+    </AdminShell>
   )
 }

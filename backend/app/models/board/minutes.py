@@ -47,6 +47,7 @@ class BoardMinutes(Base):
     recording_duration_minutes = Column(String(50))
 
     notes = Column(Text)
+    plain_language_summary = Column(Text, nullable=True)
 
     # Metadata
     prepared_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)

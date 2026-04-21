@@ -27,6 +27,7 @@ import { SettingsTab } from '../components/recommendations/SettingsTab'
 import { AlgorithmsTab } from '../components/recommendations/AlgorithmsTab'
 import { StatisticsTab } from '../components/recommendations/StatisticsTab'
 import { DEFAULT_SETTINGS, DEFAULT_ALGORITHMS, DEFAULT_STATS } from '../components/recommendations/recommendations-data'
+import { AdminShell } from '../components/shells/AdminShell'
 
 type TabType = 'settings' | 'algorithms' | 'statistics'
 
@@ -161,6 +162,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
   ]
 
   return (
+      <AdminShell title="Recommendations Settings">
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
@@ -233,5 +235,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
         />
       )}
     </div>
-  )
+  
+      </AdminShell>
+    )
 }

@@ -9,6 +9,7 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
+import { AdminShell } from '../components/shells'
 
 interface MailchimpConfig extends Record<string, unknown> {
   mailchimp_api_key: string
@@ -44,98 +45,100 @@ export default function AdminMailchimpSettingsPage() {
     })
 
   return (
-    <SettingsFormPage
-      title="Email Marketing Settings"
-      icon={Mail}
-      loading={loading}
-      saving={saving}
-      onSave={() => save()}
-      banner={
-        <InfoBanner tone="info">
-          Configure Mailchimp integration for newsletter campaigns and SendGrid for transactional
-          emails. API keys are stored securely and never displayed in full after saving.
-        </InfoBanner>
-      }
-    >
-      <SettingsCard title="Mailchimp Integration" icon={Send}>
-        <TextField
-          label="API Key"
-          type="password"
-          value={config.mailchimp_api_key}
-          onChange={(v) => setField('mailchimp_api_key', v)}
-          placeholder={t('admin.adminMailchimpSettings.enterMailchimpApiKey')}
-        />
-        <SettingsGrid cols={2}>
+    <AdminShell title="Mailchimp Settings">
+      <SettingsFormPage
+        title="Email Marketing Settings"
+        icon={Mail}
+        loading={loading}
+        saving={saving}
+        onSave={() => save()}
+        banner={
+          <InfoBanner tone="info">
+            Configure Mailchimp integration for newsletter campaigns and SendGrid for transactional
+            emails. API keys are stored securely and never displayed in full after saving.
+          </InfoBanner>
+        }
+      >
+        <SettingsCard title="Mailchimp Integration" icon={Send}>
           <TextField
-            label="Server Prefix"
-            value={config.mailchimp_server_prefix}
-            onChange={(v) => setField('mailchimp_server_prefix', v)}
-            placeholder={t('placeholder.adminMailchimpSettings.us1')}
-            help={t('admin.adminMailchimpSettings.foundInYourMailchimpApi')}
+            label="API Key"
+            type="password"
+            value={config.mailchimp_api_key}
+            onChange={(v) => setField('mailchimp_api_key', v)}
+            placeholder={t('admin.adminMailchimpSettings.enterMailchimpApiKey')}
           />
-          <TextField
-            label="Audience/List ID"
-            value={config.mailchimp_list_id}
-            onChange={(v) => setField('mailchimp_list_id', v)}
-            placeholder={t('placeholder.adminMailchimpSettings.abc123def4')}
-            help={t('admin.adminMailchimpSettings.defaultAudienceForNewsletterSubscriptions')}
-          />
-        </SettingsGrid>
-      </SettingsCard>
+          <SettingsGrid cols={2}>
+            <TextField
+              label="Server Prefix"
+              value={config.mailchimp_server_prefix}
+              onChange={(v) => setField('mailchimp_server_prefix', v)}
+              placeholder={t('placeholder.adminMailchimpSettings.us1')}
+              help={t('admin.adminMailchimpSettings.foundInYourMailchimpApi')}
+            />
+            <TextField
+              label="Audience/List ID"
+              value={config.mailchimp_list_id}
+              onChange={(v) => setField('mailchimp_list_id', v)}
+              placeholder={t('placeholder.adminMailchimpSettings.abc123def4')}
+              help={t('admin.adminMailchimpSettings.defaultAudienceForNewsletterSubscriptions')}
+            />
+          </SettingsGrid>
+        </SettingsCard>
 
-      <SettingsCard title="Transactional Email (SendGrid)" icon={Key}>
-        <TextField
-          label="SendGrid API Key"
-          type="password"
-          value={config.sendgrid_api_key}
-          onChange={(v) => setField('sendgrid_api_key', v)}
-          placeholder={t('placeholder.adminMailchimpSettings.sg')}
-        />
-        <SettingsGrid cols={2}>
+        <SettingsCard title="Transactional Email (SendGrid)" icon={Key}>
           <TextField
-            label="From Email"
-            type="email"
-            value={config.from_email}
-            onChange={(v) => setField('from_email', v)}
+            label="SendGrid API Key"
+            type="password"
+            value={config.sendgrid_api_key}
+            onChange={(v) => setField('sendgrid_api_key', v)}
+            placeholder={t('placeholder.adminMailchimpSettings.sg')}
           />
-          <TextField
-            label="Email Domain"
-            value={config.email_domain}
-            onChange={(v) => setField('email_domain', v)}
-          />
-        </SettingsGrid>
-      </SettingsCard>
+          <SettingsGrid cols={2}>
+            <TextField
+              label="From Email"
+              type="email"
+              value={config.from_email}
+              onChange={(v) => setField('from_email', v)}
+            />
+            <TextField
+              label="Email Domain"
+              value={config.email_domain}
+              onChange={(v) => setField('email_domain', v)}
+            />
+          </SettingsGrid>
+        </SettingsCard>
 
-      <SettingsCard title="Email Safeguards" icon={Globe}>
-        <SettingsGrid cols={3}>
-          <NumberField
-            label="Daily Send Cap"
-            min={10}
-            max={10000}
-            value={config.email_daily_send_cap}
-            onChange={(v) => setField('email_daily_send_cap', v)}
-            help={t('admin.adminMailchimpSettings.maxEmailsPerDayTo')}
-          />
-          <NumberField
-            label="Dedup Window"
-            unit="hours"
-            min={1}
-            max={168}
-            value={config.email_dedup_window_hours}
-            onChange={(v) => setField('email_dedup_window_hours', v)}
-            help={t('admin.adminMailchimpSettings.suppressDuplicateEmailsWithinThis')}
-          />
-          <NumberField
-            label="Alert Threshold"
-            unit="per hour"
-            min={10}
-            max={5000}
-            value={config.email_alert_threshold}
-            onChange={(v) => setField('email_alert_threshold', v)}
-            help={t('admin.adminMailchimpSettings.alertAfterThisManyEmails')}
-          />
-        </SettingsGrid>
-      </SettingsCard>
-    </SettingsFormPage>
+        <SettingsCard title="Email Safeguards" icon={Globe}>
+          <SettingsGrid cols={3}>
+            <NumberField
+              label="Daily Send Cap"
+              min={10}
+              max={10000}
+              value={config.email_daily_send_cap}
+              onChange={(v) => setField('email_daily_send_cap', v)}
+              help={t('admin.adminMailchimpSettings.maxEmailsPerDayTo')}
+            />
+            <NumberField
+              label="Dedup Window"
+              unit="hours"
+              min={1}
+              max={168}
+              value={config.email_dedup_window_hours}
+              onChange={(v) => setField('email_dedup_window_hours', v)}
+              help={t('admin.adminMailchimpSettings.suppressDuplicateEmailsWithinThis')}
+            />
+            <NumberField
+              label="Alert Threshold"
+              unit="per hour"
+              min={10}
+              max={5000}
+              value={config.email_alert_threshold}
+              onChange={(v) => setField('email_alert_threshold', v)}
+              help={t('admin.adminMailchimpSettings.alertAfterThisManyEmails')}
+            />
+          </SettingsGrid>
+        </SettingsCard>
+      </SettingsFormPage>
+    </AdminShell>
   )
 }

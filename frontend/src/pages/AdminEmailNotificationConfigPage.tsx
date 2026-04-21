@@ -31,6 +31,7 @@ import {
   type AuditTrailEntry,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
+import { AdminShell } from '../components/shells/AdminShell'
 
 interface NotificationConfig extends Record<string, unknown> {
   notifications_enabled: boolean
@@ -239,6 +240,7 @@ export default function AdminEmailNotificationConfigPage() {
   const selectedTemplate = NOTIFICATION_TEMPLATES.find((tpl) => tpl.id === selectedTemplateId)
 
   return (
+      <AdminShell title="Email Notification Config">
     <SettingsFormPage
       title="Email & Notification Configuration"
       icon={Mail}
@@ -446,7 +448,8 @@ export default function AdminEmailNotificationConfigPage() {
                   </div>
                 )}
               </button>
-            )
+            
+              )
           })}
         </div>
       </SettingsCard>
@@ -520,5 +523,7 @@ export default function AdminEmailNotificationConfigPage() {
         </StatGrid>
       </SettingsCard>
     </SettingsFormPage>
-  )
+  
+      </AdminShell>
+    )
 }

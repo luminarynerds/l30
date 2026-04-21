@@ -100,173 +100,177 @@ export default function BoardReportSchedulesPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
-          <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-20 bg-earth-200 dark:bg-earth-600 rounded"></div>
-            ))}
+      <>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="motion-safe:animate-pulse space-y-4">
+            <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-20 bg-earth-200 dark:bg-earth-600 rounded"></div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <div className="mb-8 flex justify-between items-start">
-        <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-            Report Schedules
-          </h1>
-          <p className="text-earth-600 dark:text-earth-200 mt-2">
-            Configure automatic board report generation on a recurring schedule.
-          </p>
-        </div>
-        <button
-          onClick={() => {
-            setEditingId(null);
-            setShowForm(true);
-          }}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          New Schedule
-        </button>
-      </div>
-
-      {/* Schedules List */}
-      {schedules.length === 0 ? (
-        <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-          <Clock className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-4" />
-          <p className="text-earth-600 dark:text-earth-300 mb-4">No schedules configured</p>
+    <>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8 flex justify-between items-start">
+          <div>
+            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+              Report Schedules
+            </h1>
+            <p className="text-earth-600 dark:text-earth-200 mt-2">
+              Configure automatic board report generation on a recurring schedule.
+            </p>
+          </div>
           <button
-            onClick={() => setShowForm(true)}
-            className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
+            onClick={() => {
+              setEditingId(null);
+              setShowForm(true);
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90 transition-colors"
           >
-            Create First Schedule
+            <Plus className="w-4 h-4" />
+            New Schedule
           </button>
         </div>
-      ) : (
-        <div className="space-y-4">
-          {schedules.map((schedule) => (
-            <div
-              key={schedule.id}
-              className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-lg transition-shadow"
+
+        {/* Schedules List */}
+        {schedules.length === 0 ? (
+          <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
+            <Clock className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-4" />
+            <p className="text-earth-600 dark:text-earth-300 mb-4">No schedules configured</p>
+            <button
+              onClick={() => setShowForm(true)}
+              className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
             >
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                    {schedule.name}
-                  </h3>
-                  <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
-                    {formatScheduleDescription(schedule)}
-                  </p>
+              Create First Schedule
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {schedules.map((schedule) => (
+              <div
+                key={schedule.id}
+                className="bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-lg transition-shadow"
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex-1">
+                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                      {schedule.name}
+                    </h3>
+                    <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
+                      {formatScheduleDescription(schedule)}
+                    </p>
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      schedule.is_active
+                        ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                        : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                    }`}
+                  >
+                    {schedule.is_active ? "Active" : "Inactive"}
+                  </span>
                 </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    schedule.is_active
-                      ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                      : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                  }`}
-                >
-                  {schedule.is_active ? "Active" : "Inactive"}
-                </span>
+
+                <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
+                  <div>
+                    <p className="text-earth-600 dark:text-earth-300">Format</p>
+                    <p className="font-medium text-earth-900 dark:text-white">
+                      {schedule.report_format === "both"
+                        ? "PowerPoint & PDF"
+                        : schedule.report_format === "powerpoint"
+                          ? "PowerPoint"
+                          : "PDF"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-earth-600 dark:text-earth-300">Recipients</p>
+                    <p className="font-medium text-earth-900 dark:text-white">
+                      {(schedule.recipient_emails?.length || 0) +
+                        (schedule.recipient_user_ids?.length || 0)}{" "}
+                      member{(schedule.recipient_emails?.length || 0) + (schedule.recipient_user_ids?.length || 0) !== 1 ? "s" : ""}
+                    </p>
+                  </div>
+                </div>
+
+                {schedule.last_run_at && (
+                  <div className="mb-4 text-xs text-earth-600 dark:text-earth-300">
+                    Last run: {new Date(schedule.last_run_at).toLocaleDateString()}
+                    {schedule.last_status && ` (${schedule.last_status})`}
+                  </div>
+                )}
+
+                {schedule.next_run_at && (
+                  <div className="mb-4 text-xs text-earth-600 dark:text-earth-300">
+                    Next run: {new Date(schedule.next_run_at).toLocaleDateString()}
+                  </div>
+                )}
+
+                {/* Actions */}
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      setEditingId(schedule.id);
+                      setShowForm(true);
+                    }}
+                    aria-label={`Edit schedule: ${schedule.name}`}
+                    className="flex items-center gap-1 px-3 py-2 text-sm bg-earth-500 text-white rounded hover:bg-lsc-orange transition-colors"
+                  >
+                    <Edit2 className="w-3 h-3" aria-hidden="true" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => deleteSchedule(schedule.id)}
+                    disabled={deleting === schedule.id}
+                    aria-label={`Delete schedule: ${schedule.name}`}
+                    className="flex items-center gap-1 px-3 py-2 text-sm bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 transition-colors"
+                  >
+                    {deleting === schedule.id ? (
+                      <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
+                    ) : (
+                      <Trash2 className="w-3 h-3" />
+                    )}
+                    Delete
+                  </button>
+                </div>
               </div>
+            ))}
+          </div>
+        )}
 
-              <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
-                <div>
-                  <p className="text-earth-600 dark:text-earth-300">Format</p>
-                  <p className="font-medium text-earth-900 dark:text-white">
-                    {schedule.report_format === "both"
-                      ? "PowerPoint & PDF"
-                      : schedule.report_format === "powerpoint"
-                        ? "PowerPoint"
-                        : "PDF"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-earth-600 dark:text-earth-300">Recipients</p>
-                  <p className="font-medium text-earth-900 dark:text-white">
-                    {(schedule.recipient_emails?.length || 0) +
-                      (schedule.recipient_user_ids?.length || 0)}{" "}
-                    member{(schedule.recipient_emails?.length || 0) + (schedule.recipient_user_ids?.length || 0) !== 1 ? "s" : ""}
-                  </p>
-                </div>
-              </div>
+        {/* Form Modal */}
+        {showForm && (
+          <ScheduleFormModal
+            scheduleId={editingId}
+            onClose={() => {
+              setShowForm(false);
+              setEditingId(null);
+            }}
+            onSuccess={() => {
+              setShowForm(false);
+              setEditingId(null);
+              fetchSchedules();
+            }}
+          />
+        )}
 
-              {schedule.last_run_at && (
-                <div className="mb-4 text-xs text-earth-600 dark:text-earth-300">
-                  Last run: {new Date(schedule.last_run_at).toLocaleDateString()}
-                  {schedule.last_status && ` (${schedule.last_status})`}
-                </div>
-              )}
-
-              {schedule.next_run_at && (
-                <div className="mb-4 text-xs text-earth-600 dark:text-earth-300">
-                  Next run: {new Date(schedule.next_run_at).toLocaleDateString()}
-                </div>
-              )}
-
-              {/* Actions */}
-              <div className="flex gap-2">
-                <button
-                  onClick={() => {
-                    setEditingId(schedule.id);
-                    setShowForm(true);
-                  }}
-                  aria-label={`Edit schedule: ${schedule.name}`}
-                  className="flex items-center gap-1 px-3 py-2 text-sm bg-earth-500 text-white rounded hover:bg-lsc-orange transition-colors"
-                >
-                  <Edit2 className="w-3 h-3" aria-hidden="true" />
-                  Edit
-                </button>
-                <button
-                  onClick={() => deleteSchedule(schedule.id)}
-                  disabled={deleting === schedule.id}
-                  aria-label={`Delete schedule: ${schedule.name}`}
-                  className="flex items-center gap-1 px-3 py-2 text-sm bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 transition-colors"
-                >
-                  {deleting === schedule.id ? (
-                    <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
-                  ) : (
-                    <Trash2 className="w-3 h-3" />
-                  )}
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Form Modal */}
-      {showForm && (
-        <ScheduleFormModal
-          scheduleId={editingId}
-          onClose={() => {
-            setShowForm(false);
-            setEditingId(null);
-          }}
-          onSuccess={() => {
-            setShowForm(false);
-            setEditingId(null);
-            fetchSchedules();
-          }}
+        <DestructiveActionDialog
+          isOpen={showDeleteConfirm}
+          title="Delete Schedule"
+          message="Are you sure you want to delete this schedule? This action cannot be undone."
+          isLoading={deleting !== null}
+          onConfirm={confirmDeleteSchedule}
+          onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
         />
-      )}
-
-      <DestructiveActionDialog
-        isOpen={showDeleteConfirm}
-        title="Delete Schedule"
-        message="Are you sure you want to delete this schedule? This action cannot be undone."
-        isLoading={deleting !== null}
-        onConfirm={confirmDeleteSchedule}
-        onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
-      />
-    </div>
+      </div>
+    </>
   );
 }
 

@@ -109,6 +109,16 @@ class BoardMeetingUpdate(BaseModel):
     notice_lead_days_required: Optional[int] = None
 
 
+
+class AgendaPreviewItem(BaseModel):
+    """Lightweight agenda item for meeting list cards."""
+    title: str
+    item_number: str
+
+    class Config:
+        from_attributes = True
+
+
 class BoardMeetingResponse(BoardMeetingBase):
     id: int
     is_cancelled: bool = False
@@ -127,6 +137,7 @@ class BoardMeetingResponse(BoardMeetingBase):
     # Legacy production rows can have NULL creator IDs; keep responses resilient.
     created_by_id: Optional[int] = None
     updated_at: Optional[datetime] = None
+    agenda_preview: List[AgendaPreviewItem] = []
 
     class Config:
         from_attributes = True
@@ -262,6 +273,7 @@ class BoardMinutesBase(BaseModel):
     recording_url: Optional[str] = None
     notes: Optional[str] = None
     public_notes: Optional[str] = None
+    plain_language_summary: Optional[str] = None
 
 
 class BoardMinutesCreate(BoardMinutesBase):
@@ -290,6 +302,7 @@ class BoardMinutesResponse(BoardMinutesBase):
 
 class BoardMinutesPublish(BaseModel):
     public_notes: Optional[str] = None
+    plain_language_summary: Optional[str] = None
 
 
 # ============ Board Document Schemas ============
@@ -664,6 +677,7 @@ class MotionBase(BaseModel):
     title: str = Field(..., max_length=500)
     motion_text: str
     rationale: Optional[str] = None
+    plain_language_summary: Optional[str] = None
 
 
 class MotionCreate(MotionBase):
@@ -678,6 +692,7 @@ class MotionUpdate(BaseModel):
     title: Optional[str] = Field(None, max_length=500)
     motion_text: Optional[str] = None
     rationale: Optional[str] = None
+    plain_language_summary: Optional[str] = None
     discussion_notes: Optional[str] = None
     outcome_notes: Optional[str] = None
 

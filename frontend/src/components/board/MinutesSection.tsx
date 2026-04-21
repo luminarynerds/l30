@@ -11,6 +11,8 @@ import {
   Eye,
   CheckCircle,
   Clock,
+  LayoutList,
+  CalendarDays,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
@@ -34,6 +36,7 @@ export interface MeetingMinutes {
   quorum_count?: string
   recording_url?: string
   notes?: string
+  plain_language_summary?: string
   approved: boolean
   approved_at?: string
   approved_by_id?: number
@@ -62,6 +65,7 @@ interface MinutesFormData {
   members_excused?: string[]
   guests_present?: string[]
   notes?: string
+  plain_language_summary?: string
   quorum_met?: boolean
   quorum_count?: string
 }
@@ -88,6 +92,7 @@ export default function MinutesSection({
   const [voteResult, setVoteResult] = useState('Approved unanimously')
   const [submitting, setSubmitting] = useState(false)
   const [filterStatus, setFilterStatus] = useState<'ALL' | 'draft' | 'approved'>('ALL')
+  const [viewMode, setViewMode] = useState<'list' | 'timeline'>('timeline')
 
   const isAdmin = ['admin', 'super_admin'].includes(userRole)
   const canEdit = ['staff', 'admin', 'super_admin'].includes(userRole)
@@ -288,21 +293,49 @@ export default function MinutesSection({
         )}
       </div>
 
-      {/* Status Filter */}
-      <div className="flex flex-wrap gap-2">
-        {(['ALL', 'draft', 'approved'] as const).map((status) => (
+      {/* View Toggle + Status Filter */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          {(['ALL', 'draft', 'approved'] as const).map((status) => (
+            <button
+              key={status}
+              onClick={() => setFilterStatus(status)}
+              className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+                filterStatus === status
+                  ? 'bg-lsc-orange text-white'
+                  : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+              }`}
+            >
+              {status.replace('_', ' ')}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-1 bg-lsc-cream dark:bg-earth-700 rounded-lg p-1">
           <button
-            key={status}
-            onClick={() => setFilterStatus(status)}
-            className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
-              filterStatus === status
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+            onClick={() => setViewMode('list')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              viewMode === 'list'
+                ? 'bg-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
             }`}
+            aria-label="List view"
           >
-            {status.replace('_', ' ')}
+            <LayoutList className="w-4 h-4" />
+            List
           </button>
-        ))}
+          <button
+            onClick={() => setViewMode('timeline')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              viewMode === 'timeline'
+                ? 'bg-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm'
+                : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+            }`}
+            aria-label="Timeline view"
+          >
+            <CalendarDays className="w-4 h-4" />
+            Timeline
+          </button>
+        </div>
       </div>
 
       {/* Error Message */}
@@ -313,19 +346,20 @@ export default function MinutesSection({
         </div>
       )}
 
-      {/* Minutes List */}
-      <div className="space-y-4">
-        {filteredMinutes.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-            <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-              {filterStatus !== 'ALL'
-                ? `No ${filterStatus.toLowerCase()} minutes`
-                : 'No meeting minutes'}
-            </p>
-          </div>
-        ) : (
-          filteredMinutes.map((minutesItem) => (
+      {/* Minutes Display */}
+      {filteredMinutes.length === 0 ? (
+        <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+          <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            {filterStatus !== 'ALL'
+              ? `No ${filterStatus.toLowerCase()} minutes`
+              : 'No meeting minutes'}
+          </p>
+        </div>
+      ) : viewMode === 'list' ? (
+        /* List View */
+        <div className="space-y-4">
+          {filteredMinutes.map((minutesItem) => (
             <div
               key={minutesItem.id}
               className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 hover:shadow-md transition-shadow"
@@ -426,9 +460,117 @@ export default function MinutesSection({
                 </div>
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      ) : (
+        /* Timeline View */
+        <div className="space-y-8">
+          {(() => {
+            const grouped: Record<string, MeetingMinutes[]> = {}
+            filteredMinutes.forEach((item) => {
+              const date = new Date(item.meeting_date || item.created_at)
+              const key = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
+              if (!grouped[key]) grouped[key] = []
+              grouped[key].push(item)
+            })
+            return Object.entries(grouped).map(([monthYear, items]) => (
+              <div key={monthYear}>
+                <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+                  {monthYear}
+                </h3>
+                <div className="relative border-l-2 border-lsc-orange/30 ml-4 space-y-6">
+                  {items.map((minutesItem) => (
+                    <div key={minutesItem.id} className="relative pl-8">
+                      {/* Timeline dot */}
+                      <div className="absolute left-[-7px] top-3 w-3 h-3 rounded-full bg-lsc-orange" />
+                      {/* Card */}
+                      <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 hover:shadow-md transition-shadow">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-1">
+                              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                                {minutesItem.meeting_title || `Meeting #${minutesItem.meeting_id}`}
+                              </h4>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(minutesItem)}`}
+                              >
+                                {getStatusLabel(minutesItem)}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                              <span>
+                                {new Date(minutesItem.meeting_date || minutesItem.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                              </span>
+                              {minutesItem.approved && minutesItem.approved_at && (
+                                <span className="text-green-600 dark:text-green-400">
+                                  Approved {new Date(minutesItem.approved_at).toLocaleDateString()}
+                                </span>
+                              )}
+                              {minutesItem.approval_vote_result && (
+                                <span className="text-green-600 dark:text-green-400">
+                                  {minutesItem.approval_vote_result}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => setSelectedMinutes(minutesItem)}
+                              className="px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors flex items-center gap-2"
+                            >
+                              <Eye className="w-4 h-4" />
+                              View
+                            </button>
+                            {isAdmin && !minutesItem.approved && (
+                              <button
+                                onClick={() =>
+                                  setApproveConfirm({
+                                    id: minutesItem.id,
+                                    meeting_id: minutesItem.meeting_id,
+                                    title: minutesItem.meeting_title || `Meeting #${minutesItem.meeting_id}`,
+                                  })
+                                }
+                                className="px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50 rounded-lg transition-colors flex items-center gap-2"
+                              >
+                                <CheckCircle className="w-4 h-4" />
+                                Approve
+                              </button>
+                            )}
+                            {canEdit && !minutesItem.approved && (
+                              <>
+                                <button
+                                  onClick={() => setEditingMinutes(minutesItem)}
+                                  className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
+                                  aria-label={t('aria.board.editMinutes')}
+                                >
+                                  <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                                </button>
+                                <button
+                                  onClick={() =>
+                                    setDeleteConfirm({
+                                      id: minutesItem.id,
+                                      meeting_id: minutesItem.meeting_id,
+                                      title: minutesItem.meeting_title || `Meeting #${minutesItem.meeting_id}`,
+                                    })
+                                  }
+                                  className="p-2 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                                  aria-label={t('aria.board.deleteMinutes')}
+                                >
+                                  <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))
+          })()}
+        </div>
+      )}
 
       {/* Minutes Detail Modal */}
       {selectedMinutes && (

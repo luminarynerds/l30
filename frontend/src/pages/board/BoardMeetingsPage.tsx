@@ -1,11 +1,17 @@
 import * as Sentry from "@sentry/browser"
 import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
-import { Calendar, MapPin, Video, Clock, Search, X, XCircle, Filter } from "lucide-react";
+import { Calendar, ListChecks, MapPin, Video, Clock, Search, X, XCircle, Filter, Rss } from "lucide-react";
 import api from "../../api/api";
 import { searchMeetings } from "../../api/board-api";
 import type { MeetingSearchParams } from "../../api/board-api";
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
+import ActiveCommentPeriodBanner from '../../components/board/ActiveCommentPeriodBanner'
+
+interface AgendaPreviewItem {
+  title: string;
+  item_number: string;
+}
 
 interface BoardMeeting {
   id: number;
@@ -19,6 +25,7 @@ interface BoardMeeting {
   is_virtual: boolean;
   virtual_meeting_url?: string;
   is_cancelled: boolean;
+  agenda_preview?: AgendaPreviewItem[];
 }
 
 type MeetingListResponse =
@@ -260,6 +267,18 @@ export default function BoardMeetingsPage() {
         {meeting.description && (
           <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mt-2">{meeting.description}</p>
         )}
+        {meeting.agenda_preview && meeting.agenda_preview.length > 0 && (
+          <div className="mt-3 flex items-start gap-2">
+            <ListChecks className="h-4 w-4 mt-0.5 text-lsc-dark/60 dark:text-lsc-cream/70 shrink-0" />
+            <ul className="space-y-0.5">
+              {meeting.agenda_preview.map((item) => (
+                <li key={item.item_number} className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 line-clamp-1">
+                  {item.item_number}. {item.title}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <a href={"/board/meetings/" + meeting.id} aria-label={`View details for ${meeting.title}`} className="inline-block mt-2 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown">View Details</a>
       </div>
     </div>
@@ -267,6 +286,7 @@ export default function BoardMeetingsPage() {
 
   if (loading) {
     return (
+      <>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
@@ -277,17 +297,39 @@ export default function BoardMeetingsPage() {
           </div>
         </div>
       </div>
+      </>
     );
   }
 
   return (
+    <>
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Meetings</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mt-2">
           All board meetings are open to the public. Community members are welcome to attend and participate during the public comment period.
         </p>
+        <div className="flex items-center gap-2 mt-3">
+          <a
+            href="/api/v1/board/meetings/calendar.ics"
+            title="Subscribe to calendar feed"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+          >
+            <Calendar className="h-4 w-4" />
+            <span className="sr-only sm:not-sr-only">iCal</span>
+          </a>
+          <a
+            href="/api/v1/board/meetings/feed.xml"
+            title="RSS feed"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+          >
+            <Rss className="h-4 w-4" />
+            <span className="sr-only sm:not-sr-only">RSS</span>
+          </a>
+        </div>
       </div>
+
+      <ActiveCommentPeriodBanner />
 
       {/* Search & Filter Panel */}
       <div className="mb-8 bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-5 space-y-4">
@@ -482,5 +524,6 @@ export default function BoardMeetingsPage() {
         </p>
       </div>
     </div>
+    </>
   );
 }

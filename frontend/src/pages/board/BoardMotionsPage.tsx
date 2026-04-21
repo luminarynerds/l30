@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import api from "../../api/api";
 import { useTranslation} from '@/i18n'
-import { AdminShell } from '../../components/shells/AdminShell'
 
 interface BoardMotion {
   id: number;
@@ -28,6 +27,7 @@ interface BoardMotion {
   motion_number: string;
   title: string;
   motion_text: string;
+  plain_language_summary?: string;
   rationale?: string;
   moved_by_id: number;
   moved_by_name?: string;
@@ -39,6 +39,10 @@ interface BoardMotion {
   tabled_reason?: string;
   referred_to_committee_name?: string;
   withdrawn_reason?: string;
+  vote_id?: number;
+  votes_for?: number;
+  votes_against?: number;
+  abstentions?: number;
   created_at: string;
   updated_at: string;
 }
@@ -119,6 +123,69 @@ const StatusIcon = ({ status }: { status: string }) => {
   }
 };
 
+const outcomeStatuses = new Set(["passed", "failed", "tabled", "referred", "withdrawn"]);
+
+const OutcomeBadge = ({ motion }: { motion: BoardMotion }) => {
+  const status = motion.status;
+  if (!outcomeStatuses.has(status)) return null;
+
+  const badgeConfig: Record<string, { bg: string; icon: React.ReactNode; label: string }> = {
+    passed: {
+      bg: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 ring-1 ring-green-300 dark:ring-green-700",
+      icon: <CheckCircle2 className="h-4 w-4" />,
+      label: "Passed",
+    },
+    failed: {
+      bg: "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 ring-1 ring-red-300 dark:ring-red-700",
+      icon: <XCircle className="h-4 w-4" />,
+      label: "Failed",
+    },
+    tabled: {
+      bg: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300 ring-1 ring-yellow-300 dark:ring-yellow-700",
+      icon: <Pause className="h-4 w-4" />,
+      label: "Tabled",
+    },
+    referred: {
+      bg: "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300 ring-1 ring-indigo-300 dark:ring-indigo-700",
+      icon: <ArrowRight className="h-4 w-4" />,
+      label: "Referred",
+    },
+    withdrawn: {
+      bg: "bg-earth-200 dark:bg-earth-600 text-earth-700 dark:text-earth-200 ring-1 ring-earth-300 dark:ring-earth-500",
+      icon: <Ban className="h-4 w-4" />,
+      label: "Withdrawn",
+    },
+  };
+
+  const config = badgeConfig[status];
+  if (!config) return null;
+
+  const voteText = formatVoteCounts(motion);
+
+  return (
+    <div
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold ${config.bg}`}
+      aria-label={`Outcome: ${config.label}${voteText ? `, ${voteText}` : ""}`}
+    >
+      {config.icon}
+      <span>{config.label}</span>
+      {voteText && (
+        <span className="text-xs font-normal opacity-80 ml-1">({voteText})</span>
+      )}
+    </div>
+  );
+};
+
+const formatVoteCounts = (motion: BoardMotion): string => {
+  if (motion.votes_for == null && motion.votes_against == null) return "";
+  const f = motion.votes_for ?? 0;
+  const a = motion.votes_against ?? 0;
+  const ab = motion.abstentions ?? 0;
+  let text = `${f}-${a}`;
+  if (ab > 0) text += `, ${ab} abstention${ab !== 1 ? "s" : ""}`;
+  return text;
+};
+
 export default function BoardMotionsPage() {
   const { t } = useTranslation()
   const density = useDensity();
@@ -146,18 +213,15 @@ export default function BoardMotionsPage() {
         const meetingsList = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || []);
         setMeetings(meetingsList);
 
-        // Fetch motions for all meetings
-        const allMotions: BoardMotion[] = [];
-        for (const meeting of meetingsList) {
-          try {
-            const motionsData = await api.get(`${API_BASE}/board/meetings/${meeting.id}/motions`);
-            const motionsList = Array.isArray(motionsData) ? motionsData : [];
-            allMotions.push(...motionsList);
-          } catch {
-            // Skip meetings that return errors (e.g., permission denied)
-          }
-        }
-        setMotions(allMotions);
+        // Fetch motions for all meetings in parallel
+        const motionResults = await Promise.all(
+          meetingsList.map(mtg =>
+            api.get(`${API_BASE}/board/meetings/${mtg.id}/motions`)
+              .then(data => (Array.isArray(data) ? data : []) as BoardMotion[])
+              .catch(() => [] as BoardMotion[])
+          )
+        );
+        setMotions(motionResults.flat());
       } catch (err: unknown) {
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         setError("Unable to load motions. Please ensure you have the required permissions.");
@@ -201,7 +265,8 @@ export default function BoardMotionsPage() {
         (m) =>
           m.title.toLowerCase().includes(query) ||
           m.motion_text.toLowerCase().includes(query) ||
-          m.motion_number.toLowerCase().includes(query)
+          m.motion_number.toLowerCase().includes(query) ||
+          (m.plain_language_summary && m.plain_language_summary.toLowerCase().includes(query))
       );
     }
 
@@ -275,7 +340,7 @@ export default function BoardMotionsPage() {
   }
 
   return (
-    <AdminShell title="Board Motions" subtitle="View and track motions from board meetings. Motions follow parliamentary procedure and progress through various stages before final resolution.">
+    <>
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="mb-8">
@@ -433,10 +498,16 @@ export default function BoardMotionsPage() {
                   <div className={density === "compact" ? "p-4" : density === "spacious" ? "p-8" : "p-6"}>
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
+                        {outcomeStatuses.has(motion.status) && (
+                          <div className="mb-3">
+                            <OutcomeBadge motion={motion} />
+                          </div>
+                        )}
                         <div className="flex items-center gap-3 mb-2 flex-wrap">
                           <span className="text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
                             {motion.motion_number}
                           </span>
+                          {!outcomeStatuses.has(motion.status) && (
                           <span
                             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
                               statusColors[motion.status] || statusColors.draft
@@ -446,6 +517,7 @@ export default function BoardMotionsPage() {
                             <StatusIcon status={motion.status} />
                             {statusLabels[motion.status] || motion.status}
                           </span>
+                          )}
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
                             {motionTypeLabels[motion.motion_type] || motion.motion_type}
                           </span>
@@ -453,6 +525,14 @@ export default function BoardMotionsPage() {
                         <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2" title={motion.title}>
                           {motion.title}
                         </h3>
+                        {motion.plain_language_summary && (
+                          <div className="mb-2">
+                            <span className="text-xs font-medium uppercase tracking-wide text-lsc-dark/50 dark:text-lsc-cream/50">Plain Language</span>
+                            <p className="text-base text-lsc-dark/80 dark:text-lsc-cream/90">
+                              {motion.plain_language_summary}
+                            </p>
+                          </div>
+                        )}
                         <p className={`text-sm text-lsc-dark/70 dark:text-lsc-cream/80 ${expandedMotions.has(motion.id) || density === "spacious" ? "" : density === "compact" ? "line-clamp-1" : "line-clamp-2"}`}>
                           {motion.motion_text}
                         </p>
@@ -510,6 +590,6 @@ export default function BoardMotionsPage() {
         </section>
       </div>
     </div>
-  </AdminShell>
+  </>
   );
 }

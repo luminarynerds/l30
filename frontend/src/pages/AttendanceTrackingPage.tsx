@@ -9,6 +9,7 @@ import { SessionsTab } from '../components/attendance/SessionsTab'
 import { CheckInTab } from '../components/attendance/CheckInTab'
 import { TrendsTab } from '../components/attendance/TrendsTab'
 import { CreateSessionModal } from '../components/attendance/CreateSessionModal'
+import { AdminShell } from '../components/shells/AdminShell'
 
 type Tab = 'dashboard' | 'sessions' | 'check-in' | 'trends'
 
@@ -22,10 +23,12 @@ export default function AttendanceTrackingPage() {
 
   if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
+      <AdminShell title="Attendance Tracking">
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
         <h1 className="text-2xl font-bold text-earth-700 dark:text-earth-300">Staff-Only Area</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">{t('attendanceTracking.staffOrAdminAccessRequired')}</p>
       </div>
+      </AdminShell>
     )
   }
 
@@ -37,6 +40,7 @@ export default function AttendanceTrackingPage() {
   ]
 
   return (
+    <AdminShell title="Attendance Tracking">
     <div className="max-w-7xl mx-auto px-4 py-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -96,5 +100,6 @@ export default function AttendanceTrackingPage() {
         />
       )}
     </div>
+    </AdminShell>
   )
 }
