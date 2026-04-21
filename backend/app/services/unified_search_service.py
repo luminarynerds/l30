@@ -153,6 +153,16 @@ class UnifiedSearchService:
     Service for searching across all library content sources.
     """
 
+    _FORMAT_MAP = {
+        "book": ContentFormat.BOOK,
+        "ebook": ContentFormat.EBOOK,
+        "audiobook": ContentFormat.AUDIOBOOK,
+        "dvd": ContentFormat.DVD,
+        "bluray": ContentFormat.BLURAY,
+        "cd": ContentFormat.CD,
+        "magazine": ContentFormat.MAGAZINE,
+    }
+
     def __init__(self, db: AsyncSession):
         self.db = db
 
@@ -204,7 +214,6 @@ class UnifiedSearchService:
             if ContentSource.LOCAL in sources:
                 search_tasks.append(self._search_local_catalog(query, formats, limit + offset))
 
-
             # Execute all searches concurrently
             # Each search method handles its own errors and returns [] on failure
             with tracer.start_as_current_span("unified_search.parallel_sources"):
@@ -219,6 +228,99 @@ class UnifiedSearchService:
             searched_sources: list[ContentSource] = []
             if ContentSource.LOCAL in sources:
                 searched_sources.append(ContentSource.LOCAL)
+
+            for source, results in zip(searched_sources, results_lists):
+                source_key = source.value
+                sources_searched.append(source_key)
+                source_counts[source_key] = len(results)
+                all_results.extend(results)
+
+            # Sort by relevance
+            all_results.sort(key=lambda r: r.relevance_score, reverse=True)
+
+            # Apply pagination
+            paginated = all_results[offset:offset + limit]
+
+            elapsed_ms = (utc_now() - start_time).total_seconds() * 1000
+
+            return UnifiedSearchResponse(
+                query=query,
+                total_results=len(all_results),
+                results=paginated,
+                sources_searched=sources_searched,
+                source_counts=source_counts,
+                search_time_ms=round(elapsed_ms, 1),
+                has_more=len(all_results) > offset + limit,
+            )
+
+    # =========================================================================
+    # Local Catalog Search
+    # =========================================================================
+
+    async def _search_local_catalog(
+        self,
+        query: str,
+        formats: list[ContentFormat] | None,
+        limit: int,
+    ) -> list[UnifiedSearchResult]:
+        """Search local catalog items using ILIKE matching."""
+        try:
+            search_term = f"%{query}%"
+            stmt = (
+                select(CatalogItem)
+                .where(
+                    or_(
+                        CatalogItem.title.ilike(search_term),
+                        CatalogItem.author.ilike(search_term),
+                        CatalogItem.isbn.ilike(search_term),
+                        CatalogItem.subjects.ilike(search_term),
+                        CatalogItem.description.ilike(search_term),
+                    )
+                )
+                .where(CatalogItem.status != ItemStatus.withdrawn)
+                .order_by(CatalogItem.title)
+                .limit(limit)
+            )
+
+            result = await self.db.execute(stmt)
+            items = result.scalars().all()
+
+            results = []
+            for item in items:
+                content_format = self._FORMAT_MAP.get(
+                    item.item_type.value if item.item_type else "other",
+                    ContentFormat.OTHER,
+                )
+                if formats and content_format not in formats:
+                    continue
+
+                dedup_key = item.isbn or hashlib.md5(
+                    f"{item.title}:{item.author or ""}".lower().encode()
+                ).hexdigest()
+
+                results.append(UnifiedSearchResult(
+                    id=f"local:{item.id}",
+                    source=ContentSource.LOCAL,
+                    source_id=str(item.id),
+                    title=item.title,
+                    author=item.author,
+                    authors=[item.author] if item.author else [],
+                    format=content_format,
+                    description=item.description,
+                    cover_url=item.cover_url,
+                    isbn=item.isbn,
+                    publisher=item.publisher,
+                    publication_year=item.publication_year,
+                    subjects=item.subjects.split(",") if item.subjects else [],
+                    is_available=item.status == ItemStatus.available,
+                    relevance_score=1.0,
+                    dedup_key=dedup_key,
+                ))
+
+            return results
+        except Exception:
+            logger.exception("Local catalog search failed for query: %s", query)
+            return []
 
 
 def get_unified_search_service(db):
