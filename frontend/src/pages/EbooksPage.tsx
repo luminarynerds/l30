@@ -240,7 +240,7 @@ export default function EbooksPage(): React.ReactElement {
       </div>
 
       {/* Featured Section */}
-      {!debouncedQuery && featured && featured.items && featured.items.length > 0 && (
+      {!debouncedQuery && !sourceType && featured && featured.items && featured.items.length > 0 && (
         <HorizontalScroll title="Featured" icon={Star} subtitle="Editor's picks">
           {featured.items.map((ebook) => (
             <EbookCard key={`feat-${ebook.id}`} ebook={ebook} size="large" />
@@ -249,7 +249,7 @@ export default function EbooksPage(): React.ReactElement {
       )}
 
       {/* Popular Section */}
-      {!debouncedQuery && popular && popular.items && popular.items.length > 0 && (
+      {!debouncedQuery && !sourceType && popular && popular.items && popular.items.length > 0 && (
         <HorizontalScroll title="Trending Now" icon={TrendingUp} subtitle={t('ebooks.mostAccessedThisMonth')}>
           {popular.items.map((ebook) => (
             <EbookCard key={`pop-${ebook.id}`} ebook={ebook} size="large" />
@@ -265,7 +265,7 @@ export default function EbooksPage(): React.ReactElement {
           </div>
           <div>
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-white">
-              {debouncedQuery ? `Results for "${debouncedQuery}"` : 'All eBooks'}
+              {debouncedQuery ? `Results for "${debouncedQuery}"` : sourceType === 'open_access' ? 'Public Domain eBooks' : sourceType === 'indie' ? 'Indie eBooks' : 'All eBooks'}
             </h2>
             {catalog && (
               <p className="text-xs text-earth-600 dark:text-white/40">

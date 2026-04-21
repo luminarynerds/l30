@@ -10,7 +10,6 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
-import { AdminShell } from '../components/shells'
 
 interface SIP2Config extends Record<string, unknown> {
   sip2_enabled: boolean
@@ -58,7 +57,6 @@ export default function AdminSIP2SettingsPage() {
   )
 
   return (
-    <AdminShell title="SIP2 Settings">
       <SettingsFormPage
         title="SIP2 Self-Checkout Settings"
         icon={Monitor}
@@ -211,6 +209,5 @@ export default function AdminSIP2SettingsPage() {
           </div>
         </SettingsCard>
       </SettingsFormPage>
-    </AdminShell>
   )
 }

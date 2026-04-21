@@ -19,7 +19,6 @@ import {
   type AuditTrailEntry,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
-import { AdminShell } from '../components/shells/AdminShell'
 
 interface FinancialConfig extends Record<string, unknown> {
   daily_fine_rate: number
@@ -172,7 +171,6 @@ export default function AdminFinancialConfigPage() {
     : 'No Changes to Save'
 
   return (
-      <AdminShell title="Financial Config">
     <SettingsFormPage
       title="Financial Configuration"
       icon={Wallet}
@@ -239,7 +237,5 @@ export default function AdminFinancialConfigPage() {
         )}
       </SettingsCard>
     </SettingsFormPage>
-  
-      </AdminShell>
     )
 }

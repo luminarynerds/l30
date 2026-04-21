@@ -9,7 +9,6 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
-import { AdminShell } from '../components/shells'
 
 interface StorageConfig extends Record<string, unknown> {
   storage_backend: string
@@ -56,7 +55,6 @@ export default function AdminStorageSettingsPage() {
   )
 
   return (
-    <AdminShell title="Storage Settings">
       <SettingsFormPage
         title="Storage Settings"
         icon={HardDrive}
@@ -121,6 +119,5 @@ export default function AdminStorageSettingsPage() {
           </SettingsCard>
         )}
       </SettingsFormPage>
-    </AdminShell>
   )
 }

@@ -127,20 +127,19 @@ export function ItemActions({
                   {lists.map((list: ReadingList) => {
                     const isInList = listsWithItem.has(list.id)
                     return (
-                      <Button variant="secondary"
+                      <button
                         key={list.id}
                         onClick={() => onAddToList(list.id)}
                         disabled={isInList}
                         data-list-item
                         role="menuitem"
+                        className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream/80 truncate" title={list.name}>
-                          {list.name}
-                        </span>
+                        <span className="text-lsc-dark dark:text-lsc-cream/80 truncate" title={list.name}>{list.name}</span>
                         {isInList && (
                           <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
                         )}
-                      </Button>
+                      </button>
                     )
                   })}
                 </div>
@@ -168,7 +167,7 @@ export function ItemActions({
                       }}
                     />
                     <div className="flex items-center gap-2">
-                      <Button variant="primary"
+                      <Button variant="primary" size="sm"
                         onClick={onCreateListSubmit}
                         disabled={creatingList || !newListName.trim()}
                       >
@@ -181,7 +180,7 @@ export function ItemActions({
                           </>
                         )}
                       </Button>
-                      <Button variant="secondary"
+                      <Button variant="secondary" size="sm"
                         onClick={onCancelCreateList}
                         disabled={creatingList}
                       >
@@ -190,14 +189,15 @@ export function ItemActions({
                     </div>
                   </div>
                 ) : (
-                  <Button variant="secondary"
+                  <button
                     onClick={onCreateNewList}
                     data-list-item
                     role="menuitem"
+                    className="w-full flex items-center gap-2 px-4 py-2.5 text-left text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
                   >
                     <Plus aria-hidden="true" className="w-4 h-4" />
                     Create New List
-                  </Button>
+                  </button>
                 )}
               </div>
             </div>

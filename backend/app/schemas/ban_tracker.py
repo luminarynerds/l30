@@ -32,13 +32,17 @@ class BanReportBase(BaseModel):
     def validate_state(cls, v: str) -> str:
         return v.upper()
 
-    @field_validator("ban_type")
+    @field_validator("ban_type", mode="before")
     @classmethod
-    def validate_ban_type(cls, v: str) -> str:
+    def validate_ban_type(cls, v: object) -> str:
+        from enum import Enum
+        if isinstance(v, Enum):
+            v = v.value
+        s = str(v).upper()
         valid = {"CHALLENGED", "BANNED", "RESTRICTED", "PENDING"}
-        if v not in valid:
+        if s not in valid:
             raise ValueError(f"Invalid ban_type. Must be one of: {', '.join(sorted(valid))}")
-        return v
+        return s
 
 
 class BanReportCreate(BanReportBase):
