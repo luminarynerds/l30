@@ -39,3 +39,8 @@ class EventReviewResponseResponse(ReviewResponseBase):
     class Config:
         from_attributes = True
 
+
+
+class ReviewResponseApprovalRequest(BaseModel):
+    approved: bool
+    reason: str | None = None
