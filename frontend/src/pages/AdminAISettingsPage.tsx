@@ -78,8 +78,8 @@ export default function AdminAISettingsPage() {
   return (
     <AdminShell
       title="AI Settings"
-      subtitle={activeSection ? undefined : 'All AI features, models, and controls in one place'}
-      icon={activeSection ? undefined : <Settings className="h-8 w-8" />}
+      {...(!activeSection && { subtitle: 'All AI features, models, and controls in one place' })}
+      {...(!activeSection && { icon: <Settings className="h-8 w-8" /> })}
       maxWidth="max-w-6xl"
     >
       {activeSection ? (

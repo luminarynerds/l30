@@ -51,12 +51,8 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     title: "Technology & AI",
     icon: Cpu,
     items: [
-      { label: "AI Settings", path: "/staff/admin/ai", description: 'AI features and model configuration' },
-      { label: "Library AI Agents", path: "/staff/admin/ai/agents", description: 'Manage AI agent behaviors' },
-      { label: "AI Training Pipeline", path: "/staff/admin/ai/training", description: 'Fine-tune models, review training data, run batch jobs' },
-      { label: "Recommendations", path: "/staff/admin/recommendations", description: 'Recommendation engine tuning' },
-      { label: "Semantic Search", path: "/staff/admin/semantic-search", description: 'Vector search and recommendations' },
-      { label: "Search Engine", path: "/staff/admin/search-engine", description: 'Catalog search backend configuration' },
+      { label: "AI Settings", path: "/staff/admin/ai", description: "All AI features, models, and controls in one place" },
+      { label: "Search Engine", path: "/staff/admin/search-engine", description: "Catalog search backend (PostgreSQL or Elasticsearch)" },
     ],
   },
   {

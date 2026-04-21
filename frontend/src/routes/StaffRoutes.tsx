@@ -101,8 +101,6 @@ const SerialIssuesPage = lazy(() => import('../pages/SerialIssuesPage'))
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
 const AdminAISettingsPage = lazy(() => import('../pages/AdminAISettingsPage'))
-const AdminLibraryAgentsPage = lazy(() => import('../pages/AdminLibraryAgentsPage'))
-const AdminTrainingPipelinePage = lazy(() => import('../pages/AdminTrainingPipelinePage'))
 const AdminAboutUsPage = lazy(() => import('../pages/AdminAboutUsPage'))
 const AdminOrganizationFeaturesPage = lazy(() => import('../pages/AdminOrganizationFeaturesPage'))
 const AdminPersonalizationConfigPage = lazy(() => import('../pages/AdminPersonalizationConfigPage'))
@@ -146,8 +144,6 @@ const AdminSMSSettingsPage = lazy(() => import('../pages/AdminSMSSettingsPage'))
 const AdminMetaTagsPage = lazy(() => import('../pages/AdminMetaTagsPage'))
 const AdminSocialSharingPage = lazy(() => import('../pages/AdminSocialSharingPage'))
 const AdminEDISettingsPage = lazy(() => import('../pages/AdminEDISettingsPage'))
-const AdminRecommendationsPage = lazy(() => import('../pages/AdminRecommendationsPage'))
-const AdminSemanticSearchPage = lazy(() => import('../pages/AdminSemanticSearchPage'))
 const AdminSystemLimitsPage = lazy(() => import('../pages/AdminSystemLimitsPage'))
 const AdminAPIStatusPage = lazy(() => import('../pages/AdminAPIStatusPage'))
 const AdminSystemHealthPage = lazy(() => import('../pages/AdminSystemHealthPage'))
@@ -294,8 +290,8 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/dashboard" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
       <Route path="admin/settings" element={<AdminAuth><AdminSettingsHubPage /></AdminAuth>} />
       <Route path="admin/ai" element={<RequireFeature feature="ai_tools_enabled"><Auth><AdminAISettingsPage /></Auth></RequireFeature>} />
-      <Route path="admin/ai/agents" element={<RequireFeature feature="ai_tools_enabled"><Auth><AdminLibraryAgentsPage /></Auth></RequireFeature>} />
-      <Route path="admin/ai/training" element={<RequireFeature feature="ai_tools_enabled"><AdminAuth><AdminTrainingPipelinePage /></AdminAuth></RequireFeature>} />
+      <Route path="admin/ai/agents" element={<Navigate to="/staff/admin/ai#agents" replace />} />
+      <Route path="admin/ai/training" element={<Navigate to="/staff/admin/ai#training" replace />} />
       <Route path="admin/about" element={<Auth><AdminAboutUsPage /></Auth>} />
       <Route path="admin/features" element={<AdminAuth><AdminOrganizationFeaturesPage /></AdminAuth>} />
       <Route path="admin/personalization" element={<AdminAuth><AdminPersonalizationConfigPage /></AdminAuth>} />
@@ -345,8 +341,8 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/meta-tags" element={<AdminAuth><AdminMetaTagsPage /></AdminAuth>} />
       <Route path="admin/social-sharing" element={<AdminAuth><AdminSocialSharingPage /></AdminAuth>} />
       <Route path="admin/edi" element={<RequireFeature feature="acquisition_enabled"><AdminAuth><AdminEDISettingsPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/recommendations" element={<Auth><AdminRecommendationsPage /></Auth>} />
-      <Route path="admin/semantic-search" element={<Auth><AdminSemanticSearchPage /></Auth>} />
+      <Route path="admin/recommendations" element={<Navigate to="/staff/admin/ai#recommendations" replace />} />
+      <Route path="admin/semantic-search" element={<Navigate to="/staff/admin/ai#search" replace />} />
       <Route path="admin/system-limits" element={<AdminAuth><AdminSystemLimitsPage /></AdminAuth>} />
       <Route path="admin/material-costs" element={<AdminAuth><AdminMaterialCostsPage /></AdminAuth>} />
       <Route path="admin/patron-settings" element={<RequireFeature feature="advanced_settings_preview"><AdminAuth><AdminPatronSettingsPage /></AdminAuth></RequireFeature>} />
