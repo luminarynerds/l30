@@ -86,6 +86,7 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
       { label: "Reading Programs", path: "/staff/admin/reading-programs", description: 'Reading challenges and tracking' },
       { label: "EDI Settings", path: "/staff/admin/edi", description: "Electronic data interchange" },
       { label: "Seed Library", path: "/staff/admin/seed-library", description: "Seed lending collection" },
+      { label: "Legal Resources", path: "/staff/admin/legal", description: "Legal aid clinics, providers, forms, and guides for patrons" },
     ],
   },
   {
@@ -100,13 +101,8 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
     title: "Compliance & Legal",
     icon: Shield,
     items: [
-      { label: "Legal", path: "/staff/admin/legal", description: 'Legal policies and documents' },
-      { label: "Unified Compliance Audit", path: "/staff/admin/unified-compliance", description: "Cross-regulation compliance" },
-      { label: "CIPA Compliance", path: "/staff/admin/cipa", description: "Internet filtering compliance" },
-      { label: "State Compliance", path: "/staff/admin/state-compliance", description: "State reporting requirements" },
-      { label: "Law Enforcement", path: "/staff/admin/law-enforcement", description: 'Law enforcement request handling' },
-      { label: "Ban Tracker", path: "/staff/admin/ban-tracker", description: 'Book challenge and ban tracking' },
-      { label: "Public Records", path: "/staff/admin/public-records", description: "Public records requests" },
+      { label: "Compliance Dashboard", path: "/staff/admin/compliance", description: "All compliance requirements, deadlines, and action items in one place" },
+      { label: "Legal Resources", path: "/staff/admin/legal", description: "Legal aid clinics, providers, forms, and guides for patrons" },
     ],
   },
   {
