@@ -89,7 +89,7 @@ export function SchedulerSection({ onBack }: SchedulerSectionProps) {
       onBack={onBack}
     >
       {() => (
-        <SettingsFormPage
+        <SettingsFormPage bare
           title="Scheduler Settings"
           icon={Clock}
           loading={loading}
