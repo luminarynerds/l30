@@ -668,6 +668,28 @@ class CommitteeMemberResponse(CommitteeMemberBase):
         from_attributes = True
 
 
+
+
+class CommitteeMemberNested(BaseModel):
+    """Nested member info for the with-members endpoint."""
+    id: int
+    board_member_id: int
+    board_member_name: str
+    board_member_position: str
+    role: str
+    is_active: bool
+
+    class Config:
+        from_attributes = True
+
+
+class CommitteeWithMembersResponse(CommitteeResponse):
+    """Committee with nested members list for batch loading."""
+    members: List["CommitteeMemberNested"] = []
+
+    class Config:
+        from_attributes = True
+
 # ============ Motion Schemas ============
 
 

@@ -62,28 +62,22 @@ export default function BoardCommittees() {
     const fetchCommittees = async () => {
       setLoading(true);
       try {
-        let url = `${API_BASE}/board/committees?include_inactive=${includeInactive}`;
+        let url = `${API_BASE}/board/committees/with-members?include_inactive=${includeInactive}`;
         if (filterType) {
           url += `&committee_type=${encodeURIComponent(filterType)}`;
         }
         const response = await api.get(url);
-        setCommittees(Array.isArray(response) ? response : []);
-        // Fetch member info for each committee
-        const allBoardMembers: BoardMemberInfo[] = await api.get(`${API_BASE}/board/members`);
-        const memberLookup = new Map(allBoardMembers.map(m => [m.id, m]));
-        const memberMap: Record<number, BoardMemberInfo[]> = {};
         const committeeList = Array.isArray(response) ? response : [];
-        await Promise.all(
-          committeeList.map(async (c: Committee) => {
-            try {
-              const cmembers: CommitteeMemberInfo[] = await api.get(`${API_BASE}/board/committees/${c.id}/members`);
-              memberMap[c.id] = cmembers
-                .filter(m => m.is_active)
-                .map(m => memberLookup.get(m.board_member_id))
-                .filter((m): m is BoardMemberInfo => m !== undefined);
-            } catch { /* skip */ }
-          })
-        );
+        setCommittees(committeeList);
+        // Build member map from nested members data
+        const memberMap: Record<number, BoardMemberInfo[]> = {};
+        for (const c of committeeList) {
+          if (c.members) {
+            memberMap[c.id] = c.members
+              .filter((m: any) => m.is_active)
+              .map((m: any) => ({ id: m.board_member_id, full_name: m.board_member_name }));
+          }
+        }
         setCommitteeMembersMap(memberMap);
       } catch (_err) {
         setError("Unable to load committees");
