@@ -168,6 +168,8 @@ class CourseBase(BaseModel):
     @field_validator('prerequisite_course_ids', mode='before')
     @classmethod
     def coerce_prerequisite_ids(cls, v):
+        if isinstance(v, dict):
+            return list(v.values()) if v else []
         return v if v is not None else []
 
 

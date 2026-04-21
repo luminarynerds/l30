@@ -204,7 +204,7 @@ export default function AdminSystemHealthPage() {
 
   return (
     <AdminShell title="System Health">
-      <div className="min-h-screen bg-white dark:bg-earth-900">
+      <div className="min-h-screen bg-lsc-cream/50 dark:bg-earth-900">
         <div
           className={`bg-gradient-to-r ${
             data ? overallGradient[data.status] || overallGradient.degraded : 'from-gray-500 to-gray-600'
@@ -234,7 +234,7 @@ export default function AdminSystemHealthPage() {
                   onClick={refresh}
                   disabled={loading}
                   aria-label="Refresh health data now"
-                  className="p-2 rounded-lg bg-white dark:bg-earth-800/20 hover:bg-white/30 transition-colors disabled:opacity-50"
+                  className="p-2 rounded-lg bg-white/90 dark:bg-earth-800/40 hover:bg-white transition-colors disabled:opacity-50 text-lsc-dark dark:text-white"
                   title="Refresh now"
                 >
                   <RefreshCw
@@ -247,7 +247,7 @@ export default function AdminSystemHealthPage() {
                   onClick={() => setAutoRefresh(!autoRefresh)}
                   aria-pressed={autoRefresh}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                    autoRefresh ? 'bg-white dark:bg-earth-800/30' : 'bg-white/10 hover:bg-white/20'
+                    autoRefresh ? 'bg-white/90 text-lsc-dark dark:bg-earth-800/40 dark:text-white' : 'bg-white/20 hover:bg-white/30 text-white'
                   }`}
                   title={autoRefresh ? 'Disable auto-refresh (15s)' : 'Enable auto-refresh (15s)'}
                 >
