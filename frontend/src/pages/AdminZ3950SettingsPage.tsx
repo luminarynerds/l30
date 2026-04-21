@@ -284,7 +284,7 @@ export default function AdminZ3950SettingsPage() {
                 <div className="flex items-center gap-2 ml-4">
                   {/* Toggle */}
                   <button
-                    role="switch" aria-checked={source.is_enabled} aria-label={chr(96)+chr(36)+chr(123)+chr(115)+chr(111)+chr(117)+chr(114)+chr(99)+chr(101)+chr(46)+chr(110)+chr(97)+chr(109)+chr(101)+chr(125)+chr(32)+chr(101)+chr(110)+chr(97)+chr(98)+chr(108)+chr(101)+chr(100)+chr(96)} onClick={() => handleToggleEnabled(source)}
+                    role="switch" aria-checked={source.is_enabled} aria-label={`${source.name} enabled`} onClick={() => handleToggleEnabled(source)}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                       source.is_enabled ? 'bg-green-500' : 'bg-earth-300 dark:bg-earth-600'
                     }`}
