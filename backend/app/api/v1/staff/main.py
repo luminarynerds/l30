@@ -394,7 +394,7 @@ async def list_patrons(
     total_count = total_result.scalar() or 0
 
     # Execute main query with pagination
-    result = await db.execute(query.options(selectinload(User.indie_author)).offset(offset).limit(limit))
+    result = await db.execute(query.offset(offset).limit(limit))
     patrons = result.scalars().all()
 
     return PatronListResponse(
@@ -667,7 +667,7 @@ async def list_staff(
     total_count = total_result.scalar() or 0
 
     result = await db.execute(
-        query.options(selectinload(User.indie_author)).order_by(User.last_name, User.first_name).offset(offset).limit(limit)
+        query.order_by(User.last_name, User.first_name).offset(offset).limit(limit)
     )
     staff = result.scalars().all()
 

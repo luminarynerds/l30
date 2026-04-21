@@ -19,16 +19,13 @@ from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...models.review_response import (
-    EventReviewResponse, IndieEbookReviewResponse,
+    EventReviewResponse,
     ResponseModerationStatus
 )
 from ...models.event_review import EventReview
-from ...models.indie_author import IndieEbookBorrow
 from ...schemas.review_response import (
     EventReviewResponseCreate, EventReviewResponseResponse,
     EventReviewResponseUpdate, ReviewResponseApprovalRequest,
-    IndieEbookReviewResponseCreate, IndieEbookReviewResponseResponse,
-    IndieEbookReviewResponseUpdate
 )
 from .auth import get_current_user
 from .dependencies import require_staff
@@ -191,170 +188,4 @@ async def approve_event_review_response(
     )
 
     return response
-
-
-# ============================================================================
-# Indie Ebook Review Responses
-# ============================================================================
-
-@router.post("/indie-ebook/{borrow_id}", response_model=IndieEbookReviewResponseResponse)
-async def create_indie_ebook_review_response(
-    borrow_id: int,
-    response_data: IndieEbookReviewResponseCreate,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Create a response to an indie ebook review.
-
-    Only the ebook author or library staff can create responses.
-    """
-    # Verify borrow/review exists
-    result = await db.execute(
-        select(IndieEbookBorrow)
-        .options(selectinload(IndieEbookBorrow.ebook).selectinload(lambda x: x.author))
-        .where(IndieEbookBorrow.id == borrow_id)
-    )
-    borrow = result.scalar_one_or_none()
-    if not borrow:
-        raise HTTPException(status_code=404, detail="Review not found")
-
-    # Check authorization - only ebook author or staff can respond
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
-    is_author = borrow.ebook and borrow.ebook.author and borrow.ebook.author.user_id == current_user.id
-
-    if not (is_staff or is_author):
-        raise HTTPException(
-            status_code=403,
-            detail="Only the book author or staff can respond to reviews"
-        )
-
-    # Create response
-    response = IndieEbookReviewResponse(
-        borrow_id=borrow_id,
-        author_id=current_user.id,
-        content=response_data.content,
-        author_name=current_user.first_name,
-        author_email=current_user.email,
-        is_staff_response=is_staff,
-        moderation_status=ResponseModerationStatus.PENDING if not is_staff else ResponseModerationStatus.APPROVED,
-    )
-
-    db.add(response)
-    await db.commit()
-    await db.refresh(response)
-
-    logger.info(f"Indie ebook review response created: borrow={borrow_id}, author={current_user.id}")
-
-    return response
-
-
-@router.get("/indie-ebook/{borrow_id}", response_model=list[IndieEbookReviewResponseResponse])
-async def get_indie_ebook_review_responses(
-    borrow_id: int,
-    approved_only: bool = Query(True),
-    db: AsyncSession = Depends(get_db)
-):
-    """Get responses for an indie ebook review.
-
-    By default, returns only approved responses.
-    """
-    query = select(IndieEbookReviewResponse).where(
-        IndieEbookReviewResponse.borrow_id == borrow_id
-    )
-
-    if approved_only:
-        query = query.where(
-            IndieEbookReviewResponse.moderation_status == ResponseModerationStatus.APPROVED
-        )
-
-    query = query.order_by(IndieEbookReviewResponse.moderated_at)
-    result = await db.execute(query)
-    responses = result.scalars().all()
-
-    return responses
-
-
-@router.put("/indie-ebook-response/{response_id}", response_model=IndieEbookReviewResponseResponse)
-async def update_indie_ebook_review_response(
-    response_id: int,
-    response_data: IndieEbookReviewResponseUpdate,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Update an indie ebook review response.
-
-    Only the response author or staff can update.
-    """
-    response = await get_or_404(db, IndieEbookReviewResponse, response_id, "Response not found")
-
-    # Check authorization
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
-    if response.author_id != current_user.id and not is_staff:
-        raise HTTPException(status_code=403, detail="Not authorized to update this response")
-
-    response.content = response_data.content
-    response.updated_at = datetime.now(timezone.utc)
-
-    await db.commit()
-    await db.refresh(response)
-
-    logger.info(f"Indie ebook review response updated: response={response_id}")
-
-    return response
-
-
-@router.delete("/indie-ebook-response/{response_id}")
-async def delete_indie_ebook_review_response(
-    response_id: int,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Delete an indie ebook review response.
-
-    Only the response author or staff can delete.
-    """
-    response = await get_or_404(db, IndieEbookReviewResponse, response_id, "Response not found")
-
-    # Check authorization
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
-    if response.author_id != current_user.id and not is_staff:
-        raise HTTPException(status_code=403, detail="Not authorized to delete this response")
-
-    await db.delete(response)
-    await db.commit()
-
-    logger.info(f"Indie ebook review response deleted: response={response_id}")
-
-    return {"success": True}
-
-
-@router.post("/indie-ebook-response/{response_id}/approve", response_model=IndieEbookReviewResponseResponse)
-async def approve_indie_ebook_review_response(
-    response_id: int,
-    approval_data: ReviewResponseApprovalRequest,
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db)
-):
-    """Approve or reject a pending indie ebook review response."""
-    response = await get_or_404(db, IndieEbookReviewResponse, response_id, "Response not found")
-
-    response.moderation_status = (
-        ResponseModerationStatus.APPROVED if approval_data.approved
-        else ResponseModerationStatus.REJECTED
-    )
-    response.moderated_by_id = staff_user.id
-    response.moderated_at = datetime.now(timezone.utc)
-    response.moderation_reason = approval_data.reason
-
-    await db.commit()
-    await db.refresh(response)
-
-    logger.info(
-        f"Indie ebook review response {approval_data.approved and 'approved' or 'rejected'}: "
-        f"response={response_id}, staff={staff_user.id}"
-    )
-
-    return response
-
-
 

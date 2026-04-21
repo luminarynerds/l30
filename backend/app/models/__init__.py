@@ -14,7 +14,7 @@ from .ebook_access_card import (
     EbookAccessCard, EbookCardStatus, EbookCardTier, EbookCardTierConfig
 )
 from .digital_access import (
-    DigitalAccessOrder, DigitalAccessCard, IndieEbookCopyLimit,
+    DigitalAccessOrder, DigitalAccessCard,
     OrderStatus, CardStatus,
 )
 from .overflow_purchase import OverflowPurchase, OverflowPurchaseStatus
@@ -1066,7 +1066,7 @@ __all__ = [
     # Outreach
     'OutreachPartner', 'BulkCheckout', 'PartnershipTier',
     # Digital Access Cards (Indie Vault)
-    'DigitalAccessOrder', 'DigitalAccessCard', 'IndieEbookCopyLimit',
+    'DigitalAccessOrder', 'DigitalAccessCard',
     'OrderStatus', 'CardStatus',
     # Social Sharing
     'ShareEvent', 'ShareableResourceType', 'SharePlatform', 'ShareStatistics', 'SocialSharingConfig',

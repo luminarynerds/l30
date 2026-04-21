@@ -38,7 +38,6 @@ class DownloadEvent(Base):
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
 
     user = relationship("User")
-    ebook = relationship("IndieEbook")
 
 
 class DownloadAnomaly(Base):
@@ -58,5 +57,4 @@ class DownloadAnomaly(Base):
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
 
     user = relationship("User", foreign_keys=[user_id])
-    ebook = relationship("IndieEbook")
     reviewer = relationship("User", foreign_keys=[reviewer_id])

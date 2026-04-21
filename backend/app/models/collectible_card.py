@@ -36,5 +36,4 @@ class CollectibleCard(Base):
     issued_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    ebook = relationship("IndieEbook", backref="collectible_cards")
     owner = relationship("User", backref="collectible_cards")

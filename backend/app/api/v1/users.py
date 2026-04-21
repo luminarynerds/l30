@@ -452,7 +452,7 @@ async def list_users(
         # Default to descending order
         query = query.order_by(sort_field.desc())
 
-    query = query.options(selectinload(User.indie_author)).offset(offset).limit(limit)
+    query = query.offset(offset).limit(limit)
     result = await db.execute(query)
     users = result.scalars().all()
 
@@ -523,7 +523,7 @@ async def get_user(
 ):
     """Get user by ID"""
     result = await db.execute(
-        select(User).options(selectinload(User.indie_author)).where(User.id == user_id)
+        select(User).where(User.id == user_id)
     )
     user = result.scalar_one_or_none()
     if not user:

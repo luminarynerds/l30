@@ -11,7 +11,7 @@ from typing import Optional
 from pydantic import BaseModel, Field, computed_field
 
 from ..models.catalog import CatalogingStatus, ItemStatus, ItemType
-from ..models.indie_author import ContentRating
+from ..models.catalog import ContentRating
 
 
 class CatalogItemBase(BaseModel):
