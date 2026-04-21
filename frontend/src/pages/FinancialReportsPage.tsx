@@ -45,17 +45,20 @@ export default function FinancialReportsPage(): React.ReactElement {
     setIsLoading(true)
     setError(null)
     try {
-      const [finesRes, fundsRes] = await Promise.all([fetch(`${API_BASE}/financial/fines?limit=12`, { headers: { Authorization: `Bearer ${token}` } }), fetch(`${API_BASE}/financial/board/funds`, { headers: { Authorization: `Bearer ${token}` } })])
+      const [revenueRes, fundsRes] = await Promise.all([fetch(`${API_BASE}/financial/reports/revenue-summary`, { headers: { Authorization: `Bearer ${token}` } }), fetch(`${API_BASE}/financial/board/funds`, { headers: { Authorization: `Bearer ${token}` } })])
 
-      if (finesRes.ok) {
+      if (revenueRes.ok) {
         try {
-          const data = await finesRes.json()
-          const items = data.items || []
+          const data = await revenueRes.json()
+          const items = (data.monthly_breakdown || []).map((m: { month: string; revenue: number }) => ({
+            month: m.month,
+            revenue: m.revenue,
+            expenses: 0,
+            fine: m.revenue,
+          }))
           setFines(items)
-          const revenue = items.reduce((sum: number, item: FinancialData) => sum + item.revenue, 0)
-          const expenses = items.reduce((sum: number, item: FinancialData) => sum + item.expenses, 0)
-          setTotalRevenue(revenue)
-          setTotalExpenses(expenses)
+          setTotalRevenue(data.total_revenue || 0)
+          setTotalExpenses(0)
         } catch (parseErr) {
           Sentry.captureException(parseErr instanceof Error ? parseErr : new Error(String(parseErr)))
           setError('Failed to parse financial data from server.')
@@ -67,13 +70,22 @@ export default function FinancialReportsPage(): React.ReactElement {
       if (fundsRes.ok) {
         try {
           const data = await fundsRes.json()
-          setFunds(data.items || [])
+          const fundItems = (data.funds || []).map((f: { id: number; name: string; available_amount: number; allocated_amount: number }) => ({
+            id: f.id,
+            name: f.name,
+            balance: f.available_amount,
+            budget: f.allocated_amount,
+          }))
+          setFunds(fundItems)
         } catch (parseErr) {
           Sentry.captureException(parseErr instanceof Error ? parseErr : new Error(String(parseErr)))
           setError('Failed to parse fund data from server.')
         }
       } else {
-        setError('Failed to load fund data. Server returned an error.')
+        // Funds endpoint may return 501 if not yet configured - that's ok
+        if (fundsRes.status !== 501) {
+          setError('Failed to load fund data. Server returned an error.')
+        }
       }
     } catch (_err) {
       Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
