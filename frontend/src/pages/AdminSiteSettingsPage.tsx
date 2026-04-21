@@ -307,7 +307,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center pt-6">
             <button
               type="button"
-              onClick={() => handleBooleanChange('fine_free_juvenile')}
+              role="switch" aria-checked={settings.fine_free_juvenile} aria-label="Fine-free for juveniles" onClick={() => handleBooleanChange('fine_free_juvenile')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.fine_free_juvenile
                   ? 'bg-yellow-600'
@@ -422,7 +422,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center pt-6">
             <button
               type="button"
-              onClick={() => handleBooleanChange('allow_hold_on_available')}
+              role="switch" aria-checked={settings.allow_hold_on_available} aria-label="Allow holds on available items" onClick={() => handleBooleanChange('allow_hold_on_available')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.allow_hold_on_available
                   ? 'bg-yellow-600'
@@ -441,7 +441,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center pt-6">
             <button
               type="button"
-              onClick={() => handleBooleanChange('auto_approve_transit')}
+              role="switch" aria-checked={settings.auto_approve_transit} aria-label="Auto-approve transit requests" onClick={() => handleBooleanChange('auto_approve_transit')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.auto_approve_transit
                   ? 'bg-yellow-600'
@@ -501,7 +501,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center pt-6">
             <button
               type="button"
-              onClick={() => handleBooleanChange('require_address_verification')}
+              role="switch" aria-checked={settings.require_address_verification} aria-label="Require address verification" onClick={() => handleBooleanChange('require_address_verification')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.require_address_verification
                   ? 'bg-yellow-600'
@@ -520,7 +520,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center pt-6">
             <button
               type="button"
-              onClick={() => handleBooleanChange('allow_self_registration')}
+              role="switch" aria-checked={settings.allow_self_registration} aria-label="Allow self-registration" onClick={() => handleBooleanChange('allow_self_registration')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.allow_self_registration
                   ? 'bg-yellow-600'
@@ -541,7 +541,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center">
             <button
               type="button"
-              onClick={() => handleBooleanChange('auto_transition_enabled')}
+              role="switch" aria-checked={settings.auto_transition_enabled} aria-label="Auto-transition child to adult" onClick={() => handleBooleanChange('auto_transition_enabled')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.auto_transition_enabled
                   ? 'bg-yellow-600'
@@ -560,7 +560,7 @@ export default function AdminSiteSettingsPage() {
           <div className="flex items-center">
             <button
               type="button"
-              onClick={() => handleBooleanChange('forgive_reading_minutes_on_transition')}
+              role="switch" aria-checked={settings.forgive_reading_minutes_on_transition} aria-label="Forgive reading minutes on transition" onClick={() => handleBooleanChange('forgive_reading_minutes_on_transition')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.forgive_reading_minutes_on_transition
                   ? 'bg-yellow-600'
@@ -632,7 +632,7 @@ export default function AdminSiteSettingsPage() {
             </div>
             <button
               type="button"
-              onClick={() => handleBooleanChange('enable_self_checkout')}
+              role="switch" aria-checked={settings.enable_self_checkout} aria-label="Self-Checkout" onClick={() => handleBooleanChange('enable_self_checkout')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.enable_self_checkout
                   ? 'bg-yellow-600'
@@ -654,7 +654,7 @@ export default function AdminSiteSettingsPage() {
             </div>
             <button
               type="button"
-              onClick={() => handleBooleanChange('enable_floating_collections')}
+              role="switch" aria-checked={settings.enable_floating_collections} aria-label="Floating Collections" onClick={() => handleBooleanChange('enable_floating_collections')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.enable_floating_collections
                   ? 'bg-yellow-600'
@@ -676,7 +676,7 @@ export default function AdminSiteSettingsPage() {
             </div>
             <button
               type="button"
-              onClick={() => handleBooleanChange('enable_reciprocal_borrowing')}
+              role="switch" aria-checked={settings.enable_reciprocal_borrowing} aria-label="Reciprocal Borrowing" onClick={() => handleBooleanChange('enable_reciprocal_borrowing')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                 settings.enable_reciprocal_borrowing
                   ? 'bg-yellow-600'

@@ -205,23 +205,17 @@ export default function BoardMotionsPage() {
     (searchParams.get("sort") as "date" | "status" | "meeting") || "date"
   );
 
+
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch meetings first
-        const meetingsData = await api.get(`${API_BASE}/board/meetings?limit=100`);
+        const [meetingsData, motionsData] = await Promise.all([
+          api.get(`${API_BASE}/board/meetings?limit=100`),
+          api.get(`${API_BASE}/board/motions?include_all=true`),
+        ]);
         const meetingsList = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || []);
         setMeetings(meetingsList);
-
-        // Fetch motions for all meetings in parallel
-        const motionResults = await Promise.all(
-          meetingsList.map(mtg =>
-            api.get(`${API_BASE}/board/meetings/${mtg.id}/motions`)
-              .then(data => (Array.isArray(data) ? data : []) as BoardMotion[])
-              .catch(() => [] as BoardMotion[])
-          )
-        );
-        setMotions(motionResults.flat());
+        setMotions(Array.isArray(motionsData) ? motionsData : []);
       } catch (err: unknown) {
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         setError("Unable to load motions. Please ensure you have the required permissions.");
@@ -377,7 +371,7 @@ export default function BoardMotionsPage() {
             </div>
             <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-4 shadow">
               <div className="text-2xl font-bold text-yellow-700 dark:text-yellow-400">
-                {(statusCounts.pending || 0) + (statusCounts.seconded || 0) + (statusCounts.under_discussion || 0)}
+                {(statusCounts.pending || 0) + (statusCounts.seconded || 0) + (statusCounts.under_discussion || 0) + (statusCounts.called_to_vote || 0)}
               </div>
               <div className="text-sm text-yellow-600 dark:text-yellow-400">In Progress</div>
             </div>

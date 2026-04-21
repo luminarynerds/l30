@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useEffect } from 'react'
+import FocusTrap from 'focus-trap-react'
 import { X, Calendar, Clock, MapPin, FileText, Edit2 } from 'lucide-react'
 import type { BoardMeeting } from './MeetingsSection'
 
@@ -17,16 +18,26 @@ export default function MeetingDetailModal({
 }: MeetingDetailModalProps): React.ReactElement {
   const isAdmin = ['admin', 'super_admin'].includes(userRole)
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true }}>
+    <div role="dialog" aria-modal="true" aria-labelledby="meeting-detail-modal-title" className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 id="meeting-detail-modal-title" className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             Meeting Details
           </h2>
           <button
             onClick={onClose}
+            aria-label="Close meeting details"
             className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
           >
             <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
@@ -160,6 +171,7 @@ export default function MeetingDetailModal({
         </div>
       </div>
     </div>
+    </FocusTrap>
   )
 }
 

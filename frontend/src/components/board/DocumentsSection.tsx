@@ -26,7 +26,7 @@ export interface BoardDocument {
   description?: string
   filename: string
   file_path: string
-  file_size_bytes?: number
+  file_size_bytes?: number | undefined
   mime_type?: string
   is_public: boolean
   meeting_id?: number
@@ -37,6 +37,17 @@ export interface BoardDocument {
   download_count: number
   created_at: string
   updated_at?: string
+}
+
+export interface DocumentFormData {
+  document_type: string
+  title: string
+  description: string
+  filename: string
+  file_path: string
+  file_size_bytes?: number | undefined
+  mime_type: string
+  is_public: boolean
 }
 
 interface DocumentsSectionProps {
@@ -128,7 +139,7 @@ export default function DocumentsSection({
       .sort((a, b) => b.count - a.count)
   }, [documents])
 
-  const handleCreateDocument = async (formData: unknown) => {
+  const handleCreateDocument = async (formData: DocumentFormData) => {
     if (!token) return
 
     try {
@@ -337,7 +348,7 @@ export default function DocumentsSection({
           <div className="p-8 text-center">
             <Archive className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/60 mx-auto mb-3" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-              {searchQuery ? 'No documents found' : 'No documents match the selected filters'}
+              {searchQuery || filterType !== 'All' || statusFilter !== 'published' ? 'No documents match the selected filters' : 'No documents yet'}
             </p>
           </div>
         ) : (
@@ -523,13 +534,25 @@ export default function DocumentsSection({
 
 // Document Form Component
 interface DocumentFormProps {
-  onSubmit: (data: unknown) => Promise<void>
+  onSubmit: (data: DocumentFormData) => Promise<void>
   onCancel: () => void
   loading?: boolean
 }
 
 function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps): React.ReactElement {
   const { t } = useTranslation();
+
+  // Escape key handler
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !loading) {
+        onCancel()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onCancel, loading])
+
   const [formData, setFormData] = useState({
     document_type: 'other',
     title: '',
@@ -572,12 +595,13 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="doc-form-title" className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Add Document</h2>
+          <h2 id="doc-form-title" className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Add Document</h2>
           <button
             onClick={onCancel}
             disabled={loading}
+            aria-label="Close"
             className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
           >
             <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
@@ -586,10 +610,11 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="document_type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Document Type *
             </label>
             <select
+              id="document_type"
               name="document_type"
               value={formData.document_type}
               onChange={handleChange}
@@ -605,10 +630,11 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="doc_title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Title *
             </label>
             <input
+              id="doc_title"
               type="text"
               name="title"
               value={formData.title}
@@ -623,10 +649,11 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="doc_description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Description
             </label>
             <textarea
+              id="doc_description"
               name="description"
               value={formData.description}
               onChange={handleChange}
@@ -638,10 +665,11 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="doc_filename" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Filename *
             </label>
             <input
+              id="doc_filename"
               type="text"
               name="filename"
               value={formData.filename}
@@ -656,10 +684,11 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="doc_file_path" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               File Path / URL *
             </label>
             <input
+              id="doc_file_path"
               type="text"
               name="file_path"
               value={formData.file_path}
@@ -675,10 +704,11 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="doc_mime_type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                 MIME Type
               </label>
               <input
+                id="doc_mime_type"
                 type="text"
                 name="mime_type"
                 value={formData.mime_type}
@@ -689,10 +719,11 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="doc_file_size" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                 File Size (bytes)
               </label>
               <input
+                id="doc_file_size"
                 type="number"
                 name="file_size_bytes"
                 value={formData.file_size_bytes || ''}

@@ -40,7 +40,7 @@ export function CollectionPieChart({ data }: { data: ReportStats }) {
               <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]!} />
             ))}
           </Pie>
-          <Tooltip />
+          <Tooltip contentStyle={{ backgroundColor: "var(--color-earth-50, #f9f7f4)", borderColor: "var(--color-earth-200, #e5dfd8)", borderRadius: "0.5rem", color: "var(--color-earth-900, #1a1612)" }} />
           <Legend />
         </PieChart>
       </ResponsiveContainer>

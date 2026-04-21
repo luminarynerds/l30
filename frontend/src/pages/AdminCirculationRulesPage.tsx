@@ -523,7 +523,7 @@ export default function AdminCirculationRulesPage() {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setEditRuleActive(!editRuleActive)}
+                    role="switch" aria-checked={editRuleActive} aria-label="Rule active state" onClick={() => setEditRuleActive(!editRuleActive)}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${
                       editRuleActive ? 'bg-yellow-600' : 'bg-earth-200 dark:bg-earth-700'
                     }`}
@@ -571,7 +571,7 @@ export default function AdminCirculationRulesPage() {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => setEditRuleActive(!editRuleActive)}
+                          role="switch" aria-checked={editRuleActive} aria-label="Rule active state" onClick={() => setEditRuleActive(!editRuleActive)}
                           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${
                             editRuleActive ? 'bg-yellow-600' : 'bg-earth-200 dark:bg-earth-700'
                           }`}
@@ -599,7 +599,7 @@ export default function AdminCirculationRulesPage() {
                     <div className="flex items-center gap-3 flex-1">
                       <button
                         type="button"
-                        onClick={() => toggleSpecialRule(rule.id)}
+                        role="switch" aria-checked={rule.active} aria-label={`Toggle rule: ${rule.description}`} onClick={() => toggleSpecialRule(rule.id)}
                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${
                           rule.active
                             ? 'bg-yellow-600'
@@ -709,7 +709,7 @@ export default function AdminCirculationRulesPage() {
                     <td className="py-2 px-3 text-center">
                       <button
                         type="button"
-                        onClick={() => toggleMaterialConfig(index, 'holdable')}
+                        role="switch" aria-checked={config.holdable} aria-label={`${config.name} holdable`} onClick={() => toggleMaterialConfig(index, 'holdable')}
                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                           config.holdable
                             ? 'bg-yellow-600'
@@ -726,7 +726,7 @@ export default function AdminCirculationRulesPage() {
                     <td className="py-2 px-3 text-center">
                       <button
                         type="button"
-                        onClick={() => toggleMaterialConfig(index, 'renewable')}
+                        role="switch" aria-checked={config.renewable} aria-label={`${config.name} renewable`} onClick={() => toggleMaterialConfig(index, 'renewable')}
                         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                           config.renewable
                             ? 'bg-yellow-600'

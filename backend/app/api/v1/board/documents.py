@@ -74,6 +74,9 @@ async def get_document(
     """Get a board document by ID. Public documents available to all, private to authorized users."""
     doc = await get_or_404(db, BoardDocument, document_id, "Document not found")
 
+    if not doc.is_public:
+        raise HTTPException(status_code=404, detail="Document not found")
+
     # Increment view count
     doc.view_count = (doc.view_count or 0) + 1
 
@@ -114,6 +117,9 @@ async def publish_document(
     _check_director_or_staff(current_user)
 
     doc = await get_or_404(db, BoardDocument, document_id, "Document not found")
+
+    if not doc.is_public:
+        raise HTTPException(status_code=404, detail="Document not found")
 
     # Validate state transition: only draft documents can be published
     if doc.status == DocumentStatus.PUBLISHED.value:
@@ -176,6 +182,9 @@ async def archive_document(
     _check_director_or_staff(current_user)
 
     doc = await get_or_404(db, BoardDocument, document_id, "Document not found")
+
+    if not doc.is_public:
+        raise HTTPException(status_code=404, detail="Document not found")
 
     # Validate state transition: only published documents can be archived
     if doc.status == DocumentStatus.DRAFT.value:

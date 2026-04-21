@@ -4,9 +4,20 @@ import FocusTrap from 'focus-trap-react'
 import type { BoardMeeting } from './MeetingsSection'
 import { useTranslation} from '@/i18n'
 
+export interface MeetingFormData {
+  title: string
+  description: string
+  scheduled_date: string | undefined
+  start_time: string
+  end_time: string
+  location: string
+  agenda: string
+  status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'cancelled'
+}
+
 interface MeetingFormProps {
   meeting?: BoardMeeting | null
-  onSubmit: (data: unknown) => Promise<void>
+  onSubmit: (data: MeetingFormData) => Promise<void>
   onCancel: () => void
   loading?: boolean
 }

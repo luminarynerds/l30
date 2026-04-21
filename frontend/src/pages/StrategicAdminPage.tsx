@@ -140,10 +140,36 @@ export default function StrategicAdminPage() {
   }, [isAdmin]);
 
   useEffect(() => {
-    if (selectedPlanId) {
-      fetchPlanDetails(selectedPlanId);
+    let cancelled = false
+    const loadPlanDetails = async () => {
+      if (!selectedPlanId) return
+      try {
+        const [planRes, milestonesRes] = await Promise.all([
+          api.get(`/api/v1/strategic/plans/${selectedPlanId}`) as Promise<Plan>,
+          api.get(`/api/v1/strategic/plans/${selectedPlanId}/milestones?include_private=true`) as Promise<Milestone[]>,
+        ])
+        if (!cancelled) {
+          setPlan(planRes)
+          setPlanForm({
+            ...planRes,
+            period_start: planRes.period_start?.split("T")[0] || "",
+            period_end: planRes.period_end?.split("T")[0] || "",
+            values: planRes.values || [],
+            history_timeline: planRes.history_timeline || [],
+          })
+          setGoals(planRes.goals || [])
+          setMilestones(milestonesRes || [])
+        }
+      } catch (_err) {
+        if (!cancelled) {
+          Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
+        }
+      }
     }
-  }, [selectedPlanId]);
+    loadPlanDetails()
+    return () => { cancelled = true }
+  }, [selectedPlanId])
+
 
   const fetchPlans = async () => {
     setLoading(true);
@@ -376,178 +402,162 @@ export default function StrategicAdminPage() {
 
   if (!isAdmin) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
-        <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Admin access required.</p>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
-          <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+      <AdminShell title="Strategic Administration">
+        <div className="text-center py-12">
+          <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Admin access required.</p>
         </div>
-      </div>
+      </AdminShell>
     );
   }
 
   return (
-    <AdminShell title="Strategic Administration">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-6xl">
-        <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-              <Target className="h-8 w-8 text-lsc-orange" />
-              Strategic Plan Management
-            </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-              Create and manage your library's strategic plan
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <select
-              value={selectedPlanId || ""}
-              onChange={(e) => setSelectedPlanId(Number(e.target.value))}
-              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
-            >
-              {plans.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title} ({p.status})
-                </option>
-              ))}
-            </select>
-            <button
-              onClick={createNewPlan}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
-            >
-              <Plus className="h-5 w-5" /> New Plan
-            </button>
-          </div>
+    <AdminShell
+      title="Strategic Administration"
+      icon={<Target className="h-8 w-8 text-lsc-orange" />}
+      subtitle="Create and manage your library's strategic plan"
+      loading={loading}
+      actions={
+        <div className="flex gap-2">
+          <select
+            value={selectedPlanId || ""}
+            onChange={(e) => setSelectedPlanId(Number(e.target.value))}
+            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+          >
+            {plans.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title} ({p.status})
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={createNewPlan}
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
+          >
+            <Plus className="h-5 w-5" /> New Plan
+          </button>
         </div>
-
-        <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700 mb-6 overflow-x-auto">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
-                activeTab === tab.id
-                  ? "text-lsc-orange border-b-2 border-earth-600"
-                  : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border"
-              }`}
-            >
-              <tab.icon className="h-4 w-4" />
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {activeTab === "plan" && (
-          <PlanDetailsTab
-            planForm={planForm}
-            setPlanForm={setPlanForm}
-            newValue={newValue}
-            setNewValue={setNewValue}
-            saving={saving}
-            onSave={savePlan}
-          />
-        )}
-
-        {activeTab === "goals" && plan?.id && (
-          <GoalsTab
-            goals={goals}
-            draggedGoalId={draggedGoalId}
-            dragOverGoalId={dragOverGoalId}
-            viewingGoalId={viewingGoalId}
-            onDragStart={handleDragStart}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            onDragEnd={handleDragEnd}
-            onAdd={() => openGoalModal()}
-            onEdit={openGoalModal}
-            onDelete={(id, title) => setDeleteGoalConfirm({ id, title })}
-            onToggleComments={(goalId) => setViewingGoalId(viewingGoalId === goalId ? null : goalId)}
-          />
-        )}
-
-        {activeTab === "milestones" && plan?.id && (
-          <MilestonesTab
-            milestones={milestones}
-            onAdd={() => openMilestoneModal()}
-            onEdit={openMilestoneModal}
-            onDelete={(id, title) => setDeleteMilestoneConfirm({ id, title })}
-          />
-        )}
-
-        {activeTab === "history" && (
-          <HistoryTab
-            planForm={planForm}
-            editingEvent={editingEvent}
-            setEditingEvent={setEditingEvent}
-            setEditingEventIndex={setEditingEventIndex}
-            saving={saving}
-            onSave={savePlan}
-            onSaveEvent={saveTimelineEvent}
-            onEditEvent={editTimelineEvent}
-            onDeleteEvent={deleteTimelineEvent}
-          />
-        )}
-
-        {activeTab === "import" && (
-          <ImportExportTab
-            plan={plan}
-            importJson={importJson}
-            setImportJson={setImportJson}
-            onExport={exportPlan}
-            onImport={importPlan}
-          />
-        )}
-
-        {showGoalModal && editingGoal && (
-          <GoalModal
-            editingGoal={editingGoal}
-            setEditingGoal={setEditingGoal}
-            onSave={saveGoal}
-            onClose={() => setShowGoalModal(false)}
-          />
-        )}
-
-        {showMilestoneModal && editingMilestone && (
-          <MilestoneModal
-            editingMilestone={editingMilestone}
-            setEditingMilestone={setEditingMilestone}
-            onSave={saveMilestone}
-            onClose={() => setShowMilestoneModal(false)}
-          />
-        )}
-
-        <ConfirmDialog
-          isOpen={!!deleteGoalConfirm}
-          title="Delete Goal?"
-          message={`Are you sure you want to delete "${deleteGoalConfirm?.title}"? This action cannot be undone.`}
-          confirmText="Delete"
-          cancelText="Cancel"
-          confirmVariant="danger"
-          onConfirm={() => { if (deleteGoalConfirm) deleteGoal(deleteGoalConfirm.id) }}
-          onCancel={() => setDeleteGoalConfirm(null)}
-        />
-
-        <ConfirmDialog
-          isOpen={!!deleteMilestoneConfirm}
-          title="Delete Milestone?"
-          message={`Are you sure you want to delete "${deleteMilestoneConfirm?.title}"? This action cannot be undone.`}
-          confirmText="Delete"
-          cancelText="Cancel"
-          confirmVariant="danger"
-          onConfirm={() => { if (deleteMilestoneConfirm) deleteMilestone(deleteMilestoneConfirm.id) }}
-          onCancel={() => setDeleteMilestoneConfirm(null)}
-        />
+      }
+    >
+      <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700 mb-6 overflow-x-auto">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
+              activeTab === tab.id
+                ? "text-lsc-orange border-b-2 border-earth-600"
+                : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border"
+            }`}
+          >
+            <tab.icon className="h-4 w-4" />
+            {tab.label}
+          </button>
+        ))}
       </div>
+
+      {activeTab === "plan" && (
+        <PlanDetailsTab
+          planForm={planForm}
+          setPlanForm={setPlanForm}
+          newValue={newValue}
+          setNewValue={setNewValue}
+          saving={saving}
+          onSave={savePlan}
+        />
+      )}
+
+      {activeTab === "goals" && plan?.id && (
+        <GoalsTab
+          goals={goals}
+          draggedGoalId={draggedGoalId}
+          dragOverGoalId={dragOverGoalId}
+          viewingGoalId={viewingGoalId}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          onDragEnd={handleDragEnd}
+          onAdd={() => openGoalModal()}
+          onEdit={openGoalModal}
+          onDelete={(id, title) => setDeleteGoalConfirm({ id, title })}
+          onToggleComments={(goalId) => setViewingGoalId(viewingGoalId === goalId ? null : goalId)}
+        />
+      )}
+
+      {activeTab === "milestones" && plan?.id && (
+        <MilestonesTab
+          milestones={milestones}
+          onAdd={() => openMilestoneModal()}
+          onEdit={openMilestoneModal}
+          onDelete={(id, title) => setDeleteMilestoneConfirm({ id, title })}
+        />
+      )}
+
+      {activeTab === "history" && (
+        <HistoryTab
+          planForm={planForm}
+          editingEvent={editingEvent}
+          setEditingEvent={setEditingEvent}
+          setEditingEventIndex={setEditingEventIndex}
+          saving={saving}
+          onSave={savePlan}
+          onSaveEvent={saveTimelineEvent}
+          onEditEvent={editTimelineEvent}
+          onDeleteEvent={deleteTimelineEvent}
+        />
+      )}
+
+      {activeTab === "import" && (
+        <ImportExportTab
+          plan={plan}
+          importJson={importJson}
+          setImportJson={setImportJson}
+          onExport={exportPlan}
+          onImport={importPlan}
+        />
+      )}
+
+      {showGoalModal && editingGoal && (
+        <GoalModal
+          editingGoal={editingGoal}
+          setEditingGoal={setEditingGoal}
+          onSave={saveGoal}
+          onClose={() => setShowGoalModal(false)}
+        />
+      )}
+
+      {showMilestoneModal && editingMilestone && (
+        <MilestoneModal
+          editingMilestone={editingMilestone}
+          setEditingMilestone={setEditingMilestone}
+          onSave={saveMilestone}
+          onClose={() => setShowMilestoneModal(false)}
+        />
+      )}
+
+      <ConfirmDialog
+        isOpen={!!deleteGoalConfirm}
+        title="Delete Goal?"
+        message={`Are you sure you want to delete "${deleteGoalConfirm?.title}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteGoalConfirm) deleteGoal(deleteGoalConfirm.id) }}
+        onCancel={() => setDeleteGoalConfirm(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={!!deleteMilestoneConfirm}
+        title="Delete Milestone?"
+        message={`Are you sure you want to delete "${deleteMilestoneConfirm?.title}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteMilestoneConfirm) deleteMilestone(deleteMilestoneConfirm.id) }}
+        onCancel={() => setDeleteMilestoneConfirm(null)}
+      />
     </AdminShell>
   );
 }

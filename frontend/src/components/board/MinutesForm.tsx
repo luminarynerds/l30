@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { MeetingMinutes, BoardMeeting } from './MinutesSection'
@@ -59,11 +59,15 @@ export default function MinutesForm({
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const firstInputRef = useRef<HTMLSelectElement>(null)
 
-  // Handle Escape key
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.key === 'Escape' && !loading && !submitting) {
-      onCancel()
+  // Handle Escape key via global listener
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !loading && !submitting) {
+        onCancel()
+      }
     }
+    document.addEventListener('keydown', handleEscape)
+    return () => document.removeEventListener('keydown', handleEscape)
   }, [loading, submitting, onCancel])
 
   // Focus first input when modal opens
@@ -133,7 +137,7 @@ export default function MinutesForm({
       <div
         className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
         role="presentation"
-        onKeyDown={handleKeyDown}
+
       >
         <div
           role="dialog"

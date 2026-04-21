@@ -308,7 +308,18 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                   </div>
                 </div>
               </div>
-            ) : null}
+            ) : (
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
+                <p className="text-red-700 dark:text-red-300 mb-4">Failed to load configuration</p>
+                <button
+                  type="button"
+                  onClick={fetchConfig}
+                  className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
           </>
         )}
 

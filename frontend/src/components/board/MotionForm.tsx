@@ -4,9 +4,17 @@ import FocusTrap from 'focus-trap-react'
 import type { BoardMotion } from './MotionsSection'
 import { useTranslation} from '@/i18n'
 
+export interface MotionFormData {
+  title: string
+  description: string
+  motion_text: string
+  motion_type: string
+  requires_supermajority: boolean
+}
+
 interface MotionFormProps {
   motion?: BoardMotion | null
-  onSubmit: (data: unknown) => Promise<void>
+  onSubmit: (data: MotionFormData) => Promise<void>
   onCancel: () => void
   loading?: boolean
 }

@@ -451,9 +451,9 @@ export default function BoardCommitteeDetail() {
                     key={member.id}
                     className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-xl"
                   >
-                    <div className="font-medium text-lsc-dark dark:text-lsc-cream">
+                    <Link to={`/board/members#member-${member.board_member_id}`} className="font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline">
                       {member.board_member_name || `Board Member #${member.board_member_id}`}
-                    </div>
+                    </Link>
                     <div className="text-sm text-lsc-orange font-medium">
                       {roleLabels[member.role] || member.role}
                     </div>

@@ -146,33 +146,10 @@ export default function BoardMotionDetailPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch meetings to find the motion
-        const meetingsData = await api.get(`${API_BASE}/board/meetings?limit=100`);
-        const meetingsList = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || []);
-
-        // Search for the motion across all meetings in parallel
         const targetId = parseInt(motionId || "0");
-        const motionResults = await Promise.all(
-          meetingsList.map(mtg =>
-            api.get(`${API_BASE}/board/meetings/${mtg.id}/motions`)
-              .then(data => ({
-                meeting: mtg,
-                motions: (Array.isArray(data) ? data : []) as BoardMotion[],
-              }))
-              .catch(() => ({ meeting: mtg, motions: [] as BoardMotion[] }))
-          )
-        );
-
-        let foundMotion: BoardMotion | null = null;
-        let foundMeeting: BoardMeeting | null = null;
-        for (const { meeting: mtg, motions } of motionResults) {
-          const match = motions.find(m => m.id === targetId);
-          if (match) {
-            foundMotion = match;
-            foundMeeting = mtg;
-            break;
-          }
-        }
+        const motionsData = await api.get(`${API_BASE}/board/motions?include_all=true`);
+        const motionsList = (Array.isArray(motionsData) ? motionsData : []) as BoardMotion[];
+        const foundMotion = motionsList.find(m => m.id === targetId);
 
         if (!foundMotion) {
           setError("Motion not found");
@@ -180,7 +157,9 @@ export default function BoardMotionDetailPage() {
         }
 
         setMotion(foundMotion);
-        setMeeting(foundMeeting);
+
+        const meetingData = await api.get(`${API_BASE}/board/meetings/${foundMotion.meeting_id}`);
+        setMeeting(meetingData as BoardMeeting);
       } catch (err: unknown) {
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         setError("Unable to load motion details. Please ensure you have the required permissions.");

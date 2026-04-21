@@ -30,7 +30,7 @@ export default function BoardLayout() {
 
 function StaffBoardLayout() {
   const { preferences, updatePreferences } = usePreferences()
-  const sidebarCollapsed = preferences.sidebar_collapsed ?? false
+  const sidebarCollapsed = preferences?.sidebar_collapsed ?? false
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const toggleSidebarCollapse = async () => {

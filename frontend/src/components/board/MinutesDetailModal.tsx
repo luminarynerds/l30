@@ -22,7 +22,7 @@ export default function MinutesDetailModal({
     const content = `
 ${title}
 Meeting Date: ${minutes.meeting_date ? new Date(minutes.meeting_date).toLocaleDateString() : 'N/A'}
-Status: ${minutes.status}
+Status: ${minutes.approved ? 'Approved' : 'Draft'}
 Attendees: ${attendees}
 
 MEETING MINUTES
@@ -34,7 +34,7 @@ Generated on: ${new Date().toLocaleDateString()}
 
     const element = document.createElement('a')
     element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content))
-    element.setAttribute('download', `${title.replace(/\+/g, '_')}.txt`)
+    element.setAttribute('download', `${title.replace(/[^a-zA-Z0-9_-]/g, '_')}.txt`)
     element.style.display = 'none'
     document.body.appendChild(element)
     element.click()
@@ -53,11 +53,9 @@ Generated on: ${new Date().toLocaleDateString()}
       {/* Status badge */}
       <div className="mb-4">
         <span
-          className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
-            minutes.status
-          )}`}
+          className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(minutes.approved)}`}
         >
-          {minutes.status}
+          {minutes.approved ? 'Approved' : 'Draft'}
         </span>
       </div>
 
@@ -97,6 +95,14 @@ Generated on: ${new Date().toLocaleDateString()}
             )}
           </div>
 
+          {/* Plain Language Summary */}
+          {minutes.plain_language_summary && (
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4 border-l-4 border-lsc-orange">
+              <h4 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-2">What This Means</h4>
+              <p className="text-sm text-earth-600 dark:text-earth-300">{minutes.plain_language_summary}</p>
+            </div>
+          )}
+
           {/* Minutes Content */}
           <div>
             <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
@@ -116,7 +122,7 @@ Generated on: ${new Date().toLocaleDateString()}
                 Meeting Sections
               </h3>
               <div className="space-y-3">
-                {(minutes.sections as Array<Record<string, string>>).map((section, index) => (
+                {minutes.sections.map((section, index) => (
                   <div key={section.id ?? `section-${section.title}-${index}`} className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                       {section.title || `Section ${index + 1}`}
@@ -163,15 +169,7 @@ Generated on: ${new Date().toLocaleDateString()}
   )
 }
 
-function getStatusColor(status: string) {
-  switch (status) {
-    case 'PUBLISHED':
-      return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-    case 'approved':
-      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
-    case 'draft':
-      return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-    default:
-      return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
-  }
+function getStatusColor(approved: boolean | undefined) {
+  if (approved) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+  return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
 }

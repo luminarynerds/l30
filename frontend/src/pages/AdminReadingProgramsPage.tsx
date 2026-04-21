@@ -110,7 +110,6 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   const activePrograms = programs.filter((p) => p.is_active)
   const inactivePrograms = programs.filter((p) => !p.is_active)
 
-  if (!showForm && !editingProgram) {
   // Check authorization
   if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
@@ -123,7 +122,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
       </div>
     )
   }
-
+  if (!showForm && !editingProgram) {
     return (
       <AdminShell
         title="Manage Reading Programs"

@@ -57,11 +57,11 @@ export function CommentsListTab({
                   <div className="flex items-center gap-3 mb-2 flex-wrap">
                     <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(comment.status)}`}>
                       {getStatusIcon(comment.status)}
-                      {comment.status?.replace('_', ' ') ?? 'pending'}
+                      {comment.status.replace('_', ' ')}
                     </span>
                     <span className="flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
                       {getCommentTypeIcon(comment.comment_type)}
-                      {comment.comment_type?.replace('_', ' ') ?? 'written'}
+                      {comment.comment_type.replace('_', ' ')}
                     </span>
                   </div>
 

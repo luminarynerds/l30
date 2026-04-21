@@ -393,16 +393,16 @@ export default function CommitteesSection({
 
               {/* Expanded Members Section */}
               {expandedCommittee === committee.id && (
-                <div className="border-t border-earth-200 dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/30 p-4">
+                <div className="border-t border-earth-200 dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 p-4">
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Committee Members</h4>
                     {isAdmin && committee.status === 'active' && (
                       <button
-                        onClick={() => toast.success(t('components.board.committeesSection.memberManagementComingSoon'))}
-                        className="flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80"
+                        onClick={() => toast(t('components.board.committeesSection.memberManagementComingSoon'))}
+                        className="flex items-center gap-1 text-sm text-lsc-dark/50 dark:text-lsc-cream/50 cursor-default opacity-75"
                       >
                         <UserPlus className="w-4 h-4" />
-                        Add Member
+                        Add Member (Coming Soon)
                       </button>
                     )}
                   </div>

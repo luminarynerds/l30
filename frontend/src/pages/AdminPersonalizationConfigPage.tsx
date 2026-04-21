@@ -478,6 +478,7 @@ export default function AdminPersonalizationConfigPage() {
                             <button
                               onClick={() => handleMoveOption(config.key, option.value, 'up')}
                               disabled={index === 0}
+                              aria-label={`Move ${option.value} up`}
                               className="p-2 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                               title="Move up"
                             >
@@ -486,6 +487,7 @@ export default function AdminPersonalizationConfigPage() {
                             <button
                               onClick={() => handleMoveOption(config.key, option.value, 'down')}
                               disabled={index === config.options.length - 1}
+                              aria-label={`Move ${option.value} down`}
                               className="p-2 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                               title="Move down"
                             >
@@ -493,6 +495,7 @@ export default function AdminPersonalizationConfigPage() {
                             </button>
                             <button
                               onClick={() => setRemoveConfirm({ sectionKey: config.key, value: option.value })}
+                              aria-label={`Remove ${option.value}`}
                               className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded transition-colors"
                               title="Remove option"
                             >

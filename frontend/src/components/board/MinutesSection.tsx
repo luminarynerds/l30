@@ -21,11 +21,20 @@ import MinutesDetailModal from './MinutesDetailModal'
 import api from '../../api/api'
 import { useTranslation} from '@/i18n'
 
+export interface MinutesSection {
+  id?: string
+  title?: string
+  heading?: string
+  content?: string
+  body?: string
+  notes?: string
+}
+
 export interface MeetingMinutes {
   id: number
   meeting_id: number
   status: string
-  sections?: unknown[]
+  sections?: MinutesSection[]
   meeting_called_to_order_at?: string
   meeting_adjourned_at?: string
   members_present?: string[]
@@ -59,7 +68,7 @@ export interface BoardMeeting {
 interface MinutesFormData {
   meeting_id: number | string
   status: string
-  sections?: unknown[]
+  sections?: MinutesSection[]
   members_present?: string[]
   members_absent?: string[]
   members_excused?: string[]
@@ -98,7 +107,7 @@ export default function MinutesSection({
   const canEdit = ['staff', 'admin', 'super_admin'].includes(userRole)
 
   const fetchMinutes = useCallback(async () => {
-    if (!token) return
+    // Public endpoint - no token required
 
     try {
       setLoading(true)
@@ -306,7 +315,7 @@ export default function MinutesSection({
                   : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
               }`}
             >
-              {status.replace('_', ' ')}
+              {status === 'ALL' ? 'All' : status.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())}
             </button>
           ))}
         </div>
@@ -466,14 +475,14 @@ export default function MinutesSection({
         /* Timeline View */
         <div className="space-y-8">
           {(() => {
-            const grouped: Record<string, MeetingMinutes[]> = {}
+            const grouped: Record<string, { label: string; items: MeetingMinutes[] }> = {}
             filteredMinutes.forEach((item) => {
-              const date = new Date(item.meeting_date || item.created_at)
-              const key = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
-              if (!grouped[key]) grouped[key] = []
-              grouped[key].push(item)
+              const monthKey = (item.meeting_date || item.created_at || '').substring(0, 7)
+              const monthLabel = new Date(item.meeting_date || item.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
+              if (!grouped[monthKey]) grouped[monthKey] = { label: monthLabel, items: [] }
+              grouped[monthKey].items.push(item)
             })
-            return Object.entries(grouped).map(([monthYear, items]) => (
+            return Object.entries(grouped).map(([, { label: monthYear, items }]) => (
               <div key={monthYear}>
                 <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4">
                   {monthYear}

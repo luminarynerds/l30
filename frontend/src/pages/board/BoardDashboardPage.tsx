@@ -49,6 +49,11 @@ interface CommentPeriod {
   is_active: boolean
 }
 
+
+interface MeetingsResponse {
+  meetings?: BoardMeeting[]
+  results?: BoardMeeting[]
+}
 const statusConfig: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
   passed: {
     label: "Passed",
@@ -125,17 +130,13 @@ export default function BoardDashboardPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const fetchRecentMotions = async (): Promise<BoardMotion[]> => {
+    const fetchRecentMotions = async (meetingsList: BoardMeeting[]): Promise<BoardMotion[]> => {
       try {
-        const meetingsData = await api.get(`${API_BASE}/board/meetings?limit=10`)
-        const meetings = Array.isArray(meetingsData)
-          ? meetingsData
-          : meetingsData.meetings || []
         const motionResults = await Promise.all(
-          (meetings as BoardMeeting[]).slice(0, 5).map((m) =>
+          meetingsList.slice(0, 5).map((m) =>
             api
               .get(`${API_BASE}/board/meetings/${m.id}/motions`)
-              .then((data: unknown) => (Array.isArray(data) ? data : []) as BoardMotion[])
+              .then((data: unknown) => Array.isArray(data) ? (data as BoardMotion[]) : [])
               .catch(() => [] as BoardMotion[])
           )
         )
@@ -150,21 +151,19 @@ export default function BoardDashboardPage() {
 
     const fetchData = async () => {
       try {
-        const [meetingsRes, motionsData] = await Promise.all([
-          api.get(`${API_BASE}/board/meetings?limit=20`),
-          fetchRecentMotions(),
-        ])
+        const meetingsRes = await api.get(`${API_BASE}/board/meetings?limit=20`)
 
         // Find next upcoming meeting
-        const meetings = Array.isArray(meetingsRes)
+        const meetings: BoardMeeting[] = Array.isArray(meetingsRes)
           ? meetingsRes
-          : meetingsRes.meetings || meetingsRes.results || []
+          : (meetingsRes as MeetingsResponse).meetings || (meetingsRes as MeetingsResponse).results || []
         const now = new Date()
-        const upcoming = (meetings as BoardMeeting[])
+        const upcoming = meetings
           .filter((m) => new Date(m.scheduled_date) >= now && !m.is_cancelled)
           .sort((a, b) => new Date(a.scheduled_date).getTime() - new Date(b.scheduled_date).getTime())
         setNextMeeting(upcoming[0] || null)
 
+        const motionsData = await fetchRecentMotions(meetings)
         setRecentMotions(motionsData)
 
         // Fetch comment periods from upcoming meetings

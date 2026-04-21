@@ -51,7 +51,7 @@ export function SpeakersTab({
           <form onSubmit={onRegisterSpeaker} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium mb-1">Name *</label>
+                <label className="block text-sm font-medium mb-1 dark:text-earth-200">Name *</label>
                 <input
                   type="text"
                   value={speakerForm.commenter_name}
@@ -61,7 +61,7 @@ export function SpeakersTab({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Type *</label>
+                <label className="block text-sm font-medium mb-1 dark:text-earth-200">Type *</label>
                 <select
                   value={speakerForm.type}
                   onChange={(e) => setSpeakerForm({ ...speakerForm, type: e.target.value as 'in_person' | 'virtual' })}
@@ -72,7 +72,7 @@ export function SpeakersTab({
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Email</label>
+                <label className="block text-sm font-medium mb-1 dark:text-earth-200">Email</label>
                 <input
                   type="email"
                   value={speakerForm.commenter_email || ''}
@@ -81,7 +81,7 @@ export function SpeakersTab({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Organization</label>
+                <label className="block text-sm font-medium mb-1 dark:text-earth-200">Organization</label>
                 <input
                   type="text"
                   value={speakerForm.organization || ''}
@@ -91,7 +91,7 @@ export function SpeakersTab({
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Topic/Subject</label>
+              <label className="block text-sm font-medium mb-1 dark:text-earth-200">Topic/Subject</label>
               <input
                 type="text"
                 value={speakerForm.subject || ''}
@@ -110,7 +110,7 @@ export function SpeakersTab({
               <button
                 type="button"
                 onClick={() => setShowSpeakerForm(false)}
-                className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg"
+                className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg text-earth-700 dark:text-lsc-cream"
               >
                 Cancel
               </button>

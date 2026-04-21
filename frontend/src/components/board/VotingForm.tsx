@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import type { VoteItem } from './VotingSection'
 import { useTranslation} from '@/i18n'
@@ -67,16 +67,25 @@ export default function VotingForm({
 
   const isLoading = submitting || loading
 
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [onCancel]);
+
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="vote-form-title">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-            Create Vote Item
+          <h2 id="vote-form-title" className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            {vote ? "Edit Vote Item" : "Create Vote Item"}
           </h2>
           <button
             onClick={onCancel}
+            aria-label="Close vote form"
             disabled={isLoading}
             className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
           >
@@ -88,12 +97,12 @@ export default function VotingForm({
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Title */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="vote-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Vote Title *
             </label>
             <input
               type="text"
-              name="title"
+              id="vote-title" name="title"
               value={formData.title}
               onChange={handleChange}
               disabled={isLoading}
@@ -111,11 +120,11 @@ export default function VotingForm({
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="vote-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Description
             </label>
             <textarea
-              name="description"
+              id="vote-description" name="description"
               value={formData.description}
               onChange={handleChange}
               disabled={isLoading}
@@ -181,7 +190,7 @@ export default function VotingForm({
               className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
             >
               {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
-              Create Vote
+              {vote ? "Update Vote" : "Create Vote"}
             </button>
           </div>
         </form>

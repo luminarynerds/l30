@@ -10,9 +10,9 @@ export function NarrativePromptsPanel({ data }: { data: ReportStats }) {
 
   const categories = [
     { key: "circulation" as const, label: "Circulation", icon: BookOpen, color: "text-lsc-orange dark:text-lsc-orange-light" },
-    { key: "financial" as const, label: "Financial", icon: DollarSign, color: "text-green-600" },
-    { key: "patrons" as const, label: "Patrons", icon: Users, color: "text-amber-600" },
-    { key: "general" as const, label: "General", icon: MessageSquare, color: "text-purple-600" },
+    { key: "financial" as const, label: "Financial", icon: DollarSign, color: "text-green-600 dark:text-green-400" },
+    { key: "patrons" as const, label: "Patrons", icon: Users, color: "text-amber-600 dark:text-amber-400" },
+    { key: "general" as const, label: "General", icon: MessageSquare, color: "text-purple-600 dark:text-purple-400" },
   ];
 
   return (
@@ -26,9 +26,9 @@ export function NarrativePromptsPanel({ data }: { data: ReportStats }) {
           Discussion Prompts for Board
         </h3>
         {expanded ? (
-          <ChevronUp className="w-5 h-5 text-earth-600" />
+          <ChevronUp className="w-5 h-5 text-earth-600 dark:text-earth-300" />
         ) : (
-          <ChevronDown className="w-5 h-5 text-earth-600" />
+          <ChevronDown className="w-5 h-5 text-earth-600 dark:text-earth-300" />
         )}
       </button>
 

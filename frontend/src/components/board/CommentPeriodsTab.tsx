@@ -6,7 +6,6 @@ import type { CommentPeriod, CommentPeriodCreate } from '../../api/board-public-
 
 interface CommentPeriodsTabProps {
   commentPeriods: CommentPeriod[]
-  selectedMeetingId: number
   showPeriodForm: boolean
   setShowPeriodForm: (v: boolean) => void
   editingPeriod: CommentPeriod | null
@@ -81,7 +80,7 @@ export function CommentPeriodsTab({
           <form onSubmit={onCreatePeriod} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium mb-1">Title *</label>
+                <label className="block text-sm font-medium mb-1 dark:text-earth-200">Title *</label>
                 <input
                   type="text"
                   value={periodForm.title}
@@ -92,7 +91,7 @@ export function CommentPeriodsTab({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Description</label>
+                <label className="block text-sm font-medium mb-1 dark:text-earth-200">Description</label>
                 <input
                   type="text"
                   value={periodForm.description || ''}
@@ -102,7 +101,7 @@ export function CommentPeriodsTab({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Opens At *</label>
+                <label className="block text-sm font-medium mb-1 dark:text-earth-200">Opens At *</label>
                 <input
                   type="datetime-local"
                   value={periodForm.opens_at}
@@ -112,7 +111,7 @@ export function CommentPeriodsTab({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Closes At *</label>
+                <label className="block text-sm font-medium mb-1 dark:text-earth-200">Closes At *</label>
                 <input
                   type="datetime-local"
                   value={periodForm.closes_at}
@@ -122,7 +121,7 @@ export function CommentPeriodsTab({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Max Comments</label>
+                <label className="block text-sm font-medium mb-1 dark:text-earth-200">Max Comments</label>
                 <input
                   type="number"
                   value={periodForm.max_comments || ''}
@@ -136,7 +135,7 @@ export function CommentPeriodsTab({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Max Comment Length</label>
+                <label className="block text-sm font-medium mb-1 dark:text-earth-200">Max Comment Length</label>
                 <input
                   type="number"
                   value={periodForm.max_comment_length || ''}
@@ -199,7 +198,7 @@ export function CommentPeriodsTab({
               <button
                 type="button"
                 onClick={() => setShowPeriodForm(false)}
-                className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                className="px-4 py-2 border border-earth-200 dark:border-earth-700 rounded-lg text-earth-700 dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
               >
                 Cancel
               </button>
@@ -305,7 +304,7 @@ export function CommentPeriodsTab({
                       })
                       setShowPeriodForm(true)
                     }}
-                    className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 rounded-lg hover:bg-lsc-cream/80"
+                    className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 rounded-lg dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600"
                   >
                     Edit
                   </button>

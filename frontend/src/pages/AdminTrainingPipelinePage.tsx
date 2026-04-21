@@ -288,11 +288,11 @@ function ReviewQueueTab({ onRefresh }: { onRefresh: () => void }) {
 
               <div className="flex items-center gap-1 flex-shrink-0">
                 <button onClick={() => handleAction(ex.id, 'approve')} disabled={actionLoading === ex.id}
-                  className="p-1.5 rounded-lg text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20" title="Approve">
+                  aria-label="Approve example" className="p-1.5 rounded-lg text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20" title="Approve">
                   <Check className="w-4 h-4" />
                 </button>
                 <button onClick={() => handleAction(ex.id, 'reject')} disabled={actionLoading === ex.id}
-                  className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20" title="Reject">
+                  aria-label="Reject example" className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20" title="Reject">
                   <X className="w-4 h-4" />
                 </button>
                 <button onClick={() => setExpandedId(expandedId === ex.id ? null : ex.id)}

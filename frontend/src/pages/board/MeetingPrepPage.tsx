@@ -74,6 +74,13 @@ export default function MeetingPrepPage(): React.ReactElement {
           Back to Board Management
         </Link>
 
+        {/* Coming Soon Banner */}
+        <div className="bg-lsc-orange/10 border border-lsc-orange/30 rounded-lg p-4 mb-6">
+          <p className="text-sm text-earth-700 dark:text-earth-300">
+            Meeting preparation tools are coming soon. Check back for agenda review, document preparation, and board packet generation.
+          </p>
+        </div>
+
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
           <div>
@@ -95,7 +102,8 @@ export default function MeetingPrepPage(): React.ReactElement {
             </div>
           </div>
           <button
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors"
+            disabled
+            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium opacity-50 cursor-not-allowed"
           >
             <Download className="w-5 h-5" />
             Download PDF

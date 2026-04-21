@@ -15,6 +15,7 @@ import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 import ConfirmDialog from '../ConfirmDialog'
 import MeetingForm from './MeetingForm'
+import type { MeetingFormData } from './MeetingForm'
 import MeetingDetailModal from './MeetingDetailModal'
 import api from '../../api/api'
 
@@ -84,7 +85,7 @@ export default function MeetingsSection({
     fetchMeetings()
   }, [fetchMeetings])
 
-  const handleAddMeeting = async (formData: unknown) => {
+  const handleAddMeeting = async (formData: MeetingFormData) => {
     if (!token) return
 
     try {
@@ -101,7 +102,7 @@ export default function MeetingsSection({
     }
   }
 
-  const handleUpdateMeeting = async (formData: unknown) => {
+  const handleUpdateMeeting = async (formData: MeetingFormData) => {
     if (!token || !editingMeeting) return
 
     try {
@@ -201,7 +202,7 @@ export default function MeetingsSection({
                   : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
               }`}
             >
-              {status.replace('_', ' ')}
+              {status === 'ALL' ? 'All' : status.toLowerCase().replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())}
             </button>
           )
         )}
@@ -243,7 +244,7 @@ export default function MeetingsSection({
                         meeting.status
                       )}`}
                     >
-                      {meeting.status?.replace('_', ' ') ?? 'unknown'}
+                      {meeting.status?.toLowerCase().replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase()) ?? 'Unknown'}
                     </span>
                   </div>
 

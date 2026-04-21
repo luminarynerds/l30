@@ -6,6 +6,7 @@
 import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { API_BASE } from '@/api/types';
+import api from '@/lib/api-client'
 import {
   TrendingUp,
   TrendingDown,
@@ -22,17 +23,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 // Placeholder API functions
 async function getAudiobooksStats() {
-  const response = await fetch(`${API_BASE}/audiobooks/stats`)
-  if (!response.ok) throw new Error('Failed to fetch stats')
-  return response.json()
+  return api.get(`${API_BASE}/audiobooks/stats`)
 }
 
 async function getAudiobooksList(filters?: Record<string, string | undefined>) {
   const params = new URLSearchParams()
   if (filters) Object.entries(filters).forEach(([k, v]) => { if (v !== undefined) params.set(k, v) })
-  const response = await fetch(`${API_BASE}/audiobooks?${params}`)
-  if (!response.ok) throw new Error('Failed to fetch audiobooks')
-  return response.json()
+  return api.get(`${API_BASE}/audiobooks?${params}`)
 }
 
 interface AdminAudiobook {
