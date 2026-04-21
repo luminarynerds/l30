@@ -66,17 +66,17 @@ export default function MeetingDetailPage() {
     const fetchData = async () => {
       try {
         // Check if user is authenticated
+        let authed = false;
         try {
           await api.get(`${API_BASE}/auth/me`);
-          setIsAuthenticated(true);
+          authed = true;
         } catch {
-          setIsAuthenticated(false);
+          authed = false;
         }
+        setIsAuthenticated(authed);
 
-        // Fetch meeting details
-        const data = await api.get(`${API_BASE}/board/meetings?limit=100`);
-        const meetings = Array.isArray(data) ? data : (data.meetings || []);
-        const found = meetings.find((m: BoardMeeting) => m.id === parseInt(meetingId || "0"));
+        // Fetch meeting details by ID
+        const found = await api.get(`${API_BASE}/board/meetings/${meetingId}`);
         if (!found) {
           setError("Meeting not found");
           return;
@@ -84,7 +84,7 @@ export default function MeetingDetailPage() {
         setMeeting(found);
 
         // If authenticated, fetch brief and checklist
-        if (isAuthenticated) {
+        if (authed) {
           try {
             const briefData = await api.get(`${API_BASE}/board/meetings/` + meetingId + "/brief");
             setBrief(briefData);
@@ -107,7 +107,7 @@ export default function MeetingDetailPage() {
       }
     };
     fetchData();
-  }, [meetingId, isAuthenticated]);
+  }, [meetingId]);
 
   const generateBrief = async () => {
     setGeneratingBrief(true);
@@ -186,7 +186,7 @@ export default function MeetingDetailPage() {
             <div className="flex justify-between items-start mb-4">
               <div>
                 <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream print:hidden">{meeting.title}</h1>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark dark:text-lsc-cream mt-2">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-earth-200 mt-2">
                   {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
                 </span>
               </div>

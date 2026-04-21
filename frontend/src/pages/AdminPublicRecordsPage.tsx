@@ -426,6 +426,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                   <button
                     onClick={() => setPage(Math.max(1, page - 1))}
                     disabled={page === 1}
+                    aria-label="Previous page"
                     className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="w-5 h-5" />
@@ -433,6 +434,7 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                   <button
                     onClick={() => setPage(Math.min(totalPages, page + 1))}
                     disabled={page === totalPages}
+                    aria-label="Next page"
                     className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -443,10 +445,10 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
 
       {/* Create Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onKeyDown={(e) => { if (e.key === 'Escape') setShowCreateModal(false); }}>
+          <div role="dialog" aria-modal="true" aria-labelledby="pr-modal-title" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h3 id="pr-modal-title" className="font-semibold text-lsc-dark dark:text-lsc-cream">
                 Log New Public Records Request
               </h3>
               <button
@@ -458,10 +460,11 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
             </div>
             <div className="p-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label htmlFor="pr-requester-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                   Requester Name <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="pr-requester-name"
                   type="text"
                   value={newRequest.requester_name}
                   onChange={(e) => setNewRequest({ ...newRequest, requester_name: e.target.value })}
@@ -470,10 +473,11 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="pr-requester-email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Email
                   </label>
                   <input
+                    id="pr-requester-email"
                     type="email"
                     value={newRequest.requester_email}
                     onChange={(e) => setNewRequest({ ...newRequest, requester_email: e.target.value })}
@@ -481,10 +485,11 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="pr-requester-org" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Organization
                   </label>
                   <input
+                    id="pr-requester-org"
                     type="text"
                     value={newRequest.requester_organization}
                     onChange={(e) => setNewRequest({ ...newRequest, requester_organization: e.target.value })}
@@ -494,10 +499,11 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="pr-request-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Request Type
                   </label>
                   <select
+                    id="pr-request-type"
                     value={newRequest.request_type}
                     onChange={(e) => setNewRequest({ ...newRequest, request_type: e.target.value })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
@@ -511,10 +517,11 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="pr-response-format" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Response Format
                   </label>
                   <select
+                    id="pr-response-format"
                     value={newRequest.response_format}
                     onChange={(e) => setNewRequest({ ...newRequest, response_format: e.target.value })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
@@ -526,10 +533,11 @@ export default function AdminPublicRecordsPage(): React.ReactElement {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label htmlFor="pr-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                   Description <span className="text-red-500">*</span>
                 </label>
                 <textarea
+                  id="pr-description"
                   value={newRequest.description}
                   onChange={(e) => setNewRequest({ ...newRequest, description: e.target.value })}
                   rows={4}

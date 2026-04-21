@@ -21,6 +21,7 @@ import {
 } from '../../api/board-public-comments-api'
 
 
+
 interface BoardMeeting {
   id: number
   meeting_type: string
@@ -36,6 +37,14 @@ interface BoardMeeting {
   public_comment_enabled: boolean
 }
 
+
+const parseMeetingsResponse = (data: unknown): BoardMeeting[] => {
+  if (Array.isArray(data)) return data
+  if (data && typeof data === 'object' && 'meetings' in data) {
+    return (data as { meetings: BoardMeeting[] }).meetings || []
+  }
+  return []
+}
 const meetingTypeLabels: Record<string, string> = {
   regular: 'Regular Meeting',
   special: 'Special Meeting',
@@ -55,10 +64,10 @@ function PublicCommentsLanding() {
     const fetchData = async () => {
       try {
         const [meetingsData, periods] = await Promise.all([
-          api.get(`${API_BASE}/board/meetings?limit=100`) as Promise<{ meetings?: BoardMeeting[] } | BoardMeeting[]>,
+          api.get(`${API_BASE}/board/meetings?limit=100`),
           getActiveCommentPeriods(),
         ])
-        const allMeetings = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || [])
+        const allMeetings = parseMeetingsResponse(meetingsData)
         const commentMeetings = allMeetings.filter(m => !m.is_cancelled && m.public_comment_enabled)
         const upcoming = commentMeetings
           .filter(m => new Date(m.scheduled_date) >= new Date(new Date().toDateString()))
@@ -201,16 +210,14 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
   const [commentPeriods, setCommentPeriods] = useState<CommentPeriod[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  // Note: submitted state is currently unreachable since form is disabled
-  const [submitted] = useState(false)
 
   useEffect(() => {
     const fetchData = async () => {
 
       try {
         // Fetch meeting details
-        const meetingsData = await api.get(`${API_BASE}/board/meetings?limit=100`) as { meetings?: BoardMeeting[] } | BoardMeeting[]
-        const meetings = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || [])
+        const meetingsData = await api.get(`${API_BASE}/board/meetings?limit=100`)
+        const meetings = parseMeetingsResponse(meetingsData)
         const found = meetings.find((m) => m.id === parseInt(meetingId))
 
         if (!found) {
@@ -224,13 +231,6 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
         // Fetch comment periods
         const periods = await getMeetingCommentPeriods(parseInt(meetingId), true)
         setCommentPeriods(periods)
-
-        // Fetch agenda items (currently unused but may be needed later)
-        try {
-          await api.get(`${API_BASE}/board/meetings/${meetingId}/agenda`)
-        } catch {
-          // Agenda items may not be available
-        }
       } catch (_err) {
         Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
         setError('Unable to load meeting information')
@@ -285,44 +285,6 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
           <div className="flex items-center gap-3">
             <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
             <p className="text-red-700 dark:text-red-300">{error || 'Meeting not found'}</p>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  // Success state after submission
-  if (submitted) {
-    return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Link
-          to="/board/meetings"
-          className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream mb-4"
-        >
-          <ChevronLeft className="h-4 w-4" /> Back to Meetings
-        </Link>
-
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-8 text-center">
-            <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-            <h1 className="text-2xl font-bold text-green-800 dark:text-green-200 mb-2">
-              Comment Submitted Successfully
-            </h1>
-            <p className="text-green-700 dark:text-green-300 mb-6">
-              Thank you for your public comment. Your submission has been received and will be
-              reviewed by staff before being presented to the board.
-            </p>
-            <div className="space-y-3">
-              <Link
-                to={`/board/meetings/${meetingId}`}
-                className="inline-block px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-              >
-                View Meeting Details
-              </Link>
-              <p className="text-sm text-green-600 dark:text-green-400">
-                You may receive an email confirmation if you provided your email address.
-              </p>
-            </div>
           </div>
         </div>
       </div>

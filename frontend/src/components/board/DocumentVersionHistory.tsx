@@ -8,7 +8,6 @@ import {
   DocumentVersionCreate,
 } from '../../api/board-api'
 import { useTranslation} from '@/i18n'
-import { t } from '@/i18n'
 
 interface DocumentVersionHistoryProps {
   documentId: number
@@ -23,6 +22,7 @@ export default function DocumentVersionHistory({
   canCreate,
   onClose,
 }: DocumentVersionHistoryProps): React.ReactElement {
+  const { t } = useTranslation()
   const [versions, setVersions] = useState<DocumentVersion[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

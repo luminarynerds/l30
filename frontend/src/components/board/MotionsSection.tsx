@@ -16,6 +16,7 @@ import {
 import toast from 'react-hot-toast'
 import ConfirmDialog from '../ConfirmDialog'
 import MotionForm from './MotionForm'
+import type { MotionFormData } from './MotionForm'
 import api from '../../api/api'
 import { useTranslation } from '@/i18n'
 
@@ -58,6 +59,19 @@ export interface BoardResolution {
 interface MotionsSectionProps {
   token: string | null
   userRole: string
+}
+
+const statusLabels: Record<string, string> = {
+  pending: 'Pending',
+  seconded: 'Seconded',
+  under_discussion: 'Under Discussion',
+  called_to_vote: 'Called to Vote',
+  passed: 'Passed',
+  failed: 'Failed',
+  tabled: 'Tabled',
+  withdrawn: 'Withdrawn',
+  referred: 'Referred',
+  draft: 'Draft',
 }
 
 type TabType = 'motions' | 'resolutions'
@@ -122,7 +136,7 @@ export default function MotionsSection({
     fetchMotions()
   }, [fetchMotions])
 
-  const handleAddMotion = async (formData: unknown) => {
+  const handleAddMotion = async (formData: MotionFormData) => {
     if (!token) return
 
     try {
@@ -139,7 +153,7 @@ export default function MotionsSection({
     }
   }
 
-  const handleUpdateMotion = async (formData: unknown) => {
+  const handleUpdateMotion = async (formData: MotionFormData) => {
     if (!token || !editingMotion) return
 
     try {
@@ -383,7 +397,7 @@ export default function MotionsSection({
                         </h3>
                         <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(motion.status)}`}>
                           {getStatusIcon(motion.status)}
-                          {motion.status?.replace('_', ' ') ?? 'unknown'}
+                          {statusLabels[motion.status] || motion.status?.replace('_', ' ') || 'Unknown'}
                         </span>
                       </div>
 
@@ -431,7 +445,7 @@ export default function MotionsSection({
                             Actions
                             <ChevronDown className="w-4 h-4" />
                           </button>
-                          <div className="absolute right-0 mt-1 w-40 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
+                          <div className="absolute right-0 mt-1 w-40 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all z-10">
                             <button
                               onClick={() => setActionConfirm({ type: 'table', motion })}
                               className="w-full text-left px-4 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-t-lg"

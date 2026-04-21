@@ -11,7 +11,6 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
-import { AdminShell } from '../components/shells'
 
 interface SearchEngineConfig extends Record<string, unknown> {
   search_engine: string
@@ -48,7 +47,6 @@ export default function AdminSearchEngineSettingsPage() {
   ]
 
   return (
-    <AdminShell title="Search Engine Settings">
       <SettingsFormPage
         title="Search Engine Settings"
         icon={Search}
@@ -121,6 +119,5 @@ export default function AdminSearchEngineSettingsPage() {
           </SettingsGrid>
         </SettingsCard>
       </SettingsFormPage>
-    </AdminShell>
   )
 }

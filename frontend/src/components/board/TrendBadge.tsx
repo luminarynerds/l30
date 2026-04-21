@@ -1,6 +1,10 @@
 import { TrendingUp, TrendingDown } from "lucide-react";
 
 export function TrendBadge({ value }: { value: number }) {
+  if (value === 0) {
+    return <span className="text-sm text-earth-500 dark:text-earth-400">0.0%</span>;
+  }
+
   const isPositive = value > 0;
   const Icon = isPositive ? TrendingUp : TrendingDown;
 

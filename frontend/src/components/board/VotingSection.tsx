@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { DestructiveActionDialog } from '@/components/dialogs/DestructiveActionDialog'
 import { API_BASE } from '@/api/types';
 import {
   Plus,
@@ -364,9 +363,9 @@ export default function VotingSection({
       </div>
 
       {/* Vote Confirmation Dialog */}
-      <DestructiveActionDialog
+      <ConfirmDialog
         isOpen={!!pendingVote}
-        title="Confirm Your Vote"
+        title="Confirm Your Vote" confirmText="Cast Vote" confirmVariant="primary"
         message={pendingVote ? `Cast vote "${pendingVote.choice === 'yes' ? 'For' : pendingVote.choice === 'no' ? 'Against' : 'Abstain'}" on "${pendingVote.title}"? This cannot be changed.` : ''}
         onConfirm={async () => {
           if (pendingVote) {
@@ -382,7 +381,6 @@ export default function VotingSection({
         <VotingDetailModal
           vote={selectedVote}
           onClose={() => setSelectedVote(null)}
-          userRole={userRole}
         />
       )}
 

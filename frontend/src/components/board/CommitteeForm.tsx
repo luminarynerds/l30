@@ -4,10 +4,24 @@ import FocusTrap from 'focus-trap-react'
 import type { Committee } from './CommitteesSection'
 import { useTranslation} from '@/i18n'
 
+export interface CommitteeFormData {
+  name: string
+  description: string
+  committee_type: string
+  status: string
+  purpose: string
+  meeting_schedule: string
+  max_members: number | null
+  min_members: number | null
+  established_date: string | undefined
+  is_public: boolean
+  parent_committee_id: number | null
+}
+
 interface CommitteeFormProps {
   committee?: Committee | null
   committees: Committee[]
-  onSubmit: (data: unknown) => Promise<void>
+  onSubmit: (data: CommitteeFormData) => Promise<void>
   onCancel: () => void
   loading?: boolean
 }

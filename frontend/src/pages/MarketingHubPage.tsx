@@ -27,7 +27,7 @@ import {
 } from '@/api/marketing-hub-api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
-import { AdminShell } from '../components/shells/AdminShell'
+import ConfirmDialog from '@/components/ConfirmDialog'
 
 type TabId = 'create' | 'history' | 'campaigns' | 'analytics'
 
@@ -49,7 +49,7 @@ export default function MarketingHubPage(): React.ReactElement {
   const { user, token } = useAuth()
   const [activeTab, setActiveTab] = useState<TabId>('create')
 
-  if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
+  if (!user || !token || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
@@ -272,42 +272,16 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
-      {deleteConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
-            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-              Delete Content?
-            </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-              This will permanently delete this saved content. This action cannot be undone.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setDeleteConfirm(null)}
-                disabled={deleteMutation.isPending}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => deleteMutation.mutate(deleteConfirm.id)}
-                disabled={deleteMutation.isPending}
-                className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
-              >
-                {deleteMutation.isPending ? (
-                  <>
-                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                    Deleting...
-                  </>
-                ) : (
-                  'Delete'
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={!!deleteConfirm}
+        title="Delete Content?"
+        message="This will permanently delete this saved content. This action cannot be undone."
+        confirmText="Delete"
+        confirmVariant="danger"
+        onConfirm={() => { if (deleteConfirm) deleteMutation.mutate(deleteConfirm.id) }}
+        onCancel={() => setDeleteConfirm(null)}
+        loading={deleteMutation.isPending}
+      />
     </div>
   )
 }
@@ -341,8 +315,7 @@ function CampaignsLinkTab(): React.ReactElement {
 
 function AnalyticsLinkTab(): React.ReactElement {
   return (
-
-    <AdminShell title="Marketing Hub">    <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
+    <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
       <BarChart3 className="w-12 h-12 text-lsc-orange mx-auto mb-4" />
       <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
         Marketing Analytics
@@ -361,6 +334,5 @@ function AnalyticsLinkTab(): React.ReactElement {
         </Link>
       </div>
     </div>
-  </AdminShell>
   )
 }

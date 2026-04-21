@@ -85,7 +85,7 @@ export default function AdminLearningPathsPage() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{path.total_courses || 0}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
                     <Link
-                      to={`/admin/learning-paths/${path.id}/edit`}
+                      to={`/staff/admin/learning-paths/${path.id}/edit`}
                       className="text-lsc-orange hover:text-lsc-orange/80 mr-4"
                     >
                       <Edit className="w-5 h-5 inline" />

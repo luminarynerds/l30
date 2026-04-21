@@ -544,7 +544,6 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
       {activeTab === 'periods' && selectedMeetingId && (
         <CommentPeriodsTab
           commentPeriods={commentPeriods}
-          selectedMeetingId={selectedMeetingId}
           showPeriodForm={showPeriodForm}
           setShowPeriodForm={setShowPeriodForm}
           editingPeriod={editingPeriod}

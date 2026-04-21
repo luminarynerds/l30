@@ -92,6 +92,8 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
         limit: String(pageSize),
       })
       if (statusFilter) params.set("workflow_status", statusFilter)
+      if (typeFilter) params.set("request_type", typeFilter)
+      if (yearFilter) params.set("year", yearFilter)
 
       const response = await fetch(`${API_BASE}/law-enforcement/requests?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -106,7 +108,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       setIsLoading(false)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, page, statusFilter])
+  }, [token, page, statusFilter, typeFilter, yearFilter])
 
   const fetchStats = useCallback(async () => {
     if (!token) return
@@ -457,7 +459,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
           aria-label={t('aria.adminLawEnforcement.filterByYear')}
           className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
         >
-          {[2024, 2025, 2026].map((year) => (
+          {Array.from({ length: 3 }, (_, i) => new Date().getFullYear() - 2 + i).map((year) => (
             <option key={year} value={year.toString()}>{year}</option>
           ))}
         </select>
@@ -526,6 +528,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
               <button
                 onClick={() => setPage(Math.max(1, page - 1))}
                 disabled={page === 1}
+                aria-label="Previous page"
                 className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -533,6 +536,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
               <button
                 onClick={() => setPage(Math.min(totalPages, page + 1))}
                 disabled={page === totalPages}
+                aria-label="Next page"
                 className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronRight className="w-5 h-5" />

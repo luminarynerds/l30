@@ -271,7 +271,7 @@ export default function AdminZ3950SettingsPage() {
                     {source.host}:{source.port}/{source.database_name}
                   </p>
                   {source.sru_url && (
-                    <p className="text-xs text-earth-600 dark:text-earth-600 mt-1 truncate max-w-lg">
+                    <p className="text-xs text-earth-600 dark:text-earth-400 mt-1 truncate max-w-lg">
                       SRU: {source.sru_url}
                     </p>
                   )}
@@ -284,7 +284,7 @@ export default function AdminZ3950SettingsPage() {
                 <div className="flex items-center gap-2 ml-4">
                   {/* Toggle */}
                   <button
-                    onClick={() => handleToggleEnabled(source)}
+                    role="switch" aria-checked={source.is_enabled} aria-label={chr(96)+chr(36)+chr(123)+chr(115)+chr(111)+chr(117)+chr(114)+chr(99)+chr(101)+chr(46)+chr(110)+chr(97)+chr(109)+chr(101)+chr(125)+chr(32)+chr(101)+chr(110)+chr(97)+chr(98)+chr(108)+chr(101)+chr(100)+chr(96)} onClick={() => handleToggleEnabled(source)}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                       source.is_enabled ? 'bg-green-500' : 'bg-earth-300 dark:bg-earth-600'
                     }`}
@@ -346,10 +346,10 @@ export default function AdminZ3950SettingsPage() {
 
       {/* Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onKeyDown={(e) => { if (e.key === 'Escape') setModalOpen(false); }}>
+          <div role="dialog" aria-modal="true" aria-labelledby="z3950-modal-title" className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-earth-200 dark:border-earth-700">
-              <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
+              <h2 id="z3950-modal-title" className="text-xl font-semibold text-earth-900 dark:text-white">
                 {editingId ? 'Edit Source' : 'Add Z39.50 Source'}
               </h2>
             </div>

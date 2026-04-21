@@ -30,7 +30,7 @@ export default function ActiveCommentPeriodBanner() {
   }
 
   return (
-    <div className="bg-lsc-orange/10 border border-lsc-orange/30 rounded-xl p-4 mb-6">
+    <div className="bg-lsc-orange/10 dark:bg-lsc-orange/15 border border-lsc-orange/30 dark:border-lsc-orange/40 rounded-xl p-4 mb-6">
       <div className="flex items-start gap-3">
         <MessageSquare className="h-5 w-5 text-lsc-orange flex-shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">

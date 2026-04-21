@@ -1,11 +1,10 @@
-import React from 'react'
-import { X, CheckCircle } from 'lucide-react'
+import React, { useEffect } from 'react'
+import { X, CheckCircle, XCircle, MinusCircle } from 'lucide-react'
 import type { VoteItem } from './VotingSection'
 
 interface VotingDetailModalProps {
   vote: VoteItem
   onClose: () => void
-  userRole: string
 }
 
 export default function VotingDetailModal({
@@ -17,18 +16,31 @@ export default function VotingDetailModal({
   const againstPercent = totalVotes > 0 ? ((vote.votes_against || 0) / totalVotes) * 100 : 0
   const abstainPercent = totalVotes > 0 ? ((vote.votes_abstain || 0) / totalVotes) * 100 : 0
 
-  const passed = (vote.votes_for || 0) > (vote.votes_against || 0)
+  const votesFor = vote.votes_for || 0
+  const votesAgainst = vote.votes_against || 0
+  const isTie = votesFor === votesAgainst && totalVotes > 0
+  const noVotes = totalVotes === 0
+  const passed = votesFor > votesAgainst
+
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [onClose]);
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="vote-detail-title">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 id="vote-detail-title" className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
             Vote Details
           </h2>
           <button
             onClick={onClose}
+            aria-label="Close vote details"
             className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
           >
             <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
@@ -60,38 +72,52 @@ export default function VotingDetailModal({
           {vote.status === 'closed' && (
             <div
               className={`p-4 rounded-lg ${
-                passed
+                noVotes
+                  ? 'bg-earth-100 dark:bg-earth-900/30'
+                  : isTie
+                  ? 'bg-amber-100 dark:bg-amber-900/30'
+                  : passed
                   ? 'bg-green-100 dark:bg-green-900/30'
                   : 'bg-red-100 dark:bg-red-900/30'
               }`}
             >
               <div className="flex items-center gap-2 mb-1">
-                <CheckCircle
-                  className={`w-5 h-5 ${
-                    passed
-                      ? 'text-green-700 dark:text-green-300'
-                      : 'text-red-700 dark:text-red-300'
-                  }`}
-                />
+                {noVotes ? (
+                  <MinusCircle className="w-5 h-5 text-earth-500 dark:text-earth-400" />
+                ) : isTie ? (
+                  <MinusCircle className="w-5 h-5 text-amber-700 dark:text-amber-300" />
+                ) : passed ? (
+                  <CheckCircle className="w-5 h-5 text-green-700 dark:text-green-300" />
+                ) : (
+                  <XCircle className="w-5 h-5 text-red-700 dark:text-red-300" />
+                )}
                 <span
                   className={`font-semibold ${
-                    passed
+                    noVotes
+                      ? 'text-earth-600 dark:text-earth-300'
+                      : isTie
+                      ? 'text-amber-800 dark:text-amber-200'
+                      : passed
                       ? 'text-green-800 dark:text-green-200'
                       : 'text-red-800 dark:text-red-200'
                   }`}
                 >
-                  {passed ? 'Motion Passed' : 'Motion Failed'}
+                  {noVotes ? 'No votes cast' : isTie ? 'Tied' : passed ? 'Motion Passed' : 'Motion Failed'}
                 </span>
               </div>
               <p
                 className={`text-sm ${
-                  passed
+                  noVotes
+                    ? 'text-earth-500 dark:text-earth-400'
+                    : isTie
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : passed
                     ? 'text-green-700 dark:text-green-300'
                     : 'text-red-700 dark:text-red-300'
                 }`}
               >
-                {vote.votes_for} votes for, {vote.votes_against} votes against,{' '}
-                {vote.votes_abstain} abstentions
+                {vote.votes_for || 0} votes for, {vote.votes_against || 0} votes against,{' '}
+                {vote.votes_abstain || 0} abstentions
               </p>
             </div>
           )}
@@ -184,6 +210,7 @@ export default function VotingDetailModal({
           <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
             <button
               onClick={onClose}
+            aria-label="Close vote details"
               className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
             >
               Close

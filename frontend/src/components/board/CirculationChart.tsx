@@ -33,8 +33,9 @@ export function CirculationChart({ data }: { data: ReportStats }) {
           <Tooltip
             contentStyle={{
               backgroundColor: "var(--color-earth-50, #f9f7f4)",
-              border: "1px solid var(--color-earth-200, #e5e0d8)",
-              borderRadius: "8px",
+              borderColor: "var(--color-earth-200, #e5dfd8)",
+              borderRadius: "0.5rem",
+              color: "var(--color-earth-900, #1a1612)",
             }}
           />
           <Legend />

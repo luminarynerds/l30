@@ -1,4 +1,5 @@
-import { ExternalLink, Video } from "lucide-react";
+import { useState } from "react";
+import { ExternalLink, Loader2, Video } from "lucide-react";
 
 interface MeetingRecordingPlayerProps {
   recordingUrl: string | null | undefined;
@@ -48,6 +49,7 @@ export default function MeetingRecordingPlayer({ recordingUrl }: MeetingRecordin
   }
 
   const sourceType = detectSourceType(recordingUrl);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
@@ -63,12 +65,18 @@ export default function MeetingRecordingPlayer({ recordingUrl }: MeetingRecordin
         if (!embedUrl) return null;
         return (
           <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
+            {!iframeLoaded && (
+              <div className="absolute inset-0 flex items-center justify-center bg-earth-100 dark:bg-earth-800 rounded-lg">
+                <Loader2 className="w-8 h-8 animate-spin text-earth-400" />
+              </div>
+            )}
             <iframe
               className="absolute inset-0 w-full h-full rounded-lg"
               src={embedUrl}
               title="Meeting Recording"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
+              onLoad={() => setIframeLoaded(true)}
             />
           </div>
         );
@@ -79,12 +87,18 @@ export default function MeetingRecordingPlayer({ recordingUrl }: MeetingRecordin
         if (!embedUrl) return null;
         return (
           <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
+            {!iframeLoaded && (
+              <div className="absolute inset-0 flex items-center justify-center bg-earth-100 dark:bg-earth-800 rounded-lg">
+                <Loader2 className="w-8 h-8 animate-spin text-earth-400" />
+              </div>
+            )}
             <iframe
               className="absolute inset-0 w-full h-full rounded-lg"
               src={embedUrl}
               title="Meeting Recording"
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
+              onLoad={() => setIframeLoaded(true)}
             />
           </div>
         );

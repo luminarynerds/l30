@@ -320,7 +320,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <button onClick={() => navigate(`/staff/admin/legal/clinics/${clinic.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -390,7 +390,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <button onClick={() => navigate(`/staff/admin/legal/providers/${provider.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -592,7 +592,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     {court.e_filing_available && <span className="text-green-600 dark:text-green-400">E-Filing</span>}
                   </div>
                 </div>
-                <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80" aria-label={t('aria.adminLegal.editCourt')}>
+                <button onClick={() => navigate(`/staff/admin/legal/courts/${court.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80" aria-label={t('aria.adminLegal.editCourt')}>
                   <Edit className="w-4 h-4" />
                 </button>
               </div>

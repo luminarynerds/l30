@@ -126,11 +126,12 @@ export default function AdminHomeDeliverySettingsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_default_checkout_days" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Default Checkout Period (days)
               </label>
               <input
                 type="number"
+                id="home_delivery_default_checkout_days"
                 min={7}
                 max={90}
                 value={config.home_delivery_default_checkout_days}
@@ -141,11 +142,12 @@ export default function AdminHomeDeliverySettingsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_max_items_per_delivery" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Max Items Per Delivery
               </label>
               <input
                 type="number"
+                id="home_delivery_max_items_per_delivery"
                 min={1}
                 max={50}
                 value={config.home_delivery_max_items_per_delivery}
@@ -156,11 +158,12 @@ export default function AdminHomeDeliverySettingsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_reminder_days" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Reminder Before Due (days)
               </label>
               <input
                 type="number"
+                id="home_delivery_reminder_days"
                 min={1}
                 max={14}
                 value={config.home_delivery_reminder_days}
@@ -170,11 +173,12 @@ export default function AdminHomeDeliverySettingsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_feedback_delay_hours" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Feedback Delay (hours)
               </label>
               <input
                 type="number"
+                id="home_delivery_feedback_delay_hours"
                 min={1}
                 max={168}
                 value={config.home_delivery_feedback_delay_hours}
@@ -197,11 +201,12 @@ export default function AdminHomeDeliverySettingsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_service_time_minutes" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Service Time Per Stop (minutes)
               </label>
               <input
                 type="number"
+                id="home_delivery_service_time_minutes"
                 min={1}
                 max={60}
                 value={config.home_delivery_service_time_minutes}
@@ -212,11 +217,12 @@ export default function AdminHomeDeliverySettingsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              <label htmlFor="home_delivery_average_speed_mph" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
                 Average Speed (mph)
               </label>
               <input
                 type="number"
+                id="home_delivery_average_speed_mph"
                 min={5}
                 max={65}
                 step={0.5}

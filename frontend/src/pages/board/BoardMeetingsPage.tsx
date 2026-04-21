@@ -74,6 +74,7 @@ export default function BoardMeetingsPage() {
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   // Search / filter state
   const [query, setQuery] = useState("");
@@ -137,7 +138,8 @@ export default function BoardMeetingsPage() {
       }
     };
     fetchMeetings();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [retryKey]);
 
   // Debounced search whenever filters change
   const runSearch = useCallback(async (params: MeetingSearchParams) => {
@@ -153,7 +155,7 @@ export default function BoardMeetingsPage() {
     } finally {
       setSearchLoading(false);
     }
-  }, []);
+  }, [retryKey]);
 
   useEffect(() => {
     if (!isSearchActive) {
@@ -441,6 +443,12 @@ export default function BoardMeetingsPage() {
       {error ? (
         <div className="text-center py-12">
           <p className="text-lsc-dark/70 dark:text-lsc-cream/90">{error}</p>
+          <button
+            onClick={() => { setError(null); window.location.reload(); }}
+            className="mt-4 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+          >
+            Try Again
+          </button>
         </div>
       ) : isSearchActive ? (
         /* Search results view */

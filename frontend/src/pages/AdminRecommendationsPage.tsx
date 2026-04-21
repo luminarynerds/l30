@@ -162,18 +162,12 @@ export default function AdminRecommendationsPage(): React.ReactElement {
   ]
 
   return (
-      <AdminShell title="Recommendations Settings">
+      <AdminShell
+        title="Recommendations Settings"
+        subtitle="Configure similarity algorithms, recommendation settings, and view performance metrics."
+        icon={<Sparkles className="h-8 w-8 text-lsc-orange" />}
+      >
     <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-earth-900 dark:text-white flex items-center gap-3">
-          <Sparkles className="h-8 w-8 text-lsc-orange" />
-          Recommendations Management
-        </h1>
-        <p className="mt-2 text-earth-600 dark:text-earth-300">
-          Configure similarity algorithms, recommendation settings, and view performance metrics.
-        </p>
-      </div>
 
       {/* Tabs */}
       <div className="border-b border-earth-200 dark:border-earth-700 mb-6">

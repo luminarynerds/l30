@@ -3044,6 +3044,12 @@
       "failedToDownloadFormat": "Failed to download {format}",
       "failedToSendEmails": "Failed to send emails",
       "formatpowerpointpowerpointpdfDownloaded": "{formatpowerpointPowerPointPDF} downloaded",
+      "reportDownloaded": "Report downloaded",
+      "reportEmailSent": "Report emailed to board",
+      "templateDeleted": "Template deleted",
+      "templateUpdated": "Template updated",
+      "templateCreated": "Template created",
+      "downloadFailed": "Download failed",
       "reportGeneratedSuccessfully": "Report generated successfully!"
     },
     "boardTreasurerDashboard": {

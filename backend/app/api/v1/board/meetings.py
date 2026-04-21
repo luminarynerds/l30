@@ -582,7 +582,10 @@ async def delete_meeting_brief(
     if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    brief = await get_or_404(db, BoardMeetingBrief, meeting_id, "Brief not found")
+    result = await db.execute(select(BoardMeetingBrief).where(BoardMeetingBrief.meeting_id == meeting_id))
+    brief = result.scalar_one_or_none()
+    if not brief:
+        raise HTTPException(status_code=404, detail="Brief not found")
 
     await db.delete(brief)
     await db.commit()

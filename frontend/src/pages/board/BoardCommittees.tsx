@@ -25,6 +25,7 @@ interface BoardMemberInfo {
 }
 
 interface CommitteeMemberInfo {
+  board_member_name?: string;
   board_member_id: number;
   role: string;
   is_active: boolean;
@@ -74,8 +75,8 @@ export default function BoardCommittees() {
         for (const c of committeeList) {
           if (c.members) {
             memberMap[c.id] = c.members
-              .filter((m: any) => m.is_active)
-              .map((m: any) => ({ id: m.board_member_id, full_name: m.board_member_name }));
+              .filter((m: CommitteeMemberInfo) => m.is_active)
+              .map((m: CommitteeMemberInfo) => ({ id: m.board_member_id, full_name: m.board_member_name }));
           }
         }
         setCommitteeMembersMap(memberMap);
@@ -119,9 +120,6 @@ export default function BoardCommittees() {
   return (
     <>
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-8">
-      </div>
-
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <div className="flex items-center gap-2">
@@ -129,7 +127,7 @@ export default function BoardCommittees() {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-3 py-1.5 border border-lsc-border rounded-lg text-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 rounded-lg text-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
           >
             <option value="">All Types</option>
             <option value="standing">Standing Committees</option>
@@ -144,7 +142,7 @@ export default function BoardCommittees() {
             type="checkbox"
             checked={includeInactive}
             onChange={(e) => setIncludeInactive(e.target.checked)}
-            className="rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+            className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
           />
           Show inactive/dissolved committees
         </label>

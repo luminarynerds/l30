@@ -353,7 +353,7 @@ export default function AdminCoursesPage() {
                     <td className="px-6 py-4 whitespace-nowrap text-right">
                       <div className="flex items-center justify-end gap-2">
                         <Link
-                          to={`/admin/courses/${course.id}/edit`}
+                          to={`/staff/admin/courses/${course.id}/edit`}
                           className="
                             inline-flex items-center justify-center
                             w-11 h-11 rounded-lg

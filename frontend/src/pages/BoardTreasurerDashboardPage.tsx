@@ -105,7 +105,7 @@ const StatCard: React.FC<StatCardProps> = ({
 
   return (
     <div
-      onClick={onClick} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.(); } }}
+      onClick={onClick} tabIndex={onClick ? 0 : undefined} role={onClick ? "button" : undefined} onKeyDown={onClick ? (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.(); } } : undefined}
       className={clsx(
         'p-6 rounded-lg border',
         colorMap[color],
@@ -440,6 +440,7 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
     })
   }
 
+  // API returns decimal (0.05 = 5%), multiply by 100 for display
   const formatPercentage = (value: number) => {
     return `${(value * 100).toFixed(1)}%`
   }
@@ -448,38 +449,28 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
 
   return (
 
-    <AdminShell title="Board Treasurer Dashboard">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-8">
-      {/* Header */}
-      <div className="max-w-7xl mx-auto mb-8">
-        <div className="flex justify-between items-start">
-          <div>
-            <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-2">
-              Board Treasurer Dashboard
-            </h1>
-            <p className="text-earth-600 dark:text-earth-300">
-              Comprehensive financial analysis and reporting
-            </p>
-          </div>
-          <button
-            onClick={() => setHideSensitiveData(!hideSensitiveData)}
-            className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 text-sm font-medium rounded transition-colors"
-          >
-            {hideSensitiveData ? (
-              <>
-                <Eye className="w-4 h-4" />
-                Show Data
-              </>
-            ) : (
-              <>
-                <EyeOff className="w-4 h-4" />
-                Hide Data
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto">
+    <AdminShell
+      title="Board Treasurer Dashboard"
+      subtitle="Comprehensive financial analysis and reporting"
+      actions={
+        <button
+          onClick={() => setHideSensitiveData(!hideSensitiveData)}
+          className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 text-sm font-medium rounded transition-colors"
+        >
+          {hideSensitiveData ? (
+            <>
+              <Eye className="w-4 h-4" />
+              Show Data
+            </>
+          ) : (
+            <>
+              <EyeOff className="w-4 h-4" />
+              Hide Data
+            </>
+          )}
+        </button>
+      }
+    >
         {/* Filter Panel */}
         <FilterPanel
           startDate={startDate}
@@ -722,9 +713,7 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
             )}
           </div>
         </div>
-      </div>
-    </div>
-  </AdminShell>
+    </AdminShell>
   )
 }
 
