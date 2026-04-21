@@ -9,18 +9,7 @@ from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .event import Event
 from .event_registration import EventRegistration, RegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
-from .review_response import EventReviewResponse, IndieEbookReviewResponse
-from .indie_author import (
-    IndieAuthor, IndieEbook, EbookSubmissionReview,
-    IndieEbookBorrow, IndieEbookWaitlist, IndieEbookVersion,
-    PublicDomainHash, RoyaltyTransaction, AuthorBalance,
-    AuthorPayoutHistory, AuthorPayoutSettings,
-    # Enums
-    AuthorVerificationStatus, EbookSubmissionStatus, EbookFormat,
-    ContentRating, ReviewDecision, ReviewType, BorrowStatus,
-    FieldOrigin, RoyaltyTransactionStatus, PayoutFrequency
-)
-from .staff_author_list import StaffAuthorList, StaffAuthorListItem  # noqa: F401
+from .review_response import EventReviewResponse
 from .ebook_access_card import (
     EbookAccessCard, EbookCardStatus, EbookCardTier, EbookCardTierConfig
 )
@@ -78,7 +67,6 @@ from .bibframe import (
     BibframeContributor, BibframeSubject, AuthorityLink,
 )
 from .social_sharing import ShareEvent, ShareableResourceType, SharePlatform, ShareStatistics, SocialSharingConfig
-from .indie_reading_list import IndieReadingList, IndieReadingListItem
 from .genealogy_research import (
     GenealogyResearchProject, GenealogyPerson, FamilyRelationship,
     GenealogyDocument, ResearchNote, TimelineEvent,
@@ -400,17 +388,6 @@ from .learning_platform_enhanced import (
     MilestoneType, ObjectiveStatus, CheckpointType, AssessmentType, QuestionType,
     BadgeType, BadgeRarity, RecommendationType, RecommendationSource, InterestLevel,
     MetricType, AnalyticsPeriod, EventType
-)
-from .indie_analytics import (
-    # Phase 1: Dashboard & Metrics
-    AuthorDashboard, AuthorMetrics, BookAnalytics,
-    # Phase 2: Performance & Audience
-    ContentPerformance, AudienceDemographics, GenreAnalysis,
-    # Phase 3: Reporting & Recommendations
-    AnalyticsReport, RecommendationEngine, ExportJob,
-    # Enums
-    MetricPeriod, PerformanceTrend, DemographicType,
-    ReportFormat, ReportStatus, RecommendationType, ComparisonScope
 )
 from .strategic import (
     # Core models
@@ -808,17 +785,6 @@ from .migration_project import (
     MigrationPhase, MigrationPhaseStatus,
     MigrationProjectStatus, CutoverStrategy,
 )
-from .indie_features import (
-    IndieAuthorFollow, IndieBorrowHistory,
-    IndieAuthorEnhancements, IndieEbookEnhancements,
-)
-from .indie_engagement import (
-    PatronAuthorFollow, PatronFavorite,
-    PatronReadingList, ReadingListItem,
-    AuthorUpdateType, AuthorUpdate, UpdateReaction,
-    EditorialFeatureType, EditorialFeature,
-    IndiePlatformSetting,
-)
 from .law_enforcement_request import (
     LawEnforcementRequest, LawEnforcementAuditLog,
     LawEnforcementChecklist, LawEnforcementResponseTemplate,
@@ -1039,8 +1005,6 @@ __all__ = [
     'CatalogItem', 'ItemType', 'ItemStatus', 'CatalogingStatus',
     # Events
     'Event', 'EventRegistration', 'RegistrationStatus', 'EventReview', 'ReviewModerationStatus', 'EventReviewResponse',
-    # Indie Ebook Reviews
-    'IndieEbookBorrow', 'IndieEbookReviewResponse',
     # Circulation
     'Checkout', 'Hold', 'CheckoutStatus', 'HoldStatus',
     # Fines
@@ -1101,21 +1065,11 @@ __all__ = [
     'Branch', 'BranchType', 'BranchStatus',
     # Outreach
     'OutreachPartner', 'BulkCheckout', 'PartnershipTier',
-    # Indie Authors
-    'IndieAuthor', 'IndieEbook', 'EbookSubmissionReview',
-    'IndieEbookBorrow', 'IndieEbookWaitlist', 'IndieEbookVersion',
-    'PublicDomainHash', 'RoyaltyTransaction', 'AuthorBalance',
-    'AuthorPayoutHistory', 'AuthorPayoutSettings',
-    'AuthorVerificationStatus', 'EbookSubmissionStatus', 'EbookFormat',
-    'ContentRating', 'ReviewDecision', 'ReviewType', 'BorrowStatus',
-    'FieldOrigin', 'RoyaltyTransactionStatus', 'PayoutFrequency',
     # Digital Access Cards (Indie Vault)
     'DigitalAccessOrder', 'DigitalAccessCard', 'IndieEbookCopyLimit',
     'OrderStatus', 'CardStatus',
     # Social Sharing
     'ShareEvent', 'ShareableResourceType', 'SharePlatform', 'ShareStatistics', 'SocialSharingConfig',
-    # Indie Reading Lists
-    'IndieReadingList', 'IndieReadingListItem',
     # Genealogy Research
     'GenealogyResearchProject', 'GenealogyPerson', 'FamilyRelationship',
     'GenealogyDocument', 'ResearchNote', 'TimelineEvent',
@@ -1360,15 +1314,6 @@ __all__ = [
     'MilestoneType', 'ObjectiveStatus', 'CheckpointType', 'AssessmentType', 'QuestionType',
     'BadgeType', 'BadgeRarity', 'RecommendationType', 'RecommendationSource', 'InterestLevel',
     'MetricType', 'AnalyticsPeriod', 'EventType',
-    # Indie Analytics - Phase 1
-    'AuthorDashboard', 'AuthorMetrics', 'BookAnalytics',
-    # Indie Analytics - Phase 2
-    'ContentPerformance', 'AudienceDemographics', 'GenreAnalysis',
-    # Indie Analytics - Phase 3
-    'AnalyticsReport', 'RecommendationEngine', 'ExportJob',
-    # Indie Analytics - Enums
-    'MetricPeriod', 'PerformanceTrend', 'DemographicType',
-    'ReportFormat', 'ReportStatus', 'RecommendationType', 'ComparisonScope',
     # Strategic Leadership - Core
     'StrategicPlan', 'StrategicGoal', 'StrategicMilestone', 'StrategicComment',
     'StrategicNotification', 'StrategicAttachment', 'StrategicMetric',
@@ -1477,12 +1422,6 @@ __all__ = [
     # Cash Drawer
     'CashDrawer', 'CashDrawerSession', 'CashTransaction',
     'DrawerMode', 'CashSessionStatus', 'TransactionDirection', 'TransactionCategory',
-    # Indie Engagement Platform
-    'PatronAuthorFollow', 'PatronFavorite',
-    'PatronReadingList', 'ReadingListItem',
-    'AuthorUpdateType', 'AuthorUpdate', 'UpdateReaction',
-    'EditorialFeatureType', 'EditorialFeature',
-    'IndiePlatformSetting',
     # Community Resources
     'CommunityResourceLink',
 ]
