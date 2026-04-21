@@ -219,3 +219,7 @@ class UnifiedSearchService:
             searched_sources: list[ContentSource] = []
             if ContentSource.LOCAL in sources:
                 searched_sources.append(ContentSource.LOCAL)
+
+
+def get_unified_search_service(db):
+    return UnifiedSearchService(db)
