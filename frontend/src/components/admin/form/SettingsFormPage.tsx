@@ -12,6 +12,7 @@ export interface SettingsFormPageProps {
   onSave: () => void | Promise<void>
   saveLabel?: string
   banner?: React.ReactNode
+  footer?: React.ReactNode
   children: React.ReactNode
 }
 
@@ -24,6 +25,7 @@ export function SettingsFormPage({
   onSave,
   saveLabel,
   banner,
+  footer,
   children,
 }: SettingsFormPageProps): React.ReactElement {
   if (loading) {
@@ -58,7 +60,8 @@ export function SettingsFormPage({
 
         {children}
 
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700 space-y-4">
+          {footer}
           <button
             type="button"
             onClick={() => void onSave()}
@@ -73,7 +76,7 @@ export function SettingsFormPage({
             ) : (
               <Save className="w-5 h-5" aria-hidden="true" />
             )}
-            {saving ? 'Saving…' : saveLabel || `Save ${title}`}
+            {saving ? 'Saving\u2026' : saveLabel || `Save ${title}`}
           </button>
         </div>
       </div>

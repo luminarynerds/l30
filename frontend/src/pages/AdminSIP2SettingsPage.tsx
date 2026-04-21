@@ -10,6 +10,7 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
+import { AdminShell } from '../components/shells'
 
 interface SIP2Config extends Record<string, unknown> {
   sip2_enabled: boolean
@@ -57,157 +58,159 @@ export default function AdminSIP2SettingsPage() {
   )
 
   return (
-    <SettingsFormPage
-      title="SIP2 Self-Checkout Settings"
-      icon={Monitor}
-      loading={loading}
-      saving={saving}
-      onSave={() => save()}
-      banner={
-        <InfoBanner tone="info">
-          SIP2 (Standard Interchange Protocol) enables communication between self-checkout kiosks
-          and the library system. Configure connection details, security requirements, and capacity
-          limits for kiosk integration.
-        </InfoBanner>
-      }
-    >
-      <SettingsCard title="Connection" icon={Wifi}>
-        <ToggleRow
-          label="SIP2 Enabled"
-          description={t('admin.adminSIP2Settings.enableTheSipServerFor')}
-          checked={config.sip2_enabled}
-          onChange={(v) => setField('sip2_enabled', v)}
-        />
-        <SettingsGrid cols={2}>
-          <TextField
-            label="Host"
-            value={config.sip2_host}
-            onChange={(v) => setField('sip2_host', v)}
-          />
-          <NumberField
-            label="Port"
-            min={1}
-            max={65535}
-            value={config.sip2_port}
-            onChange={(v) => setField('sip2_port', v)}
-          />
-          <TextField
-            label="Institution ID"
-            value={config.sip2_institution_id}
-            onChange={(v) => setField('sip2_institution_id', v)}
-          />
-          <TextField
-            label="Library Name"
-            value={config.sip2_library_name}
-            onChange={(v) => setField('sip2_library_name', v)}
-          />
-        </SettingsGrid>
-      </SettingsCard>
-
-      <SettingsCard title="Capacity" icon={Server}>
-        <SettingsGrid cols={2}>
-          <NumberField
-            label="Connection Timeout"
-            unit="seconds"
-            min={30}
-            max={3600}
-            value={config.sip2_connection_timeout}
-            onChange={(v) => setField('sip2_connection_timeout', v)}
-            help={t('admin.adminSIP2Settings.idleTimeoutBeforeDisconnectingKiosk')}
-          />
-          <NumberField
-            label="Max Connections"
-            min={1}
-            max={1000}
-            value={config.sip2_max_connections}
-            onChange={(v) => setField('sip2_max_connections', v)}
-            help={t('admin.adminSIP2Settings.maximumSimultaneousKioskConnections')}
-          />
-        </SettingsGrid>
-      </SettingsCard>
-
-      <SettingsCard title="Security" icon={Shield}>
-        <SettingsGrid cols={3}>
+    <AdminShell title="SIP2 Settings">
+      <SettingsFormPage
+        title="SIP2 Self-Checkout Settings"
+        icon={Monitor}
+        loading={loading}
+        saving={saving}
+        onSave={() => save()}
+        banner={
+          <InfoBanner tone="info">
+            SIP2 (Standard Interchange Protocol) enables communication between self-checkout kiosks
+            and the library system. Configure connection details, security requirements, and capacity
+            limits for kiosk integration.
+          </InfoBanner>
+        }
+      >
+        <SettingsCard title="Connection" icon={Wifi}>
           <ToggleRow
-            label="Require Login"
-            description="Kiosks must authenticate"
-            checked={config.sip2_require_login}
-            onChange={(v) => setField('sip2_require_login', v)}
+            label="SIP2 Enabled"
+            description={t('admin.adminSIP2Settings.enableTheSipServerFor')}
+            checked={config.sip2_enabled}
+            onChange={(v) => setField('sip2_enabled', v)}
           />
-          <ToggleRow
-            label="Require Checksum"
-            description="Validate message integrity"
-            checked={config.sip2_require_checksum}
-            onChange={(v) => setField('sip2_require_checksum', v)}
-          />
-          <ToggleRow
-            label="Use TLS"
-            description="Encrypt kiosk connections"
-            checked={config.sip2_use_tls}
-            onChange={(v) => setField('sip2_use_tls', v)}
-          />
-        </SettingsGrid>
-        {config.sip2_use_tls && (
-          <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
-            <SettingsGrid cols={2}>
-              <TextField
-                label="TLS Certificate Path"
-                value={config.sip2_tls_cert}
-                onChange={(v) => setField('sip2_tls_cert', v)}
-                placeholder={t('placeholder.adminSIP2Settings.etcsslcertssip2crt')}
-              />
-              <TextField
-                label="TLS Key Path"
-                value={config.sip2_tls_key}
-                onChange={(v) => setField('sip2_tls_key', v)}
-                placeholder={t('placeholder.adminSIP2Settings.etcsslprivatesip2key')}
-              />
-            </SettingsGrid>
-          </div>
-        )}
-      </SettingsCard>
-
-      <SettingsCard title="Configuration Summary" icon={Settings}>
-        <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-earth-700 dark:text-earth-300 space-y-2">
-          <div className="flex items-center gap-2">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                config.sip2_enabled ? 'bg-green-500' : 'bg-red-500'
-              }`}
-              aria-hidden="true"
+          <SettingsGrid cols={2}>
+            <TextField
+              label="Host"
+              value={config.sip2_host}
+              onChange={(v) => setField('sip2_host', v)}
             />
-            <span>
-              SIP2 Server: <strong>{config.sip2_enabled ? 'Enabled' : 'Disabled'}</strong>
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-earth-500" aria-hidden="true" />
-            <span>
-              Endpoint:{' '}
-              <strong>
-                {config.sip2_host}:{config.sip2_port}
-              </strong>
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                config.sip2_use_tls ? 'bg-green-500' : 'bg-amber-500'
-              }`}
-              aria-hidden="true"
+            <NumberField
+              label="Port"
+              min={1}
+              max={65535}
+              value={config.sip2_port}
+              onChange={(v) => setField('sip2_port', v)}
             />
-            <span>
-              Encryption: <strong>{config.sip2_use_tls ? 'TLS Enabled' : 'Unencrypted'}</strong>
-            </span>
+            <TextField
+              label="Institution ID"
+              value={config.sip2_institution_id}
+              onChange={(v) => setField('sip2_institution_id', v)}
+            />
+            <TextField
+              label="Library Name"
+              value={config.sip2_library_name}
+              onChange={(v) => setField('sip2_library_name', v)}
+            />
+          </SettingsGrid>
+        </SettingsCard>
+
+        <SettingsCard title="Capacity" icon={Server}>
+          <SettingsGrid cols={2}>
+            <NumberField
+              label="Connection Timeout"
+              unit="seconds"
+              min={30}
+              max={3600}
+              value={config.sip2_connection_timeout}
+              onChange={(v) => setField('sip2_connection_timeout', v)}
+              help={t('admin.adminSIP2Settings.idleTimeoutBeforeDisconnectingKiosk')}
+            />
+            <NumberField
+              label="Max Connections"
+              min={1}
+              max={1000}
+              value={config.sip2_max_connections}
+              onChange={(v) => setField('sip2_max_connections', v)}
+              help={t('admin.adminSIP2Settings.maximumSimultaneousKioskConnections')}
+            />
+          </SettingsGrid>
+        </SettingsCard>
+
+        <SettingsCard title="Security" icon={Shield}>
+          <SettingsGrid cols={3}>
+            <ToggleRow
+              label="Require Login"
+              description="Kiosks must authenticate"
+              checked={config.sip2_require_login}
+              onChange={(v) => setField('sip2_require_login', v)}
+            />
+            <ToggleRow
+              label="Require Checksum"
+              description="Validate message integrity"
+              checked={config.sip2_require_checksum}
+              onChange={(v) => setField('sip2_require_checksum', v)}
+            />
+            <ToggleRow
+              label="Use TLS"
+              description="Encrypt kiosk connections"
+              checked={config.sip2_use_tls}
+              onChange={(v) => setField('sip2_use_tls', v)}
+            />
+          </SettingsGrid>
+          {config.sip2_use_tls && (
+            <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
+              <SettingsGrid cols={2}>
+                <TextField
+                  label="TLS Certificate Path"
+                  value={config.sip2_tls_cert}
+                  onChange={(v) => setField('sip2_tls_cert', v)}
+                  placeholder={t('placeholder.adminSIP2Settings.etcsslcertssip2crt')}
+                />
+                <TextField
+                  label="TLS Key Path"
+                  value={config.sip2_tls_key}
+                  onChange={(v) => setField('sip2_tls_key', v)}
+                  placeholder={t('placeholder.adminSIP2Settings.etcsslprivatesip2key')}
+                />
+              </SettingsGrid>
+            </div>
+          )}
+        </SettingsCard>
+
+        <SettingsCard title="Configuration Summary" icon={Settings}>
+          <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-earth-700 dark:text-earth-300 space-y-2">
+            <div className="flex items-center gap-2">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  config.sip2_enabled ? 'bg-green-500' : 'bg-red-500'
+                }`}
+                aria-hidden="true"
+              />
+              <span>
+                SIP2 Server: <strong>{config.sip2_enabled ? 'Enabled' : 'Disabled'}</strong>
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-earth-500" aria-hidden="true" />
+              <span>
+                Endpoint:{' '}
+                <strong>
+                  {config.sip2_host}:{config.sip2_port}
+                </strong>
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  config.sip2_use_tls ? 'bg-green-500' : 'bg-amber-500'
+                }`}
+                aria-hidden="true"
+              />
+              <span>
+                Encryption: <strong>{config.sip2_use_tls ? 'TLS Enabled' : 'Unencrypted'}</strong>
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-earth-500" aria-hidden="true" />
+              <span>
+                Max Kiosks: <strong>{config.sip2_max_connections}</strong>
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-earth-500" aria-hidden="true" />
-            <span>
-              Max Kiosks: <strong>{config.sip2_max_connections}</strong>
-            </span>
-          </div>
-        </div>
-      </SettingsCard>
-    </SettingsFormPage>
+        </SettingsCard>
+      </SettingsFormPage>
+    </AdminShell>
   )
 }

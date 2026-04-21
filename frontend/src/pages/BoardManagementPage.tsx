@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import {
   Shield,
@@ -9,6 +10,7 @@ import {
   Archive,
   Loader2,
   ClipboardList,
+  ArrowRight,
 } from 'lucide-react'
 import BoardMembersSection from '../components/board/BoardMembersSection'
 import MeetingsSection from '../components/board/MeetingsSection'
@@ -16,6 +18,16 @@ import VotingSection from '../components/board/VotingSection'
 import MinutesSection from '../components/board/MinutesSection'
 import DocumentsSection from '../components/board/DocumentsSection'
 import { AdminShell } from '../components/shells/AdminShell'
+import { API_BASE } from '@/api/types'
+import api from '@/lib/api-client'
+
+interface PrepMeeting {
+  id: number
+  title: string
+  scheduled_date: string
+  meeting_type: string
+  is_cancelled: boolean
+}
 
 type TabType = 'members' | 'meetings' | 'voting' | 'minutes' | 'documents' | 'prep'
 
@@ -23,6 +35,34 @@ export default function BoardManagementPage(): React.ReactElement {
   const { user, token } = useAuth()
   const [activeTab, setActiveTab] = useState<TabType>('members')
   const [isLoading] = useState(false)
+  const [prepMeetings, setPrepMeetings] = useState<PrepMeeting[]>([])
+  const [prepLoading, setPrepLoading] = useState(false)
+  const [prepError, setPrepError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (activeTab !== 'prep' || !token) return
+
+    let cancelled = false
+    async function fetchUpcoming() {
+      setPrepLoading(true)
+      setPrepError(null)
+      try {
+        const data = await api.get(`${API_BASE}/board/meetings`)
+        const all: PrepMeeting[] = Array.isArray(data) ? data : (data as { meetings?: PrepMeeting[] }).meetings || []
+        const today = new Date().toISOString().slice(0, 10)
+        const upcoming = all
+          .filter((m) => !m.is_cancelled && m.scheduled_date >= today)
+          .sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date))
+        if (!cancelled) setPrepMeetings(upcoming)
+      } catch (err) {
+        if (!cancelled) setPrepError(err instanceof Error ? err.message : 'Failed to load meetings')
+      } finally {
+        if (!cancelled) setPrepLoading(false)
+      }
+    }
+    fetchUpcoming()
+    return () => { cancelled = true }
+  }, [activeTab, token])
 
   // Check admin access
   if (!user || !['admin', 'super_admin', 'board_member'].includes(user.role)) {
@@ -107,19 +147,55 @@ export default function BoardManagementPage(): React.ReactElement {
               <ClipboardList className="w-6 h-6 text-lsc-orange" />
               <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Meeting Prep Packets</h2>
             </div>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-              Auto-compile all materials for an upcoming meeting into a single, downloadable prep packet.
-            </p>
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
-              Select a meeting from the Meetings tab, then click &ldquo;Prep Packet&rdquo; to generate a comprehensive briefing document including the agenda, pending motions, financial snapshot, compliance status, and open action items.
-            </p>
-            <a
-              href="/board/meetings"
-              className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium text-sm hover:bg-lsc-orange/90 transition-colors"
-            >
-              <Calendar className="w-4 h-4" />
-              View Meetings
-            </a>
+
+            {prepLoading && (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="w-6 h-6 text-lsc-orange motion-safe:animate-spin" />
+              </div>
+            )}
+
+            {prepError && (
+              <p className="text-red-600 dark:text-red-400 text-sm">{prepError}</p>
+            )}
+
+            {!prepLoading && !prepError && prepMeetings.length === 0 && (
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 text-sm">
+                No upcoming meetings.
+              </p>
+            )}
+
+            {!prepLoading && !prepError && prepMeetings.length > 0 && (
+              <ul className="divide-y divide-earth-200 dark:divide-earth-700">
+                {prepMeetings.map((meeting) => (
+                  <li key={meeting.id}>
+                    <Link
+                      to={`/board/meetings/${meeting.id}/prep`}
+                      className="flex items-center justify-between py-3 group hover:bg-earth-50 dark:hover:bg-earth-700/50 -mx-2 px-2 rounded-lg transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          {meeting.title}
+                        </p>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                          {new Date(meeting.scheduled_date + 'T00:00:00').toLocaleDateString(undefined, {
+                            weekday: 'short',
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })}
+                          {meeting.meeting_type && (
+                            <span className="ml-2 text-xs bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 px-2 py-0.5 rounded-full">
+                              {meeting.meeting_type}
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange shrink-0 ml-3 transition-colors" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </div>

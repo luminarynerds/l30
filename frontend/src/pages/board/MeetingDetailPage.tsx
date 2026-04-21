@@ -1,12 +1,11 @@
 import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Calendar, MapPin, Video, Clock, FileText, Sparkles, ChevronLeft, AlertCircle, CheckCircle, Loader2, Download } from "lucide-react";
+import { Calendar, MapPin, Video, Clock, FileText, Sparkles, ChevronLeft, AlertCircle, CheckCircle, Loader2, Download, Printer } from "lucide-react";
 import api from "../../api/api";
 import MeetingRecordingPlayer from "../../components/board/MeetingRecordingPlayer";
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
-import { AdminShell } from '../../components/shells/AdminShell'
 
 interface BoardMeeting {
   id: number;
@@ -153,7 +152,7 @@ export default function MeetingDetailPage() {
   if (error || !meeting) {
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
+        <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4 print:hidden">
           <ChevronLeft className="h-4 w-4" /> Back to Meetings
         </Link>
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
@@ -164,26 +163,46 @@ export default function MeetingDetailPage() {
   }
 
   return (
-    <AdminShell title="Meeting Detail">
+    <>
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
+      <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4 print:hidden">
         <ChevronLeft className="h-4 w-4" /> Back to Meetings
       </Link>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      {/* Print-only packet header */}
+      <div className="hidden print:block print:mb-6 print:border-b print:border-gray-300 print:pb-4">
+        <h1 className="text-2xl font-bold">Meeting Packet</h1>
+        <p className="text-sm text-gray-600 mt-1">
+          {meeting.title} &mdash; {formatDate(meeting.scheduled_date)}
+          {meeting.start_time && " at " + formatTime(meeting.start_time)}
+          {meeting.location && " | " + meeting.location}
+        </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3 print:block">
         {/* Main meeting info */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
+        <div className="lg:col-span-2 space-y-6 print:space-y-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 print:shadow-none print:p-0 print:rounded-none">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{meeting.title}</h1>
+                <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream print:hidden">{meeting.title}</h1>
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark dark:text-lsc-cream mt-2">
                   {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
                 </span>
               </div>
-              {meeting.is_cancelled && (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">Cancelled</span>
-              )}
+              <div className="flex items-center gap-2">
+                {meeting.is_cancelled && (
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">Cancelled</span>
+                )}
+                <button
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 border border-lsc-border text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-sm font-medium transition-colors print:hidden"
+                  title="Print Meeting Packet"
+                >
+                  <Printer className="h-4 w-4" />
+                  Print Packet
+                </button>
+              </div>
             </div>
 
             <div className="space-y-3 text-lsc-dark/70 dark:text-lsc-cream/90">
@@ -207,7 +226,7 @@ export default function MeetingDetailPage() {
                 </div>
               )}
               {meeting.is_virtual && meeting.virtual_meeting_url && (
-                <div className="flex items-center gap-3 text-lsc-orange dark:text-lsc-orange-light">
+                <div className="flex items-center gap-3 text-lsc-orange dark:text-lsc-orange-light print:hidden">
                   <Video className="h-5 w-5" />
                   <a href={meeting.virtual_meeting_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
                     Join Virtual Meeting
@@ -226,19 +245,21 @@ export default function MeetingDetailPage() {
 
           {/* Meeting Recording Player - only for past meetings with a recording */}
           {meeting.recording_url && new Date(meeting.scheduled_date) < new Date() && (
-            <MeetingRecordingPlayer recordingUrl={meeting.recording_url} />
+            <div className="print:hidden">
+              <MeetingRecordingPlayer recordingUrl={meeting.recording_url} />
+            </div>
           )}
 
           {/* AI Brief Section - Only for authenticated users */}
           {isAuthenticated && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 print:shadow-none print:p-0 print:rounded-none print:border-t print:border-gray-300 print:pt-4 print:mt-4 print:break-before-page">
               <div className="flex items-center gap-2 mb-4">
                 <Sparkles className="h-5 w-5 text-lsc-orange" />
                 <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">AI Meeting Brief</h2>
               </div>
 
               {!brief ? (
-                <div className="text-center py-8">
+                <div className="text-center py-8 print:hidden">
                   <FileText className="h-12 w-12 text-lsc-border mx-auto mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mb-4">
                     No AI brief generated yet. Generate one to get AI-powered insights for this meeting.
@@ -263,12 +284,12 @@ export default function MeetingDetailPage() {
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('meetingDetail.requiresOllamaToBeRunning')}</p>
                 </div>
               ) : brief.status === "generating" ? (
-                <div className="text-center py-8">
+                <div className="text-center py-8 print:hidden">
                   <Loader2 className="h-12 w-12 text-lsc-orange motion-safe:animate-spin mx-auto mb-4" />
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/90">Generating AI brief...</p>
                 </div>
               ) : brief.status === "failed" ? (
-                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 print:hidden">
                   <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
                     <AlertCircle className="h-5 w-5" />
                     <span>Brief generation failed: {brief.error_message}</span>
@@ -282,7 +303,7 @@ export default function MeetingDetailPage() {
                   </button>
                 </div>
               ) : (
-                <div className="space-y-6">
+                <div className="space-y-6 print:break-inside-avoid">
                   {brief.brief_content && (
                     <div>
                       <h3 className="font-medium text-lsc-dark dark:text-earth-300 mb-2">Summary</h3>
@@ -291,7 +312,7 @@ export default function MeetingDetailPage() {
                   )}
 
                   {brief.key_discussion_points && brief.key_discussion_points.length > 0 && (
-                    <div>
+                    <div className="print:break-inside-avoid">
                       <h3 className="font-medium text-lsc-dark dark:text-earth-300 mb-2">Key Discussion Points</h3>
                       <ul className="list-disc list-inside space-y-1 text-lsc-dark/70 dark:text-lsc-cream/90">
                         {brief.key_discussion_points.map((point, i) => (
@@ -302,7 +323,7 @@ export default function MeetingDetailPage() {
                   )}
 
                   {brief.recommended_questions && brief.recommended_questions.length > 0 && (
-                    <div>
+                    <div className="print:break-inside-avoid">
                       <h3 className="font-medium text-lsc-dark dark:text-earth-300 mb-2">Questions to Consider</h3>
                       <ul className="list-disc list-inside space-y-1 text-lsc-dark/70 dark:text-lsc-cream/90">
                         {brief.recommended_questions.map((q, i) => (
@@ -313,13 +334,13 @@ export default function MeetingDetailPage() {
                   )}
 
                   {brief.background_context && (
-                    <div>
+                    <div className="print:break-inside-avoid">
                       <h3 className="font-medium text-lsc-dark dark:text-earth-300 mb-2">Background Context</h3>
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/90 whitespace-pre-wrap">{brief.background_context}</p>
                     </div>
                   )}
 
-                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700 print:hidden">
                     Generated with {brief.model_used} in {brief.generation_time_ms}ms
                   </div>
                 </div>
@@ -328,8 +349,8 @@ export default function MeetingDetailPage() {
           )}
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
+        {/* Sidebar - hidden on print */}
+        <div className="space-y-6 print:hidden">
           {/* Checklist - Only for authenticated users */}
           {isAuthenticated && checklist.length > 0 && (
             <aside aria-label="Pre-meeting checklist" className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
@@ -378,6 +399,6 @@ export default function MeetingDetailPage() {
         </div>
       </div>
     </div>
-  </AdminShell>
+  </>
   );
 }

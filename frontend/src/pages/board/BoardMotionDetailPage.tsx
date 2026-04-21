@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import api from "../../api/api";
 import { clean } from '@/lib/utils';
-import { AdminShell } from '../../components/shells/AdminShell'
 
 interface BoardMotion {
   id: number;
@@ -30,6 +29,7 @@ interface BoardMotion {
   motion_number: string;
   title: string;
   motion_text: string;
+  plain_language_summary?: string;
   rationale?: string;
   moved_by_id: number;
   moved_by_name?: string;
@@ -150,22 +150,27 @@ export default function BoardMotionDetailPage() {
         const meetingsData = await api.get(`${API_BASE}/board/meetings?limit=100`);
         const meetingsList = Array.isArray(meetingsData) ? meetingsData : (meetingsData.meetings || []);
 
-        // Search for the motion across all meetings
+        // Search for the motion across all meetings in parallel
+        const targetId = parseInt(motionId || "0");
+        const motionResults = await Promise.all(
+          meetingsList.map(mtg =>
+            api.get(`${API_BASE}/board/meetings/${mtg.id}/motions`)
+              .then(data => ({
+                meeting: mtg,
+                motions: (Array.isArray(data) ? data : []) as BoardMotion[],
+              }))
+              .catch(() => ({ meeting: mtg, motions: [] as BoardMotion[] }))
+          )
+        );
+
         let foundMotion: BoardMotion | null = null;
         let foundMeeting: BoardMeeting | null = null;
-
-        for (const mtg of meetingsList) {
-          try {
-            const motionsData = await api.get(`${API_BASE}/board/meetings/${mtg.id}/motions`);
-            const motionsList = Array.isArray(motionsData) ? motionsData : [];
-            const match = motionsList.find((m: BoardMotion) => m.id === parseInt(motionId || "0"));
-            if (match) {
-              foundMotion = match;
-              foundMeeting = mtg;
-              break;
-            }
-          } catch {
-            // Continue searching
+        for (const { meeting: mtg, motions } of motionResults) {
+          const match = motions.find(m => m.id === targetId);
+          if (match) {
+            foundMotion = match;
+            foundMeeting = mtg;
+            break;
           }
         }
 
@@ -331,7 +336,7 @@ export default function BoardMotionDetailPage() {
   const timeline = buildTimeline(motion);
 
   return (
-    <AdminShell title="Motion Detail">
+    <>
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Link to="/board/motions" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
         <ChevronLeft className="h-4 w-4" /> Back to Motions
@@ -374,6 +379,16 @@ export default function BoardMotionDetailPage() {
               </Link>
             )}
           </div>
+
+          {/* Plain Language Summary */}
+          {motion.plain_language_summary && (
+            <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4 border-l-4 border-lsc-orange">
+              <h2 className="text-sm font-medium uppercase tracking-wide text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">What This Means</h2>
+              <p className="text-base text-lsc-dark/90 dark:text-lsc-cream/90">
+                {motion.plain_language_summary}
+              </p>
+            </div>
+          )}
 
           {/* Motion Text */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
@@ -587,6 +602,6 @@ export default function BoardMotionDetailPage() {
         </div>
       </div>
     </div>
-  </AdminShell>
+  </>
   );
 }

@@ -5,7 +5,6 @@ import { Users, Calendar, ChevronRight, Filter } from "lucide-react";
 import api from "../../api/api";
 import { API_BASE } from '@/api/types'
 import { CONTACT_EMAIL } from '@/constants/contact'
-import { AdminShell } from '../../components/shells/AdminShell'
 
 interface Committee {
   id: number;
@@ -18,6 +17,17 @@ interface Committee {
   max_members: number | null;
   formation_date: string | null;
   dissolution_date: string | null;
+}
+
+interface BoardMemberInfo {
+  id: number;
+  full_name: string;
+}
+
+interface CommitteeMemberInfo {
+  board_member_id: number;
+  role: string;
+  is_active: boolean;
 }
 
 const committeeTypeLabels: Record<string, string> = {
@@ -46,6 +56,7 @@ export default function BoardCommittees() {
   const [error, setError] = useState<string | null>(null);
   const [includeInactive, setIncludeInactive] = useState(false);
   const [filterType, setFilterType] = useState<string>("");
+  const [committeeMembersMap, setCommitteeMembersMap] = useState<Record<number, BoardMemberInfo[]>>({});
 
   useEffect(() => {
     const fetchCommittees = async () => {
@@ -57,6 +68,23 @@ export default function BoardCommittees() {
         }
         const response = await api.get(url);
         setCommittees(Array.isArray(response) ? response : []);
+        // Fetch member info for each committee
+        const allBoardMembers: BoardMemberInfo[] = await api.get(`${API_BASE}/board/members`);
+        const memberLookup = new Map(allBoardMembers.map(m => [m.id, m]));
+        const memberMap: Record<number, BoardMemberInfo[]> = {};
+        const committeeList = Array.isArray(response) ? response : [];
+        await Promise.all(
+          committeeList.map(async (c: Committee) => {
+            try {
+              const cmembers: CommitteeMemberInfo[] = await api.get(`${API_BASE}/board/committees/${c.id}/members`);
+              memberMap[c.id] = cmembers
+                .filter(m => m.is_active)
+                .map(m => memberLookup.get(m.board_member_id))
+                .filter((m): m is BoardMemberInfo => m !== undefined);
+            } catch { /* skip */ }
+          })
+        );
+        setCommitteeMembersMap(memberMap);
       } catch (_err) {
         setError("Unable to load committees");
         Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
@@ -81,7 +109,7 @@ export default function BoardCommittees() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <>
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -90,11 +118,12 @@ export default function BoardCommittees() {
             ))}
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
+    <>
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
       </div>
@@ -148,7 +177,7 @@ export default function BoardCommittees() {
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {activeCommittees.map((committee) => (
-                  <CommitteeCard key={committee.id} committee={committee} formatDate={formatDate} />
+                  <CommitteeCard key={committee.id} committee={committee} formatDate={formatDate} members={committeeMembersMap[committee.id]} />
                 ))}
               </div>
             </section>
@@ -162,7 +191,7 @@ export default function BoardCommittees() {
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {inactiveCommittees.map((committee) => (
-                  <CommitteeCard key={committee.id} committee={committee} formatDate={formatDate} />
+                  <CommitteeCard key={committee.id} committee={committee} formatDate={formatDate} members={committeeMembersMap[committee.id]} />
                 ))}
               </div>
             </section>
@@ -191,18 +220,20 @@ export default function BoardCommittees() {
         </p>
       </div>
     </div>
+    </>
   );
 }
 
 function CommitteeCard({
   committee,
   formatDate,
+  members,
 }: {
   committee: Committee;
   formatDate: (date: string | null) => string | null;
+  members?: BoardMemberInfo[] | undefined;
 }) {
   return (
-    <AdminShell title="Board Committees">
     <Link
       to={`/board/committees/${committee.id}`}
       className={"block bg-lsc-white dark:bg-earth-800 rounded-xl shadow hover:shadow-md transition-shadow p-6 " +
@@ -253,11 +284,22 @@ function CommitteeCard({
         )}
       </div>
 
+      {members && members.length > 0 && (
+        <div className="mt-3 pt-3 border-t border-earth-200 dark:border-earth-700">
+          <div className="flex items-center gap-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <Users className="h-3.5 w-3.5 flex-shrink-0" />
+            <span>
+              {members.slice(0, 3).map(m => m.full_name).join(", ")}
+              {members.length > 3 && ` +${members.length - 3} more`}
+            </span>
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center justify-end mt-4 text-lsc-orange">
         <span className="text-sm">View Details</span>
         <ChevronRight className="h-4 w-4 ml-1" />
       </div>
     </Link>
-  </AdminShell>
   );
 }

@@ -11,6 +11,7 @@ interface BoardMember {
   photo_url?: string | null
   public_email?: string | null
   office_hours?: string | null
+  committees?: Array<{ id: number; name: string }> | undefined
 }
 
 interface BoardMemberGalleryProps {

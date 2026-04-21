@@ -42,6 +42,7 @@ import {
 import toast from "react-hot-toast"
 import { getCurrentSession } from "@/api/domains/staff/cash-drawer-api"
 import { useTranslation} from '@/i18n'
+import { AdminShell } from '../components/shells/AdminShell'
 
 // Cash Drawer Status Card for EOD integration
 function DrawerStatusCard() {
@@ -482,6 +483,7 @@ export default function EndOfDayPage(): React.ReactElement {
 
   if (!session) {
     return (
+      <AdminShell title="End of Day">
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
         <div className="max-w-4xl mx-auto">
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-8 text-center">
@@ -518,10 +520,12 @@ export default function EndOfDayPage(): React.ReactElement {
           </div>
         </div>
       </div>
+      </AdminShell>
     )
   }
 
   return (
+    <AdminShell title="End of Day">
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
@@ -760,5 +764,6 @@ export default function EndOfDayPage(): React.ReactElement {
         />
       </div>
     </div>
+    </AdminShell>
   )
 }

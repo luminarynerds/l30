@@ -11,6 +11,7 @@ import {
   InfoBanner,
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
+import { AdminShell } from '../components/shells/AdminShell'
 
 interface SchedulerConfig extends Record<string, unknown> {
   scheduler_enabled: boolean
@@ -74,6 +75,7 @@ export default function AdminSchedulerSettingsPage() {
   )
 
   return (
+      <AdminShell title="Scheduler Settings">
     <SettingsFormPage
       title="Scheduler Settings"
       icon={Clock}
@@ -222,5 +224,7 @@ export default function AdminSchedulerSettingsPage() {
         </SettingsGrid>
       </SettingsCard>
     </SettingsFormPage>
-  )
+  
+      </AdminShell>
+    )
 }

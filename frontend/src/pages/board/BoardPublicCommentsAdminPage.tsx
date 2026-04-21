@@ -39,10 +39,10 @@ import {
 } from '../../api/board-public-comments-api'
 import api from '@/lib/api-client'
 import { useTranslation} from '@/i18n'
-import { AdminShell } from '../../components/shells/AdminShell'
 import { CommentPeriodsTab } from '../../components/board/CommentPeriodsTab'
 import { SpeakersTab } from '../../components/board/SpeakersTab'
 import { CommentsListTab } from '../../components/board/CommentsListTab'
+import { AdminShell } from '../../components/shells/AdminShell'
 
 interface BoardMeeting {
   id: number

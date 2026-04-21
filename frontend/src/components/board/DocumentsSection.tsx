@@ -112,6 +112,22 @@ export default function DocumentsSection({
     fetchDocuments()
   }, [fetchDocuments])
 
+  // Derive category chips dynamically from fetched data
+  const categoryChips = React.useMemo(() => {
+    const counts: Record<string, number> = {}
+    documents.forEach((doc) => {
+      const type = doc.document_type || 'other'
+      counts[type] = (counts[type] || 0) + 1
+    })
+    return Object.entries(counts)
+      .map(([type, count]) => ({
+        type,
+        label: DOCUMENT_TYPE_LABELS[type] || type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+        count,
+      }))
+      .sort((a, b) => b.count - a.count)
+  }, [documents])
+
   const handleCreateDocument = async (formData: unknown) => {
     if (!token) return
 
@@ -257,46 +273,53 @@ export default function DocumentsSection({
           />
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <div>
-            <label htmlFor="documents-type-filter" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mr-2">
-              Type:
-            </label>
-            <select
-              id="documents-type-filter"
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-              className="px-3 py-1 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
+        {/* Category Filter Chips */}
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by document type">
+          <button
+            onClick={() => setFilterType('All')}
+            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              filterType === 'All'
+                ? 'bg-lsc-orange text-white'
+                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20'
+            }`}
+          >
+            All ({documents.length})
+          </button>
+          {categoryChips.map((chip) => (
+            <button
+              key={chip.type}
+              onClick={() => setFilterType(chip.type)}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                filterType === chip.type
+                  ? 'bg-lsc-orange text-white'
+                  : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20'
+              }`}
             >
-              <option value="All">All Types</option>
-              {DOCUMENT_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {DOCUMENT_TYPE_LABELS[type] || type}
-                </option>
-              ))}
-            </select>
-          </div>
+              {chip.label} ({chip.count})
+            </button>
+          ))}
+        </div>
 
-          <div className="flex flex-wrap gap-2">
-            {([
-              { value: 'all', label: 'All' },
-              { value: 'published', label: 'Published' },
-              { value: 'draft', label: 'Drafts' },
-              { value: 'archived', label: 'Archived' },
-            ] as const).map((option) => (
-              <button
-                key={option.value}
-                onClick={() => setStatusFilter(option.value)}
-                className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
-                  statusFilter === option.value
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+        {/* Status Filter Chips */}
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+          {([
+            { value: 'all', label: 'All Statuses' },
+            { value: 'published', label: 'Published' },
+            { value: 'draft', label: 'Drafts' },
+            { value: 'archived', label: 'Archived' },
+          ] as const).map((option) => (
+            <button
+              key={option.value}
+              onClick={() => setStatusFilter(option.value)}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                statusFilter === option.value
+                  ? 'bg-lsc-orange text-white'
+                  : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20'
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
       </div>
 

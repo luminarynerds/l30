@@ -42,6 +42,7 @@ import {
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { t } from '@/i18n'
+import { AdminShell } from '../components/shells/AdminShell'
 
 /** Safely coerce numeric DB values (may arrive as strings from NUMERIC columns) */
 const num = (v: unknown): number => Number(v) || 0
@@ -413,6 +414,7 @@ export default function CashDrawerPage() {
   }, [denomTotal, useDenomGrid])
 
   return (
+    <AdminShell title="Cash Drawer">
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Header */}
@@ -917,5 +919,6 @@ export default function CashDrawerPage() {
         )}
       </div>
     </div>
+    </AdminShell>
   )
 }

@@ -22,6 +22,7 @@ import {
   type ReportType,
   type OutputFormat,
 } from '@/api/unified-reports-api'
+import { AdminShell } from '../components/shells'
 
 const REPORT_TYPE_CONFIG: Record<ReportType, { label: string; icon: React.ElementType; description: string }> = {
   circulation: { label: 'Circulation', icon: BookOpen, description: 'Checkouts, returns, holds, and overdue items' },
@@ -288,9 +289,11 @@ export default function UnifiedReportsPage(): React.ReactElement {
 
   if (!user || !['staff', 'admin', 'super_admin', 'director'].includes(user.role)) {
     return (
-      <div className="p-8 text-center">
-        <p className="text-earth-600 dark:text-earth-400">{t('unifiedReports.staffRequired')}</p>
-      </div>
+      <AdminShell title="Unified Reports">
+        <div className="p-8 text-center">
+          <p className="text-earth-600 dark:text-earth-400">{t('unifiedReports.staffRequired')}</p>
+        </div>
+      </AdminShell>
     )
   }
 
@@ -299,6 +302,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
   const visibleTypes = availableTypes.length ? availableTypes : Object.keys(REPORT_TYPE_CONFIG) as ReportType[]
 
   return (
+      <AdminShell title="Unified Reports">
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8">
         <div>
@@ -642,5 +646,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
         )}
       </div>
     </div>
-  )
+  
+      </AdminShell>
+    )
 }
