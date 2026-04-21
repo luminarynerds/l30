@@ -27,13 +27,17 @@ class EventMarketingCampaignCreate(BaseModel):
 
     @field_validator("channels", mode="before")
     @classmethod
-    def validate_channels(cls, v: list[str]) -> list[str]:
+    def validate_channels(cls, v: list) -> list[str]:
+        from enum import Enum
         valid = {"website", "facebook", "instagram", "nextdoor",
                  "community_calendar", "email", "print_flyer"}
+        result = []
         for ch in v:
-            if ch not in valid:
-                raise ValueError(f"Invalid channel: {ch}. Must be one of: {valid}")
-        return v
+            s = ch.value if isinstance(ch, Enum) else str(ch)
+            if s not in valid:
+                raise ValueError(f"Invalid channel: {s}. Must be one of: {valid}")
+            result.append(s)
+        return result
 
 
 class EventMarketingCampaignUpdate(BaseModel):
@@ -131,11 +135,15 @@ class FlyerGenerateRequest(BaseModel):
 
     @field_validator("size", mode="before")
     @classmethod
-    def validate_size(cls, v: str) -> str:
+    def validate_size(cls, v: object) -> str:
+        from enum import Enum
+        if isinstance(v, Enum):
+            v = v.value
+        s = str(v)
         valid = {"letter", "half_letter", "quarter_letter", "poster", "bookmark"}
-        if v not in valid:
-            raise ValueError(f"Invalid size: {v}. Must be one of: {valid}")
-        return v
+        if s not in valid:
+            raise ValueError(f"Invalid size: {s}. Must be one of: {valid}")
+        return s
 
 
 class FlyerResponse(BaseModel):
@@ -174,12 +182,16 @@ class GraphicGenerateRequest(BaseModel):
 
     @field_validator("format", mode="before")
     @classmethod
-    def validate_format(cls, v: str) -> str:
+    def validate_format(cls, v: object) -> str:
+        from enum import Enum
+        if isinstance(v, Enum):
+            v = v.value
+        s = str(v)
         valid = {"facebook_post", "instagram_square", "instagram_story",
                  "nextdoor_post", "email_header", "website_banner"}
-        if v not in valid:
-            raise ValueError(f"Invalid format: {v}. Must be one of: {valid}")
-        return v
+        if s not in valid:
+            raise ValueError(f"Invalid format: {s}. Must be one of: {valid}")
+        return s
 
 
 class GraphicResponse(BaseModel):
