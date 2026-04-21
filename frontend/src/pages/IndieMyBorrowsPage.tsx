@@ -5,7 +5,7 @@ import { BookOpen, Clock, Download, RotateCcw, Loader2, ExternalLink } from 'luc
 import toast from 'react-hot-toast'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
-import { generateSlug } from '@/api/domains/content/indie-api'
+import { generateSlug } from '@/api/indie-catalog-api'
 import { useTranslation} from '@/i18n'
 
 interface ActiveBorrow {

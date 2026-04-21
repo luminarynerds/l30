@@ -59,13 +59,13 @@ export function CreateBookClubModal({ onClose, onCreated, editing }: Props) {
       if (isEdit) {
         await fetchApi(`/book-clubs/${editing!.id}`, {
           method: "PATCH",
-          body: JSON.stringify(payload),
+          body: payload,
           ...(token ? { token } : {}),
         })
       } else {
         await fetchApi("/book-clubs", {
           method: "POST",
-          body: JSON.stringify(payload),
+          body: payload,
           ...(token ? { token } : {}),
         })
       }

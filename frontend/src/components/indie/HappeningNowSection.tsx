@@ -15,7 +15,7 @@ import {
 import type {
   HappeningNowResponse,
   AuthorUpdateResponse,
-} from '@/api/domains/content/indie-engagement-api'
+} from '@/api/indie-engagement-api'
 import { t } from '@/i18n'
 
 interface HappeningNowSectionProps {

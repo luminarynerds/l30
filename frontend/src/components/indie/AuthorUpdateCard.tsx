@@ -21,7 +21,7 @@ import {
   reactToUpdate,
   unreactToUpdate,
   type AuthorUpdateResponse,
-} from '@/api/domains/content/indie-engagement-api'
+} from '@/api/indie-engagement-api'
 import toast from 'react-hot-toast'
 import { t } from '@/i18n'
 

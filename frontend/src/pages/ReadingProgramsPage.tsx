@@ -57,8 +57,10 @@ export default function ReadingProgramsPage(): React.ReactElement {
     return map
   }, [myRegistrations])
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const registeredProgramIds = new Set((myRegistrations || []).map((reg) => reg.program_id))
+  const registeredProgramIds = useMemo(
+    () => new Set((myRegistrations || []).map((reg) => reg.program_id)),
+    [myRegistrations]
+  )
 
   // Filter and sort programs
   const programs = useMemo(() => {
@@ -86,6 +88,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
     }
 
     // Apply sorting
+    const safeDate = (d: string | null | undefined) => d ? new Date(d).getTime() : Infinity
     filtered.sort((a, b) => {
       switch (sortBy) {
         case 'popular':
@@ -93,7 +96,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
         case 'newest':
           return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
         case 'ending_soon':
-          return new Date(a.end_date).getTime() - new Date(b.end_date).getTime()
+          return safeDate(a.end_date) - safeDate(b.end_date)
         case 'alphabetical':
           return a.name.localeCompare(b.name)
         default:

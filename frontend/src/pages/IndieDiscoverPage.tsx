@@ -30,7 +30,7 @@ import {
   getRssFeedUrl,
   type BookCard,
   type ContentRating,
-} from '@/api/indie-api'
+} from '@/api/indie-catalog-api'
 import {
   getHappeningNow,
   getForYouFeed,
@@ -38,7 +38,7 @@ import {
   type HappeningNowResponse,
   type ForYouFeedResponse,
   type EditorialFeatureResponse,
-} from '@/api/domains/content/indie-engagement-api'
+} from '@/api/indie-engagement-api'
 import HappeningNowSection from '@/components/indie/HappeningNowSection'
 import EditorialFeatureCard from '@/components/indie/EditorialFeatureCard'
 

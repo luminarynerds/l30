@@ -21,7 +21,7 @@ import {
   Headphones,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { formatDurationFriendly } from '@/api/indie-audiobook-api'
+function formatDurationFriendly(seconds: number): string { const h = Math.floor(seconds / 3600); const m = Math.floor((seconds % 3600) / 60); return h > 0 ? `${h}h ${m}m` : `${m}m`; }
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useTranslation} from '@/i18n'

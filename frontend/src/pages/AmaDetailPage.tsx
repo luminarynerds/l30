@@ -6,7 +6,7 @@
  * question submission, and upvoting.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, Navigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
@@ -374,7 +374,7 @@ function QuestionForm({
     },
   })
 
-  const charCount = text.trim().length
+  const charCount = text.length
   const canSubmit = charCount > 0 && charCount <= maxLength && !mutation.isPending
 
   function handleSubmit(e: React.FormEvent) {
@@ -467,12 +467,19 @@ function QuestionForm({
 export default function AmaDetailPage(): React.ReactElement {
   const { sessionId } = useParams<{ sessionId: string }>()
   const id = Number(sessionId)
+
+  // Guard against invalid route params
+  if (!sessionId || isNaN(id)) {
+    return <Navigate to="/amas" replace />
+  }
   const { user } = useAuth()
   const queryClient = useQueryClient()
 
   // SSE ref for cleanup
   const eventSourceRef = useRef<EventSource | null>(null)
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const retryCountRef = useRef(0)
+  const MAX_RETRIES = 5
   const [sseConnected, setSseConnected] = useState(false)
 
   // Upvote in-flight tracking
@@ -535,6 +542,7 @@ export default function AmaDetailPage(): React.ReactElement {
     eventSourceRef.current = es
 
     es.onopen = () => {
+      retryCountRef.current = 0
       setSseConnected(true)
     }
 
@@ -557,10 +565,12 @@ export default function AmaDetailPage(): React.ReactElement {
       es.close()
       eventSourceRef.current = null
 
-      // Auto-reconnect after a delay
-      reconnectTimerRef.current = setTimeout(() => {
-        connectSSE()
-      }, 5000)
+      // Auto-reconnect with backoff, up to MAX_RETRIES
+      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current)
+      if (retryCountRef.current < MAX_RETRIES) {
+        retryCountRef.current++
+        reconnectTimerRef.current = setTimeout(connectSSE, 5000 * retryCountRef.current)
+      }
     }
   }, [session, id, queryClient])
 

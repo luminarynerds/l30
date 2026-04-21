@@ -175,6 +175,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
                   programs={activePrograms}
                   onEdit={(program) => {
                     setEditingProgram(program)
+                    setDeleteConfirm(null)
                     setShowForm(true)
                   }}
                   onDelete={setDeleteConfirm}
@@ -194,6 +195,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
                   onEdit={(program) => {
                     setEditingProgram(program)
                     setShowForm(true)
+                    setDeleteConfirm(null)
                   }}
                   onDelete={setDeleteConfirm}
                 />

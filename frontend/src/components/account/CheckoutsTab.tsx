@@ -3,7 +3,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import type { Checkout } from '../../services/api'
-import type { EbookBorrow } from '@/api/domains/content/indie-api'
+import type { EbookBorrow } from '@/api/indie-catalog-api'
 
 type UnifiedCheckoutItem =
   | { type: 'library'; data: Checkout }

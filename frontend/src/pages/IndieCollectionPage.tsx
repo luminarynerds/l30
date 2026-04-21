@@ -24,7 +24,7 @@ import {
   getCollectionList,
   type BookCard as BookCardType,
   type ContentRating,
-} from '@/api/indie-api'
+} from '@/api/indie-catalog-api'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },

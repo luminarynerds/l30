@@ -112,7 +112,7 @@ export default function FeaturedEventHero({
             }
           }}
           tabIndex={0}
-          role="link"
+          role="button"
         >
           {event.title}
         </h2>

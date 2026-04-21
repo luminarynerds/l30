@@ -7,7 +7,7 @@
 import { useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Sparkles, BookOpen } from 'lucide-react'
-import type { BookCard } from '@/api/indie-api'
+import type { BookCard } from '@/api/indie-catalog-api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { t } from '@/i18n'
 

@@ -7,7 +7,7 @@
 import { Link } from 'react-router-dom'
 import { BookOpen, User } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
-import type { EditorialFeatureResponse } from '@/api/domains/content/indie-engagement-api'
+import type { EditorialFeatureResponse } from '@/api/indie-engagement-api'
 
 interface EditorialFeatureCardProps {
   feature: EditorialFeatureResponse

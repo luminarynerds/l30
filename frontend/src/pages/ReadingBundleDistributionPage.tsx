@@ -40,6 +40,7 @@ export default function ReadingBundleDistributionPage() {
   const [showDistributionModal, setShowDistributionModal] = useState(false)
   const [studentName, setStudentName] = useState('')
   const [className, setClassName] = useState('')
+  const [distributionsLoading, setDistributionsLoading] = useState(false)
   const [view, setView] = useState<'bundles' | 'distributions'>('bundles')
   const [filterTheme, setFilterTheme] = useState('')
 
@@ -65,6 +66,8 @@ export default function ReadingBundleDistributionPage() {
         if (data.schools && data.schools.length > 0) {
           setSelectedSchoolId(data.schools[0].id)
         }
+      } else {
+        toast.error(t('readingBundleDistribution.failedToLoadSchools'))
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -80,6 +83,8 @@ export default function ReadingBundleDistributionPage() {
       if (response.ok) {
         const data = await response.json()
         setBundles(data.bundles || [])
+      } else {
+        toast.error(t('readingBundleDistribution.failedToLoadReadingBundles'))
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -91,6 +96,7 @@ export default function ReadingBundleDistributionPage() {
 
   const fetchDistributions = async () => {
     if (!selectedSchoolId) return
+    setDistributionsLoading(true)
     try {
       const response = await fetch(
         `${API_BASE}/school-partnerships/take-home-bundles/${selectedSchoolId}/distributions`
@@ -98,9 +104,14 @@ export default function ReadingBundleDistributionPage() {
       if (response.ok) {
         const data = await response.json()
         setDistributions(data.distributions || [])
+      } else {
+        toast.error(t('readingBundleDistribution.failedToLoadDistributions'))
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error(t('readingBundleDistribution.failedToLoadDistributions'))
+    } finally {
+      setDistributionsLoading(false)
     }
   }
 
@@ -132,6 +143,8 @@ export default function ReadingBundleDistributionPage() {
         setClassName('')
         fetchBundles()
         fetchDistributions()
+      } else {
+        toast.error(t('readingBundleDistribution.failedToDistributeBundle'))
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -154,6 +167,8 @@ export default function ReadingBundleDistributionPage() {
         toast.success(t('toast.readingBundleDistribution.bundleReturnRecorded'))
         fetchDistributions()
         fetchBundles()
+      } else {
+        toast.error(t('readingBundleDistribution.failedToRecordBundleReturn'))
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -242,7 +257,7 @@ export default function ReadingBundleDistributionPage() {
                 }`}
               >
                 Distributions
-                {distributions.length > 0 && (
+                {distributions.filter((d) => d.status === 'distributed').length > 0 && (
                   <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                     {distributions.filter((d) => d.status === 'distributed').length}
                   </span>
@@ -324,7 +339,9 @@ export default function ReadingBundleDistributionPage() {
                         setSelectedBundle(bundle)
                         setShowDistributionModal(true)
                       }}
-                      className="w-full px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition font-medium"
+                      disabled={bundle.totalCopiesAvailable === 0}
+                      title={bundle.totalCopiesAvailable === 0 ? 'No copies available' : undefined}
+                      className={`w-full px-4 py-2 rounded-lg transition font-medium ${bundle.totalCopiesAvailable === 0 ? 'bg-earth-300 dark:bg-earth-600 text-earth-500 dark:text-earth-400 cursor-not-allowed' : 'bg-earth-600 text-white hover:bg-earth-700'}`}
                     >
                       Distribute Bundle
                     </button>
@@ -412,9 +429,9 @@ export default function ReadingBundleDistributionPage() {
 
         {/* Distribution Modal */}
         {showDistributionModal && selectedBundle && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="distribute-modal-title" onKeyDown={(e) => { if (e.key === 'Escape') setShowDistributionModal(false) }}>
             <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
-              <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+              <h2 id="distribute-modal-title" className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
                 Distribute Bundle
               </h2>
 
@@ -424,10 +441,11 @@ export default function ReadingBundleDistributionPage() {
 
               <div className="space-y-4 mb-6">
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                  <label htmlFor="distribute-student-name" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                     Student Name *
                   </label>
                   <input
+                    id="distribute-student-name"
                     type="text"
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
@@ -437,10 +455,11 @@ export default function ReadingBundleDistributionPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+                  <label htmlFor="distribute-class-grade" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                     Class/Grade *
                   </label>
                   <input
+                    id="distribute-class-grade"
                     type="text"
                     value={className}
                     onChange={(e) => setClassName(e.target.value)}

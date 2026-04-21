@@ -36,13 +36,14 @@ interface ChallengeRegistration {
 
 export default function FamilyReadingChallengesPage() {
   const { t } = useTranslation()
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [challenges, setChallenges] = useState<ReadingChallenge[]>([])
   const [registrations, setRegistrations] = useState<ChallengeRegistration[]>([])
   const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
   const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([])
   const [selectedChallenge, setSelectedChallenge] = useState<ReadingChallenge | null>(null)
   const [showRegistrationModal, setShowRegistrationModal] = useState(false)
+  const [registering, setRegistering] = useState(false)
   const [familyName, setFamilyName] = useState('')
   const [studentAge, setStudentAge] = useState('')
   const [view, setView] = useState<'challenges' | 'myProgress'>('challenges')
@@ -114,6 +115,7 @@ export default function FamilyReadingChallengesPage() {
       return
     }
 
+    setRegistering(true)
     try {
       const response = await fetch(`${API_BASE}/school-partnerships/family-challenges/${selectedChallenge.id}/register`, {
         method: 'POST',
@@ -133,10 +135,14 @@ export default function FamilyReadingChallengesPage() {
         setStudentAge('')
         fetchChallenges()
         fetchRegistrations()
+      } else {
+        toast.error('Failed to register for challenge')
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('familyReadingChallenges.failedToRegisterForChallenge'))
+    } finally {
+      setRegistering(false)
     }
   }
 
@@ -324,14 +330,14 @@ export default function FamilyReadingChallengesPage() {
                             {reg.minutesRead} / {reg.goalMinutes} minutes
                           </span>
                           <span className="font-semibold text-earth-900 dark:text-earth-50">
-                            {Math.round((reg.minutesRead / reg.goalMinutes) * 100)}%
+                            {reg.goalMinutes > 0 ? Math.round((reg.minutesRead / reg.goalMinutes) * 100) : 0}%
                           </span>
                         </div>
                         <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-4 overflow-hidden">
                           <div
                             className="bg-lsc-orange h-full transition-all duration-500"
                             style={{
-                              width: `${Math.min((reg.minutesRead / reg.goalMinutes) * 100, 100)}%`,
+                              width: `${reg.goalMinutes > 0 ? Math.min((reg.minutesRead / reg.goalMinutes) * 100, 100) : 0}%`,
                             }}
                           />
                         </div>
@@ -349,14 +355,14 @@ export default function FamilyReadingChallengesPage() {
                             {reg.booksRead} / {reg.goalBooks} books
                           </span>
                           <span className="font-semibold text-earth-900 dark:text-earth-50">
-                            {Math.round((reg.booksRead / reg.goalBooks) * 100)}%
+                            {reg.goalBooks > 0 ? Math.round((reg.booksRead / reg.goalBooks) * 100) : 0}%
                           </span>
                         </div>
                         <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-4 overflow-hidden">
                           <div
                             className="bg-green-600 h-full transition-all duration-500"
                             style={{
-                              width: `${Math.min((reg.booksRead / reg.goalBooks) * 100, 100)}%`,
+                              width: `${reg.goalBooks > 0 ? Math.min((reg.booksRead / reg.goalBooks) * 100, 100) : 0}%`,
                             }}
                           />
                         </div>
@@ -398,7 +404,12 @@ export default function FamilyReadingChallengesPage() {
 
         {/* Registration Modal */}
         {showRegistrationModal && selectedChallenge && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div
+            className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
+            role="dialog"
+            aria-modal="true"
+            onKeyDown={(e) => { if (e.key === 'Escape') { setShowRegistrationModal(false); setSelectedChallenge(null) } }}
+          >
             <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-8">
               <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">
                 Join Challenge
@@ -452,9 +463,10 @@ export default function FamilyReadingChallengesPage() {
                 </button>
                 <button
                   onClick={handleRegisterChallenge}
-                  className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition font-medium"
+                  disabled={registering}
+                  className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 disabled:bg-earth-400 transition font-medium"
                 >
-                  Join
+                  {registering ? 'Joining...' : 'Join'}
                 </button>
               </div>
             </div>

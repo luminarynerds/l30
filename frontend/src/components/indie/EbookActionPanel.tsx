@@ -24,7 +24,7 @@ import {
   getBuyNowStatus,
   purchaseDigitalAccess,
   type IndieEbookPublic,
-} from '@/api/domains/content/indie-api'
+} from '@/api/indie-catalog-api'
 import toast from 'react-hot-toast'
 
 interface EbookActionPanelProps {

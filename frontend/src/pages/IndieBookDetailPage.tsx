@@ -36,7 +36,7 @@ import {
   generateSlug,
   type BookCard,
   type PublicReview,
-} from '@/api/indie-api'
+} from '@/api/indie-catalog-api'
 import { overflowPurchase } from '@/api/domains/catalog/metislib-api'
 import {
   favoriteEbook,
@@ -48,7 +48,7 @@ import {
   getFollowStatus,
   getMyReadingLists,
   addToReadingList,
-} from '@/api/domains/content/indie-engagement-api'
+} from '@/api/indie-engagement-api'
 import { useTranslation} from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { clean } from '@/lib/utils'

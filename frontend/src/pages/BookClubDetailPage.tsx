@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast'
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
@@ -37,11 +38,15 @@ export default function BookClubDetailPage(): React.ReactElement {
 
   const handleJoinLeave = async () => {
     if (!club || !id) return
+    const prevIsMember = club.is_member
+    const prevMemberCount = club.member_count
     setJoining(true)
     try {
       if (club.is_member) {
-        await leaveBookClub(Number(id))
-        setClub({ ...club, is_member: false, member_count: club.member_count - 1 })
+        const res = await leaveBookClub(Number(id))
+        if (res.success) {
+          setClub({ ...club, is_member: false, member_count: club.member_count - 1 })
+        }
       } else {
         const res = await joinBookClub(Number(id))
         if (res.success) {
@@ -49,7 +54,8 @@ export default function BookClubDetailPage(): React.ReactElement {
         }
       }
     } catch {
-      // silently fail - user can retry
+      toast.error("Failed to update membership. Please try again.")
+      setClub({ ...club, is_member: prevIsMember, member_count: prevMemberCount })
     } finally {
       setJoining(false)
     }
@@ -144,13 +150,15 @@ export default function BookClubDetailPage(): React.ReactElement {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 bg-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-lsc-border dark:border-earth-700">
+      <div role="tablist" className="flex gap-2 bg-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-lsc-border dark:border-earth-700">
         {tabs.map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
           return (
             <button
               key={tab.id}
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 isActive
@@ -166,7 +174,7 @@ export default function BookClubDetailPage(): React.ReactElement {
       </div>
 
       {/* Tab Content */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div role="tabpanel" className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         {activeTab === 'about' && (
           <div className="space-y-6">
             {/* Members */}

@@ -4,7 +4,7 @@
  * Backend enum (ContentRating): g, pg, pg13, r, nc17, e, e10, t, m
  * Frontend consumes these via the `content_rating` field on ebook responses.
  */
-import type { ContentRating } from '@/api/domains/content/indie-api'
+import type { ContentRating } from '@/api/indie-catalog-api'
 
 export interface RatingInfo {
   label: string
