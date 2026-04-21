@@ -82,9 +82,13 @@ class TechAssistanceBookingBase(BaseModel):
     description: Optional[str] = None
     preferred_staff_id: Optional[int] = None
 
-    @field_validator("topic")
+    @field_validator("topic", mode="before")
     @classmethod
-    def validate_topic(cls, v: str) -> str:
+    def validate_topic(cls, v: object) -> str:
+        from enum import Enum
+        if isinstance(v, Enum):
+            v = v.value
+        s = str(v)
         valid_topics = [
             "email", "smartphone", "tablet", "computer_basics",
             "internet_browsing", "social_media", "password_management",
@@ -92,17 +96,21 @@ class TechAssistanceBookingBase(BaseModel):
             "cloud_storage", "video_conferencing", "library_website",
             "digital_resources", "accessibility_features", "other"
         ]
-        if v not in valid_topics:
+        if s not in valid_topics:
             raise ValueError(f"Topic must be one of: {', '.join(valid_topics)}")
-        return v
+        return s
 
-    @field_validator("skill_level")
+    @field_validator("skill_level", mode="before")
     @classmethod
-    def validate_skill_level(cls, v: str) -> str:
+    def validate_skill_level(cls, v: object) -> str:
+        from enum import Enum
+        if isinstance(v, Enum):
+            v = v.value
+        s = str(v)
         valid_levels = ["beginner", "intermediate", "advanced"]
-        if v not in valid_levels:
+        if s not in valid_levels:
             raise ValueError(f"Skill level must be one of: {', '.join(valid_levels)}")
-        return v
+        return s
 
     @field_validator("end_time")
     @classmethod

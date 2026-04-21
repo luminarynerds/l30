@@ -94,13 +94,17 @@ class RoomBase(BaseModel):
     operating_hours: WeeklyOperatingHours | dict | None = None
     image_url: str | None = Field(None, max_length=500)
 
-    @field_validator("room_type")
+    @field_validator("room_type", mode="before")
     @classmethod
-    def validate_room_type(cls, v: str) -> str:
+    def validate_room_type(cls, v: object) -> str:
+        from enum import Enum
+        if isinstance(v, Enum):
+            v = v.value
+        s = str(v)
         valid_types = ["study_room", "meeting_room", "computer_lab", "event_space"]
-        if v not in valid_types:
+        if s not in valid_types:
             raise ValueError(f"room_type must be one of: {', '.join(valid_types)}")
-        return v
+        return s
 
     @model_validator(mode="after")
     def validate_duration_range(self) -> "RoomBase":
@@ -135,15 +139,19 @@ class RoomUpdate(BaseModel):
     image_url: str | None = Field(None, max_length=500)
     is_active: bool | None = None
 
-    @field_validator("room_type")
+    @field_validator("room_type", mode="before")
     @classmethod
-    def validate_room_type(cls, v: str | None) -> str | None:
+    def validate_room_type(cls, v: object) -> str | None:
         if v is None:
             return v
+        from enum import Enum
+        if isinstance(v, Enum):
+            v = v.value
+        s = str(v)
         valid_types = ["study_room", "meeting_room", "computer_lab", "event_space"]
-        if v not in valid_types:
+        if s not in valid_types:
             raise ValueError(f"room_type must be one of: {', '.join(valid_types)}")
-        return v
+        return s
 
 
 class RoomResponse(BaseModel):

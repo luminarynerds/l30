@@ -47,17 +47,21 @@ class PublicReconsiderationRequest(BaseModel):
         ..., description="Confirm you have read/viewed the material in its entirety"
     )
 
-    @field_validator("primary_reason")
+    @field_validator("primary_reason", mode="before")
     @classmethod
-    def validate_reason(cls, v: str) -> str:
+    def validate_reason(cls, v: object) -> str:
+        from enum import Enum
+        if isinstance(v, Enum):
+            v = v.value
+        s = str(v).upper()
         valid = {
             "SEXUAL_CONTENT", "LGBTQ_CONTENT", "VIOLENCE", "LANGUAGE",
             "RELIGIOUS_VIEWPOINT", "POLITICAL_VIEWPOINT", "AGE_INAPPROPRIATE",
             "RACISM", "DRUGS_ALCOHOL", "ANTI_FAMILY", "OCCULT_SUPERNATURAL", "OTHER",
         }
-        if v not in valid:
+        if s not in valid:
             raise ValueError(f"Invalid reason. Must be one of: {', '.join(sorted(valid))}")
-        return v
+        return s
 
 
 class PublicReconsiderationResponse(BaseModel):
