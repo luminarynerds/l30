@@ -10,7 +10,7 @@ interface AIStatusCardProps {
   title: string
   description: string
   locality: Locality
-  statusItems: { label: string; value: string | number; ok?: boolean }[]
+  statusItems: { label: string; value: string | number; ok?: boolean | undefined }[]
   onClick: (id: string) => void
 }
 
