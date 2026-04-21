@@ -150,8 +150,14 @@ export interface ComparisonTrendDataPoint extends TrendDataPoint {
   checkouts_previous_year?: number
 }
 
+// Common date range parameters
+export interface DateRangeParams {
+  start_date?: string
+  end_date?: string
+}
+
 // Request parameter types
-export interface PopularItemsParams {
+export interface PopularItemsParams extends DateRangeParams {
   days?: number
   limit?: number
 }
@@ -161,7 +167,7 @@ export interface OverdueItemsParams {
   page?: number
 }
 
-export interface CirculationTrendsParams {
+export interface CirculationTrendsParams extends DateRangeParams {
   days?: number
   compare_previous_period?: boolean
   compare_previous_year?: boolean
@@ -191,10 +197,11 @@ function buildQueryString(params?: Record<string, unknown> | object): string {
  * Get daily circulation statistics
  * @returns Daily stats including checkouts, returns, active checkouts, and overdue count
  */
-export async function getDailyStats(): Promise<DailyStats> {
+export async function getDailyStats(params?: DateRangeParams): Promise<DailyStats> {
   const token = getAccessToken()
+  const query = buildQueryString(params)
   try {
-    return await fetchApi<DailyStats>('/reports/circulation/daily', { ...(token ? { token } : {}) })
+    return await fetchApi<DailyStats>(`/reports/circulation/daily${query}`, { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
@@ -207,7 +214,7 @@ export async function getDailyStats(): Promise<DailyStats> {
  * Get hold statistics
  * @returns Hold stats including pending holds, ready for pickup, and average wait days
  */
-export async function getHoldsStats(): Promise<HoldStats> {
+export async function getHoldsStats(_params?: DateRangeParams): Promise<HoldStats> {
   const token = getAccessToken()
   try {
     return await fetchApi<HoldStats>('/reports/circulation/holds', { ...(token ? { token } : {}) })
@@ -223,10 +230,11 @@ export async function getHoldsStats(): Promise<HoldStats> {
  * Get fine statistics
  * @returns Fine stats including outstanding total, paid this month, waived this month, and patron count
  */
-export async function getFineStats(): Promise<FineStats> {
+export async function getFineStats(params?: DateRangeParams): Promise<FineStats> {
   const token = getAccessToken()
+  const query = buildQueryString(params)
   try {
-    return await fetchApi<FineStats>('/reports/circulation/fines', { ...(token ? { token } : {}) })
+    return await fetchApi<FineStats>(`/reports/circulation/fines${query}`, { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || `Request failed with status ${error.status}`)
@@ -353,7 +361,10 @@ export async function getInventorySummary(): Promise<InventorySummary> {
  * @param trendDays Number of days to analyze for trends and popular items
  * @returns Object containing all report data
  */
-export async function fetchAllCirculationReports(trendDays: number = 30): Promise<{
+export async function fetchAllCirculationReports(
+  trendDays: number = 30,
+  dateRange?: DateRangeParams,
+): Promise<{
   daily: DailyStats
   holds: HoldStats
   fines: FineStats
@@ -363,19 +374,19 @@ export async function fetchAllCirculationReports(trendDays: number = 30): Promis
   inventory: InventorySummary
 }> {
   const results = await Promise.allSettled([
-    getDailyStats(),
-    getHoldsStats(),
-    getFineStats(),
-    getPopularItemsFromReports({ days: trendDays, limit: 10 }),
+    getDailyStats(dateRange),
+    getHoldsStats(dateRange),
+    getFineStats(dateRange),
+    getPopularItemsFromReports({ days: trendDays, limit: 10, ...dateRange }),
     getOverdueItems({ per_page: 10 }),
-    getCirculationTrendsFromReports({ days: trendDays }),
+    getCirculationTrendsFromReports({ days: trendDays, ...dateRange }),
     getInventorySummary(),
   ])
 
   const defaultDaily: DailyStats = { date: new Date().toISOString().slice(0, 10), checkouts_today: 0, returns_today: 0, active_checkouts: 0, overdue_count: 0 }
   const defaultHolds: HoldStats = { pending_holds: 0, ready_for_pickup: 0, avg_wait_days: null }
   const defaultFines: FineStats = { outstanding_total: 0, paid_this_month: 0, waived_this_month: 0, patrons_with_fines: 0 }
-  const defaultInventory: InventorySummary = { total_copies: 0, total_titles: 0, by_condition: {}, total_lost: 0, total_damaged: 0, lost_by_patron: 0, lost_in_transit: 0, in_mending: 0, items_found: 0 }
+  const defaultInventory: InventorySummary = { total_copies: 0, total_titles: 0, by_condition: {} }
 
   return {
     daily: results[0].status === 'fulfilled' ? results[0].value : defaultDaily,
@@ -432,7 +443,7 @@ export interface ChargesByType {
   processing_fees: number
 }
 
-export interface InventorySummary {
+export interface LostDamagedInventorySummary {
   total_lost: number
   total_damaged: number
   lost_by_patron: number
@@ -487,35 +498,46 @@ export async function fetchAllLostDamagedReports(
 ): Promise<{
   financialSummary: FinancialSummary
   chargesByType: ChargesByType
-  inventorySummary: InventorySummary
+  inventorySummary: LostDamagedInventorySummary
   lostByCategory: LostByCategory[]
   lostByLocation: LostByLocation[]
   monthlyTrend: MonthlyTrend[]
   patronRisk: PatronRisk[]
 }> {
   const token = getAccessToken()
-  const params = new URLSearchParams()
-  if (startDate) params.append('start_date', startDate)
-  if (endDate) params.append('end_date', endDate)
-  if (location) params.append('location', location)
+  const dateParams = new URLSearchParams()
+  if (startDate) dateParams.append('start_date', startDate)
+  if (endDate) dateParams.append('end_date', endDate)
+  const dateQuery = dateParams.toString() ? `?${dateParams.toString()}` : ''
 
-  const query = params.toString() ? `?${params.toString()}` : ''
+  const locationParams = new URLSearchParams(dateParams)
+  if (location) locationParams.append('location', location)
+  const locationQuery = locationParams.toString() ? `?${locationParams.toString()}` : ''
 
-  try {
-    return await fetchApi<{
-      financialSummary: FinancialSummary
-      chargesByType: ChargesByType
-      inventorySummary: InventorySummary
-      lostByCategory: LostByCategory[]
-      lostByLocation: LostByLocation[]
-      monthlyTrend: MonthlyTrend[]
-      patronRisk: PatronRisk[]
-    }>(`/reports/lost-damaged${query}`, { ...(token ? { token } : {}) })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || `Request failed with status ${error.status}`)
-    }
-    throw error
+  const opts = { ...(token ? { token } : {}) }
+
+  const results = await Promise.allSettled([
+    fetchApi<FinancialSummary>(`/staff/lost-damaged/reports/financial-summary${locationQuery}`, opts),
+    fetchApi<ChargesByType>(`/staff/lost-damaged/reports/charges-by-type${dateQuery}`, opts),
+    fetchApi<LostDamagedInventorySummary>(`/staff/lost-damaged/reports/inventory-summary${locationQuery}`, opts),
+    fetchApi<LostByCategory[]>(`/staff/lost-damaged/reports/lost-by-category${dateQuery}`, opts),
+    fetchApi<LostByLocation[]>(`/staff/lost-damaged/reports/lost-by-location${dateQuery}`, opts),
+    fetchApi<MonthlyTrend[]>(`/staff/lost-damaged/reports/monthly-trend`, opts),
+    fetchApi<PatronRisk[]>(`/staff/lost-damaged/reports/patron-risk`, opts),
+  ])
+
+  const defaultFinancial: FinancialSummary = { total_charges: 0, total_collected: 0, total_outstanding: 0, total_waived: 0, total_credits: 0, collection_rate: 0 }
+  const defaultCharges: ChargesByType = { lost_item_charges: 0, damaged_item_charges: 0, processing_fees: 0 }
+  const defaultInventory: LostDamagedInventorySummary = { total_lost: 0, total_damaged: 0, lost_by_patron: 0, lost_in_transit: 0, in_mending: 0, items_found: 0 }
+
+  return {
+    financialSummary: results[0].status === 'fulfilled' ? results[0].value : defaultFinancial,
+    chargesByType: results[1].status === 'fulfilled' ? results[1].value : defaultCharges,
+    inventorySummary: results[2].status === 'fulfilled' ? results[2].value : defaultInventory,
+    lostByCategory: results[3].status === 'fulfilled' ? results[3].value : [],
+    lostByLocation: results[4].status === 'fulfilled' ? results[4].value : [],
+    monthlyTrend: results[5].status === 'fulfilled' ? results[5].value : [],
+    patronRisk: results[6].status === 'fulfilled' ? results[6].value : [],
   }
 }
 
@@ -576,97 +598,32 @@ export async function fetchAllMakerspaceReports(
   incidents: IncidentSummaryReport
 }> {
   const token = getAccessToken()
-  const params = new URLSearchParams()
-  if (startDate) params.append('start_date', startDate)
-  if (endDate) params.append('end_date', endDate)
-  if (resourceType) params.append('resource_type', resourceType)
+  const dateParams = new URLSearchParams()
+  if (startDate) dateParams.append('start_date', startDate)
+  if (endDate) dateParams.append('end_date', endDate)
+  const dateQuery = dateParams.toString() ? `?${dateParams.toString()}` : ''
 
-  const query = params.toString() ? `?${params.toString()}` : ''
+  const utilParams = new URLSearchParams(dateParams)
+  if (resourceType) utilParams.append('resource_id', resourceType)
+  const utilQuery = utilParams.toString() ? `?${utilParams.toString()}` : ''
 
-  try {
-    return await fetchApi<{
-      utilization: ResourceUtilizationItem[]
-      revenue: RevenueReport
-      popular: PopularEquipmentItem[]
-      incidents: IncidentSummaryReport
-    }>(`/reports/makerspace${query}`, { ...(token ? { token } : {}) })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || `Request failed with status ${error.status}`)
-    }
-    throw error
+  const opts = { ...(token ? { token } : {}) }
+
+  const defaultRevenue: RevenueReport = { total_revenue: 0, revenue_by_category: {}, monthly_trend: [] }
+  const defaultIncidents: IncidentSummaryReport = { total_incidents: 0, incidents_by_severity: {}, recent_incidents: [] }
+
+  const results = await Promise.allSettled([
+    fetchApi<ResourceUtilizationItem[]>(`/staff/makerspace/reports/utilization${utilQuery}`, opts),
+    fetchApi<RevenueReport>(`/staff/makerspace/reports/revenue${dateQuery}`, opts),
+    fetchApi<PopularEquipmentItem[]>(`/staff/makerspace/reports/popular-equipment${dateQuery}`, opts),
+    fetchApi<IncidentSummaryReport>(`/staff/makerspace/reports/incidents${dateQuery}`, opts),
+  ])
+
+  return {
+    utilization: results[0].status === 'fulfilled' ? results[0].value : [],
+    revenue: results[1].status === 'fulfilled' ? results[1].value : defaultRevenue,
+    popular: results[2].status === 'fulfilled' ? results[2].value : [],
+    incidents: results[3].status === 'fulfilled' ? results[3].value : defaultIncidents,
   }
 }
 
-// Room Reservation Reports Types and Functions
-
-export interface RoomUtilizationResponse {
-  room_id: number
-  room_name: string
-  total_reservations: number
-  utilization_rate: number
-  peak_times: string[]
-  monthly_data: Array<{
-    month: string
-    reservations: number
-  }>
-}
-
-export interface PopularTimesResponse {
-  most_popular_hours: Array<{
-    hour: string
-    reservation_count: number
-    average_attendees: number
-  }>
-  most_popular_days: Array<{
-    day: string
-    reservation_count: number
-  }>
-}
-
-export interface NoShowTrackingResponse {
-  total_reservations: number
-  total_no_shows: number
-  no_show_rate: number
-  no_show_by_patron: Array<{
-    patron_id: number
-    patron_name: string
-    no_show_count: number
-  }>
-}
-
-/**
- * Fetch all room reservation reports
- * @param params Report parameters
- * @returns Combined room reservation reports data
- */
-export async function fetchAllRoomReports(params?: {
-  startDate?: string
-  endDate?: string
-  roomId?: number
-}): Promise<{
-  utilization: RoomUtilizationResponse
-  popularTimes: PopularTimesResponse
-  noShows: NoShowTrackingResponse
-}> {
-  const token = getAccessToken()
-  const queryParams = new URLSearchParams()
-  if (params?.startDate) queryParams.append('start_date', params.startDate)
-  if (params?.endDate) queryParams.append('end_date', params.endDate)
-  if (params?.roomId) queryParams.append('room_id', params.roomId.toString())
-
-  const query = queryParams.toString() ? `?${queryParams.toString()}` : ''
-
-  try {
-    return await fetchApi<{
-      utilization: RoomUtilizationResponse
-      popularTimes: PopularTimesResponse
-      noShows: NoShowTrackingResponse
-    }>(`/reports/room-reservations${query}`, { ...(token ? { token } : {}) })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || `Request failed with status ${error.status}`)
-    }
-    throw error
-  }
-}

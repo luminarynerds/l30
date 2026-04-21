@@ -699,7 +699,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
                       dataKey="week_start"
                       stroke={COLORS.axis}
                       fontSize={12}
-                      tickFormatter={(value) => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                      tickFormatter={(value) => String(value)}
                     />
                     <YAxis stroke={COLORS.axis} fontSize={12} />
                     <Tooltip

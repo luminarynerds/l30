@@ -82,13 +82,23 @@ export default function BoardReportSchedulesPage() {
     }
   };
 
+  const ordinal = (n: number): string => {
+    if (n % 100 >= 11 && n % 100 <= 13) return n + 'th';
+    switch (n % 10) {
+      case 1: return n + 'st';
+      case 2: return n + 'nd';
+      case 3: return n + 'rd';
+      default: return n + 'th';
+    }
+  };
+
   const formatScheduleDescription = (schedule: ReportSchedule): string => {
     let desc = `${frequencyLabels[schedule.frequency as keyof typeof frequencyLabels]}`;
 
     if (schedule.frequency === "monthly" && schedule.day_of_month) {
-      desc += ` on the ${schedule.day_of_month}th`;
+      desc += ` on the ${ordinal(schedule.day_of_month)}`;
     } else if (schedule.frequency === "quarterly" && schedule.day_of_month) {
-      desc += ` on the ${schedule.day_of_month}th`;
+      desc += ` on the ${ordinal(schedule.day_of_month)}`;
     }
 
     if (schedule.time_of_day) {
@@ -305,7 +315,7 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
   const fetchSchedule = async () => {
     try {
       const response = await api.get(`${API_BASE}/board/reports/schedules/${scheduleId}`);
-      setFormData(response);
+      setFormData({ ...response, recipient_emails: response.recipient_emails ?? [] });
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReportSchedules.failedToLoadSchedule'));
@@ -313,10 +323,16 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
   };
 
   const addEmail = () => {
-    if (emailInput && !formData.recipient_emails.includes(emailInput)) {
+    const trimmed = emailInput.trim()
+    if (!trimmed) return
+    if (!trimmed.includes('@')) {
+      toast.error('Please enter a valid email address')
+      return
+    }
+    if (!formData.recipient_emails.includes(trimmed)) {
       setFormData({
         ...formData,
-        recipient_emails: [...formData.recipient_emails, emailInput],
+        recipient_emails: [...formData.recipient_emails, trimmed],
       });
       setEmailInput("");
     }

@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { API_BASE } from '@/api/types';
 import api from "../../api/api";
@@ -24,6 +24,14 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
   });
   const [emailInput, setEmailInput] = useState("");
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   const addEmail = () => {
     const trimmed = emailInput.trim();
     if (trimmed && !formData.send_to_emails.includes(trimmed) && trimmed.includes("@")) {
@@ -41,6 +49,10 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.start_date && formData.end_date && new Date(formData.start_date) >= new Date(formData.end_date)) {
+      toast.error(t("boardReports.startBeforeEnd") || "Start date must be before end date");
+      return;
+    }
     try {
       setLoading(true);
       await api.post(`${API_BASE}/board/reports/generate`, {
@@ -62,14 +74,14 @@ export function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormPr
 
   return (
 
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="generator-form-title">
       <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full my-8">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 id="generator-form-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
               Generate Custom Report
             </h2>
-            <button onClick={onClose} className="text-earth-600 hover:text-earth-600 dark:text-earth-200">
+            <button onClick={onClose} aria-label="Close" className="text-earth-600 hover:text-earth-900 dark:text-earth-200 dark:hover:text-earth-100">
               <X className="w-5 h-5" />
             </button>
           </div>

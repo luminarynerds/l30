@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
-import { DollarSign, TrendingUp, TrendingDown, Download, Loader2 } from 'lucide-react'
+import { DollarSign, TrendingUp, TrendingDown, Download } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
@@ -25,6 +25,7 @@ export default function FinancialReportsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token } = useAuth()
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [fines, setFines] = useState<FinancialData[]>([])
   const [funds, setFunds] = useState<Fund[]>([])
   const [totalRevenue, setTotalRevenue] = useState(0)
@@ -42,6 +43,7 @@ export default function FinancialReportsPage(): React.ReactElement {
   const loadFinancialData = async () => {
     if (!token) return
     setIsLoading(true)
+    setError(null)
     try {
       const [finesRes, fundsRes] = await Promise.all([fetch(`${API_BASE}/financial/fines?limit=12`, { headers: { Authorization: `Bearer ${token}` } }), fetch(`${API_BASE}/financial/board/funds`, { headers: { Authorization: `Bearer ${token}` } })])
 
@@ -56,22 +58,10 @@ export default function FinancialReportsPage(): React.ReactElement {
           setTotalExpenses(expenses)
         } catch (parseErr) {
           Sentry.captureException(parseErr instanceof Error ? parseErr : new Error(String(parseErr)))
-          setFines([
-            { month: 'Jan', revenue: 12500, expenses: 8200, fine: 450 },
-            { month: 'Feb', revenue: 13200, expenses: 8900, fine: 520 },
-            { month: 'Mar', revenue: 14100, expenses: 9100, fine: 610 },
-          ])
-          setTotalRevenue(39800)
-          setTotalExpenses(26200)
+          setError('Failed to parse financial data from server.')
         }
       } else {
-        setFines([
-          { month: 'Jan', revenue: 12500, expenses: 8200, fine: 450 },
-          { month: 'Feb', revenue: 13200, expenses: 8900, fine: 520 },
-          { month: 'Mar', revenue: 14100, expenses: 9100, fine: 610 },
-        ])
-        setTotalRevenue(39800)
-        setTotalExpenses(26200)
+        setError('Failed to load financial data. Server returned an error.')
       }
 
       if (fundsRes.ok) {
@@ -80,21 +70,14 @@ export default function FinancialReportsPage(): React.ReactElement {
           setFunds(data.items || [])
         } catch (parseErr) {
           Sentry.captureException(parseErr instanceof Error ? parseErr : new Error(String(parseErr)))
-          setFunds([
-            { id: 1, name: 'General Fund', balance: 45000, budget: 50000 },
-            { id: 2, name: 'Technology Fund', balance: 18500, budget: 25000 },
-            { id: 3, name: 'Program Fund', balance: 12300, budget: 15000 },
-          ])
+          setError('Failed to parse fund data from server.')
         }
       } else {
-        setFunds([
-          { id: 1, name: 'General Fund', balance: 45000, budget: 50000 },
-          { id: 2, name: 'Technology Fund', balance: 18500, budget: 25000 },
-          { id: 3, name: 'Program Fund', balance: 12300, budget: 15000 },
-        ])
+        setError('Failed to load fund data. Server returned an error.')
       }
     } catch (_err) {
       Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
+      setError('Unable to load financial data. Please try again later.')
       toast.error(t('financialReports.failedToLoadFinancialData'))
     } finally {
       setIsLoading(false)
@@ -115,113 +98,111 @@ export default function FinancialReportsPage(): React.ReactElement {
 
   if (!user || !['admin', 'super_admin'].includes(user.role)) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+      <AdminShell title="Financial Reports">
+        <div className="text-center py-12">
           <p className="text-lsc-dark dark:text-lsc-cream">Admin access required</p>
         </div>
-      </div>
+      </AdminShell>
     )
   }
 
-  return (
-
-    <AdminShell title="Financial Reports" subtitle={t('financialReports.revenueExpensesAndFundManagement')}>    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between mb-8">
-          <div></div>
-          <button onClick={handleExportCSV} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
-            <Download className="w-5 h-5" />
-            Export CSV
+  if (error) {
+    return (
+      <AdminShell title="Financial Reports">
+        <div className="text-center py-12">
+          <p className="text-earth-600 dark:text-earth-400">Unable to load financial data. Please try again later.</p>
+          <button onClick={loadFinancialData} className="mt-4 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90">
+            Retry
           </button>
         </div>
+      </AdminShell>
+    );
+  }
 
-        {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+  return (
+    <AdminShell title="Financial Reports" subtitle={t('financialReports.revenueExpensesAndFundManagement')} loading={isLoading} actions={
+      <button onClick={handleExportCSV} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
+        <Download className="w-5 h-5" />
+        Export CSV
+      </button>
+    }>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-green-500">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Total Revenue</p>
+              <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${totalRevenue.toLocaleString()}</p>
+            </div>
+            <TrendingUp className="w-12 h-12 text-green-500 opacity-20" />
           </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-green-500">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Total Revenue</p>
-                    <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${totalRevenue.toLocaleString()}</p>
-                  </div>
-                  <TrendingUp className="w-12 h-12 text-green-500 opacity-20" />
-                </div>
-              </div>
+        </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-red-500">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Total Expenses</p>
-                    <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${totalExpenses.toLocaleString()}</p>
-                  </div>
-                  <TrendingDown className="w-12 h-12 text-red-500 opacity-20" />
-                </div>
-              </div>
-
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-lsc-orange">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Net Balance</p>
-                    <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${(totalRevenue - totalExpenses).toLocaleString()}</p>
-                  </div>
-                  <DollarSign className="w-12 h-12 text-lsc-orange opacity-20" />
-                </div>
-              </div>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-red-500">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Total Expenses</p>
+              <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${totalExpenses.toLocaleString()}</p>
             </div>
+            <TrendingDown className="w-12 h-12 text-red-500 opacity-20" />
+          </div>
+        </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl">
-                <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-                  <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Fines by Month</h2>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-lsc-cream dark:bg-lsc-brown">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Month</th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Fines</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
-                      {fines.map((item, idx) => (
-                        <tr key={idx} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
-                          <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">{item.month}</td>
-                          <td className="px-4 py-3 text-sm text-right font-medium text-lsc-dark dark:text-lsc-cream">${item.fine.toLocaleString()}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl">
-                <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-                  <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Funds</h2>
-                </div>
-                <div className="p-6 space-y-4">
-                  {funds.map((fund) => (
-                    <div key={fund.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{fund.name}</h3>
-                        <span className="text-sm font-semibold text-lsc-orange">${fund.balance.toLocaleString()}</span>
-                      </div>
-                      <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
-                        <div className="bg-lsc-orange rounded-full h-2" style={{ width: `${Math.min((fund.balance / fund.budget) * 100, 100)}%` }} />
-                      </div>
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Budget: ${fund.budget.toLocaleString()}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-lsc-orange">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Net Balance</p>
+              <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${(totalRevenue - totalExpenses).toLocaleString()}</p>
             </div>
-          </>
-        )}
+            <DollarSign className="w-12 h-12 text-lsc-orange opacity-20" />
+          </div>
+        </div>
       </div>
-    </div>
-  </AdminShell>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl">
+          <div className="p-6 border-b border-lsc-border dark:border-earth-700">
+            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Fines by Month</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-lsc-cream dark:bg-lsc-brown">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Month</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Fines</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                {fines.map((item, idx) => (
+                  <tr key={idx} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
+                    <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">{item.month}</td>
+                    <td className="px-4 py-3 text-sm text-right font-medium text-lsc-dark dark:text-lsc-cream">${item.fine.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl">
+          <div className="p-6 border-b border-lsc-border dark:border-earth-700">
+            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Funds</h2>
+          </div>
+          <div className="p-6 space-y-4">
+            {funds.map((fund) => (
+              <div key={fund.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{fund.name}</h3>
+                  <span className="text-sm font-semibold text-lsc-orange">${fund.balance.toLocaleString()}</span>
+                </div>
+                <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
+                  <div className="bg-lsc-orange rounded-full h-2" style={{ width: `${Math.min((fund.balance / fund.budget) * 100, 100)}%` }} />
+                </div>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Budget: ${fund.budget.toLocaleString()}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </AdminShell>
   )
 }

@@ -119,7 +119,7 @@ export default function GenerateReportModal({
           </div>
 
           {/* Info Box */}
-          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-3">
+          <div className="bg-earth-50 dark:bg-earth-700/40 border border-earth-200 dark:border-earth-700 rounded p-3">
             <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
               <strong>Auto-populated fields:</strong> The system will automatically aggregate:
               circulation, patrons, collection, programs, finance, staff, facility, and technology

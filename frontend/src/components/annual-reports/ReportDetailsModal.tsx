@@ -45,6 +45,7 @@ interface ReportDetailsModalProps {
 export default function ReportDetailsModal({
   report,
   onClose,
+  onRefresh,
 }: ReportDetailsModalProps): React.ReactElement {
   const { t } = useTranslation()
   const { token } = useAuth()
@@ -67,6 +68,7 @@ export default function ReportDetailsModal({
       } else {
         toast.error(t('toast.annual-reports.reportHasErrorcountValidationErrors', { errorcount: data.error_count }))
       }
+      await onRefresh()
     } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       toast.error(t('components.annualReports.reportDetails.failedToValidateReport'))
@@ -96,6 +98,7 @@ export default function ReportDetailsModal({
       const blob = await exportAsExcel(token, report.id)
       downloadFile(blob, `Annual-Report-FY${report.fiscal_year}-${report.state_code}.xlsx`)
       toast.success(t('components.annualReports.reportDetails.reportExportedAsExcel'))
+      await onRefresh()
     } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       toast.error(t('components.annualReports.reportDetails.failedToExportReport'))
@@ -111,6 +114,7 @@ export default function ReportDetailsModal({
       const blob = await exportAsPdf(token, report.id)
       downloadFile(blob, `Annual-Report-FY${report.fiscal_year}-${report.state_code}.pdf`)
       toast.success(t('components.annualReports.reportDetails.reportExportedAsPdf'))
+      await onRefresh()
     } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       toast.error(t('components.annualReports.reportDetails.failedToExportReport2'))
@@ -121,7 +125,7 @@ export default function ReportDetailsModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-4xl w-full mx-4 max-h-96 overflow-y-auto">
+      <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg max-w-4xl w-full mx-4 max-h-[80vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b sticky top-0 bg-white dark:bg-earth-800">
           <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50">

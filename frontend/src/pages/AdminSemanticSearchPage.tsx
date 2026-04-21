@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Brain,
   Zap,
   RefreshCw,
   Play,
@@ -22,7 +21,6 @@ import {
   Trash2,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { PageShell } from '../components/shells';
 import {
   getSemanticHealth,
   getEmbeddingStats,
@@ -252,32 +250,28 @@ export default function AdminSemanticSearchPage() {
   const loading = healthLoading || statsLoading;
 
   return (
-    <AdminShell title="Semantic Search">
-      <PageShell
-        title="Semantic Search Admin"
-        subtitle={t('admin.adminSemanticSearch.manageEmbeddingGenerationMonitorSystem')}
-        icon={<Brain className="h-8 w-8 text-indigo-600" />}
-        loading={loading}
-        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-5xl"
-        actions={
-          <div className="flex items-center gap-2">
-            <Link
-              to="/catalog/search"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
-            >
-              <ArrowRight className="w-4 h-4" />
-              Go to Search UI
-            </Link>
-            <button
-              onClick={handleRefreshAll}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 text-earth-600 dark:text-earth-300 rounded-xl hover:border-earth-300 transition-colors"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Refresh
-            </button>
-          </div>
-        }
-      >
+    <AdminShell
+      title="Semantic Search"
+      loading={loading}
+      actions={
+        <div className="flex items-center gap-2">
+          <Link
+            to="/catalog/search"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
+          >
+            <ArrowRight className="w-4 h-4" />
+            Go to Search UI
+          </Link>
+          <button
+            onClick={handleRefreshAll}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 text-earth-600 dark:text-earth-300 rounded-xl hover:border-earth-300 transition-colors"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Refresh
+          </button>
+        </div>
+      }
+    >
         <div className="space-y-6">
 
           {/* System Health */}
@@ -873,7 +867,6 @@ export default function AdminSemanticSearchPage() {
             </Link>
           </div>
         </div>
-      </PageShell>
       <ConfirmDialog isOpen={confirmOpen} title={'Delete document?'} message={<>Delete <strong>{confirmTitle}</strong> and its embeddings?</>} confirmText="Delete" confirmVariant="danger" onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null); }} onCancel={() => { setConfirmOpen(false); setPendingAction(null); }} />
     </AdminShell>
   );

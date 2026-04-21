@@ -84,6 +84,7 @@ export default function StreamingReportsPage() {
   }
 
   return (
+    <AdminShell title="Collection Development Report">
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
       <div className="bg-white dark:bg-earth-800 border-b">
@@ -97,7 +98,7 @@ export default function StreamingReportsPage() {
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="px-3 py-2 border rounded-lg text-sm"
+                  className="px-3 py-2 border rounded-lg text-sm dark:bg-earth-800 dark:text-earth-100 dark:border-earth-600"
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -106,13 +107,13 @@ export default function StreamingReportsPage() {
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="px-3 py-2 border rounded-lg text-sm"
+                  className="px-3 py-2 border rounded-lg text-sm dark:bg-earth-800 dark:text-earth-100 dark:border-earth-600"
                 />
               </div>
               <button
                 onClick={fetchReport}
                 disabled={loading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+                className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange-dark disabled:opacity-50 flex items-center gap-2"
               >
                 {loading ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -139,7 +140,7 @@ export default function StreamingReportsPage() {
       <div className="max-w-7xl mx-auto px-4 py-6">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-blue-600" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
           </div>
         ) : report ? (
           <div className="space-y-6">
@@ -410,6 +411,7 @@ export default function StreamingReportsPage() {
         )}
       </div>
     </div>
+    </AdminShell>
   )
 }
 
@@ -432,8 +434,7 @@ function SummaryCard({
   }
 
   return (
-
-    <AdminShell title="Collection Development Report">    <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
+    <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
       <div className="flex items-center gap-4">
         <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${colors[color]}`}>
           <Icon className="w-6 h-6" />
@@ -444,7 +445,6 @@ function SummaryCard({
         </div>
       </div>
     </div>
-  </AdminShell>
   )
 }
 

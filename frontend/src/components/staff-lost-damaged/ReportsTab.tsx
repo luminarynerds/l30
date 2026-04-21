@@ -1,3 +1,4 @@
+import React from 'react'
 import {
   Loader2, DollarSign, Package, BarChart3, AlertTriangle,
 } from "lucide-react"
@@ -186,11 +187,11 @@ export function ReportsTab({
                     <td className="px-4 py-2 text-sm">{formatCurrency(patron.total_charges)}</td>
                     <td className="px-4 py-2">
                       <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
-                        patron.risk_score >= 80 ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400" :
-                        patron.risk_score >= 50 ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400" :
+                        patron.risk_score >= 8 ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400" :
+                        patron.risk_score >= 5 ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400" :
                         "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
                       }`}>
-                        {patron.risk_score}
+                        {patron.risk_score.toFixed(1)}
                       </span>
                     </td>
                   </tr>
