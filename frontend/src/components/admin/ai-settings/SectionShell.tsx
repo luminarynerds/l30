@@ -12,6 +12,7 @@ interface SectionShellProps {
   description: string
   tabs: Tab[]
   defaultTab?: string
+  backLabel?: string
   onBack: () => void
   children: (activeTab: string) => ReactNode
 }
@@ -21,6 +22,7 @@ export function SectionShell({
   description,
   tabs,
   defaultTab,
+  backLabel = 'Back to Dashboard',
   onBack,
   children,
 }: SectionShellProps) {
@@ -47,7 +49,7 @@ export function SectionShell({
         className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange mb-4 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 rounded-lg px-2 py-1 -ml-2"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-        Back to AI Dashboard
+        {backLabel}
       </button>
       <div className="mb-2">
         <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
