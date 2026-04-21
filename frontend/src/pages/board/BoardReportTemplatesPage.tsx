@@ -58,7 +58,7 @@ export default function BoardReportTemplatesPage() {
     try {
       setDeleting(pendingDeleteId);
       await api.delete(`${API_BASE}/board/reports/templates/${pendingDeleteId}`);
-      toast.success(t('toast.adminBanTracker.templateDeleted'));
+      toast.success(t('toast.boardReports.templateDeleted'));
       fetchTemplates();
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
@@ -92,7 +92,7 @@ export default function BoardReportTemplatesPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8 flex justify-between items-start">
-          <div></div>
+          <div><h1 className="text-2xl font-bold text-earth-900 dark:text-lsc-cream">Report Templates</h1></div>
           <button
             onClick={() => {
               setEditingId(null);
@@ -278,10 +278,10 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
 
       if (templateId) {
         await api.put(`${API_BASE}/board/reports/templates/${templateId}`, formData);
-        toast.success(t('toast.adminBanTracker.templateUpdated'));
+        toast.success(t('toast.boardReports.templateUpdated'));
       } else {
         await api.post(`${API_BASE}/board/reports/templates`, formData);
-        toast.success(t('toast.adminBanTracker.templateCreated'));
+        toast.success(t('toast.boardReports.templateCreated'));
       }
 
       onSuccess();

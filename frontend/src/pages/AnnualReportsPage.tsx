@@ -14,11 +14,7 @@ import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 
 const STATES = [
-  { code: 'CA', name: 'California' },
-  { code: 'TX', name: 'Texas' },
-  { code: 'NY', name: 'New York' },
-  { code: 'FL', name: 'Florida' },
-  { code: 'IL', name: 'Illinois' },
+  { code: 'OH', name: 'Ohio' },
 ]
 
 const currentYear = new Date().getFullYear()
@@ -50,12 +46,12 @@ export default function AnnualReportsPage(): React.ReactElement {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
-  const loadReports = async () => {
+  const loadReports = async (fiscalYear?: number, stateCode?: string) => {
     if (!token) return
 
     setIsLoading(true)
     try {
-      const data = await listAnnualReports(token, filterFiscalYear, filterStateCode)
+      const data = await listAnnualReports(token, fiscalYear ?? filterFiscalYear, stateCode ?? filterStateCode)
       setReports(data.reports || [])
     } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
@@ -98,28 +94,25 @@ export default function AnnualReportsPage(): React.ReactElement {
   }
 
   const handleFilterChange = () => {
-    loadReports()
+    loadReports(filterFiscalYear, filterStateCode)
   }
 
   return (
 
-    <AdminShell title="State Annual Reports" subtitle="Automated state annual report generation with pre-populated statistical data">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <FileText className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
-            </div>
-            <button
-              onClick={() => setShowGenerateModal(true)}
-              className="flex items-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition"
-            >
-              <Plus className="w-5 h-5" />
-              Generate Report
-            </button>
-          </div>
-        </div>
+    <AdminShell
+      title="State Annual Reports"
+      subtitle="Automated state annual report generation with pre-populated statistical data"
+      icon={<FileText className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />}
+      actions={
+        <button
+          onClick={() => setShowGenerateModal(true)}
+          className="flex items-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition"
+        >
+          <Plus className="w-5 h-5" />
+          Generate Report
+        </button>
+      }
+    >
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
@@ -226,9 +219,7 @@ export default function AnnualReportsPage(): React.ReactElement {
             </button>
           </div>
         )}
-      </div>
-
-      {/* Generate Report Modal */}
+        {/* Generate Report Modal */}
       {showGenerateModal && (
         <GenerateReportModal
           onClose={() => setShowGenerateModal(false)}
@@ -238,7 +229,6 @@ export default function AnnualReportsPage(): React.ReactElement {
           fiscalYears={FISCAL_YEARS}
         />
       )}
-    </div>
-  </AdminShell>
+    </AdminShell>
   )
 }

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Eye, Download, CheckCircle, AlertCircle } from 'lucide-react'
-import { AnnualReport } from '../../api/annual-reports-api'
+import toast from 'react-hot-toast'
+import { AnnualReport, exportAsExcel, downloadFile } from '../../api/annual-reports-api'
+import { useAuth } from '../../contexts/AuthContext'
 import ReportDetailsModal from './ReportDetailsModal'
 
 interface ReportsListProps {
@@ -20,8 +22,20 @@ export default function ReportsList({
   reports,
   onRefresh,
 }: ReportsListProps): React.ReactElement {
+  const { token } = useAuth()
   const [selectedReport, setSelectedReport] = useState<AnnualReport | null>(null)
   const [showDetailsModal, setShowDetailsModal] = useState(false)
+
+  const handleExport = async (report: AnnualReport) => {
+    if (!token) return
+    try {
+      const blob = await exportAsExcel(token, report.id)
+      downloadFile(blob, `Annual-Report-FY${report.fiscal_year}-${report.state_code}.xlsx`)
+      toast.success('Report exported')
+    } catch {
+      toast.error('Failed to export report')
+    }
+  }
 
   const handleViewDetails = (report: AnnualReport) => {
     setSelectedReport(report)
@@ -101,6 +115,7 @@ export default function ReportsList({
                       </button>
                       {report.status !== 'draft' && (
                         <button
+                          onClick={() => handleExport(report)}
                           className="inline-flex items-center gap-1 text-green-600 hover:text-green-800 dark:text-green-300 text-sm"
                           title="Download report"
                         >

@@ -67,7 +67,11 @@ export function LegalReportingTab({ formsTotal, clinicsTotal, providersTotal, gu
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{report.description}</p>
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-lsc-orange">{report.metric}</span>
-              <button className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-earth-50 flex items-center gap-1">
+              <button
+                disabled
+                title="Coming soon"
+                className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 cursor-not-allowed flex items-center gap-1"
+              >
                 <BarChart3 className="w-3 h-3" />
                 View Report
               </button>

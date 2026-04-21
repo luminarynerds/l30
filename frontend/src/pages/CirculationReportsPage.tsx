@@ -8,7 +8,7 @@ import {
   Filter, Calendar, User, Tag, CheckCircle
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { fetchAllCirculationReports } from "../api/reports-api"
+import { fetchAllCirculationReports, type DateRangeParams } from "../api/reports-api"
 import type {
   DailyStats,
   HoldStats,
@@ -122,7 +122,10 @@ export default function CirculationReportsPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const reports = await fetchAllCirculationReports(trendDays)
+      const dateRange: DateRangeParams = {}
+      if (appliedFilters.startDate) dateRange.start_date = appliedFilters.startDate
+      if (appliedFilters.endDate) dateRange.end_date = appliedFilters.endDate
+      const reports = await fetchAllCirculationReports(trendDays, Object.keys(dateRange).length > 0 ? dateRange : undefined)
       setDailyStats(reports.daily)
       setHoldStats(reports.holds)
       setFineStats(reports.fines)

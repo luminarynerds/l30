@@ -210,7 +210,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
         try {
           const progress = await getReportProgress(job.report_id)
           setAsyncState((prev) => prev.kind === 'running'
-            ? { ...prev, progress: progress.progress ?? 0, message: progress.message }
+            ? { ...prev, progress: progress.progress ?? 0, ...(progress.message !== undefined && { message: progress.message }) }
             : prev)
 
           if (progress.status === 'completed') {
@@ -282,7 +282,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
     else if (e.key === 'End') nextIdx = types.length - 1
     if (nextIdx >= 0) {
       e.preventDefault()
-      setParam({ type: types[nextIdx] })
+      setParam({ type: types[nextIdx] ?? null })
       radioRefs.current[nextIdx]?.focus()
     }
   }, [setParam])
@@ -577,7 +577,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
 
       {/* Report Data Display */}
       <div aria-live="polite">
-        {reportData && reportMeta && (
+        {reportData != null && reportMeta && (
           <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
             <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
               <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">

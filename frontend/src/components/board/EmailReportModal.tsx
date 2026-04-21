@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Send, X } from "lucide-react";
 import { API_BASE } from '@/api/types';
 import api from "../../api/api";
@@ -17,6 +17,14 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
   const [sending, setSending] = useState(false);
   const [emails, setEmails] = useState<string[]>([]);
   const [emailInput, setEmailInput] = useState("");
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   const addEmail = () => {
     const trimmed = emailInput.trim();
@@ -39,12 +47,8 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
     try {
       setSending(true);
       const response = await api.post(`${API_BASE}/board/reports/${reportId}/send-email`, emails);
-      if (response.success) {
-        toast.success(response.message);
-        onSuccess();
-      } else {
-        toast.error(response.message || t('toast.boardReports.failedToSendEmails'));
-      }
+      toast.success(response?.message || t('toast.boardReports.reportEmailSent'));
+      onSuccess();
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('boardReports.failedToSendReportEmail'));
@@ -54,15 +58,15 @@ export function EmailReportModal({ reportId, onClose, onSuccess }: EmailModalPro
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="email-report-title">
       <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+            <h2 id="email-report-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
               <Send className="w-5 h-5" />
               Email Report to Board
             </h2>
-            <button onClick={onClose} className="text-earth-600 hover:text-earth-600 dark:text-earth-200">
+            <button onClick={onClose} aria-label="Close" className="text-earth-600 hover:text-earth-900 dark:text-earth-200 dark:hover:text-earth-100">
               <X className="w-5 h-5" />
             </button>
           </div>

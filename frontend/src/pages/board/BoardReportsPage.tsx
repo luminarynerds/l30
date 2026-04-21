@@ -12,6 +12,7 @@ import {
   Archive,
 } from "lucide-react";
 import api from "../../api/api";
+import { getAccessToken } from "../../utils/tokenStore";
 import toast from "react-hot-toast";
 import { useTranslation} from '@/i18n'
 import type { BoardReport, ReportStats } from '../../components/board/BoardReportTypes'
@@ -68,6 +69,7 @@ export default function BoardReportsPage() {
       setPreviewData(response);
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
+      toast.error(t("boardReports.failedToLoadDashboard") || "Failed to load report data");
     } finally {
       setPreviewLoading(false);
     }
@@ -116,15 +118,21 @@ export default function BoardReportsPage() {
         ? `${API_BASE}/board/reports/${reportId}/powerpoint`
         : `${API_BASE}/board/reports/${reportId}/pdf`;
 
-      const response = await api.get(endpoint);
-      const url = window.URL.createObjectURL(new Blob([response]));
+      const token = getAccessToken();
+      const res = await fetch(endpoint, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error(`Download failed: ${res.status}`);
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
       link.setAttribute("download", `board_report_${reportId}.${format === "powerpoint" ? "pptx" : "pdf"}`);
       document.body.appendChild(link);
       link.click();
       link.parentNode?.removeChild(link);
-      toast.success(t('toast.boardReports.formatpowerpointpowerpointpdfDownloaded', { formatpowerpointPowerPointPDF: format === "powerpoint" ? "PowerPoint" : "PDF" }));
+      window.URL.revokeObjectURL(url);
+      toast.success(t('toast.boardReports.reportDownloaded'));
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
       toast.error(t('toast.boardReports.failedToDownloadFormat', { format: format }));
@@ -170,7 +178,14 @@ export default function BoardReportsPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div></div>
+          <div>
+            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+              Board Reports
+            </h1>
+            <p className="text-earth-600 dark:text-earth-200 mt-2">
+              Generate and manage reports for board meetings.
+            </p>
+          </div>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={generateMonthlyReport}
@@ -248,7 +263,7 @@ export default function BoardReportsPage() {
               </>
             ) : (
               <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg">
-                <BarChart3 className="w-12 h-12 text-earth-600 mx-auto mb-4" />
+                <BarChart3 className="w-12 h-12 text-earth-600 dark:text-earth-300 mx-auto mb-4" />
                 <p className="text-earth-600 dark:text-earth-300 mb-4">
                   Generate your first report to see the dashboard
                 </p>
@@ -403,9 +418,11 @@ export default function BoardReportsPage() {
                   >
                     Previous
                   </button>
-                  <span className="text-sm text-earth-600 dark:text-earth-300">
-                    Showing {skip + 1}-{Math.min(skip + limit, skip + reports.length)} reports
-                  </span>
+                  {reports.length > 0 && (
+                    <span className="text-sm text-earth-600 dark:text-earth-300">
+                      Showing {skip + 1}-{Math.min(skip + limit, skip + reports.length)} reports
+                    </span>
+                  )}
                   <button
                     onClick={() => setSkip(skip + limit)}
                     disabled={reports.length < limit}

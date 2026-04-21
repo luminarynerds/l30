@@ -12,7 +12,7 @@ import { fetchAllLostDamagedReports } from "../api/reports-api"
 import type {
   FinancialSummary,
   ChargesByType,
-  InventorySummary,
+  LostDamagedInventorySummary,
   LostByCategory,
   LostByLocation,
   MonthlyTrend,
@@ -38,7 +38,7 @@ export default function LostDamagedReportsPage(): React.ReactElement {
   const tooltipStyle = useChartTooltipStyle()
   const [financialSummary, setFinancialSummary] = useState<FinancialSummary | null>(null)
   const [chargesByType, setChargesByType] = useState<ChargesByType | null>(null)
-  const [inventorySummary, setInventorySummary] = useState<InventorySummary | null>(null)
+  const [inventorySummary, setInventorySummary] = useState<LostDamagedInventorySummary | null>(null)
   const [lostByCategory, setLostByCategory] = useState<LostByCategory[]>([])
   const [lostByLocation, setLostByLocation] = useState<LostByLocation[]>([])
   const [monthlyTrend, setMonthlyTrend] = useState<MonthlyTrend[]>([])

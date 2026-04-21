@@ -57,15 +57,17 @@ async def reports_index(
 
 @router.get("/circulation/daily")
 async def get_daily_stats(
+    start_date: date | None = Query(None, description="Start date (YYYY-MM-DD). Defaults to today."),
+    end_date: date | None = Query(None, description="End date (YYYY-MM-DD). Defaults to today."),
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
     """Get today's circulation statistics. Add ?format=csv|excel|pdf to download."""
 
-
-    today_start = datetime.combine(date.today(), datetime.min.time())
-    today_end = datetime.combine(date.today(), datetime.max.time())
+    report_date = start_date or date.today()
+    today_start = datetime.combine(report_date, datetime.min.time())
+    today_end = datetime.combine(end_date or report_date, datetime.max.time())
 
     # Checkouts today
     checkouts_result = await db.execute(
@@ -126,6 +128,66 @@ async def get_daily_stats(
             return export
 
     return data
+
+
+@router.get("/circulation/daily-details")
+@pii_filtered
+async def get_daily_details(
+    request: Request,
+    date_param: date = Query(..., alias="date", description="Date (YYYY-MM-DD)"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Get detailed checkout/return list for a single day."""
+    day_start = datetime.combine(date_param, datetime.min.time())
+    day_end = datetime.combine(date_param, datetime.max.time())
+
+    co_query = (
+        select(Checkout)
+        .where(Checkout.checked_out_at >= day_start, Checkout.checked_out_at <= day_end)
+        .options(selectinload(Checkout.user), selectinload(Checkout.item))
+    )
+    co_result = await db.execute(co_query)
+    co_rows = co_result.scalars().all()
+
+    checkouts = [
+        {
+            "checkout_id": c.id,
+            "item_title": c.item.title if c.item else None,
+            "item_author": c.item.author if c.item else None,
+            "patron_name": c.user.full_name if c.user else None,
+            "checked_out_at": c.checked_out_at.isoformat() if c.checked_out_at else None,
+        }
+        for c in co_rows
+    ]
+
+    ret_query = (
+        select(Checkout)
+        .where(Checkout.returned_at >= day_start, Checkout.returned_at <= day_end)
+        .options(selectinload(Checkout.user), selectinload(Checkout.item))
+    )
+    ret_result = await db.execute(ret_query)
+    ret_rows = ret_result.scalars().all()
+
+    returns = [
+        {
+            "checkout_id": c.id,
+            "item_title": c.item.title if c.item else None,
+            "item_author": c.item.author if c.item else None,
+            "patron_name": c.user.full_name if c.user else None,
+            "returned_at": c.returned_at.isoformat() if c.returned_at else None,
+        }
+        for c in ret_rows
+    ]
+
+    patron_ids = {c.user_id for c in co_rows} | {c.user_id for c in ret_rows}
+
+    return {
+        "date": date_param.isoformat(),
+        "checkouts": checkouts,
+        "returns": returns,
+        "patron_count": len(patron_ids),
+    }
 
 
 @router.get("/circulation/overdue")
@@ -289,6 +351,8 @@ async def get_overdue_items(
 async def get_popular_items(
     days: int = Query(30, ge=1, le=365),
     limit: int = Query(10, ge=1, le=50),
+    start_date: date | None = Query(None, description="Start date (YYYY-MM-DD). Overrides days."),
+    end_date: date | None = Query(None, description="End date (YYYY-MM-DD). Defaults to today."),
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
@@ -296,11 +360,19 @@ async def get_popular_items(
     """Get most popular items by checkout count"""
 
     async def _fetch_popular():
-        since = datetime.now(timezone.utc) - timedelta(days=days)
+        if start_date:
+            since = datetime.combine(start_date, datetime.min.time(), tzinfo=timezone.utc)
+        else:
+            since = datetime.now(timezone.utc) - timedelta(days=days)
+
+        until = datetime.combine(end_date, datetime.max.time(), tzinfo=timezone.utc) if end_date else None
+        conditions = [Checkout.checked_out_at >= since]
+        if until:
+            conditions.append(Checkout.checked_out_at <= until)
 
         query = (
             select(Checkout.item_id, func.count(Checkout.id).label("checkout_count"))
-            .where(Checkout.checked_out_at >= since)
+            .where(*conditions)
             .group_by(Checkout.item_id)
             .order_by(func.count(Checkout.id).desc())
             .limit(limit)
@@ -338,7 +410,7 @@ async def get_popular_items(
 
         return {"period_days": days, "items": items}
 
-    cache_key = make_cache_key("l30:report:popular", days=days, limit=limit)
+    cache_key = make_cache_key("l30:report:popular", days=days, limit=limit, start_date=str(start_date), end_date=str(end_date))
     data = await get_cached_with_lock(cache_key, _fetch_popular, ttl_seconds=CacheTTL.WARM)
 
     if format:
@@ -401,12 +473,16 @@ async def get_hold_stats(
 
 @router.get("/circulation/fines")
 async def get_fine_stats(
+    start_date: date | None = Query(None, description="Start date (YYYY-MM-DD). Defaults to first of month."),
+    end_date: date | None = Query(None, description="End date (YYYY-MM-DD). Defaults to today."),
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
     """Get fine collection statistics. Add ?format=csv|excel|pdf to download."""
 
+    period_start = datetime.combine(start_date, datetime.min.time()) if start_date else datetime.combine(date.today().replace(day=1), datetime.min.time())
+    period_end = datetime.combine(end_date, datetime.max.time()) if end_date else None
 
     # Outstanding fines
     outstanding_result = await db.execute(
@@ -414,23 +490,24 @@ async def get_fine_stats(
     )
     outstanding = outstanding_result.scalar() or Decimal("0.00")
 
-    # Paid this month
-    first_of_month = date.today().replace(day=1)
-    paid_result = await db.execute(
-        select(func.sum(Fine.amount)).where(
-            Fine.status == FineStatus.paid,
-            Fine.paid_at >= datetime.combine(first_of_month, datetime.min.time()),
-        )
+    # Paid in period
+    paid_q = select(func.sum(Fine.amount)).where(
+        Fine.status == FineStatus.paid,
+        Fine.paid_at >= period_start,
     )
+    if period_end:
+        paid_q = paid_q.where(Fine.paid_at <= period_end)
+    paid_result = await db.execute(paid_q)
     paid_this_month = paid_result.scalar() or Decimal("0.00")
 
-    # Waived this month
-    waived_result = await db.execute(
-        select(func.sum(Fine.amount)).where(
-            Fine.status == FineStatus.waived,
-            Fine.waived_at >= datetime.combine(first_of_month, datetime.min.time()),
-        )
+    # Waived in period
+    waived_q = select(func.sum(Fine.amount)).where(
+        Fine.status == FineStatus.waived,
+        Fine.waived_at >= period_start,
     )
+    if period_end:
+        waived_q = waived_q.where(Fine.waived_at <= period_end)
+    waived_result = await db.execute(waived_q)
     waived_this_month = waived_result.scalar() or Decimal("0.00")
 
     # Count of patrons with fines
@@ -459,14 +536,16 @@ async def get_fine_stats(
 @router.get("/circulation/trends")
 async def get_circulation_trends(
     days: int = Query(30, ge=7, le=365),
+    start_date: date | None = Query(None, description="Start date (YYYY-MM-DD). Overrides days."),
+    end_date: date | None = Query(None, description="End date (YYYY-MM-DD). Defaults to today."),
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
     """Get daily checkout trends. Add ?format=csv|excel|pdf to download."""
 
-
-    since = date.today() - timedelta(days=days)
+    since = start_date if start_date else date.today() - timedelta(days=days)
+    until = end_date or date.today()
 
     # Get checkouts by day
     query = (
@@ -474,7 +553,7 @@ async def get_circulation_trends(
             func.date(Checkout.checked_out_at).label("day"),
             func.count(Checkout.id).label("count"),
         )
-        .where(func.date(Checkout.checked_out_at) >= since)
+        .where(func.date(Checkout.checked_out_at) >= since, func.date(Checkout.checked_out_at) <= until)
         .group_by(func.date(Checkout.checked_out_at))
         .order_by(func.date(Checkout.checked_out_at))
     )

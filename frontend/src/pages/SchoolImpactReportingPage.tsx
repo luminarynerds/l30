@@ -5,6 +5,7 @@ import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Cart
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types'
 import { AdminShell } from '../components/shells/AdminShell'
+import { useAuth } from '../contexts/AuthContext'
 
 function useDarkMode() {
   const [isDark, setIsDark] = useState(() =>
@@ -71,6 +72,7 @@ interface ComparisonMetrics {
 
 export default function SchoolImpactReportingPage() {
   const { t } = useTranslation()
+  const { token } = useAuth()
   const isDark = useDarkMode()
   const [loading, setLoading] = useState(true)
   const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
@@ -94,7 +96,9 @@ export default function SchoolImpactReportingPage() {
 
   const fetchSchools = async () => {
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/schools`)
+      const response = await fetch(`${API_BASE}/school-partnerships/schools`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
       if (response.ok) {
         const data = await response.json()
         setSchools(data.schools || [])
@@ -112,7 +116,9 @@ export default function SchoolImpactReportingPage() {
     if (!selectedSchoolId) return
     setLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/reports/school-program-impact/${selectedSchoolId}`)
+      const response = await fetch(`${API_BASE}/school-partnerships/reports/school-program-impact/${selectedSchoolId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
       if (response.ok) {
         const data = await response.json()
         setImpactData(data)
@@ -128,7 +134,9 @@ export default function SchoolImpactReportingPage() {
   const fetchComparisonReport = async () => {
     setLoading(true)
     try {
-      const response = await fetch(`${API_BASE}/school-partnerships/reports/school-comparison`)
+      const response = await fetch(`${API_BASE}/school-partnerships/reports/school-comparison`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
       if (response.ok) {
         const data = await response.json()
         setComparisonData(data)
@@ -146,7 +154,9 @@ export default function SchoolImpactReportingPage() {
     if (!selectedSchoolId) return
     try {
       const endpoint = `${API_BASE}/school-partnerships/reports/school-program-impact/${selectedSchoolId}/export?format=${exportFormat}`
-      const response = await fetch(endpoint)
+      const response = await fetch(endpoint, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
       if (response.ok) {
         const blob = await response.blob()
         const url = window.URL.createObjectURL(blob)
@@ -167,42 +177,40 @@ export default function SchoolImpactReportingPage() {
 
   if (view === 'comparison') {
     return (
-      <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
-        <div className="max-w-6xl mx-auto">
-          <button
-            onClick={() => setView('detail')}
-            className="mb-6 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition"
-          >
-            ← Back to Detail View
-          </button>
+      <AdminShell title="School Comparison Report">
+        <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
+          <div className="max-w-6xl mx-auto">
+            <button
+              onClick={() => setView('detail')}
+              className="mb-6 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition"
+            >
+              Back to Detail View
+            </button>
 
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
-            <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-8">
-              School Comparison Report
-            </h1>
-
-            {loading ? (
-              <div className="text-center py-12">
-                <p className="text-earth-600 dark:text-earth-300">Loading comparison data...</p>
-              </div>
-            ) : comparisonData ? (
-              <div>
-                <ResponsiveContainer width="100%" height={400}>
-                  <BarChart data={comparisonData.schools}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#3D3B38' : '#ECEAE8'} />
-                    <XAxis dataKey="schoolName" tick={{ fill: isDark ? '#D5D3D0' : '#5D5B57' }} />
-                    <YAxis tick={{ fill: isDark ? '#D5D3D0' : '#5D5B57' }} />
-                    <Tooltip contentStyle={{ backgroundColor: isDark ? '#2F2E2C' : '#FFFFFF', border: `1px solid ${isDark ? '#3D3B38' : '#ECEAE8'}`, color: isDark ? '#D5D3D0' : '#2D2D2A' }} />
-                    <Legend wrapperStyle={{ color: isDark ? '#D5D3D0' : '#5D5B57' }} />
-                    <Bar dataKey="readingMinutes" fill="#8B7355" name="Reading Minutes" />
-                    <Bar dataKey="booksRead" fill="#D4A574" name="Books Read" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : null}
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+              {loading ? (
+                <div className="text-center py-12">
+                  <p className="text-earth-600 dark:text-earth-300">Loading comparison data...</p>
+                </div>
+              ) : comparisonData ? (
+                <div>
+                  <ResponsiveContainer width="100%" height={400}>
+                    <BarChart data={comparisonData.schools}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#3D3B38' : '#ECEAE8'} />
+                      <XAxis dataKey="schoolName" tick={{ fill: isDark ? '#D5D3D0' : '#5D5B57' }} />
+                      <YAxis tick={{ fill: isDark ? '#D5D3D0' : '#5D5B57' }} />
+                      <Tooltip contentStyle={{ backgroundColor: isDark ? '#2F2E2C' : '#FFFFFF', border: `1px solid ${isDark ? '#3D3B38' : '#ECEAE8'}`, color: isDark ? '#D5D3D0' : '#2D2D2A' }} />
+                      <Legend wrapperStyle={{ color: isDark ? '#D5D3D0' : '#5D5B57' }} />
+                      <Bar dataKey="readingMinutes" fill="#8B7355" name="Reading Minutes" />
+                      <Bar dataKey="booksRead" fill="#D4A574" name="Books Read" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
-      </div>
+      </AdminShell>
     )
   }
 

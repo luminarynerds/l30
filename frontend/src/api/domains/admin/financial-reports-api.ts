@@ -1,4 +1,5 @@
 import { fetchApi } from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 
 /**
  * Financial Reports API Service
@@ -100,15 +101,9 @@ export async function getRevenueSummary(
   if (endDate) params.append('end_date', endDate)
   params.append('use_cache', useCache.toString())
 
-  const response = await fetchApi<Response>(`/financial/reports/revenue-summary?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  return fetchApi<RevenueSummary>(`/financial/reports/revenue-summary?${params}`, {
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch revenue summary: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 /**
@@ -128,15 +123,9 @@ export async function getFineTrends(
   params.append('days', days.toString())
   params.append('use_cache', useCache.toString())
 
-  const response = await fetchApi<Response>(`/financial/reports/fine-trends?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  return fetchApi<FineTrends>(`/financial/reports/fine-trends?${params}`, {
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch fine trends: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 /**
@@ -159,15 +148,9 @@ export async function getPaymentMethods(
   if (endDate) params.append('end_date', endDate)
   params.append('use_cache', useCache.toString())
 
-  const response = await fetchApi<Response>(`/financial/reports/payment-methods?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  return fetchApi<PaymentMethods>(`/financial/reports/payment-methods?${params}`, {
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch payment methods: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 /**
@@ -193,15 +176,9 @@ export async function getWaivedFines(
   params.append('limit', limit.toString())
   params.append('offset', offset.toString())
 
-  const response = await fetchApi<Response>(`/financial/reports/waived-fines?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  return fetchApi<WaivedFines>(`/financial/reports/waived-fines?${params}`, {
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch waived fines: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 /**
@@ -224,15 +201,9 @@ export async function getOutstandingBalances(
   params.append('limit', limit.toString())
   params.append('offset', offset.toString())
 
-  const response = await fetchApi<Response>(`/financial/reports/outstanding-balances?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  return fetchApi<OutstandingBalances>(`/financial/reports/outstanding-balances?${params}`, {
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch outstanding balances: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 /**
@@ -252,15 +223,9 @@ export async function getBudgetVsActual(
   if (year) params.append('year', year.toString())
   params.append('use_cache', useCache.toString())
 
-  const response = await fetchApi<Response>(`/financial/reports/budget-vs-actual?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  return fetchApi<BudgetVsActual>(`/financial/reports/budget-vs-actual?${params}`, {
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch budget vs actual: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 /**
@@ -285,8 +250,8 @@ export async function exportReport(
   if (startDate) params.append('start_date', startDate)
   if (endDate) params.append('end_date', endDate)
 
-  const response = await fetchApi<Response>(
-    `/financial/reports/export/${reportType}?${params}`,
+  const response = await fetch(
+    `${API_BASE}/financial/reports/export/${reportType}?${params}`,
     {
       headers: { Authorization: `Bearer ${token}` },
     }
@@ -414,15 +379,9 @@ export interface FinancialHealth {
 export async function getBoardDashboardSummary(
   token: string
 ): Promise<BoardDashboardSummary> {
-  const response = await fetchApi<Response>('/financial/board/dashboard-summary', {
-    headers: { Authorization: `Bearer ${token}` },
+  return fetchApi<BoardDashboardSummary>('/financial/board/dashboard-summary', {
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch dashboard summary: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 /**
@@ -432,15 +391,9 @@ export async function getBoardDashboardSummary(
  * @returns Fund balances and allocations
  */
 export async function getBoardFunds(token: string): Promise<FundOverview> {
-  const response = await fetchApi<Response>('/financial/board/funds', {
-    headers: { Authorization: `Bearer ${token}` },
+  return fetchApi<FundOverview>('/financial/board/funds', {
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch board funds: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 /**
@@ -457,15 +410,9 @@ export async function getAcquisitionSpending(
   const params = new URLSearchParams()
   if (year) params.append('year', year.toString())
 
-  const response = await fetchApi<Response>(`/financial/board/acquisition-spending?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  return fetchApi<AcquisitionSpending>(`/financial/board/acquisition-spending?${params}`, {
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch acquisition spending: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 /**
@@ -475,15 +422,9 @@ export async function getAcquisitionSpending(
  * @returns Financial health indicators
  */
 export async function getFinancialHealth(token: string): Promise<FinancialHealth> {
-  const response = await fetchApi<Response>('/financial/board/financial-health', {
-    headers: { Authorization: `Bearer ${token}` },
+  return fetchApi<FinancialHealth>('/financial/board/financial-health', {
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch financial health: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 // ==================== Monthly Reports Functions ====================
@@ -520,16 +461,10 @@ export async function generateMonthlyReport(
   params.append('year', year.toString())
   params.append('month', month.toString())
 
-  const response = await fetchApi<Response>(`/financial/board/reports/monthly/generate?${params}`, {
+  return fetchApi<MonthlyReportGeneration>(`/financial/board/reports/monthly/generate?${params}`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to generate monthly report: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 /**
@@ -552,15 +487,9 @@ export async function listMonthlyReports(
   params.append('limit', limit.toString())
   params.append('offset', offset.toString())
 
-  const response = await fetchApi<Response>(`/financial/board/reports/monthly?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  return fetchApi<MonthlyReportList>(`/financial/board/reports/monthly?${params}`, {
+    token,
   })
-
-  if (!response.ok) {
-    throw new Error(`Failed to list monthly reports: ${response.statusText}`)
-  }
-
-  return response.json()
 }
 
 /**
@@ -579,8 +508,8 @@ export async function downloadMonthlyReport(
   const params = new URLSearchParams()
   params.append('format', format)
 
-  const response = await fetchApi<Response>(
-    `/financial/board/reports/monthly/${reportId}/download?${params}`,
+  const response = await fetch(
+    `${API_BASE}/financial/board/reports/monthly/${reportId}/download?${params}`,
     {
       headers: { Authorization: `Bearer ${token}` },
     }
