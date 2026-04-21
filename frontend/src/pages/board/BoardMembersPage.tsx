@@ -82,21 +82,17 @@ export default function BoardMembersPage() {
     };
     const fetchCommitteeLinks = async () => {
       try {
-        const committees: CommitteeSummary[] = await api.get(`${API_BASE}/board/committees`);
+        const committees: Array<{ id: number; name: string; members: CommitteeMemberLink[] }> =
+          await api.get(`${API_BASE}/board/committees/with-members`);
         const map: Record<number, CommitteeSummary[]> = {};
-        await Promise.all(
-          committees.map(async (c) => {
-            try {
-              const members: CommitteeMemberLink[] = await api.get(`${API_BASE}/board/committees/${c.id}/members`);
-              for (const m of members) {
-                if (m.is_active) {
-                  if (!map[m.board_member_id]) map[m.board_member_id] = [];
-                  map[m.board_member_id]!.push({ id: c.id, name: c.name });
-                }
-              }
-            } catch { /* skip committees that fail */ }
-          })
-        );
+        for (const c of committees) {
+          for (const m of c.members) {
+            if (m.is_active) {
+              if (!map[m.board_member_id]) map[m.board_member_id] = [];
+              map[m.board_member_id]!.push({ id: c.id, name: c.name });
+            }
+          }
+        }
         setMemberCommittees(map);
       } catch { /* non-critical, silently fail */ }
     };

@@ -13,7 +13,7 @@ from ....core.shortcuts import get_or_404
 from ....models.board import Committee, CommitteeMember, BoardMember, BoardMeeting, BoardDocument
 from ....models.user import User, UserRole
 from ....schemas.board import (
-    CommitteeCreate, CommitteeUpdate, CommitteeResponse,
+    CommitteeCreate, CommitteeUpdate, CommitteeResponse, CommitteeWithMembersResponse, CommitteeMemberNested,
     CommitteeMemberCreate, CommitteeMemberUpdate, CommitteeMemberRemove, CommitteeMemberResponse,
 )
 from ..auth import get_current_user
@@ -43,6 +43,46 @@ async def get_committees(
 
     result = await db.execute(query)
     return result.scalars().all()
+
+
+
+@router.get("/with-members", response_model=List[CommitteeWithMembersResponse])
+async def get_committees_with_members(
+    include_inactive: bool = Query(False, description="Include inactive/dissolved committees"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all committees with their members eagerly loaded (single query)."""
+    query = select(Committee).where(Committee.is_public == True)
+
+    if not include_inactive:
+        query = query.where(Committee.status == "active")
+
+    query = query.options(
+        selectinload(Committee.members).selectinload(CommitteeMember.board_member)
+    ).order_by(Committee.name)
+
+    result = await db.execute(query)
+    committees = result.scalars().all()
+
+    response = []
+    for committee in committees:
+        members_nested = [
+            CommitteeMemberNested(
+                id=cm.id,
+                board_member_id=cm.board_member_id,
+                board_member_name=cm.board_member.full_name,
+                board_member_position=cm.board_member.position or "member",
+                role=cm.role,
+                is_active=cm.is_active,
+            )
+            for cm in committee.members
+            if cm.board_member is not None
+        ]
+        committee_dict = CommitteeResponse.model_validate(committee).model_dump()
+        committee_dict["members"] = members_nested
+        response.append(committee_dict)
+
+    return response
 
 
 @router.get("/{committee_id}", response_model=CommitteeResponse)

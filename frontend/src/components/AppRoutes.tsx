@@ -58,12 +58,12 @@ export default function AppRoutes(): React.ReactElement {
             <Route element={<Layout staffShell />}>
               <Route path="staff/*" element={<StaffRoutes />} />
               <Route path="admin/*" element={<AdminRedirect />} />
+              <Route path="board/*" element={<RequireFeature feature="board_features_enabled"><BoardRoutes /></RequireFeature>} />
               {publicStaffShellRoutes}
             </Route>
 
             {/* Patron shell: site header, footer, breadcrumbs, mobile bottom nav. */}
             <Route element={<Layout />}>
-              <Route path="board/*" element={<RequireFeature feature="board_features_enabled"><BoardRoutes /></RequireFeature>} />
               <Route path="indie/*" element={<RequireFeature feature="indie_platform_enabled"><IndieRoutes /></RequireFeature>} />
               <Route path="learn/*" element={<RequireFeature feature="learning_platform_enabled"><LearnRoutes /></RequireFeature>} />
 
