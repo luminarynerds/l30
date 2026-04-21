@@ -4,6 +4,8 @@
 **Status:** Draft
 **Scope:** Migrate L30's standalone indie ebook system to use MetisLib as the single backend for indie authors, ebooks, lending, and payouts.
 
+**Important:** All existing L30 indie data is test/seed data, not real author accounts or live borrows. No migration of existing records is needed -- just delete the local data and point everything at MetisLib.
+
 ## Context
 
 L30 currently runs two parallel indie ebook systems:
@@ -27,29 +29,13 @@ Both systems have their own `IndieAuthor`, `IndieEbook`, `IndieEbookBorrow` tabl
 
 ## What Changes
 
-### 1. Data Migration (L30 -> MetisLib)
+### 1. Data Cleanup (L30)
 
-Migrate L30's 19 indie authors and 32 ebooks into MetisLib's database.
+All 19 authors and 32 ebooks in L30 are test/seed data. No migration needed.
 
-**Authors:**
-- L30 `IndieAuthor` maps to MetisLib `IndieAuthor`
-- Fields that map directly: `pen_name` -> `display_name`/`pen_name`, `bio`, `profile_image_url`, `verification_status`, `stripe_account_id`
-- L30 authors are tied to `user_id` (L30 patron accounts). MetisLib authors have their own `email`/`password_hash`. Migration must create MetisLib author accounts using the email from L30's `User` table.
-- Skip authors with `verification_status` != VERIFIED (don't migrate unfinished applications)
-
-**Ebooks:**
-- L30 `IndieEbook` maps to MetisLib `IndieEbook`
-- Fields that map: `title`, `description`, `genre`, `cover_url`, `isbn`, `language`, `word_count`, `content_rating`, `content_warnings`, `subjects`, `file_format`, `lending_enabled`, `total_copies`, `borrow_duration_days`
-- Only migrate ebooks with `submission_status` = APPROVED
-- Ebook files: L30 stores files locally. These need to be copied/uploaded to MetisLib's storage.
-- After migration, update L30's `IndieEbook.metislib_ebook_id` with the new MetisLib ID (for reference during transition)
-
-**What NOT to migrate:**
-- Borrow history (no active borrows to preserve)
-- Royalty/payout history (reset -- this is a demo system)
-- MARC cataloging data (can be re-cataloged in MetisLib)
-- Draft/declined submissions
-- Author applications and review call history
+- Drop all rows from L30's indie tables (`indie_authors`, `indie_ebooks`, `indie_ebook_borrows`, `indie_ebook_waitlist`, `indie_ebook_versions`, `royalty_transactions`, `author_balances`, `author_payout_history`, `author_payout_settings`)
+- Drop the tables themselves in a follow-up Alembic migration after confirming everything works
+- Ensure L30's `EbookFeatured` and `EbookCollectionItem` tables reference MetisLib ebook IDs (they may currently reference local IDs -- update or clear them)
 
 ### 2. L30 Frontend Changes
 
@@ -108,23 +94,16 @@ Migrate L30's 19 indie authors and 32 ebooks into MetisLib's database.
 - Ensure L30 has appropriate `LibraryIndieLicense` records for the migrated ebooks (so L30 can lend them)
 - Verify the API endpoints L30's proxy layer calls all work correctly with real data
 
-### 5. Database Migration
+### 5. Database Cleanup
 
-**Migration script (run on MetisLib):**
-1. Read verified authors from L30's database
-2. Create corresponding `IndieAuthor` records in MetisLib
-3. Read approved ebooks from L30's database
-4. Create corresponding `IndieEbook` records in MetisLib (status=APPROVED)
-5. Copy ebook files to MetisLib storage
-6. Create `LibraryIndieLicense` records for L30 (library_id=1) for each migrated ebook
+**L30:**
+1. Truncate all local indie tables (test data only)
+2. Clear or update `EbookFeatured`/`EbookCollectionItem` to reference MetisLib ebook IDs
+3. Alembic migration to drop local indie tables after confirming everything works
 
-**Migration script (run on L30):**
-1. Update `IndieEbook.metislib_ebook_id` with new MetisLib IDs
-2. Update `EbookFeatured` and `EbookCollectionItem` to reference MetisLib IDs
-
-**Alembic migration (L30):**
-- Don't drop tables immediately. Mark them as deprecated.
-- Drop in a follow-up migration after confirming everything works.
+**MetisLib:**
+1. Verify L30 exists as library_id=1 with valid API key
+2. Ensure `LibraryIndieLicense` records exist for ebooks L30 wants to lend (or create a default "lend all approved" policy)
 
 ## What Stays the Same
 
@@ -138,17 +117,14 @@ Migrate L30's 19 indie authors and 32 ebooks into MetisLib's database.
 
 | Risk | Mitigation |
 |------|------------|
-| MetisLib API down = L30 indie catalog down | Both on same server, coupled anyway. Add circuit breaker (already exists in client). |
-| Author data loss during migration | Run migration script with dry-run first. Verify counts match. |
-| Ebook files not transferred | Verify file hashes match after copy. |
+| MetisLib API down = L30 indie catalog down | Both on same server, coupled anyway. Circuit breaker already exists in client. |
 | Frontend pages still reference local API | Grep for `/indie/` API calls, ensure all point to proxy layer. |
 | Existing bookmarks/links to L30 author pages break | Redirects handle this. |
 
 ## Success Criteria
 
-- All 19 L30 verified authors exist in MetisLib with correct profiles
-- All approved L30 ebooks are borrowable through MetisLib
-- L30 patron can browse, borrow, and return indie ebooks via l30.org
+- L30 patron can browse, borrow, and return indie ebooks via l30.org using MetisLib backend
 - Author portal pages redirect to metislib.org
 - No references to local `IndieAuthor`/`IndieEbook` tables in active L30 code
-- L30's featured collections still render correctly with MetisLib ebook data
+- L30's featured collections render correctly with MetisLib ebook data
+- Local indie tables are empty/dropped
