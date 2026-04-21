@@ -78,7 +78,7 @@ async def register(
     await db.commit()
     await db.refresh(user)
     # Set explicitly to avoid lazy-load MissingGreenlet error in async serialization
-    user.indie_author = None
+
 
     # Auto-detect residency if zip code is available
     if user.zip_code:

@@ -5,7 +5,6 @@ from typing import Optional
 from fastapi import Depends, HTTPException, Response, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
-from sqlalchemy.orm import joinedload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.cache_strategies import CacheTTL
@@ -215,7 +214,7 @@ async def get_current_user(
         )
         raise credentials_exception
 
-    result = await db.execute(select(User).where(User.id == int(user_id)).options(joinedload(User.indie_author)))
+    result = await db.execute(select(User).where(User.id == int(user_id)))
     user = result.scalar_one_or_none()
 
     if user is None or not user.is_active:

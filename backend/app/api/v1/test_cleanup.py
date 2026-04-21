@@ -16,7 +16,6 @@ from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, Hold
 from ...models.event import Event
 from ...models.event_registration import EventRegistration
-from ...models.indie_author import IndieAuthor, IndieEbook
 from ...models.review import Review
 from .dependencies import require_staff
 
@@ -92,17 +91,9 @@ async def cleanup_test_data(
         )
         deleted["checkouts"] = result.rowcount
 
-    # 7. Delete indie ebooks with test prefix
     result = await db.execute(
-        delete(IndieEbook).where(IndieEbook.title.startswith(prefix))
-    )
-    deleted["indie_ebooks"] = result.rowcount
 
-    # 8. Delete indie author profiles with test prefix
     result = await db.execute(
-        delete(IndieAuthor).where(IndieAuthor.pen_name.startswith(prefix))
-    )
-    deleted["indie_authors"] = result.rowcount
 
     # 9. Delete test events
     if event_ids:

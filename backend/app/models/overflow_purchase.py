@@ -67,4 +67,3 @@ class OverflowPurchase(Base):
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id])
-    royalty_transaction = relationship("RoyaltyTransaction", foreign_keys=[royalty_transaction_id])

@@ -277,7 +277,6 @@ def _build_default_pipeline() -> CacheWarmingPipeline:
     pipeline.register("search_suggestions", lambda: _warm_catalog_search_suggestions(), WarmingPriority.NORMAL)
 
     # LOW - optional/slow
-    pipeline.register("recommendations", lambda: _warm_recommendation_service(), WarmingPriority.LOW)
 
     return pipeline
 
@@ -450,70 +449,6 @@ async def _warm_system_settings() -> CacheWarmingResult:
             error=str(e),
         )
 
-
-async def _warm_recommendation_service() -> CacheWarmingResult:
-    """Pre-warm the recommendation service cache with popular ebooks."""
-    start = time.perf_counter()
-    try:
-        from ..services.recommendation_service import get_recommendation_service
-        from ..models.indie_author import IndieEbook, EbookSubmissionStatus
-
-        service = get_recommendation_service()
-
-        async with AsyncSessionLocal() as session:
-            # Get top 10 most borrowed approved ebooks
-            stmt = (
-                select(IndieEbook.id)
-                .where(
-                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
-                    IndieEbook.total_borrows > 0,
-                )
-                .order_by(IndieEbook.total_borrows.desc())
-                .limit(10)
-            )
-            result = await session.execute(stmt)
-            top_ebook_ids = [row[0] for row in result.all()]
-
-            # Pre-warm recommendations for top ebooks using asyncio.gather
-            # for parallel execution instead of sequential loop
-            import asyncio
-
-            async def _warm_single(eid: int) -> bool:
-                try:
-                    await service.get_recommendations_for_ebook(
-                        ebook_id=eid,
-                        db=session,
-                        limit=5,
-                        use_cache=True,
-                    )
-                    return True
-                except Exception as inner_e:
-                    logger.debug(f"Could not warm recommendations for ebook {eid}: {inner_e}")
-                    return False
-
-            results = await asyncio.gather(
-                *[_warm_single(eid) for eid in top_ebook_ids],
-                return_exceptions=True,
-            )
-            warmed_count = sum(1 for r in results if r is True)
-
-        duration = (time.perf_counter() - start) * 1000
-        logger.info(f"Warmed recommendations for {warmed_count} ebooks in {duration:.2f}ms")
-        return CacheWarmingResult(
-            cache_name="recommendations",
-            success=True,
-            items_cached=warmed_count,
-            duration_ms=duration,
-        )
-    except Exception as e:
-        duration = (time.perf_counter() - start) * 1000
-        logger.warning(f"Recommendation warming failed: {e}")
-        return CacheWarmingResult(
-            cache_name="recommendations",
-            success=False,
-            duration_ms=duration,
-            error=str(e),
-        )
 
 
 async def _warm_branding_config() -> CacheWarmingResult:

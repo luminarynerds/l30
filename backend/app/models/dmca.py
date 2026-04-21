@@ -44,7 +44,6 @@ class DmcaNotice(Base):
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime(timezone=True), onupdate=lambda: datetime.now(timezone.utc))
 
-    ebook = relationship("IndieEbook", backref="dmca_notices")
     reviewed_by = relationship("User", foreign_keys=[reviewed_by_id])
     counter_notices = relationship("DmcaCounterNotice", back_populates="notice")
     audit_logs = relationship("DmcaAuditLog", back_populates="notice")
@@ -71,7 +70,6 @@ class DmcaCounterNotice(Base):
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     notice = relationship("DmcaNotice", back_populates="counter_notices")
-    author = relationship("IndieAuthor", backref="dmca_counter_notices")
 
 
 class DmcaStrike(Base):
@@ -84,7 +82,6 @@ class DmcaStrike(Base):
     reason = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
-    author = relationship("IndieAuthor", backref="dmca_strikes")
     notice = relationship("DmcaNotice")
 
 

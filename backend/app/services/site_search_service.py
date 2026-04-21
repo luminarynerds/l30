@@ -13,7 +13,6 @@ from ..core.config import get_settings
 from ..models.announcements import Announcement, AnnouncementStatus
 from ..models.catalog import CatalogItem, CatalogingStatus
 from ..models.event import Event
-from ..models.indie_author import IndieAuthor, AuthorVerificationStatus, IndieEbook, EbookSubmissionStatus
 from ..services.organization_features_service import OrganizationFeaturesService
 
 logger = logging.getLogger(__name__)
@@ -130,11 +129,6 @@ class SiteSearchService:
 
         catalog_results = await self._search_catalog(search_term, query, limit=per_page * 2)
         ebook_results = await self._search_ebooks(query, limit=per_page)
-        indie_author_results: list[SiteSearchResult] = []
-        indie_ebook_results: list[SiteSearchResult] = []
-        if await OrganizationFeaturesService.is_feature_enabled(self.db, "indie_platform_enabled"):
-            indie_author_results = await self._search_indie_authors(search_term, query, limit=per_page)
-            indie_ebook_results = await self._search_indie_ebooks(search_term, query, limit=per_page)
 
         events_results: list[SiteSearchResult] = []
         if await OrganizationFeaturesService.is_feature_enabled(self.db, "events_enabled"):
@@ -146,8 +140,6 @@ class SiteSearchService:
         merged = [
             *catalog_results,
             *ebook_results,
-            *indie_author_results,
-            *indie_ebook_results,
             *events_results,
             *announcement_results,
             *page_results,
@@ -276,72 +268,6 @@ class SiteSearchService:
                     snippet=_truncate(snippet),
                     url=f"/ebooks/{item.get('id')}",
                     score=0.75 + _score_text(query, title, desc),
-                    source="ebooks",
-                )
-            )
-        return results
-
-    async def _search_indie_authors(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
-        stmt = (
-            select(IndieAuthor.id, IndieAuthor.pen_name, IndieAuthor.bio)
-            .where(
-                and_(
-                    IndieAuthor.verification_status == AuthorVerificationStatus.VERIFIED,
-                    or_(
-                        IndieAuthor.pen_name.ilike(search_term),
-                        IndieAuthor.bio.ilike(search_term),
-                    )
-                )
-            )
-            .order_by(IndieAuthor.pen_name.asc())
-            .limit(limit)
-        )
-        rows = (await self.db.execute(stmt)).all()
-        results: list[SiteSearchResult] = []
-        for row in rows:
-            slug = re.sub(r'[^a-z0-9]+', '-', (row.pen_name or '').lower()).strip('-')[:50]
-            results.append(
-                SiteSearchResult(
-                    id=f"indie_author:{row.id}",
-                    entity_type="indie_author",
-                    title=row.pen_name,
-                    snippet=_truncate(row.bio),
-                    url=f"/indie/author/{slug}-{row.id}",
-                    score=0.85 + _score_text(query, row.pen_name, row.bio),
-                    source="indie_authors",
-                )
-            )
-        return results
-
-    async def _search_indie_ebooks(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
-        stmt = (
-            select(IndieEbook.id, IndieEbook.title, IndieEbook.description, IndieAuthor.pen_name)
-            .join(IndieAuthor, IndieEbook.author_id == IndieAuthor.id)
-            .where(
-                and_(
-                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
-                    or_(
-                        IndieEbook.title.ilike(search_term),
-                        IndieEbook.description.ilike(search_term),
-                        IndieAuthor.pen_name.ilike(search_term),
-                    )
-                )
-            )
-            .order_by(IndieEbook.title.asc())
-            .limit(limit)
-        )
-        rows = (await self.db.execute(stmt)).all()
-        results: list[SiteSearchResult] = []
-        for row in rows:
-            slug = re.sub(r'[^a-z0-9]+', '-', (row.title or '').lower()).strip('-')[:50]
-            results.append(
-                SiteSearchResult(
-                    id=f"indie_ebook:{row.id}",
-                    entity_type="ebook",
-                    title=row.title,
-                    snippet=_truncate(row.description),
-                    url=f"/indie/book/{slug}-{row.id}",
-                    score=0.72 + _score_text(query, row.title, row.description),
                     source="ebooks",
                 )
             )

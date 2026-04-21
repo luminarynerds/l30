@@ -47,5 +47,4 @@ class AuthorIdentityEvidence(Base):
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     expires_at = Column(DateTime(timezone=True), nullable=True)
 
-    author = relationship("IndieAuthor", backref="identity_evidence")
     reviewer = relationship("User", foreign_keys=[reviewer_id])

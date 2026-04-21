@@ -2,7 +2,6 @@
 
 Supports responses on:
 - Event reviews (EventReviewResponse)
-- Indie ebook reviews (IndieEbookReviewResponse)
 
 Only the original reviewer's author/creator or library staff can create responses.
 Responses are moderated before display.
@@ -66,45 +65,3 @@ class EventReviewResponse(Base):
     author = relationship("User", foreign_keys=[author_id])
     moderated_by = relationship("User", foreign_keys=[moderated_by_id])
 
-
-class IndieEbookReviewResponse(Base):
-    """
-    Author or staff response to an indie ebook review.
-
-    Only the ebook's author or library staff can create responses.
-    Responses require moderation before being displayed.
-    """
-
-    __tablename__ = "indie_ebook_review_responses"
-
-    id = Column(Integer, primary_key=True, index=True)
-    borrow_id = Column(Integer, ForeignKey("indie_ebook_borrows.id", ondelete="CASCADE"),
-                      nullable=False, index=True)
-    author_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"),
-                      nullable=False, index=True)
-
-    # Response content
-    content = Column(Text, nullable=False)
-
-    # Author information (cached for display)
-    author_name = Column(String(255), nullable=True)
-    author_email = Column(String(255), nullable=True)
-    is_staff_response = Column(Boolean, default=False, nullable=False)
-
-    # Moderation fields
-    moderation_status = Column(
-        SQLEnum(ResponseModerationStatus, name="responsemoderationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=ResponseModerationStatus.PENDING,
-        nullable=False,
-        index=True
-    )
-    moderated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    moderated_at = Column(DateTime(timezone=True), nullable=True)
-    moderation_reason = Column(Text, nullable=True)
-
-    # Timestamps, server_default=func.now())
-
-    # Relationships - Use lazy='select' to avoid circular imports
-    borrow = relationship("IndieEbookBorrow", backref="responses", lazy="select")
-    author = relationship("User", foreign_keys=[author_id], lazy="select")
-    moderated_by = relationship("User", foreign_keys=[moderated_by_id], lazy="select")

@@ -25,43 +25,6 @@ class ReviewNotificationService(BaseNotificationService):
     Handles notifications when authors or staff respond to
     ebook or event reviews.
     """
-
-    @staticmethod
-    async def notify_ebook_response_created(
-        db: AsyncSession, response, responder: User
-    ) -> Optional[object]:
-        """Send notification when author responds to an ebook review."""
-        from ...models.review_response import EbookReviewResponse, IndieEbookReview
-
-        try:
-            review = await db.get(IndieEbookReview, response.review_id)
-            if not review or review.is_anonymous:
-                return None
-
-            reviewer = await db.get(User, review.user_id)
-            if not reviewer:
-                return None
-
-            subject = "New Response to Your Book Review"
-            html = f"<p>{responder.full_name} responded to your review of '{review.title or 'Untitled'}'</p>"
-
-            service = ReviewNotificationService()
-            return await service.queue_notification(
-                user_id=reviewer.id,
-                notification_type=DBNotificationType.REVIEW_RESPONSE,
-                recipient_email=reviewer.email,
-                subject=subject,
-                html_body=html,
-                context_data={
-                    "responder_name": responder.full_name,
-                    "book_title": review.title,
-                },
-                db=db,
-            )
-        except Exception as e:
-            logger.error(f"Failed to create notification for ebook response {response.id}: {str(e)}")
-            return None
-
     @staticmethod
     async def notify_event_response_created(
         db: AsyncSession, response, responder: User

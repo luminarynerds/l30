@@ -1569,71 +1569,6 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         await session.flush()
 
     # ════════════════════════════════════════════════════════════════
-    # 22. STAFF AUTHOR LISTS + ITEMS
-    # ════════════════════════════════════════════════════════════════
-    r = await session.execute(text("SELECT COUNT(*) FROM staff_author_lists"))
-    if r.scalar() == 0:
-        print("  Seeding staff_author_lists...")
-        lists = [
-            ("Staff Picks: Indie Authors We Love", "Our staff's favorite indie authors currently in our catalog", "staff-picks-indie", 1),
-            ("Rising Stars", "Up-and-coming indie authors gaining buzz in the community", "rising-stars", 2),
-            ("Local Authors Spotlight", "Authors from our community who publish through our indie program", "local-spotlight", 3),
-        ]
-        for title, desc, slug, order in lists:
-            await session.execute(text("""
-                INSERT INTO staff_author_lists
-                    (title, description, slug, is_active, display_order,
-                     created_by_id, created_at, updated_at)
-                VALUES (:title, :desc, :slug, true, :order,
-                        :staff, :created, :created)
-            """), {
-                "title": title, "desc": desc, "slug": slug, "order": order,
-                "staff": random.choice(staff_ids), "created": _past(random.randint(10, 60)),
-            })
-        print(f"    Created {len(lists)} staff author lists")
-        await session.flush()
-
-    sal_r = await session.execute(text("SELECT id FROM staff_author_lists ORDER BY id"))
-    sal_ids = [r[0] for r in sal_r.fetchall()]
-
-    ia_r = await session.execute(text("SELECT id FROM indie_authors ORDER BY id"))
-    ia_ids = [r[0] for r in ia_r.fetchall()]
-
-    r = await session.execute(text("SELECT COUNT(*) FROM staff_author_list_items"))
-    if r.scalar() == 0 and sal_ids and ia_ids:
-        print("  Seeding staff_author_list_items...")
-        notes = [
-            "Incredible debut novel — everyone on staff is talking about it",
-            "Writes the most beautiful prose I have read in years",
-            "Great for patrons who enjoy literary fiction with heart",
-            "Their workshop at last month's AMA was fantastic",
-            "Prolific and consistent — every book delivers",
-            "Perfect recommendation for our book club readers",
-        ]
-        count = 0
-        used = set()
-        for lid in sal_ids:
-            for i, aid in enumerate(random.sample(ia_ids, min(len(ia_ids), random.randint(2, 4)))):
-                if (lid, aid) not in used:
-                    used.add((lid, aid))
-                    await session.execute(text("""
-                        INSERT INTO staff_author_list_items
-                            (list_id, author_id, staff_note, display_order,
-                             added_at, added_by_id)
-                        VALUES (:lid, :aid, :note, :order,
-                                :added, :staff)
-                    """), {
-                        "lid": lid, "aid": aid,
-                        "note": random.choice(notes),
-                        "order": i + 1,
-                        "added": _past(random.randint(1, 30)),
-                        "staff": random.choice(staff_ids),
-                    })
-                    count += 1
-        print(f"    Created {count} staff author list items")
-        await session.flush()
-
-    # ════════════════════════════════════════════════════════════════
     # 23. VIDEO TUTORIALS + DISCUSSION GUIDES + MULTILINGUAL RESOURCES
     # ════════════════════════════════════════════════════════════════
     r = await session.execute(text("SELECT COUNT(*) FROM video_tutorials"))
@@ -1762,7 +1697,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         "workflows", "workflow_steps", "workflow_executions",
         "note_templates", "note_audits",
         "seasonal_faqs", "popular_book_club_picks",
-        "staff_author_lists", "staff_author_list_items",
+
         "video_tutorials", "discussion_guides", "multilingual_resources",
     ]
     for table in seq_tables:

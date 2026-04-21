@@ -56,4 +56,3 @@ class Event(Base, TimestampMixin):
 
     # Indie author link (engagement platform)
     indie_author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="SET NULL"), nullable=True)
-    indie_author = relationship("IndieAuthor", foreign_keys=[indie_author_id])

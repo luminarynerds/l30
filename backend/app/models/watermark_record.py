@@ -24,6 +24,4 @@ class WatermarkRecord(Base):
     borrow_timestamp = Column(DateTime(timezone=True), nullable=False)
 
     # Relationships
-    borrow = relationship("IndieEbookBorrow", backref="watermark_records")
     user = relationship("User", backref="watermark_records")
-    ebook = relationship("IndieEbook", backref="watermark_records")
