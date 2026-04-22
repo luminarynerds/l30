@@ -118,7 +118,7 @@ async def patron_under_subpoena(test_db):
         email_verified=True,
         library_card="LIB-SUB-001",
         phone="555-0199",
-        address="123 Schitt Creek Lane",
+        address="123 Somewhere Up North Lane",
         track_reading_history=False,
     )
     test_db.add(user)
@@ -243,7 +243,7 @@ async def subpoena_request(test_db, director, patron_under_subpoena):
         date_due=now + timedelta(days=14),
         patron_id=patron_under_subpoena.id,
         patron_name_on_request="David Rose",
-        patron_identifiers="LIB-SUB-001, 123 Schitt Creek Lane",
+        patron_identifiers="LIB-SUB-001, 123 Somewhere Up North Lane",
         data_requested="Checkout history and hold records",
         data_date_range_start=now - timedelta(days=90),
         data_date_range_end=now,

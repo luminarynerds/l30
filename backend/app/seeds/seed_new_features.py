@@ -36,28 +36,28 @@ async def seed_with_raw_sql(session: AsyncSession):
                                           address, primary_liaison_id, partnership_start_date, partnership_status, 
                                           services_provided, notes)
             VALUES 
-            ('Schitt Creek Elementary School', 'school', 'Principal Sarah Johnson', 'sjohnson@scees.edu', 
-             '(555) 234-5678', '123 Education Lane, Schitt Creek, ON', :user_id, '2024-09-01', 'active',
+            ('Somewhere Up North Elementary School', 'school', 'Principal Sarah Johnson', 'sjohnson@scees.edu', 
+             '(555) 234-5678', '123 Education Lane, Somewhere Up North, ON', :user_id, '2024-09-01', 'active',
              '["reading_programs", "book_deposits", "author_visits"]'::json, 
              'Monthly book rotation, quarterly author visits. 450 students.'),
             
             ('Little Learners Daycare', 'daycare', 'Director Maria Garcia', 'maria@littlelearners.com',
-             '(555) 345-6789', '456 Maple Street, Schitt Creek, ON', :user_id, '2025-01-15', 'active',
+             '(555) 345-6789', '456 Maple Street, Somewhere Up North, ON', :user_id, '2025-01-15', 'active',
              '["story_time", "book_deposits", "parent_workshops"]'::json,
              'Weekly storytime sessions, 60 children ages 2-5.'),
             
-            ('Schitt Creek Community Center', 'community_center', 'Coordinator James Chen', 'jchen@sccommunity.org',
-             '(555) 456-7890', '789 Community Road, Schitt Creek, ON', :user_id, '2024-06-01', 'active',
+            ('Somewhere Up North Community Center', 'community_center', 'Coordinator James Chen', 'jchen@sccommunity.org',
+             '(555) 456-7890', '789 Community Road, Somewhere Up North, ON', :user_id, '2024-06-01', 'active',
              '["computer_classes", "book_clubs", "literacy_programs"]'::json,
              'Evening computer classes, senior book club, ESL programs.'),
             
             ('Golden Years Senior Center', 'senior_center', 'Director Linda Patterson', 'lpatterson@goldenyears.org',
-             '(555) 567-8901', '321 Oak Avenue, Schitt Creek, ON', :user_id, '2024-03-01', 'active',
+             '(555) 567-8901', '321 Oak Avenue, Somewhere Up North, ON', :user_id, '2024-03-01', 'active',
              '["large_print_books", "audiobooks", "book_delivery", "tech_help"]'::json,
              'Home delivery service, tech tutoring.'),
             
             ('Literacy First Foundation', 'nonprofit', 'Executive Director Robert Taylor', 'rtaylor@literacyfirst.org',
-             '(555) 678-9012', '654 Reading Road, Schitt Creek, ON', :user_id, '2023-09-01', 'active',
+             '(555) 678-9012', '654 Reading Road, Somewhere Up North, ON', :user_id, '2023-09-01', 'active',
              '["adult_literacy", "tutor_training", "book_donations"]'::json,
              'Adult literacy, GED prep, family literacy nights.')
         """), {"user_id": user_id})
@@ -87,7 +87,7 @@ async def seed_with_raw_sql(session: AsyncSession):
              :user_id, '[]'::json, '["all"]'::json, NULL),
             
             ('Elementary School Reading Partnership',
-             'Year-round reading program for Schitt Creek Elementary students.',
+             'Year-round reading program for Somewhere Up North Elementary students.',
              'year_round', 'Elementary', 5, 11, '2024-09-01', '2025-06-30', 'minutes', 1000, true, true,
              :user_id, '["K","1","2","3","4","5"]'::json, '["beginner","intermediate","advanced"]'::json, :school_id)
         """), {"user_id": user_id, "school_id": school_id})

@@ -55,7 +55,7 @@ def _full_patron_dict() -> dict:
         "date_of_birth": "1990-01-15",
         "notice_preference": "EMAIL",
         # RESTRICTED
-        "patron_address": "123 Main St\nSchitt Creek, ON K0K1K0",
+        "patron_address": "123 Main St\nSomewhere Up North, ON K0K1K0",
         "emergency_contact_name": "John Doe",
         "emergency_contact_phone": "555-123-4567",
         # Non-PII fields (pass through)
@@ -342,7 +342,7 @@ class TestFilterPatronDataAdmin:
         assert result["patron_library_card"] == "LIB-2024-00042"
         assert result["patron_email"] == "jane@example.com"
         assert result["patron_phone"] == "555-867-5309"
-        assert result["patron_address"] == "123 Main St\nSchitt Creek, ON K0K1K0"
+        assert result["patron_address"] == "123 Main St\nSomewhere Up North, ON K0K1K0"
         assert result["emergency_contact_name"] == "John Doe"
         assert result["emergency_contact_phone"] == "555-123-4567"
         assert result["date_of_birth"] == "1990-01-15"
@@ -362,7 +362,7 @@ class TestFilterPatronDataSuperAdmin:
         result = filter_patron_data(data, UserRole.SUPER_ADMIN)
         assert result["patron_name"] == "Jane Doe"
         assert result["patron_email"] == "jane@example.com"
-        assert result["patron_address"] == "123 Main St\nSchitt Creek, ON K0K1K0"
+        assert result["patron_address"] == "123 Main St\nSomewhere Up North, ON K0K1K0"
 
 
 # ==========================================================================

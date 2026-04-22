@@ -74,7 +74,7 @@ async def test_branch(test_db):
     branch = Branch(
         name="Downtown Branch",
         address="456 Main St",
-        city="Schitt's Creek",
+        city="Somewhere Up North",
         state="ON",
         postal_code="M1A 1A1",
         phone="555-1000",

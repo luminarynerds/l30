@@ -2,7 +2,7 @@
 Integration tests for Library Outreach Visit lifecycle.
 
 Tests the full lifecycle of outreach visits:
-1. Schedule a STORYTIME visit for next Tuesday with Schitt Creek Elementary
+1. Schedule a STORYTIME visit for next Tuesday with Somewhere Up North Elementary
 2. Verify OutreachVisit created with status SCHEDULED
 3. Complete the visit with attendance/metrics outcomes
 4. Verify visit status changes to COMPLETED with all metrics stored
@@ -49,22 +49,22 @@ async def staff_member(test_db):
 
 @pytest.fixture
 async def schitt_creek_elementary(test_db, staff_member):
-    """Create Schitt Creek Elementary as an outreach partner."""
+    """Create Somewhere Up North Elementary as an outreach partner."""
     from app.models.outreach import OutreachPartner
 
     partner = OutreachPartner(
-        name="Schitt Creek Elementary",
+        name="Somewhere Up North Elementary",
         partner_type="school",
         status="active",
         address_line1="456 Elm Street",
-        city="Schitt Creek",
+        city="Somewhere Up North",
         state="CA",
         zip_code="91234",
         primary_contact_name="Jocelyn Schitt",
         primary_contact_email="jschitt@schittcreekelementary.edu",
         primary_contact_phone="555-8765",
         school_level="elementary",
-        school_district="Schitt Creek USD",
+        school_district="Somewhere Up North USD",
         student_count=300,
         teacher_count=18,
         allows_bulk_checkout=True,
@@ -85,7 +85,7 @@ async def schitt_creek_elementary(test_db, staff_member):
 @pytest.mark.asyncio
 async def test_schedule_storytime_visit(test_db, schitt_creek_elementary, staff_member):
     """
-    Step 1: Schedule a STORYTIME visit for next Tuesday with Schitt Creek Elementary.
+    Step 1: Schedule a STORYTIME visit for next Tuesday with Somewhere Up North Elementary.
     Step 2: Verify OutreachVisit created with status SCHEDULED.
     """
     from app.models.outreach import OutreachVisit
@@ -96,14 +96,14 @@ async def test_schedule_storytime_visit(test_db, schitt_creek_elementary, staff_
         partner_id=schitt_creek_elementary.id,
         visit_type="storytime",
         status="scheduled",
-        title="Storytime at Schitt Creek Elementary",
+        title="Storytime at Somewhere Up North Elementary",
         description="Interactive read-aloud session for K-2 students",
         scheduled_date=next_tue,
         scheduled_start_time="10:00",
         scheduled_end_time="11:00",
-        location_name="Schitt Creek Elementary",
+        location_name="Somewhere Up North Elementary",
         location_room="Library",
-        location_address="456 Elm Street, Schitt Creek, CA 91234",
+        location_address="456 Elm Street, Somewhere Up North, CA 91234",
         expected_attendees=30,
         age_group="children",
         grade_levels=["K", "1", "2"],
@@ -122,12 +122,12 @@ async def test_schedule_storytime_visit(test_db, schitt_creek_elementary, staff_
     assert visit.visit_type == "storytime"
     assert visit.partner_id == schitt_creek_elementary.id
     assert visit.scheduled_date == next_tue
-    assert visit.title == "Storytime at Schitt Creek Elementary"
+    assert visit.title == "Storytime at Somewhere Up North Elementary"
     assert visit.scheduled_start_time == "10:00"
     assert visit.scheduled_end_time == "11:00"
     assert visit.expected_attendees == 30
     assert visit.lead_staff_id == staff_member.id
-    assert visit.location_name == "Schitt Creek Elementary"
+    assert visit.location_name == "Somewhere Up North Elementary"
     assert visit.items_to_deliver == 50
     assert "K" in visit.grade_levels
     assert "Picture books" in visit.materials_needed
@@ -154,12 +154,12 @@ async def test_complete_visit_with_outcomes(test_db, schitt_creek_elementary, st
         partner_id=schitt_creek_elementary.id,
         visit_type="storytime",
         status="scheduled",
-        title="Storytime at Schitt Creek Elementary",
+        title="Storytime at Somewhere Up North Elementary",
         description="Interactive read-aloud session for K-2 students",
         scheduled_date=next_tue,
         scheduled_start_time="10:00",
         scheduled_end_time="11:00",
-        location_name="Schitt Creek Elementary",
+        location_name="Somewhere Up North Elementary",
         location_room="Library",
         expected_attendees=30,
         age_group="children",
@@ -228,12 +228,12 @@ async def test_cancel_scheduled_visit(test_db, schitt_creek_elementary, staff_me
         partner_id=schitt_creek_elementary.id,
         visit_type="book_delivery",
         status="scheduled",
-        title="Book Delivery to Schitt Creek Elementary",
+        title="Book Delivery to Somewhere Up North Elementary",
         description="Delivering new collection of chapter books for 3rd-5th graders",
         scheduled_date=_next_tuesday() + timedelta(days=7),
         scheduled_start_time="14:00",
         scheduled_end_time="14:30",
-        location_name="Schitt Creek Elementary",
+        location_name="Somewhere Up North Elementary",
         location_room="Front Office",
         expected_attendees=2,
         items_to_deliver=30,
@@ -284,12 +284,12 @@ async def test_full_visit_lifecycle_end_to_end(test_db, schitt_creek_elementary,
         partner_id=schitt_creek_elementary.id,
         visit_type="storytime",
         status="scheduled",
-        title="Storytime at Schitt Creek Elementary",
+        title="Storytime at Somewhere Up North Elementary",
         description="Weekly storytime for kindergarten and 1st graders",
         scheduled_date=next_tue,
         scheduled_start_time="10:00",
         scheduled_end_time="11:00",
-        location_name="Schitt Creek Elementary",
+        location_name="Somewhere Up North Elementary",
         location_room="Library",
         expected_attendees=30,
         age_group="children",
@@ -338,12 +338,12 @@ async def test_full_visit_lifecycle_end_to_end(test_db, schitt_creek_elementary,
         partner_id=schitt_creek_elementary.id,
         visit_type="workshop",
         status="scheduled",
-        title="Library Skills Workshop at Schitt Creek Elementary",
+        title="Library Skills Workshop at Somewhere Up North Elementary",
         description="Teaching students how to use the library catalog",
         scheduled_date=next_tue + timedelta(days=7),
         scheduled_start_time="13:00",
         scheduled_end_time="14:00",
-        location_name="Schitt Creek Elementary",
+        location_name="Somewhere Up North Elementary",
         location_room="Computer Lab",
         expected_attendees=20,
         lead_staff_id=staff_member.id,

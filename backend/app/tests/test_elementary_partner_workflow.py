@@ -22,8 +22,8 @@ class TestElementaryPartnerWorkflow:
     async def test_data(self, db: AsyncSession):
         """Fixture to provide test data."""
         return {
-            "partner_name": "Schitt Creek Elementary",
-            "school_district": "Schitt Creek School District",
+            "partner_name": "Somewhere Up North Elementary",
+            "school_district": "Somewhere Up North School District",
             "primary_contact": {
                 "name": "Principal Jane Doe",
                 "title": "Principal",
@@ -39,7 +39,7 @@ class TestElementaryPartnerWorkflow:
             },
             "address": {
                 "line1": "123 Main Street",
-                "city": "Schitt Creek",
+                "city": "Somewhere Up North",
                 "state": "CA",
                 "zip": "90210"
             }

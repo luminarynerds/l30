@@ -100,7 +100,7 @@ async def api_branch(test_db):
     branch = Branch(
         name="API Test Branch",
         address="789 Test St",
-        city="Schitt's Creek",
+        city="Somewhere Up North",
         state="ON",
         postal_code="M3C 3C3",
         phone="555-3000",

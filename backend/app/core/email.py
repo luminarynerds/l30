@@ -25,7 +25,7 @@ COLORS = {
 PHYSICAL_ADDRESS = {
     "name": settings.library_name,
     "street": "123 Main Street",
-    "city": "Schitt's Creek",
+    "city": "Somewhere Up North",
     "state": "ON",
     "zip": "K0H 1R0",
     "country": "Canada",

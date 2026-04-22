@@ -169,7 +169,7 @@ async def seed_reading_programs_complete(session: AsyncSession):
             # School Partnership
             (
                 "Elementary School Reading Partnership",
-                "Year-round reading program for Schitt Creek Elementary students.",
+                "Year-round reading program for Somewhere Up North Elementary students.",
                 "year_round",
                 "Elementary",
                 5,

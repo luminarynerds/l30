@@ -122,7 +122,7 @@ async def downtown_branch(test_db):
     branch = Branch(
         name="Downtown Branch",
         address="123 Main St",
-        city="Schitt's Creek",
+        city="Somewhere Up North",
         state="ON",
         postal_code="M1A 1A1",
         phone="555-1000",
@@ -140,7 +140,7 @@ async def eastside_branch(test_db):
     branch = Branch(
         name="Eastside Branch",
         address="456 Oak Ave",
-        city="Schitt's Creek",
+        city="Somewhere Up North",
         state="ON",
         postal_code="M2B 2B2",
         phone="555-2000",

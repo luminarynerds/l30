@@ -186,9 +186,9 @@ async def seed_missing_data(session: AsyncSession) -> bool:
         teen_patrons = patron_ids[8:13] if len(patron_ids) >= 13 else patron_ids[-5:]
         teen_data = [
             ("pending_approval", "Maple Ridge High", "10th Grade", "active"),
-            ("active", "Schitt Creek Secondary", "11th Grade", "active"),
+            ("active", "Somewhere Up North Secondary", "11th Grade", "active"),
             ("active", "Northside Academy", "9th Grade", "active"),
-            ("active", "Schitt Creek Secondary", "12th Grade", "active"),
+            ("active", "Somewhere Up North Secondary", "12th Grade", "active"),
             ("inactive", "Maple Ridge High", "11th Grade", "completed"),
         ]
         for i, uid in enumerate(teen_patrons):
@@ -583,7 +583,7 @@ async def seed_missing_data(session: AsyncSession) -> bool:
             ("Kindred", "Octavia Butler", "9780807083697", "borrow", "checked_out"),
             ("The Fifth Season", "N.K. Jemisin", "9780316229296", "borrow", "completed"),
             ("Parable of the Sower", "Octavia Butler", "9781538732182", "borrow", "searching"),
-            ("Local history of Schitt Creek", None, None, "borrow", "not_found"),
+            ("Local history of Somewhere Up North", None, None, "borrow", "not_found"),
             ("The Goldfinch", "Donna Tartt", "9780316055444", "lend", "in_transit"),
             ("A Gentleman in Moscow", "Amor Towles", "9780670026197", "lend", "completed"),
             ("Circe", "Madeline Miller", "9780316556347", "lend", "returned"),

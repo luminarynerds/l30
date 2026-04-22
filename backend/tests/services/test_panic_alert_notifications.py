@@ -110,7 +110,7 @@ async def notification_branch(test_db):
     branch = Branch(
         name="Notification Test Branch",
         address="100 Notif St",
-        city="Schitt's Creek",
+        city="Somewhere Up North",
         state="ON",
         postal_code="M4D 4D4",
         phone="555-4000",
@@ -596,7 +596,7 @@ class TestNotificationPreferenceFiltering:
         other_branch = Branch(
             name="Other Branch",
             address="200 Other St",
-            city="Schitt's Creek",
+            city="Somewhere Up North",
             state="ON",
             postal_code="M5E 5E5",
             phone="555-5000",
