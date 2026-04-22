@@ -120,6 +120,8 @@ const MENU_CATEGORIES: MenuCategory[] = [
         label: 'Management',
         items: [
           { label: 'Staff Picks', path: '/staff/picks', icon: ListChecks },
+          { label: 'Reading Lists', path: '/staff/reading-lists', icon: BookMarked },
+          { label: 'Curated Shelves', path: '/staff/curated-shelves', icon: BookOpen },
           { label: 'Processing Queue', path: '/staff/processing', icon: ClipboardCheck, featureFlag: 'processing_queue_enabled' },
           { label: 'Weeding', path: '/staff/weeding', icon: Leaf },
         ],

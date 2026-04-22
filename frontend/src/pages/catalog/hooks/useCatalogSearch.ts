@@ -517,6 +517,17 @@ export function useCatalogSearch() {
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
   })
 
+  // Curated shelves for landing page
+  const { data: curatedShelves } = useQuery({
+    queryKey: ["curated-shelves"],
+    queryFn: async () => {
+      const res = await fetch("/api/v1/curated-shelves")
+      if (!res.ok) return []
+      return res.json()
+    },
+    staleTime: 300_000,
+  })
+
   // Curated reading lists for landing page
   const { data: readingLists } = useQuery({
     queryKey: ['public-reading-lists'],
@@ -881,6 +892,7 @@ export function useCatalogSearch() {
     refetch,
     filteredItems,
     readingLists: readingLists as Array<{ id: number; name: string; description?: string; item_count?: number; creator?: { name: string } }> | undefined,
+    curatedShelves: curatedShelves as Array<{ id: number; title: string; items: Array<{ id: number; title: string; author: string | null; item_type: string; status: string; cover_url: string | null; page_count: number | null }> }> | undefined,
 
     // Virtualizer
     shouldVirtualize,
