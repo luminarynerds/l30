@@ -357,7 +357,7 @@ class SkillCategory(str, Enum):
     ADMINISTRATION = "administration"
 
 
-class Skill(Base):
+class Skill(Base, TimestampMixin):
     __tablename__ = "skills"
 
     id = Column(Integer, primary_key=True, index=True)

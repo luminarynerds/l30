@@ -33,7 +33,7 @@ class SkillBase(BaseModel):
 
 
 class SkillCreate(SkillBase):
-    pass
+    proficiency_levels: List[str] = []
 
 
 class SkillUpdate(BaseModel):
@@ -41,12 +41,17 @@ class SkillUpdate(BaseModel):
     description: Optional[str] = None
     category: Optional[str] = None
     is_active: Optional[bool] = None
+    proficiency_levels: Optional[List[str]] = None  # Accept but don't store yet
 
 
 class SkillResponse(SkillBase):
-    id: int
+    id: str  # Convert to string for frontend compatibility
     is_active: bool
-    created_at: Optional[datetime] = None
+    created_at: Optional[str] = None  # Format as ISO string
+    updated_at: Optional[str] = None  # Format as ISO string
+    proficiency_levels: List[str] = []
+    assessments_count: int = 0
+    associated_courses: List[str] = []  # Optional, for future use
 
     class Config:
         from_attributes = True
@@ -118,7 +123,7 @@ async def list_skills(
     current_user: User = Depends(get_current_user),
 ):
     """List all available skills."""
-    query = select(Skill)
+    query = select(Skill).options(selectinload(Skill.questions))
 
     if active_only:
         query = query.where(Skill.is_active == True)
@@ -131,7 +136,26 @@ async def list_skills(
         query = query.where(Skill.name.ilike(f"%{safe_search}%"))
 
     result = await db.execute(query.order_by(Skill.category, Skill.name))
-    return result.scalars().all()
+    skills = result.scalars().all()
+
+    # Enrich skills with computed fields
+    enriched_skills = []
+    for skill in skills:
+        skill_dict = {
+            'id': str(skill.id),  # Convert int to string
+            'name': skill.name,
+            'description': skill.description,
+            'category': skill.category,
+            'is_active': skill.is_active,
+            'created_at': skill.created_at.isoformat() if skill.created_at else None,
+            'updated_at': skill.updated_at.isoformat() if skill.updated_at else None,
+            'proficiency_levels': ['beginner', 'intermediate', 'expert'],
+            'assessments_count': len(skill.questions) if skill.questions else 0,
+            'associated_courses': [],
+        }
+        enriched_skills.append(SkillResponse(**skill_dict))
+
+    return enriched_skills
 
 
 @router.get("/skills/{skill_id}", response_model=SkillResponse)
@@ -141,9 +165,29 @@ async def get_skill(
     current_user: User = Depends(get_current_user),
 ):
     """Get skill details."""
-    skill = await get_or_404(db, Skill, skill_id, "Skill not found")
+    # Load skill with questions eagerly
+    result = await db.execute(
+        select(Skill)
+        .where(Skill.id == skill_id)
+        .options(selectinload(Skill.questions))
+    )
+    skill = result.scalar_one_or_none()
+    if not skill:
+        raise HTTPException(status_code=404, detail="Skill not found")
 
-    return skill
+    # Enrich with computed fields
+    return SkillResponse(
+        id=str(skill.id),  # Convert to string
+        name=skill.name,
+        description=skill.description,
+        category=skill.category,
+        is_active=skill.is_active,
+        created_at=skill.created_at.isoformat() if skill.created_at else None,
+        updated_at=skill.updated_at.isoformat() if skill.updated_at else None,
+        proficiency_levels=['beginner', 'intermediate', 'expert'],
+        assessments_count=len(skill.questions) if skill.questions else 0,
+        associated_courses=[],
+    )
 
 
 @router.post("/skills", response_model=SkillResponse)
@@ -162,12 +206,27 @@ async def create_skill(
             status_code=400, detail="Skill with this name already exists"
         )
 
-    db_skill = Skill(**skill.model_dump())
+    # Note: proficiency_levels from frontend is validation data, not stored in DB yet
+    # Remove it from the dump before creating the model
+    skill_data = skill.model_dump(exclude={'proficiency_levels'})
+    db_skill = Skill(**skill_data)
     db.add(db_skill)
     await db.commit()
     await db.refresh(db_skill)
 
-    return db_skill
+    # Return formatted response
+    return SkillResponse(
+        id=str(db_skill.id),
+        name=db_skill.name,
+        description=db_skill.description,
+        category=db_skill.category,
+        is_active=db_skill.is_active,
+        created_at=db_skill.created_at.isoformat() if db_skill.created_at else None,
+        updated_at=db_skill.updated_at.isoformat() if db_skill.updated_at else None,
+        proficiency_levels=['beginner', 'intermediate', 'expert'],
+        assessments_count=0,
+        associated_courses=[],
+    )
 
 
 @router.put("/skills/{skill_id}", response_model=SkillResponse)
@@ -181,16 +240,37 @@ async def update_skill(
     if not is_admin(current_user):
         raise HTTPException(status_code=403, detail="Only admins can update skills")
 
-    skill = await get_or_404(db, Skill, skill_id, "Skill not found")
+    # Load skill with questions eagerly for response
+    result = await db.execute(
+        select(Skill)
+        .where(Skill.id == skill_id)
+        .options(selectinload(Skill.questions))
+    )
+    skill = result.scalar_one_or_none()
+    if not skill:
+        raise HTTPException(status_code=404, detail="Skill not found")
 
-    update_data = skill_update.model_dump(exclude_unset=True)
+    # Update fields, excluding proficiency_levels which is validation data
+    update_data = skill_update.model_dump(exclude_unset=True, exclude={'proficiency_levels'})
     for field, value in update_data.items():
         setattr(skill, field, value)
 
     await db.commit()
     await db.refresh(skill)
 
-    return skill
+    # Return formatted response
+    return SkillResponse(
+        id=str(skill.id),
+        name=skill.name,
+        description=skill.description,
+        category=skill.category,
+        is_active=skill.is_active,
+        created_at=skill.created_at.isoformat() if skill.created_at else None,
+        updated_at=skill.updated_at.isoformat() if skill.updated_at else None,
+        proficiency_levels=['beginner', 'intermediate', 'expert'],
+        assessments_count=len(skill.questions) if skill.questions else 0,
+        associated_courses=[],
+    )
 
 
 @router.delete("/skills/{skill_id}")
