@@ -189,6 +189,7 @@ async def list_courses(
         .outerjoin(module_counts, Course.id == module_counts.c.course_id)
         .outerjoin(lesson_counts, Course.id == lesson_counts.c.course_id)
         .where(Course.is_published == True)
+        .where(Course.deleted_at.is_(None))
     )
 
     # Filter courses by access level based on user role:
@@ -237,6 +238,7 @@ async def get_course(
             .selectinload(Lesson.variants)
         )
         .where(Course.id == course_id)
+        .where(Course.deleted_at.is_(None))
     )
     course = result.scalar_one_or_none()
 
@@ -401,12 +403,34 @@ async def delete_course(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """Delete a course (staff/admin only)."""
+    """Soft-delete a course (staff/admin only)."""
     course = await get_or_404(db, Course, course_id, "Course not found")
 
-    await db.delete(course)
+    if course.deleted_at is not None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    course.deleted_at = func.now()
+    course.deleted_by_id = current_user.id
     await db.commit()
     return {"message": "Course deleted"}
+
+
+@router.post("/courses/{course_id}/restore", response_model=dict)
+async def restore_course(
+    course_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Restore a soft-deleted course (staff/admin only)."""
+    result = await db.execute(select(Course).where(Course.id == course_id))
+    course = result.scalar_one_or_none()
+    if not course or course.deleted_at is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No deleted course found with that ID")
+
+    course.deleted_at = None
+    course.deleted_by_id = None
+    await db.commit()
+    return {"id": course.id, "title": course.title, "message": "Course restored"}
 
 
 @router.get("/admin/courses", response_model=List[CourseListItem])
@@ -439,6 +463,7 @@ async def list_all_courses_admin(
         )
         .outerjoin(module_counts, Course.id == module_counts.c.course_id)
         .outerjoin(lesson_counts, Course.id == lesson_counts.c.course_id)
+        .where(Course.deleted_at.is_(None))
     )
 
     result = await db.execute(query.order_by(Course.created_at.desc()))

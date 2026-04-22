@@ -69,6 +69,10 @@ class Course(Base, TimestampMixin):
     xp_reward = Column(Integer, default=100)  # XP earned for completing course
     prerequisite_course_ids = Column(JSONB, default=list)  # Array of course IDs that must be completed first
 
+    # Soft delete
+    deleted_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    deleted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
     # Relationships
     modules = relationship(
         "Module",

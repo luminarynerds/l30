@@ -72,6 +72,7 @@ async def seed_community_resource_links(db: AsyncSession) -> None:
     count = result.scalar()
     if count > 0:
         logger.info(f"Community resource links already seeded ({count} rows), skipping")
+        return True
         return
 
     logger.info(f"Seeding {len(SEED_LINKS)} community resource links...")
@@ -93,3 +94,4 @@ async def seed_community_resource_links(db: AsyncSession) -> None:
         )
     await db.commit()
     logger.info(f"Seeded {len(SEED_LINKS)} community resource links")
+    return True

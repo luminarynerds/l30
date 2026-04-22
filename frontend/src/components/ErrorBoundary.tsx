@@ -2,7 +2,6 @@ import * as Sentry from "@sentry/browser"
 import { Component, ReactNode } from 'react'
 import { RefreshCw, Home, Info, Shield, BookOpen } from 'lucide-react'
 import { CONTACT_EMAIL } from '@/constants/contact'
-import { t } from '@/i18n'
 
 interface Props {
   children: ReactNode
@@ -23,7 +22,7 @@ interface State {
  */
 // ErrorBoundary renders outside I18nProvider when the provider itself crashes,
 // so we can't use useTranslation(). Use plain English strings instead.
-function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Error | null; onReset: () => void; onRefresh: () => void }) {
+function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | null; onRefresh: () => void }) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 max-w-2xl w-full">
@@ -61,10 +60,7 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
           </h2>
           <ol className="space-y-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/80 list-decimal list-inside">
             <li className="pl-2">
-              <strong>Try again</strong> - Click the "Try Again" button below. This often fixes temporary glitches.
-            </li>
-            <li className="pl-2">
-              <strong>Refresh the page</strong> - Use the refresh button or press F5 on your keyboard.
+              <strong>Refresh the page</strong> - Click "Refresh Page" below or press F5 on your keyboard.
             </li>
             <li className="pl-2">
               <strong>Go back home</strong> - Return to the homepage and navigate to where you were.
@@ -110,17 +106,8 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
-            onClick={onReset}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
-            aria-label={t('aria.errorBoundary.tryAgainToRecoverFrom')}
-          >
-            <RefreshCw className="w-5 h-5" aria-hidden="true" />
-            Try Again
-          </button>
-          <button
             onClick={onRefresh}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-earth-600 hover:bg-earth-700 dark:bg-earth-500 dark:hover:bg-earth-400 text-white dark:text-earth-950 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-earth-500"
-            aria-label={t('aria.errorBoundary.refreshTheEntirePage')}
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
           >
             <RefreshCw className="w-5 h-5" aria-hidden="true" />
             Refresh Page
@@ -128,7 +115,6 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
           <button
             onClick={() => { window.location.href = '/' }}
             className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-lsc-brown text-lsc-brown dark:text-lsc-orange-light dark:border-lsc-orange-light hover:bg-lsc-brown/5 dark:hover:bg-lsc-orange/10 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-brown"
-            aria-label={t('aria.errorBoundary.returnToHomePage')}
           >
             <Home className="w-5 h-5" aria-hidden="true" />
             Go Home
@@ -153,10 +139,6 @@ export class ErrorBoundary extends Component<Props, State> {
     Sentry.captureException(error)
   }
 
-  handleReset = (): void => {
-    this.setState({ hasError: false, error: null })
-  }
-
   handleRefresh = (): void => {
     window.location.reload()
   }
@@ -170,7 +152,6 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <ErrorBoundaryFallbackContent
           error={this.state.error}
-          onReset={this.handleReset}
           onRefresh={this.handleRefresh}
         />
       )

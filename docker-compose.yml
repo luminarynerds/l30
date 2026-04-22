@@ -149,7 +149,7 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY:-ollama-local}
       - WORKERS=1
       - RATE_LIMIT_ENABLED=true
-      - TRUSTED_HOSTS=l30.org,librarians.cloud,localhost,l30-nginx
+      - TRUSTED_HOSTS=l30.org,localhost,l30-nginx
       - API_DOCS_ENABLED=false
       - SEARCH_ENGINE=${SEARCH_ENGINE:-postgresql}
       - ELASTICSEARCH_ENABLED=false

@@ -149,7 +149,7 @@ def _notify_demo_signup(library_name: str, admin_name: str, admin_email: str, li
             sg = sendgrid.SendGridAPIClient(api_key=settings.sendgrid_api_key)
             message = Mail(
                 from_email=settings.from_email,
-                to_emails="hello@librarians.cloud",
+                to_emails="hello@l30.org",
                 subject=f"🎉 New L30 Demo: {library_name}",
                 html_content=f"""
                 <h2>New Demo Signup</h2>
@@ -157,11 +157,11 @@ def _notify_demo_signup(library_name: str, admin_name: str, admin_email: str, li
                 <p><strong>Contact:</strong> {admin_name} &lt;{admin_email}&gt;</p>
                 <p><strong>Size:</strong> {library_size}</p>
                 <p><strong>Token:</strong> {demo_token}</p>
-                <p><a href="https://librarians.cloud/demo/dashboard?token={demo_token}">View their dashboard</a></p>
+                <p><a href="https://l30.org/demo/dashboard?token={demo_token}">View their dashboard</a></p>
                 """,
             )
             sg.send(message)
-            logger.info("📧 Demo signup notification sent to hello@librarians.cloud")
+            logger.info("📧 Demo signup notification sent to hello@l30.org")
     except Exception as e:
         logger.warning("Could not send demo notification email: %s", e)
 

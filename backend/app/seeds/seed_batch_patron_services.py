@@ -1684,7 +1684,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
                 "prints": random.randint(0, 3),
                 "title": title,
                 "author": random.choice(["Amara Osei", "Elena Vargas", "Devon Blake", "Priya Sharma"]),
-                "qr": f"https://librarians.cloud/cards/{serial}",
+                "qr": f"https://l30.org/cards/{serial}",
                 "issued": _past(random.randint(1, 60)),
                 "created": _past(random.randint(1, 60)),
             })

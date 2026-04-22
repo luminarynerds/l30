@@ -120,3 +120,4 @@ async def seed_search_indexes(session: AsyncSession) -> None:
 
     await session.commit()
     logger.info("Search indexes and triggers configured")
+    return True

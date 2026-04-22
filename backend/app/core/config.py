@@ -7,12 +7,12 @@ class Settings(BaseSettings):
     # App
     app_name: str = "L30 Library"
     debug: bool = Field(default=False, alias="DEBUG")
-    frontend_url: str = Field(default="https://librarians.cloud", alias="FRONTEND_URL")
+    frontend_url: str = Field(default="https://l30.org", alias="FRONTEND_URL")
     environment: str = Field(default="development", alias="ENVIRONMENT")
     app_version: str = Field(default="0.1.0", alias="APP_VERSION")
 
     # Security
-    trusted_hosts: str = Field(default="l30.org,librarians.cloud,localhost", alias="TRUSTED_HOSTS")
+    trusted_hosts: str = Field(default="l30.org,localhost", alias="TRUSTED_HOSTS")
     api_docs_enabled: bool = Field(default=False, alias="API_DOCS_ENABLED")
 
     # Database (REQUIRED - no default for security)
