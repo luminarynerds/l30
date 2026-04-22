@@ -622,9 +622,9 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         templates = [
             ("HOLD_READY", "L30 Library: Your hold '{title}' is ready for pickup at {branch}. Pick up by {expiry_date}. Reply STOP to opt out.", 160, True, 2),
             ("OVERDUE_NOTICE", "L30 Library: '{title}' is overdue. Please return it to avoid additional fees. Questions? Call (555) 123-4567. Reply STOP to opt out.", 160, True, 2),
-            ("DUE_DATE_REMINDER", "L30 Library: '{title}' is due on {due_date}. Renew online at librarians.cloud or reply RENEW. Reply STOP to opt out.", 160, False, 1),
+            ("DUE_DATE_REMINDER", "L30 Library: '{title}' is due on {due_date}. Renew online at l30.org or reply RENEW. Reply STOP to opt out.", 160, False, 1),
             ("EVENT_REMINDER", "L30 Library: Reminder — '{event_name}' is tomorrow at {time}! We look forward to seeing you. Reply STOP to opt out.", 160, False, 1),
-            ("CHECKOUT_RECEIPT", "L30 Library: You checked out {count} item(s). Due back {due_date}. Manage your account at librarians.cloud. Reply STOP to opt out.", 160, False, 1),
+            ("CHECKOUT_RECEIPT", "L30 Library: You checked out {count} item(s). Due back {due_date}. Manage your account at l30.org. Reply STOP to opt out.", 160, False, 1),
             ("AD_HOC", "L30 Library: {message} Reply STOP to opt out.", 160, True, 3),
         ]
         for ntype, body, max_chars, multipart, max_seg in templates:

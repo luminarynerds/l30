@@ -361,7 +361,7 @@ COMMON ISSUES:
 - Chromebook issues: Sometimes need to visit neverssl.com to trigger captive portal
 
 PRINTING FROM PERSONAL DEVICES:
-- Patrons can print via our web print portal: print.librarians.cloud
+- Patrons can print via our web print portal: print.l30.org
 - Upload document, select printer, pay at print release station
 - Supported formats: PDF, DOC, DOCX, JPG, PNG
 
