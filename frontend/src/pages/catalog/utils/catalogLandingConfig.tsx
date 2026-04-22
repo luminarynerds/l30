@@ -23,9 +23,9 @@ export function ExploreIcon({ name }: { name: string }) {
 export const EXPLORE_CARDS = [
   { titleKey: 'catalog.landing.ebooksAndAudiobooks', descKey: 'catalog.landing.ebooksDesc', link: '/digital', icon: 'Smartphone' },
   { titleKey: 'catalog.landing.readingPrograms', descKey: 'catalog.landing.readingProgramsDesc', link: '/programs', icon: 'Trophy' },
-  { titleKey: 'catalog.landing.localAuthors', descKey: 'catalog.landing.localAuthorsDesc', link: '/local-authors', icon: 'PenTool' },
+  { titleKey: 'catalog.landing.localAuthors', descKey: 'catalog.landing.localAuthorsDesc', link: '/indie/author/browse', icon: 'PenTool' },
   { titleKey: 'catalog.landing.eventsAndPrograms', descKey: 'catalog.landing.eventsDesc', link: '/events', icon: 'Calendar' },
-  { titleKey: 'catalog.landing.learningAndClasses', descKey: 'catalog.landing.learningDesc', link: '/classes', icon: 'GraduationCap' },
+  { titleKey: 'catalog.landing.learningAndClasses', descKey: 'catalog.landing.learningDesc', link: '/learn', icon: 'GraduationCap' },
   { titleKey: 'catalog.landing.makerspace', descKey: 'catalog.landing.makerspaceDesc', link: '/makerspace', icon: 'Wrench' },
 ] as const
 

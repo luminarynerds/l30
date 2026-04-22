@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { Bookmark, ListChecks } from 'lucide-react'
 import { type CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'
 import { useTranslation } from '@/i18n/I18nContext'
-import { ExploreIcon, EXPLORE_CARDS, SHELF_CONFIG } from '@/pages/catalog/utils/catalogLandingConfig'
+import { ExploreIcon, EXPLORE_CARDS } from '@/pages/catalog/utils/catalogLandingConfig'
 import CatalogFormatChips from './CatalogFormatChips'
 import ReadingAdvisor from './ReadingAdvisor'
 import NewArrivalsRow from './NewArrivalsRow'
@@ -23,6 +23,7 @@ interface CatalogLandingPanelProps {
   onStopSpeak: () => void
   viewMode: 'list' | 'grid'
   readingLists: Array<{ id: number; name: string; description?: string; item_count?: number; creator?: { name: string } }> | undefined
+  curatedShelves?: Array<{ id: number; title: string; items: Array<{ id: number; title: string; author: string | null; item_type: string; status: string; cover_url: string | null; page_count: number | null }> }>
   hasData: boolean
 }
 
@@ -38,6 +39,7 @@ export default function CatalogLandingPanel({
   onStopSpeak,
   viewMode,
   readingLists,
+  curatedShelves,
   hasData,
 }: CatalogLandingPanelProps) {
   const { t } = useTranslation()
@@ -106,21 +108,16 @@ export default function CatalogLandingPanel({
       {!effectiveQuietMode && (
         <StaffPicksSection showImages={effectiveShowImages} />
       )}
-      {hasData && filteredItems.length > 0 && (
+      {curatedShelves && curatedShelves.length > 0 && (
         <div className="mt-2">
-          {SHELF_CONFIG.map((shelf) => {
-            const shelfItems = shelf.itemIds
-              .map(id => filteredItems.find(i => i.id === id))
-              .filter((i): i is CatalogDisplayItem => !!i)
-            return (
-              <CatalogShelf
-                key={shelf.titleKey}
-                title={t(shelf.titleKey)}
-                items={shelfItems}
-                quietMode={effectiveQuietMode}
-              />
-            )
-          })}
+          {curatedShelves.map((shelf) => (
+            <CatalogShelf
+              key={shelf.id}
+              title={shelf.title}
+              items={shelf.items}
+              quietMode={effectiveQuietMode}
+            />
+          ))}
         </div>
       )}
       {!effectiveQuietMode && (
@@ -152,7 +149,7 @@ export default function CatalogLandingPanel({
               {t('catalog.landing.curatedLists') || 'Curated Lists'}
             </h2>
             <Link
-              to="/reading-lists"
+              to="/public-reading-lists"
               className="text-xs font-medium text-lsc-orange hover:underline"
             >
               {t('catalog.landing.viewAllLists') || 'View all lists'}
@@ -162,7 +159,7 @@ export default function CatalogLandingPanel({
             {readingLists.map((list) => (
               <Link
                 key={list.id}
-                to={`/reading-lists/${list.id}`}
+                to={`/public-reading-lists/${list.id}`}
                 className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange"
               >
                 <Bookmark className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" aria-hidden="true" />
