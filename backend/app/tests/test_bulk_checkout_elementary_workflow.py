@@ -1,5 +1,5 @@
 """
-Test suite for bulk checkout workflow at Schitt Creek Elementary.
+Test suite for bulk checkout workflow at Somewhere Up North Elementary.
 
 Tests the complete lifecycle:
 1. Create bulk checkout for 3rd grade classroom (30 books, 6-week loan)
@@ -26,18 +26,18 @@ from app.models.outreach import (
 
 @pytest.mark.asyncio
 class TestBulkCheckoutElementaryWorkflow:
-    """Test the complete bulk checkout workflow for Schitt Creek Elementary 3rd grade."""
+    """Test the complete bulk checkout workflow for Somewhere Up North Elementary 3rd grade."""
 
     @pytest.fixture
     async def partner(self, db: AsyncSession):
-        """Create the Schitt Creek Elementary partner."""
+        """Create the Somewhere Up North Elementary partner."""
         partner = OutreachPartner(
-            name="Schitt Creek Elementary",
+            name="Somewhere Up North Elementary",
             partner_type=PartnerType.SCHOOL.value,
             status=PartnerStatus.ACTIVE.value,
             partnership_tier=PartnershipTier.SILVER.value,
             school_level=SchoolLevel.ELEMENTARY.value,
-            school_district="Schitt Creek School District",
+            school_district="Somewhere Up North School District",
             primary_contact_name="Mrs. Thompson",
             primary_contact_title="3rd Grade Teacher",
             primary_contact_email="thompson@sce.edu",

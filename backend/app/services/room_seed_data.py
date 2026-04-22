@@ -92,7 +92,7 @@ async def seed_rooms(db: AsyncSession) -> list[Room]:
         },
         # Meeting Rooms (require approval)
         {
-            "name": "Conference Room - Schitt's Creek",
+            "name": "Conference Room - Somewhere Up North",
             "description": "Large meeting room with professional AV equipment. Ideal for presentations, workshops, and community meetings.",
             "room_type": RoomType.meeting_room,
             "capacity": 20,

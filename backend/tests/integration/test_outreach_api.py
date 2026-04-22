@@ -685,7 +685,7 @@ async def test_outreach_visit_full_lifecycle(test_db, outreach_staff):
     """Test full outreach visit lifecycle: schedule, complete, and cancel.
 
     Covers:
-    1. Schedule a STORYTIME visit for next Tuesday with Schitt Creek Elementary
+    1. Schedule a STORYTIME visit for next Tuesday with Somewhere Up North Elementary
     2. Verify OutreachVisit created with status SCHEDULED
     3. Complete the visit with attendance, cards, books, and rating outcomes
     4. Verify visit status changes to COMPLETED with all metrics stored
@@ -693,19 +693,19 @@ async def test_outreach_visit_full_lifecycle(test_db, outreach_staff):
     """
     from app.models.outreach import OutreachPartner, OutreachVisit
 
-    # --- Setup: Create partner "Schitt Creek Elementary" ---
+    # --- Setup: Create partner "Somewhere Up North Elementary" ---
     partner = OutreachPartner(
-        name="Schitt Creek Elementary",
+        name="Somewhere Up North Elementary",
         partner_type="school",
         status="active",
         address_line1="456 Creek Rd",
-        city="Schitt Creek",
+        city="Somewhere Up North",
         state="CA",
         zip_code="90211",
         primary_contact_name="Moira Rose",
         primary_contact_email="mrose@schittcreek.edu",
         school_level="elementary",
-        school_district="Schitt Creek USD",
+        school_district="Somewhere Up North USD",
         student_count=300,
         teacher_count=18,
         created_by_id=outreach_staff.id,
@@ -725,12 +725,12 @@ async def test_outreach_visit_full_lifecycle(test_db, outreach_staff):
         partner_id=partner.id,
         visit_type="storytime",
         status="scheduled",
-        title="Storytime at Schitt Creek Elementary",
+        title="Storytime at Somewhere Up North Elementary",
         description="Interactive storytime session for kindergarteners",
         scheduled_date=next_tuesday,
         scheduled_start_time="09:30",
         scheduled_end_time="10:30",
-        location_name="Schitt Creek Elementary",
+        location_name="Somewhere Up North Elementary",
         location_room="Library",
         expected_attendees=30,
         age_group="children",
@@ -748,10 +748,10 @@ async def test_outreach_visit_full_lifecycle(test_db, outreach_staff):
     assert visit.visit_type == "storytime"
     assert visit.partner_id == partner.id
     assert visit.scheduled_date == next_tuesday
-    assert visit.title == "Storytime at Schitt Creek Elementary"
+    assert visit.title == "Storytime at Somewhere Up North Elementary"
     assert visit.scheduled_start_time == "09:30"
     assert visit.scheduled_end_time == "10:30"
-    assert visit.location_name == "Schitt Creek Elementary"
+    assert visit.location_name == "Somewhere Up North Elementary"
     assert visit.expected_attendees == 30
     assert visit.grade_levels == ["K", "1"]
 
@@ -792,7 +792,7 @@ async def test_outreach_visit_full_lifecycle(test_db, outreach_staff):
         partner_id=partner.id,
         visit_type="book_delivery",
         status="scheduled",
-        title="Book Delivery to Schitt Creek Elementary",
+        title="Book Delivery to Somewhere Up North Elementary",
         scheduled_date=next_tuesday + timedelta(days=7),
         scheduled_start_time="14:00",
         scheduled_end_time="15:00",

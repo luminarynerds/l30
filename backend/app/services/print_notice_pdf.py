@@ -49,7 +49,7 @@ LIBRARY_CONFIG = {
     "website": "www.library2030.org",
     "hours": "Mon-Thu 9AM-8PM, Fri-Sat 9AM-5PM, Sun 1PM-5PM",
     "since": "1952",
-    "service_area": "Schitt County",
+    "service_area": "Somewhere Up North County",
 }
 
 

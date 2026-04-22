@@ -2,7 +2,7 @@
   "courses": [
     {
       "title": "LSC Staff Onboarding",
-      "description": "Welcome to the Little Schitt Library! This comprehensive course introduces new staff to our mission, culture, and practical systems. Includes role-specific learning paths for curators, event coordinators, and general staff members.",
+      "description": "Welcome to the L/30 Library! This comprehensive course introduces new staff to our mission, culture, and practical systems. Includes role-specific learning paths for curators, event coordinators, and general staff members.",
       "estimated_minutes": 240,
       "difficulty": "beginner",
       "access_level": "staff",
@@ -16,7 +16,7 @@
               "title": "What is LSC?",
               "lesson_type": "article",
               "content": {
-                "text": "# What is LSC?\n\nThe Little Schitt Library (LSC) is a community-centered library serving the fictional town of Schitt's Creek. We believe in making knowledge, resources, and community connection accessible to everyone.\n\n## Our Core Values\n\n- **Inclusivity** - Everyone belongs here\n- **Access** - Free and open resources for the community\n- **Community** - We build connections and support local culture\n- **Growth** - We evolve with our community's needs\n- **Integrity** - We're honest, transparent, and trustworthy\n\n## What We Do\n\n- Curate and maintain a diverse collection of books, media, and digital resources\n- Host community events, workshops, and cultural programming\n- Provide reference services and research support\n- Create safe, welcoming spaces for learning and gathering\n- Support local authors, artists, and creators"
+                "text": "# What is LSC?\n\nThe L/30 Library (LSC) is a community-centered library serving the fictional town of Somewhere Up North. We believe in making knowledge, resources, and community connection accessible to everyone.\n\n## Our Core Values\n\n- **Inclusivity** - Everyone belongs here\n- **Access** - Free and open resources for the community\n- **Community** - We build connections and support local culture\n- **Growth** - We evolve with our community's needs\n- **Integrity** - We're honest, transparent, and trustworthy\n\n## What We Do\n\n- Curate and maintain a diverse collection of books, media, and digital resources\n- Host community events, workshops, and cultural programming\n- Provide reference services and research support\n- Create safe, welcoming spaces for learning and gathering\n- Support local authors, artists, and creators"
               },
               "estimated_minutes": 10,
               "xp_reward": 10
@@ -25,7 +25,7 @@
               "title": "LSC Community Impact",
               "lesson_type": "article",
               "content": {
-                "text": "# LSC Community Impact\n\nLSC isn't just about books—we're a pillar of community life in Schitt's Creek. Our impact includes:\n\n- **150+ active patrons** using the catalog monthly\n- **40+ events** hosted annually (book clubs, workshops, author talks)\n- **Local partnerships** with schools, nonprofits, and businesses\n- **Support for creators** - 30% of our collection features local authors\n- **Accessibility** - 24/7 digital access, multiple learning formats, multilingual support\n\n## Our Community Moments\n\n- The annual Book Festival draws 200+ attendees\n- Our \"Reads & Coffee\" series brings together 25-30 regulars weekly\n- Teen programming serves 45+ young adults monthly\n- Digital archive preserves local history and culture"
+                "text": "# LSC Community Impact\n\nLSC isn't just about books—we're a pillar of community life in Somewhere Up North. Our impact includes:\n\n- **150+ active patrons** using the catalog monthly\n- **40+ events** hosted annually (book clubs, workshops, author talks)\n- **Local partnerships** with schools, nonprofits, and businesses\n- **Support for creators** - 30% of our collection features local authors\n- **Accessibility** - 24/7 digital access, multiple learning formats, multilingual support\n\n## Our Community Moments\n\n- The annual Book Festival draws 200+ attendees\n- Our \"Reads & Coffee\" series brings together 25-30 regulars weekly\n- Teen programming serves 45+ young adults monthly\n- Digital archive preserves local history and culture"
               },
               "estimated_minutes": 10,
               "xp_reward": 10
@@ -157,7 +157,7 @@
               "title": "Metadata & Tagging",
               "lesson_type": "article",
               "content": {
-                "text": "# Metadata & Tagging\n\nGood metadata makes materials discoverable. Here's how to tag effectively.\n\n## Key Fields\n\n- **Title & Author** - Exact as published\n- **Genre/Category** - Use our standard taxonomy\n- **Themes** - Multi-select tags (community, nature, history, etc.)\n- **Language** - Mark all languages included\n- **Accessibility** - Note audio, large print, digital formats\n- **Local Connection** - Flag local authors, content about Schitt's Creek\n- **Difficulty** - For educational materials (beginner, intermediate, advanced)\n\n## Tagging Best Practices\n\n- Be consistent with existing tags\n- Use 3-5 descriptive tags per item\n- Include themes that help discovery (not obvious ones)\n- Mark accessibility formats prominently"
+                "text": "# Metadata & Tagging\n\nGood metadata makes materials discoverable. Here's how to tag effectively.\n\n## Key Fields\n\n- **Title & Author** - Exact as published\n- **Genre/Category** - Use our standard taxonomy\n- **Themes** - Multi-select tags (community, nature, history, etc.)\n- **Language** - Mark all languages included\n- **Accessibility** - Note audio, large print, digital formats\n- **Local Connection** - Flag local authors, content about Somewhere Up North\n- **Difficulty** - For educational materials (beginner, intermediate, advanced)\n\n## Tagging Best Practices\n\n- Be consistent with existing tags\n- Use 3-5 descriptive tags per item\n- Include themes that help discovery (not obvious ones)\n- Mark accessibility formats prominently"
               },
               "estimated_minutes": 15,
               "xp_reward": 20
@@ -221,7 +221,7 @@
               "title": "Community Partnerships",
               "lesson_type": "article",
               "content": {
-                "text": "# Community Partnerships\n\nLSC strengthens events through partnerships with local organizations.\n\n## Current Partners\n\n- Schitt's Creek Schools (student programs, book donations)\n- Local nonprofits (co-hosted workshops, cross-promotion)\n- Bookstores & publishers (author event coordination)\n- Community centers (venue partnerships, audience reach)\n- Media (coverage and promotion)\n\n## Building Partnerships\n\n- Identify shared mission/values\n- Start with a conversation (coffee meeting)\n- Propose win-win collaboration (both benefit)\n- Document agreement (basic MOU or email)\n- Execute event together\n- Evaluate and debrief\n- Plan next steps"
+                "text": "# Community Partnerships\n\nLSC strengthens events through partnerships with local organizations.\n\n## Current Partners\n\n- Somewhere Up North Schools (student programs, book donations)\n- Local nonprofits (co-hosted workshops, cross-promotion)\n- Bookstores & publishers (author event coordination)\n- Community centers (venue partnerships, audience reach)\n- Media (coverage and promotion)\n\n## Building Partnerships\n\n- Identify shared mission/values\n- Start with a conversation (coffee meeting)\n- Propose win-win collaboration (both benefit)\n- Document agreement (basic MOU or email)\n- Execute event together\n- Evaluate and debrief\n- Plan next steps"
               },
               "estimated_minutes": 15,
               "xp_reward": 20,

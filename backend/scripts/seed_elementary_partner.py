@@ -2,7 +2,7 @@
 """
 Seed script to create an elementary school outreach partner with complete workflow.
 This script demonstrates the complete partner management process:
-1. Create a new partner (Schitt Creek Elementary) with PROSPECT status
+1. Create a new partner (Somewhere Up North Elementary) with PROSPECT status
 2. Add primary contact (Principal Jane Doe)
 3. Add secondary contact (Librarian John Smith)
 4. Update partner status to ACTIVE
@@ -51,21 +51,21 @@ async def seed_elementary_partner():
             # ===================================================================
             # STEP 1: Create New Partner
             # ===================================================================
-            logger.info("\n[STEP 1] Creating new outreach partner: Schitt Creek Elementary")
+            logger.info("\n[STEP 1] Creating new outreach partner: Somewhere Up North Elementary")
             logger.info("-" * 80)
 
             partner = OutreachPartner(
-                name="Schitt Creek Elementary",
+                name="Somewhere Up North Elementary",
                 partner_type=PartnerType.SCHOOL.value,
                 status=PartnerStatus.PROSPECT.value,
                 partnership_tier=PartnershipTier.BRONZE.value,
                 school_level=SchoolLevel.ELEMENTARY.value,
-                school_district="Schitt Creek School District",
+                school_district="Somewhere Up North School District",
                 primary_contact_name="Principal Jane Doe",
                 primary_contact_title="Principal",
                 primary_contact_email="jane@sce.edu",
                 address_line1="123 Main Street",
-                city="Schitt Creek",
+                city="Somewhere Up North",
                 state="CA",
                 zip_code="90210",
                 allows_bulk_checkout=True,
@@ -223,7 +223,7 @@ async def seed_elementary_partner():
 
             summary_text = f"""
 ✓ Task 1: Created new outreach partner
-   - Name: Schitt Creek Elementary
+   - Name: Somewhere Up North Elementary
    - Type: School
    - Status: PROSPECT → ACTIVE
 
