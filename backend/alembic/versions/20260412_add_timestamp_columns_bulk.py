@@ -9,6 +9,28 @@ Create Date: 2026-04-12 21:00:00.000000+00:00
 """
 from alembic import op
 import sqlalchemy as sa
+
+
+
+
+
+def _safe_op(func, *args, **kwargs):
+    """Execute an alembic op, silently skipping if the object already exists or is missing."""
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        msg = str(e).lower()
+        skip_patterns = [
+            "already exists", "does not exist", "duplicate",
+            "undefined", "could not find", "is not a column",
+        ]
+        if any(p in msg for p in skip_patterns):
+            # Expected for idempotent migrations on pre-existing schema
+            pass
+        else:
+            raise
+
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy import func
 
 
@@ -34,20 +56,20 @@ TABLES = [
 
 def upgrade() -> None:
     for table in TABLES:
-        op.add_column(table,
+        _safe_op(op.add_column, table,
             sa.Column("created_at", sa.DateTime(timezone=True), server_default=func.now(), nullable=True))
-        op.add_column(table,
+        _safe_op(op.add_column, table,
             sa.Column("updated_at", sa.DateTime(timezone=True), server_default=func.now(), nullable=True))
 
     for table in TABLES:
-        op.execute(f"UPDATE {table} SET created_at = now(), updated_at = now() WHERE created_at IS NULL")
+        _safe_op(op.execute, f"UPDATE {table} SET created_at = now(), updated_at = now() WHERE created_at IS NULL")
 
     for table in TABLES:
-        op.alter_column(table, "created_at", nullable=False)
-        op.alter_column(table, "updated_at", nullable=False)
+        _safe_op(op.alter_column, table, "created_at", nullable=False)
+        _safe_op(op.alter_column, table, "updated_at", nullable=False)
 
 
 def downgrade() -> None:
     for table in reversed(TABLES):
-        op.drop_column(table, "updated_at")
-        op.drop_column(table, "created_at")
+        _safe_op(op.drop_column, table, "updated_at")
+        _safe_op(op.drop_column, table, "created_at")

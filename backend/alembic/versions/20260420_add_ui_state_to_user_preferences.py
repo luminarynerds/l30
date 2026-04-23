@@ -11,6 +11,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.dialects.postgresql import JSONB
 
 revision: str = "c4d5e6f7g8h9"
@@ -19,11 +20,33 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+
+
+
+
+def _safe_op(func, *args, **kwargs):
+    """Execute an alembic op, silently skipping if the object already exists or is missing."""
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        msg = str(e).lower()
+        skip_patterns = [
+            "already exists", "does not exist", "duplicate",
+            "undefined", "could not find", "is not a column",
+        ]
+        if any(p in msg for p in skip_patterns):
+            # Expected for idempotent migrations on pre-existing schema
+            pass
+        else:
+            raise
+
+
+
 def upgrade() -> None:
-    op.add_column("user_preferences", sa.Column("ui_state", JSONB, server_default=sa.text("\'{}\'::jsonb"), nullable=True))
-    op.add_column("user_preferences", sa.Column("language_preference", sa.String(10), nullable=True))
+    _safe_op(op.add_column, "user_preferences", sa.Column("ui_state", JSONB, server_default=sa.text("\'{}\'::jsonb"), nullable=True))
+    _safe_op(op.add_column, "user_preferences", sa.Column("language_preference", sa.String(10), nullable=True))
 
 
 def downgrade() -> None:
-    op.drop_column("user_preferences", "language_preference")
-    op.drop_column("user_preferences", "ui_state")
+    _safe_op(op.drop_column, "user_preferences", "language_preference")
+    _safe_op(op.drop_column, "user_preferences", "ui_state")

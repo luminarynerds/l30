@@ -25,6 +25,28 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+
+
+
+
+def _safe_op(func, *args, **kwargs):
+    """Execute an alembic op, silently skipping if the object already exists or is missing."""
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        msg = str(e).lower()
+        skip_patterns = [
+            "already exists", "does not exist", "duplicate",
+            "undefined", "could not find", "is not a column",
+        ]
+        if any(p in msg for p in skip_patterns):
+            # Expected for idempotent migrations on pre-existing schema
+            pass
+        else:
+            raise
+
+
+
 def upgrade() -> None:
     conn = op.get_bind()
 
@@ -74,15 +96,19 @@ def upgrade() -> None:
                 # We can't rename — instead, deprecate the uppercase one.
                 dep_label = f"{new_label}_DEPRECATED_UPPER"
                 if dep_label not in existing:
+                    esc_old = old_label.replace("'", "''")
+                    esc_dep = dep_label.replace("'", "''")
                     conn.execute(text(
-                        f"ALTER TYPE {typname} RENAME VALUE :old TO :dep"
-                    ), {"old": old_label, "dep": dep_label})
+                        f"ALTER TYPE {typname} RENAME VALUE '{esc_old}' TO '{esc_dep}'"
+                    ))
                 total_skipped += 1
                 continue
 
+            esc_old = old_label.replace("'", "''")
+            esc_new = new_label.replace("'", "''")
             conn.execute(text(
-                f"ALTER TYPE {typname} RENAME VALUE :old TO :new"
-            ), {"old": old_label, "new": new_label})
+                f"ALTER TYPE {typname} RENAME VALUE '{esc_old}' TO '{esc_new}'"
+            ))
             existing.add(new_label)  # Track so subsequent renames in same type see it
             total_renamed += 1
 
