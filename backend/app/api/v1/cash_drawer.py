@@ -152,6 +152,11 @@ async def approve_session(
     current_user=Depends(require_staff),
 ):
     session = await get_or_404(db, CashDrawerSession, session_id)
+    if session.closed_by == current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot approve your own cash drawer session",
+        )
     try:
         session = await svc.approve_session(db, session, current_user.id, data.notes)
         await db.commit()
