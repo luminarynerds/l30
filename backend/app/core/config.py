@@ -328,6 +328,19 @@ class Settings(BaseSettings):
                     f"PII_ENCRYPTION_KEY is not a valid Fernet key: {e}"
                 )
 
+
+        # Validate security salts are not defaults in production
+        if self.environment == "production":
+            if self.watermark_secret_salt == "change-me-watermark-salt":
+                raise ValueError(
+                    "WATERMARK_SECRET_SALT must be changed from default in production. "
+                    'Generate with: python -c "import secrets; print(secrets.token_urlsafe(32))"'
+                )
+            if self.download_ip_hash_salt == "change-me-download-salt":
+                raise ValueError(
+                    "DOWNLOAD_IP_HASH_SALT must be changed from default in production. "
+                    'Generate with: python -c "import secrets; print(secrets.token_urlsafe(32))"'
+                )
         return self
 
     @property

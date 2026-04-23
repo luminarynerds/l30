@@ -17,6 +17,7 @@ from ....core.security import (
     get_magic_link_token_expiry,
     get_refresh_token_expiry,
     hash_magic_link_token,
+    hash_refresh_token,
     revoke_token,
     verify_magic_link_token,
     verify_password_async,
@@ -361,7 +362,7 @@ async def login(
     # Store refresh token in database
     refresh_token = RefreshToken(
         user_id=user.id,
-        token=refresh_token_str,
+        token=hash_refresh_token(refresh_token_str),
         device_info=request.headers.get("User-Agent", "")[:255],
         ip_address=request.client.host if request.client else None,
         expires_at=get_refresh_token_expiry(),
@@ -444,7 +445,7 @@ async def logout(
     if refresh_token_value:
         result = await db.execute(
             select(RefreshToken).where(
-                RefreshToken.token == refresh_token_value,
+                RefreshToken.token == hash_refresh_token(refresh_token_value),
                 RefreshToken.user_id == current_user.id,
             )
         )
@@ -507,7 +508,7 @@ async def refresh_token(
         )
 
     result = await db.execute(
-        select(RefreshToken).where(RefreshToken.token == refresh_token_value)
+        select(RefreshToken).where(RefreshToken.token == hash_refresh_token(refresh_token_value))
     )
     token = result.scalar_one_or_none()
 
@@ -535,7 +536,7 @@ async def refresh_token(
     new_refresh_token_str = create_refresh_token()
     new_refresh_token = RefreshToken(
         user_id=user.id,
-        token=new_refresh_token_str,
+        token=hash_refresh_token(new_refresh_token_str),
         device_info=request.headers.get("User-Agent", "")[:255],
         ip_address=request.client.host if request.client else None,
         expires_at=get_refresh_token_expiry(),
@@ -722,7 +723,7 @@ async def verify_magic_link(
     # Store refresh token in database
     refresh_token = RefreshToken(
         user_id=user.id,
-        token=refresh_token_str,
+        token=hash_refresh_token(refresh_token_str),
         device_info=request.headers.get("User-Agent", "")[:255],
         ip_address=ip_address,
         expires_at=get_refresh_token_expiry(),

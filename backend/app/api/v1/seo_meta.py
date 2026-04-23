@@ -109,6 +109,10 @@ async def _inject_meta(title: str, description: str, image: Optional[str] = None
             'og:image" content="https://l30.org/og-image.png"',
             f'og:image" content="{_escape(image)}"',
         )
+        html = html.replace(
+            'twitter:image" content="https://l30.org/og-image.png"',
+            f'twitter:image" content="{_escape(image)}"',
+        )
     return html
 
 
