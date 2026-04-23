@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react'
+import React from 'react'
+import FocusTrap from 'focus-trap-react'
 import { X, CheckCircle, XCircle, MinusCircle } from 'lucide-react'
 import type { VoteItem } from './VotingSection'
 
@@ -22,16 +23,10 @@ export default function VotingDetailModal({
   const noVotes = totalVotes === 0
   const passed = votesFor > votesAgainst
 
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [onClose]);
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="vote-detail-title">
+    <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: true, onDeactivate: onClose }}>
+      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="vote-detail-title">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
@@ -218,7 +213,8 @@ export default function VotingDetailModal({
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </FocusTrap>
   )
 }
 

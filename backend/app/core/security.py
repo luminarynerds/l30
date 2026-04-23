@@ -492,6 +492,10 @@ def hash_reset_token(token: str) -> str:
     """
     return hashlib.sha256(token.encode()).hexdigest()
 
+def hash_refresh_token(token: str) -> str:
+    """Hash a refresh token using SHA-256 for secure storage."""
+    return hashlib.sha256(token.encode()).hexdigest()
+
 
 def verify_reset_token(plain_token: str, hashed_token: str) -> bool:
     """Verify a plain reset token against a hashed token.

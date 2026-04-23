@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey, UniqueConstraint
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from enum import Enum
@@ -72,3 +72,7 @@ class BoardVoteCast(Base):
     # Relationships
     vote = relationship("BoardVote", back_populates="votes_cast")
     board_member = relationship("User")
+
+    __table_args__ = (
+        UniqueConstraint('vote_id', 'board_member_id', name='uq_vote_cast_member'),
+    )

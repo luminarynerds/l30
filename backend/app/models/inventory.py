@@ -251,6 +251,9 @@ class AuditScan(Base):
     """Individual scans during an inventory audit"""
 
     __tablename__ = "audit_scans"
+    __table_args__ = (
+        UniqueConstraint('audit_id', 'item_copy_id', name='uq_audit_scan_item'),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     audit_id = Column(

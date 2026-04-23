@@ -63,7 +63,7 @@ class BoardDocument(Base):
 
     # Relationships
     committee = relationship("Committee", back_populates="documents")
-    meeting = relationship("BoardMeeting", back_populates="documents")
+    meeting = relationship("BoardMeeting", foreign_keys=[meeting_id], back_populates="documents")
     previous_version = relationship("BoardDocument", remote_side=[id])
     created_by = relationship("User", foreign_keys=[created_by_id])
     published_by = relationship("User", foreign_keys=[published_by_id])

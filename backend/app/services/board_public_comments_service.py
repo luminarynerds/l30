@@ -140,6 +140,7 @@ class BoardPublicCommentsService:
         now = datetime.now(timezone.utc)
         comment.actual_start_time = now
         comment.updated_at = now
+        await db.flush()
         return now
 
     @staticmethod
@@ -154,6 +155,7 @@ class BoardPublicCommentsService:
         duration = 0
         if comment.actual_start_time:
             duration = int((now - comment.actual_start_time).total_seconds())
+        await db.flush()
         return now, duration
 
     @staticmethod
@@ -165,6 +167,7 @@ class BoardPublicCommentsService:
         now = datetime.now(timezone.utc)
         period.actual_start_time = now
         period.updated_at = now
+        await db.flush()
         return now
 
     @staticmethod
@@ -177,4 +180,5 @@ class BoardPublicCommentsService:
         period.actual_end_time = now
         period.is_active = False
         period.updated_at = now
+        await db.flush()
         return now

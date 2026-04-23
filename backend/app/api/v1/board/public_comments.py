@@ -9,7 +9,7 @@ Covers:
 Mounted under the board aggregator at /api/v1/board.
 """
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -170,6 +170,23 @@ async def submit_public_comment(
         raise HTTPException(
             status_code=400,
             detail="Cannot submit a comment for a cancelled meeting",
+        )
+
+    # Rate limit: max 5 comments per IP per hour
+    from sqlalchemy import func as sa_func
+    client_ip = _client_ip(request)
+    one_hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
+    rate_result = await db.execute(
+        select(sa_func.count(PublicComment.id)).where(
+            PublicComment.ip_address == client_ip,
+            PublicComment.created_at >= one_hour_ago,
+        )
+    )
+    comment_count = rate_result.scalar() or 0
+    if comment_count >= 5:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many comments. Please try again later."
         )
 
     comment = PublicComment(

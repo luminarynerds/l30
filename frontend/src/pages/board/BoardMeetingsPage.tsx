@@ -313,7 +313,7 @@ export default function BoardMeetingsPage() {
         </p>
         <div className="flex items-center gap-2 mt-3">
           <a
-            href="/api/v1/board/meetings/calendar.ics"
+            href={`${API_BASE}/board/meetings/calendar.ics`}
             title="Subscribe to calendar feed"
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
           >
@@ -321,7 +321,7 @@ export default function BoardMeetingsPage() {
             <span className="sr-only sm:not-sr-only">iCal</span>
           </a>
           <a
-            href="/api/v1/board/meetings/feed.xml"
+            href={`${API_BASE}/board/meetings/feed.xml`}
             title="RSS feed"
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
           >

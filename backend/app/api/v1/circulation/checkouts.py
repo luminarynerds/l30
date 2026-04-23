@@ -97,7 +97,20 @@ async def checkin_item(
     if not checkout:
         raise HTTPException(status_code=404, detail="Checkout not found")
 
-    if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
+    is_staff = current_user.role in staff_roles
+
+    if is_staff:
+        allowed_statuses = [
+            CheckoutStatus.active, CheckoutStatus.overdue,
+            CheckoutStatus.lost, CheckoutStatus.lost_by_patron,
+            CheckoutStatus.claims_returned, CheckoutStatus.damaged,
+        ]
+    else:
+        allowed_statuses = [CheckoutStatus.active, CheckoutStatus.overdue]
+
+    previous_status = checkout.status
+
+    if checkout.status not in allowed_statuses:
         raise HTTPException(status_code=400, detail="This checkout is not active")
 
     # Delegate to service layer
@@ -109,6 +122,16 @@ async def checkin_item(
     # Send hold-ready notification AFTER commit so we never notify for
     # a hold promotion that gets rolled back.
     await send_pending_hold_notification(result.pending_notification)
+
+    if is_staff and previous_status in [
+        CheckoutStatus.lost, CheckoutStatus.lost_by_patron,
+        CheckoutStatus.claims_returned, CheckoutStatus.damaged,
+    ]:
+        import logging
+        logging.getLogger(__name__).info(
+            "Previously %s item (checkout %d) returned via staff checkin",
+            previous_status.value, checkout.id,
+        )
 
     # Invalidate catalog cache
     await invalidate_catalog_cache()

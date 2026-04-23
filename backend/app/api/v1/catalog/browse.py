@@ -707,19 +707,20 @@ async def get_batch_availability(
     total_result = await db.execute(total_copies_q)
     totals = {row.catalog_item_id: row.total_copies for row in total_result.all()}
 
-    # Count active checkouts per catalog item
+    # Count active checkouts per catalog item (join through ItemCopy)
     active_statuses = [CheckoutStatus.active, CheckoutStatus.overdue]
     active_checkouts_q = (
         select(
-            Checkout.item_id,
+            ItemCopy.catalog_item_id,
             func.count(Checkout.id).label("on_loan"),
         )
-        .where(Checkout.item_id.in_(item_ids))
+        .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
+        .where(ItemCopy.catalog_item_id.in_(item_ids))
         .where(Checkout.status.in_(active_statuses))
-        .group_by(Checkout.item_id)
+        .group_by(ItemCopy.catalog_item_id)
     )
     checkout_result = await db.execute(active_checkouts_q)
-    on_loan_map = {row.item_id: row.on_loan for row in checkout_result.all()}
+    on_loan_map = {row.catalog_item_id: row.on_loan for row in checkout_result.all()}
 
     results = []
     for item_id in item_ids:

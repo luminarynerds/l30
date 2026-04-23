@@ -7,6 +7,7 @@ Provides endpoints for:
 - Collection development intelligence report
 """
 import logging
+import uuid
 from collections import defaultdict
 from datetime import datetime, timezone
 
@@ -446,10 +447,10 @@ async def convert_to_purchase_order(
 
     # Verify vendor and fund exist
     vendor_result = await db.execute(
-        select(Vendor).where(Vendor.id == request.vendor_id)
+        select(Vendor).where(Vendor.id == request.vendor_id, Vendor.is_active == True)
     )
     if not vendor_result.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found or inactive")
 
     fund_result = await db.execute(select(Fund).where(Fund.id == request.fund_id))
     if not fund_result.scalar_one_or_none():
@@ -467,10 +468,8 @@ async def convert_to_purchase_order(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No valid selection items found")
 
     try:
-        # Generate PO number
-        count_result = await db.execute(select(func.count(PurchaseOrder.id)))
-        po_count = count_result.scalar() or 0
-        po_number = f"PO-{datetime.now().strftime('%Y%m')}-{po_count + 1:04d}"
+        # Generate PO number with UUID suffix to avoid race conditions
+        po_number = f"PO-{datetime.now().strftime('%Y%m')}-{uuid.uuid4().hex[:6].upper()}"
 
         # Create purchase order
         po = PurchaseOrder(

@@ -11,12 +11,13 @@ import {
   Loader2,
   ChevronLeft,
   Info,
+  Send,
 } from 'lucide-react'
-import { CONTACT_EMAIL } from '@/constants/contact'
 import api from '../../api/api'
 import {
   getMeetingCommentPeriods,
   getActiveCommentPeriods,
+  submitPublicComment,
   type CommentPeriod,
 } from '../../api/board-public-comments-api'
 
@@ -205,6 +206,152 @@ export default function PublicCommentsPage() {
   return <PublicCommentsMeeting meetingId={meetingId} />
 }
 
+
+function PublicCommentForm({ meetingId }: { meetingId: number }) {
+  const [formData, setFormData] = useState({
+    commenter_name: '',
+    commenter_email: '',
+    comment_text: '',
+    subject: '',
+  })
+  const [submitting, setSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target
+    setFormData(prev => ({ ...prev, [name]: value }))
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!formData.commenter_name.trim() || !formData.comment_text.trim()) return
+
+    try {
+      setSubmitting(true)
+      setSubmitError(null)
+      await submitPublicComment(meetingId, {
+        commenter_name: formData.commenter_name.trim(),
+        commenter_email: formData.commenter_email.trim() || undefined,
+        subject: formData.subject.trim() || undefined,
+        comment_text: formData.comment_text.trim(),
+      })
+      setSubmitted(true)
+    } catch (err) {
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
+      setSubmitError('Unable to submit your comment. Please try again or contact us directly.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (submitted) {
+    return (
+      <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-8 text-center">
+        <CheckCircle className="h-12 w-12 text-green-600 dark:text-green-400 mx-auto mb-4" />
+        <h3 className="text-xl font-semibold text-green-800 dark:text-green-200 mb-2">
+          Comment Submitted
+        </h3>
+        <p className="text-green-700 dark:text-green-300 text-sm">
+          Your comment has been received and will be reviewed by staff before being shared with the board.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-5">
+      {submitError && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+          <div className="flex items-center gap-2 text-red-700 dark:text-red-300 text-sm">
+            <AlertCircle className="h-4 w-4 flex-shrink-0" />
+            <span>{submitError}</span>
+          </div>
+        </div>
+      )}
+
+      <div>
+        <label htmlFor="commenter_name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+          Your Name <span className="text-red-600">*</span>
+        </label>
+        <input
+          type="text"
+          id="commenter_name"
+          name="commenter_name"
+          required
+          value={formData.commenter_name}
+          onChange={handleChange}
+          disabled={submitting}
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="commenter_email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+          Email <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">(optional)</span>
+        </label>
+        <input
+          type="email"
+          id="commenter_email"
+          name="commenter_email"
+          value={formData.commenter_email}
+          onChange={handleChange}
+          disabled={submitting}
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="subject" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+          Subject <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">(optional)</span>
+        </label>
+        <input
+          type="text"
+          id="subject"
+          name="subject"
+          value={formData.subject}
+          onChange={handleChange}
+          disabled={submitting}
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="comment_text" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+          Your Comment <span className="text-red-600">*</span>
+        </label>
+        <textarea
+          id="comment_text"
+          name="comment_text"
+          required
+          rows={6}
+          maxLength={5000}
+          value={formData.comment_text}
+          onChange={handleChange}
+          disabled={submitting}
+          className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+        />
+        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          {formData.comment_text.length}/5000 characters
+        </p>
+      </div>
+
+      <button
+        type="submit"
+        disabled={submitting || !formData.commenter_name.trim() || !formData.comment_text.trim()}
+        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+      >
+        {submitting ? (
+          <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+        ) : (
+          <Send className="w-4 h-4" />
+        )}
+        {submitting ? 'Submitting...' : 'Submit Comment'}
+      </button>
+    </form>
+  )
+}
+
 function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
   const [meeting, setMeeting] = useState<BoardMeeting | null>(null)
   const [commentPeriods, setCommentPeriods] = useState<CommentPeriod[]>([])
@@ -327,23 +474,8 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
               </div>
             </div>
 
-            {/* Form temporarily disabled */}
-            <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-8 text-center">
-              <CheckCircle className="h-16 w-16 text-earth-600 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-earth-800 dark:text-lsc-orange-light/80 mb-2">
-                Thank You for Your Interest
-              </h3>
-              <p className="text-lsc-orange dark:text-lsc-orange-light mb-4">
-                Online public comment submission is temporarily unavailable while we improve our system.
-              </p>
-              <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
-                To submit a public comment, please email{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="underline hover:no-underline font-medium">
-                  {CONTACT_EMAIL}
-                </a>{' '}
-                or attend the meeting in person.
-              </p>
-            </div>
+            {/* Comment Submission Form */}
+            <PublicCommentForm meetingId={parseInt(meetingId)} />
           </div>
         </div>
 

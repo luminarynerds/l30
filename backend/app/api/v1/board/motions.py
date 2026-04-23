@@ -26,6 +26,54 @@ router = APIRouter(prefix="/board", tags=["board-motions"])
 # ============ Motion Endpoints ============
 
 
+@router.get("/motions", response_model=List[MotionResponse])
+async def list_all_motions(
+    status: Optional[str] = Query(None, description="Filter by status"),
+    meeting_id: Optional[int] = Query(None, description="Filter by meeting"),
+    motion_type: Optional[str] = Query(None, description="Filter by type"),
+    include_all: bool = Query(False, description="Include all statuses"),
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all motions across all meetings."""
+    query = select(BoardMotion).options(
+        selectinload(BoardMotion.moved_by),
+        selectinload(BoardMotion.seconded_by),
+    )
+
+    if status and not include_all:
+        query = query.where(BoardMotion.status == status)
+    if meeting_id:
+        query = query.where(BoardMotion.meeting_id == meeting_id)
+    if motion_type:
+        query = query.where(BoardMotion.motion_type == motion_type)
+
+    query = query.order_by(BoardMotion.created_at.desc()).offset(offset).limit(limit)
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
+@router.get("/motions/{motion_id}", response_model=MotionResponse)
+async def get_motion(
+    motion_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a single motion by ID."""
+    result = await db.execute(
+        select(BoardMotion)
+        .where(BoardMotion.id == motion_id)
+        .options(
+            selectinload(BoardMotion.moved_by),
+            selectinload(BoardMotion.seconded_by),
+        )
+    )
+    motion = result.scalar_one_or_none()
+    if not motion:
+        raise HTTPException(status_code=404, detail="Motion not found")
+    return motion
+
+
 @router.get("/meetings/{meeting_id}/motions", response_model=List[MotionResponse])
 async def get_meeting_motions(
     meeting_id: int,

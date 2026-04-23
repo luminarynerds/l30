@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import DOMPurify from 'dompurify';
+import { MarkdownContent } from '../components/learning/MarkdownContent';
 import { API_BASE } from '@/api/types';
 import {
   ArrowLeft, CheckCircle, Clock, AlertTriangle,
@@ -34,7 +35,7 @@ export default function LessonViewerPage() {
   const { t } = useTranslation()
   const { id: courseId, lessonId } = useParams<{ id: string; lessonId: string }>();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { preferences } = usePreferences();
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [courseStructure, setCourseStructure] = useState<CourseStructure | null>(null);
@@ -433,7 +434,7 @@ export default function LessonViewerPage() {
           {lesson.lesson_type === 'article' && (
             <div className="p-6 md:p-8 prose dark:prose-invert max-w-none">
               {(content as ArticleContent)?.body ? (
-                <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize((content as ArticleContent).body!, DOMPURIFY_CONFIG) }} />
+                <MarkdownContent content={(content as ArticleContent).body!} />
               ) : (content as ArticleContent)?.text ? (
                 <div className="whitespace-pre-wrap">{(content as ArticleContent).text}</div>
               ) : (
@@ -564,6 +565,40 @@ export default function LessonViewerPage() {
             <SandboxPlayer content={content as SandboxContent | null} onComplete={handleComplete} />
           )}
         </div>
+
+        {/* Facilitator Notes - staff only */}
+        {lesson.facilitator_notes && user?.role && ['staff', 'admin', 'super_admin'].includes(user.role) && (
+          <div className="mt-6 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-dashed border-lsc-orange/30 dark:border-lsc-orange/20 overflow-hidden">
+            <details className="group">
+              <summary className="cursor-pointer p-4 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light flex items-center gap-2">
+                <FileText aria-hidden="true" className="w-4 h-4" />
+                Facilitator Notes
+                <ChevronDown aria-hidden="true" className="w-4 h-4 group-open:rotate-180 transition-transform" />
+              </summary>
+              <div className="px-4 pb-4 prose dark:prose-invert max-w-none text-sm">
+                <MarkdownContent content={lesson.facilitator_notes} />
+              </div>
+            </details>
+          </div>
+        )}
+
+        {/* Placement recommendation for weighted quiz scores */}
+        {quizSubmitted && quizResult && (quizResult as any).weighted_score > 0 && (
+          <div role="status" aria-live="polite" className="mt-6 p-4 bg-lsc-cream dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Your Recommended Starting Point</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              {(() => {
+                const ws = (quizResult as any).weighted_score ?? 0;
+                if (ws > 35) return "Start with Course 3: The Scanner & The Stack -- you're ready to build tools, and the library needs you to.";
+                if (ws > 20) return "Start with Course 2: The Reference Interview vs. The Chatbot -- you're ready to test your judgment against the machine.";
+                return "Start with Course 1: AI for the Exhausted -- designed for skeptical and overworked staff who want relevance before theory.";
+              })()}
+            </p>
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+              This is a suggestion, not a gate. You are in charge of your pace.
+            </p>
+          </div>
+        )}
 
         {!feedbackSubmitted && (
           <div className="mt-8 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">

@@ -240,3 +240,40 @@ export function getContentTones(subjects: string | null): { label: string; emoji
 
   return tones
 }
+
+
+// ---------------------------------------------------------------------------
+// Patron-facing mood labels (maps internal tags to first-person prompts)
+// ---------------------------------------------------------------------------
+
+export const MOOD_TO_PATRON_LABEL: Record<string, { label: string; slug: string }> = {
+  Calm: { label: 'I want something quiet', slug: 'quiet' },
+  Gentle: { label: 'I want something quiet', slug: 'quiet' },
+  Funny: { label: 'I want to laugh', slug: 'funny' },
+  Hopeful: { label: 'I want to feel good', slug: 'hopeful' },
+  Intense: { label: 'I want something gripping', slug: 'gripping' },
+  Dark: { label: 'I want something gripping', slug: 'gripping' },
+  'Mind-bending': { label: 'I want to be surprised', slug: 'surprising' },
+  Personal: { label: 'I want to feel understood', slug: 'understood' },
+}
+
+/** Get deduplicated patron-facing mood labels for an item. */
+export function getPatronMoodLabels(
+  itemId: number,
+  subjects: string | null
+): Array<{ label: string; slug: string }> {
+  const tags = getMoodTags(itemId, subjects)
+  const seen = new Set<string>()
+  const labels: Array<{ label: string; slug: string }> = []
+
+  for (const tag of tags) {
+    if (tag === 'Fast-paced') continue // reclassified as filter, not mood
+    const mapped = MOOD_TO_PATRON_LABEL[tag]
+    if (mapped && !seen.has(mapped.slug)) {
+      seen.add(mapped.slug)
+      labels.push(mapped)
+    }
+  }
+
+  return labels
+}

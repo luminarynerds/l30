@@ -6,6 +6,7 @@ import { BookOpen, Clock, ChevronDown, ChevronRight, FileText, CheckCircle, Aler
 import { useAuth } from '../contexts/AuthContext';
 import api from '../api/api';
 import toast from 'react-hot-toast';
+import { ModuleSessions } from '../components/learning/ModuleSessions';
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
 
@@ -371,7 +372,7 @@ export default function CourseDetailPage() {
                 <button onClick={() => toggleModule(module.id)} aria-expanded={expandedModules.has(module.id)} aria-label={`Toggle ${module.title} module`} className="w-full px-6 py-4 flex items-center justify-between hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
                   <div className="flex items-center gap-3">{expandedModules.has(module.id) ? <ChevronDown aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" /> : <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />}<div className="text-left"><h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{module.title}</h3><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{module.lessons.length} lessons</p></div></div>
                 </button>
-                {expandedModules.has(module.id) && (
+                {expandedModules.has(module.id) && (<>
                   <div className="bg-lsc-cream dark:bg-lsc-dark/50 px-6 py-2">
                     {module.lessons.map((lesson, idx) => (
                       <div key={lesson.id}>
@@ -388,7 +389,8 @@ export default function CourseDetailPage() {
                       </div>
                     ))}
                   </div>
-                )}
+                  <ModuleSessions moduleId={module.id} moduleTitle={module.title} />
+                </>)}
               </div>
             ))}
           </div>

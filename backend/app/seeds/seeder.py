@@ -31,6 +31,7 @@ from app.seeds.seed_batch_digital import seed_batch_digital
 from app.seeds.seed_batch_compliance import seed_batch_compliance
 from app.seeds.seed_batch_learning import seed_batch_learning
 from app.seeds.seed_learning_content import seed_learning_content
+from app.seeds.seed_ai_curriculum import seed_ai_curriculum
 from app.seeds.seed_batch_niche1 import seed_batch_niche1
 from app.seeds.seed_batch_makerspace import seed_batch_makerspace
 from app.seeds.seed_batch_patron_services import seed_batch_patron_services
@@ -357,6 +358,13 @@ async def initialize_database(
         priority=SeedPriority.NORMAL,
         func=lambda: seed_learning_content(session),
         description="Comprehensive learning content: courses, modules, lessons, paths, enrollments, badges, skills, milestones, assessments, analytics",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_ai_curriculum",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_ai_curriculum(session),
+        description="AI training curriculum: 4 courses, learning path, facilitator guides",
         required=False,
     )
     seeder.register_task(

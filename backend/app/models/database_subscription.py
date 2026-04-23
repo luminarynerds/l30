@@ -298,6 +298,8 @@ class DatabaseSubscription(Base):
         """Check if subscription is expiring within reminder window."""
         if self.is_expired:
             return False
+        if self.renewal_reminder_days is None:
+            return False
         days_until_expiry = (self.subscription_end - date.today()).days
         return days_until_expiry <= self.renewal_reminder_days
 

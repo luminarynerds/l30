@@ -26,7 +26,7 @@ from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.logging import get_logger
 from .auth import get_current_user
-from .dependencies import require_staff
+from .dependencies import require_admin, require_staff
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -661,7 +661,7 @@ async def check_health_cache_warm(
 # ---------------------------------------------------------------------------
 
 @router.get("/health/drift", tags=["health"], summary="Schema drift report")
-async def drift_report() -> Dict[str, Any]:
+async def drift_report(current_user: User = Depends(require_admin)) -> Dict[str, Any]:
     """
     Returns the drift detection report from the last startup check.
     This is a cached result — not a live check.

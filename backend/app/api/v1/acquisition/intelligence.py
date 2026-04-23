@@ -377,9 +377,9 @@ def _calculate_priority_score(
 
 
 def _generate_po_number() -> str:
-    """Generate a unique PO number based on timestamp."""
-    now = datetime.now(timezone.utc)
-    return f"PO-{now.strftime('%Y%m%d%H%M%S')}-{now.microsecond // 1000:03d}"
+    """Generate a unique PO number using UUID."""
+    import uuid
+    return f"PO-{datetime.now(timezone.utc).strftime('%Y%m')}-{uuid.uuid4().hex[:6].upper()}"
 
 
 # =============================================================================

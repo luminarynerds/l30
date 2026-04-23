@@ -21,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....core.email import send_email
@@ -483,7 +484,7 @@ async def submit_for_approval(
                     if isinstance(result, Exception):
                         logger.error(f"Failed to notify director {email}: {result}")
 
-            background_tasks.add_task(asyncio.create_task, _send_emails())
+            background_tasks.add_task(_send_emails)
 
         facade = POFacadeService(db)
         po = await facade.submit_for_approval(
@@ -526,7 +527,7 @@ async def approve_purchase_order(
                 except Exception as e:
                     logger.error(f"Failed to notify creator about PO approval: {e}")
 
-            background_tasks.add_task(asyncio.create_task, _send_email())
+            background_tasks.add_task(_send_email)
 
         facade = POFacadeService(db)
         po = await facade.approve_purchase_order(
@@ -570,7 +571,7 @@ async def reject_purchase_order(
                 except Exception as e:
                     logger.error(f"Failed to notify creator about PO rejection: {e}")
 
-            background_tasks.add_task(asyncio.create_task, _send_email())
+            background_tasks.add_task(_send_email)
 
         facade = POFacadeService(db)
         po = await facade.reject_purchase_order(
@@ -763,6 +764,7 @@ async def email_purchase_order_to_vendor(
         # Queue email sending in background to return response faster
         async def _send_vendor_email():
             try:
+                settings = get_settings()
                 await send_email(
                     to_email=po.vendor.email,
                     subject=f"Purchase Order {po.po_number} from {settings.library_name}",
@@ -774,7 +776,7 @@ async def email_purchase_order_to_vendor(
             except Exception as e:
                 logger.error(f"Failed to email PO {po.po_number} to vendor: {e}")
 
-        background_tasks.add_task(asyncio.create_task, _send_vendor_email())
+        background_tasks.add_task(_send_vendor_email)
 
         return {"message": f"Purchase order being emailed to {po.vendor.email}"}
     except (HTTPException, APIError):

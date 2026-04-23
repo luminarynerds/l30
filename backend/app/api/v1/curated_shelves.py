@@ -130,20 +130,24 @@ async def update_shelf(
     if not existing.scalar():
         raise HTTPException(status_code=404, detail="Shelf not found")
 
-    updates = []
-    params = {"id": shelf_id}
+    ALLOWED_COLUMNS = {"title", "is_active", "sort_order"}
+    set_parts = []
+    safe_params = {"id": shelf_id}
     if data.title is not None:
-        updates.append("title = :title")
-        params["title"] = data.title
+        set_parts.append("title = :title")
+        safe_params["title"] = data.title
     if data.is_active is not None:
-        updates.append("is_active = :is_active")
-        params["is_active"] = data.is_active
+        set_parts.append("is_active = :is_active")
+        safe_params["is_active"] = data.is_active
     if data.sort_order is not None:
-        updates.append("sort_order = :sort_order")
-        params["sort_order"] = data.sort_order
-    if updates:
-        updates.append("updated_at = now()")
-        await db.execute(text(f"UPDATE curated_shelves SET {', '.join(updates)} WHERE id = :id"), params)
+        set_parts.append("sort_order = :sort_order")
+        safe_params["sort_order"] = data.sort_order
+    if set_parts:
+        set_parts.append("updated_at = now()")
+        await db.execute(
+            text("UPDATE curated_shelves SET " + ", ".join(set_parts) + " WHERE id = :id"),
+            safe_params,
+        )
         await db.commit()
 
     row = await db.execute(text("""

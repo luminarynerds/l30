@@ -287,3 +287,79 @@ async def checkout_endpoint(
         await db.rollback()
         logger.exception("Failed to check out")
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+
+
+@router.post("/{meeting_id}/attendance/rsvp")
+async def submit_rsvp(
+    meeting_id: int,
+    rsvp_status: str = Query(..., description="attending, not_attending, tentative"),
+    rsvp_notes: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Submit or update RSVP for a meeting."""
+    from ....models.board import BoardMeeting
+    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
+    if meeting.is_cancelled:
+        raise HTTPException(status_code=400, detail="Cannot RSVP to a cancelled meeting")
+
+    # Check valid status
+    valid_statuses = ["attending", "not_attending", "tentative"]
+    if rsvp_status not in valid_statuses:
+        raise HTTPException(status_code=400, detail=f"Invalid RSVP status. Must be one of: {', '.join(valid_statuses)}")
+
+    # Find or create attendance record
+    result = await db.execute(
+        select(MeetingAttendance).where(
+            MeetingAttendance.meeting_id == meeting_id,
+            MeetingAttendance.user_id == current_user.id,
+        )
+    )
+    record = result.scalar_one_or_none()
+
+    now = datetime.now(timezone.utc)
+    if record:
+        record.rsvp_status = rsvp_status
+        record.rsvp_at = now
+        record.rsvp_notes = rsvp_notes
+        record.updated_at = now
+    else:
+        record = MeetingAttendance(
+            meeting_id=meeting_id,
+            user_id=current_user.id,
+            rsvp_status=rsvp_status,
+            rsvp_at=now,
+            rsvp_notes=rsvp_notes,
+        )
+        db.add(record)
+
+    await db.commit()
+    await db.refresh(record)
+    return {"message": f"RSVP recorded: {rsvp_status}", "rsvp_status": rsvp_status}
+
+
+@router.get("/{meeting_id}/attendance/rsvps")
+async def get_meeting_rsvps(
+    meeting_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all RSVPs for a meeting (staff+)."""
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    result = await db.execute(
+        select(MeetingAttendance)
+        .where(MeetingAttendance.meeting_id == meeting_id)
+        .where(MeetingAttendance.rsvp_status.isnot(None))
+    )
+    records = result.scalars().all()
+    return [
+        {
+            "user_id": r.user_id,
+            "rsvp_status": r.rsvp_status,
+            "rsvp_at": r.rsvp_at.isoformat() if r.rsvp_at else None,
+            "rsvp_notes": r.rsvp_notes,
+        }
+        for r in records
+    ]

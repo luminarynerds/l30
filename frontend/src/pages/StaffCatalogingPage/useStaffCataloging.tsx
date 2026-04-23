@@ -17,6 +17,7 @@ export function useStaffCataloging() {
 
   // Search state
   const [searchQuery, setSearchQuery] = useState("")
+  const [catalogingStatusFilter, setCatalogingStatusFilter] = useState<string | null>(null)
   const [searchResults, setSearchResults] = useState<CatalogSearchResult | null>(null)
   const [isSearching, setIsSearching] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
@@ -36,6 +37,7 @@ export function useStaffCataloging() {
   const [isCheckingDuplicates, setIsCheckingDuplicates] = useState(false)
   const [showDuplicateWarning, setShowDuplicateWarning] = useState(false)
   const duplicateCheckTimeout = useRef<NodeJS.Timeout | null>(null)
+  const z3950AutoTimeout = useRef<NodeJS.Timeout | null>(null)
 
   // Z39.50 state
   const [showZ3950Search, setShowZ3950Search] = useState(false)
@@ -106,6 +108,7 @@ export function useStaffCataloging() {
     try {
       const params = new URLSearchParams()
       if (searchQuery) params.set('q', searchQuery)
+      if (catalogingStatusFilter) params.set('cataloging_status', catalogingStatusFilter)
       params.set('page', page.toString())
       params.set('per_page', '20')
       const result = await fetchApi<CatalogSearchResult>(`/staff/catalog/items?${params}`)
@@ -117,13 +120,19 @@ export function useStaffCataloging() {
     } finally {
       setIsSearching(false)
     }
-  }, [token, searchQuery, setSelectedIds])
+  }, [token, searchQuery, catalogingStatusFilter, setSelectedIds])
 
   // Initial search
   useEffect(() => {
     if (token && isAuthenticated && user?.role !== "patron") handleSearch(1)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isAuthenticated, user])
+
+  // Re-search when cataloging status filter changes
+  useEffect(() => {
+    if (token && isAuthenticated) handleSearch(1)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalogingStatusFilter])
 
   // Duplicate check with debounce
   const checkForDuplicates = useCallback(async () => {
@@ -165,6 +174,23 @@ export function useStaffCataloging() {
       if (duplicateCheckTimeout.current) clearTimeout(duplicateCheckTimeout.current)
     }
   }, [formData.isbn, formData.title, formData.author, checkForDuplicates])
+
+
+  // Auto-trigger Z39.50 on valid ISBN entry (debounced)
+  useEffect(() => {
+    if (z3950AutoTimeout.current) clearTimeout(z3950AutoTimeout.current)
+    if (!showAddForm || editingItem) return
+    const isbn = formData.isbn.trim()
+    const isValidIsbn = /^\d{9}[\dX]$/.test(isbn) || /^\d{13}$/.test(isbn)
+    if (isValidIsbn && !formData.title.trim()) {
+      z3950AutoTimeout.current = setTimeout(() => {
+        handleZ3950Search()
+      }, 400)
+    }
+    return () => {
+      if (z3950AutoTimeout.current) clearTimeout(z3950AutoTimeout.current)
+    }
+  }, [formData.isbn, formData.title, showAddForm, editingItem])
 
   // Z39.50 search
   const handleZ3950Search = async () => {
@@ -478,6 +504,8 @@ export function useStaffCataloging() {
     currentPage,
     handleSearch,
     handleSearchSubmit,
+    catalogingStatusFilter,
+    setCatalogingStatusFilter,
 
     // Form
     showAddForm,

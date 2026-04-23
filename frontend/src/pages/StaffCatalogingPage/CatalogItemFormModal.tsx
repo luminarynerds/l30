@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useRef, useEffect } from "react"
 import { CatalogItem, CatalogImage as CatalogImageType, DuplicateCandidate } from "../../api/catalog-api"
 import { Z3950SearchResult } from "../../api/cataloging-api"
 import { useAuth } from "../../contexts/AuthContext"
@@ -73,6 +73,27 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
 // eslint-disable-next-line complexity
 }) => {
   const { token } = useAuth()
+
+  const isbnRef = useRef<HTMLInputElement>(null)
+
+  // Autofocus ISBN field when modal opens for new item (supports USB barcode scanners)
+  useEffect(() => {
+    if (isOpen && !editingItem) {
+      const timer = setTimeout(() => isbnRef.current?.focus(), 100)
+      return () => clearTimeout(timer)
+    }
+  }, [isOpen, editingItem])
+
+  // Handle Enter key on ISBN field to trigger Z39.50 search
+  const handleIsbnKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      const val = formData.isbn.trim()
+      if (/^\d{9}[\dX]$/.test(val) || /^\d{13}$/.test(val)) {
+        e.preventDefault()
+        onZ3950Search()
+      }
+    }
+  }
 
   if (!isOpen) return null
 
@@ -281,7 +302,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">ISBN</label>
                 <div className="relative">
-                  <input type="text" name="isbn" value={formData.isbn} onChange={onFormChange}
+                  <input ref={isbnRef} type="text" name="isbn" value={formData.isbn} onChange={onFormChange} onKeyDown={handleIsbnKeyDown}
                     className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus:outline-none focus:ring-2 focus:ring-lsc-orange"
                     placeholder={t('placeholder.catalogItemFormModal.9780123456789')} />
                   {isCheckingDuplicates && (

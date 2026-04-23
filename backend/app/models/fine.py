@@ -78,7 +78,7 @@ class Fine(Base, TimestampMixin):
 
     @property
     def balance(self) -> Decimal:
-        return self.amount - self.amount_paid
+        return max(Decimal("0"), self.amount - self.amount_paid)
 
 
 class PaymentMethod(str, Enum):

@@ -15,6 +15,7 @@ from sqlalchemy.orm import selectinload
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.catalog import CatalogItem
+from ...models.circulation import Checkout, CheckoutStatus
 from ...models.inventory import (AcquisitionSource, AuditScan, ConditionChange,
                                  DamageType, InventoryAudit, ItemCondition,
                                  ItemCopy)
@@ -582,9 +583,29 @@ async def create_audit(
     """Start a new inventory audit"""
     await require_staff(current_user)
 
-    # Count expected items
+    # Check for an active (uncompleted) audit
+    active_query = select(InventoryAudit).where(InventoryAudit.completed_at.is_(None))
+    if audit_in.location_filter:
+        active_query = active_query.where(
+            InventoryAudit.location_filter == audit_in.location_filter
+        )
+    active_result = await db.execute(active_query)
+    if active_result.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An active inventory audit is already in progress",
+        )
+
+    # Count expected items (exclude withdrawn and currently checked-out copies)
+    checked_out_ids = (
+        select(Checkout.item_copy_id)
+        .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
+        .correlate(None)
+        .scalar_subquery()
+    )
     count_query = select(func.count(ItemCopy.id)).where(
-        ItemCopy.condition != ItemCondition.WITHDRAWN
+        ItemCopy.condition != ItemCondition.WITHDRAWN,
+        ItemCopy.id.not_in(checked_out_ids),
     )
     if audit_in.location_filter:
         safe_loc = audit_in.location_filter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -789,6 +810,7 @@ async def complete_audit(
     result = await db.execute(
         select(InventoryAudit)
         .where(InventoryAudit.id == audit_id)
+        .with_for_update()
         .options(selectinload(InventoryAudit.created_by))
     )
     audit = result.scalar_one_or_none()
@@ -798,7 +820,7 @@ async def complete_audit(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Audit already completed")
 
     audit.completed_at = datetime.now(timezone.utc)
-    audit.items_missing = audit.items_expected - audit.items_found
+    audit.items_missing = max(0, audit.items_expected - audit.items_found)
 
     await db.commit()
     await db.refresh(audit)
@@ -1081,10 +1103,11 @@ async def batch_scan_items(
             })
             continue
 
-        # Check if already scanned
+        # Check if already scanned - use FOR UPDATE to prevent duplicate scans
         existing = await db.execute(
             select(AuditScan)
             .where(AuditScan.audit_id == audit_id, AuditScan.item_copy_id == copy.id)
+            .with_for_update()
         )
         if existing.scalar_one_or_none():
             results.append({
@@ -1197,7 +1220,7 @@ async def get_copies_withdraw_info(
             "barcode": copy.barcode,
             "current_condition": str(copy.condition),
             "location": copy.location,
-            "acquisition_cost": str(copy.acquisition_cost) if copy.acquisition_cost else None,
+            "replacement_cost": str(copy.replacement_cost) if copy.replacement_cost else None,
         },
         "catalog_item": catalog_info,
         "is_withdrawn": is_withdrawn,

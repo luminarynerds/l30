@@ -574,10 +574,10 @@ def generate_meeting_minutes_pdf(
         ))
 
     # Public notes
-    if minutes.public_notes:
+    if minutes.notes:
         elements.append(Spacer(1, 0.1 * inch))
         elements.append(Paragraph("<b>Notes:</b>", styles["body"]))
-        elements.append(Paragraph(minutes.public_notes, styles["small"]))
+        elements.append(Paragraph(minutes.notes, styles["small"]))
 
     # Footer
     prepared_text = ""

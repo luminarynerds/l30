@@ -260,12 +260,14 @@ async def create_minutes(
 
 async def approve_minutes(
     minutes_id: int,
+    approved_by_id: int,
     db: AsyncSession,
 ) -> BoardMinutes:
     """Approve meeting minutes.
 
     Args:
         minutes_id: ID of minutes to approve
+        approved_by_id: ID of the user approving the minutes
         db: Database session
 
     Returns:
@@ -281,6 +283,7 @@ async def approve_minutes(
 
     db_minutes.approved = True
     db_minutes.approved_at = datetime.now(timezone.utc)
+    db_minutes.approved_by_id = approved_by_id
     await db.commit()
     await db.refresh(db_minutes)
     return db_minutes
@@ -320,7 +323,7 @@ async def record_vote(
         raise ResourceNotFoundError(code=ErrorCode.RESOURCE_NOT_FOUND, message="Vote not found")
 
     db_cast = BoardVoteCast(
-        **vote_data, cast_by_id=cast_by_id
+        **vote_data, board_member_id=cast_by_id
     )
     db.add(db_cast)
     await db.commit()

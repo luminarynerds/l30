@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from enum import Enum
@@ -51,12 +52,29 @@ class BoardMeeting(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
+    # Executive session
+    has_executive_session = Column(Boolean, default=False)
+    executive_session_reason = Column(Text)
+
+    # Notice tracking
+    notice_lead_days_required = Column(Integer, default=2)
+    notice_posted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    notice_posting_locations = Column(JSONB, default=list)
+    notice_document_id = Column(Integer, ForeignKey("board_documents.id", ondelete="SET NULL"), nullable=True)
+
+    # Agenda publishing
+    agenda_published_at = Column(DateTime(timezone=True))
+    agenda_published_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
     # Relationships - specify foreign_keys to avoid ambiguity
     committee = relationship("Committee", back_populates="meetings")
-    documents = relationship("BoardDocument", back_populates="meeting", cascade="all, delete-orphan")
+    documents = relationship("BoardDocument", foreign_keys="[BoardDocument.meeting_id]", back_populates="meeting", cascade="all, delete-orphan")
+    notice_document = relationship("BoardDocument", foreign_keys=[notice_document_id], uselist=False)
     agenda_items = relationship("AgendaItem", back_populates="meeting", cascade="all, delete-orphan")
     minutes = relationship("BoardMinutes", back_populates="meeting", uselist=False, cascade="all, delete-orphan")
     action_items = relationship("MeetingActionItem", foreign_keys="[MeetingActionItem.meeting_id]", back_populates="meeting", cascade="all, delete-orphan")
     attendance_records = relationship("MeetingAttendance", back_populates="meeting", cascade="all, delete-orphan")
     created_by = relationship("User", foreign_keys=[created_by_id])
     minutes_approved_by = relationship("User", foreign_keys=[minutes_approved_by_id])
+    notice_posted_by = relationship("User", foreign_keys=[notice_posted_by_id])
+    agenda_published_by = relationship("User", foreign_keys=[agenda_published_by_id])
