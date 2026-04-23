@@ -67,18 +67,31 @@ class MeetingPrepService:
         )
         agenda_items = agenda_result.scalars().all()
 
-        # Create the brief record in "generating" state
-        brief = BoardMeetingBrief(
-            meeting_id=meeting_id,
-            status="generating",
-            executive_summary="",
-            created_by_id=user_id,
-            created_at=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc),
+        # Check for existing brief -- update instead of creating duplicate
+        existing_result = await db.execute(
+            select(BoardMeetingBrief).where(BoardMeetingBrief.meeting_id == meeting_id)
         )
-        db.add(brief)
-        await db.commit()
-        await db.refresh(brief)
+        existing_brief = existing_result.scalar_one_or_none()
+
+        if existing_brief:
+            brief = existing_brief
+            brief.status = "generating"
+            brief.executive_summary = ""
+            brief.updated_at = datetime.now(timezone.utc)
+            await db.commit()
+            await db.refresh(brief)
+        else:
+            brief = BoardMeetingBrief(
+                meeting_id=meeting_id,
+                status="generating",
+                executive_summary="",
+                created_by_id=user_id,
+                created_at=datetime.now(timezone.utc),
+                updated_at=datetime.now(timezone.utc),
+            )
+            db.add(brief)
+            await db.commit()
+            await db.refresh(brief)
 
         # Build prompt for Ollama
         agenda_text = ""

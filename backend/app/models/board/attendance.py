@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey, UniqueConstraint
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from enum import Enum
@@ -57,3 +57,7 @@ class MeetingAttendance(Base):
     user = relationship("User", foreign_keys=[user_id])
     excused_by = relationship("User", foreign_keys=[excused_by_id])
     created_by = relationship("User", foreign_keys=[created_by_id])
+
+    __table_args__ = (
+        UniqueConstraint('meeting_id', 'user_id', name='uq_meeting_attendance_user'),
+    )

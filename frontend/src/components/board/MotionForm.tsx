@@ -5,11 +5,11 @@ import type { BoardMotion } from './MotionsSection'
 import { useTranslation} from '@/i18n'
 
 export interface MotionFormData {
-  title: string
-  description: string
-  motion_text: string
   motion_type: string
-  requires_supermajority: boolean
+  motion_number: string
+  title: string
+  motion_text: string
+  rationale: string
 }
 
 interface MotionFormProps {
@@ -27,11 +27,11 @@ export default function MotionForm({
 }: MotionFormProps): React.ReactElement {
   const { t } = useTranslation()
   const [formData, setFormData] = useState({
-    title: motion?.title || '',
-    description: motion?.description || '',
-    motion_text: motion?.motion_text || '',
     motion_type: motion?.motion_type || 'main',
-    requires_supermajority: motion?.requires_supermajority || false,
+    motion_number: motion?.motion_number || '',
+    title: motion?.title || '',
+    motion_text: motion?.motion_text || '',
+    rationale: '',
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -71,9 +71,8 @@ export default function MotionForm({
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
-    const { name, value, type } = e.target
-    const newValue = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value
-    setFormData((prev) => ({ ...prev, [name]: newValue }))
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
     if (errors[name]) {
       setErrors((prev) => {
         const newErrors = { ...prev }
@@ -194,21 +193,24 @@ export default function MotionForm({
               </p>
             </div>
 
-            {/* Description */}
+            {/* Motion Number */}
             <div>
-              <label htmlFor="motion-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                Brief Description
+              <label htmlFor="motion-number" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Motion Number
               </label>
-              <textarea
-                id="motion-description"
-                name="description"
-                value={formData.description}
+              <input
+                type="text"
+                id="motion-number"
+                name="motion_number"
+                value={formData.motion_number}
                 onChange={handleChange}
                 disabled={isLoading}
-                rows={2}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
-                placeholder={t('components.board.motionForm.aBriefSummaryOfWhat')}
+                placeholder="e.g. 2026-04-001"
               />
+              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                Optional. Will be auto-generated if left blank.
+              </p>
             </div>
 
             {/* Motion Text */}
@@ -241,20 +243,21 @@ export default function MotionForm({
               )}
             </div>
 
-            {/* Supermajority Requirement */}
-            <div className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                id="motion-supermajority"
-                name="requires_supermajority"
-                checked={formData.requires_supermajority}
+            {/* Rationale */}
+            <div>
+              <label htmlFor="motion-rationale" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Rationale
+              </label>
+              <textarea
+                id="motion-rationale"
+                name="rationale"
+                value={formData.rationale}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-5 h-5 rounded border-earth-200 dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                rows={2}
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                placeholder="Why is this motion being proposed?"
               />
-              <label htmlFor="motion-supermajority" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                Requires supermajority (2/3 vote) to pass
-              </label>
             </div>
 
             {/* Info Box */}
