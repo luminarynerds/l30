@@ -91,10 +91,6 @@ async def cleanup_test_data(
         )
         deleted["checkouts"] = result.rowcount
 
-    result = await db.execute(
-
-    result = await db.execute(
-
     # 9. Delete test events
     if event_ids:
         result = await db.execute(
