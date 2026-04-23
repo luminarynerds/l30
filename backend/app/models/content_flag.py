@@ -17,20 +17,20 @@ from ..core.database import Base
 
 class FlagType(str, Enum):
     """Types of content flags detected by AI."""
-    SPAM = "SPAM"
-    HATE_SPEECH = "HATE_SPEECH"
-    EXCESSIVE_CAPS = "EXCESSIVE_CAPS"
-    SUSPICIOUS_PATTERN = "SUSPICIOUS_PATTERN"
-    OFF_TOPIC = "OFF_TOPIC"
-    DUPLICATE = "DUPLICATE"
+    SPAM = "spam"
+    HATE_SPEECH = "hate_speech"
+    EXCESSIVE_CAPS = "excessive_caps"
+    SUSPICIOUS_PATTERN = "suspicious_pattern"
+    OFF_TOPIC = "off_topic"
+    DUPLICATE = "duplicate"
 
 
 class FlagStatus(str, Enum):
     """Status of a flagged content item."""
-    PENDING = "PENDING"  # Awaiting staff review
-    RESOLVED = "RESOLVED"  # Reviewed and appropriate
-    FALSE_POSITIVE = "FALSE_POSITIVE"  # Flag was incorrect
-    FALSE_NEGATIVE = "FALSE_NEGATIVE"  # Should have been flagged but wasn't
+    PENDING = "pending"  # Awaiting staff review
+    RESOLVED = "resolved"  # Reviewed and appropriate
+    FALSE_POSITIVE = "false_positive"  # Flag was incorrect
+    FALSE_NEGATIVE = "false_negative"  # Should have been flagged but wasn't
 
 
 class ContentFlag(Base):

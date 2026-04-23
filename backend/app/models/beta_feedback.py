@@ -14,26 +14,26 @@ from ..core.database import Base
 
 
 class FeedbackType(str, Enum):
-    BUG = "BUG"
-    SUGGESTION = "SUGGESTION"
-    CONFUSION = "CONFUSION"
-    PRAISE = "PRAISE"
-    OTHER = "OTHER"
+    BUG = "bug"
+    SUGGESTION = "suggestion"
+    CONFUSION = "confusion"
+    PRAISE = "praise"
+    OTHER = "other"
 
 
 class FeedbackPriority(str, Enum):
-    LOW = "LOW"
-    MEDIUM = "MEDIUM"
-    HIGH = "HIGH"
-    CRITICAL = "CRITICAL"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
 
 
 class FeedbackStatus(str, Enum):
-    NEW = "NEW"
-    REVIEWED = "REVIEWED"
-    IN_PROGRESS = "IN_PROGRESS"
-    RESOLVED = "RESOLVED"
-    WONT_FIX = "WONT_FIX"
+    NEW = "new"
+    REVIEWED = "reviewed"
+    IN_PROGRESS = "in_progress"
+    RESOLVED = "resolved"
+    WONT_FIX = "wont_fix"
 
 
 class BetaFeedback(Base):

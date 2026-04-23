@@ -14,13 +14,13 @@ from ..core.database import Base
 
 class AgentDepartment(str, enum.Enum):
     """Library departments."""
-    ADMINISTRATION = "Administration"
-    YOUTH_SERVICES = "Youth Services"
-    ADULT_SERVICES = "Adult Services"
-    TECHNICAL_SERVICES = "Technical Services"
-    CIRCULATION = "Circulation"
-    OUTREACH = "Outreach"
-    TECHNOLOGY = "Technology"
+    ADMINISTRATION = "administration"
+    YOUTH_SERVICES = "youth services"
+    ADULT_SERVICES = "adult services"
+    TECHNICAL_SERVICES = "technical services"
+    CIRCULATION = "circulation"
+    OUTREACH = "outreach"
+    TECHNOLOGY = "technology"
 
 
 class AgentPersonality(str, enum.Enum):

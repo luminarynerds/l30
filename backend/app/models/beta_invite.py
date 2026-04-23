@@ -13,10 +13,10 @@ from ..core.database import Base
 
 
 class InviteStatus(str, Enum):
-    ACTIVE = "ACTIVE"
-    USED = "USED"
-    EXPIRED = "EXPIRED"
-    REVOKED = "REVOKED"
+    ACTIVE = "active"
+    USED = "used"
+    EXPIRED = "expired"
+    REVOKED = "revoked"
 
 
 class BetaInvite(Base):
