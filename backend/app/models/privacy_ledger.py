@@ -26,57 +26,57 @@ from ..core.database import Base
 
 class ConsentType(str, Enum):
     """Types of consent a patron may grant or withdraw."""
-    ACCOUNT_CREATION = "ACCOUNT_CREATION"
-    READING_HISTORY_TRACKING = "READING_HISTORY_TRACKING"
-    EMAIL_NOTIFICATIONS = "EMAIL_NOTIFICATIONS"
-    SMS_NOTIFICATIONS = "SMS_NOTIFICATIONS"
-    MARKETING_COMMUNICATIONS = "MARKETING_COMMUNICATIONS"
-    DATA_ANALYTICS = "DATA_ANALYTICS"
-    THIRD_PARTY_SHARING = "THIRD_PARTY_SHARING"
-    PARENTAL_CONSENT = "PARENTAL_CONSENT"
-    PHOTO_RELEASE = "PHOTO_RELEASE"
-    EVENT_PHOTOGRAPHY = "EVENT_PHOTOGRAPHY"
-    STAFF_ACCESS_TO_HISTORY = "STAFF_ACCESS_TO_HISTORY"
+    ACCOUNT_CREATION = "account_creation"
+    READING_HISTORY_TRACKING = "reading_history_tracking"
+    EMAIL_NOTIFICATIONS = "email_notifications"
+    SMS_NOTIFICATIONS = "sms_notifications"
+    MARKETING_COMMUNICATIONS = "marketing_communications"
+    DATA_ANALYTICS = "data_analytics"
+    THIRD_PARTY_SHARING = "third_party_sharing"
+    PARENTAL_CONSENT = "parental_consent"
+    PHOTO_RELEASE = "photo_release"
+    EVENT_PHOTOGRAPHY = "event_photography"
+    STAFF_ACCESS_TO_HISTORY = "staff_access_to_history"
 
 
 class ConsentMethod(str, Enum):
     """How consent was captured."""
-    WEB_FORM = "WEB_FORM"
-    IN_PERSON = "IN_PERSON"
-    EMAIL_CONFIRMATION = "EMAIL_CONFIRMATION"
-    PHONE = "PHONE"
-    PAPER_FORM = "PAPER_FORM"
-    API = "API"
-    IMPLICIT_ACCOUNT_CREATION = "IMPLICIT_ACCOUNT_CREATION"
+    WEB_FORM = "web_form"
+    IN_PERSON = "in_person"
+    EMAIL_CONFIRMATION = "email_confirmation"
+    PHONE = "phone"
+    PAPER_FORM = "paper_form"
+    API = "api"
+    IMPLICIT_ACCOUNT_CREATION = "implicit_account_creation"
 
 
 class ConsentStatus(str, Enum):
     """Current status of a consent record."""
-    GRANTED = "GRANTED"
-    WITHDRAWN = "WITHDRAWN"
-    EXPIRED = "EXPIRED"
+    GRANTED = "granted"
+    WITHDRAWN = "withdrawn"
+    EXPIRED = "expired"
 
 
 class DataSharingPurpose(str, Enum):
     """Purpose for sharing data with a third party."""
-    LAW_ENFORCEMENT_REQUEST = "LAW_ENFORCEMENT_REQUEST"
-    INTERLIBRARY_LOAN = "INTERLIBRARY_LOAN"
-    PAYMENT_PROCESSING = "PAYMENT_PROCESSING"
-    EMAIL_DELIVERY = "EMAIL_DELIVERY"
-    SMS_DELIVERY = "SMS_DELIVERY"
-    ANALYTICS = "ANALYTICS"
-    CONSORTIUM_SHARING = "CONSORTIUM_SHARING"
-    COLLECTION_AGENCY = "COLLECTION_AGENCY"
-    INSURANCE_CLAIM = "INSURANCE_CLAIM"
-    LEGAL_COMPLIANCE = "LEGAL_COMPLIANCE"
+    LAW_ENFORCEMENT_REQUEST = "law_enforcement_request"
+    INTERLIBRARY_LOAN = "interlibrary_loan"
+    PAYMENT_PROCESSING = "payment_processing"
+    EMAIL_DELIVERY = "email_delivery"
+    SMS_DELIVERY = "sms_delivery"
+    ANALYTICS = "analytics"
+    CONSORTIUM_SHARING = "consortium_sharing"
+    COLLECTION_AGENCY = "collection_agency"
+    INSURANCE_CLAIM = "insurance_claim"
+    LEGAL_COMPLIANCE = "legal_compliance"
 
 
 class CorrectionStatus(str, Enum):
     """Status of a data correction request."""
-    PENDING = "PENDING"
-    APPROVED = "APPROVED"
-    APPLIED = "APPLIED"
-    REJECTED = "REJECTED"
+    PENDING = "pending"
+    APPROVED = "approved"
+    APPLIED = "applied"
+    REJECTED = "rejected"
 
 
 # =============================================================================

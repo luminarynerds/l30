@@ -109,14 +109,14 @@ if [ "$ENVIRONMENT" != "production" ] || [ "$FORCE_SEED" = "true" ]; then
     fi
 fi
 
-# Step 4: Fix enum case mismatches (Python 3.12 str(StrEnum) bug)
-# Seeds may write uppercase enum names to String(50) columns.
-# This normalizes them to lowercase on every start. Idempotent.
-echo "🔧 Normalizing enum case values..."
-if python scripts/fix_enum_case.py 2>&1; then
-    echo "✅ Enum case normalization complete"
+# Step 4: Assert enum values are lowercase (blocks startup if violated)
+echo "🔒 Checking enum case values..."
+if python scripts/assert_enum_case.py 2>&1; then
+    echo "✅ Enum case assertion passed"
 else
-    echo "⚠️  Enum case normalization failed (continuing with startup...)"
+    echo "❌ Enum case assertion FAILED — refusing to start"
+    echo "   Fix all uppercase enum values before deploying"
+    exit 1
 fi
 
 # Step 5: Run startup drift detection

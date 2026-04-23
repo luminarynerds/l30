@@ -15,8 +15,8 @@ import enum
 
 
 class CollectionStatus(str, enum.Enum):
-    DRAFT = "DRAFT"
-    PUBLISHED = "PUBLISHED"
+    DRAFT = "draft"
+    PUBLISHED = "published"
 
 
 class EbookFeatured(Base):

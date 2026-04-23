@@ -25,27 +25,27 @@ from .mixins import SoftDeleteMixin, TimestampMixin
 
 class EntityType(str, Enum):
     """Types of entities that can have version history."""
-    CHECKOUT = "CHECKOUT"
-    HOLD = "HOLD"
-    FINE = "FINE"
-    CATALOG_ITEM = "CATALOG_ITEM"
-    ITEM_COPY = "ITEM_COPY"
-    USER = "USER"
-    READING_LIST = "READING_LIST"
-    LEARNING_PATH = "LEARNING_PATH"
-    ROOM_RESERVATION = "ROOM_RESERVATION"
-    EQUIPMENT_CHECKOUT = "EQUIPMENT_CHECKOUT"
-    EVENT = "EVENT"
-    SETTINGS = "SETTINGS"
+    CHECKOUT = "checkout"
+    HOLD = "hold"
+    FINE = "fine"
+    CATALOG_ITEM = "catalog_item"
+    ITEM_COPY = "item_copy"
+    USER = "user"
+    READING_LIST = "reading_list"
+    LEARNING_PATH = "learning_path"
+    ROOM_RESERVATION = "room_reservation"
+    EQUIPMENT_CHECKOUT = "equipment_checkout"
+    EVENT = "event"
+    SETTINGS = "settings"
 
 
 class ChangeType(str, Enum):
     """Type of change made to an entity."""
-    CREATE = "CREATE"
-    UPDATE = "UPDATE"
-    DELETE = "DELETE"
-    RESTORE = "RESTORE"
-    MERGE = "MERGE"
+    CREATE = "create"
+    UPDATE = "update"
+    DELETE = "delete"
+    RESTORE = "restore"
+    MERGE = "merge"
 
 
 class VersionHistory(Base, TimestampMixin):

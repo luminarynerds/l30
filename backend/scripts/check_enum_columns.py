@@ -143,11 +143,12 @@ def main():
     print("2. Checking enum value case...")
     case_issues = check_enum_values_case()
     if case_issues:
-        print(f"   WARN: {len(case_issues)} enums have uppercase values")
-        if args.fix_hint:
-            for issue in case_issues[:10]:
-                print(issue)
-        # Warnings don't block — too many to fix at once
+        print(f"   FAIL: {len(case_issues)} enums have uppercase values")
+        for issue in case_issues[:10]:
+            print(issue)
+        if len(case_issues) > 10:
+            print(f"   ... and {len(case_issues) - 10} more")
+        all_issues.extend(case_issues)
     else:
         print("   PASS")
 
