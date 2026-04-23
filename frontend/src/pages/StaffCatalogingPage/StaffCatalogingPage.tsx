@@ -6,6 +6,7 @@ import { useStaffCataloging } from "./useStaffCataloging"
 import CatalogResultsTable from "./CatalogResultsTable"
 import CatalogItemFormModal from "./CatalogItemFormModal"
 import BulkActionModal from "./BulkActionModal"
+import CatalogQueuePanel from "./CatalogQueuePanel"
 import { t } from '@/i18n'
 
 export default function StaffCatalogingPage(): React.ReactElement {
@@ -21,6 +22,12 @@ export default function StaffCatalogingPage(): React.ReactElement {
               <Plus aria-hidden="true" className="w-4 h-4" />Add Item
             </button>
           </div>
+
+          {/* Workflow Status */}
+          <CatalogQueuePanel
+            activeStatus={cataloging.catalogingStatusFilter}
+            onStatusClick={cataloging.setCatalogingStatusFilter}
+          />
 
           {/* Search */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
