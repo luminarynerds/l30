@@ -31,20 +31,115 @@ class MeetingPrepService:
 
     @staticmethod
     async def compile_prep_packet(
-        meeting_id: int, db=None
+        meeting_id: int, db: AsyncSession = None
     ) -> Optional[MeetingPrepPacket]:
         """Compile a complete prep packet for the given meeting."""
+        if db is None:
+            return None
+
+        from app.models.board import (
+            BoardMeeting, AgendaItem, BoardMotion, MeetingActionItem, BoardMinutes
+        )
+
+        # Fetch meeting
+        result = await db.execute(
+            select(BoardMeeting).where(BoardMeeting.id == meeting_id)
+        )
+        meeting = result.scalar_one_or_none()
+        if not meeting:
+            return None
+
+        # Fetch agenda items
+        agenda_result = await db.execute(
+            select(AgendaItem)
+            .where(AgendaItem.meeting_id == meeting_id)
+            .order_by(AgendaItem.sort_order)
+        )
+        agenda_items = agenda_result.scalars().all()
+
+        # Fetch pending motions for this meeting
+        motions_result = await db.execute(
+            select(BoardMotion)
+            .where(BoardMotion.meeting_id == meeting_id)
+        )
+        motions = motions_result.scalars().all()
+
+        # Fetch open action items from previous meetings
+        action_result = await db.execute(
+            select(MeetingActionItem)
+            .where(MeetingActionItem.status.in_([open, in_progress]))
+            .order_by(MeetingActionItem.due_date)
+            .limit(20)
+        )
+        action_items = action_result.scalars().all()
+
+        # Fetch most recent approved minutes
+        prev_minutes_result = await db.execute(
+            select(BoardMinutes)
+            .where(BoardMinutes.approved == True)
+            .order_by(BoardMinutes.created_at.desc())
+            .limit(1)
+        )
+        prev_minutes = prev_minutes_result.scalar_one_or_none()
+
+        from app.schemas.meeting_prep import (
+            PrepAgendaItem, PrepMotionItem, PrepActionItem, PrepPreviousMinutes
+        )
+
+        prep_agenda = [
+            PrepAgendaItem(
+                id=a.id,
+                title=a.title,
+                description=a.description,
+                duration_minutes=getattr(a, 'estimated_duration', None),
+                order=a.sort_order or 0,
+            )
+            for a in agenda_items
+        ]
+
+        prep_motions = [
+            PrepMotionItem(
+                id=m.id,
+                title=m.title,
+                description=m.motion_text,
+                status=m.status,
+                proposed_by=None,
+                requires_vote=m.status in (seconded, under_discussion, called_to_vote),
+            )
+            for m in motions
+        ]
+
+        prep_actions = [
+            PrepActionItem(
+                id=ai.id,
+                description=ai.description or ai.title,
+                assigned_to=None,
+                due_date=ai.due_date,
+                status=ai.status,
+            )
+            for ai in action_items
+        ]
+
+        prep_prev = None
+        if prev_minutes:
+            prep_prev = PrepPreviousMinutes(
+                meeting_id=prev_minutes.meeting_id,
+                meeting_date=prev_minutes.created_at,
+                summary=prev_minutes.plain_language_summary,
+                key_decisions=[],
+            )
+
         return MeetingPrepPacket(
             meeting_id=meeting_id,
-            meeting_title="Board Meeting",
-            meeting_date=datetime.now(timezone.utc),
-            location="Main Branch - Conference Room A",
-            agenda_items=[],
-            pending_motions=[],
-            open_action_items=[],
+            meeting_title=meeting.title,
+            meeting_date=meeting.scheduled_date,
+            location=meeting.location,
+            agenda_items=prep_agenda,
+            pending_motions=prep_motions,
+            open_action_items=prep_actions,
             financial_snapshot=None,
             compliance_items=[],
-            previous_minutes=None,
+            previous_minutes=prep_prev,
             generated_at=datetime.now(timezone.utc),
         )
 

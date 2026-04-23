@@ -680,11 +680,11 @@ def generate_public_notice_pdf(
         elements.append(Spacer(1, 0.1 * inch))
 
     # Executive session notice
-    if hasattr(meeting, 'has_executive_session') and meeting.has_executive_session:
+    if meeting.has_executive_session:
         exec_box = [[Paragraph(
             "<b>EXECUTIVE SESSION NOTICE</b><br/>" +
             "The Board may convene in executive session as permitted by law." +
-            (f"<br/>Reason: {meeting.executive_session_reason}" if hasattr(meeting, 'executive_session_reason') and meeting.executive_session_reason else ""),
+            (f"<br/>Reason: {meeting.executive_session_reason}" if meeting.executive_session_reason else ""),
             ParagraphStyle("ExecBox", fontSize=10, textColor=LIBRARY_COLORS["text"], leading=14)
         )]]
         exec_table = Table(exec_box, colWidths=[6 * inch])
