@@ -276,6 +276,15 @@ async def run_weeding_analysis(
     current_year = current_date.year
     candidates_created = []
 
+    # Subquery: item_copy_ids with active checkouts
+    active_checkout_subq = (
+        select(Checkout.item_copy_id)
+        .where(
+            Checkout.item_copy_id.isnot(None),
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+        )
+    ).subquery()
+
     # Build base query for item copies with their catalog info
     query = (
         select(ItemCopy)
@@ -284,6 +293,7 @@ async def run_weeding_analysis(
         .where(
             ItemCopy.condition != ItemCondition.WITHDRAWN,
             CatalogItem.status != ItemStatus.withdrawn,
+            ItemCopy.id.notin_(select(active_checkout_subq.c.item_copy_id)),
         )
     )
 

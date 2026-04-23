@@ -16,7 +16,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.models.catalog import CatalogItem, ItemType, ItemStatus, CatalogImage
+from app.models.catalog import CatalogItem, CatalogingStatus, ItemType, ItemStatus, CatalogImage
 
 router = APIRouter(prefix="/opds", tags=["opds"])
 
@@ -134,6 +134,7 @@ async def get_opds_catalog(
         .where(
             CatalogItem.item_type == ItemType.book,
             CatalogItem.status == ItemStatus.available,
+            CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
             CatalogItem.sensitivity_level.in_(["public", "sensitive"])  # Exclude private items
         )
         .order_by(CatalogItem.updated_at.desc())

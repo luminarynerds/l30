@@ -11,6 +11,7 @@ from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
 from ....core.rate_limit import limiter
 from ....models.catalog import CatalogItem, ItemStatus
+from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.user import User
 from ....schemas.catalog import (
     BulkUpdateRequest,
@@ -257,6 +258,34 @@ async def delete_catalog_item(
 ):
     """Delete a catalog item. Requires staff or admin role."""
     item = await get_or_404(db, CatalogItem, item_id, "Item not found")
+
+    # Check for active checkouts
+    checkout_result = await db.execute(
+        select(func.count(Checkout.id)).where(
+            Checkout.item_id == item_id,
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+        )
+    )
+    active_checkouts = checkout_result.scalar() or 0
+    if active_checkouts > 0:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot delete item with {active_checkouts} active checkout(s)",
+        )
+
+    # Check for pending holds
+    hold_result = await db.execute(
+        select(func.count(Hold.id)).where(
+            Hold.item_id == item_id,
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+        )
+    )
+    active_holds = hold_result.scalar() or 0
+    if active_holds > 0:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot delete item with {active_holds} active hold(s)",
+        )
 
     await db.delete(item)
     await db.commit()

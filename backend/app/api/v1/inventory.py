@@ -789,6 +789,7 @@ async def complete_audit(
     result = await db.execute(
         select(InventoryAudit)
         .where(InventoryAudit.id == audit_id)
+        .with_for_update()
         .options(selectinload(InventoryAudit.created_by))
     )
     audit = result.scalar_one_or_none()
@@ -1197,7 +1198,7 @@ async def get_copies_withdraw_info(
             "barcode": copy.barcode,
             "current_condition": str(copy.condition),
             "location": copy.location,
-            "acquisition_cost": str(copy.acquisition_cost) if copy.acquisition_cost else None,
+            "replacement_cost": str(copy.replacement_cost) if copy.replacement_cost else None,
         },
         "catalog_item": catalog_info,
         "is_withdrawn": is_withdrawn,

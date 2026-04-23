@@ -117,7 +117,7 @@ async def _advance_single(
 
     # If advancing to SHELVED, mark catalog item as cataloged and fire event
     if next_step == ProcessingStep.SHELVED:
-        if row.cataloging_status == CatalogingStatus.UNCATALOGED:
+        if row.cataloging_status != CatalogingStatus.CATALOGED:
             await db.execute(
                 update(CatalogItem)
                 .where(CatalogItem.id == row.item_id)
