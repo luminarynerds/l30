@@ -129,6 +129,7 @@ class Lesson(Base):
     visual_aid_url = Column(String(500))
     audio_narration_url = Column(String(500))
     preferred_break_interval = Column(Integer)  # minutes between suggested breaks
+    facilitator_notes = Column(Text)  # Staff/admin-only notes for facilitating this lesson
 
     # Relationships
     module = relationship("Module", back_populates="lessons")

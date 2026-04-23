@@ -111,6 +111,7 @@ const AdminBetaInvitesPage = lazy(() => import('../pages/AdminBetaInvitesPage'))
 const EventManagementPage = lazy(() => import('../pages/EventManagementPage'))
 const AdminLearningPathsPage = lazy(() => import('../pages/AdminLearningPathsPage'))
 const AdminLearningPathFormPage = lazy(() => import('../pages/AdminLearningPathFormPage'))
+const AdminSessionsPage = lazy(() => import('../pages/AdminSessionsPage'))
 const AdminCoursesPage = lazy(() => import('../pages/AdminCoursesPage'))
 const AdminCourseFormPage = lazy(() => import('../pages/AdminCourseFormPage'))
 const AdminLessonEditorPage = lazy(() => import('../pages/AdminLessonEditorPage'))
@@ -287,6 +288,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/site-settings" element={<Navigate to="/staff/admin/library-config#site-settings" replace />} />
       <Route path="admin/learning-paths" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminLearningPathsPage /></Auth></RequireFeature>} />
       <Route path="admin/learning-paths/new" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminLearningPathFormPage /></Auth></RequireFeature>} />
+      <Route path="admin/sessions" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminSessionsPage /></Auth></RequireFeature>} />
       <Route path="admin/learning-paths/:id/edit" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminLearningPathFormPage /></Auth></RequireFeature>} />
       <Route path="admin/courses" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCoursesPage /></Auth></RequireFeature>} />
       <Route path="admin/courses/new" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseFormPage /></Auth></RequireFeature>} />

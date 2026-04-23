@@ -53,6 +53,7 @@ class Theme(str, Enum):
 class QuizOption(BaseModel):
     text: str
     is_correct: bool = False
+    weight: int = 0
 
 
 class QuizQuestionBase(BaseModel):
@@ -99,6 +100,7 @@ class LessonBase(BaseModel):
     estimated_minutes: Optional[int] = None
     sensory_notes: Optional[str] = None
     sort_order: int = 0
+    facilitator_notes: Optional[str] = None
 
 
 class LessonCreate(LessonBase):
@@ -112,6 +114,7 @@ class LessonUpdate(BaseModel):
     estimated_minutes: Optional[int] = None
     sensory_notes: Optional[str] = None
     sort_order: Optional[int] = None
+    facilitator_notes: Optional[str] = None
 
 
 class LessonResponse(LessonBase):
@@ -291,6 +294,7 @@ class QuizResult(BaseModel):
     percentage: float
     passed: bool
     feedback: List[dict]  # [{question_id, correct, explanation}]
+    weighted_score: int = 0
 
 
 # User Preferences schemas (ND accessibility)
@@ -456,6 +460,7 @@ class QuizSubmitResponse(BaseModel):
     passed: bool
     feedback: List[dict]
     xp_earned: int = 0
+    weighted_score: int = 0
 
 
 # ============ EXTERNAL RESOURCES SCHEMAS ============

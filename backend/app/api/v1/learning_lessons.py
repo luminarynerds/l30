@@ -91,6 +91,10 @@ async def get_lesson(
         progress.started_at = datetime.now(timezone.utc)
         await db.commit()
 
+    # Strip facilitator notes for non-staff users
+    if not is_staff_or_admin(current_user):
+        lesson.facilitator_notes = None
+
     return lesson
 
 

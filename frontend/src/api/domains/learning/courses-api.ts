@@ -41,6 +41,7 @@ export interface Lesson {
   summary?: string | null
   visual_aid_url?: string | null
   audio_narration_url?: string | null
+  facilitator_notes?: string | null
 }
 
 export interface QuizQuestion {
@@ -121,6 +122,7 @@ export interface LessonCreateData {
   summary?: string
   visual_aid_url?: string
   audio_narration_url?: string
+  facilitator_notes?: string
 }
 
 export interface LessonUpdateData {
@@ -134,6 +136,7 @@ export interface LessonUpdateData {
   summary?: string
   visual_aid_url?: string
   audio_narration_url?: string
+  facilitator_notes?: string
 }
 
 export interface QuizQuestionCreateData {
@@ -207,6 +210,7 @@ export interface QuizResult {
   correct_answers: number
   xp_earned: number
   feedback: QuizQuestionFeedback[]
+  weighted_score?: number
 }
 
 export interface QuizQuestionFeedback {

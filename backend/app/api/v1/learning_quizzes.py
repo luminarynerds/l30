@@ -101,6 +101,14 @@ async def submit_quiz(
             }
         )
 
+    # Compute weighted score from option weights (for placement surveys)
+    weighted_score = 0
+    for answer in submission.answers:
+        question = questions.get(answer.question_id)
+        if question and question.options and 0 <= answer.selected_option_index < len(question.options):
+            opt = question.options[answer.selected_option_index]
+            weighted_score += opt.get("weight", 0) if isinstance(opt, dict) else 0
+
     total = len(lesson.quiz_questions)
     percentage = (correct_count / total * 100) if total > 0 else 0
     passed = percentage >= passing_threshold
@@ -142,6 +150,7 @@ async def submit_quiz(
         percentage=round(percentage, 1),
         passed=passed,
         feedback=feedback,
+        weighted_score=weighted_score,
     )
 
 

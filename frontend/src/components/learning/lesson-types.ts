@@ -52,6 +52,7 @@ export interface QuizResult {
   score: number;
   total_questions: number;
   percentage: number;
+  weighted_score?: number
   feedback: QuizResultFeedback[];
 }
 
