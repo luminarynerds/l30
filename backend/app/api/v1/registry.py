@@ -588,14 +588,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     beta_feedback = _lazy_import('app.api.v1.beta_feedback')
     app.include_router(beta_feedback.router, prefix="/api/v1", dependencies=[Depends(require_beta_features_enabled)])
 
-    # Board
-    board_committees = _lazy_import('app.api.v1.board_committees')
-    board_meeting_prep = _lazy_import('app.api.v1.board_meeting_prep')
-    board_motions = _lazy_import('app.api.v1.board_motions')
+    # Board (legacy standalone files removed -- covered by board sub-package aggregator)
     _board_deps = [Depends(require_board_features_enabled)]
-    app.include_router(board_committees.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_meeting_prep.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_motions.router, prefix="/api/v1", dependencies=_board_deps)
 
     # --- Homepage content management (no toggle) ---
     homepage_quick_links = _lazy_import('app.api.v1.homepage_quick_links')
@@ -721,31 +715,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # Sub-package routers with feature guards
     # =====================================================================
 
-    # Board sub-packages
-    board_action_items = _lazy_import('app.api.v1.board.action_items')
-    board_attendance = _lazy_import('app.api.v1.board.attendance')
-    board_sub_committees = _lazy_import('app.api.v1.board.committees')
-    board_documents = _lazy_import('app.api.v1.board.documents')
-    board_meetings = _lazy_import('app.api.v1.board.meetings')
-    board_members = _lazy_import('app.api.v1.board.members')
-    board_minutes = _lazy_import('app.api.v1.board.minutes')
-    board_sub_motions = _lazy_import('app.api.v1.board.motions')
-    board_notices = _lazy_import('app.api.v1.board.notices')
-    board_pdf_exports = _lazy_import('app.api.v1.board.pdf_exports')
-    board_reports = _lazy_import('app.api.v1.board.reports')
-    board_voting = _lazy_import('app.api.v1.board.voting')
-    app.include_router(board_action_items.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_attendance.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_sub_committees.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_documents.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_meetings.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_members.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_minutes.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_sub_motions.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_notices.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_pdf_exports.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_reports.router, prefix="/api/v1", dependencies=_board_deps)
-    app.include_router(board_voting.router, prefix="/api/v1", dependencies=_board_deps)
+    # Board sub-packages (removed -- already included via board aggregator at line ~144)
 
     # Legal sub-packages
     legal_calculators = _lazy_import('app.api.v1.legal.calculators')
