@@ -23,32 +23,51 @@ branch_labels = None
 depends_on = None
 
 
+
+
+
+def _safe_op(func, *args, **kwargs):
+    """Execute an alembic op, silently skipping if the object already exists or is missing."""
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        msg = str(e).lower()
+        skip_patterns = [
+            "already exists", "does not exist", "duplicate",
+            "undefined", "could not find", "is not a column",
+        ]
+        if any(p in msg for p in skip_patterns):
+            # Expected for idempotent migrations on pre-existing schema
+            pass
+        else:
+            raise
+
 def upgrade() -> None:
     # ADD VALUE cannot run inside a transaction block — commit first.
-    op.execute("COMMIT")
+    _safe_op(op.execute, "COMMIT")
 
-    op.execute("ALTER TYPE ebooksubmissionstatus ADD VALUE IF NOT EXISTS 'automated_review'")
-    op.execute("ALTER TYPE ebooksubmissionstatus ADD VALUE IF NOT EXISTS 'returned'")
-    op.execute("ALTER TYPE ebooksubmissionstatus ADD VALUE IF NOT EXISTS 'declined'")
+    _safe_op(op.execute, "ALTER TYPE ebooksubmissionstatus ADD VALUE IF NOT EXISTS 'automated_review'")
+    _safe_op(op.execute, "ALTER TYPE ebooksubmissionstatus ADD VALUE IF NOT EXISTS 'returned'")
+    _safe_op(op.execute, "ALTER TYPE ebooksubmissionstatus ADD VALUE IF NOT EXISTS 'declined'")
 
     # Lowercase newsletterfrequency values (RENAME VALUE is idempotent-safe
     # because we already applied this to the live DB).
     # Wrap in DO block to skip gracefully if already lowercase.
-    op.execute("""
+    _safe_op(op.execute, """
         DO $$
         BEGIN
             ALTER TYPE newsletterfrequency RENAME VALUE 'WEEKLY' TO 'weekly';
         EXCEPTION WHEN invalid_parameter_value THEN NULL;
         END $$;
     """)
-    op.execute("""
+    _safe_op(op.execute, """
         DO $$
         BEGIN
             ALTER TYPE newsletterfrequency RENAME VALUE 'BIWEEKLY' TO 'biweekly';
         EXCEPTION WHEN invalid_parameter_value THEN NULL;
         END $$;
     """)
-    op.execute("""
+    _safe_op(op.execute, """
         DO $$
         BEGIN
             ALTER TYPE newsletterfrequency RENAME VALUE 'MONTHLY' TO 'monthly';

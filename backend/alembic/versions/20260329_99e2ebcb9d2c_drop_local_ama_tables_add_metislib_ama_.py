@@ -9,6 +9,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.exc import ProgrammingError
 
 # revision identifiers, used by Alembic.
 revision: str = "99e2ebcb9d2c"
@@ -17,23 +18,45 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+
+
+
+
+def _safe_op(func, *args, **kwargs):
+    """Execute an alembic op, silently skipping if the object already exists or is missing."""
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        msg = str(e).lower()
+        skip_patterns = [
+            "already exists", "does not exist", "duplicate",
+            "undefined", "could not find", "is not a column",
+        ]
+        if any(p in msg for p in skip_patterns):
+            # Expected for idempotent migrations on pre-existing schema
+            pass
+        else:
+            raise
+
+
+
 def upgrade() -> None:
     # Drop local AMA tables (order matters due to FK constraints)
-    op.drop_table("ama_question_upvotes")
-    op.drop_table("ama_questions")
-    op.drop_table("ama_sessions")
+    _safe_op(op.drop_table, "ama_question_upvotes")
+    _safe_op(op.drop_table, "ama_questions")
+    _safe_op(op.drop_table, "ama_sessions")
 
     # Drop AMA enum types
-    op.execute("DROP TYPE IF EXISTS amasessionstatus")
-    op.execute("DROP TYPE IF EXISTS questionmoderationstatus")
+    _safe_op(op.execute, "DROP TYPE IF EXISTS amasessionstatus")
+    _safe_op(op.execute, "DROP TYPE IF EXISTS questionmoderationstatus")
 
     # Add MetisLib AMA session reference to events
-    op.add_column("events", sa.Column("metislib_ama_session_id", sa.Integer(), nullable=True))
+    _safe_op(op.add_column, "events", sa.Column("metislib_ama_session_id", sa.Integer(), nullable=True))
 
 
 def downgrade() -> None:
     # Remove MetisLib reference column
-    op.drop_column("events", "metislib_ama_session_id")
+    _safe_op(op.drop_column, "events", "metislib_ama_session_id")
 
     # Recreate enums
     amasessionstatus = sa.Enum(
@@ -49,7 +72,7 @@ def downgrade() -> None:
     questionmoderationstatus.create(op.get_bind(), checkfirst=True)
 
     # Recreate tables
-    op.create_table(
+    _safe_op(op.create_table, 
         "ama_sessions",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("event_id", sa.Integer(), sa.ForeignKey("events.id", ondelete="CASCADE"), nullable=False, unique=True),
@@ -69,7 +92,7 @@ def downgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
     )
 
-    op.create_table(
+    _safe_op(op.create_table, 
         "ama_questions",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("ama_session_id", sa.Integer(), sa.ForeignKey("ama_sessions.id", ondelete="CASCADE"), nullable=False),
@@ -88,7 +111,7 @@ def downgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
     )
 
-    op.create_table(
+    _safe_op(op.create_table, 
         "ama_question_upvotes",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("question_id", sa.Integer(), sa.ForeignKey("ama_questions.id", ondelete="CASCADE"), nullable=False),

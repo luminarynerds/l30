@@ -95,3 +95,16 @@ export async function deleteCatalogItem(token: string, itemId: number): Promise<
     throw error
   }
 }
+
+
+// ==================== Catalog Stats ====================
+
+export interface CatalogStatsResponse {
+  status_counts: Record<string, number>
+  missing_covers: number
+  added_this_week: number
+}
+
+export async function getCatalogStats(): Promise<CatalogStatsResponse> {
+  return await fetchApi<CatalogStatsResponse>("/staff/catalog/stats")
+}

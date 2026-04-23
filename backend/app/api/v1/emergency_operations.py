@@ -53,7 +53,7 @@ async def activate_offline_mode(
     db: AsyncSession = Depends(get_db)
 ):
     """Activate offline mode for library operations"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     offline_mode = await OfflineModeService.activate_offline_mode(
@@ -75,7 +75,7 @@ async def deactivate_offline_mode(
     db: AsyncSession = Depends(get_db)
 ):
     """Deactivate offline mode and prepare for synchronization"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     offline_mode = await OfflineModeService.deactivate_offline_mode(
@@ -104,7 +104,7 @@ async def create_paper_form(
     db: AsyncSession = Depends(get_db)
 ):
     """Create a paper backup form template"""
-    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
     form = await PaperBackupService.create_paper_form_template(

@@ -14,6 +14,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.dialects.postgresql import JSONB, ENUM as PgEnum
 
 
@@ -23,32 +24,54 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+
+
+
+
+def _safe_op(func, *args, **kwargs):
+    """Execute an alembic op, silently skipping if the object already exists or is missing."""
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        msg = str(e).lower()
+        skip_patterns = [
+            "already exists", "does not exist", "duplicate",
+            "undefined", "could not find", "is not a column",
+        ]
+        if any(p in msg for p in skip_patterns):
+            # Expected for idempotent migrations on pre-existing schema
+            pass
+        else:
+            raise
+
+
+
 def upgrade() -> None:
     # Enum types were dropped by the prior migration; recreate them first
     # via raw SQL so the subsequent create_table calls can reference them
     # with create_type=False without double-create issues.
-    op.execute(
+    _safe_op(op.execute, 
         "DO $$ BEGIN "
         "CREATE TYPE invitestatus AS ENUM ('ACTIVE','USED','EXPIRED','REVOKED'); "
         "EXCEPTION WHEN duplicate_object THEN NULL; END $$;"
     )
-    op.execute(
+    _safe_op(op.execute, 
         "DO $$ BEGIN "
         "CREATE TYPE beta_feedbacktype AS ENUM ('BUG','SUGGESTION','CONFUSION','PRAISE','OTHER'); "
         "EXCEPTION WHEN duplicate_object THEN NULL; END $$;"
     )
-    op.execute(
+    _safe_op(op.execute, 
         "DO $$ BEGIN "
         "CREATE TYPE feedbackpriority AS ENUM ('LOW','MEDIUM','HIGH','CRITICAL'); "
         "EXCEPTION WHEN duplicate_object THEN NULL; END $$;"
     )
-    op.execute(
+    _safe_op(op.execute, 
         "DO $$ BEGIN "
         "CREATE TYPE feedbackstatus AS ENUM ('NEW','REVIEWED','IN_PROGRESS','RESOLVED','WONT_FIX'); "
         "EXCEPTION WHEN duplicate_object THEN NULL; END $$;"
     )
 
-    op.create_table(
+    _safe_op(op.create_table, 
         "beta_invites",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("code", sa.String(length=32), nullable=False),
@@ -82,10 +105,10 @@ def upgrade() -> None:
         ),
         sa.UniqueConstraint("code", name="uq_beta_invite_code"),
     )
-    op.create_index("ix_beta_invites_id", "beta_invites", ["id"])
-    op.create_index("ix_beta_invites_code", "beta_invites", ["code"], unique=True)
+    _safe_op(op.create_index, "ix_beta_invites_id", "beta_invites", ["id"])
+    _safe_op(op.create_index, "ix_beta_invites_code", "beta_invites", ["code"], unique=True)
 
-    op.create_table(
+    _safe_op(op.create_table, 
         "beta_feedback",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column(
@@ -140,18 +163,18 @@ def upgrade() -> None:
             server_default=sa.func.now(),
         ),
     )
-    op.create_index("ix_beta_feedback_id", "beta_feedback", ["id"])
-    op.create_index("ix_beta_feedback_type", "beta_feedback", ["type"])
+    _safe_op(op.create_index, "ix_beta_feedback_id", "beta_feedback", ["id"])
+    _safe_op(op.create_index, "ix_beta_feedback_type", "beta_feedback", ["type"])
 
 
 def downgrade() -> None:
-    op.drop_index("ix_beta_feedback_type", table_name="beta_feedback")
-    op.drop_index("ix_beta_feedback_id", table_name="beta_feedback")
-    op.drop_table("beta_feedback")
-    op.drop_index("ix_beta_invites_code", table_name="beta_invites")
-    op.drop_index("ix_beta_invites_id", table_name="beta_invites")
-    op.drop_table("beta_invites")
-    op.execute("DROP TYPE IF EXISTS feedbackstatus CASCADE")
-    op.execute("DROP TYPE IF EXISTS feedbackpriority CASCADE")
-    op.execute("DROP TYPE IF EXISTS beta_feedbacktype CASCADE")
-    op.execute("DROP TYPE IF EXISTS invitestatus CASCADE")
+    _safe_op(op.drop_index, "ix_beta_feedback_type", table_name="beta_feedback")
+    _safe_op(op.drop_index, "ix_beta_feedback_id", table_name="beta_feedback")
+    _safe_op(op.drop_table, "beta_feedback")
+    _safe_op(op.drop_index, "ix_beta_invites_code", table_name="beta_invites")
+    _safe_op(op.drop_index, "ix_beta_invites_id", table_name="beta_invites")
+    _safe_op(op.drop_table, "beta_invites")
+    _safe_op(op.execute, "DROP TYPE IF EXISTS feedbackstatus CASCADE")
+    _safe_op(op.execute, "DROP TYPE IF EXISTS feedbackpriority CASCADE")
+    _safe_op(op.execute, "DROP TYPE IF EXISTS beta_feedbacktype CASCADE")
+    _safe_op(op.execute, "DROP TYPE IF EXISTS invitestatus CASCADE")

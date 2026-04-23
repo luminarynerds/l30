@@ -65,7 +65,7 @@ async def _execute_catalog_search(
     def _sanitize(v: str | None) -> str | None:
         if v is None:
             return None
-        return v.replace("", "").strip() or None
+        return v.replace("\x00", "").strip() or None
 
     q = _sanitize(q)
     title = _sanitize(title)

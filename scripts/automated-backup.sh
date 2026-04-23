@@ -10,6 +10,7 @@
 #   BACKUP_WEBHOOK_URL  - Webhook URL for success/failure notifications
 
 set -euo pipefail
+umask 077
 
 # Source environment variables from .env.prod if available
 if [ -f /opt/l30/.env.prod ]; then

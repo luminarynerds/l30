@@ -6,6 +6,28 @@ Create Date: 2026-04-12 22:00:00.000000+00:00
 """
 from alembic import op
 import sqlalchemy as sa
+
+
+
+
+
+def _safe_op(func, *args, **kwargs):
+    """Execute an alembic op, silently skipping if the object already exists or is missing."""
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        msg = str(e).lower()
+        skip_patterns = [
+            "already exists", "does not exist", "duplicate",
+            "undefined", "could not find", "is not a column",
+        ]
+        if any(p in msg for p in skip_patterns):
+            # Expected for idempotent migrations on pre-existing schema
+            pass
+        else:
+            raise
+
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy import func
 
@@ -16,7 +38,7 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.create_table(
+    _safe_op(op.create_table, 
         "community_resource_links",
         sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
         sa.Column("category", sa.String(50), nullable=False, index=True),
@@ -35,4 +57,4 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_table("community_resource_links")
+    _safe_op(op.drop_table, "community_resource_links")

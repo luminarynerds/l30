@@ -37,6 +37,7 @@ interface LessonData {
   content: Record<string, unknown>;
   estimated_minutes: number | null;
   sensory_notes: string;
+  facilitator_notes: string;
   xp_reward: number;
   summary: string;
   visual_aid_url: string;
@@ -89,6 +90,7 @@ export default function AdminLessonEditorPage() {
     content: { body: "" },
     estimated_minutes: 10,
     sensory_notes: "",
+    facilitator_notes: "",
     xp_reward: 10,
     summary: "",
     visual_aid_url: "",
@@ -118,6 +120,7 @@ export default function AdminLessonEditorPage() {
         content: data.content || { body: "" },
         estimated_minutes: data.estimated_minutes,
         sensory_notes: data.sensory_notes || "",
+        facilitator_notes: data.facilitator_notes || "",
         xp_reward: data.xp_reward || 10,
         summary: data.summary || "",
         visual_aid_url: data.visual_aid_url || "",
@@ -150,6 +153,7 @@ export default function AdminLessonEditorPage() {
         content: lesson.content,
         estimated_minutes: lesson.estimated_minutes,
         sensory_notes: lesson.sensory_notes || null,
+        facilitator_notes: lesson.facilitator_notes || null,
         xp_reward: lesson.xp_reward,
         summary: lesson.summary || null,
         visual_aid_url: lesson.visual_aid_url || null,
@@ -385,6 +389,20 @@ export default function AdminLessonEditorPage() {
                 value={lesson.sensory_notes}
                 onChange={(e) => setLesson({ ...lesson, sensory_notes: e.target.value })}
                 placeholder={t('placeholder.adminLessonEditor.egLoudAudio')}
+                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              />
+            </div>
+
+            {/* Facilitator Notes */}
+            <div>
+              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                Facilitator Notes <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">(staff-only, not visible to patrons)</span>
+              </label>
+              <textarea
+                value={lesson.facilitator_notes}
+                onChange={(e) => setLesson({ ...lesson, facilitator_notes: e.target.value })}
+                placeholder="Setup checklist, pacing notes, scripts for difficult moments..."
+                rows={4}
                 className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
               />
             </div>

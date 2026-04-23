@@ -5,6 +5,7 @@
  */
 import { useState, useEffect, useCallback, useRef } from "react";
 import DOMPurify from "dompurify";
+import { MarkdownContent } from "../learning/MarkdownContent";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, CheckCircle, Clock,
@@ -293,10 +294,7 @@ export function LessonViewer({
                 <Eye aria-hidden="true" className="w-5 h-5" />
                 Key Takeaways
               </h3>
-              <div
-                className="text-lsc-dark dark:text-earth-300"
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(getQuickScanContent(), DOMPURIFY_CONFIG) }}
-              />
+              <MarkdownContent content={getQuickScanContent()} className="text-lsc-dark dark:text-earth-300" />
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 text-center">
               Ready to learn more? Switch to <button onClick={() => setActiveFocusTab("deep-dive")} className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">Deep Dive</button> for the full content.
@@ -333,7 +331,7 @@ export function LessonViewer({
         return (
           <div className="prose prose-earth dark:prose-invert max-w-none mb-8">
             {typeof contentAsRecord.body === "string" && (
-              <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(contentAsRecord.body, DOMPURIFY_CONFIG) }} />
+              <MarkdownContent content={contentAsRecord.body as string} />
             )}
 
             {Array.isArray(contentAsRecord.sections) && contentAsRecord.sections.map((section: unknown, i: number) => {
@@ -341,7 +339,7 @@ export function LessonViewer({
               return (
                 <section key={i} className="mb-8">
                   <h2>{String(sec.title)}</h2>
-                  <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(String(sec.content), DOMPURIFY_CONFIG) }} />
+                  <MarkdownContent content={String(sec.content)} />
                 </section>
               );
             })}

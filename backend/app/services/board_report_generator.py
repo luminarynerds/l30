@@ -143,7 +143,7 @@ class BoardReportGenerator:
                 "CustomTitle",
                 parent=styles["Heading1"],
                 fontSize=24,
-                textColor=RGBColor(*self.colors["primary"]),
+                textColor=colors.Color(self.colors["primary"][0]/255, self.colors["primary"][1]/255, self.colors["primary"][2]/255),
                 spaceAfter=12,
                 alignment=TA_CENTER,
             )
@@ -152,7 +152,7 @@ class BoardReportGenerator:
                 "CustomHeading",
                 parent=styles["Heading2"],
                 fontSize=16,
-                textColor=RGBColor(*self.colors["primary"]),
+                textColor=colors.Color(self.colors["primary"][0]/255, self.colors["primary"][1]/255, self.colors["primary"][2]/255),
                 spaceAfter=10,
                 spaceBefore=10,
             )

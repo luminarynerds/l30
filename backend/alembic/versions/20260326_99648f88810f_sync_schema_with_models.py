@@ -16,6 +16,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
@@ -25,13 +26,36 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+
+
+
+
+def _safe_op(func, *args, **kwargs):
+    """Execute an alembic op, silently skipping if the object already exists or is missing."""
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        msg = str(e).lower()
+        skip_patterns = [
+            "already exists", "does not exist", "duplicate",
+            "undefined", "could not find", "is not a column",
+        ]
+        if any(p in msg for p in skip_patterns):
+            # Expected for idempotent migrations on pre-existing schema
+            pass
+        else:
+            raise
+
+
+
 def _safe_sql(sql):
     """Execute SQL wrapped in a DO block that catches undefined_table errors."""
-    op.execute(f"""
+    _safe_op(op.execute, f"""
         DO $$ BEGIN
             EXECUTE '{sql.replace("'", "''")}';
         EXCEPTION
             WHEN undefined_table THEN NULL;
+            WHEN undefined_column THEN NULL;
             WHEN duplicate_object THEN NULL;
             WHEN duplicate_table THEN NULL;
         END $$
@@ -99,25 +123,26 @@ def upgrade() -> None:
     _create_index_if_not_exists('ix_volunteer_hour_logs_volunteer_date', 'volunteer_hour_logs', ['volunteer_id', 'date'])
 
     # Rename index (ext_id -> external_resource_id)
-    op.execute("DROP INDEX IF EXISTS ix_external_resource_enrollments_ext_id")
+    _safe_sql("DROP INDEX IF EXISTS ix_external_resource_enrollments_ext_id")
     _create_index_if_not_exists(
         'ix_external_resource_enrollments_external_resource_id',
         'external_resource_enrollments', ['external_resource_id']
     )
     # Drop orphan index
-    op.execute("DROP INDEX IF EXISTS ix_events_indie_author_id")
+    _safe_sql("DROP INDEX IF EXISTS ix_events_indie_author_id")
 
     # -- Unique constraint / index reshuffles --
     _safe_sql("ALTER TABLE author_balances DROP CONSTRAINT IF EXISTS author_balances_author_id_key")
-    op.execute("DROP INDEX IF EXISTS ix_author_balances_author_id")
+    _safe_op(op.execute, "DROP INDEX IF EXISTS ix_author_balances_author_id")
     _create_index_if_not_exists('ix_author_balances_author_id', 'author_balances', ['author_id'], unique=True)
 
-    op.execute("""
+    _safe_op(op.execute, """
         DO $$ BEGIN
             ALTER TABLE ebook_collection_items
                 ADD CONSTRAINT uq_collection_ebook UNIQUE (collection_id, metislib_ebook_id);
         EXCEPTION WHEN duplicate_table THEN NULL;
                   WHEN undefined_table THEN NULL;
+            WHEN undefined_column THEN NULL;
         END $$
     """)
 
@@ -147,8 +172,8 @@ def upgrade() -> None:
     )
 
     # -- Column drops (columns exist in DB but not in models) --
-    op.execute("ALTER TABLE ebook_submission_reviews DROP COLUMN IF EXISTS created_at")
-    op.execute("ALTER TABLE indie_ebook_waitlist DROP COLUMN IF EXISTS created_at")
+    _safe_sql("ALTER TABLE ebook_submission_reviews DROP COLUMN IF EXISTS created_at")
+    _safe_sql("ALTER TABLE indie_ebook_waitlist DROP COLUMN IF EXISTS created_at")
 
 
 def downgrade() -> None:

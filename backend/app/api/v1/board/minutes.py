@@ -100,24 +100,6 @@ async def get_meeting_minutes(
     if not minutes:
         raise HTTPException(status_code=404, detail="Minutes not found for this meeting")
 
-    # Log minutes view to audit trail
-    now = datetime.now(timezone.utc)
-    audit_entry = BoardAuditLog(
-        user_id=None,  # Public access, no authenticated user required
-        action=BoardAuditAction.MINUTES_VIEWED,
-        entity_type="BoardMinutes",
-        entity_id=minutes.id,
-        meeting_id=meeting_id,
-        details={
-            "approved": minutes.approved,
-            "viewed_at": now.isoformat(),
-            "meeting_title": meeting.title
-        },
-        notes=f"Minutes viewed for meeting '{meeting.title}'"
-    )
-    db.add(audit_entry)
-    await db.commit()
-
     return minutes
 
 

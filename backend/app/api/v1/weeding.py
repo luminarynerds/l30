@@ -13,8 +13,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from ...models.catalog import CatalogItem
+from ...models.catalog import CatalogItem, ItemStatus
+from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.inventory import ItemCondition, ItemCopy
+from ...models.lifecycle import ItemLifecycleEvent, LifecycleEventType
 from ...models.user import User
 from ...models.weeding import (
     CREWCategory,
@@ -48,7 +50,8 @@ from ...services.weeding_service import (
     run_weeding_analysis,
 )
 from .auth import get_current_user
-from .dependencies import require_staff
+from .dependencies import require_staff, require_director
+from .lifecycle import create_lifecycle_event
 
 router = APIRouter(prefix="/weeding", tags=["weeding"])
 
@@ -304,11 +307,27 @@ async def review_candidate(
         candidate.approved_by_id = current_user.id
         candidate.approved_at = now
         candidate.approval_notes = request.review_notes
+        await create_lifecycle_event(
+            db=db,
+            item_copy_id=candidate.item_copy_id,
+            event_type=LifecycleEventType.WEEDING_APPROVED,
+            description="Weeding candidate approved",
+            performed_by_id=current_user.id,
+            related_weeding_id=candidate.id,
+        )
     elif request.action == "reject":
         candidate.status = WeedingStatus.REJECTED
         candidate.rejected_by_id = current_user.id
         candidate.rejected_at = now
         candidate.rejection_reason = request.rejection_reason or request.review_notes
+        await create_lifecycle_event(
+            db=db,
+            item_copy_id=candidate.item_copy_id,
+            event_type=LifecycleEventType.WEEDING_REJECTED,
+            description=request.rejection_reason or request.review_notes or "Weeding candidate rejected",
+            performed_by_id=current_user.id,
+            related_weeding_id=candidate.id,
+        )
 
     candidate.reviewed_by_id = current_user.id
     candidate.reviewed_at = now
@@ -355,6 +374,41 @@ async def withdraw_candidate(
 
     now = datetime.now(timezone.utc)
 
+    # Check for active checkouts on this item copy
+    active_checkout_q = select(func.count(Checkout.id)).where(
+        Checkout.item_copy_id == candidate.item_copy_id,
+        Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+    )
+    active_co_result = await db.execute(active_checkout_q)
+    if active_co_result.scalar():
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot withdraw - item is currently checked out",
+        )
+
+    # Check for pending holds if this is the last non-withdrawn copy
+    if candidate.item_copy:
+        remaining_q = select(func.count(ItemCopy.id)).where(
+            ItemCopy.catalog_item_id == candidate.item_copy.catalog_item_id,
+            ItemCopy.id != candidate.item_copy.id,
+            ItemCopy.condition != ItemCondition.WITHDRAWN,
+        )
+        remaining_result = await db.execute(remaining_q)
+        remaining_copies = remaining_result.scalar() or 0
+
+        if remaining_copies == 0:
+            pending_holds_q = select(func.count(Hold.id)).where(
+                Hold.item_id == candidate.item_copy.catalog_item_id,
+                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+            )
+            pending_result = await db.execute(pending_holds_q)
+            pending_holds = pending_result.scalar() or 0
+            if pending_holds:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Cannot withdraw last copy - item has {pending_holds} pending holds",
+                )
+
     # Update candidate
     candidate.status = WeedingStatus.DISPOSED
     candidate.disposal_method = request.disposal_method
@@ -366,6 +420,28 @@ async def withdraw_candidate(
     # Update item copy condition to WITHDRAWN
     if candidate.item_copy:
         candidate.item_copy.condition = ItemCondition.WITHDRAWN
+
+        # If no remaining non-withdrawn copies, mark catalog item as withdrawn
+        remaining_after_q = select(func.count(ItemCopy.id)).where(
+            ItemCopy.catalog_item_id == candidate.item_copy.catalog_item_id,
+            ItemCopy.id != candidate.item_copy.id,
+            ItemCopy.condition != ItemCondition.WITHDRAWN,
+        )
+        remaining_after_result = await db.execute(remaining_after_q)
+        if not (remaining_after_result.scalar() or 0):
+            catalog_item = candidate.item_copy.catalog_item
+            if catalog_item:
+                catalog_item.status = ItemStatus.withdrawn
+
+        # Create lifecycle event
+        await create_lifecycle_event(
+            db=db,
+            item_copy_id=candidate.item_copy_id,
+            event_type=LifecycleEventType.WEEDED,
+            description=f"Item withdrawn via weeding workflow. Disposal: {request.disposal_method}",
+            performed_by_id=current_user.id,
+            related_weeding_id=candidate.id,
+        )
 
     await db.commit()
     await db.refresh(candidate)
@@ -379,7 +455,7 @@ async def withdraw_candidate(
 @router.post("/candidates/batch-approve")
 async def batch_approve(
     candidate_ids: list[int],
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_director),
     db: AsyncSession = Depends(get_db),
 ):
     """Batch approve multiple weeding candidates."""
@@ -413,6 +489,10 @@ async def batch_withdraw(
     """Batch withdraw multiple approved candidates."""
     now = datetime.now(timezone.utc)
     withdrawn_count = 0
+    skipped = []
+    # Track catalog_item_ids already withdrawn in this batch so the
+    # last-copy guard accounts for other copies removed in the same request.
+    batch_withdrawn_by_catalog: dict[int, int] = {}
 
     for cid in candidate_ids:
         q = (
@@ -423,16 +503,76 @@ async def batch_withdraw(
         result = await db.execute(q)
         candidate = result.scalar_one_or_none()
         if candidate and candidate.status == WeedingStatus.APPROVED:
+            # Check for active checkouts
+            active_co_q = select(func.count(Checkout.id)).where(
+                Checkout.item_copy_id == candidate.item_copy_id,
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            )
+            active_co_result = await db.execute(active_co_q)
+            if active_co_result.scalar():
+                skipped.append({"id": cid, "reason": "Cannot withdraw - item is currently checked out"})
+                continue
+
+            if candidate.item_copy:
+                cat_id = candidate.item_copy.catalog_item_id
+                # Check for pending holds if last copy (accounting for
+                # copies already withdrawn earlier in this same batch)
+                remaining_q = select(func.count(ItemCopy.id)).where(
+                    ItemCopy.catalog_item_id == cat_id,
+                    ItemCopy.id != candidate.item_copy.id,
+                    ItemCopy.condition != ItemCondition.WITHDRAWN,
+                )
+                remaining_result = await db.execute(remaining_q)
+                remaining_copies = (remaining_result.scalar() or 0) - batch_withdrawn_by_catalog.get(cat_id, 0)
+
+                if remaining_copies <= 0:
+                    pending_holds_q = select(func.count(Hold.id)).where(
+                        Hold.item_id == cat_id,
+                        Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+                    )
+                    pending_result = await db.execute(pending_holds_q)
+                    pending_holds = pending_result.scalar() or 0
+                    if pending_holds:
+                        skipped.append({"id": cid, "reason": f"Cannot withdraw last copy - item has {pending_holds} pending holds"})
+                        continue
+
             candidate.status = WeedingStatus.DISPOSED
             candidate.disposal_method = disposal_method
             candidate.disposal_date = now.date()
             candidate.updated_at = now
             if candidate.item_copy:
                 candidate.item_copy.condition = ItemCondition.WITHDRAWN
+
+                # Update catalog item status if last copy
+                remaining_after_q = select(func.count(ItemCopy.id)).where(
+                    ItemCopy.catalog_item_id == candidate.item_copy.catalog_item_id,
+                    ItemCopy.id != candidate.item_copy.id,
+                    ItemCopy.condition != ItemCondition.WITHDRAWN,
+                )
+                remaining_after_result = await db.execute(remaining_after_q)
+                if not (remaining_after_result.scalar() or 0):
+                    catalog_item_q = select(CatalogItem).where(
+                        CatalogItem.id == candidate.item_copy.catalog_item_id
+                    )
+                    cat_result = await db.execute(catalog_item_q)
+                    cat_item = cat_result.scalar_one_or_none()
+                    if cat_item:
+                        cat_item.status = ItemStatus.withdrawn
+
+                # Create lifecycle event
+                await create_lifecycle_event(
+                    db=db,
+                    item_copy_id=candidate.item_copy_id,
+                    event_type=LifecycleEventType.WEEDED,
+                    description=f"Item withdrawn via batch weeding. Disposal: {disposal_method}",
+                    performed_by_id=current_user.id,
+                    related_weeding_id=candidate.id,
+                )
+                batch_withdrawn_by_catalog[cat_id] = batch_withdrawn_by_catalog.get(cat_id, 0) + 1
             withdrawn_count += 1
 
     await db.commit()
-    return {"withdrawn": withdrawn_count, "total_requested": len(candidate_ids)}
+    return {"withdrawn": withdrawn_count, "skipped": skipped, "total_requested": len(candidate_ids)}
 
 
 # ============ Section Pressure Analysis ============

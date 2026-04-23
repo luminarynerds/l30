@@ -147,14 +147,7 @@ export default function BoardMotionDetailPage() {
     const fetchData = async () => {
       try {
         const targetId = parseInt(motionId || "0");
-        const motionsData = await api.get(`${API_BASE}/board/motions?include_all=true`);
-        const motionsList = (Array.isArray(motionsData) ? motionsData : []) as BoardMotion[];
-        const foundMotion = motionsList.find(m => m.id === targetId);
-
-        if (!foundMotion) {
-          setError("Motion not found");
-          return;
-        }
+        const foundMotion = await api.get(`${API_BASE}/board/motions/${targetId}`) as BoardMotion;
 
         setMotion(foundMotion);
 

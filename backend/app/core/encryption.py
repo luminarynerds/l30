@@ -144,8 +144,8 @@ def encrypt_pii(plaintext: Optional[str]) -> Optional[str]:
         encrypted = fernet.encrypt(plaintext.encode())
         return encrypted.decode()
     except Exception as e:
-        logger.error("Failed to encrypt PII: %s", e)
-        return plaintext  # Fail open to avoid data loss
+        logger.critical("Failed to encrypt PII -- refusing to store plaintext: %s", e)
+        raise ValueError(f"PII encryption failed: {e}") from e
 
 
 def decrypt_pii(ciphertext: Optional[str]) -> Optional[str]:

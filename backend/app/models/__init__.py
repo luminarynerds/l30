@@ -1425,3 +1425,5 @@ __all__ = [
     # Community Resources
     'CommunityResourceLink',
 ]
+
+from .session import ModuleSession, SessionRSVP  # noqa: F401
