@@ -265,16 +265,16 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
     if r.scalar() == 0 and svc_config_ids:
         print("  Seeding streaming_catalog_items...")
         streaming_items = [
-            (svc_config_ids[0], "KNP-001", "13th", "Ava DuVernay", "An in-depth look at the prison system in the United States.", "DOCUMENTARY", 100, 2016),
-            (svc_config_ids[0], "KNP-002", "RBG", "Betsy West", "The life and career of Supreme Court Justice Ruth Bader Ginsburg.", "DOCUMENTARY", 98, 2018),
-            (svc_config_ids[0], "KNP-003", "Won't You Be My Neighbor?", "Morgan Neville", "A look at the life of Fred Rogers.", "DOCUMENTARY", 94, 2018),
-            (svc_config_ids[0], "KNP-004", "I Am Not Your Negro", "Raoul Peck", "James Baldwin's unfinished manuscript about race in America.", "DOCUMENTARY", 93, 2016),
-            (svc_config_ids[0], "KNP-005", "Paris Is Burning", "Jennie Livingston", "A chronicle of New York's drag ball culture.", "DOCUMENTARY", 78, 1990),
-            (svc_config_ids[1], "PLC-001", "The Midnight Library", "Matt Haig", "A novel about infinite possibilities.", "EBOOK", None, 2020),
-            (svc_config_ids[1], "PLC-002", "Project Hail Mary", "Andy Weir", "An astronaut wakes up alone on a ship.", "EBOOK", None, 2021),
-            (svc_config_ids[1], "PLC-003", "Atomic Habits", "James Clear", "Tiny changes, remarkable results.", "AUDIOBOOK", 330, 2018),
-            (svc_config_ids[1], "PLC-004", "Where the Crawdads Sing", "Delia Owens", "A woman raised in the marshes becomes a suspect.", "AUDIOBOOK", 720, 2018),
-            (svc_config_ids[1], "PLC-005", "Klara and the Sun", "Kazuo Ishiguro", "An AI observes the human world.", "EBOOK", None, 2021),
+            (svc_config_ids[0], "KNP-001", "13th", "Ava DuVernay", "An in-depth look at the prison system in the United States.", "documentary", 100, 2016),
+            (svc_config_ids[0], "KNP-002", "RBG", "Betsy West", "The life and career of Supreme Court Justice Ruth Bader Ginsburg.", "documentary", 98, 2018),
+            (svc_config_ids[0], "KNP-003", "Won't You Be My Neighbor?", "Morgan Neville", "A look at the life of Fred Rogers.", "documentary", 94, 2018),
+            (svc_config_ids[0], "KNP-004", "I Am Not Your Negro", "Raoul Peck", "James Baldwin's unfinished manuscript about race in America.", "documentary", 93, 2016),
+            (svc_config_ids[0], "KNP-005", "Paris Is Burning", "Jennie Livingston", "A chronicle of New York's drag ball culture.", "documentary", 78, 1990),
+            (svc_config_ids[1], "PLC-001", "The Midnight Library", "Matt Haig", "A novel about infinite possibilities.", "ebook", None, 2020),
+            (svc_config_ids[1], "PLC-002", "Project Hail Mary", "Andy Weir", "An astronaut wakes up alone on a ship.", "ebook", None, 2021),
+            (svc_config_ids[1], "PLC-003", "Atomic Habits", "James Clear", "Tiny changes, remarkable results.", "audiobook", 330, 2018),
+            (svc_config_ids[1], "PLC-004", "Where the Crawdads Sing", "Delia Owens", "A woman raised in the marshes becomes a suspect.", "audiobook", 720, 2018),
+            (svc_config_ids[1], "PLC-005", "Klara and the Sun", "Kazuo Ishiguro", "An AI observes the human world.", "ebook", None, 2021),
         ]
         stream_item_ids = []
         for svc_id, ext_id, title, author, desc, ctype, dur, year in streaming_items:
@@ -1027,11 +1027,11 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
     r = await session.execute(text("SELECT COUNT(*) FROM sip2_transactions"))
     if r.scalar() == 0 and catalog_ids:
         print("  Seeding sip2_transactions...")
-        commands = ["CHECKOUT_REQUEST", "CHECKOUT_RESPONSE",
-                    "CHECKIN_REQUEST", "CHECKIN_RESPONSE",
-                    "PATRON_STATUS_REQUEST", "PATRON_STATUS_RESPONSE",
-                    "PATRON_INFO_REQUEST", "PATRON_INFO_RESPONSE",
-                    "LOGIN_REQUEST", "LOGIN_RESPONSE"]
+        commands = ["11", "12",
+                    "09", "10",
+                    "23", "24",
+                    "63", "64",
+                    "93", "94"]
         tx_count = 0
         for i in range(20):
             cmd = random.choice(commands)
@@ -1058,11 +1058,11 @@ async def seed_batch_digital(session: AsyncSession) -> bool:
                 "term": f"SC-KIOSK-{random.randint(1,2):03d}",
                 "inst": "MAIN-LIB",
                 "cmd": cmd,
-                "patron_str": f"P{random.choice(all_ids):06d}" if "patron" in cmd or "CHECKOUT" in cmd else None,
-                "item_str": f"L30-{random.randint(1,370):03d}-001" if "ITEM" in cmd or "CHECK" in cmd else None,
-                "user_id": random.choice(patron_ids) if "CHECKOUT" in cmd else None,
-                "cat_id": random.choice(catalog_ids) if "CHECK" in cmd else None,
-                "co_id": random.choice(checkout_ids) if cmd == "CHECKOUT_RESPONSE" and checkout_ids else None,
+                "patron_str": f"P{random.choice(all_ids):06d}" if cmd in ("23", "24", "63", "64", "11", "12") else None,
+                "item_str": f"L30-{random.randint(1,370):03d}-001" if cmd in ("17", "18", "09", "10", "11", "12") else None,
+                "user_id": random.choice(patron_ids) if cmd in ("11", "12") else None,
+                "cat_id": random.choice(catalog_ids) if cmd in ("09", "10", "11", "12") else None,
+                "co_id": random.choice(checkout_ids) if cmd == "12" and checkout_ids else None,
                 "success": success,
                 "error": "Connection timeout" if not success else None,
                 "ip": f"192.168.10.{random.randint(101, 120)}",

@@ -25,7 +25,6 @@ logger = get_logger(__name__)
 CRITICAL_JOB_SCHEDULES: dict[str, timedelta] = {
     # Daily jobs: alert if not run in 26 hours (allows 2h grace over 24h)
     "daily_fine_calculation": timedelta(hours=26),
-    "daily_overdue_notifications": timedelta(hours=26),
     "daily_data_retention": timedelta(hours=26),
     "child_to_adult_transitions": timedelta(hours=26),
     "daily_operational_alerts": timedelta(hours=26),

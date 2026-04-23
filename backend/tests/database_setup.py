@@ -136,24 +136,8 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
         try:
             engine = create_engine(sync_url)
 
-            # Clean up any dangling indexes/sequences that might cause conflicts
+            # Create only missing tables (never drop existing data)
             with engine.begin() as conn:
-                # Drop all objects if they exist to ensure clean state
-                from sqlalchemy import text
-                conn.execute(text("""
-                    DO $$ DECLARE
-                        r RECORD;
-                    BEGIN
-                        -- Drop all tables in public schema (excluding system tables)
-                        FOR r IN (SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE 'apscheduler%') LOOP
-                            EXECUTE 'DROP TABLE IF EXISTS ' || quote_ident(r.tablename) || ' CASCADE';
-                        END LOOP;
-                    END$$;
-                """))
-
-            # Now create tables fresh using synchronous connection
-            with engine.begin() as conn:
-                # Use run_sync pattern but in a synchronous context
                 Base.metadata.create_all(conn, checkfirst=True)
 
             print("✅ Tables created from SQLAlchemy models (using synchronous driver)")

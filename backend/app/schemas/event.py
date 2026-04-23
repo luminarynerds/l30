@@ -118,7 +118,7 @@ class EventUpdate(BaseModel):
 
 class EventResponse(EventBase):
     id: int
-    is_published: bool
+    is_published: Optional[bool] = True
     created_at: datetime | None = None
     class Config:
         from_attributes = True

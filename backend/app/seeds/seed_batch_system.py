@@ -144,25 +144,25 @@ async def seed_batch_system(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding system_status_logs...")
         logs = [
-            ("MAINTENANCE", "DATABASE", "Scheduled database maintenance",
+            ("maintenance", "database", "Scheduled database maintenance",
              "Routine PostgreSQL vacuum and index rebuild",
              "Brief slowdowns expected for 15 minutes", "Scheduled VACUUM FULL on large tables"),
-            ("DEGRADED", "SEARCH", "Search index rebuild in progress",
+            ("degraded", "search", "Search index rebuild in progress",
              "Solr index is being rebuilt after catalog import",
              "Search results may be incomplete for ~30 minutes", "Solr reindex triggered by bulk MARC import"),
-            ("OPERATIONAL", "CACHE", "Redis cache cleared",
+            ("operational", "cache", "Redis cache cleared",
              "Cache was flushed to resolve stale data issue",
              None, "FLUSHDB executed; cache warming in progress"),
-            ("DEGRADED", "CIRCULATION", "Self-checkout kiosk offline",
+            ("degraded", "circulation", "Self-checkout kiosk offline",
              "Kiosk #2 at main branch experiencing hardware issues",
              "Please use kiosk #1 or the circulation desk", "SIP2 connection timeout on kiosk 2"),
-            ("OPERATIONAL", "API", "API performance restored",
+            ("operational", "api", "API performance restored",
              "Response times back to normal after load spike",
              None, "Scaled worker pool from 4 to 8 during peak"),
         ]
         for status, component, title, desc, patron_msg, tech_details in logs:
             started = _past(random.randint(1, 90))
-            resolved = (started + timedelta(hours=random.randint(1, 4))).replace(tzinfo=None) if status == "OPERATIONAL" else None
+            resolved = (started + timedelta(hours=random.randint(1, 4))).replace(tzinfo=None) if status == "operational" else None
             await session.execute(text("""
                 INSERT INTO system_status_logs (organization_id, status, component, title, description,
                     patron_message, technical_details, started_at, resolved_at, is_public, is_scheduled,
@@ -174,7 +174,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 "title": title, "desc": desc, "patron": patron_msg, "tech": tech_details,
                 "started": started,
                 "resolved": resolved,
-                "pub": patron_msg is not None, "sched": status == "MAINTENANCE",
+                "pub": patron_msg is not None, "sched": status == "maintenance",
                 "staff_n": True, "patron_n": patron_msg is not None,
                 "reporter": random.choice(admin_ids) if admin_ids else random.choice(staff_ids),
                 "resolver": random.choice(admin_ids) if resolved and admin_ids else None,
@@ -642,8 +642,8 @@ async def seed_batch_system(session: AsyncSession) -> bool:
     r = await session.execute(text("SELECT COUNT(*) FROM focus_time_blocks"))
     if r.scalar() == 0:
         print("  Seeding focus_time_blocks...")
-        work_types = ["DEEP_WORK", "CATALOGING", "COLLECTION_DEVELOPMENT", "PROGRAMMING",
-                       "REPORT_WRITING", "PROFESSIONAL_DEVELOPMENT", "GRANT_WRITING"]
+        work_types = ["deep_work", "cataloging", "collection_development", "programming",
+                       "report_writing", "professional_development", "grant_writing"]
         statuses = ["completed", "completed", "completed", "approved", "pending_approval", "cancelled"]
         block_ids_created = []
         for i in range(15):
@@ -741,7 +741,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 """), {
                     "bid": bid,
                     "by": random.choice(admin_ids or staff_ids),
-                    "reason": random.choice(["URGENT_PATRON", "STAFFING_EMERGENCY", "SYSTEM_ISSUE"]),
+                    "reason": random.choice(["urgent_patron", "staffing_emergency", "system_issue"]),
                     "desc": random.choice([
                         "Patron emergency at circulation desk",
                         "Staff callout — need coverage",
@@ -774,7 +774,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "sid": sid, "bid": random.choice(branch_ids),
                     "day": random.choice(days),
                     "stype": random.choice(["opening", "closing", "mid_day"]),
-                    "ptype": random.choice(["PREFERRED", "ACCEPTABLE", "UNAVAILABLE"]),
+                    "ptype": random.choice(["preferred", "acceptable", "unavailable"]),
                     "start": time(random.choice([7, 8, 9, 12, 13])),
                     "end": time(random.choice([15, 16, 17, 20, 21])),
                     "reason": random.choice(["Childcare schedule", "Commute preference", "Class schedule", None]),
@@ -982,11 +982,11 @@ async def seed_batch_system(session: AsyncSession) -> bool:
         if r.scalar() == 0:
             print("  Seeding shift_constraint_violations...")
             violations = [
-                ("HARD_VIOLATION", "Clopening shift detected — less than 10 hours between closing and opening"),
-                ("SOFT_VIOLATION", "Exceeded 5 consecutive days worked"),
-                ("WARNING", "Weekend shifts unevenly distributed this month"),
-                ("SOFT_VIOLATION", "Overtime threshold approaching — 38 hours scheduled"),
-                ("WARNING", "Staff member has not had a Saturday off in 4 weeks"),
+                ("hard_violation", "Clopening shift detected — less than 10 hours between closing and opening"),
+                ("soft_violation", "Exceeded 5 consecutive days worked"),
+                ("warning", "Weekend shifts unevenly distributed this month"),
+                ("soft_violation", "Overtime threshold approaching — 38 hours scheduled"),
+                ("warning", "Staff member has not had a Saturday off in 4 weeks"),
             ]
             for vtype, desc in violations:
                 await session.execute(text("""
@@ -1034,11 +1034,11 @@ async def seed_batch_system(session: AsyncSession) -> bool:
         if r.scalar() == 0:
             print("  Seeding callout_coverage_requests...")
             callouts = [
-                ("Flu — will not be in", "COVERED", "MEDIUM"),
-                ("Car trouble", "COVERED", "HIGH"),
-                ("Family emergency", "UNCOVERED", "EMERGENCY"),
-                ("Personal day needed", "COVERED", "LOW"),
-                ("Weather — roads impassable", "PARTIAL", "HIGH"),
+                ("Flu — will not be in", "covered", "medium"),
+                ("Car trouble", "covered", "high"),
+                ("Family emergency", "uncovered", "emergency"),
+                ("Personal day needed", "covered", "low"),
+                ("Weather — roads impassable", "partial", "high"),
             ]
             for reason, status, urgency in callouts:
                 callout_staff = random.choice(staff_ids)
@@ -1063,8 +1063,8 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "status": status, "urgency": urgency,
                     "contacted": random.randint(2, 6),
                     "auto": True,
-                    "cover": random.choice([s for s in staff_ids if s != callout_staff]) if status == "COVERED" else None,
-                    "resolved": _past(random.randint(0, 29)) if status in ("COVERED", "PARTIAL") else None,
+                    "cover": random.choice([s for s in staff_ids if s != callout_staff]) if status == "covered" else None,
+                    "resolved": _past(random.randint(0, 29)) if status in ("covered", "partial") else None,
                     "handler": random.choice(admin_ids or staff_ids),
                     "now": now,
                 })
@@ -1092,7 +1092,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             """), {
                 "bid": random.choice(branch_ids), "gen_by": gen_by,
                 "start": start_d, "end": end_d,
-                "status": "OPTIMAL" if i < 3 else "FEASIBLE",
+                "status": "optimal" if i < 3 else "feasible",
                 "obj": round(random.uniform(85, 98), 2),
                 "solve_time": round(random.uniform(2, 15), 1),
                 "shifts": random.randint(40, 80), "violations": random.randint(0, 3),
@@ -1164,7 +1164,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     """), {
                         "gid": gid, "shift": random.choice(shift_ids),
                         "staff": random.choice(staff_ids),
-                        "etype": random.choice(["PREFERENCE_HONORED", "COVERAGE_REQUIRED", "FAIRNESS_BALANCE", "AVAILABILITY"]),
+                        "etype": random.choice(["preference_honored", "coverage_required", "fairness_balance", "availability"]),
                         "etext": random.choice([
                             "Assigned per staff preference for morning shifts",
                             "Coverage needed — minimum staffing requirement",
@@ -1348,7 +1348,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                 VALUES (:uid, :ptype, :days, :rtype, :msg, :sent)
             """), {
                 "uid": sid,
-                "ptype": random.choice(["VACATION", "SICK", "PERSONAL"]),
+                "ptype": random.choice(["vacation", "sick", "personal"]),
                 "days": round(random.uniform(3, 15), 1),
                 "rtype": random.choice(["use_it_or_lose_it", "low_balance", "quarterly_reminder"]),
                 "msg": random.choice([
@@ -1450,7 +1450,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     continue
                 used.add((sid, rd))
                 score = round(random.uniform(10, 90), 1)
-                level = "LOW" if score < 30 else "MODERATE" if score < 60 else "HIGH" if score < 80 else "CRITICAL"
+                level = "low" if score < 30 else "moderate" if score < 60 else "high" if score < 80 else "critical"
                 await session.execute(text("""
                     INSERT INTO staff_fatigue_records (staff_id, record_date, fatigue_level,
                         fatigue_score, consecutive_days_worked, hours_last_7_days, hours_last_14_days,
@@ -1470,8 +1470,8 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     "days_off": random.randint(0, 5),
                     "wknd": random.randint(2, 6),
                     "trend": random.choice(["improving", "stable", "worsening"]),
-                    "alert": level in ("HIGH", "CRITICAL"),
-                    "alert_msg": f"Fatigue level is {level}" if level in ("HIGH", "CRITICAL") else None,
+                    "alert": level in ("high", "critical"),
+                    "alert_msg": f"Fatigue level is {level}" if level in ("high", "critical") else None,
                     "calc": now,
                 })
                 count += 1
@@ -1739,7 +1739,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
                     VALUES (:org, :issue, :ntype, :title, :msg, :talking, :workaround)
                 """), {
                     "org": org_id, "issue": ssl_id,
-                    "ntype": random.choice(["ISSUE_DETECTED", "ISSUE_RESOLVED", "DEGRADATION_WARNING"]),
+                    "ntype": random.choice(["issue_detected", "issue_resolved", "degradation_warning"]),
                     "title": "System Status Update",
                     "msg": "Please be aware of the current system status and use workarounds as needed.",
                     "talking": "If patrons ask, let them know we are working on a fix and service will be restored shortly.",
@@ -1954,11 +1954,11 @@ async def seed_batch_system(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding ban_reports...")
         bans = [
-            ("978-0-06-112008-4", "To Kill a Mockingbird", "Harper Lee", "TX", "CHALLENGED", "racial language", "PEN_AMERICA"),
-            ("978-0-14-028329-7", "The Color Purple", "Alice Walker", "FL", "BANNED", "sexual content", "ALA"),
-            ("978-0-06-093546-7", "To Kill a Mockingbird", "Harper Lee", "SC", "RESTRICTED", "racial themes", "NEWS"),
-            ("978-0-385-33348-1", "Beloved", "Toni Morrison", "VA", "CHALLENGED", "violence, sexual content", "PEN_AMERICA"),
-            ("978-0-06-440055-8", "Charlotte's Web", "E.B. White", "KS", "CHALLENGED", "talking animals", "STAFF_ENTRY"),
+            ("978-0-06-112008-4", "To Kill a Mockingbird", "Harper Lee", "TX", "challenged", "racial language", "pen_america"),
+            ("978-0-14-028329-7", "The Color Purple", "Alice Walker", "FL", "banned", "sexual content", "ala"),
+            ("978-0-06-093546-7", "To Kill a Mockingbird", "Harper Lee", "SC", "restricted", "racial themes", "news"),
+            ("978-0-385-33348-1", "Beloved", "Toni Morrison", "VA", "challenged", "violence, sexual content", "pen_america"),
+            ("978-0-06-440055-8", "Charlotte's Web", "E.B. White", "KS", "challenged", "talking animals", "staff_entry"),
         ]
         ban_ids = []
         for isbn, title, author, state, btype, reason, source in bans:
@@ -2007,15 +2007,15 @@ async def seed_batch_system(session: AsyncSession) -> bool:
         print("  Seeding consent_records...")
         count = 0
         for uid in random.sample(all_ids, min(len(all_ids), 30)):
-            for ctype in random.sample(["ACCOUNT_CREATION", "READING_HISTORY_TRACKING", "EMAIL_NOTIFICATIONS", "DATA_ANALYTICS"], random.randint(1, 3)):
+            for ctype in random.sample(["account_creation", "reading_history_tracking", "email_notifications", "data_analytics"], random.randint(1, 3)):
                 await session.execute(text("""
                     INSERT INTO consent_records (user_id, consent_type, status, method,
                         policy_version, ip_address, created_at)
                     VALUES (:uid, :ctype, :status, :method, :ver, :ip, :created)
                 """), {
                     "uid": uid, "ctype": ctype,
-                    "status": "GRANTED",
-                    "method": random.choice(["WEB_FORM", "IN_PERSON", "IMPLICIT_ACCOUNT_CREATION"]),
+                    "status": "granted",
+                    "method": random.choice(["web_form", "in_person", "implicit_account_creation"]),
                     "ver": "1.0",
                     "ip": "10.0.1." + str(random.randint(10, 200)),
                     "created": _past(random.randint(1, 365)),
@@ -2114,7 +2114,7 @@ async def seed_batch_system(session: AsyncSession) -> bool:
             """), {
                 "uid": uid,
                 "session": f"sess-{random.randint(100000, 999999)}",
-                "ptype": random.choice(["INTERNET_USE", "COMPUTER_LAB", "WIFI_ACCESS"]),
+                "ptype": random.choice(["internet_use", "computer_lab", "wifi_access"]),
                 "ver": "2.0",
                 "minor": uid in patron_ids and random.random() > 0.7,
                 "ptype2": random.choice(["adult", "teen", "child"]),
@@ -2194,11 +2194,11 @@ async def seed_batch_system(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding bright_spots...")
         spots = [
-            ("Found a patron's lost wallet and reunited it before they left", "BRIGHT_SPOT", "GRATEFUL", "TEAM"),
-            ("The look on a kid's face when they got their first library card", "BRIGHT_SPOT", "HEARTWARMING", "ORGANIZATION"),
-            ("Ernie the library cat fell asleep on the new arrivals display again", "FUNNY_MOMENT", "FUNNY", "PUBLIC"),
-            ("A patron drew a picture of the library and gave it to the front desk", "KID_DRAWING", "DELIGHTFUL", "PUBLIC"),
-            ("Local newspaper wrote a feature about our seed library program", "COMMUNITY_LOVE_LETTER", "INSPIRING", "ORGANIZATION"),
+            ("Found a patron's lost wallet and reunited it before they left", "bright_spot", "grateful", "team"),
+            ("The look on a kid's face when they got their first library card", "bright_spot", "heartwarming", "organization"),
+            ("Ernie the library cat fell asleep on the new arrivals display again", "funny_moment", "funny", "public"),
+            ("A patron drew a picture of the library and gave it to the front desk", "kid_drawing", "delightful", "public"),
+            ("Local newspaper wrote a feature about our seed library program", "community_love_letter", "inspiring", "organization"),
         ]
         for desc, mtype, mood, vis in spots:
             await session.execute(text("""

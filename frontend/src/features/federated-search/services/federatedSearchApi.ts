@@ -16,7 +16,7 @@ import type {
 
 // ==================== Constants ====================
 
-const API_BASE_PATH = '/api/federated-search'
+const API_BASE_PATH = '/federated-search'
 const REQUEST_TIMEOUT = 30000 // 30 seconds
 
 // ==================== Types ====================

@@ -212,12 +212,12 @@ async def seed_medium_domains(session: AsyncSession) -> bool:
         print("  Seeding staff scheduling...")
 
         # Scheduling profiles for staff
-        emp_types = ["FULL_TIME", "FULL_TIME", "FULL_TIME", "PART_TIME", "PART_TIME",
-                     "FULL_TIME", "PART_TIME", "FULL_TIME", "FULL_TIME", "FULL_TIME"]
+        emp_types = ["full_time", "full_time", "full_time", "part_time", "part_time",
+                     "full_time", "part_time", "full_time", "full_time", "full_time"]
         profile_staff = staff_ids[:min(10, len(staff_ids))]
         for i, sid in enumerate(profile_staff):
             emp = emp_types[i % len(emp_types)]
-            hours = 40.0 if emp == "FULL_TIME" else 20.0
+            hours = 40.0 if emp == "full_time" else 20.0
             await session.execute(text("""
                 INSERT INTO staff_scheduling_profiles (staff_id, branch_id, employment_type,
                     contracted_hours_per_week, min_hours_per_week, max_hours_per_week,
@@ -237,7 +237,7 @@ async def seed_medium_domains(session: AsyncSession) -> bool:
                 "skills": '["circulation", "reference", "programming"]',
                 "hire": _past_date(random.randint(365, 3650)),
                 "seniority": random.randint(1, 5),
-                "max_days": 5 if emp == "FULL_TIME" else 4,
+                "max_days": 5 if emp == "full_time" else 4,
                 "min_between": 10.0, "max_weekend": 2, "max_closing": 2,
                 "score": round(random.uniform(0.5, 1.0), 2),
                 "now": now,
@@ -290,7 +290,7 @@ async def seed_medium_domains(session: AsyncSession) -> bool:
                     used_days, pending_days, carryover_days, carryover_limit, year, last_updated)
                 VALUES (:uid, :type, :allot, :accrued, :used, :pending, :carry, :carry_limit, :year, :now)
             """), {
-                "uid": sid, "type": "VACATION", "allot": 15,
+                "uid": sid, "type": "vacation", "allot": 15,
                 "accrued": 15 * 0.25 * (now.month / 12.0),
                 "used": used, "pending": random.randint(0, 2),
                 "carry": random.randint(0, 3), "carry_limit": 5,
@@ -299,13 +299,13 @@ async def seed_medium_domains(session: AsyncSession) -> bool:
 
         # PTO requests (a handful of past and future)
         pto_data = [
-            ("VACATION", "approved", 14, 18, "Family vacation"),
-            ("SICK", "approved", 5, 5, ""),
-            ("VACATION", "approved", 45, 49, "Holiday travel"),
-            ("PERSONAL", "approved", 30, 30, "Appointment"),
-            ("VACATION", "submitted", -10, -6, "Spring break trip"),
-            ("SICK", "approved", 3, 3, ""),
-            ("VACATION", "submitted", -21, -14, "Conference attendance"),
+            ("vacation", "approved", 14, 18, "Family vacation"),
+            ("sick", "approved", 5, 5, ""),
+            ("vacation", "approved", 45, 49, "Holiday travel"),
+            ("personal", "approved", 30, 30, "Appointment"),
+            ("vacation", "submitted", -10, -6, "Spring break trip"),
+            ("sick", "approved", 3, 3, ""),
+            ("vacation", "submitted", -21, -14, "Conference attendance"),
         ]
         for pto_type, status, start_ago, end_ago, reason in pto_data:
             sid = random.choice(profile_staff)

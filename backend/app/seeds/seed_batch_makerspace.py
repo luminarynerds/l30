@@ -699,20 +699,20 @@ async def seed_batch_makerspace(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding book_challenges & notes...")
         challenges = [
-            ("Gender Queer: A Memoir", "Maia Kobabe", "978-1549304002", "SEXUAL_CONTENT",
-             "RESOLVED_RETAINED", "RETAINED",
+            ("Gender Queer: A Memoir", "Maia Kobabe", "978-1549304002", "sexual_content",
+             "resolved_retained", "retained",
              "This book contains explicit illustrations that are inappropriate for minors.",
              "Committee reviewed the book and determined it is appropriately shelved in the Young Adult section. The book addresses important identity issues and is widely recognized by library professionals."),
-            ("The Hate U Give", "Angie Thomas", "978-0062498533", "LANGUAGE",
-             "RESOLVED_RETAINED", "RETAINED",
+            ("The Hate U Give", "Angie Thomas", "978-0062498533", "language",
+             "resolved_retained", "retained",
              "Contains excessive profanity and promotes anti-police sentiment.",
              "The committee found the language reflects authentic teen voices and the book promotes critical thinking about social justice. Retained without changes."),
-            ("Lawn Boy", "Jonathan Evison", "978-1984898982", "SEXUAL_CONTENT",
+            ("Lawn Boy", "Jonathan Evison", "978-1984898982", "sexual_content",
              "under_review", "pending",
              "Contains sexually explicit content involving minors.",
              None),
-            ("Captain Underpants (series)", "Dav Pilkey", "978-0439014571", "AGE_INAPPROPRIATE",
-             "RESOLVED_RETAINED", "RETAINED_WITH_CHANGES",
+            ("Captain Underpants (series)", "Dav Pilkey", "978-0439014571", "age_inappropriate",
+             "resolved_retained", "retained_with_changes",
              "Encourages disrespect for authority and contains toilet humor unsuitable for young children.",
              "Retained in collection. Added an age recommendation sticker (ages 7+) on the spine. Series remains in Children's section."),
         ]

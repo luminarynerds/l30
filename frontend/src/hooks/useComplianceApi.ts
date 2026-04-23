@@ -28,7 +28,7 @@ import type {
   ADAComplianceUpdate,
 } from '@/types/compliance';
 
-const API_BASE = `${API_ROOT}/compliance`;
+const API_BASE = '/compliance';
 
 // ==================== Dashboard Queries ====================
 

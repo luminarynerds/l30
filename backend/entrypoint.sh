@@ -89,7 +89,7 @@ fi
 # Note: The orchestrator internally re-runs bootstrap as its first CRITICAL task.
 # Since bootstrap already ran above, the orchestrator's bootstrap call is a
 # fast no-op (idempotent), but can be skipped entirely with SKIP_SEEDS=true.
-if [ "${SKIP_SEEDS:-false}" != "true" ]; then
+if [ "${SKIP_SEEDS:-true}" != "true" ]; then
     echo "📚 Loading seed data via orchestrator..."
     if python -m app.seeds.cli seed 2>&1 | tee /tmp/seed_all.log; then
         echo "✅ All seed data loaded"

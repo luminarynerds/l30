@@ -47,7 +47,7 @@ class HoldResponse(BaseModel):
     user_id: int
     item_id: int
     status: HoldStatus
-    position: int
+    position: int | None = None
     pickup_location_id: int | None = None
     created_at: datetime | None = None
     notified_at: datetime | None = None

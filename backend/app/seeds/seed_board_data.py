@@ -292,7 +292,7 @@ async def seed_board_data(session: AsyncSession) -> bool:
             is_current=True,
             term_start_date=term_start.date(),
             term_end_date=(term_start + timedelta(days=3 * 365)).date(),
-            user_id=staff_ids[i % len(staff_ids)] if i < len(staff_ids) else None,
+            user_id=staff_ids[i % len(staff_ids)],
         )
         member.created_at = term_start
         session.add(member)

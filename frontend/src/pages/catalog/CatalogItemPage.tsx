@@ -284,12 +284,12 @@ export default function CatalogItemPage(): React.ReactElement {
   if (error || !item) {
     return (
       <div className="text-center py-12">
-        <AlertCircle aria-hidden="true" className="w-16 h-16 mx-auto mb-4 text-red-500 dark:text-red-400" />
+        <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Item Not Found
+          We couldn't find this item
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-          The catalog item you're looking for doesn't exist or has been removed.
+          It may have moved — try searching the catalog.
         </p>
         <Link
           to="/catalog"

@@ -397,6 +397,29 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     }
   }, [location.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Auto-expand sub-group containing active route, collapse others in same category
+  useEffect(() => {
+    for (const cat of filteredCategories) {
+      if (!cat.subGroups || cat.id !== expandedId) continue
+      for (const sg of cat.subGroups) {
+        const key = `${cat.id}:${sg.label}`
+        const hasActive = sg.items.some(item => isActive(item.path))
+        if (hasActive) {
+          setCollapsedSubGroupsList(prev => {
+            const s = new Set(prev)
+            s.delete(key)
+            for (const otherSg of cat.subGroups!) {
+              const otherKey = `${cat.id}:${otherSg.label}`
+              if (otherKey !== key) s.add(otherKey)
+            }
+            return [...s]
+          })
+          return
+        }
+      }
+    }
+  }, [location.pathname, expandedId]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Sub-group collapse state — persisted via usePersistedState
   const defaultCollapsedKeys = useMemo(() => {
     const defaults: string[] = []
@@ -471,7 +494,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   return (
     <aside
       className={clsx(
-        'bg-lsc-white dark:bg-earth-800 overflow-y-auto transition-all duration-200 flex flex-col',
+        'bg-lsc-white dark:bg-earth-800 overflow-y-auto overflow-x-hidden scrollbar-thin transition-all duration-200 flex flex-col',
         isMobile
           ? 'fixed inset-0 top-0 z-50 w-72 shadow-lg'
           : collapsed

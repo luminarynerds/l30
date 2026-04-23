@@ -224,7 +224,7 @@ export interface SuccessMetricsResponse {
 
 // ==================== API Functions ====================
 
-const BASE = `${API_BASE}/program-planning`
+const BASE = '/program-planning'
 
 export async function listTemplates(params?: {
   category?: string

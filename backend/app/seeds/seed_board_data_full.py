@@ -84,15 +84,15 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
              "Healthcare administrator. Committed to diversity and accessibility initiatives."),
         ]
 
-        for fname, lname, email, phone, position, bio in board_data:
+        for idx, (fname, lname, email, phone, position, bio) in enumerate(board_data):
             # Term: 3 years, currently in second year
             term_start = _past(days_ago=730)
             term_end = _future(days_ahead=365)
 
             await session.execute(text("""
                 INSERT INTO board_members
-                (full_name, email, phone, position, term_start_date, term_end_date, is_current, bio, public_email, created_at, updated_at)
-                VALUES (:fname_lname, :email, :phone, :position, :term_start, :term_end, true, :bio, :email, :now, :now)
+                (full_name, email, phone, position, term_start_date, term_end_date, is_current, bio, public_email, user_id, created_at, updated_at)
+                VALUES (:fname_lname, :email, :phone, :position, :term_start, :term_end, true, :bio, :email, :user_id, :now, :now)
             """), {
                 "fname_lname": f"{fname} {lname}",
                 "email": email,
@@ -101,6 +101,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                 "term_start": term_start,
                 "term_end": term_end,
                 "bio": bio,
+                "user_id": user_ids[idx % len(user_ids)] if user_ids else None,
                 "now": now
             })
 
@@ -108,8 +109,10 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
         print(f"    Created {len(board_data)} board members")
 
     # Get board member IDs
-    board_r = await session.execute(text("SELECT id FROM board_members ORDER BY id"))
-    board_member_ids = [r[0] for r in board_r.fetchall()]
+    board_r = await session.execute(text("SELECT id, user_id FROM board_members ORDER BY id"))
+    _board_rows = board_r.fetchall()
+    board_member_ids = [r[0] for r in _board_rows]
+    board_member_user_ids = {r[0]: r[1] for r in _board_rows}
 
     # ════════════════════════════════════════════════════════════════
     # 2. COMMITTEES (5)
@@ -360,7 +363,7 @@ async def seed_board_data_full(session: AsyncSession) -> bool:
                     VALUES (:mtg_id, :user_id, :rsvp, :rsvp_at, :status, :checked_in, true, false, :now, :now)
                 """), {
                     "mtg_id": mtg_id,
-                    "user_id": member_id,
+                    "user_id": board_member_user_ids.get(member_id) or member_id,
                     "rsvp": rsvp_status,
                     "rsvp_at": _past(random.randint(2, 7)),
                     "status": status,

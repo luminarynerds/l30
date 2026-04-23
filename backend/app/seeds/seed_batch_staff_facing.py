@@ -1018,7 +1018,7 @@ async def seed_batch_staff_facing(session: AsyncSession) -> bool:
             num_members = random.randint(4, min(8, len(staff_ids)))
             members = random.sample(staff_ids, num_members)
             for j, uid in enumerate(members):
-                role = "LEAD" if j == 0 else "MEMBER"
+                role = "lead" if j == 0 else "member"
                 status = random.choice(["active", "active", "active", "inactive"]) if i < 3 else "active"
                 await session.execute(text("""
                     INSERT INTO cohort_members (cohort_id, user_id, role, status, joined_at)

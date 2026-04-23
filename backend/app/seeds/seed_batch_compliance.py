@@ -175,16 +175,16 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding legal_documents...")
         docs = [
-            ("Library Internet Use Policy", "DOC-2024-001", "OTHER", "patron_services", "Official internet and computer use policy for all branches.", "VERIFIED"),
-            ("Patron Privacy Policy", "DOC-2024-002", "OTHER", "privacy_data", "Comprehensive patron data privacy and confidentiality policy.", "VERIFIED"),
-            ("CIPA Compliance Certification", "DOC-2024-003", "OTHER", "technology", "Annual CIPA compliance certification for E-Rate eligibility.", "VERIFIED"),
-            ("Collection Development Policy", "DOC-2024-004", "OTHER", "collections", "Guidelines for material selection, acquisition, and weeding.", "REVIEWED"),
-            ("Meeting Room Use Agreement", "DOC-2024-005", "OTHER", "facilities", "Terms and conditions for public use of library meeting spaces.", "VERIFIED"),
-            ("Volunteer Agreement Form", "DOC-2023-006", "OTHER", "volunteer_management", "Volunteer rights, responsibilities, and liability waiver.", "REVIEWED"),
-            ("Staff Acceptable Use Policy", "DOC-2024-007", "OTHER", "hr_employment", "Employee technology use and data handling requirements.", "VERIFIED"),
-            ("ADA Accessibility Plan", "DOC-2024-008", "OTHER", "accessibility", "Plan for ensuring ADA compliance across all facilities and services.", "REVIEWED"),
-            ("Records Retention Schedule", "DOC-2024-009", "OTHER", "governance", "Official schedule for retention and disposal of library records.", "VERIFIED"),
-            ("Intellectual Freedom Statement", "DOC-2023-010", "OTHER", "patron_services", "Board-adopted statement on intellectual freedom and censorship.", "VERIFIED"),
+            ("Library Internet Use Policy", "DOC-2024-001", "OTHER", "patron_services", "Official internet and computer use policy for all branches.", "verified"),
+            ("Patron Privacy Policy", "DOC-2024-002", "OTHER", "privacy_data", "Comprehensive patron data privacy and confidentiality policy.", "verified"),
+            ("CIPA Compliance Certification", "DOC-2024-003", "OTHER", "technology", "Annual CIPA compliance certification for E-Rate eligibility.", "verified"),
+            ("Collection Development Policy", "DOC-2024-004", "OTHER", "collections", "Guidelines for material selection, acquisition, and weeding.", "reviewed"),
+            ("Meeting Room Use Agreement", "DOC-2024-005", "OTHER", "facilities", "Terms and conditions for public use of library meeting spaces.", "verified"),
+            ("Volunteer Agreement Form", "DOC-2023-006", "OTHER", "volunteer_management", "Volunteer rights, responsibilities, and liability waiver.", "reviewed"),
+            ("Staff Acceptable Use Policy", "DOC-2024-007", "OTHER", "hr_employment", "Employee technology use and data handling requirements.", "verified"),
+            ("ADA Accessibility Plan", "DOC-2024-008", "OTHER", "accessibility", "Plan for ensuring ADA compliance across all facilities and services.", "reviewed"),
+            ("Records Retention Schedule", "DOC-2024-009", "OTHER", "governance", "Official schedule for retention and disposal of library records.", "verified"),
+            ("Intellectual Freedom Statement", "DOC-2023-010", "OTHER", "patron_services", "Board-adopted statement on intellectual freedom and censorship.", "verified"),
         ]
         for title, doc_num, doc_type, category, desc, review_status in docs:
             await session.execute(text("""
@@ -912,21 +912,21 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding public_records_requests...")
         requests_data = [
-            ("PRR-2025-001", "MEDIA_INQUIRY", "ILLINOIS", "Sarah Chen", "Daily Tribune",
+            ("PRR-2025-001", "media_inquiry", "illinois", "Sarah Chen", "Daily Tribune",
              "Request for library operating budget and expenditure reports for FY2024-2025.",
              True, False, "completed", 30, 15, 3, 0),
-            ("PRR-2025-002", "STATE_OPEN_RECORDS", "ILLINOIS", "Michael Torres", None,
+            ("PRR-2025-002", "state_open_records", "illinois", "Michael Torres", None,
              "Request for meeting minutes from all Board of Trustees meetings in 2024.",
              False, False, "completed", 45, 12, 0, 0),
-            ("PRR-2026-001", "RESEARCH_REQUEST", "ILLINOIS", "Dr. Emily Watson", "State University",
+            ("PRR-2026-001", "research_request", "illinois", "Dr. Emily Watson", "State University",
              "Request for anonymized circulation statistics by material type for academic research.",
-             False, False, "IN_PROGRESS", 10, None, None, None),
-            ("PRR-2026-002", "STATE_OPEN_RECORDS", "ILLINOIS", "Robert Kim", None,
+             False, False, "in_progress", 10, None, None, None),
+            ("PRR-2026-002", "state_open_records", "illinois", "Robert Kim", None,
              "Request for all staff salary and benefits information for current fiscal year.",
-             False, False, "RECORDS_LOCATED", 14, None, None, None),
-            ("PRR-2026-003", "MUNICIPAL_RECORDS", "ILLINOIS", "Jennifer Park", "City Council Office",
+             False, False, "records_located", 14, None, None, None),
+            ("PRR-2026-003", "municipal_records", "illinois", "Jennifer Park", "City Council Office",
              "Request for facility maintenance and capital improvement expenditure reports.",
-             False, False, "RECEIVED", 3, None, None, None),
+             False, False, "received", 3, None, None, None),
         ]
         for tracking, rtype, jurisdiction, name, org, desc, media, commercial, status, days_ago, resp_days, provided, withheld in requests_data:
             received = _past(days_ago)
@@ -967,8 +967,8 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
     if r.scalar() == 0 and prr_ids:
         print("  Seeding public_records_audit_logs...")
         count = 0
-        actions_sequence = ["REQUEST_RECEIVED", "REQUEST_ACKNOWLEDGED", "RECORDS_SEARCH_STARTED",
-                            "RECORDS_LOCATED", "RECORDS_RELEASED"]
+        actions_sequence = ["request_received", "request_acknowledged", "records_search_started",
+                            "records_located", "records_released"]
         for pid in prr_ids:
             num_actions = random.randint(2, len(actions_sequence))
             for i in range(num_actions):
@@ -1026,15 +1026,15 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding data_sharing_logs...")
         sharing_logs = [
-            ("State Interlibrary Loan Network", "library_consortium", "INTERLIBRARY_LOAN", "Patron name and card number for ILL fulfillment.", "ILL protocol agreement", True),
-            ("Payment Processing (Stripe)", "payment_processor", "PAYMENT_PROCESSING", "Card payment for fine/fee collection.", "PCI compliance agreement", True),
-            ("Email Service (SendGrid)", "email_provider", "EMAIL_DELIVERY", "Patron email for hold notifications.", "Data processing agreement", False),
-            ("SMS Provider (Twilio)", "sms_provider", "SMS_DELIVERY", "Patron phone for text notifications.", "Data processing agreement", False),
-            ("Collection Agency (ABC Collections)", "collection_agency", "COLLECTION_AGENCY", "Patron name and amount owed for accounts over $25.", "Collection agreement", True),
-            ("State Library Annual Report", "state_agency", "ANALYTICS", "Aggregated, anonymized circulation and usage statistics.", "State reporting requirement", False),
-            ("Insurance Provider (after incident)", "insurance_company", "INSURANCE_CLAIM", "Incident details for property damage claim.", "Insurance policy terms", True),
-            ("Consortium Analytics Dashboard", "library_consortium", "CONSORTIUM_SHARING", "Anonymized collection and usage metrics.", "Consortium data sharing MOU", False),
-            ("Legal compliance reporting", "regulatory_body", "LEGAL_COMPLIANCE", "Required data for state compliance audit.", "State library law", True),
+            ("State Interlibrary Loan Network", "library_consortium", "interlibrary_loan", "Patron name and card number for ILL fulfillment.", "ILL protocol agreement", True),
+            ("Payment Processing (Stripe)", "payment_processor", "payment_processing", "Card payment for fine/fee collection.", "PCI compliance agreement", True),
+            ("Email Service (SendGrid)", "email_provider", "email_delivery", "Patron email for hold notifications.", "Data processing agreement", False),
+            ("SMS Provider (Twilio)", "sms_provider", "sms_delivery", "Patron phone for text notifications.", "Data processing agreement", False),
+            ("Collection Agency (ABC Collections)", "collection_agency", "collection_agency", "Patron name and amount owed for accounts over $25.", "Collection agreement", True),
+            ("State Library Annual Report", "state_agency", "analytics", "Aggregated, anonymized circulation and usage statistics.", "State reporting requirement", False),
+            ("Insurance Provider (after incident)", "insurance_company", "insurance_claim", "Incident details for property damage claim.", "Insurance policy terms", True),
+            ("Consortium Analytics Dashboard", "library_consortium", "consortium_sharing", "Anonymized collection and usage metrics.", "Consortium data sharing MOU", False),
+            ("Legal compliance reporting", "regulatory_body", "legal_compliance", "Required data for state compliance audit.", "State library law", True),
         ]
         for recipient, rtype, purpose, notes, legal_basis, notified in sharing_logs:
             categories = json.dumps(["patron_data"] if "patron" in notes.lower() else ["operational_data"])

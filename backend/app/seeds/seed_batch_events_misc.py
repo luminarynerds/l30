@@ -469,12 +469,12 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding generated_marketing_content...")
         content_items = [
-            ("SOCIAL_POST", "Summer Reading Launch Tweet", "Join us June 1st for the Summer Reading Kickoff! Games, prizes, and stories for all ages. #SummerReading #LibraryFun", "Write a tweet promoting a summer reading kickoff event at a public library"),
-            ("NEWSLETTER", "Monthly Events Digest", "This month at L30 Library: Board Game Night returns, new Tech Help hours, and our Writers Circle welcomes guest author Maria Torres. Plus, do not miss Storytime Wednesdays!", "Write a brief monthly newsletter intro highlighting upcoming library events"),
-            ("FLYER", "Teen Book Club Flyer Copy", "TEEN BOOK CLUB — First Thursday of every month at 4 PM. Current pick: The House in the Cerulean Sea. Snacks provided. No sign-up needed. Bring a friend!", "Write copy for a teen book club flyer"),
-            ("EVENT_PROMO", "Maker Monday Promo", "This Monday: Learn to use our 3D printer! Maker Monday is open to all skill levels. Our trained staff will walk you through your first print. Spots are limited — register online.", "Write a promotional paragraph for a library makerspace event"),
-            ("PROGRAM_PROMO", "ESL Conversation Circle", "Practice your English in a friendly, supportive group! Our ESL Conversation Circle meets Tuesdays and Thursdays at 2 PM. All levels welcome. Free childcare available.", "Write a promo for an ESL conversation circle at a library"),
-            ("SOCIAL_POST", "Banned Books Week IG", "Celebrate the freedom to read! This week we spotlight books that have been challenged in libraries across the country. Visit our display in the main lobby. #BannedBooksWeek", "Write an Instagram caption for Banned Books Week"),
+            ("social_post", "Summer Reading Launch Tweet", "Join us June 1st for the Summer Reading Kickoff! Games, prizes, and stories for all ages. #SummerReading #LibraryFun", "Write a tweet promoting a summer reading kickoff event at a public library"),
+            ("newsletter", "Monthly Events Digest", "This month at L30 Library: Board Game Night returns, new Tech Help hours, and our Writers Circle welcomes guest author Maria Torres. Plus, do not miss Storytime Wednesdays!", "Write a brief monthly newsletter intro highlighting upcoming library events"),
+            ("flyer", "Teen Book Club Flyer Copy", "TEEN BOOK CLUB — First Thursday of every month at 4 PM. Current pick: The House in the Cerulean Sea. Snacks provided. No sign-up needed. Bring a friend!", "Write copy for a teen book club flyer"),
+            ("event_promo", "Maker Monday Promo", "This Monday: Learn to use our 3D printer! Maker Monday is open to all skill levels. Our trained staff will walk you through your first print. Spots are limited — register online.", "Write a promotional paragraph for a library makerspace event"),
+            ("program_promo", "ESL Conversation Circle", "Practice your English in a friendly, supportive group! Our ESL Conversation Circle meets Tuesdays and Thursdays at 2 PM. All levels welcome. Free childcare available.", "Write a promo for an ESL conversation circle at a library"),
+            ("social_post", "Banned Books Week IG", "Celebrate the freedom to read! This week we spotlight books that have been challenged in libraries across the country. Visit our display in the main lobby. #BannedBooksWeek", "Write an Instagram caption for Banned Books Week"),
         ]
         for ctype, title, gen_text, prompt in content_items:
             await session.execute(text("""
@@ -529,14 +529,14 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding notification_queue...")
         notifs = [
-            ("hold_ready", "SENT", "Hold Ready for Pickup", "<p>Great news! Your hold is ready for pickup at the front desk.</p>"),
-            ("due_date_reminder", "SENT", "Items Due Soon", "<p>You have items due in 3 days. Please return or renew them.</p>"),
-            ("overdue_notice", "PENDING", "Overdue Notice", "<p>Your borrowed items are now overdue. Please return them soon.</p>"),
-            ("hold_expiring", "SENT", "Hold Expiring Soon", "<p>Your hold will expire in 48 hours. Please pick it up.</p>"),
-            ("checkout_receipt", "SENT", "Checkout Confirmation", "<p>Your checkout has been confirmed.</p>"),
-            ("event_reminder", "FAILED", "Event Reminder", "<p>Reminder: your registered event is coming up soon.</p>"),
-            ("welcome_email", "CANCELLED", "Welcome to the Library", "<p>Welcome! Your library account has been created.</p>"),
-            ("overdue_notice", "PENDING", "Your Daily Library Digest", "<p>Here is your daily library activity summary.</p>"),
+            ("hold_ready", "sent", "Hold Ready for Pickup", "<p>Great news! Your hold is ready for pickup at the front desk.</p>"),
+            ("due_date_reminder", "sent", "Items Due Soon", "<p>You have items due in 3 days. Please return or renew them.</p>"),
+            ("overdue_notice", "pending", "Overdue Notice", "<p>Your borrowed items are now overdue. Please return them soon.</p>"),
+            ("hold_expiring", "sent", "Hold Expiring Soon", "<p>Your hold will expire in 48 hours. Please pick it up.</p>"),
+            ("checkout_receipt", "sent", "Checkout Confirmation", "<p>Your checkout has been confirmed.</p>"),
+            ("event_reminder", "failed", "Event Reminder", "<p>Reminder: your registered event is coming up soon.</p>"),
+            ("welcome_email", "cancelled", "Welcome to the Library", "<p>Welcome! Your library account has been created.</p>"),
+            ("overdue_notice", "pending", "Your Daily Library Digest", "<p>Here is your daily library activity summary.</p>"),
         ]
         for ntype, status, subject, body in notifs:
             uid = random.choice(all_ids)
@@ -554,8 +554,8 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "email": f"user{uid}@example.com",
                 "subject": subject, "body": body,
                 "scheduled": scheduled,
-                "sent": scheduled + timedelta(seconds=30) if status == "SENT" else None,
-                "retry": 0 if status != "FAILED" else 3,
+                "sent": scheduled + timedelta(seconds=30) if status == "sent" else None,
+                "retry": 0 if status != "failed" else 3,
             })
         print(f"    Created {len(notifs)} notification queue entries")
         await session.flush()
@@ -590,7 +590,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         templates = ["hold_ready", "overdue_notice", "event_reminder", "welcome_email"]
         count = 0
         for tmpl in templates:
-            for ch in ["EMAIL", "SMS"]:
+            for ch in ["email", "sms"]:
                 window = _past(random.randint(1, 7))
                 sent = random.randint(20, 200)
                 success = int(sent * random.uniform(0.85, 0.99))
@@ -620,12 +620,12 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding sms_templates...")
         templates = [
-            ("HOLD_READY", "L30 Library: Your hold '{title}' is ready for pickup at {branch}. Pick up by {expiry_date}. Reply STOP to opt out.", 160, True, 2),
-            ("OVERDUE_NOTICE", "L30 Library: '{title}' is overdue. Please return it to avoid additional fees. Questions? Call (555) 123-4567. Reply STOP to opt out.", 160, True, 2),
-            ("DUE_DATE_REMINDER", "L30 Library: '{title}' is due on {due_date}. Renew online at l30.org or reply RENEW. Reply STOP to opt out.", 160, False, 1),
-            ("EVENT_REMINDER", "L30 Library: Reminder — '{event_name}' is tomorrow at {time}! We look forward to seeing you. Reply STOP to opt out.", 160, False, 1),
-            ("CHECKOUT_RECEIPT", "L30 Library: You checked out {count} item(s). Due back {due_date}. Manage your account at l30.org. Reply STOP to opt out.", 160, False, 1),
-            ("AD_HOC", "L30 Library: {message} Reply STOP to opt out.", 160, True, 3),
+            ("hold_ready", "L30 Library: Your hold '{title}' is ready for pickup at {branch}. Pick up by {expiry_date}. Reply STOP to opt out.", 160, True, 2),
+            ("overdue_notice", "L30 Library: '{title}' is overdue. Please return it to avoid additional fees. Questions? Call (555) 123-4567. Reply STOP to opt out.", 160, True, 2),
+            ("due_date_reminder", "L30 Library: '{title}' is due on {due_date}. Renew online at l30.org or reply RENEW. Reply STOP to opt out.", 160, False, 1),
+            ("event_reminder", "L30 Library: Reminder — '{event_name}' is tomorrow at {time}! We look forward to seeing you. Reply STOP to opt out.", 160, False, 1),
+            ("checkout_receipt", "L30 Library: You checked out {count} item(s). Due back {due_date}. Manage your account at l30.org. Reply STOP to opt out.", 160, False, 1),
+            ("ad_hoc", "L30 Library: {message} Reply STOP to opt out.", 160, True, 3),
         ]
         for ntype, body, max_chars, multipart, max_seg in templates:
             await session.execute(text("""
@@ -649,14 +649,14 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding sms_queue...")
         sms_items = [
-            ("HOLD_READY", "delivered", "(555) 234-5678", "L30 Library: Your hold 'Project Hail Mary' is ready at Main Branch. Pick up by 3/25."),
-            ("OVERDUE_NOTICE", "delivered", "(555) 345-6789", "L30 Library: 'The Midnight Library' is overdue. Please return to avoid fees."),
-            ("DUE_DATE_REMINDER", "sent", "(555) 456-7890", "L30 Library: 'Lessons in Chemistry' is due on 3/20. Renew online."),
-            ("EVENT_REMINDER", "delivered", "(555) 567-8901", "L30 Library: Reminder — Board Game Night is tomorrow at 6 PM!"),
-            ("HOLD_READY", "FAILED", "(555) 678-9012", "L30 Library: Your hold 'Tomorrow and Tomorrow' is ready."),
-            ("CHECKOUT_RECEIPT", "delivered", "(555) 789-0123", "L30 Library: You checked out 3 items. Due back 4/1."),
-            ("AD_HOC", "pending", "(555) 890-1234", "L30 Library: The library will be closed this Saturday for maintenance."),
-            ("OVERDUE_NOTICE", "delivered", "(555) 901-2345", "L30 Library: 'Yellowface' is overdue. Please return."),
+            ("hold_ready", "delivered", "(555) 234-5678", "L30 Library: Your hold 'Project Hail Mary' is ready at Main Branch. Pick up by 3/25."),
+            ("overdue_notice", "delivered", "(555) 345-6789", "L30 Library: 'The Midnight Library' is overdue. Please return to avoid fees."),
+            ("due_date_reminder", "sent", "(555) 456-7890", "L30 Library: 'Lessons in Chemistry' is due on 3/20. Renew online."),
+            ("event_reminder", "delivered", "(555) 567-8901", "L30 Library: Reminder — Board Game Night is tomorrow at 6 PM!"),
+            ("hold_ready", "failed", "(555) 678-9012", "L30 Library: Your hold 'Tomorrow and Tomorrow' is ready."),
+            ("checkout_receipt", "delivered", "(555) 789-0123", "L30 Library: You checked out 3 items. Due back 4/1."),
+            ("ad_hoc", "pending", "(555) 890-1234", "L30 Library: The library will be closed this Saturday for maintenance."),
+            ("overdue_notice", "delivered", "(555) 901-2345", "L30 Library: 'Yellowface' is overdue. Please return."),
         ]
         sms_q_ids = []
         for ntype, status, phone, msg in sms_items:
@@ -678,8 +678,8 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "msg": msg, "scheduled": scheduled,
                 "sent": scheduled + timedelta(seconds=5) if status in ("sent", "delivered") else None,
                 "delivered": scheduled + timedelta(seconds=15) if status == "delivered" else None,
-                "failed": scheduled + timedelta(seconds=10) if status == "FAILED" else None,
-                "retry": 3 if status == "FAILED" else 0,
+                "failed": scheduled + timedelta(seconds=10) if status == "failed" else None,
+                "retry": 3 if status == "failed" else 0,
                 "cost": random.choice([1, 1, 2]) if status == "delivered" else None,
                 "staff": random.choice(staff_ids),
             })
@@ -710,7 +710,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         print("  Seeding sms_cost_records...")
         count = 0
         for uid in random.sample(all_ids, min(len(all_ids), 10)):
-            for ntype in random.sample(["HOLD_READY", "OVERDUE_NOTICE", "DUE_DATE_REMINDER", "EVENT_REMINDER"], 2):
+            for ntype in random.sample(["hold_ready", "overdue_notice", "due_date_reminder", "event_reminder"], 2):
                 sent = random.randint(1, 8)
                 delivered = max(0, sent - random.randint(0, 1))
                 await session.execute(text("""
@@ -735,9 +735,9 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding sms_opt_outs...")
         opt_outs = [
-            ("(555) 111-0001", "STOP", True),
+            ("(555) 111-0001", "stop", True),
             ("(555) 111-0002", "STOP ALL", True),
-            ("(555) 111-0003", "STOP", False),  # re-opted in
+            ("(555) 111-0003", "stop", False),  # re-opted in
         ]
         for phone, msg, active in opt_outs:
             uid = random.choice(all_ids)
@@ -798,7 +798,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
             ("BATCH-2026-001", "January Overdue Notices", "completed", 12, 18),
             ("BATCH-2026-002", "February Mixed Notices", "mailed", 8, 12),
             ("BATCH-2026-003", "March Overdue Notices", "printed", 15, 22),
-            ("BATCH-2026-004", "March Welcome Letters", "OPEN", 5, 5),
+            ("BATCH-2026-004", "March Welcome Letters", "open", 5, 5),
         ]
         batch_ids_created = []
         for bnum, name, status, notice_ct, pages in batches:
@@ -820,7 +820,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 "print_cost": round(pages * 0.08, 2),
                 "postage_cost": round(notice_ct * 0.63, 2),
                 "opened": opened,
-                "closed": opened + timedelta(hours=2) if status != "OPEN" else None,
+                "closed": opened + timedelta(hours=2) if status != "open" else None,
                 "printed": opened + timedelta(hours=4) if status in ("printed", "mailed", "completed") else None,
                 "mailed": opened + timedelta(days=1) if status in ("mailed", "completed") else None,
                 "completed": opened + timedelta(days=5) if status == "completed" else None,
@@ -837,7 +837,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     r = await session.execute(text("SELECT COUNT(*) FROM print_notices"))
     if r.scalar() == 0 and pnb_ids:
         print("  Seeding print_notices...")
-        notice_types = ["OVERDUE", "FINE", "HOLD_READY", "WELCOME"]
+        notice_types = ["overdue", "fine", "hold_ready", "welcome"]
         count = 0
         for _ in range(12):
             uid = random.choice(patron_ids) if patron_ids else random.choice(all_ids)
@@ -869,7 +869,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
         count = 0
         for _ in range(10):
             uid = random.choice(patron_ids) if patron_ids else random.choice(all_ids)
-            ntype = random.choice(["OVERDUE", "FINE", "HOLD_READY", "WELCOME"])
+            ntype = random.choice(["overdue", "fine", "hold_ready", "welcome"])
             await session.execute(text("""
                 INSERT INTO print_notice_history
                     (patron_id, patron_name, notice_type, subject,
@@ -1076,23 +1076,23 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding donation_records...")
         donations = [
-            ("Margaret Chen", "margaret.chen@email.com", False, True, "The Great Gatsby", "F. Scott Fitzgerald", "978-0743273565", "BOOK", 2, "Good", "ACCEPTED", 15),
+            ("Margaret Chen", "margaret.chen@email.com", False, True, "The Great Gatsby", "F. Scott Fitzgerald", "978-0743273565", "BOOK", 2, "Good", "accepted", 15),
             ("Anonymous", None, True, False, None, None, None, "BOOK", 25, "Mixed condition — box of paperbacks", "pending", None),
             ("Robert Foster", "rfoster@email.com", False, True, "National Geographic Collection", None, None, "MAGAZINE", 50, "1990-2000 complete years", "under_review", 100),
-            ("David Park", "dpark@email.com", False, False, "The Hobbit — First Edition", "J.R.R. Tolkien", "978-0618260300", "BOOK", 1, "Excellent, dust jacket intact", "ACCEPTED", 75),
-            ("Susan Miller", "smiller@email.com", False, True, "Assorted children's books", None, None, "BOOK", 15, "Gently used picture books", "ACCEPTED", 30),
-            ("Anonymous", None, True, False, "DVD Collection — Marvel Films", None, None, "DVD", 12, "Good condition", "ACCEPTED", 60),
-            ("James O'Connor", "joconnor@email.com", False, True, "Programming textbooks", None, None, "BOOK", 8, "Recent editions, clean", "ACCEPTED", 120),
+            ("David Park", "dpark@email.com", False, False, "The Hobbit — First Edition", "J.R.R. Tolkien", "978-0618260300", "BOOK", 1, "Excellent, dust jacket intact", "accepted", 75),
+            ("Susan Miller", "smiller@email.com", False, True, "Assorted children's books", None, None, "BOOK", 15, "Gently used picture books", "accepted", 30),
+            ("Anonymous", None, True, False, "DVD Collection — Marvel Films", None, None, "DVD", 12, "Good condition", "accepted", 60),
+            ("James O'Connor", "joconnor@email.com", False, True, "Programming textbooks", None, None, "BOOK", 8, "Recent editions, clean", "accepted", 120),
             ("Patricia Hughes", "phughes@email.com", False, False, "Local history documents", None, None, "BOOK", 3, "Fragile, historical maps included", "under_review", None),
             ("Anonymous", None, True, False, None, None, None, "BOOK", 40, "Large box, unsorted", "pending", None),
-            ("Tom Richardson", "trich@email.com", False, True, "Complete Harry Potter set", "J.K. Rowling", None, "BOOK", 7, "Hardcover, first US editions", "ACCEPTED", 85),
-            ("Angela Brooks", "abrooks@email.com", False, False, "Audiobook CDs", None, None, "AUDIOBOOK", 20, "Various titles, good condition", "ACCEPTED", 60),
-            ("Maria Santos", "msantos@email.com", False, True, "Spanish language children's books", None, None, "BOOK", 10, "New condition", "ACCEPTED", 50),
-            ("Anonymous", None, True, False, "Graphic novels — manga", None, None, "BOOK", 30, "Mixed condition", "DECLINED", None),
-            ("Chris Taylor", "ctaylor@email.com", False, False, "Encyclopedia Britannica 2010", None, None, "BOOK", 32, "Complete set, minor shelf wear", "DECLINED", 20),
-            ("Linda Washington", "lwash@email.com", False, True, "Knitting pattern books", None, None, "BOOK", 5, "Like new", "ACCEPTED", 25),
-            ("Anonymous", None, True, False, None, None, None, "DVD", 8, "Scratched discs", "DECLINED", None),
-            ("Kevin Nguyen", "knguyen@email.com", False, True, "Vietnamese language materials", None, None, "BOOK", 12, "New, imported", "ACCEPTED", 90),
+            ("Tom Richardson", "trich@email.com", False, True, "Complete Harry Potter set", "J.K. Rowling", None, "BOOK", 7, "Hardcover, first US editions", "accepted", 85),
+            ("Angela Brooks", "abrooks@email.com", False, False, "Audiobook CDs", None, None, "AUDIOBOOK", 20, "Various titles, good condition", "accepted", 60),
+            ("Maria Santos", "msantos@email.com", False, True, "Spanish language children's books", None, None, "BOOK", 10, "New condition", "accepted", 50),
+            ("Anonymous", None, True, False, "Graphic novels — manga", None, None, "BOOK", 30, "Mixed condition", "declined", None),
+            ("Chris Taylor", "ctaylor@email.com", False, False, "Encyclopedia Britannica 2010", None, None, "BOOK", 32, "Complete set, minor shelf wear", "declined", 20),
+            ("Linda Washington", "lwash@email.com", False, True, "Knitting pattern books", None, None, "BOOK", 5, "Like new", "accepted", 25),
+            ("Anonymous", None, True, False, None, None, None, "DVD", 8, "Scratched discs", "declined", None),
+            ("Kevin Nguyen", "knguyen@email.com", False, True, "Vietnamese language materials", None, None, "BOOK", 12, "New, imported", "accepted", 90),
             ("Sarah Kim", "skim@email.com", False, False, "College textbooks — biology", None, None, "BOOK", 4, "Current edition, clean", "under_review", 80),
         ]
         for (name, email, anon, receipt, title, author, isbn, mtype,
@@ -1111,7 +1111,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                         :created, :created)
             """), {
                 "name": name, "email": email, "anon": anon, "receipt": receipt,
-                "sent": receipt and status == "ACCEPTED",
+                "sent": receipt and status == "accepted",
                 "title": title, "author": author, "isbn": isbn, "mtype": mtype,
                 "qty": qty, "condition": condition, "value": value,
                 "status": status, "rdate": _past_date(random.randint(1, 90)),
@@ -1452,12 +1452,12 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding note_templates...")
         templates = [
-            ("Patron Complaint", "Template for recording patron complaints", "Complaint received on {date} regarding: {issue}. Staff response: {response}. Follow-up required: {followup}.", "GENERAL", "NORMAL"),
-            ("Accommodation Request", "For tracking accessibility accommodation requests", "Patron requests accommodation: {accommodation}. Approved by: {approver}. Implementation date: {date}. Notes: {notes}.", "ACCOMMODATION_NEEDS", "HIGH"),
-            ("Behavioral Incident", "For documenting behavioral incidents", "Incident on {date} at {time} in {location}. Description: {description}. Staff involved: {staff}. Action taken: {action}.", "INCIDENT", "URGENT"),
-            ("Phone Follow-Up", "For phone call follow-ups with patrons", "Called patron on {date} regarding: {reason}. Outcome: {outcome}. Next steps: {next}.", "FOLLOW_UP", "LOW"),
-            ("Reading Preference", "For noting patron reading preferences", "Patron enjoys: {genres}. Favorite authors: {authors}. Avoids: {avoids}. Last recommendation given: {rec}.", "PATRON_PREFERENCE", "LOW"),
-            ("General Note", "Catch-all template for miscellaneous notes", "Note: {content}. Added by: {staff} on {date}.", "GENERAL", "NORMAL"),
+            ("Patron Complaint", "Template for recording patron complaints", "Complaint received on {date} regarding: {issue}. Staff response: {response}. Follow-up required: {followup}.", "general", "normal"),
+            ("Accommodation Request", "For tracking accessibility accommodation requests", "Patron requests accommodation: {accommodation}. Approved by: {approver}. Implementation date: {date}. Notes: {notes}.", "accommodation_needs", "high"),
+            ("Behavioral Incident", "For documenting behavioral incidents", "Incident on {date} at {time} in {location}. Description: {description}. Staff involved: {staff}. Action taken: {action}.", "incident", "urgent"),
+            ("Phone Follow-Up", "For phone call follow-ups with patrons", "Called patron on {date} regarding: {reason}. Outcome: {outcome}. Next steps: {next}.", "follow_up", "low"),
+            ("Reading Preference", "For noting patron reading preferences", "Patron enjoys: {genres}. Favorite authors: {authors}. Avoids: {avoids}. Last recommendation given: {rec}.", "patron_preference", "low"),
+            ("General Note", "Catch-all template for miscellaneous notes", "Note: {content}. Added by: {staff} on {date}.", "general", "normal"),
         ]
         for title, desc, content, category, priority in templates:
             await session.execute(text("""

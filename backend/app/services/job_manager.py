@@ -115,15 +115,17 @@ def init_scheduler() -> None:
         misfire_grace_time=1800,  # 30 minute grace period
     )
 
-    # Daily overdue notifications at 6 AM
-    scheduler.add_job(
-        send_overdue_notifications,
-        CronTrigger(hour=6, minute=0),
-        id="daily_overdue_notifications",
-        name="Daily Overdue Notifications",
-        replace_existing=True,
-        misfire_grace_time=3600,  # 1 hour grace period
-    )
+    # Daily overdue notifications at 6 AM (skip if no email provider)
+    _has_email = bool(settings.resend_api_key or settings.sendgrid_api_key)
+    if _has_email:
+        scheduler.add_job(
+            send_overdue_notifications,
+            CronTrigger(hour=6, minute=0),
+            id="daily_overdue_notifications",
+            name="Daily Overdue Notifications",
+            replace_existing=True,
+            misfire_grace_time=3600,  # 1 hour grace period
+        )
 
     # Daily data retention job at 3 AM
     scheduler.add_job(

@@ -965,6 +965,12 @@ async def seed_staff_knowledge_base(db: AsyncSession) -> None:
 
     logger.info("Seeding staff knowledge base...")
 
+    # Get admin user ID dynamically
+    from sqlalchemy import text
+    result = await db.execute(text("SELECT id FROM users WHERE role IN ('super_admin', 'admin') ORDER BY id LIMIT 1"))
+    admin_row = result.fetchone()
+    admin_id = admin_row[0] if admin_row else 1
+
     # Seed articles
     for article_data in ARTICLES:
         article = StaffKnowledgeArticle(
@@ -976,7 +982,7 @@ async def seed_staff_knowledge_base(db: AsyncSession) -> None:
             subcategory=article_data.get("subcategory"),
             tags=article_data.get("tags"),
             is_published=True,
-            created_by_id=1,  # System/admin user
+            created_by_id=admin_id,  # Dynamic admin user
             current_version=1,
         )
         db.add(article)
@@ -1003,7 +1009,7 @@ async def seed_staff_knowledge_base(db: AsyncSession) -> None:
             category=tree_data["category"],
             tree_data=tree_data["tree_data"],
             is_published=True,
-            created_by_id=1,
+            created_by_id=admin_id,
         )
         db.add(tree)
 
@@ -1020,7 +1026,7 @@ async def seed_staff_knowledge_base(db: AsyncSession) -> None:
             duration_seconds=video_data.get("duration_seconds"),
             transcript=video_data.get("transcript"),
             is_published=True,
-            created_by_id=1,
+            created_by_id=admin_id,
         )
         db.add(video)
 
