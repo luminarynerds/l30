@@ -20,8 +20,10 @@ export default function VotingForm({
   const [formData, setFormData] = useState({
     title: vote?.title || '',
     description: vote?.description || '',
-    status: vote?.status || ('pending' as const),
-    due_date: vote?.due_date ? new Date(vote.due_date).toISOString().split('T')[0] : '',
+    vote_type: vote?.vote_type || 'simple_majority',
+    opens_at: vote?.opens_at ? new Date(vote.opens_at).toISOString().slice(0, 16) : '',
+    closes_at: vote?.closes_at ? new Date(vote.closes_at).toISOString().slice(0, 16) : '',
+    quorum_required: vote?.quorum_required ?? 4,
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -32,6 +34,15 @@ export default function VotingForm({
 
     if (!formData.title.trim()) {
       newErrors.title = 'Vote title is required'
+    }
+    if (!formData.opens_at) {
+      newErrors.opens_at = 'Opens at date/time is required'
+    }
+    if (!formData.closes_at) {
+      newErrors.closes_at = 'Closes at date/time is required'
+    }
+    if (formData.opens_at && formData.closes_at && formData.opens_at >= formData.closes_at) {
+      newErrors.closes_at = 'Closes at must be after opens at'
     }
 
     setErrors(newErrors)
@@ -134,43 +145,74 @@ export default function VotingForm({
             />
           </div>
 
-          {/* Status */}
+          {/* Vote Type */}
           <div>
-            <label htmlFor="vote-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Status
+            <label htmlFor="vote-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Vote Type
             </label>
             <select
-              id="vote-status"
-              name="status"
-              value={formData.status}
+              id="vote-type"
+              name="vote_type"
+              value={formData.vote_type}
               onChange={handleChange}
               disabled={isLoading}
               className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
             >
-              <option value="pending">Pending</option>
-              <option value="open">Open for Voting</option>
-              <option value="closed">Closed</option>
+              <option value="simple_majority">Simple Majority</option>
+              <option value="two_thirds">Two-Thirds Majority</option>
+              <option value="unanimous">Unanimous</option>
             </select>
           </div>
 
-          {/* Due Date */}
+          {/* Opens At */}
           <div>
-            <label htmlFor="vote-due-date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Due Date
+            <label htmlFor="vote-opens-at" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Opens At *
             </label>
             <input
-              type="date"
-              id="vote-due-date"
-              name="due_date"
-              value={formData.due_date}
+              type="datetime-local"
+              id="vote-opens-at"
+              name="opens_at"
+              value={formData.opens_at}
               onChange={handleChange}
               disabled={isLoading}
-              min={new Date().toISOString().split('T')[0]}
-              aria-describedby="vote-due-date-hint"
               className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
             />
-            <p id="vote-due-date-hint" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-              Optional deadline for voting
+          </div>
+
+          {/* Closes At */}
+          <div>
+            <label htmlFor="vote-closes-at" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Closes At *
+            </label>
+            <input
+              type="datetime-local"
+              id="vote-closes-at"
+              name="closes_at"
+              value={formData.closes_at}
+              onChange={handleChange}
+              disabled={isLoading}
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+            />
+          </div>
+
+          {/* Quorum Required */}
+          <div>
+            <label htmlFor="vote-quorum" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              Quorum Required
+            </label>
+            <input
+              type="number"
+              id="vote-quorum"
+              name="quorum_required"
+              value={formData.quorum_required}
+              onChange={handleChange}
+              disabled={isLoading}
+              min={1}
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+            />
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              Minimum number of members required to participate
             </p>
           </div>
 

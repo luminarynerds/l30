@@ -340,6 +340,7 @@ export default function BoardMotionsPage() {
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <Gavel className="h-8 w-8 text-lsc-orange" />
+          <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">Board Motions</h1>
         </div>
       </div>
 
