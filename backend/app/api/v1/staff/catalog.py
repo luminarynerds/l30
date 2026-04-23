@@ -40,6 +40,7 @@ async def staff_list_catalog_items(
     search: Optional[str] = Query(None, description="Search query (alias)"),
     item_type: Optional[str] = Query(None, description="Filter by item type"),
     status: Optional[str] = Query(None, description="Filter by status"),
+    cataloging_status: Optional[str] = Query(None, description="Filter by cataloging status"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     limit: int = Query(None, ge=1, le=100, description="Alias for per_page"),
@@ -99,6 +100,10 @@ async def staff_list_catalog_items(
         query = query.where(CatalogItem.status == status)
         count_query = count_query.where(CatalogItem.status == status)
 
+    if cataloging_status:
+        query = query.where(CatalogItem.cataloging_status == cataloging_status)
+        count_query = count_query.where(CatalogItem.cataloging_status == cataloging_status)
+
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
@@ -122,6 +127,7 @@ async def staff_search_catalog(
     q: Optional[str] = Query(None, description="Search query"),
     item_type: Optional[str] = Query(None, description="Filter by item type"),
     status: Optional[str] = Query(None, description="Filter by status"),
+    cataloging_status: Optional[str] = Query(None, description="Filter by cataloging status"),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     staff_user: User = Depends(require_staff),
@@ -150,6 +156,10 @@ async def staff_search_catalog(
     if status:
         query = query.where(CatalogItem.status == status)
         count_query = count_query.where(CatalogItem.status == status)
+
+    if cataloging_status:
+        query = query.where(CatalogItem.cataloging_status == cataloging_status)
+        count_query = count_query.where(CatalogItem.cataloging_status == cataloging_status)
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
@@ -186,6 +196,55 @@ async def staff_create_catalog_item(
     )
     item = result.scalar_one()
     return item
+
+
+# ============================================================================
+
+class CatalogStatsResponse(BaseModel):
+    status_counts: dict[str, int]
+    missing_covers: int
+    added_this_week: int
+
+
+@router.get("/catalog/stats", response_model=CatalogStatsResponse)
+async def get_catalog_stats(
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Aggregate counts for the cataloging workflow dashboard."""
+    from ....models.catalog import CatalogingStatus
+    from datetime import datetime, timedelta, timezone
+
+    # Status counts grouped by cataloging_status
+    status_result = await db.execute(
+        select(CatalogItem.cataloging_status, func.count(CatalogItem.id))
+        .group_by(CatalogItem.cataloging_status)
+    )
+    status_counts = {row[0]: row[1] for row in status_result.all()}
+    # Normalise enum values to plain strings
+    status_counts = {
+        (v.value if isinstance(v, CatalogingStatus) else str(v)): c
+        for v, c in status_counts.items()
+    }
+
+    # Missing covers
+    covers_result = await db.execute(
+        select(func.count(CatalogItem.id)).where(CatalogItem.cover_url.is_(None))
+    )
+    missing_covers = covers_result.scalar() or 0
+
+    # Added this week
+    one_week_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    week_result = await db.execute(
+        select(func.count(CatalogItem.id)).where(CatalogItem.cataloged_at >= one_week_ago)
+    )
+    added_this_week = week_result.scalar() or 0
+
+    return CatalogStatsResponse(
+        status_counts=status_counts,
+        missing_covers=missing_covers,
+        added_this_week=added_this_week,
+    )
 
 
 @router.get("/catalog/{item_id}", response_model=CatalogItemResponse)
@@ -643,3 +702,7 @@ async def bulk_ai_enrich(
         "error_count": error_count,
         "results": results,
     }
+
+
+# ============================================================================
+# Catalog Stats (Workflow Queue Dashboard)
