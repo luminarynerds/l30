@@ -239,21 +239,7 @@ async def checkout_item(
 
         # ROLE-BASED: Handle holds (staff can checkout on-hold items for ready patron)
         if item.status == ItemStatus.on_hold:
-            if not is_staff_operation:
-                # Get intelligent problem resolution
-                resolver = CheckoutProblemResolver(db)
-                problem = await resolver.resolve_problem(
-                    ErrorCode.ITEM_ON_HOLD,
-                    patron,
-                    item,
-                )
-
-                raise ConflictError(
-                    code=ErrorCode.ITEM_ON_HOLD,
-                    message="Item is on hold for another patron",
-                    details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
-                )
-            # Staff: Check if item is ready for THIS patron
+            # Check if item is ready for THIS patron (works for both patron and staff)
             hold_result = await db.execute(
                 select(Hold).where(
                     Hold.item_id == item.id,
@@ -262,7 +248,11 @@ async def checkout_item(
                 )
             )
             hold = hold_result.scalar_one_or_none()
-            if not hold:
+            if hold:
+                # Patron's own ready hold -- fulfill it and proceed with checkout
+                hold.status = HoldStatus.fulfilled
+            elif is_staff_operation:
+                # Staff checking out for a patron who does NOT have the ready hold
                 # Get intelligent problem resolution
                 resolver = CheckoutProblemResolver(db)
                 problem = await resolver.resolve_problem(
@@ -276,8 +266,21 @@ async def checkout_item(
                     message="Item is on hold for another patron",
                     details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
                 )
-            # Mark hold fulfilled
-            hold.status = HoldStatus.fulfilled
+            else:
+                # Patron self-checkout but hold belongs to someone else
+                # Get intelligent problem resolution
+                resolver = CheckoutProblemResolver(db)
+                problem = await resolver.resolve_problem(
+                    ErrorCode.ITEM_ON_HOLD,
+                    patron,
+                    item,
+                )
+
+                raise ConflictError(
+                    code=ErrorCode.ITEM_ON_HOLD,
+                    message="Item is on hold for another patron",
+                    details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+                )
 
         elif item.status != ItemStatus.available:
             # Get intelligent problem resolution
@@ -347,7 +350,7 @@ async def checkout_item(
             db, patron=patron, item=item, checkout=checkout,
         )
 
-        await db.commit()
+        await db.flush()
         await db.refresh(checkout)
         await invalidate_catalog_cache()
 
@@ -433,7 +436,7 @@ async def checkin_item(
     from ..services.suspension_service import check_and_lift_on_return
     await check_and_lift_on_return(patron_id, db)
 
-    await db.commit()
+    await db.flush()
     await db.refresh(checkout)
     await invalidate_catalog_cache()
 
@@ -514,7 +517,7 @@ async def checkin_by_barcode(
     from ..services.suspension_service import check_and_lift_on_return
     await check_and_lift_on_return(patron_id, db)
 
-    await db.commit()
+    await db.flush()
     await db.refresh(checkout)
     await invalidate_catalog_cache()
 
@@ -636,7 +639,7 @@ async def renew_checkout(
     checkout.renewal_count += 1
     checkout.status = CheckoutStatus.active
 
-    await db.commit()
+    await db.flush()
     await db.refresh(checkout)
 
     return build_checkout_response(checkout, item), item
@@ -866,7 +869,7 @@ async def place_hold(
         hold.expires_at = utc_now() + timedelta(days=hold_expiry)
 
     db.add(hold)
-    await db.commit()
+    await db.flush()
     await db.refresh(hold)
 
     hold_response = HoldResponse(

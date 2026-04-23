@@ -12,6 +12,7 @@ Addresses: 38 database queries in acquisition_po.py
 """
 
 import asyncio
+import uuid
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
@@ -196,8 +197,7 @@ class POFacadeService:
                 )
 
         # Generate PO number
-        po_count = await self.repo.get_po_count(self.db)
-        po_number = f"PO-{datetime.now().strftime('%Y%m')}-{po_count + 1:04d}"
+        po_number = f"PO-{datetime.now().strftime('%Y%m')}-{uuid.uuid4().hex[:6].upper()}"
 
         # Validate and sanitize notes
         sanitized_notes = po_in.notes
