@@ -92,62 +92,62 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
         persons = [
             # Project 0: Johnson Family
             (0, "Elijah", "Johnson", None, None, "1785", date(1785, 3, 15), "Virginia",
-             "1862", date(1862, 11, 2), "Springfield, IL", "MALE", False, "Farmer"),
+             "1862", date(1862, 11, 2), "Springfield, IL", "male", False, "Farmer"),
             (0, "Martha", "Johnson", "Adams", None, "1790", date(1790, 7, 22), "Virginia",
-             "1870", date(1870, 4, 18), "Springfield, IL", "FEMALE", False, "Homemaker"),
+             "1870", date(1870, 4, 18), "Springfield, IL", "female", False, "Homemaker"),
             (0, "Samuel", "Johnson", None, None, "1815", date(1815, 5, 10), "Virginia",
-             "1890", date(1890, 12, 1), "Springfield, IL", "MALE", False, "Merchant"),
+             "1890", date(1890, 12, 1), "Springfield, IL", "male", False, "Merchant"),
             (0, "Hannah", "Johnson", "Taylor", None, "1820", date(1820, 1, 3), "Kentucky",
-             "1895", date(1895, 6, 15), "Springfield, IL", "FEMALE", False, "Teacher"),
+             "1895", date(1895, 6, 15), "Springfield, IL", "female", False, "Teacher"),
             (0, "William", "Johnson", None, None, "1845", date(1845, 9, 20), "Springfield, IL",
-             "1918", date(1918, 3, 8), "Springfield, IL", "MALE", False, "Attorney"),
+             "1918", date(1918, 3, 8), "Springfield, IL", "male", False, "Attorney"),
             (0, "Elizabeth", "Johnson", "Brown", None, "1848", date(1848, 12, 1), "Springfield, IL",
-             "1925", date(1925, 8, 22), "Springfield, IL", "FEMALE", False, "Nurse"),
+             "1925", date(1925, 8, 22), "Springfield, IL", "female", False, "Nurse"),
             # Project 1: Springfield Founders
             (1, "Josiah", "Springfield", None, None, "1800", date(1800, 6, 4), "Massachusetts",
-             "1875", date(1875, 2, 14), "Springfield, IL", "MALE", False, "Surveyor"),
+             "1875", date(1875, 2, 14), "Springfield, IL", "male", False, "Surveyor"),
             (1, "Catherine", "Springfield", "Whitfield", None, "1805", date(1805, 11, 30), "Massachusetts",
-             "1880", date(1880, 9, 5), "Springfield, IL", "FEMALE", False, "Civic Leader"),
+             "1880", date(1880, 9, 5), "Springfield, IL", "female", False, "Civic Leader"),
             (1, "Thomas", "Hartford", None, None, "1798", date(1798, 4, 17), "Connecticut",
-             "1868", date(1868, 7, 22), "Springfield, IL", "MALE", False, "Banker"),
+             "1868", date(1868, 7, 22), "Springfield, IL", "male", False, "Banker"),
             (1, "Mary", "Hartford", "Price", None, "1802", date(1802, 8, 9), "Connecticut",
-             "1871", date(1871, 1, 30), "Springfield, IL", "FEMALE", False, None),
+             "1871", date(1871, 1, 30), "Springfield, IL", "female", False, None),
             (1, "James", "Caldwell", None, None, "1810", date(1810, 2, 28), "New York",
-             "1885", date(1885, 5, 11), "Springfield, IL", "MALE", False, "Publisher"),
+             "1885", date(1885, 5, 11), "Springfield, IL", "male", False, "Publisher"),
             (1, "Sarah", "Caldwell", "Monroe", None, "1815", date(1815, 10, 12), "New York",
-             "1892", date(1892, 12, 25), "Springfield, IL", "FEMALE", False, None),
+             "1892", date(1892, 12, 25), "Springfield, IL", "female", False, None),
             # Project 2: O'Brien Immigration
             (2, "Patrick", "O'Brien", None, None, "1820", date(1820, 3, 17), "County Cork, Ireland",
-             "1890", date(1890, 8, 3), "Boston, MA", "MALE", False, "Laborer"),
+             "1890", date(1890, 8, 3), "Boston, MA", "male", False, "Laborer"),
             (2, "Brigid", "O'Brien", "Murphy", None, "1822", date(1822, 5, 1), "County Cork, Ireland",
-             "1895", date(1895, 1, 20), "Boston, MA", "FEMALE", False, None),
+             "1895", date(1895, 1, 20), "Boston, MA", "female", False, None),
             (2, "Michael", "O'Brien", None, None, "1845", date(1845, 12, 25), "Boston, MA",
-             "1920", date(1920, 4, 5), "Springfield, IL", "MALE", False, "Railroad Worker"),
+             "1920", date(1920, 4, 5), "Springfield, IL", "male", False, "Railroad Worker"),
             (2, "Rose", "O'Brien", "Gallagher", None, "1850", date(1850, 6, 15), "New York, NY",
-             "1930", date(1930, 10, 8), "Springfield, IL", "FEMALE", False, None),
+             "1930", date(1930, 10, 8), "Springfield, IL", "female", False, None),
             # Project 3: Williams Heritage
             (3, "Isaac", "Williams", None, None, "1830", date(1830, 1, 1), "Unknown",
-             "1900", date(1900, 7, 4), "Springfield, IL", "MALE", False, "Blacksmith"),
+             "1900", date(1900, 7, 4), "Springfield, IL", "male", False, "Blacksmith"),
             (3, "Harriet", "Williams", None, None, "1835", date(1835, 6, 19), "Kentucky",
-             "1910", date(1910, 3, 15), "Springfield, IL", "FEMALE", False, "Midwife"),
+             "1910", date(1910, 3, 15), "Springfield, IL", "female", False, "Midwife"),
             (3, "George", "Williams", None, None, "1860", date(1860, 9, 22), "Springfield, IL",
-             "1935", date(1935, 11, 2), "Springfield, IL", "MALE", False, "Minister"),
+             "1935", date(1935, 11, 2), "Springfield, IL", "male", False, "Minister"),
             (3, "Clara", "Williams", "Jackson", None, "1865", date(1865, 4, 14), "Springfield, IL",
-             "1940", date(1940, 2, 28), "Springfield, IL", "FEMALE", False, "Teacher"),
+             "1940", date(1940, 2, 28), "Springfield, IL", "female", False, "Teacher"),
             # Project 4: Schmidt German Ancestry
             (4, "Friedrich", "Schmidt", None, None, "1825", date(1825, 8, 10), "Bavaria, Germany",
-             "1900", date(1900, 12, 20), "Springfield, IL", "MALE", False, "Brewer"),
+             "1900", date(1900, 12, 20), "Springfield, IL", "male", False, "Brewer"),
             (4, "Anna", "Schmidt", "Weber", None, "1830", date(1830, 2, 14), "Bavaria, Germany",
-             "1905", date(1905, 5, 1), "Springfield, IL", "FEMALE", False, None),
+             "1905", date(1905, 5, 1), "Springfield, IL", "female", False, None),
             (4, "Karl", "Schmidt", None, None, "1855", date(1855, 7, 4), "Springfield, IL",
-             "1925", date(1925, 9, 15), "Springfield, IL", "MALE", False, "Baker"),
+             "1925", date(1925, 9, 15), "Springfield, IL", "male", False, "Baker"),
             (4, "Greta", "Schmidt", "Muller", None, "1858", date(1858, 11, 30), "Springfield, IL",
-             "1930", date(1930, 6, 8), "Springfield, IL", "FEMALE", False, None),
+             "1930", date(1930, 6, 8), "Springfield, IL", "female", False, None),
             # Some living people (project 3)
             (3, "Marcus", "Williams", None, None, "1955", date(1955, 8, 12), "Springfield, IL",
-             None, None, None, "MALE", True, "Retired Teacher"),
+             None, None, None, "male", True, "Retired Teacher"),
             (3, "Dorothy", "Williams", "Freeman", None, "1958", date(1958, 3, 25), "Springfield, IL",
-             None, None, None, "FEMALE", True, "Librarian"),
+             None, None, None, "female", True, "Librarian"),
         ]
         person_ids_by_project = {}
         all_person_ids = []
@@ -213,7 +213,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
                          marriage_date, marriage_place, is_current,
                          confidence_level, created_by)
                     VALUES
-                        (:pid, :p1, :p2, 'SPOUSE',
+                        (:pid, :p1, :p2, 'spouse',
                          :md, :mp, true,
                          :conf, :creator)
                 """), {
@@ -231,7 +231,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
                         (project_id, person1_id, person2_id, relationship_type,
                          is_current, confidence_level, created_by)
                     VALUES
-                        (:pid, :p1, :p2, 'PARENT_CHILD',
+                        (:pid, :p1, :p2, 'parent_child',
                          true, :conf, :creator)
                 """), {
                     "pid": proj_id, "p1": pids[0], "p2": pids[2],
@@ -245,7 +245,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
                         (project_id, person1_id, person2_id, relationship_type,
                          is_current, confidence_level, created_by)
                     VALUES
-                        (:pid, :p1, :p2, 'PARENT_CHILD',
+                        (:pid, :p1, :p2, 'parent_child',
                          true, :conf, :creator)
                 """), {
                     "pid": proj_id, "p1": pids[1], "p2": pids[2],
@@ -263,25 +263,25 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
     if r.scalar() == 0 and project_ids:
         print("  Seeding genealogy_documents + person-document links...")
         docs_data = [
-            ("Birth Certificate - Elijah Johnson", "Original birth certificate from Virginia parish records", "BIRTH_CERTIFICATE",
+            ("Birth Certificate - Elijah Johnson", "Original birth certificate from Virginia parish records", "birth_certificate",
              "Virginia State Archives", "1785"),
-            ("Marriage Record - Samuel & Hannah Johnson", "Marriage record from Sangamon County clerk", "MARRIAGE_CERTIFICATE",
+            ("Marriage Record - Samuel & Hannah Johnson", "Marriage record from Sangamon County clerk", "marriage_certificate",
              "Sangamon County Courthouse", "1840"),
-            ("1850 Census - Johnson Household", "Federal census record showing the Johnson family in Springfield", "CENSUS_RECORD",
+            ("1850 Census - Johnson Household", "Federal census record showing the Johnson family in Springfield", "census_record",
              "National Archives", "1850"),
-            ("Immigration Record - Patrick O'Brien", "Passenger list from the ship arriving in Boston from Cork", "IMMIGRATION_RECORD",
+            ("Immigration Record - Patrick O'Brien", "Passenger list from the ship arriving in Boston from Cork", "immigration_record",
              "Ellis Island Foundation", "1845"),
-            ("Death Certificate - Isaac Williams", "Death certificate from Sangamon County", "DEATH_CERTIFICATE",
+            ("Death Certificate - Isaac Williams", "Death certificate from Sangamon County", "death_certificate",
              "Illinois State Archives", "1900"),
-            ("Military Record - Michael O'Brien", "Civil War service record from Illinois Volunteers", "MILITARY_RECORD",
+            ("Military Record - Michael O'Brien", "Civil War service record from Illinois Volunteers", "military_record",
              "National Archives", "1863"),
-            ("Naturalization Papers - Friedrich Schmidt", "Naturalization certificate from Sangamon County", "NATURALIZATION",
+            ("Naturalization Papers - Friedrich Schmidt", "Naturalization certificate from Sangamon County", "naturalization",
              "Sangamon County Courthouse", "1860"),
-            ("Newspaper Clipping - Caldwell Family", "Article about James Caldwell's printing press in the Illinois State Journal", "NEWSPAPER_CLIPPING",
+            ("Newspaper Clipping - Caldwell Family", "Article about James Caldwell's printing press in the Illinois State Journal", "newspaper_clipping",
              "Springfield Public Library Microfilm", "1855"),
-            ("Church Baptism Record - George Williams", "Baptismal record from First AME Church of Springfield", "CHURCH_RECORD",
+            ("Church Baptism Record - George Williams", "Baptismal record from First AME Church of Springfield", "church_record",
              "First AME Church Archives", "1860"),
-            ("Family Photograph - Schmidt Family 1880", "Studio portrait of the Schmidt family, circa 1880", "PHOTOGRAPH",
+            ("Family Photograph - Schmidt Family 1880", "Studio portrait of the Schmidt family, circa 1880", "photograph",
              "Private Family Collection", "1880"),
         ]
         doc_ids = []
@@ -297,7 +297,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
                     (:pid, :uploader, :title, :desc,
                      :dtype, :repo, :citation,
                      :ftype, :doc_date, :doc_date_norm,
-                     :location, 'VERIFIED')
+                     :location, 'verified')
                 RETURNING id
             """), {
                 "pid": pid, "uploader": random.choice(all_ids),
@@ -362,7 +362,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
                          :accepted, true)
                 """), {
                     "pid": pid, "uid": uid,
-                    "role": random.choice(["EDITOR", "VIEWER", "admin"]),
+                    "role": random.choice(["editor", "viewer", "admin"]),
                     "inviter": inviter,
                     "accepted": _past(random.randint(1, 60)),
                 })
@@ -377,17 +377,17 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
     if r.scalar() == 0 and project_ids:
         print("  Seeding genealogy_research_notes + guidance...")
         notes_data = [
-            ("Census discrepancy: Johnson ages", "OBSERVATION",
+            ("Census discrepancy: Johnson ages", "observation",
              "The 1850 and 1860 census records show different ages for Samuel Johnson that don't match. Need to cross-reference with other records."),
-            ("Immigration ship manifest found", "BREAKTHROUGH",
+            ("Immigration ship manifest found", "breakthrough",
              "Located the passenger list for the ship Mary Catherine that brought the O'Brien family to Boston in 1845. Patrick listed as age 25, occupation: laborer."),
-            ("Missing link: Williams pre-1850", "BRICK_WALL",
+            ("Missing link: Williams pre-1850", "brick_wall",
              "Cannot find any records for Isaac Williams before 1850. This is consistent with enslaved persons not appearing in census records before emancipation."),
-            ("Cemetery plot verified", "CONCLUSION",
+            ("Cemetery plot verified", "conclusion",
              "Visited Oak Ridge Cemetery and confirmed the Schmidt family plot. Friedrich, Anna, and Karl all buried there."),
-            ("Check Bavarian church records", "TODO",
+            ("Check Bavarian church records", "todo",
              "Need to request baptism records from the parish in Oberpfalz, Bavaria for Friedrich Schmidt. Contact the Archdiocese of Regensburg."),
-            ("DNA results support hypothesis", "HYPOTHESIS",
+            ("DNA results support hypothesis", "hypothesis",
              "The autosomal DNA results show a strong match with descendants of the Virginia Johnsons, supporting our colonial Virginia origin theory."),
         ]
         for title, ntype, content in notes_data:
@@ -405,25 +405,25 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
                 "pid": pid, "author": random.choice(all_ids),
                 "title": title, "content": content, "ntype": ntype,
                 "person_id": person_id, "doc_id": doc_id,
-                "resolved": ntype in ("CONCLUSION", "BREAKTHROUGH"),
-                "pinned": ntype == "BRICK_WALL",
+                "resolved": ntype in ("conclusion", "breakthrough"),
+                "pinned": ntype == "brick_wall",
                 "priority": random.randint(1, 5),
             })
 
         # Research guidance suggestions
         guidance_data = [
-            ("NEXT_RECORD", "Check 1870 Census for Johnson family",
+            ("next_record", "Check 1870 Census for Johnson family",
              "The 1870 census would show the Johnson family after the Civil War. Look for changes in household composition.",
-             "ANCESTRY", "census", "Springfield, IL", "1870-1870"),
-            ("GEOGRAPHIC_LEAD", "Search Virginia land records",
+             "ancestry", "census", "Springfield, IL", "1870-1870"),
+            ("geographic_lead", "Search Virginia land records",
              "The Johnson family originated in Virginia. Land deed records may reveal more about Elijah Johnson's property.",
-             "FAMILYSEARCH", "land_deed", "Virginia", "1780-1850"),
-            ("DATABASE_SUGGESTION", "Try FindAGrave for Schmidt burials",
+             "familysearch", "land_deed", "Virginia", "1780-1850"),
+            ("database_suggestion", "Try FindAGrave for Schmidt burials",
              "FindAGrave has extensive records for Illinois cemeteries and may have photos of the Schmidt headstones.",
-             "FINDAGRAVE", "burial", "Springfield, IL", None),
-            ("MISSING_SOURCE", "Obtain marriage certificate",
+             "findagrave", "burial", "Springfield, IL", None),
+            ("missing_source", "Obtain marriage certificate",
              "The marriage date for Patrick and Brigid O'Brien is noted but no certificate has been found. Check County Cork parish records.",
-             "OTHER", "marriage_certificate", "County Cork, Ireland", "1840-1845"),
+             "other", "marriage_certificate", "County Cork, Ireland", "1840-1845"),
         ]
         for stype, title, desc, db_source, rec_type, location, date_range in guidance_data:
             pid = random.choice(project_ids)
@@ -460,16 +460,16 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
     if r.scalar() == 0 and all_person_ids and project_ids:
         print("  Seeding genealogy_timeline_events...")
         timeline_events = [
-            ("BIRTH", "Born in Virginia", "Elijah Johnson born in colonial Virginia", "1785", date(1785, 3, 15), "Virginia"),
-            ("MARRIAGE", "Marriage to Martha Adams", "Elijah Johnson married Martha Adams at the parish church", "1810", date(1810, 6, 20), "Virginia"),
-            ("IMMIGRATION", "Family moves to Illinois", "The Johnson family relocated from Virginia to the new state of Illinois", "1830", date(1830, 5, 1), "Springfield, IL"),
-            ("IMMIGRATION", "Patrick O'Brien arrives in Boston", "Patrick O'Brien arrived from Ireland aboard the Mary Catherine", "1845", date(1845, 8, 15), "Boston, MA"),
-            ("MILITARY_SERVICE", "Michael O'Brien enlists", "Michael O'Brien enlisted in the Illinois Volunteer Infantry during the Civil War", "1863", date(1863, 4, 12), "Springfield, IL"),
-            ("OCCUPATION", "Friedrich Schmidt opens brewery", "Friedrich Schmidt established his brewing business on Main Street", "1865", date(1865, 9, 1), "Springfield, IL"),
-            ("DEATH", "Isaac Williams passes", "Isaac Williams died and was buried at Oak Ridge Cemetery", "1900", date(1900, 7, 4), "Springfield, IL"),
-            ("EDUCATION", "George Williams graduates seminary", "George Williams completed his seminary training and was ordained", "1885", date(1885, 6, 15), "Springfield, IL"),
-            ("RESIDENCE", "Williams family homestead", "The Williams family established their home at 142 Elm Street", "1870", date(1870, 3, 1), "Springfield, IL"),
-            ("ACHIEVEMENT", "James Caldwell publishes first issue", "James Caldwell published the first issue of the Springfield Weekly Press", "1850", date(1850, 1, 15), "Springfield, IL"),
+            ("birth", "Born in Virginia", "Elijah Johnson born in colonial Virginia", "1785", date(1785, 3, 15), "Virginia"),
+            ("marriage", "Marriage to Martha Adams", "Elijah Johnson married Martha Adams at the parish church", "1810", date(1810, 6, 20), "Virginia"),
+            ("immigration", "Family moves to Illinois", "The Johnson family relocated from Virginia to the new state of Illinois", "1830", date(1830, 5, 1), "Springfield, IL"),
+            ("immigration", "Patrick O'Brien arrives in Boston", "Patrick O'Brien arrived from Ireland aboard the Mary Catherine", "1845", date(1845, 8, 15), "Boston, MA"),
+            ("military_service", "Michael O'Brien enlists", "Michael O'Brien enlisted in the Illinois Volunteer Infantry during the Civil War", "1863", date(1863, 4, 12), "Springfield, IL"),
+            ("occupation", "Friedrich Schmidt opens brewery", "Friedrich Schmidt established his brewing business on Main Street", "1865", date(1865, 9, 1), "Springfield, IL"),
+            ("death", "Isaac Williams passes", "Isaac Williams died and was buried at Oak Ridge Cemetery", "1900", date(1900, 7, 4), "Springfield, IL"),
+            ("education", "George Williams graduates seminary", "George Williams completed his seminary training and was ordained", "1885", date(1885, 6, 15), "Springfield, IL"),
+            ("residence", "Williams family homestead", "The Williams family established their home at 142 Elm Street", "1870", date(1870, 3, 1), "Springfield, IL"),
+            ("achievement", "James Caldwell publishes first issue", "James Caldwell published the first issue of the Springfield Weekly Press", "1850", date(1850, 1, 15), "Springfield, IL"),
         ]
         for etype, title, desc, ev_date, ev_date_norm, location in timeline_events:
             pid = random.choice(project_ids)
@@ -502,11 +502,11 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
     if r.scalar() == 0 and project_ids:
         print("  Seeding genealogy_external_references + record_links...")
         ext_refs = [
-            ("FAMILYSEARCH", "FS-M1ZN-234", "https://www.familysearch.org/ark:/12345", "Johnson Family in 1850 Census", "Census Record"),
-            ("ANCESTRY", "AN-98765432", "https://www.ancestry.com/record/12345", "O'Brien Passenger List", "Immigration Record"),
-            ("FINDAGRAVE", "FG-12345678", "https://www.findagrave.com/memorial/12345", "Schmidt Family Plot", "Memorial"),
-            ("NEWSPAPERS_COM", "NP-5678", "https://www.newspapers.com/clip/12345", "Caldwell Printing Press Article", "Newspaper"),
-            ("WIKITREE", "WT-Johnson-123", "https://www.wikitree.com/wiki/Johnson-12345", "Johnson Family WikiTree Profile", "Family Tree"),
+            ("familysearch", "FS-M1ZN-234", "https://www.familysearch.org/ark:/12345", "Johnson Family in 1850 Census", "Census Record"),
+            ("ancestry", "AN-98765432", "https://www.ancestry.com/record/12345", "O'Brien Passenger List", "Immigration Record"),
+            ("findagrave", "FG-12345678", "https://www.findagrave.com/memorial/12345", "Schmidt Family Plot", "Memorial"),
+            ("newspapers_com", "NP-5678", "https://www.newspapers.com/clip/12345", "Caldwell Printing Press Article", "Newspaper"),
+            ("wikitree", "WT-Johnson-123", "https://www.wikitree.com/wiki/Johnson-12345", "Johnson Family WikiTree Profile", "Family Tree"),
             ("FOLD3", "F3-MIL-456", "https://www.fold3.com/record/12345", "O'Brien Civil War Service Record", "Military Record"),
         ]
         for source, ext_id, url, title, rec_type in ext_refs:
@@ -534,8 +534,8 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
         if all_person_ids and len(all_person_ids) >= 4:
             links_data = [
                 (all_person_ids[0], all_person_ids[2], 0.85, "Name and location match", "name,location", "confirmed"),
-                (all_person_ids[1], all_person_ids[3], 0.72, "Name similar, date close", "name,date", "PENDING_REVIEW"),
-                (all_person_ids[4], all_person_ids[6], 0.60, "Location match only", "location", "SUGGESTED"),
+                (all_person_ids[1], all_person_ids[3], 0.72, "Name similar, date close", "name,date", "pending_review"),
+                (all_person_ids[4], all_person_ids[6], 0.60, "Location match only", "location", "suggested"),
             ]
             for sp, tp, score, reasons, fields, status in links_data:
                 pid = random.choice(project_ids)
@@ -561,21 +561,21 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding genealogy_inquiries...")
         inquiries = [
-            ("Martha", "Peterson", "mpeterson@example.com", "555-0201", "email", "GETTING_STARTED",
+            ("Martha", "Peterson", "mpeterson@example.com", "555-0201", "email", "getting_started",
              "I'm brand new to genealogy and want to trace my family back to the 1800s. Where do I start?",
              "Don't know where to begin", "open",
              "Welcome! I'd recommend starting with what you know and working backward. We have free access to FamilySearch.org on our library computers and I'd love to schedule a one-on-one orientation."),
-            ("Robert", "Kim", "rkim@example.com", None, "email", "DNA",
+            ("Robert", "Kim", "rkim@example.com", None, "email", "dna",
              "I got my DNA results back from AncestryDNA and I'm confused by the matches. Can someone help me interpret them?",
              "Too many matches, don't know which are relevant", "in_progress", None),
-            ("Sarah", "Blackwood", "sblackwood@example.com", "555-0203", "phone", "CENSUS",
+            ("Sarah", "Blackwood", "sblackwood@example.com", "555-0203", "phone", "census",
              "I found my great-grandmother in the 1920 census but can't find her in 1910. She would have been about 15 in 1910.",
              "Possible name change or different household", "responded",
              "There are several reasons someone might be missing from a census. She may have been listed under a maiden name, living with relatives, or the record may have been damaged. Let's look together."),
-            ("James", "Whitfield", "jwhitfield@example.com", "555-0204", "email", "IMMIGRATION",
+            ("James", "Whitfield", "jwhitfield@example.com", "555-0204", "email", "immigration",
              "My family came from Germany in the 1880s. I have a last name and approximate arrival date. How can I find the ship records?",
              "Only have family oral history, no documents", "open", None),
-            ("Dorothy", "Williams", "dwilliams@example.com", None, "email", "LOCAL_RESOURCES",
+            ("Dorothy", "Williams", "dwilliams@example.com", None, "email", "local_resources",
              "I'm researching African-American families in Springfield before 1860. What local resources do you have?",
              "Pre-Civil War records are very limited", "responded",
              "This is an area of special focus for our local history room. We have church records, freedmen's bureau records, and a growing digital collection. I'd recommend scheduling time with our genealogist."),
@@ -616,17 +616,17 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
         print("  Seeding genealogy_training_courses...")
         courses = [
             ("Introduction to Genealogy Research", "Learn the fundamentals of family history research including record types, research strategies, and getting started with online databases.",
-             "BEGINNER", 120, "Saturday", "10:00 AM", "Local History Room", False, True, 15),
+             "beginner", 120, "Saturday", "10:00 AM", "Local History Room", False, True, 15),
             ("Using FamilySearch and Ancestry.com", "Hands-on workshop for navigating the two most popular genealogy databases. Bring your family names and dates!",
-             "BEGINNER", 90, "Wednesday", "6:30 PM", "Computer Lab", False, True, 12),
+             "beginner", 90, "Wednesday", "6:30 PM", "Computer Lab", False, True, 12),
             ("Census Records Deep Dive", "Advanced techniques for extracting maximum information from US Census records, 1790-1940.",
-             "INTERMEDIATE", 90, "Thursday", "2:00 PM", "Local History Room", False, True, 10),
+             "intermediate", 90, "Thursday", "2:00 PM", "Local History Room", False, True, 10),
             ("DNA for Genealogists", "Understanding autosomal DNA results, genetic genealogy methodology, and how to use DNA to break through brick walls.",
-             "ADVANCED", 150, "Saturday", "1:00 PM", "Community Room A", False, True, 20),
+             "advanced", 150, "Saturday", "1:00 PM", "Community Room A", False, True, 20),
             ("African-American Genealogy Research", "Specialized techniques for researching African-American ancestors, including pre-Civil War records, freedmen's bureau, and oral history methods.",
-             "INTERMEDIATE", 120, "Tuesday", "6:00 PM", "Local History Room", False, True, 15),
+             "intermediate", 120, "Tuesday", "6:00 PM", "Local History Room", False, True, 15),
             ("Virtual Genealogy Help Desk", "Drop-in virtual session for one-on-one genealogy assistance. Bring your questions and brick walls!",
-             "BEGINNER", 60, "Monday", "12:00 PM", None, True, True, 8),
+             "beginner", 60, "Monday", "12:00 PM", None, True, True, 8),
         ]
         for title, desc, level, duration, day, time_str, location, virtual, active, max_enroll in courses:
             await session.execute(text("""
@@ -658,13 +658,13 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
         print("  Seeding genealogy_dna_profiles + dna_matches...")
         # Create DNA profiles for some persons
         dna_profiles = [
-            ("AUTOSOMAL", "AncestryDNA", "ANC-12345", date(2024, 6, 15), "R-M269",
+            ("autosomal", "AncestryDNA", "ANC-12345", date(2024, 6, 15), "R-M269",
              "English/Welsh 45%, Irish/Scottish 30%, Germanic 15%, Other 10%"),
-            ("AUTOSOMAL", "23andMe", "23M-67890", date(2025, 1, 10), None,
+            ("autosomal", "23andMe", "23M-67890", date(2025, 1, 10), None,
              "Irish 55%, British 25%, French/German 15%, Scandinavian 5%"),
-            ("Y_DNA", "FamilyTreeDNA", "FT-Y-111", date(2024, 9, 20), "I-M253",
+            ("y_dna", "FamilyTreeDNA", "FT-Y-111", date(2024, 9, 20), "I-M253",
              "Bavarian/German ancestry confirmed"),
-            ("MT_DNA", "FamilyTreeDNA", "FT-MT-222", date(2025, 3, 1), "H1",
+            ("mt_dna", "FamilyTreeDNA", "FT-MT-222", date(2025, 3, 1), "H1",
              "Western European maternal lineage"),
         ]
         profile_ids = []
@@ -695,7 +695,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
         if len(profile_ids) >= 2:
             matches = [
                 (profile_ids[0], profile_ids[1], 1750.0, 68, 85.5, "1st-2nd Cousin", 0.92, "confirmed"),
-                (profile_ids[0], profile_ids[2], 450.0, 22, 35.2, "3rd-4th Cousin", 0.75, "REVIEWING"),
+                (profile_ids[0], profile_ids[2], 450.0, 22, 35.2, "3rd-4th Cousin", 0.75, "reviewing"),
             ]
             for p1, p2, cm, segs, longest, predicted, conf, status in matches:
                 await session.execute(text("""

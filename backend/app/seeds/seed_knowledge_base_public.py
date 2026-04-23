@@ -472,6 +472,14 @@ async def seed_knowledge_base_public(db: AsyncSession) -> bool:
 
     logger.info("Seeding patron-facing public knowledge base...")
 
+    # Look up actual admin user ID
+    global STAFF_USER_ID
+    from sqlalchemy import text as _text
+    _r = await db.execute(_text("SELECT id FROM users WHERE role IN ('super_admin', 'admin', 'staff') ORDER BY id LIMIT 1"))
+    _row = _r.fetchone()
+    if _row:
+        STAFF_USER_ID = _row[0]
+
     # Delete the existing placeholder entry and orphaned seasonal FAQs
     await db.execute(delete(SeasonalFAQ))
     await db.execute(delete(FAQPattern))

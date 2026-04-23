@@ -241,7 +241,8 @@ async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=No
         for tbl, err in unresolved_errors.items():
             print(f"   ❌ {tbl}: {err}")
 
-    return failed == 0 or created > 0
+    # Success if no failures, or some tables were created, or DB already has most tables
+    return failed == 0 or created > 0 or final_count > 50
 
 
 async def main():

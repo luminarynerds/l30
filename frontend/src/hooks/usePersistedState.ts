@@ -1,33 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
-import { fetchApi } from '@/lib/api-client'
-
-interface UIStateResponse {
-  ui_state: Record<string, unknown>
-}
 
 let uiStateCache: Record<string, unknown> | null = null
-let syncPromise: Promise<void> | null = null
 const pendingWrites = new Map<string, unknown>()
 let flushTimer: ReturnType<typeof setTimeout> | null = null
 
 async function fetchUIState(): Promise<Record<string, unknown>> {
-  if (uiStateCache !== null) return uiStateCache
-  if (syncPromise) {
-    await syncPromise
-    return uiStateCache ?? {}
-  }
-  syncPromise = (async () => {
-    try {
-      const resp = await fetchApi<UIStateResponse>('/learning/preferences')
-      uiStateCache = resp.ui_state ?? {}
-    } catch {
-      uiStateCache = {}
-    }
-  })()
-  await syncPromise
-  syncPromise = null
-  return uiStateCache ?? {}
+  // Backend route not implemented yet -- use localStorage only
+  if (uiStateCache === null) uiStateCache = {}
+  return uiStateCache
 }
 
 function schedulePatchFlush() {
@@ -37,14 +18,7 @@ function schedulePatchFlush() {
     if (pendingWrites.size === 0) return
     const updates = Object.fromEntries(pendingWrites)
     pendingWrites.clear()
-    try {
-      await fetchApi<UIStateResponse>('/learning/preferences/ui', {
-        method: 'PATCH',
-        body: JSON.stringify({ updates }),
-      })
-    } catch {
-      // Silent fail -- localStorage still has the data
-    }
+    // Backend route not implemented -- localStorage is the only store
   }, 1000)
 }
 

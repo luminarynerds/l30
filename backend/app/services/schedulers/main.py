@@ -210,15 +210,16 @@ def init_scheduler() -> None:
         misfire_grace_time=1800,
     )
 
-    # Daily overdue notifications at 6 AM
-    _add_job_to_unified(
-        send_overdue_notifications,
-        CronTrigger(hour=6, minute=0),
-        "daily_overdue_notifications",
-        ScheduleType.OVERDUE_NOTIFICATIONS,
-        "Daily Overdue Notifications",
-        misfire_grace_time=3600,
-    )
+    # Daily overdue notifications at 6 AM (skip if no email provider)
+    if settings.resend_api_key or settings.sendgrid_api_key:
+        _add_job_to_unified(
+            send_overdue_notifications,
+            CronTrigger(hour=6, minute=0),
+            "daily_overdue_notifications",
+            ScheduleType.OVERDUE_NOTIFICATIONS,
+            "Daily Overdue Notifications",
+            misfire_grace_time=3600,
+        )
 
     # === RETENTION JOBS ===
 

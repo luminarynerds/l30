@@ -398,9 +398,9 @@ async def seed_batch_staff(session: AsyncSession) -> bool:
             print("  Seeding threat_alerts (prerequisite for staff_checkins)...")
             # Create 2 resolved drill alerts
             drills = [
-                ("OTHER", "ALL_CLEAR", "Fire drill — annual safety drill conducted successfully", 1),
-                ("STRUCTURAL_EMERGENCY", "ALL_CLEAR", "Severe weather shelter drill — tornado warning test", 1),
-                ("OTHER", "ALL_CLEAR", "Lockdown drill — quarterly security exercise", 2),
+                ("other", "all_clear", "Fire drill — annual safety drill conducted successfully", 1),
+                ("structural_emergency", "all_clear", "Severe weather shelter drill — tornado warning test", 1),
+                ("other", "all_clear", "Lockdown drill — quarterly security exercise", 2),
             ]
             drill_ids = []
             for ttype, tlevel, desc, branch_id in drills:

@@ -292,21 +292,21 @@ async def seed_batch_facilities(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding emergency_contacts...")
         contacts = [
-            ("SECURITY_PRIMARY", "SecureGuard Dispatch", "555-0100", "dispatch@secureguard.example.com", "Security Dispatch", "SecureGuard Inc.", None, True, True, 1, "24/7 monitoring dispatch center"),
-            ("SECURITY_BACKUP", "SecureGuard Supervisor", "555-0101", "supervisor@secureguard.example.com", "Shift Supervisor", "SecureGuard Inc.", None, True, True, 2, "Backup contact if dispatch unavailable"),
-            ("MANAGER_ONCALL", "Margaret Chen", "555-0201", "margaret.chen@library.example.com", "Library Director", None, None, True, False, 1, "Primary after-hours contact for library emergencies"),
-            ("MANAGER_ONCALL", "David Okonkwo", "555-0202", "david.o@library.example.com", "Assistant Director", None, None, True, False, 2, "Secondary after-hours contact"),
-            ("MANAGER_ONCALL", "Susan Park", "555-0203", "susan.park@library.example.com", "Operations Manager", None, None, True, False, 3, "Weekend and holiday on-call manager"),
-            ("POLICE_NONEMERGENCY", "County Sheriff Non-Emergency", "555-0300", None, "Non-Emergency Dispatch", "County Sheriff", None, True, True, 1, "For non-urgent security concerns and reports"),
-            ("POLICE_DISPATCH", "911 Dispatch Center", "911", None, "Emergency Dispatch", "County 911", None, True, True, 1, "Emergency calls only"),
-            ("FACILITIES", "Johnson Building Services", "555-0400", "service@johnsonbldg.example.com", "Facilities Manager", "Johnson Building Services", None, True, False, 1, "HVAC, plumbing, electrical emergencies"),
-            ("FACILITIES", "Apex Fire Protection", "555-0401", "service@apexfire.example.com", "Fire System Technician", "Apex Fire Protection", None, True, True, 2, "Fire alarm and suppression system issues"),
-            ("FACILITIES", "City Water Department", "555-0402", "emergency@citywater.example.com", "Emergency Line", "City Utilities", None, True, True, 3, "Water main breaks, flooding"),
-            ("EXECUTIVE", "Board Chair - Patricia Hamilton", "555-0500", "p.hamilton@boardmail.example.com", "Board Chairperson", "Library Board of Trustees", None, True, False, 1, "Notify for major incidents only"),
-            ("EXECUTIVE", "City Manager - Robert Torres", "555-0501", "r.torres@citymanager.example.com", "City Manager", "City Administration", None, True, False, 2, "Notify for building closures and emergencies"),
-            ("POLICE_NONEMERGENCY", "Campus Security (nearby)", "555-0310", "security@college.example.com", "Patrol Dispatch", "Community College Security", None, True, True, 2, "Adjacent campus, can respond quickly for minor issues"),
-            ("FACILITIES", "PowerGrid Electric", "555-0410", "emergency@powergrid.example.com", "Emergency Electrician", "PowerGrid Electric Co.", None, True, True, 4, "Electrical emergencies, generator service"),
-            ("SECURITY_BACKUP", "Night Patrol Officer", "555-0102", None, "Night Patrol", "SecureGuard Inc.", None, True, True, 3, "On-site night patrol, arrives within 15 minutes"),
+            ("security_primary", "SecureGuard Dispatch", "555-0100", "dispatch@secureguard.example.com", "Security Dispatch", "SecureGuard Inc.", None, True, True, 1, "24/7 monitoring dispatch center"),
+            ("security_backup", "SecureGuard Supervisor", "555-0101", "supervisor@secureguard.example.com", "Shift Supervisor", "SecureGuard Inc.", None, True, True, 2, "Backup contact if dispatch unavailable"),
+            ("manager_oncall", "Margaret Chen", "555-0201", "margaret.chen@library.example.com", "Library Director", None, None, True, False, 1, "Primary after-hours contact for library emergencies"),
+            ("manager_oncall", "David Okonkwo", "555-0202", "david.o@library.example.com", "Assistant Director", None, None, True, False, 2, "Secondary after-hours contact"),
+            ("manager_oncall", "Susan Park", "555-0203", "susan.park@library.example.com", "Operations Manager", None, None, True, False, 3, "Weekend and holiday on-call manager"),
+            ("police_nonemergency", "County Sheriff Non-Emergency", "555-0300", None, "Non-Emergency Dispatch", "County Sheriff", None, True, True, 1, "For non-urgent security concerns and reports"),
+            ("police_dispatch", "911 Dispatch Center", "911", None, "Emergency Dispatch", "County 911", None, True, True, 1, "Emergency calls only"),
+            ("facilities", "Johnson Building Services", "555-0400", "service@johnsonbldg.example.com", "Facilities Manager", "Johnson Building Services", None, True, False, 1, "HVAC, plumbing, electrical emergencies"),
+            ("facilities", "Apex Fire Protection", "555-0401", "service@apexfire.example.com", "Fire System Technician", "Apex Fire Protection", None, True, True, 2, "Fire alarm and suppression system issues"),
+            ("facilities", "City Water Department", "555-0402", "emergency@citywater.example.com", "Emergency Line", "City Utilities", None, True, True, 3, "Water main breaks, flooding"),
+            ("executive", "Board Chair - Patricia Hamilton", "555-0500", "p.hamilton@boardmail.example.com", "Board Chairperson", "Library Board of Trustees", None, True, False, 1, "Notify for major incidents only"),
+            ("executive", "City Manager - Robert Torres", "555-0501", "r.torres@citymanager.example.com", "City Manager", "City Administration", None, True, False, 2, "Notify for building closures and emergencies"),
+            ("police_nonemergency", "Campus Security (nearby)", "555-0310", "security@college.example.com", "Patrol Dispatch", "Community College Security", None, True, True, 2, "Adjacent campus, can respond quickly for minor issues"),
+            ("facilities", "PowerGrid Electric", "555-0410", "emergency@powergrid.example.com", "Emergency Electrician", "PowerGrid Electric Co.", None, True, True, 4, "Electrical emergencies, generator service"),
+            ("security_backup", "Night Patrol Officer", "555-0102", None, "Night Patrol", "SecureGuard Inc.", None, True, True, 3, "On-site night patrol, arrives within 15 minutes"),
         ]
         for ctype, name, phone, email, title, org, uid, active, avail24, escalation, notes in contacts:
             await session.execute(text("""
@@ -834,18 +834,18 @@ async def seed_batch_facilities(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding building_status_logs...")
         logs = [
-            ("CLOSED", "Winter storm closure", 75),
-            ("OPEN", "Reopened after winter storm", 73),
-            ("CLOSED", "Thanksgiving Day", 120),
-            ("OPEN", "Post-Thanksgiving reopening", 119),
-            ("CLOSED", "HVAC replacement - planned maintenance", 200),
-            ("OPEN", "HVAC replacement complete, building reopened", 197),
-            ("CLOSING", "Early closure due to severe thunderstorm warning", 45),
-            ("CLOSED", "Closed - severe weather", 45),
-            ("OPEN", "Reopened after severe weather", 44),
-            ("EMERGENCY", "Water main break - emergency closure", 300),
-            ("CLOSED", "Building closed for water main repair", 300),
-            ("OPEN", "Reopened after water main repair", 298),
+            ("closed", "Winter storm closure", 75),
+            ("open", "Reopened after winter storm", 73),
+            ("closed", "Thanksgiving Day", 120),
+            ("open", "Post-Thanksgiving reopening", 119),
+            ("closed", "HVAC replacement - planned maintenance", 200),
+            ("open", "HVAC replacement complete, building reopened", 197),
+            ("closing", "Early closure due to severe thunderstorm warning", 45),
+            ("closed", "Closed - severe weather", 45),
+            ("open", "Reopened after severe weather", 44),
+            ("emergency", "Water main break - emergency closure", 300),
+            ("closed", "Building closed for water main repair", 300),
+            ("open", "Reopened after water main repair", 298),
         ]
         for status, reason, days_ago in logs:
             await session.execute(text("""

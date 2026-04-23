@@ -967,3 +967,7 @@ work_relationships
 workflow_executions
 workflow_steps
 workflows
+homebound_enrollments
+reading_preference_profiles
+module_sessions
+session_rsvps

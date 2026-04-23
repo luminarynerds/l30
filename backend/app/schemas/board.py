@@ -14,10 +14,10 @@ class BoardMemberBase(BaseModel):
     full_name: str = Field(..., max_length=200)
     email: Optional[str] = Field(None, max_length=255)
     phone: Optional[str] = Field(None, max_length=50)
-    position: str = Field("member", max_length=50)
+    position: Optional[str] = Field("member", max_length=50)
     term_start_date: datetime
     term_end_date: Optional[datetime] = None
-    is_current: bool = True
+    is_current: Optional[bool] = True
     bio: Optional[str] = None
     photo_url: Optional[str] = Field(None, max_length=500)
     public_email: Optional[str] = Field(None, max_length=255)
@@ -71,17 +71,17 @@ class BoardMeetingBase(BaseModel):
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
     location: Optional[str] = Field(None, max_length=500)
-    is_virtual: bool = False
+    is_virtual: Optional[bool] = False
     virtual_meeting_url: Optional[str] = Field(None, max_length=1000)
     # Public participation
     public_comment_enabled: Optional[bool] = True
     public_comment_instructions: Optional[str] = None
     accessibility_info: Optional[str] = None
     # Executive session
-    has_executive_session: bool = False
+    has_executive_session: Optional[bool] = False
     executive_session_reason: Optional[str] = None
     # Notice settings
-    notice_lead_days_required: int = 2
+    notice_lead_days_required: Optional[int] = 2
 
 
 class BoardMeetingCreate(BoardMeetingBase):
@@ -121,7 +121,7 @@ class AgendaPreviewItem(BaseModel):
 
 class BoardMeetingResponse(BoardMeetingBase):
     id: int
-    is_cancelled: bool = False
+    is_cancelled: Optional[bool] = False
     cancellation_reason: Optional[str] = None
     quorum_met: Optional[bool] = None
     minutes_approved: Optional[bool] = False
@@ -223,7 +223,7 @@ class AgendaItemBase(BaseModel):
     presenter: Optional[str] = Field(None, max_length=200)
     estimated_duration_minutes: Optional[int] = None
     sort_order: int = 0
-    requires_action: bool = False
+    requires_action: Optional[bool] = False
     action_type: Optional[str] = Field(None, max_length=100)
 
 
@@ -287,7 +287,7 @@ class BoardMinutesUpdate(BoardMinutesBase):
 class BoardMinutesResponse(BoardMinutesBase):
     id: int
     meeting_id: int
-    approved: bool = False
+    approved: Optional[bool] = False
     approved_at: Optional[datetime] = None
     approved_by_id: Optional[int] = None
     approval_vote_result: Optional[str] = None
@@ -316,7 +316,7 @@ class BoardDocumentBase(BaseModel):
     file_path: str = Field(..., max_length=1000)
     file_size_bytes: Optional[int] = None
     mime_type: Optional[str] = Field(None, max_length=100)
-    is_public: bool = True
+    is_public: Optional[bool] = True
 
 
 class BoardDocumentCreate(BoardDocumentBase):
@@ -586,7 +586,7 @@ class CommitteeBase(BaseModel):
     quorum_requirement: int = 2
     chair_term_months: int = 12
     member_term_months: int = 24
-    is_public: bool = True
+    is_public: Optional[bool] = True
     public_description: Optional[str] = None
 
 
@@ -781,7 +781,7 @@ class ResolutionBase(BaseModel):
     summary: Optional[str] = None
     category: Optional[str] = Field(None, max_length=100)
     tags: Optional[List[str]] = []
-    is_public: bool = True
+    is_public: Optional[bool] = True
 
 
 class ResolutionCreate(ResolutionBase):
