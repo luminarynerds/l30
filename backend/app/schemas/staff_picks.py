@@ -26,12 +26,14 @@ class StaffPicksItemCreate(BaseModel):
     catalog_item_id: int
     staff_notes: Optional[str] = Field(None, max_length=1000)
     display_order: int = 0
+    mood_slug: Optional[str] = Field(None, max_length=50)
 
 
 class StaffPicksItemUpdate(BaseModel):
     """Update a staff picks item"""
     staff_notes: Optional[str] = Field(None, max_length=1000)
     display_order: Optional[int] = None
+    mood_slug: Optional[str] = Field(None, max_length=50)
 
 
 class StaffPicksItemResponse(BaseModel):
@@ -40,6 +42,7 @@ class StaffPicksItemResponse(BaseModel):
     catalog_item_id: int
     catalog_item: CatalogItemSummary
     staff_notes: Optional[str] = None
+    mood_slug: Optional[str] = None
     display_order: int
     added_at: datetime
     added_by_name: Optional[str] = None

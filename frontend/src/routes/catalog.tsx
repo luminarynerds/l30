@@ -12,12 +12,14 @@ const EbookDetailPage = lazy(() => import('../pages/EbookDetailPage'))
 const MyEbooksPage = lazy(() => import('../pages/MyEbooksPage'))
 const ReadingShelfPage = lazy(() => import('../pages/ReadingShelfPage'))
 const EbookCollectionsPage = lazy(() => import('../pages/EbookCollectionsPage'))
+const MoodResultsPage = lazy(() => import('../pages/catalog/components/MoodResultsPage'))
 
 export const catalogRoutes: React.ReactElement = (
   <>
       <Route path="catalog" element={<CatalogPage />} />
       <Route path="catalog/bibframe" element={<BibframeCatalogPage />} />
       <Route path="catalog/search" element={<SemanticSearchPage />} />
+      <Route path="catalog/mood/:slug" element={<MoodResultsPage />} />
       <Route path="catalog/:id" element={<CatalogItemPage />} />
       <Route path="search" element={<SiteSearchPage />} />
       <Route path="catalog/partner-search" element={<FederatedSearchPage />} />
