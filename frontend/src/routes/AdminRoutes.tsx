@@ -58,6 +58,7 @@ const AdminSystemDashboardPage = lazy(() => import('../pages/AdminSystemDashboar
 const AdminOutreachDashboardPage = lazy(() => import('../pages/AdminOutreachDashboardPage'))
 const AdminCirculationPolicyDashboardPage = lazy(() => import('../pages/AdminCirculationPolicyDashboardPage'))
 const AdminLibraryConfigDashboardPage = lazy(() => import('../pages/AdminLibraryConfigDashboardPage'))
+const AdminDataExportPage = lazy(() => import("../pages/AdminDataExportPage"))
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['admin']}>{children}</RequireAuth>
@@ -154,6 +155,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="virus-scan" element={<Navigate to="/staff/admin/system#virus-scan" replace />} />
       <Route path="search-engine" element={<AdminAuth><AdminSearchEngineSettingsPage /></AdminAuth>} />
       <Route path="storage" element={<Navigate to="/staff/admin/system#storage" replace />} />
+      <Route path="data-export" element={<AdminAuth><AdminDataExportPage /></AdminAuth>} />
     </Routes>
   )
 }

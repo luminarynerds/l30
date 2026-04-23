@@ -124,6 +124,13 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
       { label: "Audiobooks", path: "/staff/admin/audiobooks", description: 'Audiobook provider integration' },
     ],
   },
+  {
+    title: "Offboarding",
+    icon: Shield,
+    items: [
+      { label: "Data Export", path: "/staff/admin/data-export", description: 'Download a portable archive of your library system — wipe can be requested after' },
+    ],
+  },
 ];
 
 export default function AdminSettingsHubPage() {
