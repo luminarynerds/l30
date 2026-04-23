@@ -17,7 +17,8 @@ import { useItemDetail } from './hooks/useItemDetail'
 import { useItemActions } from './hooks/useItemActions'
 import { useRelatedFormats } from './hooks/useRelatedFormats'
 import { useHoldPosition } from './hooks/useHoldPosition'
-import { getStatusConfig, formatItemType, getReadingTimeEstimate, getComplexityRating } from './utils/catalogItemUtils'
+import { getStatusConfig, formatItemType, getReadingTimeEstimate, getComplexityRating, getPatronMoodLabels } from './utils/catalogItemUtils'
+import { MoodIcon } from './utils/catalogLandingConfig'
 import { ItemHeader } from './components/ItemHeader'
 import { FormatTabs } from './components/FormatTabs'
 import { ItemActions } from './components/ItemActions'
@@ -582,6 +583,33 @@ export default function CatalogItemPage(): React.ReactElement {
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">Available items are highlighted</p>
         <ItemReviews item={item} />
       </div>
+
+      {/* Mood browse links */}
+      {!quietMode && item && (() => {
+        const moodLabels = getPatronMoodLabels(item.id, item.subjects)
+        if (moodLabels.length === 0) return null
+        return (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">More like this:</span>
+            {moodLabels.map((m) => (
+              <Link
+                key={m.slug}
+                to={`/catalog/mood/${m.slug}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 hover:border-lsc-orange/50 hover:text-lsc-orange transition-colors"
+              >
+                <MoodIcon name={
+                  m.slug === 'quiet' ? 'CloudSun' :
+                  m.slug === 'funny' ? 'Laugh' :
+                  m.slug === 'hopeful' ? 'Heart' :
+                  m.slug === 'gripping' ? 'Flame' :
+                  m.slug === 'surprising' ? 'Sparkles' : 'HandHeart'
+                } className="w-3.5 h-3.5" />
+                {m.label}
+              </Link>
+            ))}
+          </div>
+        )
+      })()}
 
       {/* Staff Reviews */}
       {reviews.staffReviews.length > 0 && (

@@ -85,7 +85,6 @@ export default function CatalogPage(): React.ReactElement {
     refetch,
     filteredItems,
     readingLists,
-    curatedShelves,
 
     // Virtualizer
     shouldVirtualize,
@@ -279,7 +278,6 @@ export default function CatalogPage(): React.ReactElement {
               onStopSpeak={handleStopSpeak}
               viewMode={viewMode}
               readingLists={readingLists}
-              curatedShelves={curatedShelves}
               hasData={!!data}
             />
           )}

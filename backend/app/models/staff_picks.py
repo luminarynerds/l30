@@ -38,6 +38,7 @@ class StaffPicksItem(Base):
     list_id = Column(Integer, ForeignKey("staff_picks_lists.id", ondelete="CASCADE"), nullable=False)
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="CASCADE"), nullable=False)
     staff_notes = Column(Text, nullable=True)  # Why staff picked this item
+    mood_slug = Column(String(50), nullable=True, index=True)  # Pin to a mood browse category
     display_order = Column(Integer, default=0, nullable=False)
     added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     added_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)

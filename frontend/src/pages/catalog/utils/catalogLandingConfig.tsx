@@ -6,6 +6,12 @@ import {
   Calendar,
   GraduationCap,
   Wrench,
+  CloudSun,
+  Laugh,
+  Heart,
+  Flame,
+  Sparkles,
+  HandHeart,
 } from 'lucide-react'
 
 // ---------------------------------------------------------------------------
@@ -29,9 +35,67 @@ export const EXPLORE_CARDS = [
   { titleKey: 'catalog.landing.makerspace', descKey: 'catalog.landing.makerspaceDesc', link: '/makerspace', icon: 'Wrench' },
 ] as const
 
-export const SHELF_CONFIG = [
-  { titleKey: 'catalog.shelves.quickAndGentle', itemIds: [22, 3, 21, 13] },
-  { titleKey: 'catalog.shelves.storiesToGetLostIn', itemIds: [1, 2, 9, 6, 7, 8] },
-  { titleKey: 'catalog.shelves.learnSomethingNew', itemIds: [24, 23, 10, 11] },
-  { titleKey: 'catalog.shelves.seeYourselfHere', itemIds: [4, 5, 18, 12, 17] },
+// ---------------------------------------------------------------------------
+// Mood browse configuration
+// ---------------------------------------------------------------------------
+
+export interface MoodConfig {
+  label: string
+  slug: string
+  tags: string[]
+  keywords: string[]
+  icon: string
+}
+
+const MOOD_ICONS = { CloudSun, Laugh, Heart, Flame, Sparkles, HandHeart } as const
+
+export function MoodIcon({ name, className }: { name: string; className?: string }) {
+  const Icon = MOOD_ICONS[name as keyof typeof MOOD_ICONS]
+  if (!Icon) return null
+  return <Icon className={className ?? 'w-5 h-5'} aria-hidden="true" />
+}
+
+export const MOOD_CONFIG: MoodConfig[] = [
+  {
+    label: 'I want something quiet',
+    slug: 'quiet',
+    tags: ['Calm', 'Gentle'],
+    keywords: ['poetry', 'nature', 'wellness', 'mindfulness', 'cooking', 'self-help'],
+    icon: 'CloudSun',
+  },
+  {
+    label: 'I want to laugh',
+    slug: 'funny',
+    tags: ['Funny'],
+    keywords: ['humor', 'comedy', 'satire'],
+    icon: 'Laugh',
+  },
+  {
+    label: 'I want to feel good',
+    slug: 'hopeful',
+    tags: ['Hopeful'],
+    keywords: ['inspirational', 'hope', 'uplifting', 'coming-of-age'],
+    icon: 'Heart',
+  },
+  {
+    label: 'I want something gripping',
+    slug: 'gripping',
+    tags: ['Intense', 'Dark'],
+    keywords: ['thriller', 'suspense', 'mystery', 'dystopian', 'horror'],
+    icon: 'Flame',
+  },
+  {
+    label: 'I want to be surprised',
+    slug: 'surprising',
+    tags: ['Mind-bending'],
+    keywords: ['science fiction', 'time travel', 'fantasy', 'magical realism'],
+    icon: 'Sparkles',
+  },
+  {
+    label: 'I want to feel understood',
+    slug: 'understood',
+    tags: ['Personal'],
+    keywords: ['memoir', 'autobiography', 'LGBTQ+', 'neurodiversity', 'identity'],
+    icon: 'HandHeart',
+  },
 ]

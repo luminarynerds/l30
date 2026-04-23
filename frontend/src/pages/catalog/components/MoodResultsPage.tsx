@@ -1,0 +1,176 @@
+import { useState, useEffect } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import { searchCatalog, type CatalogItem } from '@/api/domains/catalog/catalog-api'
+import { MOOD_CONFIG, MoodIcon } from '@/pages/catalog/utils/catalogLandingConfig'
+import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
+import CatalogGridCard from './CatalogGridCard'
+import CatalogListCard from './CatalogListCard'
+
+export default function MoodResultsPage() {
+  const { slug } = useParams<{ slug: string }>()
+  const mood = MOOD_CONFIG.find((m) => m.slug === slug)
+  const { quietMode, simplifiedView, showImages } = useUnifiedAccessibility()
+
+  const [items, setItems] = useState<CatalogItem[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!mood) return
+
+    let cancelled = false
+    setIsLoading(true)
+    setError(null)
+
+    searchCatalog({ query: mood.keywords.join(' '), per_page: 50, sort_by: 'relevance' })
+      .then((result) => {
+        if (cancelled) return
+        // Client-side filter: keep items that have at least one matching mood tag
+        const filtered = result.items.filter((item) => {
+          const tags = getMoodTags(item.id, item.subjects)
+          return tags.some((tag) => mood.tags.includes(tag))
+        })
+        // Sort: popularity (total_checkouts desc) then recency (created_at desc)
+        filtered.sort((a, b) => {
+          const checkoutDiff = (b.total_checkouts ?? 0) - (a.total_checkouts ?? 0)
+          if (checkoutDiff !== 0) return checkoutDiff
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        })
+        setItems(filtered)
+      })
+      .catch(() => {
+        if (!cancelled) setError('Could not load results. Please try again.')
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+
+    return () => { cancelled = true }
+  }, [mood])
+
+  if (!mood) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-12 text-center">
+        <h1 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Mood not found</h1>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+          We could not find that mood. Try browsing from the catalog.
+        </p>
+        <Link to="/catalog" className="text-sm text-lsc-orange hover:underline">Back to catalog</Link>
+      </div>
+    )
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-6">
+      {/* Header */}
+      <div className="mb-6">
+        <Link
+          to="/catalog"
+          className="inline-flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors mb-3"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to catalog
+        </Link>
+        {!quietMode && (
+          <div className="flex items-center gap-3">
+            <MoodIcon name={mood.icon} className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+            <div>
+              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                {mood.label}
+              </h1>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                {items.length} {items.length === 1 ? 'item' : 'items'} to explore
+              </p>
+            </div>
+          </div>
+        )}
+        {quietMode && (
+          <h1 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            Browse results ({items.length})
+          </h1>
+        )}
+      </div>
+
+      {/* Loading */}
+      {isLoading && (
+        <div className="flex items-center justify-center py-16">
+          <div className="w-8 h-8 border-2 border-lsc-orange border-t-transparent rounded-full animate-spin" />
+        </div>
+      )}
+
+      {/* Error */}
+      {error && (
+        <div className="text-center py-12">
+          <p className="text-sm text-red-600 dark:text-red-400 mb-3">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="text-sm text-lsc-orange hover:underline"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {/* Results */}
+      {!isLoading && !error && items.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            No items match this mood yet. Check back soon as we add more to the collection.
+          </p>
+        </div>
+      )}
+
+      {!isLoading && !error && items.length > 0 && (
+        <>
+          {quietMode ? (
+            <div className="divide-y divide-lsc-border dark:divide-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
+              {items.map((item) => (
+                <CatalogListCard
+                  key={item.id}
+                  item={item}
+                  simplifiedView={simplifiedView}
+                  quietMode={quietMode}
+                  showImages={showImages}
+                  isSpeaking={false}
+                  onSpeak={() => {}}
+                  onStopSpeak={() => {}}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]" role="list">
+              {items.map((item) => (
+                <div key={item.id} role="listitem">
+                  <CatalogGridCard item={item} />
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Other moods */}
+      {!quietMode && (
+        <div className="mt-12 pt-8 border-t border-lsc-border dark:border-earth-700">
+          <h2 className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+            Try another mood
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {MOOD_CONFIG.filter((m) => m.slug !== slug).map((m) => (
+              <Link
+                key={m.slug}
+                to={`/catalog/mood/${m.slug}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-full border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange/50 hover:text-lsc-orange transition-colors"
+              >
+                <MoodIcon name={m.icon} className="w-4 h-4" />
+                {m.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
