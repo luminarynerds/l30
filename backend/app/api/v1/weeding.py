@@ -50,7 +50,7 @@ from ...services.weeding_service import (
     run_weeding_analysis,
 )
 from .auth import get_current_user
-from .dependencies import require_staff
+from .dependencies import require_staff, require_director
 from .lifecycle import create_lifecycle_event
 
 router = APIRouter(prefix="/weeding", tags=["weeding"])
@@ -455,7 +455,7 @@ async def withdraw_candidate(
 @router.post("/candidates/batch-approve")
 async def batch_approve(
     candidate_ids: list[int],
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_director),
     db: AsyncSession = Depends(get_db),
 ):
     """Batch approve multiple weeding candidates."""

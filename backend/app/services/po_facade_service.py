@@ -731,8 +731,13 @@ class POFacadeService:
                 message="Order must be approved first"
             )
 
-        # Validate fund is active
+        # Validate fund exists and is active
         fund = po.fund
+        if not fund:
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Cannot submit PO - no fund assigned"
+            )
         if fund.status != FundStatus.ACTIVE:
             raise ValidationError(
                 code=ErrorCode.INVALID_STATE,
