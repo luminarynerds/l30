@@ -490,6 +490,9 @@ async def batch_withdraw(
     now = datetime.now(timezone.utc)
     withdrawn_count = 0
     skipped = []
+    # Track catalog_item_ids already withdrawn in this batch so the
+    # last-copy guard accounts for other copies removed in the same request.
+    batch_withdrawn_by_catalog: dict[int, int] = {}
 
     for cid in candidate_ids:
         q = (
@@ -511,18 +514,20 @@ async def batch_withdraw(
                 continue
 
             if candidate.item_copy:
-                # Check for pending holds if last copy
+                cat_id = candidate.item_copy.catalog_item_id
+                # Check for pending holds if last copy (accounting for
+                # copies already withdrawn earlier in this same batch)
                 remaining_q = select(func.count(ItemCopy.id)).where(
-                    ItemCopy.catalog_item_id == candidate.item_copy.catalog_item_id,
+                    ItemCopy.catalog_item_id == cat_id,
                     ItemCopy.id != candidate.item_copy.id,
                     ItemCopy.condition != ItemCondition.WITHDRAWN,
                 )
                 remaining_result = await db.execute(remaining_q)
-                remaining_copies = remaining_result.scalar() or 0
+                remaining_copies = (remaining_result.scalar() or 0) - batch_withdrawn_by_catalog.get(cat_id, 0)
 
-                if remaining_copies == 0:
+                if remaining_copies <= 0:
                     pending_holds_q = select(func.count(Hold.id)).where(
-                        Hold.item_id == candidate.item_copy.catalog_item_id,
+                        Hold.item_id == cat_id,
                         Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
                     )
                     pending_result = await db.execute(pending_holds_q)
@@ -563,6 +568,7 @@ async def batch_withdraw(
                     performed_by_id=current_user.id,
                     related_weeding_id=candidate.id,
                 )
+                batch_withdrawn_by_catalog[cat_id] = batch_withdrawn_by_catalog.get(cat_id, 0) + 1
             withdrawn_count += 1
 
     await db.commit()
