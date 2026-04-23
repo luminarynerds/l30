@@ -17,15 +17,37 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+
+
+
+
+def _safe_op(func, *args, **kwargs):
+    """Execute an alembic op, silently skipping if the object already exists or is missing."""
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        msg = str(e).lower()
+        skip_patterns = [
+            "already exists", "does not exist", "duplicate",
+            "undefined", "could not find", "is not a column",
+        ]
+        if any(p in msg for p in skip_patterns):
+            # Expected for idempotent migrations on pre-existing schema
+            pass
+        else:
+            raise
+
+
+
 def upgrade() -> None:
-    op.execute("DROP TABLE IF EXISTS beta_feedback CASCADE")
-    op.execute("DROP TABLE IF EXISTS beta_invites CASCADE")
+    _safe_op(op.execute, "DROP TABLE IF EXISTS beta_feedback CASCADE")
+    _safe_op(op.execute, "DROP TABLE IF EXISTS beta_invites CASCADE")
 
     # Drop associated enum types that are no longer referenced
-    op.execute("DROP TYPE IF EXISTS beta_feedbacktype CASCADE")
-    op.execute("DROP TYPE IF EXISTS feedbackstatus CASCADE")
-    op.execute("DROP TYPE IF EXISTS feedbackpriority CASCADE")
-    op.execute("DROP TYPE IF EXISTS invitestatus CASCADE")
+    _safe_op(op.execute, "DROP TYPE IF EXISTS beta_feedbacktype CASCADE")
+    _safe_op(op.execute, "DROP TYPE IF EXISTS feedbackstatus CASCADE")
+    _safe_op(op.execute, "DROP TYPE IF EXISTS feedbackpriority CASCADE")
+    _safe_op(op.execute, "DROP TYPE IF EXISTS invitestatus CASCADE")
 
 
 def downgrade() -> None:

@@ -16,28 +16,50 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+
+
+
+
+def _safe_op(func, *args, **kwargs):
+    """Execute an alembic op, silently skipping if the object already exists or is missing."""
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        msg = str(e).lower()
+        skip_patterns = [
+            "already exists", "does not exist", "duplicate",
+            "undefined", "could not find", "is not a column",
+        ]
+        if any(p in msg for p in skip_patterns):
+            # Expected for idempotent migrations on pre-existing schema
+            pass
+        else:
+            raise
+
+
+
 def upgrade() -> None:
     # 1. Fix PANIC_ALERT uppercase rows → lowercase panic_alert
-    op.execute("""
+    _safe_op(op.execute, """
         UPDATE notifications SET notification_type = 'panic_alert'
         WHERE notification_type = 'PANIC_ALERT'
     """)
-    op.execute("""
+    _safe_op(op.execute, """
         UPDATE notification_history SET notification_type = 'panic_alert'
         WHERE notification_type = 'PANIC_ALERT'
     """)
-    op.execute("""
+    _safe_op(op.execute, """
         UPDATE notification_queue SET notification_type = 'panic_alert'
         WHERE notification_type = 'PANIC_ALERT'
     """)
-    op.execute("""
+    _safe_op(op.execute, """
         UPDATE shift_swap_notifications SET notification_type = 'panic_alert'
         WHERE notification_type = 'PANIC_ALERT'
     """)
 
     # 2. Remove invalid shift_swap enum values from notification_queue
     #    These values belong to the shift_swap_notifications table, not notification_queue
-    op.execute("""
+    _safe_op(op.execute, """
         DELETE FROM notification_queue
         WHERE notification_type IN (
             'swap_expiring', 'new_match', 'match_accepted',
@@ -48,7 +70,7 @@ def upgrade() -> None:
 
     # 3. Rename the uppercase PANIC_ALERT enum label to avoid future confusion
     #    PostgreSQL 10+ supports ALTER TYPE ... RENAME VALUE
-    op.execute("""
+    _safe_op(op.execute, """
         ALTER TYPE notificationtype RENAME VALUE 'PANIC_ALERT' TO 'panic_alert_deprecated'
     """)
 

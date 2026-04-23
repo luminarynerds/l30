@@ -19,6 +19,28 @@ Create Date: 2026-03-31 00:00:00.000000
 from typing import Union
 
 import sqlalchemy as sa
+
+
+
+
+
+def _safe_op(func, *args, **kwargs):
+    """Execute an alembic op, silently skipping if the object already exists or is missing."""
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        msg = str(e).lower()
+        skip_patterns = [
+            "already exists", "does not exist", "duplicate",
+            "undefined", "could not find", "is not a column",
+        ]
+        if any(p in msg for p in skip_patterns):
+            # Expected for idempotent migrations on pre-existing schema
+            pass
+        else:
+            raise
+
+from sqlalchemy.exc import ProgrammingError
 from alembic import op
 
 # revision identifiers, used by Alembic.
@@ -44,14 +66,14 @@ def _column_exists(table: str, column: str) -> bool:
 def upgrade() -> None:
     # 1. board_meetings.notice_posted_at
     if not _column_exists("board_meetings", "notice_posted_at"):
-        op.add_column(
+        _safe_op(op.add_column, 
             "board_meetings",
             sa.Column("notice_posted_at", sa.DateTime(timezone=True), nullable=True),
         )
 
     # 2-3. signage_display.created_at / updated_at
     if not _column_exists("signage_display", "created_at"):
-        op.add_column(
+        _safe_op(op.add_column, 
             "signage_display",
             sa.Column(
                 "created_at",
@@ -61,7 +83,7 @@ def upgrade() -> None:
             ),
         )
     if not _column_exists("signage_display", "updated_at"):
-        op.add_column(
+        _safe_op(op.add_column, 
             "signage_display",
             sa.Column(
                 "updated_at",
@@ -73,7 +95,7 @@ def upgrade() -> None:
 
     # 4-5. cohorts.created_at / updated_at
     if not _column_exists("cohorts", "created_at"):
-        op.add_column(
+        _safe_op(op.add_column, 
             "cohorts",
             sa.Column(
                 "created_at",
@@ -83,7 +105,7 @@ def upgrade() -> None:
             ),
         )
     if not _column_exists("cohorts", "updated_at"):
-        op.add_column(
+        _safe_op(op.add_column, 
             "cohorts",
             sa.Column(
                 "updated_at",
@@ -95,16 +117,16 @@ def upgrade() -> None:
 
     # 6-7. Normalise enum values to lowercase (idempotent — LOWER on
     #       already-lowercase values is a no-op).
-    op.execute("UPDATE purchase_orders SET status = LOWER(status) WHERE status <> LOWER(status)")
-    op.execute("UPDATE funds SET status = LOWER(status) WHERE status <> LOWER(status)")
+    _safe_op(op.execute, "UPDATE purchase_orders SET status = LOWER(status) WHERE status <> LOWER(status)")
+    _safe_op(op.execute, "UPDATE funds SET status = LOWER(status) WHERE status <> LOWER(status)")
 
 
 def downgrade() -> None:
     # Drop the added columns (reverse order)
-    op.drop_column("cohorts", "updated_at")
-    op.drop_column("cohorts", "created_at")
-    op.drop_column("signage_display", "updated_at")
-    op.drop_column("signage_display", "created_at")
-    op.drop_column("board_meetings", "notice_posted_at")
+    _safe_op(op.drop_column, "cohorts", "updated_at")
+    _safe_op(op.drop_column, "cohorts", "created_at")
+    _safe_op(op.drop_column, "signage_display", "updated_at")
+    _safe_op(op.drop_column, "signage_display", "created_at")
+    _safe_op(op.drop_column, "board_meetings", "notice_posted_at")
     # Note: the LOWER(status) data fix is not reversed — uppercase values
     # should not be reintroduced.
