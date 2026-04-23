@@ -609,6 +609,24 @@ async def renew_checkout(
                     message=f"Outstanding balance (${balance_or_count:.2f}) for lost or damaged items blocks renewal.",
                 )
 
+    # Check renewal limit before allowing renewal
+    await check_renewal_limit(checkout, patron, db)
+
+    # Block renewal if other patrons have pending holds on this item
+    pending_holds_result = await db.execute(
+        select(func.count())
+        .select_from(Hold)
+        .where(
+            Hold.item_id == checkout.item_id,
+            Hold.status == HoldStatus.pending,
+        )
+    )
+    if (pending_holds_result.scalar() or 0) > 0:
+        raise ConflictError(
+            code=ErrorCode.ITEM_ON_HOLD,
+            message="Cannot renew - item has pending holds",
+        )
+
     # Common: Extend due date using patron already fetched above
     loan_period = await get_checkout_duration(patron, db) if patron else 21
 
@@ -641,11 +659,12 @@ async def _process_hold_queue(
     # Process expired holds
     await process_expired_holds(db, item_id=item.id)
 
-    # Find and promote next pending hold
+    # Find and promote next pending hold (with row lock to prevent double-promotion)
     hold_result = await db.execute(
         select(Hold)
         .where(Hold.item_id == item.id, Hold.status == HoldStatus.pending)
         .order_by(Hold.position)
+        .with_for_update()
     )
     next_hold = hold_result.scalar_one_or_none()
 

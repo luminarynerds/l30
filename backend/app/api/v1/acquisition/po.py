@@ -21,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
 from ....core.email import send_email
@@ -763,6 +764,7 @@ async def email_purchase_order_to_vendor(
         # Queue email sending in background to return response faster
         async def _send_vendor_email():
             try:
+                settings = get_settings()
                 await send_email(
                     to_email=po.vendor.email,
                     subject=f"Purchase Order {po.po_number} from {settings.library_name}",

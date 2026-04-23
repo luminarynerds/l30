@@ -22,6 +22,7 @@ from ....models.user import User
 from ....schemas.catalog import CatalogItemCreate, CatalogItemResponse, CatalogItemUpdate
 from ....services.marc_enhancement_service import marc_enhancement_service
 from ..dependencies import require_staff
+from ..catalog.helpers import _escape_ilike
 
 router = APIRouter(prefix="/staff", tags=["staff-catalog"])
 
@@ -138,7 +139,7 @@ async def staff_search_catalog(
     count_query = select(func.count(CatalogItem.id))
 
     if q:
-        search = f"%{q}%"
+        search = f"%{_escape_ilike(q)}%"
         search_filter = or_(
             CatalogItem.title.ilike(search),
             CatalogItem.author.ilike(search),

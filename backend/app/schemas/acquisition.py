@@ -59,7 +59,7 @@ class FundBase(BaseModel):
     name: str = Field(..., max_length=255)
     description: str | None = None
     fiscal_year: int
-    allocated_amount: Decimal = Decimal("0.00")
+    allocated_amount: Decimal = Field(Decimal("0.00"), ge=0)
 
 
 class FundCreate(FundBase):
@@ -71,7 +71,7 @@ class FundUpdate(BaseModel):
     name: str | None = Field(None, max_length=255)
     description: str | None = None
     fiscal_year: int | None = None
-    allocated_amount: Decimal | None = None
+    allocated_amount: Decimal | None = Field(None, ge=0)
     status: FundStatus | None = None
 
 
@@ -176,7 +176,7 @@ class POItemBase(BaseModel):
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=50)
     quantity: int = Field(1, ge=1)
-    unit_price: Decimal = Decimal("0.00")
+    unit_price: Decimal = Field(Decimal("0.00"), ge=0)
     notes: str | None = None
 
 
@@ -189,7 +189,7 @@ class POItemUpdate(BaseModel):
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=50)
     quantity: int | None = Field(None, ge=1)
-    unit_price: Decimal | None = None
+    unit_price: Decimal | None = Field(None, ge=0)
     notes: str | None = None
 
 
