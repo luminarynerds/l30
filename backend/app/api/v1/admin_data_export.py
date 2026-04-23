@@ -188,11 +188,15 @@ async def export_library_system(
             "manifest_counts": [c.model_dump() for c in manifest.counts],
         },
     )
+    await db.flush()
+
+    _EXCLUDE_FIELDS = {password, password_hash, token, secret, api_key, refresh_token}
 
     def _row_to_dict(row) -> dict:
         return {
             c.name: getattr(row, c.name)
             for c in row.__table__.columns
+            if c.name not in _EXCLUDE_FIELDS
         }
 
     return LibrarySystemExport(
