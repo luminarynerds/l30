@@ -57,6 +57,9 @@ from ...schemas.reading import (
     TrainingCompletionResponse,
     ReadingAmbassadorCertificationCreate,
     ReadingAmbassadorCertificationResponse,
+    ReadingAmbassadorCertificationListResponse,
+    ReadingAmbassadorCertificationListItem,
+    ReadingAmbassadorCertificationUpdate,
     LibrarianConsultationSlotCreate,
     LibrarianConsultationSlotResponse,
 )
@@ -1316,7 +1319,266 @@ async def create_ambassador_certification(
     await db.commit()
     await db.refresh(certification)
 
+    # Generate certification number
+    certification.certification_number = f"RA-{certification.partner_id:03d}-{certification.id:06d}"
+    await db.commit()
+    await db.refresh(certification)
+
     return certification
+
+
+@router.get("/ambassador-certifications/{school_id}", response_model=ReadingAmbassadorCertificationListResponse)
+@limiter.limit("120/minute")
+async def list_ambassador_certifications(
+    request: Request,
+    school_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """List reading ambassador certifications for a school. Staff only."""
+    check_staff_access(current_user)
+
+    school_result = await db.execute(
+        select(OutreachPartner).where(OutreachPartner.id == school_id)
+    )
+    school = school_result.scalar_one_or_none()
+    if not school:
+        raise HTTPException(status_code=404, detail="School not found")
+
+    query = (
+        select(ReadingAmbassadorCertification)
+        .options(
+            selectinload(ReadingAmbassadorCertification.user),
+            selectinload(ReadingAmbassadorCertification.partner),
+        )
+        .where(ReadingAmbassadorCertification.partner_id == school_id)
+        .order_by(ReadingAmbassadorCertification.created_at.desc())
+    )
+
+    result = await db.execute(query)
+    certs = result.scalars().all()
+
+    now = datetime.now(timezone.utc)
+    items = []
+    for cert in certs:
+        if cert.certified_at is None:
+            computed_status = "pending"
+        elif cert.expires_at and cert.expires_at < now:
+            computed_status = "expired"
+        elif cert.is_active:
+            computed_status = "active"
+        else:
+            computed_status = "expired"
+
+        cert_number = cert.certification_number
+        if not cert_number:
+            cert_number = f"RA-{cert.partner_id:03d}-{cert.id:06d}"
+
+        user = cert.user
+        teacher_name = f"{user.first_name or ''} {user.last_name or ''}".strip() or user.email
+
+        items.append({
+            "id": cert.id,
+            "teacher_name": teacher_name,
+            "school_name": cert.partner.name if cert.partner else "Unknown",
+            "certification_level": cert.certification_level,
+            "certification_name": cert.certification_name,
+            "certification_number": cert_number,
+            "date_earned": cert.certified_at,
+            "expires_at": cert.expires_at,
+            "required_modules_completed": cert.required_modules_completed,
+            "total_modules_required": cert.total_modules_required,
+            "status": computed_status,
+        })
+
+    return {"certifications": items}
+
+
+@router.get("/ambassador-certifications/{cert_id}/download")
+@limiter.limit("30/minute")
+async def download_ambassador_certificate(
+    request: Request,
+    cert_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Download a reading ambassador certificate as PDF. Staff only."""
+    import re
+    from io import BytesIO
+
+    from fastapi.responses import StreamingResponse
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+    check_staff_access(current_user)
+
+    cert_result = await db.execute(
+        select(ReadingAmbassadorCertification)
+        .options(
+            selectinload(ReadingAmbassadorCertification.user),
+            selectinload(ReadingAmbassadorCertification.partner),
+        )
+        .where(ReadingAmbassadorCertification.id == cert_id)
+    )
+    cert = cert_result.scalar_one_or_none()
+    if not cert:
+        raise HTTPException(status_code=404, detail="Certification not found")
+
+    user = cert.user
+    teacher_name = f"{user.first_name or ''} {user.last_name or ''}".strip() or user.email
+    school_name = cert.partner.name if cert.partner else "Unknown"
+    cert_number = cert.certification_number or f"RA-{cert.partner_id:03d}-{cert.id:06d}"
+    date_earned = cert.certified_at.strftime("%B %d, %Y") if cert.certified_at else "Pending"
+    level = cert.certification_level.capitalize()
+
+    teacher_name = re.sub(r"[^\w\s\-']", "", teacher_name)[:100]
+    school_name = re.sub(r"[^\w\s\-&']", "", school_name)[:100]
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter,
+                            topMargin=1*inch, bottomMargin=1*inch,
+                            leftMargin=1*inch, rightMargin=1*inch)
+    styles = getSampleStyleSheet()
+
+    title_style = ParagraphStyle(
+        "CertTitle", parent=styles["Heading1"],
+        fontSize=32, spaceAfter=20, alignment=1,
+        textColor=colors.HexColor("#2C1810"),
+    )
+    subtitle_style = ParagraphStyle(
+        "CertSubtitle", parent=styles["Normal"],
+        fontSize=16, spaceAfter=30, alignment=1,
+        textColor=colors.HexColor("#5C4F3D"),
+    )
+    body_style = ParagraphStyle(
+        "CertBody", parent=styles["Normal"],
+        fontSize=14, spaceAfter=12, alignment=1,
+        textColor=colors.HexColor("#333333"),
+    )
+    name_style = ParagraphStyle(
+        "CertName", parent=styles["Heading2"],
+        fontSize=24, spaceAfter=20, alignment=1,
+        textColor=colors.HexColor("#2C1810"),
+    )
+    small_style = ParagraphStyle(
+        "CertSmall", parent=styles["Normal"],
+        fontSize=10, spaceAfter=6, alignment=1,
+        textColor=colors.HexColor("#666666"),
+    )
+
+    elements = [
+        Spacer(1, 0.5 * inch),
+        Paragraph("Reading Ambassador Certificate", title_style),
+        Paragraph("Little Schitt Creek Public Library", subtitle_style),
+        Spacer(1, 0.3 * inch),
+        Paragraph("This certifies that", body_style),
+        Paragraph(teacher_name, name_style),
+        Paragraph("has achieved the status of", body_style),
+        Paragraph(f"{level} Reading Ambassador", name_style),
+        Spacer(1, 0.2 * inch),
+        Paragraph(f"for exceptional service to reading programs at {school_name}", body_style),
+        Spacer(1, 0.3 * inch),
+        Paragraph(f"Date Earned: {date_earned}", body_style),
+        Paragraph(f"Certificate Number: {cert_number}", small_style),
+    ]
+
+    doc.build(elements)
+    buffer.seek(0)
+
+    safe_name = re.sub(r"[^\w\-]", "_", teacher_name)
+    filename = f"reading-ambassador-{safe_name}-{cert_number}.pdf"
+
+    return StreamingResponse(
+        buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.put("/ambassador-certifications/{cert_id}", response_model=ReadingAmbassadorCertificationResponse)
+@limiter.limit("60/minute")
+async def update_ambassador_certification(
+    request: Request,
+    cert_id: int,
+    update_data: ReadingAmbassadorCertificationUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a reading ambassador certification. Staff only."""
+    check_staff_access(current_user)
+
+    cert_result = await db.execute(
+        select(ReadingAmbassadorCertification)
+        .where(ReadingAmbassadorCertification.id == cert_id)
+    )
+    cert = cert_result.scalar_one_or_none()
+    if not cert:
+        raise HTTPException(status_code=404, detail="Certification not found")
+
+    update_fields = update_data.model_dump(exclude_unset=True)
+    for field, value in update_fields.items():
+        setattr(cert, field, value)
+
+    await db.commit()
+    await db.refresh(cert)
+    return cert
+
+
+@router.delete("/ambassador-certifications/{cert_id}", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("30/minute")
+async def revoke_ambassador_certification(
+    request: Request,
+    cert_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Revoke (soft-delete) a reading ambassador certification. Staff only."""
+    check_staff_access(current_user)
+
+    cert_result = await db.execute(
+        select(ReadingAmbassadorCertification)
+        .where(ReadingAmbassadorCertification.id == cert_id)
+    )
+    cert = cert_result.scalar_one_or_none()
+    if not cert:
+        raise HTTPException(status_code=404, detail="Certification not found")
+
+    cert.is_active = False
+    await db.commit()
+
+
+@router.post("/ambassador-certifications/{cert_id}/renew", response_model=ReadingAmbassadorCertificationResponse)
+@limiter.limit("30/minute")
+async def renew_ambassador_certification(
+    request: Request,
+    cert_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Renew an expired reading ambassador certification. Staff only."""
+    from datetime import timedelta
+
+    check_staff_access(current_user)
+
+    cert_result = await db.execute(
+        select(ReadingAmbassadorCertification)
+        .where(ReadingAmbassadorCertification.id == cert_id)
+    )
+    cert = cert_result.scalar_one_or_none()
+    if not cert:
+        raise HTTPException(status_code=404, detail="Certification not found")
+
+    now = datetime.now(timezone.utc)
+    cert.certified_at = now
+    cert.expires_at = now + timedelta(days=365)
+    cert.renewal_eligible_at = now + timedelta(days=270)
+    cert.is_active = True
+    await db.commit()
+    await db.refresh(cert)
+    return cert
 
 
 @router.get("/consultation-slots/{school_id}", response_model=List[LibrarianConsultationSlotResponse])
