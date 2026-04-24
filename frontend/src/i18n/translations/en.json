@@ -2707,7 +2707,7 @@
       "batchReconcileFailed": "Batch reconcile failed",
       "failedToApproveInvoice": "Failed to approve invoice",
       "failedToAutoenrichItems": "Failed to auto-enrich items",
-      "failedToCreateTemplate": "Failed to create template",
+      "failedToCreateTemplate": "The template wasn't saved. Check your connection and try again.",
       "failedToDisputeInvoice": "Failed to dispute invoice",
       "failedToEnrichItem": "Failed to enrich item",
       "failedToLoadBudgetIntelligence": "Failed to load budget intelligence",
@@ -3670,7 +3670,7 @@
     },
     "staffMangaCataloging": {
       "batchCreatedCreatedtotalvolumesVolumes": "Batch created: {created}/{totalvolumes} volumes",
-      "failedToDeleteTemplate": "Failed to delete template",
+      "failedToDeleteTemplate": "The template couldn't be deactivated. Check your connection and try again.",
       "failedVolumesFailed": "{failed} volumes failed",
       "isbnFoundTitle": "ISBN found: {title}",
       "isbnLookupFailed": "ISBN lookup failed",
@@ -6527,11 +6527,11 @@
   },
   "programPlanning": {
     "staffOrAdminAccessRequired": "Staff or admin access required",
-    "failedToDeleteTemplate": "Failed to delete template",
+    "failedToDeleteTemplate": "The template couldn't be deactivated. Check your connection and try again.",
     "noTemplatesFoundCreateOne": "No templates found. Create one to get started.",
-    "failedToCreateTemplate": "Failed to create template",
+    "failedToCreateTemplate": "The template wasn't saved. Check your connection and try again.",
     "templateCreatedFromProgram": "Template created from program",
-    "failedToCreateTemplateFrom": "Failed to create template from program. Check the program ID.",
+    "failedToCreateTemplateFrom": "The template couldn't be created from that program. Double-check the program ID and try again.",
     "copyFromPastProgram": "Copy from Past Program",
     "noUpcomingMarketingMilestonesAll": "No upcoming marketing milestones. All caught up!",
     "noCompletedProgramsWithMetrics": "No completed programs with metrics data yet."
@@ -7144,7 +7144,7 @@
     "failedToLinkOrder": "Failed to link order",
     "markedAsReceivedPatronNotified": "Marked as received - patron notified",
     "failedToMarkReceived": "Failed to mark received",
-    "failedToCreateTemplate": "Failed to create template",
+    "failedToCreateTemplate": "The template wasn't saved. Check your connection and try again.",
     "noPurchaseRequestsFound": "No purchase requests found.",
     "avgDaysToReview": "Avg Days to Review",
     "avgDaysToFulfill": "Avg Days to Fulfill",
@@ -7475,7 +7475,7 @@
   },
   "boardReportTemplates": {
     "failedToLoadTemplates": "Failed to load templates",
-    "failedToDeleteTemplate": "Failed to delete template",
+    "failedToDeleteTemplate": "The template couldn't be deactivated. Check your connection and try again.",
     "noTemplatesCreatedYet": "No templates created yet",
     "failedToLoadTemplate": "Failed to load template",
     "failedToSaveTemplate": "Failed to save template"
