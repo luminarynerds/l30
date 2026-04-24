@@ -136,3 +136,4 @@ frontend/reports/
 docs/e2e-reports/
 frontend/playwright-report/
 frontend/test-results/
+TEST_ACCOUNTS.txt
