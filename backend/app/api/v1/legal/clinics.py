@@ -178,9 +178,22 @@ async def get_clinic_registration_info(
 @router.delete("/clinics/registrations/{registration_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def cancel_registration(
     registration_id: int,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    """Cancel a clinic registration."""
+    """Cancel a clinic registration. Requires ownership or staff role."""
+    from ....models.legal import LegalClinicRegistration
+    from ....models.user import UserRole
+
+    registration = await db.get(LegalClinicRegistration, registration_id)
+    if not registration:
+        raise HTTPException(status_code=404, detail="Registration not found")
+
+    is_owner = registration.patron_id is not None and registration.patron_id == current_user.id
+    is_staff = current_user.role in (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR)
+    if not is_owner and not is_staff:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to cancel this registration")
+
     await legal_service.cancel_clinic_registration(db, registration_id)
 
 
