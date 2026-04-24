@@ -96,8 +96,11 @@ export default function ProgramPlanningPage(): React.ReactElement {
     }
 
     e.preventDefault()
-    setActiveTab(TAB_KEYS[newIndex])
-    tabRefs.current[newIndex]?.focus()
+    const newKey = TAB_KEYS[newIndex]
+    if (newKey) {
+      setActiveTab(newKey)
+      tabRefs.current[newIndex]?.focus()
+    }
   }, [activeTab])
 
   const [categoryFilter, setCategoryFilter] = useState('')
@@ -262,7 +265,7 @@ function TemplateLibraryTab({
   })
 
   const deleteMutation = useMutation({
-    mutationFn: deleteTemplate,
+    mutationFn: (id: number) => deleteTemplate(id),
     onSuccess: () => {
       toast.success(t('toast.programPlanning.templateDeactivated'))
       queryClient.invalidateQueries({ queryKey: ['program-templates'] })
@@ -316,6 +319,7 @@ function TemplateLibraryTab({
       </div>
 
       {/* Templates Grid */}
+      <div aria-live="polite">
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600 dark:text-earth-200" />
@@ -343,6 +347,7 @@ function TemplateLibraryTab({
           ))}
         </div>
       )}
+      </div>
 
       {/* Create Template Modal */}
       {showCreateModal && (
@@ -624,10 +629,11 @@ function TemplateDetailModal({
             ) : (
               <form onSubmit={handleUseTemplate} className="space-y-3">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="use-template-program-id" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Program to apply this template to *
                   </label>
                   <input
+                    id="use-template-program-id"
                     type="number"
                     required
                     min={1}
@@ -638,10 +644,11 @@ function TemplateDetailModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="use-template-planning-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Planning Notes
                   </label>
                   <textarea
+                    id="use-template-planning-notes"
                     rows={2}
                     value={planningNotes}
                     onChange={e => setPlanningNotes(e.target.value)}
@@ -792,8 +799,9 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
           {/* Section 1: Basic Info (always visible) */}
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name *</label>
+              <label htmlFor="template-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name *</label>
               <input
+                id="template-name"
                 type="text"
                 required
                 value={formData.name}
@@ -803,8 +811,9 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Description</label>
+              <label htmlFor="template-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Description</label>
               <textarea
+                id="template-description"
                 rows={3}
                 value={formData.description}
                 onChange={e => setFormData(d => ({ ...d, description: e.target.value }))}
@@ -813,8 +822,9 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Category *</label>
+              <label htmlFor="template-category" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Category *</label>
               <select
+                id="template-category"
                 value={formData.category}
                 onChange={e => setFormData(d => ({ ...d, category: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
@@ -830,8 +840,9 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
           <FormSection title="Audience & Type" defaultOpen={true}>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Audience</label>
+                <label htmlFor="template-audience" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Audience</label>
                 <select
+                  id="template-audience"
                   value={formData.target_audience}
                   onChange={e => setFormData(d => ({ ...d, target_audience: e.target.value }))}
                   className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
@@ -842,8 +853,9 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Program Type</label>
+                <label htmlFor="template-program-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Program Type</label>
                 <select
+                  id="template-program-type"
                   value={formData.program_type}
                   onChange={e => setFormData(d => ({ ...d, program_type: e.target.value }))}
                   className="w-full px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
@@ -855,8 +867,9 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Duration (min)</label>
+              <label htmlFor="template-duration" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Duration (min)</label>
               <input
+                id="template-duration"
                 type="number"
                 min={15}
                 max={480}
@@ -871,8 +884,9 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
           <FormSection title="Capacity & Resources" defaultOpen={false}>
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Capacity</label>
+                <label htmlFor="template-capacity" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Capacity</label>
                 <input
+                  id="template-capacity"
                   type="number"
                   min={1}
                   value={formData.recommended_capacity}
@@ -882,7 +896,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Est. Budget ($)</label>
+                <label htmlFor="template-budget" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Est. Budget ($)</label>
                 <input
                   type="number"
                   min={0}
@@ -894,8 +908,9 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Volunteers</label>
+                <label htmlFor="template-volunteers" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Volunteers</label>
                 <input
+                  id="template-volunteers"
                   type="number"
                   min={0}
                   value={formData.volunteers_needed}
@@ -907,17 +922,19 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
 
             <div className="flex items-center gap-2">
               <input
+                id="template-registration-required"
                 type="checkbox"
                 checked={formData.registration_required}
                 onChange={e => setFormData(d => ({ ...d, registration_required: e.target.checked }))}
                 className="rounded border-earth-300 text-earth-600 dark:text-earth-200"
               />
-              <label className="text-sm text-lsc-dark dark:text-lsc-cream">Registration required</label>
+              <label htmlFor="template-registration-required" className="text-sm text-lsc-dark dark:text-lsc-cream">Registration required</label>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Marketing lead days</label>
+              <label htmlFor="template-marketing-lead-days" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Marketing lead days</label>
               <input
+                id="template-marketing-lead-days"
                 type="number"
                 min={0}
                 value={formData.marketing_lead_days}
@@ -1084,7 +1101,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
             Create a template from a successful past program. Budget, supplies, and marketing timeline will be copied.
           </p>
           <div ref={dropdownRef} className="relative">
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Program *</label>
+            <label htmlFor="copy-program-search" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Program *</label>
             {selectedProgram ? (
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
                 <div className="flex-1 min-w-0">
@@ -1108,6 +1125,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40 pointer-events-none" />
                   <input
+                    id="copy-program-search"
                     ref={searchInputRef}
                     type="text"
                     value={searchQuery}
@@ -1122,6 +1140,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
                 {showDropdown && (
                   <ul
                     role="listbox"
+                    aria-live="polite"
                     className="absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 shadow-lg z-10"
                   >
                     {searchResults.length === 0 ? (
@@ -1149,8 +1168,9 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
             )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Template Name *</label>
+            <label htmlFor="copy-template-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Template Name *</label>
             <input
+              id="copy-template-name"
               type="text"
               required
               value={templateName}
@@ -1236,10 +1256,11 @@ function ProgramPlansTab() {
       {/* Lookup Bar */}
       <form onSubmit={handleLookup} className="flex items-end gap-3 mb-6">
         <div className="flex-1 max-w-xs">
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+          <label htmlFor="plan-lookup-program" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
             Program ID
           </label>
           <input
+            id="plan-lookup-program"
             type="number"
             min={1}
             value={programIdInput}
@@ -1258,6 +1279,7 @@ function ProgramPlansTab() {
         </button>
       </form>
 
+      <div aria-live="polite">
       {/* Loading */}
       {isLoading && (
         <div className="flex justify-center py-12">
@@ -1284,6 +1306,7 @@ function ProgramPlansTab() {
           <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Enter a program ID to view its plan details.</p>
         </div>
       )}
+      </div>
 
       {/* Plan Data */}
       {plan && !isLoading && (
