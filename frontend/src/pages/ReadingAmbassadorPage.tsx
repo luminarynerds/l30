@@ -36,6 +36,13 @@ export default function ReadingAmbassadorPage() {
   const [filterStatus, setFilterStatus] = useState('')
   const [selectedCert, setSelectedCert] = useState<Certification | null>(null)
   const [showCertModal, setShowCertModal] = useState(false)
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [newCert, setNewCert] = useState({
+    user_id: '',
+    partner_id: '',
+    certification_level: 'bronze',
+    certification_name: 'Reading Ambassador - Bronze',
+  })
 
   useEffect(() => {
     fetchSchools()
@@ -125,6 +132,40 @@ export default function ReadingAmbassadorPage() {
     }
   }
 
+  const handleCreateCertification = async () => {
+    if (!newCert.user_id || !newCert.partner_id) {
+      toast.error('Please fill in all required fields')
+      return
+    }
+    try {
+      const response = await fetch(
+        `${API_BASE}/school-partnerships/ambassador-certifications`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: parseInt(newCert.user_id),
+            partner_id: parseInt(newCert.partner_id),
+            certification_level: newCert.certification_level,
+            certification_name: newCert.certification_name,
+          }),
+        }
+      )
+      if (response.ok) {
+        toast.success('Certification created successfully')
+        setShowCreateModal(false)
+        setNewCert({ user_id: '', partner_id: '', certification_level: 'bronze', certification_name: 'Reading Ambassador - Bronze' })
+        fetchCertifications()
+      } else {
+        const data = await response.json().catch(() => ({}))
+        toast.error(data.detail || 'Failed to create certification')
+      }
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error('Failed to create certification')
+    }
+  }
+
   const filteredCerts = certifications.filter((cert) => {
     return (
       (filterLevel === '' || cert.certification_level === filterLevel) &&
@@ -140,13 +181,21 @@ export default function ReadingAmbassadorPage() {
     <AdminShell title="Reading Ambassadors">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
-            Reading Ambassadors
-          </h1>
-          <p className="text-earth-600 dark:text-earth-300">
-            Certified teachers leading reading initiatives in schools
-          </p>
+        <div className="mb-8 flex justify-between items-start">
+          <div>
+            <h1 className="text-4xl font-bold text-earth-900 dark:text-earth-50 mb-4">
+              Reading Ambassadors
+            </h1>
+            <p className="text-earth-600 dark:text-earth-300">
+              Certified teachers leading reading initiatives in schools
+            </p>
+          </div>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 transition text-sm font-medium whitespace-nowrap"
+          >
+            + New Certification
+          </button>
         </div>
 
         {/* Stats */}
@@ -269,6 +318,7 @@ export default function ReadingAmbassadorPage() {
                       {cert.teacher_name}
                     </h3>
                     <p className="text-sm text-earth-600 dark:text-earth-300">{cert.school_name}</p>
+                    <p className="text-xs text-earth-500 dark:text-earth-400 italic">{cert.certification_name}</p>
                   </div>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold ${LEVEL_COLORS[cert.certification_level.toLowerCase()] || 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'}`}
@@ -420,6 +470,110 @@ export default function ReadingAmbassadorPage() {
                   className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition"
                 >
                   Download PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Create Certification Modal */}
+        {showCreateModal && (
+          <div
+            className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-cert-title"
+            onKeyDown={(e) => { if (e.key === 'Escape') setShowCreateModal(false) }}
+          >
+            <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full p-8 my-8">
+              <h2 id="create-cert-title" className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-6">
+                New Ambassador Certification
+              </h2>
+
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="create-user-id" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                    User ID
+                  </label>
+                  <input
+                    id="create-user-id"
+                    type="number"
+                    value={newCert.user_id}
+                    onChange={(e) => setNewCert({ ...newCert, user_id: e.target.value })}
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                    placeholder="Teacher's user ID"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="create-school" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                    School
+                  </label>
+                  <select
+                    id="create-school"
+                    value={newCert.partner_id}
+                    onChange={(e) => setNewCert({ ...newCert, partner_id: e.target.value })}
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                  >
+                    <option value="">-- Select School --</option>
+                    {schools.map((school) => (
+                      <option key={school.id} value={school.id}>
+                        {school.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="create-level" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                    Level
+                  </label>
+                  <select
+                    id="create-level"
+                    value={newCert.certification_level}
+                    onChange={(e) => {
+                      const level = e.target.value
+                      setNewCert({
+                        ...newCert,
+                        certification_level: level,
+                        certification_name: `Reading Ambassador - ${level.charAt(0).toUpperCase() + level.slice(1)}`,
+                      })
+                    }}
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                  >
+                    <option value="bronze">Bronze</option>
+                    <option value="silver">Silver</option>
+                    <option value="gold">Gold</option>
+                    <option value="platinum">Platinum</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="create-cert-name" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+                    Certification Name
+                  </label>
+                  <input
+                    id="create-cert-name"
+                    type="text"
+                    value={newCert.certification_name}
+                    onChange={(e) => setNewCert({ ...newCert, certification_name: e.target.value })}
+                    className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-4 mt-6">
+                <button
+                  onClick={() => setShowCreateModal(false)}
+                  className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-earth-900 dark:text-earth-50 rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateCertification}
+                  className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 transition"
+                >
+                  Create
                 </button>
               </div>
             </div>
