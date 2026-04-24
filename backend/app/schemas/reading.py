@@ -575,7 +575,7 @@ class ReadingAmbassadorCertificationCreate(BaseModel):
 
     user_id: int
     partner_id: int
-    certification_level: str = Field(..., pattern="^(level-1|level-2|level-3)$")
+    certification_level: str = Field(..., pattern="^(bronze|silver|gold|platinum)$")
     certification_name: str
 
 
@@ -595,6 +595,36 @@ class ReadingAmbassadorCertificationResponse(BaseModel):
     created_at: datetime | None = None
     class Config:
         from_attributes = True
+
+
+class ReadingAmbassadorCertificationUpdate(BaseModel):
+    """Schema for updating ambassador certification."""
+    certification_level: Optional[str] = Field(None, pattern="^(bronze|silver|gold|platinum)$")
+    certification_name: Optional[str] = None
+    is_active: Optional[bool] = None
+
+
+class ReadingAmbassadorCertificationListItem(BaseModel):
+    """Enriched certification for list views -- includes resolved names and computed status."""
+    id: int
+    teacher_name: str
+    school_name: str
+    certification_level: str
+    certification_name: str
+    certification_number: Optional[str]
+    date_earned: Optional[datetime]
+    expires_at: Optional[datetime]
+    required_modules_completed: int
+    total_modules_required: int
+    status: str  # "active", "expired", "pending"
+
+    class Config:
+        from_attributes = True
+
+
+class ReadingAmbassadorCertificationListResponse(BaseModel):
+    """Wrapper for list endpoint."""
+    certifications: List[ReadingAmbassadorCertificationListItem]
 
 
 class LibrarianConsultationSlotCreate(BaseModel):
