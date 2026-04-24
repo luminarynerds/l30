@@ -189,10 +189,11 @@ export default function ReadingAmbassadorPage() {
         <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label htmlFor="school-filter" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                 School
               </label>
               <select
+                id="school-filter"
                 value={selectedSchoolId}
                 onChange={(e) => setSelectedSchoolId(e.target.value)}
                 className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
@@ -206,10 +207,11 @@ export default function ReadingAmbassadorPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label htmlFor="level-filter" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                 Level
               </label>
               <select
+                id="level-filter"
                 value={filterLevel}
                 onChange={(e) => setFilterLevel(e.target.value)}
                 className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
@@ -223,10 +225,11 @@ export default function ReadingAmbassadorPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+              <label htmlFor="status-filter" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
                 Status
               </label>
               <select
+                id="status-filter"
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
                 className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-earth-100"
@@ -244,11 +247,11 @@ export default function ReadingAmbassadorPage() {
 
         {/* Certifications */}
         {loading ? (
-          <div className="text-center py-12 text-earth-600 dark:text-earth-300">
+          <div aria-live="polite" className="text-center py-12 text-earth-600 dark:text-earth-300">
             Loading certifications...
           </div>
         ) : filteredCerts.length === 0 ? (
-          <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+          <div aria-live="polite" className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
             <p className="text-earth-600 dark:text-earth-300">
               No reading ambassador certifications found.
             </p>
@@ -323,13 +326,15 @@ export default function ReadingAmbassadorPage() {
                       setSelectedCert(cert)
                       setShowCertModal(true)
                     }}
-                    className="flex-1 px-3 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition text-sm font-medium"
+                    aria-label={`View certificate for ${cert.teacher_name}`}
+                    className="flex-1 px-3 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 focus-visible:ring-2 focus-visible:ring-earth-500 focus-visible:ring-offset-2 transition text-sm font-medium"
                   >
                     View
                   </button>
                   <button
                     onClick={() => handleDownloadCertificate(cert.id)}
-                    className="flex-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition text-sm font-medium"
+                    aria-label={`Download certificate for ${cert.teacher_name}`}
+                    className="flex-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 transition text-sm font-medium"
                   >
                     Download
                   </button>
@@ -349,9 +354,15 @@ export default function ReadingAmbassadorPage() {
 
         {/* Certificate Detail Modal */}
         {showCertModal && selectedCert && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <div
+            className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cert-modal-title"
+            onKeyDown={(e) => { if (e.key === 'Escape') setShowCertModal(false) }}
+          >
             <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full p-8 my-8">
-              <h2 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
+              <h2 id="cert-modal-title" className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-8 text-center">
                 Reading Ambassador Certificate
               </h2>
 
