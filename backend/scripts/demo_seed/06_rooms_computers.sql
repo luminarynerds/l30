@@ -20,30 +20,30 @@ INSERT INTO rooms (id, name, description, branch_id, branch_name, room_type, cap
 VALUES
 (1, 'Study Room A', 'Small quiet study room for individual or paired work',
     1, 'Main Library', 'study_room'::roomtype, 2, '1st', '101',
-    ARRAY['whiteboard', 'power_outlets'], '{"projector": false, "screen": false}'::jsonb,
+    ARRAY['whiteboard', 'power_outlets'], '[{"id": "whiteboard", "name": "Whiteboard", "requires_staff": false}]'::jsonb,
     false, 120, 30, 14, 1, true, true, 60, false),
 
 (2, 'Study Room B', 'Medium study room with whiteboard and display',
     1, 'Main Library', 'study_room'::roomtype, 4, '1st', '102',
-    ARRAY['whiteboard', 'display_screen', 'power_outlets'], '{"projector": false, "screen": true}'::jsonb,
+    ARRAY['whiteboard', 'display_screen', 'power_outlets'], '[{"id": "screen", "name": "Display Screen", "requires_staff": false}]'::jsonb,
     false, 180, 30, 14, 1, true, true, 60, false),
 
 (3, 'Community Room', 'Large meeting room for community events and organization meetings',
     1, 'Main Library', 'meeting_room'::roomtype, 50, '1st', '110',
     ARRAY['projector', 'screen', 'podium', 'sound_system', 'kitchenette', 'power_outlets'],
-    '{"projector": true, "screen": true, "microphone": true, "laptop": true}'::jsonb,
+    '[{"id": "projector", "name": "Projector", "requires_staff": false},{"id": "microphone", "name": "Wireless Mic", "requires_staff": false},{"id": "laptop", "name": "Laptop", "requires_staff": true},{"id": "screen", "name": "Screen", "requires_staff": false}]'::jsonb,
     true, 240, 60, 30, 24, true, false, null, true),
 
 (4, 'Computer Lab', 'Public computer lab with 15 workstations',
     1, 'Main Library', 'computer_lab'::roomtype, 15, '1st', '115',
     ARRAY['computers', 'printer', 'scanner', 'power_outlets'],
-    '{"projector": true, "screen": true}'::jsonb,
+    '[{"id": "projector", "name": "Projector", "requires_staff": false},{"id": "screen", "name": "Screen", "requires_staff": false}]'::jsonb,
     true, 120, 30, 14, 2, true, false, null, false),
 
 (5, 'Story Corner', 'Flexible event space for storytimes, author visits, and programs',
     1, 'Main Library', 'event_space'::roomtype, 30, '1st', '120',
     ARRAY['projector', 'screen', 'sound_system', 'children_furniture', 'craft_supplies', 'power_outlets'],
-    '{"projector": true, "screen": true, "microphone": true}'::jsonb,
+    '[{"id": "projector", "name": "Projector", "requires_staff": false},{"id": "microphone", "name": "Wireless Mic", "requires_staff": false},{"id": "screen", "name": "Screen", "requires_staff": false}]'::jsonb,
     true, 180, 30, 30, 24, true, false, null, false);
 
 -- ============================================================
