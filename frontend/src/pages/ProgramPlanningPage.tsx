@@ -86,7 +86,7 @@ export default function ProgramPlanningPage(): React.ReactElement {
             </h1>
           </div>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-            Plan programs in half the time. Copy past successes, manage budgets, track supplies, and compare results.
+            Your program planning toolkit. Reuse what worked, track what you need, and see what made a difference.
           </p>
         </div>
 
@@ -259,7 +259,7 @@ function TemplateLibraryTab({
       {/* Templates Grid */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-earth-600 dark:text-earth-200" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600 dark:text-earth-200" />
         </div>
       ) : filteredTemplates.length === 0 ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
@@ -694,7 +694,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
               disabled={createMutation.isPending}
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-earth-600 text-white hover:bg-earth-700 disabled:opacity-50"
             >
-              {createMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+              {createMutation.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Create Template
             </button>
           </div>
@@ -772,7 +772,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
               disabled={copyMutation.isPending}
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-earth-600 text-white hover:bg-earth-700 disabled:opacity-50"
             >
-              {copyMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+              {copyMutation.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               <Copy className="w-4 h-4" />
               Create Template
             </button>
@@ -814,7 +814,7 @@ function MarketingRemindersTab() {
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-earth-600 dark:text-earth-200" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600 dark:text-earth-200" />
         </div>
       ) : !reminders?.length ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
@@ -912,7 +912,7 @@ function SuccessMetricsTab() {
       {/* Comparison Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-earth-600 dark:text-earth-200" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600 dark:text-earth-200" />
         </div>
       ) : !metricsData?.programs.length ? (
         <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">

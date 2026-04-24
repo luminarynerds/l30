@@ -18,6 +18,7 @@ export default function LearnRoutes(): React.ReactElement {
     <Routes>
       <Route index element={<LearnPage />} />
       <Route path="catalog" element={<LearnCatalogPage />} />
+      <Route path="course" element={<LearnCatalogPage />} />
       <Route path="course/:id" element={<CourseDetailPage />} />
       <Route path="course/:id/lesson/:lessonId" element={<LessonViewerPage />} />
       <Route path="achievements" element={<AchievementsPage />} />
