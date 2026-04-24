@@ -648,7 +648,7 @@ class ReadingAmbassadorCertification(Base):
     )
 
     # Certification details
-    certification_level = Column(String(50), nullable=False)  # "level-1", "level-2", "level-3"
+    certification_level = Column(String(50), nullable=False)  # "bronze", "silver", "gold", "platinum"
     certification_name = Column(String(200), nullable=False)  # e.g., "Reading Champion", "Literacy Leader"
     certification_number = Column(String(50), unique=True, nullable=True, index=True)
 
