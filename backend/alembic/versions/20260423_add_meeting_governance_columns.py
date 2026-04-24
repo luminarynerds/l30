@@ -1,6 +1,6 @@
 """add meeting governance columns
 
-Revision ID: b2c3d4e5f6g7h8
+Revision ID: e4f5g6h7i8j9
 Revises: a1b2c3d4e5f6
 Create Date: 2026-04-23 12:00:00.000000+00:00
 """
@@ -8,8 +8,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB
 
-revision = "b2c3d4e5f6g7h8"
-down_revision = "a1b2c3d4e5f6"
+revision = "e4f5g6h7i8j9"
+down_revision = "d3e4f5g6h7i8"
 branch_labels = None
 depends_on = None
 

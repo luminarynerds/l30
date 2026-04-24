@@ -1,6 +1,6 @@
 """add unique constraints for vote cast and attendance
 
-Revision ID: a1b2c3d4e5f6
+Revision ID: d3e4f5g6h7i8
 Revises: 569a36f34969
 Create Date: 2026-04-23 11:10:00.000000+00:00
 
@@ -8,7 +8,7 @@ Create Date: 2026-04-23 11:10:00.000000+00:00
 from alembic import op
 
 # revision identifiers, used by Alembic
-revision = "a1b2c3d4e5f6"
+revision = "d3e4f5g6h7i8"
 down_revision = "569a36f34969"
 branch_labels = None
 depends_on = None
