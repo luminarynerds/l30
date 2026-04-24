@@ -6,13 +6,16 @@ import { API_BASE } from '@/api/types'
 import { AdminShell } from '../components/shells/AdminShell'
 
 interface Certification {
-  id: string
-  teacherName: string
-  level: string
-  dateEarned: string
-  expiresAt: string
-  certificationNumber: string
-  schoolName: string
+  id: number
+  teacher_name: string
+  school_name: string
+  certification_level: string
+  certification_name: string
+  certification_number: string | null
+  date_earned: string | null
+  expires_at: string | null
+  required_modules_completed: number
+  total_modules_required: number
   status: 'active' | 'expired' | 'pending'
 }
 
@@ -81,7 +84,7 @@ export default function ReadingAmbassadorPage() {
     }
   }
 
-  const handleDownloadCertificate = async (certId: string) => {
+  const handleDownloadCertificate = async (certId: number) => {
     try {
       const response = await fetch(
         `${API_BASE}/school-partnerships/ambassador-certifications/${certId}/download`
@@ -104,14 +107,32 @@ export default function ReadingAmbassadorPage() {
     }
   }
 
+  const handleRenew = async (certId: number) => {
+    try {
+      const response = await fetch(
+        `${API_BASE}/school-partnerships/ambassador-certifications/${certId}/renew`,
+        { method: 'POST' }
+      )
+      if (response.ok) {
+        toast.success('Certification renewed successfully')
+        fetchCertifications()
+      } else {
+        toast.error('Failed to renew certification')
+      }
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error('Failed to renew certification')
+    }
+  }
+
   const filteredCerts = certifications.filter((cert) => {
     return (
-      (filterLevel === '' || cert.level.toLowerCase() === filterLevel.toLowerCase()) &&
+      (filterLevel === '' || cert.certification_level === filterLevel) &&
       (filterStatus === '' || cert.status === filterStatus)
     )
   })
 
-  const levels = [...new Set(certifications.map((c) => c.level))]
+  const levels = [...new Set(certifications.map((c) => c.certification_level))]
   const statuses = [...new Set(certifications.map((c) => c.status))]
 
   return (
@@ -242,14 +263,14 @@ export default function ReadingAmbassadorPage() {
                 <div className="flex justify-between items-start mb-4">
                   <div>
                     <h3 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-1">
-                      {cert.teacherName}
+                      {cert.teacher_name}
                     </h3>
-                    <p className="text-sm text-earth-600 dark:text-earth-300">{cert.schoolName}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{cert.school_name}</p>
                   </div>
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-semibold ${LEVEL_COLORS[cert.level.toLowerCase()] || 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'}`}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold ${LEVEL_COLORS[cert.certification_level.toLowerCase()] || 'bg-earth-100 dark:bg-earth-700 text-earth-900 dark:text-earth-50'}`}
                   >
-                    {cert.level}
+                    {cert.certification_level}
                   </span>
                 </div>
 
@@ -257,21 +278,29 @@ export default function ReadingAmbassadorPage() {
                   <div className="flex justify-between text-sm">
                     <span className="text-earth-600 dark:text-earth-300">Earned:</span>
                     <span className="font-semibold text-earth-900 dark:text-earth-50">
-                      {new Date(cert.dateEarned).toLocaleDateString()}
+                      {cert.date_earned ? new Date(cert.date_earned).toLocaleDateString() : 'N/A'}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-earth-600 dark:text-earth-300">Expires:</span>
                     <span className="font-semibold text-earth-900 dark:text-earth-50">
-                      {new Date(cert.expiresAt).toLocaleDateString()}
+                      {cert.expires_at ? new Date(cert.expires_at).toLocaleDateString() : 'N/A'}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-earth-600 dark:text-earth-300">Cert #:</span>
                     <span className="font-mono text-xs text-earth-900 dark:text-earth-50">
-                      {cert.certificationNumber}
+                      {cert.certification_number}
                     </span>
                   </div>
+                  {cert.total_modules_required > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-earth-600 dark:text-earth-300">Training:</span>
+                      <span className="font-semibold text-earth-900 dark:text-earth-50">
+                        {cert.required_modules_completed}/{cert.total_modules_required} modules
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mb-4">
@@ -304,6 +333,14 @@ export default function ReadingAmbassadorPage() {
                   >
                     Download
                   </button>
+                  {cert.status === 'expired' && (
+                    <button
+                      onClick={() => handleRenew(cert.id)}
+                      className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 transition text-sm font-medium"
+                    >
+                      Renew
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -322,14 +359,14 @@ export default function ReadingAmbassadorPage() {
                 <div>
                   <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">This certifies that</p>
                   <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">
-                    {selectedCert.teacherName}
+                    {selectedCert.teacher_name}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-earth-600 dark:text-earth-300 mb-2">has achieved the status of</p>
                   <p className="text-2xl font-bold text-earth-900 dark:text-earth-50 uppercase">
-                    {selectedCert.level} Reading Ambassador
+                    {selectedCert.certification_level} Reading Ambassador
                   </p>
                 </div>
 
@@ -338,21 +375,21 @@ export default function ReadingAmbassadorPage() {
                     for exceptional service to reading programs
                   </p>
                   <p className="text-sm text-earth-700 dark:text-earth-300">
-                    at {selectedCert.schoolName}
+                    at {selectedCert.school_name}
                   </p>
                 </div>
 
                 <div className="border-t-2 border-earth-300 dark:border-earth-500 pt-6">
                   <p className="text-sm text-earth-600 dark:text-earth-300">Date Earned</p>
                   <p className="text-lg font-semibold text-earth-900 dark:text-earth-50">
-                    {new Date(selectedCert.dateEarned).toLocaleDateString()}
+                    {selectedCert.date_earned ? new Date(selectedCert.date_earned).toLocaleDateString() : 'N/A'}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-xs text-earth-600 dark:text-earth-300">Certificate Number</p>
                   <p className="text-sm font-mono text-earth-900 dark:text-earth-50">
-                    {selectedCert.certificationNumber}
+                    {selectedCert.certification_number}
                   </p>
                 </div>
               </div>
