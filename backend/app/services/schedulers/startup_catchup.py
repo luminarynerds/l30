@@ -25,6 +25,7 @@ DAILY_JOBS_TO_CATCHUP = {
     "daily_operational_alerts": None,
     "database_subscription_status_update": None,
     "certificate_expiration_check": None,
+    "daily_fine_calculation": None,
 }
 
 CATCHUP_GRACE_HOURS = 26  # Alert if not run in 26 hours (24h + 2h buffer)
