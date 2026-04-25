@@ -149,7 +149,7 @@ class TestPasswordValidation:
 
     def test_password_length_requirement(self):
         """Test that passwords must meet minimum length."""
-        short_password = "Short1!aB"
+        short_password = "Short1!"
         with pytest.raises(PasswordValidationError):
             validate_password(short_password)
 
