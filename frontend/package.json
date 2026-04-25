@@ -103,7 +103,7 @@
     "linkinator": "^7.5.3",
     "msw": "^2.12.13",
     "openapi-typescript": "^7.13.0",
-    "postcss": "^8.4.33",
+    "postcss": "^8.5.10",
     "rollup-plugin-visualizer": "^6.0.5",
     "sharp": "^0.34.5",
     "storybook": "^8.6.17",
