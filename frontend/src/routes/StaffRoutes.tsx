@@ -72,6 +72,7 @@ const EndOfDayPage = lazyWithRetry(() => import('../pages/EndOfDayPage'), 'staff
 const StaffAudiobookReviewPage = lazy(() => import('../pages/StaffAudiobookReviewPage'))
 const StaffBookChallengesPage = lazy(() => import('../pages/StaffBookChallengesPage'))
 const EndOfShiftPage = lazy(() => import('../pages/staff/EndOfShiftPage'))
+const StaffFoundItemsPage = lazy(() => import("../pages/staff/StaffFoundItemsPage"))
 const StaffPositivityHubPage = lazy(() => import('../pages/StaffPositivityHubPage'))
 const AttendanceTrackingPage = lazy(() => import('../pages/AttendanceTrackingPage'))
 const InterlibraryLoanPage = lazy(() => import('../pages/InterlibraryLoanPage'))
@@ -83,6 +84,7 @@ const StaffWeedingPage = lazy(() => import('../pages/StaffWeedingPage'))
 const StaffProcessingQueuePage = lazy(() => import("../pages/StaffProcessingQueuePage"))
 const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementPage"))
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
+const StaffShelfReadingPage = lazy(() => import('../pages/staff/StaffShelfReadingPage'))
 const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
 const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagementPage'))
 const StaffReferenceChatPage = lazy(() => import('../pages/StaffReferenceChatPage'))
@@ -185,6 +187,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="acquisition" element={<RequireFeature feature="acquisition_enabled"><Auth><StaffAcquisitionPage /></Auth></RequireFeature>} />
       <Route path="acquisitions" element={<Navigate to="/staff/acquisition" replace />} />
       <Route path="inventory" element={<Auth><StaffInventoryPage /></Auth>} />
+      <Route path="shelf-reading" element={<Auth><StaffShelfReadingPage /></Auth>} />
       <Route path="reports" element={<Auth><CirculationReportsPage /></Auth>} />
       <Route path="analytics" element={<Auth><StaffAnalyticsPage /></Auth>} />
       <Route path="reading-review" element={<RequireFeature feature="gamification_enabled"><Auth><ReadingLogsReviewPage /></Auth></RequireFeature>} />
@@ -251,6 +254,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="audiobooks/review" element={<Auth><StaffAudiobookReviewPage /></Auth>} />
       <Route path="book-challenges" element={<RequireFeature feature="banned_books_tracking_enabled"><Auth><StaffBookChallengesPage /></Auth></RequireFeature>} />
       <Route path="end-of-shift" element={<Auth><EndOfShiftPage /></Auth>} />
+      <Route path="found-items" element={<Auth><StaffFoundItemsPage /></Auth>} />
       <Route path="positivity" element={<RequireFeature feature="staff_wellness_enabled"><Auth><StaffPositivityHubPage /></Auth></RequireFeature>} />
       <Route path="events" element={<RequireFeature feature="events_enabled"><Auth><EventManagementPage /></Auth></RequireFeature>} />
       <Route path="attendance" element={<RequireFeature feature="events_enabled"><Auth><AttendanceTrackingPage /></Auth></RequireFeature>} />

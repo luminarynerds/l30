@@ -18,6 +18,7 @@ import {
   Library,
   TrendingUp,
 } from 'lucide-react';
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { getStaffBios, type StaffBio } from '@/api/community-api'
@@ -273,6 +274,14 @@ export default function AboutPage(): React.ReactElement {
             </div>
           </div>
           <p className="text-xs text-earth-500 dark:text-earth-400 text-center mt-3">Updated daily</p>
+          <div className="text-center mt-2">
+            <Link
+              to="/about/stats"
+              className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange-light transition-colors"
+            >
+              See all library stats <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
       </section>
 

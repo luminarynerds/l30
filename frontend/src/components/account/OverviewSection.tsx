@@ -22,6 +22,7 @@ import {
   BarChart3,
   HelpCircle,
   IdCard,
+  Award,
 } from 'lucide-react'
 import { Checkout, Hold, FinesSummary } from '../../api/api'
 import {
@@ -288,6 +289,21 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         <div className="flex-1">
           <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">My Reading Insights</h4>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('components.account.overviewSection.discoverTrendsAndPatternsIn')}</p>
+        </div>
+        <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
+      </a>
+
+      {/* Reading Certificates Link */}
+      <a
+        href="/reading/certificates"
+        className="flex items-center gap-4 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 rounded-xl p-4 border border-lsc-orange/20 hover:border-lsc-orange/40 transition-colors group"
+      >
+        <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
+          <Award className="w-5 h-5 text-lsc-orange" />
+        </div>
+        <div className="flex-1">
+          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">Reading Certificates</h4>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">View certificates earned from reading programs</p>
         </div>
         <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 group-hover:text-lsc-orange transition-colors" />
       </a>
