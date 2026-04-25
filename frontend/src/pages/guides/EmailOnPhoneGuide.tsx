@@ -367,11 +367,9 @@ Explore Settings to customize!`,
     ],
   },
   {
-    id: 'tips-tricks',
-    title: 'Helpful Tips & Tricks',
-    content: `Now that you're set up, here are some useful features:
-
-Using Multiple Email Accounts:
+    id: 'multiple-accounts',
+    title: 'Managing Multiple Accounts',
+    content: `You can check more than one email account on the same phone:
 
 iPhone:
 • You can add multiple accounts
@@ -384,7 +382,16 @@ Android:
 • Switch between them in the app
 • Gmail app shows all at once
 
-Organizing Emails:
+To add another account, follow the same steps you used to set up your first one.`,
+    tips: [
+      'Multiple accounts are very useful',
+      'Each account keeps its own inbox',
+    ],
+  },
+  {
+    id: 'organizing-email',
+    title: 'Organizing Your Email',
+    content: `Keep your inbox tidy with labels, folders, and search:
 
 Labels (Gmail):
 • Create folders for important emails
@@ -408,7 +415,20 @@ Android:
 • Type keywords
 • Find emails by sender, subject, date
 
-Security Tips:
+Backup:
+• Your email is saved in the cloud
+• Even if you lose your phone, your email is safe
+• When you get a new phone, just add your account again
+• All your emails will appear`,
+    tips: [
+      'Create labels/folders to stay organized',
+      'Search is powerful - use it to find old emails fast',
+    ],
+  },
+  {
+    id: 'staying-secure',
+    title: 'Staying Secure',
+    content: `A few safety habits to protect your email:
 
 ✓ Never reply to suspicious emails asking for passwords
 ✓ Don't open attachments from people you don't know
@@ -416,39 +436,21 @@ Security Tips:
 ✓ Never share your password
 ✓ Log out on shared devices
 
-Backup:
-
-• Your email is saved in the cloud
-• Even if you lose your phone, your email is safe
-• When you get a new phone, just add your account again
-• All your emails will appear`,
+If You Get a Suspicious Email:
+• Don't click any links
+• Don't download any attachments
+• Mark it as spam or junk
+• Delete it
+• If unsure, ask library staff`,
     tips: [
-      'Multiple accounts are very useful',
-      'Create labels/folders to stay organized',
-      'Search is powerful - use it!',
       'Be cautious with suspicious emails',
+      'When in doubt, do not click - ask someone first',
     ],
   },
   {
-    id: 'troubleshooting',
-    title: 'Troubleshooting Common Issues',
-    content: `Problems and solutions:
-
-Emails Won't Download:
-
-iPhone/Android:
-1. Check internet connection (WiFi or data)
-2. Force-close the app (swipe away)
-3. Open app again
-4. Wait a few seconds for emails to load
-5. If still not working, restart your phone
-
-Stuck on "Loading":
-1. Close the app completely
-2. Wait 10 seconds
-3. Open again
-4. Try refreshing/pulling down
-5. Check internet connection
+    id: 'troubleshooting-login',
+    title: 'Fixing Login Problems',
+    content: `If you can't log in or your app keeps crashing:
 
 Password Wrong Error:
 
@@ -473,31 +475,53 @@ Android:
 • Restart phone
 • Clear app cache (Settings → Apps)
 
-Not Getting Notifications:
+Still Stuck?
+• Ask library staff - we can help with this
+• Come in and we'll set it up together
+• Or call for phone support`,
+    tips: [
+      'Passwords expire sometimes - reset if needed',
+      'Restarting phone fixes most issues',
+      'Library staff can help in person',
+    ],
+  },
+  {
+    id: 'troubleshooting-sync',
+    title: 'Fixing Sync and Notification Issues',
+    content: `If emails won't load or you're not getting notifications:
 
+Emails Won't Download:
+
+iPhone/Android:
+1. Check internet connection (WiFi or data)
+2. Force-close the app (swipe away)
+3. Open app again
+4. Wait a few seconds for emails to load
+5. If still not working, restart your phone
+
+Stuck on "Loading":
+1. Close the app completely
+2. Wait 10 seconds
+3. Open again
+4. Try refreshing/pulling down
+5. Check internet connection
+
+Not Getting Notifications:
 • Check notifications are ON in settings
 • Check notifications aren't muted
 • Restart phone
 • Delete and reinstall app
 
 Sending Emails Not Working:
-
 1. Check internet is on
 2. Tap "Send" again
 3. Check email password is correct
 4. Delete and reinstall app
-5. Try on library computer to test
-
-Still Stuck?
-
-• Ask library staff - we can help with this.
-• Come in and we'll set it up together
-• Or call for phone support`,
+5. Try on library computer to test`,
     tips: [
       'Internet connection is required for email',
-      'Passwords expire sometimes - reset if needed',
-      'Restarting phone fixes most issues',
-      'Library staff can help in person',
+      'Restarting the phone fixes most sync issues',
+      'Library WiFi works great for troubleshooting',
     ],
   },
   {

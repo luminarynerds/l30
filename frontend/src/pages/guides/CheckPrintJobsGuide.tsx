@@ -117,13 +117,11 @@ What If It's Still Printing?
     ],
   },
   {
-    id: 'troubleshooting',
-    title: 'My Print Job Didn\'t Print - Help!',
-    content: `If your status shows FAILED or you don't see your job:
+    id: 'troubleshooting-failed',
+    title: 'Problem: Job Shows FAILED',
+    content: `If your status shows FAILED or your job doesn't appear:
 
-Common Problems & Solutions:
-
-Problem 1: Status Shows "FAILED"
+Status Shows "FAILED":
 What happened:
 • Printer ran out of paper
 • Printer ran out of ink
@@ -137,7 +135,7 @@ Solution:
 4. Job gets sent back to the printer
 5. It will print now that problem is fixed
 
-Problem 2: Job Doesn't Appear in Account
+Job Doesn't Appear in Account:
 What happened:
 • Job may still be processing (takes a minute)
 • Job may have gone to wrong printer
@@ -150,9 +148,18 @@ Solution:
    • Your name
    • Library card number
    • Time you sent the job
-4. Staff can see all recent jobs in the system
+4. Staff can see all recent jobs in the system`,
+    tips: [
+      'FAILED just means retry - not a big deal',
+      'Printer problems are usually fixed within minutes',
+      'Staff can see all recent jobs in the system',
+    ],
+  },
+  {
+    id: 'troubleshooting-wrong',
+    title: 'Problem: Job Printed Wrong',
+    content: `If your job printed but the documents are missing or wrong:
 
-Problem 3: Job Printed but Documents Missing
 What happened:
 • You picked up wrong job (similar name?)
 • Documents already discarded (kept 30 days)
@@ -163,9 +170,17 @@ Solution:
 2. Staff will check their lost & found
 3. Describe what the job was (how many pages, what topic)
 4. They may find it or be able to reprint
-5. If over 30 days old, it has been removed for privacy
+5. If over 30 days old, it has been removed for privacy`,
+    tips: [
+      'Staff have seen every issue - never embarrassing to ask',
+      'Preview your document before sending 10-page jobs',
+    ],
+  },
+  {
+    id: 'troubleshooting-cost',
+    title: 'Problem: Cost Was Higher Than Expected',
+    content: `If your print job cost more than you expected:
 
-Problem 4: Cost Was Higher Than Expected
 What happened:
 • Color pages cost more than B&W
 • Large file used more pages
@@ -178,19 +193,14 @@ Solution:
 4. For future: preview your document before printing
 5. Ask staff about volume discounts if regular user`,
     tips: [
-      'FAILED just means retry - not a big deal',
-      'Printer problems are usually fixed within minutes',
-      'Staff have seen every issue - never embarrassing to ask',
-      'Preview your document before sending 10-page jobs.',
       'If unsure about cost, ask staff BEFORE printing',
+      'B&W is usually $0.10/page - color costs more',
     ],
   },
   {
-    id: 'prevent-problems',
-    title: 'Tips to Prevent Printing Problems',
-    content: `Here's how to make sure your print jobs succeed:
-
-Before You Print:
+    id: 'before-you-print',
+    title: 'Before You Print',
+    content: `A few checks before you hit "Print" can save time and money:
 
 1. Preview Your Document
    • Open the file you want to print
@@ -227,9 +237,17 @@ Before You Print:
    • PDFs print best (most reliable)
    • Word documents (.docx) usually fine
    • Google Docs might print differently than expected
-   • Images may come out different sizes
-
-On the Computer at Library:
+   • Images may come out different sizes`,
+    tips: [
+      'Preview = fewer problems and happier printing',
+      'Ask questions BEFORE printing if worried about cost',
+      'Staff can help you preview if unsure how',
+    ],
+  },
+  {
+    id: 'while-printing',
+    title: 'While Printing',
+    content: `What to do at the library computer when you're ready to print:
 
 1. Look at "Print Preview"
    • On Windows: Ctrl+P usually shows preview
@@ -247,9 +265,16 @@ On the Computer at Library:
    • Look for a message: "Print job sent"
    • Or on library computer: "Document printing"
    • Don't close the dialog right away
-   • Wait for the job to process
-
-After You Print:
+   • Wait for the job to process`,
+    tips: [
+      'Double-check the printer name before clicking Print',
+      'Most printing issues are fixed before you leave',
+    ],
+  },
+  {
+    id: 'after-printing',
+    title: 'After Printing',
+    content: `Once you've sent the job, here's what to do:
 
 1. Check Your Account Immediately
    • Log into library account right away
@@ -267,10 +292,8 @@ After You Print:
    • Documents are kept for about 30 days
    • Going right away ensures you get correct job`,
     tips: [
-      'Preview = fewer problems and happier printing',
-      'Most printing issues are fixed before you leave',
-      'Staff can help you preview if unsure how',
-      'Ask questions BEFORE printing if worried about cost',
+      'Check status right away so you know if something failed',
+      'Documents are kept for about 30 days',
     ],
   },
   {
