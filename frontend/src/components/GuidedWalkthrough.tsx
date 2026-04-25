@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, HelpCircle, Phone, AlertCircle, CheckCircle, Printer } from 'lucide-react'
 import EscalationModal from './EscalationModal'
 import RelatedGuides from './RelatedGuides'
@@ -33,6 +34,9 @@ export default function GuidedWalkthrough({
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set())
   const [_showEscalation, _setShowEscalation] = useState(false)
   const [needsHelp, setNeedsHelp] = useState(false)
+  const [isComplete, setIsComplete] = useState(false)
+
+  const navigate = useNavigate()
 
   const currentStep = steps[currentStepIndex]!
   const progress = ((currentStepIndex + 1) / steps.length) * 100
@@ -44,6 +48,7 @@ export default function GuidedWalkthrough({
     setCompletedSteps(newCompleted)
 
     if (isLastStep) {
+      setIsComplete(true)
       onComplete?.()
     } else {
       setCurrentStepIndex(currentStepIndex + 1)
@@ -66,6 +71,37 @@ export default function GuidedWalkthrough({
     setCurrentStepIndex(0)
     setCompletedSteps(new Set())
     setNeedsHelp(false)
+    setIsComplete(false)
+  }
+
+  if (isComplete) {
+    return (
+      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+        <div className="max-w-3xl mx-auto px-4 py-12">
+          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-xl p-8 text-center">
+            <h2 className="text-xl font-semibold text-green-800 dark:text-green-200 mb-2">Guide Complete</h2>
+            <p className="text-sm text-green-700 dark:text-green-300 mb-6">You've finished all the steps.</p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button onClick={() => { setIsComplete(false); setCurrentStepIndex(0); setCompletedSteps(new Set()) }} className="px-4 py-2 text-sm font-medium rounded-lg border border-green-300 dark:border-green-600 text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800/30 motion-safe:transition-colors">
+                Start Over
+              </button>
+              <a href="/help" className="px-4 py-2 text-sm font-medium rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 motion-safe:transition-colors">
+                Back to Help Center
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-8">
+            <GuideFeedback
+              guideId={guideId}
+              guideTitle={title}
+              onSubmitFeedback={() => {}}
+            />
+            <RelatedGuides currentGuideId={guideId} />
+          </div>
+        </div>
+      </div>
+    )
   }
 
   if (needsHelp) {
@@ -108,7 +144,7 @@ export default function GuidedWalkthrough({
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <button
-              onClick={() => window.history.back()}
+              onClick={() => navigate(-1)}
               className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -198,7 +234,7 @@ export default function GuidedWalkthrough({
               <ul className="space-y-2">
                 {currentStep.tips.map((tip, index) => (
                   <li key={index} className="text-sm text-lsc-dark dark:text-lsc-cream flex gap-2">
-                    <span className="text-lsc-orange">•</span>
+                    <span className="text-lsc-orange">&bull;</span>
                     <span>{tip}</span>
                   </li>
                 ))}
@@ -223,7 +259,7 @@ export default function GuidedWalkthrough({
           {currentStep.hasCheckpoint && (
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900/50 rounded-xl p-4 mb-6">
               <p className="text-sm text-green-800 dark:text-green-200">
-                ✓ This step is complete. Ready to move forward?
+                When you finish this step, click Next Step to continue.
               </p>
             </div>
           )}
@@ -276,7 +312,7 @@ export default function GuidedWalkthrough({
           </button>
         </div>
 
-        {/* Feedback & Related Guides - Only show on completion */}
+        {/* Feedback & Related Guides - Only show on last step */}
         {currentStepIndex === steps.length - 1 && (
           <div className="print:hidden">
             <GuideFeedback
@@ -298,9 +334,6 @@ export default function GuidedWalkthrough({
           body {
             background: white;
             color: black;
-          }
-          .print:hidden {
-            display: none !important;
           }
           h1, h2, h3 {
             break-after: avoid;

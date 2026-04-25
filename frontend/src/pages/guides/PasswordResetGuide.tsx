@@ -46,9 +46,9 @@ Which one did you forget?`,
     ],
   },
   {
-    id: 'email-password-gmail',
+    id: 'gmail-start-reset',
     title: t('passwordResetGuide.resetGmailPasswordMostCommon'),
-    content: `Let's reset your Gmail password step by step:
+    content: `Let's reset your Gmail password. First, start the process:
 
 Step 1: Go to Gmail Login
 1. Open your browser
@@ -65,10 +65,16 @@ Step 3: Enter Your Last Password
 1. Gmail asks: "Enter the last password you remember"
 2. If you remember ANY old password, enter it
 3. If you can't remember any, click "Can't remember password"
-4. Click "Next"
-
-Step 4: Verify It's Really You
-Google will ask you to prove it's your account. You'll get ONE of these options:
+4. Click "Next"`,
+    tips: [
+      'Have your email address ready before starting',
+      'Any old password you remember helps - even a guess',
+    ],
+  },
+  {
+    id: 'gmail-verify-identity',
+    title: 'Gmail: Verify Your Identity',
+    content: `Google will ask you to prove it's your account. You'll get ONE of these options:
 
 A) Text Message (Best option!)
    • Select "Send code to your phone"
@@ -88,29 +94,37 @@ C) Security Questions
    • Answer questions about yourself
    • Click "Next"
 
-Step 5: Create New Password
-1. Google shows a "Create new password" screen
-2. In the first box: Type a NEW password (not your old one!)
-3. In the second box: Type the same password again
-4. Your new password should have:
+Use whichever option Google shows you. If one method doesn't work, click "Try another way" for more options.`,
+    tips: [
+      'Using your phone number is fastest (text verification)',
+      'Check your spam folder if you chose recovery email',
+      'If nothing works, see the "Recovery Didn\'t Work" step later',
+    ],
+    troubleshooting: `If you don't get a text or email: 1) Check your spam folder, 2) Try a different recovery method (phone vs email), 3) Ask library staff for help, 4) Try again tomorrow if accounts are locked`,
+  },
+  {
+    id: 'gmail-new-password',
+    title: 'Gmail: Create Your New Password',
+    content: `Once verified, Google shows a "Create new password" screen:
+
+1. In the first box: Type a NEW password (not your old one!)
+2. In the second box: Type the same password again
+3. Your new password should have:
    - At least 8 letters
    - Mix of uppercase and lowercase
    - At least one number
    - At least one special character (!@#$%^&*)
    Example: MyNewPassword123!
 
-Step 6: Confirm
-1. Click "Change password"
-2. You'll see "Password updated"
-3. Your password is now reset!
-4. You can now log in with your new password`,
+4. Click "Change password"
+5. You'll see "Password updated"
+6. Your password is now reset!
+7. You can now log in with your new password`,
     tips: [
-      'Using your phone number is fastest (text verification)',
       'Save your new password somewhere safe',
       'You might need to log back into other apps with new password',
       'Write it down until you memorize it',
     ],
-    troubleshooting: `If you don't get a text or email: 1) Check your spam folder, 2) Try a different recovery method (phone vs email), 3) Ask library staff for help, 4) Try again tomorrow if accounts are locked`,
     hasCheckpoint: true,
   },
   {
