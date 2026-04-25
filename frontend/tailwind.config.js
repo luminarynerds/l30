@@ -180,7 +180,7 @@ export default {
         },
         'slide-down': {
           '0%': { transform: 'translateY(0)', opacity: '1' },
-          '100%': { transform: 'translateY(100)', opacity: '0' },
+          '100%': { transform: 'translateY(100%)', opacity: '0' },
         },
         'backdrop-fade': {
           '0%': { opacity: '0' },
@@ -199,20 +199,8 @@ export default {
           '100%': { transform: 'scale(1)', opacity: '1' },
         },
         'hero-fade-up': {
-          '0%': { transform: 'translateY(12px)', opacity: '0' },
+          '0%': { transform: 'translateY(16px)', opacity: '0' },
           '100%': { transform: 'translateY(0)', opacity: '1' },
-        },
-        'scroll-fade-up': {
-          '0%': { transform: 'translateY(20px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
-        },
-        'hero-shimmer': {
-          '0%, 100%': { opacity: 1 },
-          '50%': { opacity: 0.7 },
-        },
-        'float': {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-6px)' },
         },
       },
       animation: {
@@ -227,9 +215,6 @@ export default {
         'hero-fade-up-1': 'hero-fade-up 0.6s ease-out 0.2s both',
         'hero-fade-up-2': 'hero-fade-up 0.6s ease-out 0.4s both',
         'hero-fade-up-3': 'hero-fade-up 0.6s ease-out 0.6s both',
-        'hero-shimmer': 'hero-shimmer 4s ease-in-out infinite',
-        'scroll-fade-up': 'scroll-fade-up 0.5s ease-out both',
-        'float': 'float 6s ease-in-out infinite',
       },
     },
   },
