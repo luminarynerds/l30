@@ -1,20 +1,68 @@
 """
-Branding configuration for Library 2030.
-Allows libraries to rebrand via environment variables without code changes.
+Branding configuration for the library platform.
+
+Centralizes all library-specific branding, contact info, and visual identity
+so a fork can rebrand by editing one file (branding.json in the project root).
+
+System identifiers (card prefixes, cache namespaces, etc.) live alongside
+public-facing fields (name, email, colors) in a single config object.
+
+Override priority:
+  1. Environment variables (existing behavior, highest priority)
+  2. branding.json file (new, for fork-friendly overrides)
+  3. Defaults defined below (L30 values)
 """
 
+import json
 from functools import lru_cache
+from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings
+
+
+def _find_branding_json() -> dict:
+    """Load branding.json overrides if the file exists."""
+    candidates = [
+        Path("/opt/l30/branding.json"),
+        Path(__file__).resolve().parents[3] / "branding.json",
+    ]
+    for path in candidates:
+        if path.is_file():
+            with open(path) as f:
+                data = json.load(f)
+            return {k: v for k, v in data.items() if not k.startswith("_")}
+    return {}
 
 
 class BrandingSettings(BaseSettings):
     """
-    Product branding configuration.
-    Override via environment variables for custom deployments.
+    Library branding and identity configuration.
+
+    Fork? Copy branding.json.example to branding.json in the project root
+    and edit to match your library. All fields are optional -- defaults
+    match L30.
     """
 
-    # Product naming
+    # --- Public-facing identity ---
+    library_name: str = "L30 Library"
+    library_short_name: str = "L30"
+    domain: str = "https://l30.org"
+
+    # Contact info
+    contact_email: str = "howdy@l30.org"
+    privacy_email: str = "privacy@l30.org"
+    indie_email: str = "indie@l30.org"
+    giving_email: str = "giving@l30.org"
+    phone: str = "(555) 123-4567"
+    address_line1: str = "123 Main Street"
+    address_line2: str = "Somewhere Up North"
+
+    # Visual identity
+    primary_color: str = "#E89B44"
+    accent_color: str = "#8B5E5E"
+
+    # --- Product naming ---
     PRODUCT_NAME: str = "Library 2030"
     PRODUCT_SLUG: str = "library-2030"
     PRODUCT_FULL_NAME: str = "Library 2030 System"
@@ -42,6 +90,17 @@ class BrandingSettings(BaseSettings):
     METRICS_PREFIX: str = "l30"
     USER_AGENT: str = "Library-2030/1.0"
 
+    @model_validator(mode="before")
+    @classmethod
+    def apply_json_overrides(cls, values):
+        """Merge branding.json values under env vars (env wins)."""
+        json_data = _find_branding_json()
+        if json_data:
+            for key, val in json_data.items():
+                if key not in values or values[key] is None:
+                    values[key] = val
+        return values
+
     class Config:
         env_prefix = ""
         case_sensitive = False
@@ -49,10 +108,7 @@ class BrandingSettings(BaseSettings):
 
 @lru_cache
 def get_branding() -> BrandingSettings:
-    """
-    Get cached branding settings.
-    Call this function to access branding configuration.
-    """
+    """Get cached branding settings."""
     return BrandingSettings()
 
 

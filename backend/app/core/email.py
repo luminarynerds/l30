@@ -5,6 +5,7 @@ import httpx
 
 from .config import get_settings
 from .frontend_routes import routes
+from .branding import branding
 from .logging import get_logger
 
 settings = get_settings()
@@ -14,7 +15,7 @@ logger = get_logger(__name__)
 COLORS = {
     "heading": "#2C1810",
     "body": "#5C4F3D",
-    "button": "#E89B44",
+    "button": branding.primary_color,
     "button_hover": "#D68533",
     "border": "#F0EDE8",
     "divider": "#E5E0D8",
@@ -24,8 +25,8 @@ COLORS = {
 # CAN-SPAM Required Physical Address
 PHYSICAL_ADDRESS = {
     "name": settings.library_name,
-    "street": "123 Main Street",
-    "city": "Somewhere Up North",
+    "street": branding.address_line1,
+    "city": branding.address_line2,
     "state": "ON",
     "zip": "K0H 1R0",
     "country": "Canada",

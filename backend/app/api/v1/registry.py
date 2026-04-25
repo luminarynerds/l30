@@ -603,6 +603,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(library_pitch.router, prefix="/api/v1")
 
     # Core infrastructure (no toggle)
+    branding_router = _lazy_import('app.api.v1.branding')
     cache_dashboard = _lazy_import('app.api.v1.cache_dashboard')
     health_router_mod = _lazy_import('app.api.v1.health')
     import_routes = _lazy_import('app.api.v1.import_routes')
@@ -617,6 +618,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     publishers = _lazy_import('app.api.v1.publishers')
     found_items = _lazy_import('app.api.v1.found_items')
 
+    app.include_router(branding_router.router, prefix="/api/v1")
     app.include_router(cache_dashboard.router, prefix="/api/v1")
     app.include_router(health_router_mod.router, prefix="/api/v1")
     app.include_router(import_routes.router, prefix="/api/v1")

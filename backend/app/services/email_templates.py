@@ -5,6 +5,7 @@ from pathlib import Path
 from jinja2 import Template
 
 from ..core.config import get_settings
+from ..core.branding import branding
 from ..core.frontend_routes import routes
 from ..models.acquisition import PurchaseOrder
 
@@ -25,6 +26,8 @@ def render_po_submitted_email(po: PurchaseOrder) -> str:
         fund_name=po.fund.name if po.fund else "N/A",
         item_count=len(po.items),
         view_url=routes.url(settings.frontend_url, routes.staff_acquisition),
+        library_name=branding.library_name,
+        primary_color=branding.primary_color,
     )
 
 
@@ -40,6 +43,8 @@ def render_po_approved_email(po: PurchaseOrder, approved_by_name: str) -> str:
         vendor_name=po.vendor.name if po.vendor else "N/A",
         total_amount=f"{po.total_amount:.2f}",
         view_url=routes.url(settings.frontend_url, routes.staff_acquisition),
+        library_name=branding.library_name,
+        primary_color=branding.primary_color,
     )
 
 
@@ -56,6 +61,8 @@ def render_po_rejected_email(po: PurchaseOrder, rejected_by_name: str) -> str:
         total_amount=f"{po.total_amount:.2f}",
         rejection_notes=po.rejection_notes or "No notes provided",
         view_url=routes.url(settings.frontend_url, routes.staff_acquisition),
+        library_name=branding.library_name,
+        primary_color=branding.primary_color,
     )
 
 
@@ -86,8 +93,8 @@ def render_vendor_email(po: PurchaseOrder) -> str:
     <p>If you have any questions regarding this order, please contact:</p>
     <p style="margin-left: 20px;">
         <strong>{settings.library_name}</strong><br>
-        Email: library@library2030.org<br>
-        Phone: (555) 123-4567
+        Email: {branding.contact_email}<br>
+        Phone: {branding.phone}
     </p>
     
     <p>Thank you for your service.</p>
