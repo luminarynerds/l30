@@ -190,45 +190,107 @@ Tip:
   {
     id: 'faq',
     title: 'Common Questions',
-    content: `Do I need to be a resident?
-Some areas require local address. Ask staff or check the website.
-
-Can kids get cards?
-Yes! Children, teens, and adults all get cards. Parents sign for children under 18.
-
-Do I need a card to visit?
-No! Anyone can visit, use computers, and attend events. Card is for borrowing.
-
-How long do cards last?
-Forever! Your card doesn't expire as long as you use it.
-
-Can I have multiple cards?
-One per person. You can't transfer your card to someone else.
-
-Can I change my PIN?
-Yes! Ask any staff member anytime.
-
-What if I move?
-Update your address:
-• Online through your account
-• By calling the library
-• By visiting in person
-• Your card number stays the same
-
-What if I owe fines?
-• You can still visit and use computers
-• You won't be able to borrow until paid
-• Ask about fine amnesty programs
-• Staff can work with you on payment plans
-
-Can I use someone else's card?
-No - library cards are personal. But they can get their own for free!
-
-What if I haven't visited in years?
-Your card might be inactive, but:
-• Come visit and reactivate it
-• Staff can help you get started again
-• Your account history is still there`,
+    content: (
+      <div className="space-y-2">
+        <p className="text-sm text-lsc-dark/85 dark:text-lsc-cream/85 mb-4">Common questions about library cards:</p>
+        <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
+            Do I need to be a resident?
+          </summary>
+          <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
+            Some areas require local address. Ask staff or check the website.
+          </div>
+        </details>
+        <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
+            Can kids get cards?
+          </summary>
+          <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
+            Yes! Children, teens, and adults all get cards. Parents sign for children under 18.
+          </div>
+        </details>
+        <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
+            Do I need a card to visit?
+          </summary>
+          <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
+            No! Anyone can visit, use computers, and attend events. Card is for borrowing.
+          </div>
+        </details>
+        <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
+            How long do cards last?
+          </summary>
+          <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
+            {"Forever! Your card doesn't expire as long as you use it."}
+          </div>
+        </details>
+        <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
+            Can I have multiple cards?
+          </summary>
+          <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
+            {"One per person. You can't transfer your card to someone else."}
+          </div>
+        </details>
+        <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
+            Can I change my PIN?
+          </summary>
+          <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
+            Yes! Ask any staff member anytime.
+          </div>
+        </details>
+        <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
+            What if I move?
+          </summary>
+          <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
+            <p>Update your address:</p>
+            <ul className="list-disc list-inside mt-1 space-y-0.5">
+              <li>Online through your account</li>
+              <li>By calling the library</li>
+              <li>By visiting in person</li>
+              <li>Your card number stays the same</li>
+            </ul>
+          </div>
+        </details>
+        <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
+            What if I owe fines?
+          </summary>
+          <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
+            <ul className="list-disc list-inside space-y-0.5">
+              <li>You can still visit and use computers</li>
+              <li>{"You won't be able to borrow until paid"}</li>
+              <li>Ask about fine amnesty programs</li>
+              <li>Staff can work with you on payment plans</li>
+            </ul>
+          </div>
+        </details>
+        <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
+            {"Can I use someone else's card?"}
+          </summary>
+          <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
+            No - library cards are personal. But they can get their own for free!
+          </div>
+        </details>
+        <details className="group rounded-lg border border-lsc-border dark:border-earth-700">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors">
+            {"What if I haven't visited in years?"}
+          </summary>
+          <div className="px-4 pb-3 text-sm text-lsc-dark/75 dark:text-lsc-cream/80">
+            <p>Your card might be inactive, but:</p>
+            <ul className="list-disc list-inside mt-1 space-y-0.5">
+              <li>Come visit and reactivate it</li>
+              <li>Staff can help you get started again</li>
+              <li>Your account history is still there</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    ),
     tips: [
       'Ask staff about programs available to cardholders',
       'Library cards are invaluable - keep yours safe',
