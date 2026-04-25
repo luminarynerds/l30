@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronLeft, Wifi, AlertCircle } from 'lucide-react'
+import { ChevronLeft, Wifi, AlertCircle, WifiOff, Lock, Signal, Gauge, Lightbulb } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 
 type TroubleshootingPath = 'no-network' | 'connection-fails' | 'keeps-disconnecting' | 'slow-speed' | null
@@ -159,7 +159,7 @@ Windows/Laptop:
 iPhone/iPad:
 • Go to Settings → WiFi
 • Find "LSC_Public" (or your network)
-• Tap the ℹ️ icon or the "i" in a circle
+• Tap the info button (a small letter i in a circle)
 • Tap "Forget This Network"
 • Then reconnect and enter password fresh
 
@@ -447,10 +447,10 @@ Next steps might be:
 
             <div className="space-y-3">
               {[
-                { key: 'no-network' as const, emoji: '👻', label: "I can't see the WiFi network at all" },
-                { key: 'connection-fails' as const, emoji: '🔐', label: 'WiFi asks for password or won\'t connect' },
-                { key: 'keeps-disconnecting' as const, emoji: '📶', label: t('wiFiTroubleshootingGuide.wifiKeepsDisconnectingOrDropping') },
-                { key: 'slow-speed' as const, emoji: '🐌', label: t('wiFiTroubleshootingGuide.wifiIsConnectedButVery') },
+                { key: 'no-network' as const, icon: <WifiOff aria-hidden="true" className="w-6 h-6 text-lsc-orange" />, label: "I can't see the WiFi network at all" },
+                { key: 'connection-fails' as const, icon: <Lock aria-hidden="true" className="w-6 h-6 text-lsc-orange" />, label: 'WiFi asks for password or won\'t connect' },
+                { key: 'keeps-disconnecting' as const, icon: <Signal aria-hidden="true" className="w-6 h-6 text-lsc-orange" />, label: t('wiFiTroubleshootingGuide.wifiKeepsDisconnectingOrDropping') },
+                { key: 'slow-speed' as const, icon: <Gauge aria-hidden="true" className="w-6 h-6 text-lsc-orange" />, label: t('wiFiTroubleshootingGuide.wifiIsConnectedButVery') },
               ].map((problem) => (
                 <button
                   key={problem.key}
@@ -458,10 +458,10 @@ Next steps might be:
                     setSelectedPath(problem.key)
                     setCurrentStep(0)
                   }}
-                  className="w-full text-left p-4 rounded-xl border-2 border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700/50 transition-all group"
+                  className="w-full text-left p-4 rounded-xl border-2 border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700/50 motion-safe:transition-all group"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">{problem.emoji}</span>
+                    {problem.icon}
                     <div>
                       <p className="font-medium text-lsc-dark dark:text-earth-50 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light">
                         {problem.label}
@@ -523,7 +523,7 @@ Next steps might be:
         {/* Progress */}
         <div className="w-full bg-lsc-border dark:bg-earth-700 rounded-full h-2 mb-8">
           <div
-            className="bg-lsc-orange h-2 rounded-full transition-all duration-300"
+            className="bg-lsc-orange h-2 rounded-full motion-safe:transition-all duration-300"
             style={{ width: `${((currentStep + 1) / path.steps.length) * 100}%` }}
           />
         </div>
@@ -558,7 +558,7 @@ Next steps might be:
           {/* Tips */}
           {step.tips && (
             <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-900/50 rounded-xl p-4">
-              <h3 className="font-semibold text-yellow-900 dark:text-yellow-100 mb-2">💡 Pro Tips:</h3>
+              <h3 className="font-semibold text-yellow-900 dark:text-yellow-100 mb-2 flex items-center gap-2"><Lightbulb aria-hidden="true" className="w-4 h-4" /> Helpful Tips</h3>
               <ul className="space-y-1">
                 {step.tips.map((tip, index) => (
                   <li key={index} className="text-sm text-yellow-800 dark:text-yellow-200">
@@ -575,7 +575,7 @@ Next steps might be:
           <button
             onClick={() => setCurrentStep(currentStep - 1)}
             disabled={currentStep === 0}
-            className="px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
           >
             ← Previous
           </button>
@@ -583,14 +583,14 @@ Next steps might be:
           <button
             onClick={() => setCurrentStep(currentStep + 1)}
             disabled={isLastStep}
-            className="px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
           >
             Skip →
           </button>
 
           <button
             onClick={() => setCurrentStep(currentStep + 1)}
-            className="px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors"
+            className="px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium motion-safe:transition-colors"
           >
             {isLastStep ? 'Done!' : 'Next →'}
           </button>
@@ -600,7 +600,7 @@ Next steps might be:
         {isLastStep && (
           <div className="mt-8 bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 dark:border-lsc-orange/30 rounded-xl p-6 text-center">
             <p className="text-lsc-dark dark:text-earth-50 mb-3">
-              If the problem persists, ask library staff for help. We're here to support you!
+              If the problem persists, ask library staff for help. We're here to help.
             </p>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Tech Help Desk: Mon, Wed, Fri 2-4 PM • Reference Desk

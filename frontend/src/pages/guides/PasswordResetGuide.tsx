@@ -6,7 +6,7 @@ const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
   {
     id: 'intro',
     title: 'Forgot Your Password?',
-    content: `Don't worry - this happens to everyone! You can reset your password in just a few minutes.
+    content: `You can reset your password in a few minutes.
 
 This guide covers:
 ✓ Resetting your email password (Gmail, Outlook, Yahoo)
@@ -257,7 +257,7 @@ Your New PIN:
 Common Reasons:
 ✗ Recovery phone number is old (you got a new phone)
 ✗ Backup email is outdated
-✗ Security questions forgot the answers
+✗ Forgotten security question answers
 ✗ Account is temporarily locked (for security)
 ✗ You can't access email or phone on file
 
