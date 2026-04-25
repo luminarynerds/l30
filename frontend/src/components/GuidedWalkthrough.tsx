@@ -194,6 +194,7 @@ export default function GuidedWalkthrough({
         </div>
 
         {/* Step Indicators */}
+        <div className="relative">
         <div className="mb-8 flex gap-2 overflow-x-auto pb-2">
           {steps.map((step, index) => (
             <button
@@ -213,6 +214,8 @@ export default function GuidedWalkthrough({
               <span className="text-sm font-medium">Step {index + 1}</span>
             </button>
           ))}
+        </div>
+          <div className="absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-lsc-cream dark:from-lsc-dark to-transparent pointer-events-none sm:hidden" aria-hidden="true" />
         </div>
 
         {/* Main Content */}
