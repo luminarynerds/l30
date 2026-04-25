@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, HelpCircle, Phone, AlertCircle, CheckCircle,
 import EscalationModal from './EscalationModal'
 import RelatedGuides from './RelatedGuides'
 import GuideFeedback from './GuideFeedback'
+import parseGuideContent from "@/utils/parseGuideContent"
 
 export interface WalkthroughStep {
   id: string
@@ -179,7 +180,9 @@ export default function GuidedWalkthrough({
 
           <div className="prose dark:prose-invert max-w-none mb-6">
             {typeof currentStep.content === 'string' ? (
-              <p className="text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{currentStep.content}</p>
+              <div className="text-lsc-dark dark:text-lsc-cream space-y-3">
+                {parseGuideContent(currentStep.content)}
+              </div>
             ) : (
               currentStep.content
             )}
@@ -210,7 +213,9 @@ export default function GuidedWalkthrough({
                 <AlertCircle className="w-4 h-4" />
                 Troubleshooting
               </h3>
-              <p className="text-sm text-orange-800 dark:text-orange-200">{currentStep.troubleshooting}</p>
+              <div className="text-sm text-orange-800 dark:text-orange-200 space-y-2">
+                {parseGuideContent(currentStep.troubleshooting)}
+              </div>
             </div>
           )}
 
