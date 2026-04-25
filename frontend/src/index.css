@@ -821,14 +821,6 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
   border-radius: 9999px !important;
 }
 
-/* hero shimmer — keep animation name so existing code doesn't break */
-@keyframes hero-shimmer {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-.animate-hero-shimmer {
-  animation: hero-shimmer 4s ease-in-out infinite;
-}
 
 /* ============================================================================
    Scroll-reveal animations (Greenshift-inspired)
@@ -836,7 +828,7 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
 
 .scroll-reveal {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(16px);
   transition: opacity 0.6s ease-out, transform 0.6s ease-out;
 }
 

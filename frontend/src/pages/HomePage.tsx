@@ -13,13 +13,13 @@ import {
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import CommunityHeartbeat from '@/components/CommunityHeartbeat'
+import SectionDivider from '@/components/SectionDivider'
 import Skeleton from '@/components/Skeleton'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
-import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { libraryCardsCategory, borrowingCategory } from '@/data/faq'
 
@@ -28,6 +28,20 @@ const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
 const ActionGrid = lazy(() => import('@/components/ActionGrid'))
 
 
+
+
+function getCategoryBorderColor(category: string | null | undefined): string {
+  const c = (category || '').toLowerCase()
+  if (/story|children|kids|youth/.test(c))
+    return 'border-l-sage-400 dark:border-l-sage-300'
+  if (/adult|book.?club/.test(c))
+    return 'border-l-brand-400 dark:border-l-brand-300'
+  if (/tech|maker|digital/.test(c))
+    return 'border-l-lsc-blue dark:border-l-lsc-blue-light'
+  if (/music|art|craft/.test(c))
+    return 'border-l-lsc-orange dark:border-l-lsc-orange-light'
+  return 'border-l-earth-300 dark:border-l-earth-200'
+}
 
 function formatTo12Hour(time: string): string {
   const parts = time.split(':').map(Number)
@@ -52,7 +66,7 @@ const LIBRARY_QUOTES = [
 
 export default function HomePage(): React.ReactElement {
   usePageTitle('')
-  const [quoteIndex, setQuoteIndex] = useState(() => Math.floor(Math.random() * LIBRARY_QUOTES.length))
+  const [quoteIndex] = useState(() => Math.floor(Math.random() * LIBRARY_QUOTES.length))
   const navigate = useNavigate()
   const { t, language } = useTranslation()
   const { isAuthenticated } = useAuth()
@@ -68,13 +82,6 @@ export default function HomePage(): React.ReactElement {
   }, [isEssentialsMode, shouldShowPatronOnboarding, navigate])
 
 
-  // Rotate quotes every 12 seconds
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setQuoteIndex((prev) => (prev + 1) % LIBRARY_QUOTES.length)
-    }, 12000)
-    return () => clearInterval(timer)
-  }, [])
 
   // Fetch upcoming events for homepage
   const { data: eventsData, isLoading: eventsLoading } = useQuery({
@@ -85,8 +92,8 @@ export default function HomePage(): React.ReactElement {
 
   // Fetch recently added catalog items
   const { data: recentItems, isLoading: recentItemsLoading } = useQuery({
-    queryKey: ['catalog', { is_new: true, per_page: 3 }],
-    queryFn: () => searchCatalog({ is_new: true, per_page: 3 }),
+    queryKey: ['catalog', { per_page: 3, sort_by: 'year', sort_direction: 'desc' }],
+    queryFn: () => searchCatalog({ per_page: 3, sort_by: 'year', sort_direction: 'desc' }),
     enabled: !isEssentialsMode,
   })
 
@@ -132,9 +139,7 @@ export default function HomePage(): React.ReactElement {
 
   // Scroll-reveal refs for Greenshift-inspired animations
   // IMPORTANT: All hooks must be called before any early return (Rules of Hooks)
-  const lifelineRef = useScrollReveal<HTMLElement>()
-  const discoveryRef = useScrollReveal<HTMLElement>()
-  const closingRef = useScrollReveal<HTMLElement>()
+
 
   // Return essentials mode homepage if enabled
   if (isEssentialsMode) {
@@ -223,7 +228,7 @@ export default function HomePage(): React.ReactElement {
       {isFeatureEnabled('community_features_enabled') && (
         <Link
           to="/parent-mentors"
-          className="flex items-center gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-orange/30 dark:border-lsc-orange/20 hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
+          className="flex items-center gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-orange/30 dark:border-lsc-orange/20 hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-colors group"
         >
           <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
             <Heart className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
@@ -236,7 +241,7 @@ export default function HomePage(): React.ReactElement {
               {t('home.parentMentors.subtext')}
             </p>
           </div>
-          <ArrowRight className="w-5 h-5 text-earth-600 group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all flex-shrink-0" aria-hidden="true" />
+          <ArrowRight className="w-5 h-5 text-earth-600 group-hover:text-lsc-orange motion-safe:group-hover:translate-x-0.5 motion-safe:transition-all flex-shrink-0" aria-hidden="true" />
         </Link>
       )}
 
@@ -249,6 +254,8 @@ export default function HomePage(): React.ReactElement {
           start_time: upcomingEvent.start_time,
         } } : {})}
       />
+
+      <SectionDivider />
 
       {/* Visit Us — compact contact card */}
       {branchesLoading && (
@@ -332,6 +339,8 @@ export default function HomePage(): React.ReactElement {
         </section>
       )}
 
+      <SectionDivider />
+
       {/* What's Happening This Week — upcoming events grid */}
       {eventsLoading && (
         <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
@@ -361,7 +370,7 @@ export default function HomePage(): React.ReactElement {
                 <Link
                   key={event.id}
                   to={`/events/detail/${event.id}`}
-                  className="group flex gap-3 p-3 rounded-lg bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border/50 dark:border-earth-700/50 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors no-underline"
+                  className={`group flex gap-3 p-3 rounded-lg bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border/50 dark:border-earth-700/50 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors no-underline border-l-4 ${getCategoryBorderColor(event.category)}`}
                 >
                   {/* Date badge */}
                   <div className="flex-shrink-0 w-12 h-12 bg-lsc-white dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
@@ -408,10 +417,14 @@ export default function HomePage(): React.ReactElement {
         </section>
       )}
 
+      <SectionDivider />
+
       {/* What Can You Do Here? — compact action grid */}
       <Suspense fallback={<Skeleton variant="card" className="h-48 w-full" />}>
         <ActionGrid />
       </Suspense>
+
+      <SectionDivider />
 
       {/* Quick Answers — FAQ quick-access */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
@@ -473,22 +486,26 @@ export default function HomePage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Quiet lifeline — crisis resources (visually distinct from general help) */}
-      <section ref={lifelineRef} className="scroll-reveal">
-        <div className="flex items-center gap-4 p-5 rounded-xl bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700">
-          <Phone className="w-5 h-5 text-earth-600 dark:text-earth-400 flex-shrink-0" aria-hidden="true" />
-          <div className="text-sm">
-            <p className="text-lsc-dark/80 dark:text-lsc-cream/80">
+      <SectionDivider />
+      {/* Quiet lifeline — crisis resources */}
+      <section>
+        <div className="relative rounded-xl bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 overflow-hidden">
+          <div className="absolute left-0 top-0 bottom-0 w-1 bg-earth-300 dark:bg-earth-600" aria-hidden="true" />
+          <div className="p-5 pl-6">
+            <p className="text-sm font-medium text-lsc-dark/90 dark:text-lsc-cream/90 mb-3">
               {t('home.lifeline.text')}
             </p>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5">
-              <a href="tel:211" className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+            <div className="flex flex-wrap gap-3">
+              <a href="tel:211" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-700 border border-earth-200 dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
+                <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                 211
               </a>
-              <a href="tel:988" className="inline-flex items-center justify-center min-h-[44px] text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+              <a href="tel:988" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-700 border border-earth-200 dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
+                <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                 988 Crisis Line
               </a>
-              <Link to="/community" className="inline-flex items-center justify-center min-h-[44px] text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+              <Link to="/community" className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-earth-700 border border-earth-200 dark:border-earth-600 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange motion-safe:transition-colors min-h-[44px]">
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 {t('home.lifeline.moreHelp')}
               </Link>
             </div>
@@ -496,84 +513,112 @@ export default function HomePage(): React.ReactElement {
         </div>
       </section>
 
+      <SectionDivider />
+
       {/* Discovery Section - New in Catalog */}
-      <section ref={discoveryRef} className="scroll-reveal">
-        {/* New in Catalog */}
+      <section >
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream mb-4">
-            {t('home.featured.justAdded')}
-          </h2>
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+              <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream">
+                {t('home.featured.justAdded')}
+              </h2>
+            </div>
+            <Link to="/catalog" className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
+              {t('home.featured.browseFullCatalog')} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
           {recentItemsLoading ? (
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <Skeleton variant="card" className="!w-8 !h-10 !rounded" />
-                  <div className="flex-1">
-                    <Skeleton variant="text" className="w-3/4 h-4 mb-1" />
-                    <Skeleton variant="text" className="w-1/2 h-3" />
-                  </div>
+                <div key={i} className="flex flex-col items-center gap-3">
+                  <Skeleton variant="card" className="!w-24 !h-32 !rounded-lg" />
+                  <Skeleton variant="text" className="w-3/4 h-4" />
+                  <Skeleton variant="text" className="w-1/2 h-3" />
                 </div>
               ))}
             </div>
           ) : (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {recentItems?.items?.slice(0, 3).map((item) => (
-              <Link key={item.id} to={`/catalog/${item.id}`} className="flex items-center gap-3 group">
-                <div className="w-8 h-10 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center border border-lsc-border dark:border-earth-700">
-                  <BookOpen aria-hidden="true" className="w-4 h-4 text-sage-800 dark:text-lsc-orange-light" />
+              <Link key={item.id} to={`/catalog/${item.id}`} className="group flex flex-col items-center text-center p-3 rounded-lg hover:bg-lsc-cream/40 dark:hover:bg-lsc-brown/30 motion-safe:transition-colors">
+                <div className="w-20 h-28 md:w-24 md:h-32 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex-shrink-0 flex items-center justify-center border border-lsc-border dark:border-earth-700 overflow-hidden shadow-sm mb-3">
+                  {item.cover_url ? (
+                    <img
+                      src={item.cover_url}
+                      alt=""
+                      loading="lazy"
+                      className="w-full h-full object-cover rounded-lg"
+                      onError={(e) => {
+                        const img = e.currentTarget
+                        img.style.display = 'none'
+                        const fallback = img.nextElementSibling as HTMLElement | null
+                        if (fallback) fallback.style.display = ''
+                      }}
+                    />
+                  ) : null}
+                  <BookOpen
+                    aria-hidden="true"
+                    className="w-6 h-6 text-sage-800 dark:text-lsc-orange-light"
+                    style={item.cover_url ? { display: 'none' } : undefined}
+                  />
                 </div>
-                <div className="min-w-0">
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || item.artist || item.director || ''}</p>
-                </div>
+                <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm line-clamp-2 group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">{item.author || item.artist || item.director || ''}</p>
               </Link>
             ))}
             {(!recentItems?.items || recentItems.items.length === 0) && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 col-span-3 text-center py-4">
                 {t('home.featured.browseFullCatalog')}
               </p>
             )}
           </div>
           )}
-          <Link to="/catalog?is_new=true" className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
-            {t('home.featured.browseFullCatalog')} →
-          </Link>
         </div>
       </section>
 
       {/* Bottom — the feeling you leave with */}
-      <section ref={closingRef} className="text-center py-4 scroll-reveal">
-        <p className="font-serif text-lg sm:text-xl md:text-2xl font-bold text-gradient-warm max-w-2xl mx-auto leading-snug motion-safe:transition-opacity duration-500" key={quoteIndex}>
-          {LIBRARY_QUOTES[quoteIndex]?.text}
-        </p>
-        <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 mt-1 italic">
-          — {LIBRARY_QUOTES[quoteIndex]?.author}
-        </p>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-3 max-w-lg mx-auto">
-          {t('home.closing.subtext')}
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-4 mt-6">
-          <Link
-            to="/about"
-            className="text-sm text-sage-800 dark:text-lsc-orange-light font-medium hover:underline"
-          >
-            {t('home.about.learnMore')} →
-          </Link>
-          <Link
-            to="/donate"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-orange text-white text-sm font-semibold hover:bg-lsc-dark motion-safe:transition-colors"
-          >
-            <Heart className="w-4 h-4" aria-hidden="true" />
-            {t('home.support.donateButton')}
-          </Link>
-          {isFeatureEnabled('board_features_enabled') && (
+      <section >
+        <div className="relative rounded-xl bg-gradient-to-b from-lsc-cream/40 via-transparent to-transparent dark:from-lsc-brown/30 dark:via-transparent dark:to-transparent py-10 px-6">
+          <div className="text-center max-w-2xl mx-auto">
+            <blockquote>
+              <p className="font-serif text-lg sm:text-xl md:text-2xl font-bold text-gradient-warm leading-snug">
+                "{LIBRARY_QUOTES[quoteIndex]?.text}"
+              </p>
+              <footer className="mt-2">
+                <cite className="text-xs text-lsc-dark/40 dark:text-lsc-cream/60 not-italic">
+                  {LIBRARY_QUOTES[quoteIndex]?.author}
+                </cite>
+              </footer>
+            </blockquote>
+            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-6 max-w-lg mx-auto">
+              {t('home.closing.subtext')}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
             <Link
-              to="/board/meetings"
-              className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 font-medium hover:text-lsc-orange motion-safe:transition-colors"
+              to="/about"
+              className="text-sm text-sage-800 dark:text-lsc-orange-light font-medium hover:underline"
             >
-              {t('home.about.boardMeetings')} →
+              {t('home.about.learnMore')} →
             </Link>
-          )}
+            <Link
+              to="/donate"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-orange text-white text-sm font-semibold hover:bg-lsc-dark motion-safe:transition-colors"
+            >
+              <Heart className="w-4 h-4" aria-hidden="true" />
+              {t('home.support.donateButton')}
+            </Link>
+            {isFeatureEnabled('board_features_enabled') && (
+              <Link
+                to="/board/meetings"
+                className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 font-medium hover:text-lsc-orange motion-safe:transition-colors"
+              >
+                {t('home.about.boardMeetings')} →
+              </Link>
+            )}
+          </div>
         </div>
       </section>
 

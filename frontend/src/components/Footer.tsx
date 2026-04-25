@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ChevronUp, Heart, Mail } from 'lucide-react'
 import { CONTACT_EMAIL } from '@/constants/contact'
@@ -16,55 +17,38 @@ const MastodonIcon = ({ className, ...props }: React.SVGProps<SVGSVGElement>) =>
 )
 import { useTranslation } from '../i18n/I18nContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
+import { getIsOpen } from '@/api/domains/content/homepage-content-api'
 
-// Library hours configuration
-const LIBRARY_HOURS = {
-  0: { open: 9, close: 20 },
-  1: { open: 9, close: 20 },
-  2: { open: 9, close: 20 },
-  3: { open: 9, close: 20 },
-  4: { open: 9, close: 20 },
-  5: { open: 10, close: 18 },
-  6: { open: 10, close: 18 },
-}
-
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-
-function formatTime(hour: number): string {
-  const h = hour > 12 ? hour - 12 : hour
-  const period = hour >= 12 ? 'PM' : 'AM'
-  return `${h} ${period}`
-}
-
-function getLibraryStatus(): { isOpen: boolean; statusText: string; statusKey: string; statusParams: Record<string, string> } {
-  const now = new Date()
-  const day = now.getDay()
-  const hour = now.getHours()
-  const hours = LIBRARY_HOURS[day as keyof typeof LIBRARY_HOURS]
-
-  if (hour >= hours.open && hour < hours.close) {
-    const time = formatTime(hours.close)
-    return { isOpen: true, statusText: `Open until ${time}`, statusKey: 'footer.openUntil', statusParams: { time } }
-  } else {
-    if (hour < hours.open) {
-      const time = formatTime(hours.open)
-      return { isOpen: false, statusText: `Opens at ${time}`, statusKey: 'footer.opensAt', statusParams: { time } }
-    }
-    const nextDay = (day + 1) % 7
-    const nextHours = LIBRARY_HOURS[nextDay as keyof typeof LIBRARY_HOURS]
-    const time = formatTime(nextHours.open)
-    if (nextDay === (day + 1) % 7) {
-      return { isOpen: false, statusText: `Opens tomorrow at ${time}`, statusKey: 'footer.opensTomorrow', statusParams: { time } }
-    }
-    return { isOpen: false, statusText: `Opens ${DAY_NAMES[nextDay] ?? ''} at ${time}`, statusKey: 'footer.opensOnDay', statusParams: { day: DAY_NAMES[nextDay] ?? '', time } }
-  }
+function formatTo12Hour(time: string): string {
+  const parts = time.split(':').map(Number)
+  const h = parts[0] ?? 0
+  const m = parts[1] ?? 0
+  const suffix = h >= 12 ? 'PM' : 'AM'
+  const hour12 = h % 12 || 12
+  return m === 0 ? `${hour12} ${suffix}` : `${hour12}:${String(m).padStart(2, '0')} ${suffix}`
 }
 
 export default function Footer() {
   const { t } = useTranslation()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const [showBackToTop, setShowBackToTop] = useState(false)
-  const libraryStatus = useMemo(() => getLibraryStatus(), [])
+
+  const { data: openStatus } = useQuery({
+    queryKey: ['library-is-open'],
+    queryFn: getIsOpen,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+  })
+
+  const libraryStatus = (() => {
+    if (!openStatus) return { isOpen: false, statusText: '', statusKey: 'home.hours.closed', statusParams: {} as Record<string, string> }
+    if (openStatus.is_open) {
+      const time = openStatus.closes_at ? formatTo12Hour(openStatus.closes_at) : ''
+      return { isOpen: true, statusText: `Open until ${time}`, statusKey: 'footer.openUntil', statusParams: { time } }
+    }
+    const time = openStatus.opens_at ? formatTo12Hour(openStatus.opens_at) : ''
+    return { isOpen: false, statusText: `Opens at ${time}`, statusKey: 'footer.opensAt', statusParams: { time } }
+  })()
 
   useEffect(() => {
     const handleScroll = () => {
@@ -214,6 +198,18 @@ export default function Footer() {
           </div>
 
           {/* Copyright */}
+          <div className="border-t border-[#2A2A28] pt-4 pb-4">
+            <p className="text-xs text-[#908F89]">
+              This is a demo library. The software is real and production-ready — the community is fictional.{' '}
+              <Link to="/catalog" className="text-[#A8A8A2] hover:text-white transition-colors underline">
+                Explore as a patron
+              </Link>{' · '}
+              <Link to="/demo/dashboard" className="text-[#A8A8A2] hover:text-white transition-colors underline">
+                I'm a library director
+              </Link>
+            </p>
+          </div>
+
           <div className="border-t border-[#2A2A28] pt-6">
             <p className="text-xs text-[#908F89] font-mono">
               {t('footer.copyright')}

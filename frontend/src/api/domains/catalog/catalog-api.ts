@@ -229,7 +229,7 @@ export async function searchCatalog(
       include_facets: params.include_facets ? 'true' : undefined,
     }
     const queryString = buildQueryString(queryParams)
-    return await fetchApi<CatalogSearchResult>(`/catalog${queryString}`)
+    return await fetchApi<CatalogSearchResult>(`/catalog/${queryString}`)
   } catch {
     throw new Error('Failed to search catalog')
   }

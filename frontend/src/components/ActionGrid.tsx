@@ -42,7 +42,7 @@ const ActionGrid: React.FC = () => {
               to={action.link}
               className="flex flex-col items-center justify-center gap-3 p-5 rounded-xl bg-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-earth-50 dark:hover:bg-earth-800/70 transition-all duration-300 group"
             >
-              <Icon className="w-6 h-6 text-sage-700 dark:text-lsc-orange group-hover:scale-110 transition-transform duration-300" aria-hidden={true} />
+              <Icon className="w-6 h-6 text-sage-700 dark:text-lsc-orange motion-safe:group-hover:scale-110 motion-safe:transition-transform duration-300" aria-hidden={true} />
               <span className="text-sm font-medium text-center text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:group-hover:text-lsc-orange transition-colors duration-300">
                 {t(action.titleKey)}
               </span>
