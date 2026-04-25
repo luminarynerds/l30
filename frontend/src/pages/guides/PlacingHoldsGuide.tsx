@@ -135,7 +135,7 @@ You can also:
 • Change the pickup branch
 • Pause a hold (useful if you're traveling)
 
-That's it — you're a hold-placing pro!`,
+That covers it. You now know how to place and manage holds.`,
     tips: [
       'The "My Holds" link on the homepage is a quick shortcut',
       'Cancelling a hold frees up your hold slot for another item',

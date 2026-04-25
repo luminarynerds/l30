@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { X, Mail, MapPin } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { createSupportTicket } from '@/api/support-api'
@@ -27,6 +27,21 @@ export default function EscalationModal({
     issue: '',
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleClose = useCallback(() => {
+    setShowModal(false)
+    setSelectedMethod(null)
+    setFormData({ name: '', email: '', phone: '', issue: '' })
+  }, [])
+
+  useEffect(() => {
+    if (!showModal) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [showModal, handleClose])
 
   const handleSubmit = async () => {
     if (!formData.name || !formData.email || !formData.issue) {
@@ -101,12 +116,12 @@ export default function EscalationModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="escalation-modal-heading">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50">
+            <h2 id="escalation-modal-heading" className="text-2xl font-semibold text-lsc-dark dark:text-earth-50">
               Get Support
             </h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
@@ -115,6 +130,7 @@ export default function EscalationModal({
           </div>
           <button
             onClick={() => setShowModal(false)}
+            aria-label="Close"
             className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
           >
             <X className="w-6 h-6" />

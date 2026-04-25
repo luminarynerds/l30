@@ -14,7 +14,7 @@ const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
 ✓ Attend events and classes
 ✓ Get tech support
 
-Best part? It's completely FREE!
+Library cards are free.
 
 This guide shows you how to apply for your card.`,
     tips: [
@@ -50,7 +50,7 @@ Then:
 • Come to the library with ID
 • Show your confirmation email
 • Get your plastic library card
-• You're done!
+• You're done.
 
 Most people complete this in 5 minutes online.`,
     tips: [
@@ -156,7 +156,7 @@ Your PIN:
   {
     id: 'lost-card',
     title: t('libraryCardGuide.lostOrDamagedCard'),
-    content: `No problem - happens to everyone!
+    content: `No problem. This is common.
 
 If Your Card is Lost:
 1. Tell library staff immediately
@@ -176,7 +176,7 @@ You can always:
 • Renew items by phone using your number
 • Come in anytime to get a replacement
 
-Pro Tip:
+Tip:
 • Take a photo of your card and store it on your phone
 • Write down your card number somewhere safe
 • You don't always need the physical card`,
@@ -259,12 +259,12 @@ Contact Info:
 Hours: Mon-Fri 9am-8pm, Sat 10am-5pm, Sun 1pm-5pm
 Website: Check your confirmation email
 
-Welcome to your library! We're glad you're here.`,
+Welcome to your library.`,
     tips: [
       'Your card is your key to lifelong learning',
       'Library staff love helping patrons',
       'Explore everything available to you',
-      'Share your library card joy with friends!',
+      'Tell friends and family they can get one too.',
     ],
   },
 ]

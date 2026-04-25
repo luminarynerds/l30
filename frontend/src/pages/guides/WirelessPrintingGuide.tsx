@@ -131,7 +131,7 @@ From Email Attachments:
   {
     id: 'complete',
     title: 'You\'re All Set!',
-    content: `Congratulations! You now know how to use wireless printing at the library.
+    content: `All done. You now know how to use wireless printing at the library.
 
 Quick Reference:
 • WiFi Network: LSC_Public

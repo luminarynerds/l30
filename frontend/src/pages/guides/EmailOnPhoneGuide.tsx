@@ -369,7 +369,7 @@ Explore Settings to customize!`,
   {
     id: 'tips-tricks',
     title: 'Helpful Tips & Tricks',
-    content: `Now that you\re set up, here are some useful features:
+    content: `Now that you're set up, here are some useful features:
 
 Using Multiple Email Accounts:
 
@@ -490,7 +490,7 @@ Sending Emails Not Working:
 
 Still Stuck?
 
-• Ask library staff - we love helping with this!
+• Ask library staff - we can help with this.
 • Come in and we'll set it up together
 • Or call for phone support`,
     tips: [
@@ -526,7 +526,7 @@ Remember:
 • Your email is always accessible
 • Library staff can help anytime!
 
-You're ready to use email on the go!`,
+You're set up to use email on the go.`,
     tips: [
       'Check your email regularly',
       'Set up notifications so you don\'t miss messages',

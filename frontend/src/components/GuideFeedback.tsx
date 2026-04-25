@@ -102,7 +102,8 @@ export default function GuideFeedback({
             setHelpful(true)
             setShowComment(false)
           }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+          aria-pressed={helpful === true}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg motion-safe:transition-colors ${
             helpful === true
               ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
               : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-green-50 dark:hover:bg-green-900/20'
@@ -117,7 +118,8 @@ export default function GuideFeedback({
             setHelpful(false)
             setShowComment(true)
           }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+          aria-pressed={helpful === false}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg motion-safe:transition-colors ${
             helpful === false
               ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'
               : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-orange-50 dark:hover:bg-orange-900/20'
@@ -147,7 +149,7 @@ export default function GuideFeedback({
         <button
           onClick={handleSubmit}
           disabled={isSubmitting}
-          className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors"
         >
           {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
         </button>

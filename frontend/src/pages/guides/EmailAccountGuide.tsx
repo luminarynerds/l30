@@ -92,7 +92,7 @@ Password:
   - Mix of uppercase and lowercase letters
   - At least one number
   - At least one special character (!@#$%^&*)
-• Example: MyPassword123!
+• Example: PurpleFrog-Reads-Books42
 
 Confirm Password:
 • Type your password again exactly as you entered it`,
@@ -159,7 +159,7 @@ Don't worry - these are standard agreements that every free email service uses. 
   {
     id: 'verify-account',
     title: t('emailAccountGuide.stepVerifyYourAccount'),
-    content: `Google sends a verification code to confirm you\re real:
+    content: `Google sends a verification code to confirm you're real:
 
 If you provided a phone number:
 1. Google will send you a text message with a verification code
@@ -182,7 +182,7 @@ This step takes just a few minutes. Once verified, you'll have your own email ac
   {
     id: 'first-look',
     title: t('emailAccountGuide.stepYourNewInbox'),
-    content: `Congratulations! Your email account is created!
+    content: `Your email account is ready.
 
 You'll see:
 • A welcome message from Google

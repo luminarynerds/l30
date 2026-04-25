@@ -40,22 +40,22 @@ Step 2: Find Print Jobs
 Step 3: Check Status
 Look for one of these statuses:
 
-🟡 QUEUED / WAITING
+[QUEUED] Waiting
 • Your job is in line to print
 • Will start printing soon
 • Usually starts within 5 minutes
 
-🔵 PRINTING
+[PRINTING] In Progress
 • Your job is currently printing
 • Will be done in a few minutes
 • Check back shortly
 
-🟢 READY
-• Your job has finished printing!
+[READY] Complete
+• Your job has finished printing.
 • Go to the print station to pick it up
 • You may need to pay at the desk
 
-❌ FAILED
+[FAILED] Error
 • Your job didn't print
 • Reason usually shown (low ink, paper jam, etc.)
 • Try printing again from your device
@@ -107,7 +107,7 @@ What If It's Still Printing?
     tips: [
       'Staff usually have your job found within 2 minutes',
       'Bring your library card for fastest service',
-      'Staff are used to this question - ask anytime!',
+      'Staff are used to this question - ask anytime.',
       'Your documents are kept safely at the desk',
     ],
   },
@@ -158,7 +158,7 @@ Solution:
 2. Staff will check their lost & found
 3. Describe what the job was (how many pages, what topic)
 4. They may find it or be able to reprint
-5. If over 30 days old, sadly it's discarded (for privacy)
+5. If over 30 days old, it has been removed for privacy
 
 Problem 4: Cost Was Higher Than Expected
 What happened:
@@ -176,7 +176,7 @@ Solution:
       'FAILED just means retry - not a big deal',
       'Printer problems are usually fixed within minutes',
       'Staff have seen every issue - never embarrassing to ask',
-      'Preview your document before sending 10-page jobs!',
+      'Preview your document before sending 10-page jobs.',
       'If unsure about cost, ask staff BEFORE printing',
     ],
   },
@@ -291,7 +291,7 @@ If You Get Stuck:
 • Ask staff - they help with printing all day
 • Come back to this guide for troubleshooting
 • Staff can reprints from the original file if needed
-• Printing problems are always fixable!
+• Printing problems are fixable.
 
 Questions?
 • Visit the print station

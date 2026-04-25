@@ -7,7 +7,7 @@ const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
     id: 'intro',
     title: t('scamRecognitionGuide.recognizingAvoidingScamsOnline'),
     content: `Scammers are clever and try to trick millions of people every day.
-But YOU can protect yourself by knowing what to look for!
+You can protect yourself by knowing what to look for.
 
 This guide teaches you:
 • How to recognize common scams
@@ -408,12 +408,12 @@ Remember:
 • Reporting scams helps others
 
 Quick Reference:
-🎯 Phishing Emails: Don't click, report
-🎯 Tech Support: Don't download, don't call
-🎯 Romance: Video chat, verify identity
-🎯 Money "Offers": Never send money first
-🎯 Social Media: Verify before trusting
-🎯 Any Scam: Report it!
+- Phishing Emails: Don't click, report
+- Tech Support: Don't download, don't call
+- Romance: Video chat, verify identity
+- Money "Offers": Never send money first
+- Social Media: Verify before trusting
+- Any Scam: Report it!
 
 If Something Seems Wrong:
 1. Trust your instinct
