@@ -1,3 +1,4 @@
+import { useTranslation } from "@/i18n"
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, HelpCircle, Phone, AlertCircle, CheckCircle, Printer } from 'lucide-react'
@@ -37,6 +38,7 @@ export default function GuidedWalkthrough({
   const [isComplete, setIsComplete] = useState(false)
 
   const navigate = useNavigate()
+  const { language } = useTranslation()
 
   const currentStep = steps[currentStepIndex]!
   const progress = ((currentStepIndex + 1) / steps.length) * 100
@@ -160,6 +162,11 @@ export default function GuidedWalkthrough({
           </div>
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-2">{title}</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{description}</p>
+          {language !== "en" && (
+            <div className="mt-3 px-3 py-2 rounded-lg bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-400">
+              This guide is currently available in English only.
+            </div>
+          )}
         </div>
 
         {/* Progress Bar */}
