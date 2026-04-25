@@ -1,225 +1,225 @@
 Section,Variable,Default Value,Required,Description
-CORE APPLICATION,DEBUG,false,No,
-CORE APPLICATION,ENVIRONMENT,production,No,
-CORE APPLICATION,APP_VERSION,1.0.0,No,
-CORE APPLICATION,FRONTEND_URL,https://l30.org,No,
-DATABASE CONFIGURATION (REQUIRED),DATABASE_URL,(generate),Yes,Format: postgresql+asyncpg://username:password@host:port/database_name SECURITY CRITICAL: Generate a strong random pa...
-DATABASE CONFIGURATION (REQUIRED),DB_POOL_SIZE,20,No,Database connection pool configuration (for horizontal scaling) Total connections per instance = pool_size + max_over...
-DATABASE CONFIGURATION (REQUIRED),DB_MAX_OVERFLOW,30,No,
-DATABASE CONFIGURATION (REQUIRED),DB_POOL_TIMEOUT,30,No,
-DATABASE CONFIGURATION (REQUIRED),DB_POOL_RECYCLE,3600,No,
-DATABASE CONFIGURATION (REQUIRED),DATABASE_REQUIRE_SSL,true,No,Require SSL/TLS for database connections (must be true in production)
-CACHE & STORAGE,REDIS_PASSWORD,(generate),Yes,Redis Cache (for sessions and caching) SECURITY WARNING: REDIS_PASSWORD is REQUIRED in production! Generate with: pyt...
-CACHE & STORAGE,REDIS_URL,(generate),Yes,
-CACHE & STORAGE,REDIS_SSL,false,No,
-CACHE & STORAGE,REDIS_SSL_CERT_REQS,required,No,
-CACHE & STORAGE,REDIS_SSL_CA_CERTS,,No,
-CACHE & STORAGE,STORAGE_BACKEND,local,No,Storage Configuration
-CACHE & STORAGE,STORAGE_LOCAL_PATH,/app/uploads,No,
-CACHE & STORAGE,S3_BUCKET,,No,
-CACHE & STORAGE,S3_REGION,us-east-1,No,
-CACHE & STORAGE,S3_ENDPOINT_URL,,No,
-CACHE & STORAGE,CACHE_WARMING_ENABLED,true,No,Cache Warming (reduces cold-start latency)
-CACHE & STORAGE,CACHE_WARMING_INCLUDE_RECOMMENDATIONS,true,No,
-CACHE & STORAGE,CACHE_WARMING_INCLUDE_CATALOG,true,No,
-CACHE & STORAGE,CACHE_REFRESH_INTERVAL_MINUTES,30,No,
-AUTHENTICATION & TOKENS,SECRET_KEY,(generate),Yes,"SECURITY CRITICAL: Generate strong secrets for production! Generate with: python3 -c ""import secrets; print(secrets.t..."
-AUTHENTICATION & TOKENS,JWT_SECRET,(generate),Yes,
-AUTHENTICATION & TOKENS,ALGORITHM,HS256,No,Authentication algorithm
-AUTHENTICATION & TOKENS,ACCESS_TOKEN_EXPIRE_MINUTES,15,No,Token expiration settings
-AUTHENTICATION & TOKENS,REFRESH_TOKEN_EXPIRE_DAYS,7,No,
-AUTHENTICATION & TOKENS,MAX_LOGIN_ATTEMPTS,5,No,Account security & lockout settings
-AUTHENTICATION & TOKENS,LOCKOUT_DURATION_MINUTES,15,No,
-AUTHENTICATION & TOKENS,PASSWORD_MIN_LENGTH,8,No,
-AUTHENTICATION & TOKENS,PASSWORD_HISTORY_COUNT,5,No,
-FINANCIAL CONFIGURATION,FINE_BASE_DAILY_RATE,0.25,No,Base fine configuration
-FINANCIAL CONFIGURATION,FINE_MAX_PER_USER,25.00,No,
-FINANCIAL CONFIGURATION,FINE_TIER_1_DAILY_RATE,0.25,No,Fine Tier Structure Tier 1: Days 1-7 at $0.25/day
-FINANCIAL CONFIGURATION,FINE_TIER_1_MAX_DAYS,7,No,
-FINANCIAL CONFIGURATION,FINE_TIER_2_DAILY_RATE,0.50,No,Tier 2: Days 8-14 at $0.50/day
-FINANCIAL CONFIGURATION,FINE_TIER_2_MAX_DAYS,14,No,
-FINANCIAL CONFIGURATION,FINE_TIER_3_DAILY_RATE,1.00,No,Tier 3: Days 15+ at $1.00/day
-FINANCIAL CONFIGURATION,ITEM_REPLACEMENT_COST,25.00,No,Item Replacement & Damage Configuration
-FINANCIAL CONFIGURATION,DAMAGE_CHARGE_NONE,0.0,No,"Damage charges as percentages of replacement cost 0.0 = no charge, 0.25 = 25% of replacement cost, etc."
-FINANCIAL CONFIGURATION,DAMAGE_CHARGE_MINOR,0.25,No,
-FINANCIAL CONFIGURATION,DAMAGE_CHARGE_MODERATE,0.50,No,
-FINANCIAL CONFIGURATION,DAMAGE_CHARGE_MAJOR,0.50,No,
-FINANCIAL CONFIGURATION,DAMAGE_CHARGE_DESTROYED,1.00,No,
-FINANCIAL CONFIGURATION,LOST_ITEM_PROCESSING_FEE,5.00,No,Processing and administrative fees
-FINANCIAL CONFIGURATION,MAX_CLAIMS_PER_PATRON_YEAR,3,No,Claims and disputes
-FINANCIAL CONFIGURATION,CLAIMS_RETURNED_REVIEW_DAYS,30,No,
-FINANCIAL CONFIGURATION,AUTO_CONVERT_OVERDUE_TO_LOST,true,No,Lost/Damaged item workflow
-FINANCIAL CONFIGURATION,FOUND_ITEM_CREDIT_PERCENTAGE,100.0,No,
-FINANCIAL CONFIGURATION,FOUND_ITEM_GRACE_PERIOD_DAYS,365,No,
-FINANCIAL CONFIGURATION,LOST_ITEM_DEFAULT_REPLACEMENT_COST,25.00,No,
-TIME CONFIGURATION,LOAN_PERIOD_DAYS,21,No,Circulation - Library loan and hold periods
-TIME CONFIGURATION,HOLD_EXPIRY_DAYS,7,No,
-TIME CONFIGURATION,HOLD_PICKUP_DAYS,7,No,
-TIME CONFIGURATION,OVERDUE_GRACE_HOURS,48,No,
-TIME CONFIGURATION,OVERDUE_NOTICE_INTERVAL_DAYS,7,No,
-TIME CONFIGURATION,OVERDUE_SUSPENSION_DAYS,14,No,
-TIME CONFIGURATION,LOST_ITEM_THRESHOLD_DAYS,30,No,
-TIME CONFIGURATION,EQUIPMENT_MAX_CHECKOUT_DAYS,7,No,Equipment & Room Reservations
-TIME CONFIGURATION,EQUIPMENT_MAINTENANCE_SCHEDULE_DAYS,90,No,
-TIME CONFIGURATION,ROOM_ADVANCE_BOOKING_DAYS,14,No,
-TIME CONFIGURATION,ROOM_MAX_CHECKOUT_DAYS,7,No,
-TIME CONFIGURATION,ROOM_NO_SHOW_GRACE_MINUTES,15,No,
-TIME CONFIGURATION,ROOM_REMINDER_HOURS_BEFORE,24,No,
-TIME CONFIGURATION,HOME_DELIVERY_DEFAULT_CHECKOUT_DAYS,28,No,Home Delivery Services
-TIME CONFIGURATION,HOME_DELIVERY_DELIVERY_REMINDER_DAYS,1,No,
-TIME CONFIGURATION,HOME_DELIVERY_FEEDBACK_DELAY_HOURS,24,No,
-TIME CONFIGURATION,HOME_DELIVERY_SERVICE_TIME_MINUTES,10,No,
-TIME CONFIGURATION,HOME_DELIVERY_AVERAGE_SPEED_MPH,25.0,No,
-TIME CONFIGURATION,JOB_LOG_RETENTION_DAYS,90,No,Data Management & Retention
-TIME CONFIGURATION,REFRESH_TOKEN_CLEANUP_DAYS,30,No,
-TIME CONFIGURATION,CONSENT_TOKEN_CLEANUP_DAYS,30,No,
-TIME CONFIGURATION,INACTIVE_ACCOUNT_YEARS,3,No,
-TIME CONFIGURATION,CHECKOUT_ANONYMIZE_YEARS,7,No,
-TIME CONFIGURATION,SMS_VERIFICATION_EXPIRY_MINUTES,10,No,Authentication timing
-TIME CONFIGURATION,SMS_VERIFICATION_CODE_LENGTH,6,No,
-TIME CONFIGURATION,SMS_DND_START_HOUR,21,No,SMS quiet hours (Do Not Disturb)
-TIME CONFIGURATION,SMS_DND_END_HOUR,8,No,
-TIME CONFIGURATION,SMS_DND_TIMEZONE,America/New_York,No,
-TIME CONFIGURATION,CLAIMS_REVIEW_DAYS,30,No,Other services timing
-TIME CONFIGURATION,CERTIFICATE_EXPIRY_WARNING_DAYS,14,No,
-TIME CONFIGURATION,CERTIFICATE_EXPIRY_CRITICAL_DAYS,7,No,
-URL CONFIGURATION,INTERNAL_FRONTEND_URL,https://l30.org,No,Internal URLs
-URL CONFIGURATION,INTERNAL_DOCS_URL,https://l30.org/docs,No,
-URL CONFIGURATION,INTERNAL_PRODUCT_URL,https://l30.org,No,
-URL CONFIGURATION,INTERNAL_BASE_URI,https://library.l30.org,No,
-URL CONFIGURATION,EXTERNAL_VIAF_BASE,https://viaf.org/viaf/,No,External Library/Reference Services - Authority Control
-URL CONFIGURATION,EXTERNAL_LOC_AUTHORITIES_NAMES,https://id.loc.gov/authorities/names/,No,
-URL CONFIGURATION,EXTERNAL_WORLDCAT_FAST,https://id.worldcat.org/fast/,No,
-URL CONFIGURATION,EXTERNAL_WIKIDATA_ENTITY,https://www.wikidata.org/entity/,No,
-URL CONFIGURATION,EXTERNAL_ORCID,https://orcid.org/,No,
-URL CONFIGURATION,EXTERNAL_GND,https://d-nb.info/gnd/,No,
-URL CONFIGURATION,EXTERNAL_DOI,https://doi.org/,No,
-URL CONFIGURATION,EXTERNAL_OCLC,https://www.worldcat.org/oclc/,No,
-URL CONFIGURATION,MEDIA_OPENLIBRARY_BASE,https://openlibrary.org/,No,Book/Media Services - Metadata & Covers
-URL CONFIGURATION,MEDIA_OPENLIBRARY_COVERS,https://covers.openlibrary.org/,No,
-URL CONFIGURATION,MEDIA_GOOGLE_BOOKS_API,https://www.googleapis.com/books/v1/volumes,No,
-URL CONFIGURATION,MEDIA_ITUNES_SEARCH,https://itunes.apple.com/search,No,
-URL CONFIGURATION,MEDIA_MUSICBRAINZ_RELEASE,https://musicbrainz.org/ws/2/release,No,
-URL CONFIGURATION,MEDIA_COVERART_ARCHIVE,https://coverartarchive.org/release,No,
-URL CONFIGURATION,MEDIA_OMDB_API,https://www.omdbapi.com,No,
-URL CONFIGURATION,MEDIA_GUTENDEX,https://gutendex.com,No,
-URL CONFIGURATION,LOC_BASE,https://id.loc.gov,No,Library of Congress Services
-URL CONFIGURATION,LOC_SEARCH,https://id.loc.gov/search/,No,
-URL CONFIGURATION,LOC_BIBFRAME,https://id.loc.gov/resources/works,No,
-URL CONFIGURATION,LOC_SRU,https://lx2.loc.gov/sru/lcdb,No,
-URL CONFIGURATION,COURT_ALAMEDA,https://www.alamedacourts.org,No,Court Portal URLs - California
-URL CONFIGURATION,COURT_LA,https://www.lacourt.org,No,
-URL CONFIGURATION,COURT_SAN_DIEGO,https://www.sdcourt.ca.gov,No,
-URL CONFIGURATION,COURT_SAN_BERNARDINO,https://www.sbcourts.org,No,
-URL CONFIGURATION,COURT_NEW_YORK,https://www.nycourts.gov,No,Court Portal URLs - New York
-URL CONFIGURATION,COURT_HARRIS_COUNTY_TX,https://www.harriscountytx.gov/courts,No,Court Portal URLs - Texas
-URL CONFIGURATION,COURT_TRAVIS_COUNTY_TX,https://www.austintexas.gov/travis-county-courts,No,
-URL CONFIGURATION,COURT_MIAMI_DADE,https://www.miamidadecourts.gov,No,Court Portal URLs - Florida
-URL CONFIGURATION,COURT_HILLSBOROUGH,https://www.hillsboroughcourts.org,No,
-URL CONFIGURATION,DEFAULT_OG_IMAGE,https://library.example.com/default-og-image.jpg,No,Defaults & Fallbacks
-URL CONFIGURATION,DEFAULT_BASE_URL,https://library.example.com,No,
-RESOURCE LIMITS & CONSTRAINTS,SMS_COST_PER_SEGMENT_CENTS,1,No,SMS/Messaging Configuration
-RESOURCE LIMITS & CONSTRAINTS,SMS_MAX_SEGMENTS_PER_MESSAGE,3,No,
-RESOURCE LIMITS & CONSTRAINTS,GSM_CHARS_PER_SEGMENT,160,No,Message size limits (characters per SMS segment)
-RESOURCE LIMITS & CONSTRAINTS,GSM_CHARS_PER_CONCAT_SEGMENT,153,No,
-RESOURCE LIMITS & CONSTRAINTS,UNICODE_CHARS_PER_SEGMENT,70,No,
-RESOURCE LIMITS & CONSTRAINTS,UNICODE_CHARS_PER_CONCAT_SEGMENT,67,No,
-RESOURCE LIMITS & CONSTRAINTS,API_TIMEOUT_MILLISECONDS,30000,No,API & WebSocket Timeouts (milliseconds)
-RESOURCE LIMITS & CONSTRAINTS,WEBSOCKET_PING_INTERVAL_MILLISECONDS,30000,No,
-RESOURCE LIMITS & CONSTRAINTS,WEBSOCKET_MAX_RECONNECT_DELAY_MILLISECONDS,30000,No,
-RESOURCE LIMITS & CONSTRAINTS,DEFAULT_CHUNK_SIZE,65536,No,Range request handling
-RESOURCE LIMITS & CONSTRAINTS,MAX_RANGES,10,No,
-RESOURCE LIMITS & CONSTRAINTS,COPPA_AGE_THRESHOLD,13,No,Security & age thresholds
-RESOURCE LIMITS & CONSTRAINTS,QUIZ_PASSING_THRESHOLD,70,No,
-RESOURCE LIMITS & CONSTRAINTS,MEMORY_WARNING_THRESHOLD,0.85,No,Cache & Lock Configuration
-RESOURCE LIMITS & CONSTRAINTS,MEMORY_CRITICAL_THRESHOLD,0.95,No,
-RESOURCE LIMITS & CONSTRAINTS,DEFAULT_LOCK_TIMEOUT,30,No,
-RESOURCE LIMITS & CONSTRAINTS,DEFAULT_LOCK_RETRY_DELAY,0.1,No,
-RESOURCE LIMITS & CONSTRAINTS,DEFAULT_LOCK_MAX_RETRIES,50,No,
-RESOURCE LIMITS & CONSTRAINTS,PERMISSION_CACHE_TTL,300,No,
-RESOURCE LIMITS & CONSTRAINTS,RFID_MAX_QUEUE_SIZE_PER_CLIENT,100,No,WebSocket & Queue Configuration
-RESOURCE LIMITS & CONSTRAINTS,RFID_MESSAGE_TTL_SECONDS,300,No,
-RESOURCE LIMITS & CONSTRAINTS,RFID_SESSION_TTL_SECONDS,600,No,
-RESOURCE LIMITS & CONSTRAINTS,RFID_CLEANUP_INTERVAL_SECONDS,60,No,
-RESOURCE LIMITS & CONSTRAINTS,CARD_EXPIRATION_GRACE_PERIOD_DAYS,7,No,Card security
-SECURITY & ENCRYPTION,PII_ENCRYPTION_ENABLED,true,No,PII Encryption (*** REQUIRED IN PRODUCTION ***) CRITICAL: Must be enabled in production for GDPR/CCPA compliance Gene...
-SECURITY & ENCRYPTION,PII_ENCRYPTION_KEY,(generate),Yes,
-SECURITY & ENCRYPTION,CORS_ORIGINS,"https://yourdomain.com,https://www.yourdomain.com,https://api.yourdomain.com",No,CORS (comma-separated list of allowed origins) Use only HTTPS URLs in production
-EMAIL & COMMUNICATION SERVICES,SENDGRID_API_KEY,,No,Email Configuration (SendGrid)
-EMAIL & COMMUNICATION SERVICES,FROM_EMAIL,noreply@l30.org,No,
-EMAIL & COMMUNICATION SERVICES,EMAIL_DOMAIN,l30.org,No,
-EMAIL & COMMUNICATION SERVICES,MAILCHIMP_API_KEY,,No,Mailchimp Integration (optional)
-EMAIL & COMMUNICATION SERVICES,MAILCHIMP_SERVER_PREFIX,,No,
-EMAIL & COMMUNICATION SERVICES,MAILCHIMP_LIST_ID,,No,
-EMAIL & COMMUNICATION SERVICES,SMS_ENABLED,false,No,SMS Configuration (Twilio) - optional
-EMAIL & COMMUNICATION SERVICES,TWILIO_ACCOUNT_SID,,No,
-EMAIL & COMMUNICATION SERVICES,TWILIO_AUTH_TOKEN,,No,
-EMAIL & COMMUNICATION SERVICES,TWILIO_PHONE_NUMBER,,No,
-EMAIL & COMMUNICATION SERVICES,TWILIO_MESSAGING_SERVICE_SID,,No,
-EMAIL & COMMUNICATION SERVICES,TWILIO_WEBHOOK_URL,,No,
-EXTERNAL SERVICES & INTEGRATIONS,OPENAI_API_KEY,,No,"OpenAI Embedding API (Semantic Search) Used for AI-powered book discovery, hidden gems, and author similarity"
-EXTERNAL SERVICES & INTEGRATIONS,EMBEDDING_MODEL,text-embedding-3-small,No,
-EXTERNAL SERVICES & INTEGRATIONS,EMBEDDING_DIMENSION,1536,No,
-EXTERNAL SERVICES & INTEGRATIONS,VIRUS_SCAN_ENABLED,true,No,Virus Scanning (ClamAV)
-EXTERNAL SERVICES & INTEGRATIONS,VIRUS_SCAN_FAIL_ON_ERROR,true,No,
-EXTERNAL SERVICES & INTEGRATIONS,CLAMAV_SOCKET,/var/run/clamav/clamd.sock,No,
-EXTERNAL SERVICES & INTEGRATIONS,CLAMAV_HOST,,No,
-EXTERNAL SERVICES & INTEGRATIONS,CLAMAV_PORT,3310,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_ENABLED,false,No,SIP2 (Self-Checkout Kiosk Integration)
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_HOST,0.0.0.0,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_PORT,6001,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_INSTITUTION_ID,LSC,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_LIBRARY_NAME,L30 Library,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_TERMINAL_PASSWORD,,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_REQUIRE_CHECKSUM,true,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_REQUIRE_LOGIN,true,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_USE_TLS,true,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_TLS_CERT,,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_TLS_KEY,,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_CONNECTION_TIMEOUT,300,No,
-EXTERNAL SERVICES & INTEGRATIONS,SIP2_MAX_CONNECTIONS,100,No,
-EXTERNAL SERVICES & INTEGRATIONS,MAPPING_PROVIDER,none,No,Mapping API (Route Optimization for Home Deliveries)
-EXTERNAL SERVICES & INTEGRATIONS,GOOGLE_MAPS_API_KEY,,No,
-EXTERNAL SERVICES & INTEGRATIONS,MAPBOX_API_KEY,,No,
-EXTERNAL SERVICES & INTEGRATIONS,OSRM_SERVER_URL,https://router.project-osrm.org,No,
-SCHEDULER & JOBS,SCHEDULER_ENABLED,true,No,Scheduler Configuration
-SCHEDULER & JOBS,SCHEDULER_TIMEZONE,UTC,No,
-SCHEDULER & JOBS,SCHEDULER_JOB_STORE,sqlalchemy,No,
-SCHEDULER & JOBS,SCHEDULER_RETRY_ENABLED,true,No,
-SCHEDULER & JOBS,SCHEDULER_RETRY_MAX_ATTEMPTS,3,No,
-SCHEDULER & JOBS,SCHEDULER_RETRY_INITIAL_DELAY,2.0,No,
-SCHEDULER & JOBS,SCHEDULER_RETRY_MAX_DELAY,300.0,No,
-SCHEDULER & JOBS,JOB_ALERT_ENABLED,true,No,Job Alerting
-SCHEDULER & JOBS,JOB_ALERT_EMAIL,,No,
-SCHEDULER & JOBS,JOB_ALERT_WARNING_THRESHOLD,5.0,No,
-SCHEDULER & JOBS,JOB_ALERT_CRITICAL_THRESHOLD,15.0,No,
-MONITORING & LOGGING,LOG_LEVEL,INFO,No,Logging Configuration
-MONITORING & LOGGING,LOG_FORMAT,json,No,
-MONITORING & LOGGING,SENTRY_DSN,,No,Sentry Error Tracking (optional but HIGHLY RECOMMENDED for production) IMPORTANT: Configure Sentry for production err...
-MONITORING & LOGGING,SENTRY_ENVIRONMENT,production,No,
-MONITORING & LOGGING,SENTRY_TRACES_SAMPLE_RATE,0.1,No,
-MONITORING & LOGGING,ENABLE_ENDPOINT_TRACKING,true,No,Endpoint Tracking & Monitoring
-MONITORING & LOGGING,ENABLE_MEMORY_PROFILING,false,No,
-MONITORING & LOGGING,MEMORY_PROFILE_SAMPLE_RATE,1.0,No,
-DOCKER RESOURCE LIMITS,DB_CPUS_LIMIT,2,No,Database Container
-DOCKER RESOURCE LIMITS,DB_CPUS_RESERVED,1,No,
-DOCKER RESOURCE LIMITS,DB_MEMORY_LIMIT,2G,No,
-DOCKER RESOURCE LIMITS,DB_MEMORY_RESERVED,1G,No,
-DOCKER RESOURCE LIMITS,REDIS_CPUS_LIMIT,1,No,Redis Cache Container
-DOCKER RESOURCE LIMITS,REDIS_CPUS_RESERVED,0.5,No,
-DOCKER RESOURCE LIMITS,REDIS_MEMORY_LIMIT,512M,No,
-DOCKER RESOURCE LIMITS,REDIS_MEMORY_RESERVED,256M,No,
-DOCKER RESOURCE LIMITS,REDIS_MAX_MEMORY_MB,256,No,
-DOCKER RESOURCE LIMITS,BACKEND_CPUS_LIMIT,2,No,Backend API Container
-DOCKER RESOURCE LIMITS,BACKEND_CPUS_RESERVED,1,No,
-DOCKER RESOURCE LIMITS,BACKEND_MEMORY_LIMIT,1G,No,
-DOCKER RESOURCE LIMITS,BACKEND_MEMORY_RESERVED,512M,No,
-DOCKER RESOURCE LIMITS,FRONTEND_CPUS_LIMIT,1,No,Frontend Container
-DOCKER RESOURCE LIMITS,FRONTEND_CPUS_RESERVED,0.5,No,
-DOCKER RESOURCE LIMITS,FRONTEND_MEMORY_LIMIT,512M,No,
-DOCKER RESOURCE LIMITS,FRONTEND_MEMORY_RESERVED,256M,No,
-TEST DATA PASSWORDS (DEV/TEST ONLY),TEST_PASSWORD_SUPERADMIN,SuperAdmin@123!,No,Test user passwords (development/testing only)
-TEST DATA PASSWORDS (DEV/TEST ONLY),TEST_PASSWORD_ADMIN,Admin@123!,No,
-TEST DATA PASSWORDS (DEV/TEST ONLY),TEST_PASSWORD_STAFF,Staff@123!,No,
-TEST DATA PASSWORDS (DEV/TEST ONLY),TEST_PASSWORD_PATRON,Patron@123!,No,
-DEVELOPMENT & OPTIONAL SETTINGS,OVERDUE_FINE_PER_DAY,0.25,No,Legacy fine configuration (kept for backward compatibility)
+CORE APPLICATION,DEBUG,false,No,Show detailed error messages (disable in production)
+CORE APPLICATION,ENVIRONMENT,production,No,"Deployment mode: production, staging, or development"
+CORE APPLICATION,APP_VERSION,1.0.0,No,Version string shown in the API and admin panel
+CORE APPLICATION,FRONTEND_URL,https://l30.org,No,Public URL of the library website
+DATABASE CONFIGURATION (REQUIRED),DATABASE_URL,(generate),Yes,Connection string for PostgreSQL (generate a strong password)
+DATABASE CONFIGURATION (REQUIRED),DB_POOL_SIZE,20,No,Maximum number of database connections to keep open
+DATABASE CONFIGURATION (REQUIRED),DB_MAX_OVERFLOW,30,No,Extra connections allowed when the pool is full
+DATABASE CONFIGURATION (REQUIRED),DB_POOL_TIMEOUT,30,No,Seconds to wait for a connection before giving up
+DATABASE CONFIGURATION (REQUIRED),DB_POOL_RECYCLE,3600,No,Seconds before a database connection is refreshed
+DATABASE CONFIGURATION (REQUIRED),DATABASE_REQUIRE_SSL,true,No,Require encrypted database connections (keep on in production)
+CACHE & STORAGE,REDIS_PASSWORD,(generate),Yes,Cache server credential (generate a random value)
+CACHE & STORAGE,REDIS_URL,(generate),Yes,Connection address for the Redis cache server
+CACHE & STORAGE,REDIS_SSL,false,No,Use encrypted connections to the cache server
+CACHE & STORAGE,REDIS_SSL_CERT_REQS,required,No,Whether to verify the cache server SSL certificate
+CACHE & STORAGE,REDIS_SSL_CA_CERTS,,No,Path to certificate authority file for cache SSL
+CACHE & STORAGE,STORAGE_BACKEND,local,No,Where uploaded files are stored: local disk or S3
+CACHE & STORAGE,STORAGE_LOCAL_PATH,/app/uploads,No,Folder path for uploads when using local storage
+CACHE & STORAGE,S3_BUCKET,,No,Cloud storage bucket name (only if using S3 backend)
+CACHE & STORAGE,S3_REGION,us-east-1,No,Cloud storage region (only if using S3 backend)
+CACHE & STORAGE,S3_ENDPOINT_URL,,No,Custom S3 endpoint for non-AWS providers
+CACHE & STORAGE,CACHE_WARMING_ENABLED,true,No,Pre-load common data into cache on startup
+CACHE & STORAGE,CACHE_WARMING_INCLUDE_RECOMMENDATIONS,true,No,Include book recommendations in cache pre-loading
+CACHE & STORAGE,CACHE_WARMING_INCLUDE_CATALOG,true,No,Include catalog search data in cache pre-loading
+CACHE & STORAGE,CACHE_REFRESH_INTERVAL_MINUTES,30,No,Minutes between automatic cache refreshes
+AUTHENTICATION & TOKENS,SECRET_KEY,(generate),Yes,Master signing key for sessions (generate a random value)
+AUTHENTICATION & TOKENS,JWT_SECRET,(generate),Yes,Signing key for login tokens (generate a random value)
+AUTHENTICATION & TOKENS,ALGORITHM,HS256,No,Encryption method for login tokens
+AUTHENTICATION & TOKENS,ACCESS_TOKEN_EXPIRE_MINUTES,15,No,Minutes before a login session expires
+AUTHENTICATION & TOKENS,REFRESH_TOKEN_EXPIRE_DAYS,7,No,Days before a user must log in again
+AUTHENTICATION & TOKENS,MAX_LOGIN_ATTEMPTS,5,No,Failed logins before the account is locked
+AUTHENTICATION & TOKENS,LOCKOUT_DURATION_MINUTES,15,No,Minutes an account stays locked after too many failures
+AUTHENTICATION & TOKENS,PASSWORD_MIN_LENGTH,8,No,Minimum number of characters required for passwords
+AUTHENTICATION & TOKENS,PASSWORD_HISTORY_COUNT,5,No,Old passwords remembered to prevent reuse
+FINANCIAL CONFIGURATION,FINE_BASE_DAILY_RATE,0.25,No,Daily overdue fine in dollars
+FINANCIAL CONFIGURATION,FINE_MAX_PER_USER,25.00,No,Maximum total fines one patron can owe
+FINANCIAL CONFIGURATION,FINE_TIER_1_DAILY_RATE,0.25,No,Daily fine rate for the first overdue period
+FINANCIAL CONFIGURATION,FINE_TIER_1_MAX_DAYS,7,No,Last day of the tier 1 fine rate
+FINANCIAL CONFIGURATION,FINE_TIER_2_DAILY_RATE,0.50,No,Daily fine rate for the second overdue period
+FINANCIAL CONFIGURATION,FINE_TIER_2_MAX_DAYS,14,No,Last day of the tier 2 fine rate
+FINANCIAL CONFIGURATION,FINE_TIER_3_DAILY_RATE,1.00,No,Daily fine rate for items overdue past tier 2
+FINANCIAL CONFIGURATION,ITEM_REPLACEMENT_COST,25.00,No,Default cost to replace a lost item in dollars
+FINANCIAL CONFIGURATION,DAMAGE_CHARGE_NONE,0.0,No,Charge multiplier for undamaged items (0.0 = no charge)
+FINANCIAL CONFIGURATION,DAMAGE_CHARGE_MINOR,0.25,No,Charge for minor damage as fraction of replacement cost
+FINANCIAL CONFIGURATION,DAMAGE_CHARGE_MODERATE,0.50,No,Charge for moderate damage as fraction of replacement cost
+FINANCIAL CONFIGURATION,DAMAGE_CHARGE_MAJOR,0.50,No,Charge for major damage as fraction of replacement cost
+FINANCIAL CONFIGURATION,DAMAGE_CHARGE_DESTROYED,1.00,No,Charge for destroyed items (1.0 = full replacement cost)
+FINANCIAL CONFIGURATION,LOST_ITEM_PROCESSING_FEE,5.00,No,Admin fee added when an item is declared lost
+FINANCIAL CONFIGURATION,MAX_CLAIMS_PER_PATRON_YEAR,3,No,Max times a patron can dispute charges per year
+FINANCIAL CONFIGURATION,CLAIMS_RETURNED_REVIEW_DAYS,30,No,Days staff have to review a claims-returned dispute
+FINANCIAL CONFIGURATION,AUTO_CONVERT_OVERDUE_TO_LOST,true,No,Automatically mark long-overdue items as lost
+FINANCIAL CONFIGURATION,FOUND_ITEM_CREDIT_PERCENTAGE,100.0,No,Percent of charges refunded when a lost item is returned
+FINANCIAL CONFIGURATION,FOUND_ITEM_GRACE_PERIOD_DAYS,365,No,Days after loss when returning still earns a refund
+FINANCIAL CONFIGURATION,LOST_ITEM_DEFAULT_REPLACEMENT_COST,25.00,No,Fallback replacement cost when item has no price on record
+TIME CONFIGURATION,LOAN_PERIOD_DAYS,21,No,How many days patrons can keep checked-out items
+TIME CONFIGURATION,HOLD_EXPIRY_DAYS,7,No,Days before an unclaimed hold is cancelled
+TIME CONFIGURATION,HOLD_PICKUP_DAYS,7,No,Days a patron has to pick up a held item
+TIME CONFIGURATION,OVERDUE_GRACE_HOURS,48,No,Hours after due date before fines start accruing
+TIME CONFIGURATION,OVERDUE_NOTICE_INTERVAL_DAYS,7,No,Days between overdue reminder notices
+TIME CONFIGURATION,OVERDUE_SUSPENSION_DAYS,14,No,Days overdue before a patron account is suspended
+TIME CONFIGURATION,LOST_ITEM_THRESHOLD_DAYS,30,No,Days overdue before an item is marked lost
+TIME CONFIGURATION,EQUIPMENT_MAX_CHECKOUT_DAYS,7,No,Max days a patron can borrow equipment
+TIME CONFIGURATION,EQUIPMENT_MAINTENANCE_SCHEDULE_DAYS,90,No,Days between scheduled equipment maintenance checks
+TIME CONFIGURATION,ROOM_ADVANCE_BOOKING_DAYS,14,No,How far ahead patrons can reserve a room
+TIME CONFIGURATION,ROOM_MAX_CHECKOUT_DAYS,7,No,Max days for a single room reservation
+TIME CONFIGURATION,ROOM_NO_SHOW_GRACE_MINUTES,15,No,Minutes late before a room booking is released
+TIME CONFIGURATION,ROOM_REMINDER_HOURS_BEFORE,24,No,Hours before a room booking to send a reminder
+TIME CONFIGURATION,HOME_DELIVERY_DEFAULT_CHECKOUT_DAYS,28,No,Loan period for home delivery checkouts
+TIME CONFIGURATION,HOME_DELIVERY_DELIVERY_REMINDER_DAYS,1,No,Days before delivery to send a reminder
+TIME CONFIGURATION,HOME_DELIVERY_FEEDBACK_DELAY_HOURS,24,No,Hours after delivery before requesting feedback
+TIME CONFIGURATION,HOME_DELIVERY_SERVICE_TIME_MINUTES,10,No,Estimated minutes per delivery stop for routing
+TIME CONFIGURATION,HOME_DELIVERY_AVERAGE_SPEED_MPH,25.0,No,Assumed delivery vehicle speed for route estimates
+TIME CONFIGURATION,JOB_LOG_RETENTION_DAYS,90,No,Days to keep scheduled job logs before cleanup
+TIME CONFIGURATION,REFRESH_TOKEN_CLEANUP_DAYS,30,No,Days before expired refresh tokens are deleted
+TIME CONFIGURATION,CONSENT_TOKEN_CLEANUP_DAYS,30,No,Days before expired consent tokens are deleted
+TIME CONFIGURATION,INACTIVE_ACCOUNT_YEARS,3,No,Years of inactivity before an account can be purged
+TIME CONFIGURATION,CHECKOUT_ANONYMIZE_YEARS,7,No,Years before checkout history is anonymized
+TIME CONFIGURATION,SMS_VERIFICATION_EXPIRY_MINUTES,10,No,Minutes before an SMS verification code expires
+TIME CONFIGURATION,SMS_VERIFICATION_CODE_LENGTH,6,No,Number of digits in SMS verification codes
+TIME CONFIGURATION,SMS_DND_START_HOUR,21,No,Hour (24h format) when SMS quiet hours begin
+TIME CONFIGURATION,SMS_DND_END_HOUR,8,No,Hour (24h format) when SMS quiet hours end
+TIME CONFIGURATION,SMS_DND_TIMEZONE,America/New_York,No,Timezone used for SMS quiet hours
+TIME CONFIGURATION,CLAIMS_REVIEW_DAYS,30,No,Days allowed for staff to review a patron dispute
+TIME CONFIGURATION,CERTIFICATE_EXPIRY_WARNING_DAYS,14,No,Days before SSL cert expiry to show a warning
+TIME CONFIGURATION,CERTIFICATE_EXPIRY_CRITICAL_DAYS,7,No,Days before SSL cert expiry to show a critical alert
+URL CONFIGURATION,INTERNAL_FRONTEND_URL,https://l30.org,No,Your library website address (used in links)
+URL CONFIGURATION,INTERNAL_DOCS_URL,https://l30.org/docs,No,URL for library documentation pages
+URL CONFIGURATION,INTERNAL_PRODUCT_URL,https://l30.org,No,Library landing/product page URL
+URL CONFIGURATION,INTERNAL_BASE_URI,https://library.l30.org,No,Base URI for catalog linked data (rarely needs changing)
+URL CONFIGURATION,EXTERNAL_VIAF_BASE,https://viaf.org/viaf/,No,Authority database for author name lookups
+URL CONFIGURATION,EXTERNAL_LOC_AUTHORITIES_NAMES,https://id.loc.gov/authorities/names/,No,Library of Congress name authority lookups
+URL CONFIGURATION,EXTERNAL_WORLDCAT_FAST,https://id.worldcat.org/fast/,No,WorldCat subject heading lookups
+URL CONFIGURATION,EXTERNAL_WIKIDATA_ENTITY,https://www.wikidata.org/entity/,No,Wikidata entity links for enriched metadata
+URL CONFIGURATION,EXTERNAL_ORCID,https://orcid.org/,No,Researcher ID lookups (rarely needs changing)
+URL CONFIGURATION,EXTERNAL_GND,https://d-nb.info/gnd/,No,German National Library authority lookups
+URL CONFIGURATION,EXTERNAL_DOI,https://doi.org/,No,Digital Object Identifier resolver URL
+URL CONFIGURATION,EXTERNAL_OCLC,https://www.worldcat.org/oclc/,No,WorldCat catalog record lookups
+URL CONFIGURATION,MEDIA_OPENLIBRARY_BASE,https://openlibrary.org/,No,Open Library API for book metadata
+URL CONFIGURATION,MEDIA_OPENLIBRARY_COVERS,https://covers.openlibrary.org/,No,Open Library book cover images
+URL CONFIGURATION,MEDIA_GOOGLE_BOOKS_API,https://www.googleapis.com/books/v1/volumes,No,Google Books API for metadata and covers
+URL CONFIGURATION,MEDIA_ITUNES_SEARCH,https://itunes.apple.com/search,No,iTunes API for audiobook/music metadata
+URL CONFIGURATION,MEDIA_MUSICBRAINZ_RELEASE,https://musicbrainz.org/ws/2/release,No,MusicBrainz API for music catalog data
+URL CONFIGURATION,MEDIA_COVERART_ARCHIVE,https://coverartarchive.org/release,No,Cover Art Archive for album artwork
+URL CONFIGURATION,MEDIA_OMDB_API,https://www.omdbapi.com,No,Open Movie Database for film/TV metadata
+URL CONFIGURATION,MEDIA_GUTENDEX,https://gutendex.com,No,Project Gutenberg API for public domain ebooks
+URL CONFIGURATION,LOC_BASE,https://id.loc.gov,No,Library of Congress base URL (rarely needs changing)
+URL CONFIGURATION,LOC_SEARCH,https://id.loc.gov/search/,No,Library of Congress search service URL
+URL CONFIGURATION,LOC_BIBFRAME,https://id.loc.gov/resources/works,No,Library of Congress bibliographic data (BIBFRAME)
+URL CONFIGURATION,LOC_SRU,https://lx2.loc.gov/sru/lcdb,No,Library of Congress search/retrieve protocol endpoint
+URL CONFIGURATION,COURT_ALAMEDA,https://www.alamedacourts.org,No,Alameda County CA court portal for patron services
+URL CONFIGURATION,COURT_LA,https://www.lacourt.org,No,Los Angeles County court portal for patron services
+URL CONFIGURATION,COURT_SAN_DIEGO,https://www.sdcourt.ca.gov,No,San Diego County court portal for patron services
+URL CONFIGURATION,COURT_SAN_BERNARDINO,https://www.sbcourts.org,No,San Bernardino County court portal for patron services
+URL CONFIGURATION,COURT_NEW_YORK,https://www.nycourts.gov,No,New York state court portal for patron services
+URL CONFIGURATION,COURT_HARRIS_COUNTY_TX,https://www.harriscountytx.gov/courts,No,Harris County TX court portal for patron services
+URL CONFIGURATION,COURT_TRAVIS_COUNTY_TX,https://www.austintexas.gov/travis-county-courts,No,Travis County TX (Austin) court portal for patron services
+URL CONFIGURATION,COURT_MIAMI_DADE,https://www.miamidadecourts.gov,No,Miami-Dade County FL court portal for patron services
+URL CONFIGURATION,COURT_HILLSBOROUGH,https://www.hillsboroughcourts.org,No,Hillsborough County FL court portal for patron services
+URL CONFIGURATION,DEFAULT_OG_IMAGE,https://library.example.com/default-og-image.jpg,No,Fallback image for social media link previews
+URL CONFIGURATION,DEFAULT_BASE_URL,https://library.example.com,No,Fallback base URL when no other is configured
+RESOURCE LIMITS & CONSTRAINTS,SMS_COST_PER_SEGMENT_CENTS,1,No,Cost per SMS text segment in cents for budgeting
+RESOURCE LIMITS & CONSTRAINTS,SMS_MAX_SEGMENTS_PER_MESSAGE,3,No,Max segments per SMS (limits message length and cost)
+RESOURCE LIMITS & CONSTRAINTS,GSM_CHARS_PER_SEGMENT,160,No,Characters per SMS segment standard encoding (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,GSM_CHARS_PER_CONCAT_SEGMENT,153,No,Characters per multi-part SMS segment standard (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,UNICODE_CHARS_PER_SEGMENT,70,No,Characters per SMS segment Unicode/emoji (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,UNICODE_CHARS_PER_CONCAT_SEGMENT,67,No,Characters per multi-part SMS segment Unicode (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,API_TIMEOUT_MILLISECONDS,30000,No,How long to wait for API responses (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,WEBSOCKET_PING_INTERVAL_MILLISECONDS,30000,No,Keep-alive ping interval for live connections (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,WEBSOCKET_MAX_RECONNECT_DELAY_MILLISECONDS,30000,No,Max wait before retrying dropped connections (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,DEFAULT_CHUNK_SIZE,65536,No,File download chunk size in bytes (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,MAX_RANGES,10,No,Max byte-range segments per download request (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,COPPA_AGE_THRESHOLD,13,No,Age under which parental consent is required
+RESOURCE LIMITS & CONSTRAINTS,QUIZ_PASSING_THRESHOLD,70,No,Minimum percentage score to pass a quiz
+RESOURCE LIMITS & CONSTRAINTS,MEMORY_WARNING_THRESHOLD,0.85,No,Cache memory usage level that triggers warnings (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,MEMORY_CRITICAL_THRESHOLD,0.95,No,Cache memory usage level that triggers alerts (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,DEFAULT_LOCK_TIMEOUT,30,No,Seconds before a resource lock expires (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,DEFAULT_LOCK_RETRY_DELAY,0.1,No,Seconds between lock retry attempts (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,DEFAULT_LOCK_MAX_RETRIES,50,No,Max attempts to acquire a resource lock (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,PERMISSION_CACHE_TTL,300,No,How long permission checks are cached in seconds
+RESOURCE LIMITS & CONSTRAINTS,RFID_MAX_QUEUE_SIZE_PER_CLIENT,100,No,Max pending RFID scans per device (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,RFID_MESSAGE_TTL_SECONDS,300,No,How long RFID messages stay in queue (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,RFID_SESSION_TTL_SECONDS,600,No,RFID connection timeout for inactive devices (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,RFID_CLEANUP_INTERVAL_SECONDS,60,No,How often expired RFID data is cleaned up (rarely needs changing)
+RESOURCE LIMITS & CONSTRAINTS,CARD_EXPIRATION_GRACE_PERIOD_DAYS,7,No,Days after card expiry before access is fully revoked
+SECURITY & ENCRYPTION,PII_ENCRYPTION_ENABLED,true,No,Encrypt patron personal data in the database
+SECURITY & ENCRYPTION,PII_ENCRYPTION_KEY,(generate),Yes,Encryption key for patron data (generate with Fernet)
+SECURITY & ENCRYPTION,CORS_ORIGINS,"https://yourdomain.com,https://www.yourdomain.com,https://api.yourdomain.com",No,Allowed website origins for API requests (comma-separated)
+EMAIL & COMMUNICATION SERVICES,SENDGRID_API_KEY,,No,Email delivery service credential (optional)
+EMAIL & COMMUNICATION SERVICES,FROM_EMAIL,noreply@l30.org,No,Sender address for system emails
+EMAIL & COMMUNICATION SERVICES,EMAIL_DOMAIN,l30.org,No,Domain used for outgoing email addresses
+EMAIL & COMMUNICATION SERVICES,MAILCHIMP_API_KEY,,No,Newsletter service credential (optional)
+EMAIL & COMMUNICATION SERVICES,MAILCHIMP_SERVER_PREFIX,,No,Mailchimp data center prefix (e.g. us1)
+EMAIL & COMMUNICATION SERVICES,MAILCHIMP_LIST_ID,,No,Mailchimp audience/list to sync patrons with
+EMAIL & COMMUNICATION SERVICES,SMS_ENABLED,false,No,Turn on text message notifications via Twilio
+EMAIL & COMMUNICATION SERVICES,TWILIO_ACCOUNT_SID,,No,Twilio account identifier for SMS
+EMAIL & COMMUNICATION SERVICES,TWILIO_AUTH_TOKEN,,No,Twilio authentication credential for SMS
+EMAIL & COMMUNICATION SERVICES,TWILIO_PHONE_NUMBER,,No,Phone number to send text messages from
+EMAIL & COMMUNICATION SERVICES,TWILIO_MESSAGING_SERVICE_SID,,No,Twilio messaging service ID (alternative to phone number)
+EMAIL & COMMUNICATION SERVICES,TWILIO_WEBHOOK_URL,,No,URL Twilio calls when a text message is received
+EXTERNAL SERVICES & INTEGRATIONS,OPENAI_API_KEY,,No,"AI features credential (optional, for catalog AI)"
+EXTERNAL SERVICES & INTEGRATIONS,EMBEDDING_MODEL,text-embedding-3-small,No,OpenAI model used for semantic search embeddings
+EXTERNAL SERVICES & INTEGRATIONS,EMBEDDING_DIMENSION,1536,No,Vector size for search embeddings (match the model)
+EXTERNAL SERVICES & INTEGRATIONS,VIRUS_SCAN_ENABLED,true,No,Scan uploaded files for malware via ClamAV
+EXTERNAL SERVICES & INTEGRATIONS,VIRUS_SCAN_FAIL_ON_ERROR,true,No,Reject uploads if virus scanner is unavailable
+EXTERNAL SERVICES & INTEGRATIONS,CLAMAV_SOCKET,/var/run/clamav/clamd.sock,No,Unix socket path for local ClamAV connection
+EXTERNAL SERVICES & INTEGRATIONS,CLAMAV_HOST,,No,ClamAV server hostname (if not using socket)
+EXTERNAL SERVICES & INTEGRATIONS,CLAMAV_PORT,3310,No,ClamAV server port (if not using socket)
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_ENABLED,false,No,Enable self-checkout kiosk protocol (SIP2)
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_HOST,0.0.0.0,No,Network address the SIP2 server listens on
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_PORT,6001,No,Port the SIP2 server listens on
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_INSTITUTION_ID,LSC,No,Library identifier sent in SIP2 messages
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_LIBRARY_NAME,L30 Library,No,Library name sent in SIP2 messages
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_TERMINAL_PASSWORD,,No,Shared password for SIP2 kiosk authentication
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_REQUIRE_CHECKSUM,true,No,Require checksum validation on SIP2 messages
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_REQUIRE_LOGIN,true,No,Require kiosks to authenticate before SIP2 use
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_USE_TLS,true,No,Encrypt SIP2 connections with TLS
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_TLS_CERT,,No,Path to TLS certificate file for SIP2
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_TLS_KEY,,No,Path to TLS private key file for SIP2
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_CONNECTION_TIMEOUT,300,No,Seconds before an idle SIP2 connection closes
+EXTERNAL SERVICES & INTEGRATIONS,SIP2_MAX_CONNECTIONS,100,No,Max simultaneous SIP2 kiosk connections
+EXTERNAL SERVICES & INTEGRATIONS,MAPPING_PROVIDER,none,No,Route mapping service for home delivery (none/google/mapbox/osrm)
+EXTERNAL SERVICES & INTEGRATIONS,GOOGLE_MAPS_API_KEY,,No,Google Maps credential for delivery routing (optional)
+EXTERNAL SERVICES & INTEGRATIONS,MAPBOX_API_KEY,,No,Mapbox credential for delivery routing (optional)
+EXTERNAL SERVICES & INTEGRATIONS,OSRM_SERVER_URL,https://router.project-osrm.org,No,OSRM server URL for delivery route calculation
+SCHEDULER & JOBS,SCHEDULER_ENABLED,true,No,"Run scheduled background jobs (overdue notices, cleanup)"
+SCHEDULER & JOBS,SCHEDULER_TIMEZONE,UTC,No,"Timezone for scheduling jobs (e.g. UTC, America/New_York)"
+SCHEDULER & JOBS,SCHEDULER_JOB_STORE,sqlalchemy,No,Where to persist scheduled job state (sqlalchemy or memory)
+SCHEDULER & JOBS,SCHEDULER_RETRY_ENABLED,true,No,Automatically retry failed scheduled jobs
+SCHEDULER & JOBS,SCHEDULER_RETRY_MAX_ATTEMPTS,3,No,Max retries before marking a job as failed
+SCHEDULER & JOBS,SCHEDULER_RETRY_INITIAL_DELAY,2.0,No,Seconds to wait before first job retry
+SCHEDULER & JOBS,SCHEDULER_RETRY_MAX_DELAY,300.0,No,Max seconds between job retries (caps backoff)
+SCHEDULER & JOBS,JOB_ALERT_ENABLED,true,No,Send email alerts when scheduled jobs fail
+SCHEDULER & JOBS,JOB_ALERT_EMAIL,,No,Email address to receive job failure alerts
+SCHEDULER & JOBS,JOB_ALERT_WARNING_THRESHOLD,5.0,No,Job runtime in minutes that triggers a warning alert
+SCHEDULER & JOBS,JOB_ALERT_CRITICAL_THRESHOLD,15.0,No,Job runtime in minutes that triggers a critical alert
+MONITORING & LOGGING,LOG_LEVEL,INFO,No,"How much detail to write in logs (INFO, DEBUG, WARNING)"
+MONITORING & LOGGING,LOG_FORMAT,json,No,"Log output format (json for production, text for dev)"
+MONITORING & LOGGING,SENTRY_DSN,,No,Error tracking service URL (optional)
+MONITORING & LOGGING,SENTRY_ENVIRONMENT,production,No,"Environment label sent to Sentry (production, staging)"
+MONITORING & LOGGING,SENTRY_TRACES_SAMPLE_RATE,0.1,No,Fraction of requests to trace in Sentry (0.0 to 1.0)
+MONITORING & LOGGING,ENABLE_ENDPOINT_TRACKING,true,No,Track API endpoint usage and response times
+MONITORING & LOGGING,ENABLE_MEMORY_PROFILING,false,No,Profile memory usage (dev/debugging only)
+MONITORING & LOGGING,MEMORY_PROFILE_SAMPLE_RATE,1.0,No,Fraction of requests to memory-profile (0.0 to 1.0)
+DOCKER RESOURCE LIMITS,DB_CPUS_LIMIT,2,No,Max CPU cores for the database container
+DOCKER RESOURCE LIMITS,DB_CPUS_RESERVED,1,No,Guaranteed CPU cores for the database container
+DOCKER RESOURCE LIMITS,DB_MEMORY_LIMIT,2G,No,Max memory for the database container
+DOCKER RESOURCE LIMITS,DB_MEMORY_RESERVED,1G,No,Guaranteed memory for the database container
+DOCKER RESOURCE LIMITS,REDIS_CPUS_LIMIT,1,No,Max CPU cores for the Redis cache container
+DOCKER RESOURCE LIMITS,REDIS_CPUS_RESERVED,0.5,No,Guaranteed CPU cores for the Redis cache container
+DOCKER RESOURCE LIMITS,REDIS_MEMORY_LIMIT,512M,No,Max memory for the Redis cache container
+DOCKER RESOURCE LIMITS,REDIS_MEMORY_RESERVED,256M,No,Guaranteed memory for the Redis cache container
+DOCKER RESOURCE LIMITS,REDIS_MAX_MEMORY_MB,256,No,Redis internal memory cap before evicting keys (MB)
+DOCKER RESOURCE LIMITS,BACKEND_CPUS_LIMIT,2,No,Max CPU cores for the backend API container
+DOCKER RESOURCE LIMITS,BACKEND_CPUS_RESERVED,1,No,Guaranteed CPU cores for the backend API container
+DOCKER RESOURCE LIMITS,BACKEND_MEMORY_LIMIT,1G,No,Max memory for the backend API container
+DOCKER RESOURCE LIMITS,BACKEND_MEMORY_RESERVED,512M,No,Guaranteed memory for the backend API container
+DOCKER RESOURCE LIMITS,FRONTEND_CPUS_LIMIT,1,No,Max CPU cores for the frontend container
+DOCKER RESOURCE LIMITS,FRONTEND_CPUS_RESERVED,0.5,No,Guaranteed CPU cores for the frontend container
+DOCKER RESOURCE LIMITS,FRONTEND_MEMORY_LIMIT,512M,No,Max memory for the frontend container
+DOCKER RESOURCE LIMITS,FRONTEND_MEMORY_RESERVED,256M,No,Guaranteed memory for the frontend container
+TEST DATA PASSWORDS (DEV/TEST ONLY),TEST_PASSWORD_SUPERADMIN,SuperAdmin@123!,No,"Test superadmin login (development only, not for production)"
+TEST DATA PASSWORDS (DEV/TEST ONLY),TEST_PASSWORD_ADMIN,Admin@123!,No,"Test admin login (development only, not for production)"
+TEST DATA PASSWORDS (DEV/TEST ONLY),TEST_PASSWORD_STAFF,Staff@123!,No,"Test staff login (development only, not for production)"
+TEST DATA PASSWORDS (DEV/TEST ONLY),TEST_PASSWORD_PATRON,Patron@123!,No,"Test patron login (development only, not for production)"
+DEVELOPMENT & OPTIONAL SETTINGS,OVERDUE_FINE_PER_DAY,0.25,No,Legacy daily fine rate (kept for backward compatibility)
