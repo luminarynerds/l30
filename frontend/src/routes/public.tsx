@@ -45,7 +45,9 @@ const NotificationsPage = lazy(() => import('../pages/NotificationsPage'))
 const KnowledgeBasePage = lazy(() => import('../pages/KnowledgeBasePage'))
 const ReadToReducePage = lazy(() => import('../pages/ReadToReducePage'))
 const ReadingGamificationPage = lazy(() => import('../pages/ReadingGamificationPage'))
+const ReadingLeaderboardsPage = lazy(() => import('../pages/ReadingLeaderboardsPage'))
 const CertificateVerificationPage = lazy(() => import('../pages/CertificateVerificationPage'))
+const ReadingCertificatesPage = lazy(() => import("../pages/ReadingCertificatesPage"))
 const PublicReadingListsPage = lazy(() => import('../pages/PublicReadingListsPage'))
 const PublicReadingListDetailPage = lazy(() => import('../pages/PublicReadingListDetailPage'))
 const StaffReviewsPage = lazy(() => import('../pages/StaffReviewsPage'))
@@ -132,6 +134,7 @@ const ParentMentorsPage = lazy(() => import('../pages/ParentMentorsPage'))
 const ParentMentorRequestPage = lazy(() => import('../pages/ParentMentorRequestPage'))
 const ParentMentorVolunteerPage = lazy(() => import('../pages/ParentMentorVolunteerPage'))
 const LifeSituationsPage = lazy(() => import('../pages/LifeSituationsPage'))
+const FaqChatbotPage = lazy(() => import("../pages/FaqChatbotPage"))
 const GetHelpPage = lazy(() => import('../pages/GetHelpPage'))
 
 export const publicAuthRoutes: React.ReactElement = (
@@ -221,6 +224,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="knowledge-base" element={<KnowledgeBasePage />} />
       <Route path="strategic-plan" element={withFeature('strategic_planning_enabled', <StrategicPlanPage />)} />
       <Route path="get-help" element={<GetHelpPage />} />
+      <Route path="help/chat" element={<FaqChatbotPage />} />
       <Route path="ask-librarian" element={<AskLibrarianPage />} />
       <Route path="transparency" element={<Navigate to="/transparency/material-costs" replace />} />
       <Route path="transparency/material-costs" element={<MaterialCostComparisonPage />} />
@@ -254,8 +258,10 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="rubrics/:rubricId/assess/:assessmentId" element={withFeature('learning_platform_enabled', <RubricAssessPage />)} />
       <Route path="read-to-reduce" element={<ReadToReducePage />} />
       <Route path="reading-challenge" element={withFeature('gamification_enabled', <ReadingGamificationPage />)} />
+      <Route path="reading-leaderboards" element={withFeature('gamification_enabled', <ReadingLeaderboardsPage />)} />
       <Route path="certificates" element={withFeature('gamification_enabled', <CertificateVerificationPage />)} />
       <Route path="certificates/verify" element={withFeature('gamification_enabled', <CertificateVerificationPage />)} />
+      <Route path="reading/certificates" element={withFeature('gamification_enabled', withAuth(<ReadingCertificatesPage />))} />
       <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
       <Route path="public-reading-lists/:id" element={<PublicReadingListDetailPage />} />
       <Route path="staff-reviews" element={<StaffReviewsPage />} />
@@ -281,7 +287,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="ill" element={<Navigate to="/interlibrary-loan" replace />} />
       <Route path="share-experience" element={<PatronPositivityPage />} />
       <Route path="my-reports" element={withAuth(<PatronReportsDashboardPage />)} />
-      <Route path="library-stats" element={<PublicLibraryStatsPage />} />
+      <Route path="about/stats" element={<PublicLibraryStatsPage />} />
+      <Route path="library-stats" element={<Navigate to="/about/stats" replace />} />
       <Route path="help-guide" element={<LifeSituationsPage />} />
       <Route path="life-situations" element={<Navigate to="/help-guide" replace />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />

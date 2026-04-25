@@ -134,6 +134,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
   const quickLinks = [
     { label: t('patronReports.readingInsights', 'Reading Insights'), path: '/my-reading-insights', icon: BarChart3, description: 'Genre trends, velocity, and heatmap' },
     { label: t('patronReports.readingChallenge', 'Reading Challenge'), path: '/reading-challenge', icon: Award, description: 'Achievements and leaderboards' },
+    { label: 'Reading Leaderboards', path: '/reading-leaderboards', icon: TrendingUp, description: 'Top readers and competitions' },
     { label: t('patronReports.checkoutHistory', 'Checkout History'), path: '/account?tab=history', icon: Library, description: 'Full borrowing history' },
     { label: t('patronReports.favorites', 'My Favorites'), path: '/account?tab=favorites', icon: Star, description: 'Saved items and lists' },
   ]

@@ -1,14 +1,15 @@
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom"
 import {
+  Bot,
   MessageCircle,
   Monitor,
   Scale,
   Phone,
   Users,
   HelpCircle,
-} from 'lucide-react'
-import StandardPageLayout from '@/components/StandardPageLayout'
-import { usePageTitle } from '@/hooks/usePageTitle'
+} from "lucide-react"
+import StandardPageLayout from "@/components/StandardPageLayout"
+import { usePageTitle } from "@/hooks/usePageTitle"
 
 interface HelpCard {
   title: string
@@ -19,39 +20,45 @@ interface HelpCard {
 
 const helpCards: HelpCard[] = [
   {
-    title: 'Ask a Librarian',
-    description: 'Chat, email, or visit for research help and reading recommendations',
-    to: '/ask-librarian',
+    title: "Ask a Librarian",
+    description: "Chat, email, or visit for research help and reading recommendations",
+    to: "/ask-librarian",
     icon: MessageCircle,
   },
   {
-    title: 'Tech Support',
-    description: 'Help with computers, printing, Wi-Fi, and digital resources',
-    to: '/tech',
+    title: "FAQ Chat",
+    description: "Get quick answers to common questions about hours, cards, and services",
+    to: "/help/chat",
+    icon: Bot,
+  },
+  {
+    title: "Tech Support",
+    description: "Help with computers, printing, Wi-Fi, and digital resources",
+    to: "/tech",
     icon: Monitor,
   },
   {
-    title: 'Legal Help',
-    description: 'Free legal resources, forms, and aid connections',
-    to: '/legal',
+    title: "Legal Help",
+    description: "Free legal resources, forms, and aid connections",
+    to: "/legal",
     icon: Scale,
   },
   {
-    title: 'Contact Us',
-    description: 'Phone, email, and location information',
-    to: '/contact',
+    title: "Contact Us",
+    description: "Phone, email, and location information",
+    to: "/contact",
     icon: Phone,
   },
   {
-    title: 'Community Resources',
-    description: 'Local services, support programs, and community connections',
-    to: '/help-guide',
+    title: "Community Resources",
+    description: "Local services, support programs, and community connections",
+    to: "/help-guide",
     icon: Users,
   },
 ]
 
 export default function GetHelpPage(): React.ReactElement {
-  usePageTitle('Get Help')
+  usePageTitle("Get Help")
 
   return (
     <StandardPageLayout
