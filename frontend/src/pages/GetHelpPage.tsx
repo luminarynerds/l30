@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom"
+import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
 import {
   Bot,
   MessageCircle,
@@ -16,6 +17,7 @@ interface HelpCard {
   description: string
   to: string
   icon: React.ElementType
+  featureFlag?: string
 }
 
 const helpCards: HelpCard[] = [
@@ -30,6 +32,7 @@ const helpCards: HelpCard[] = [
     description: "Get quick answers to common questions about hours, cards, and services",
     to: "/help/chat",
     icon: Bot,
+    featureFlag: "faq_chatbot_enabled",
   },
   {
     title: "Tech Support",
@@ -58,6 +61,8 @@ const helpCards: HelpCard[] = [
 ]
 
 export default function GetHelpPage(): React.ReactElement {
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const visibleCards = helpCards.filter(c => !c.featureFlag || isFeatureEnabled(c.featureFlag))
   usePageTitle("Get Help")
 
   return (
@@ -71,7 +76,7 @@ export default function GetHelpPage(): React.ReactElement {
           Support options
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {helpCards.map(({ title, description, to, icon: Icon }) => (
+          {visibleCards.map(({ title, description, to, icon: Icon }) => (
             <Link
               key={to}
               to={to}

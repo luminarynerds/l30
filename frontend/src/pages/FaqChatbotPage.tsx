@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react"
+import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
 import { MessageCircle, Send, HelpCircle, ThumbsUp, ThumbsDown, Loader2 } from "lucide-react"
 import StandardPageLayout from "@/components/StandardPageLayout"
 import { usePageTitle } from "@/hooks/usePageTitle"
@@ -31,6 +32,15 @@ const WELCOME_MESSAGE: Message = {
 
 export default function FaqChatbotPage(): React.ReactElement {
   usePageTitle("FAQ Chat")
+  const { isFeatureEnabled } = useOrganizationFeatures()
+
+  if (!isFeatureEnabled("faq_chatbot_enabled")) {
+    return (
+      <StandardPageLayout title="FAQ Chat" subtitle="This feature is not currently available." icon={MessageCircle}>
+        <p className="text-earth-600 dark:text-earth-400">The FAQ chatbot is not enabled for this library.</p>
+      </StandardPageLayout>
+    )
+  }
 
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE])
   const [input, setInput] = useState("")
