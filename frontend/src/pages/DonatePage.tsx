@@ -190,18 +190,17 @@ export default function DonatePage(): React.ReactElement {
             <div className="w-10 h-10 rounded-full bg-lsc-white dark:bg-earth-800 flex items-center justify-center mb-4">
               <CreditCard aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.online', 'Online')}</h3>
+            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.donateByEmail', 'Donate by Email')}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              {t('donate.onlineDescription', "We're finalizing our online giving platform. In the meantime, please email us to make a gift.")}
+              {t('donate.donateByEmailDescription', 'Contact us to arrange your donation. We accept checks, transfers, and card payments over the phone.')}
             </p>
-            <span
-              title="Online giving isn't live yet — please email giving@l30.org to make a gift."
-              aria-disabled="true"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white font-medium rounded-xl text-sm cursor-not-allowed"
+            <a
+              href={`mailto:${GIVING_EMAIL}?subject=Donation%20Inquiry`}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white font-medium rounded-xl text-sm hover:bg-lsc-orange/80 transition-colors"
             >
-              <Heart aria-hidden="true" className="w-4 h-4" />
-              {t('donate.onlineDonationsComingSoon', 'Online donations coming soon')}
-            </span>
+              <Mail aria-hidden="true" className="w-4 h-4" />
+              {GIVING_EMAIL}
+            </a>
           </div>
 
           {/* By Mail */}
@@ -213,6 +212,12 @@ export default function DonatePage(): React.ReactElement {
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
               {t('donate.byMailDescription', 'Contact us at giving@l30.org for mailing information.')}
             </p>
+            <a
+              href={`mailto:${GIVING_EMAIL}?subject=Mailing%20Address%20Request`}
+              className="text-sm text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange font-medium"
+            >
+              {GIVING_EMAIL}
+            </a>
           </div>
 
           {/* In Person */}

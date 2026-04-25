@@ -15,6 +15,8 @@ import {
   AlertTriangle,
   Globe,
   Code,
+  Library,
+  TrendingUp,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query'
 import StandardPageLayout from '@/components/StandardPageLayout'
@@ -22,7 +24,8 @@ import { getStaffBios, type StaffBio } from '@/api/community-api'
 import { listBranches, type Branch } from '@/api/branch-api'
 import { getPublicStats } from '@/api/book-challenges-api'
 import { fetchApi } from '@/lib/api-client'
-import { useMemo } from 'react'
+import { API_BASE } from '@/api/types'
+import { useMemo, useState, useEffect } from 'react'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
@@ -37,6 +40,12 @@ interface TimelineEvent {
 interface LibraryNumbers {
   total_items: number;
   total_cardholders: number;
+}
+
+interface PublicOverview {
+  total_items_in_collection: number;
+  total_cardholders: number;
+  checkouts_this_year: number;
 }
 
 const STAFF_COLORS = [
@@ -125,6 +134,14 @@ export default function AboutPage(): React.ReactElement {
     queryFn: () => fetchApi<LibraryNumbers>('/stats/library-numbers'),
     staleTime: 5 * 60 * 1000,
   });
+
+  const [overview, setOverview] = useState<PublicOverview | null>(null);
+  useEffect(() => {
+    fetch(`${API_BASE}/public/stats/overview`)
+      .then((res) => res.ok ? res.json() : null)
+      .then((data) => { if (data) setOverview(data); })
+      .catch(() => {});
+  }, []);
 
   const statsDisplay = [
     { value: libraryNumbers ? formatNumber(libraryNumbers.total_items) : '---', label: t('about.stats.totalItems') },
@@ -228,24 +245,38 @@ export default function AboutPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* By the Numbers */}
+      {/* By the Numbers -- live stats */}
       <section aria-labelledby="about-stats" className="py-10 bg-sage-100 dark:bg-sage-900">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto px-4 max-w-4xl">
           <h2 id="about-stats" className="sr-only">Library Statistics</h2>
-          <div className="grid grid-cols-2 gap-8 max-w-2xl mx-auto">
-            {statsDisplay.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
-                  {stat.value}
-                </div>
-                <div className="text-sm text-earth-700 dark:text-earth-300">{stat.label}</div>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center">
+              <Library className="w-7 h-7 text-lsc-orange mx-auto mb-2" aria-hidden="true" />
+              <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
+                {libraryNumbers ? formatNumber(libraryNumbers.total_items) : overview ? formatNumber(overview.total_items_in_collection) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded animate-pulse" />}
               </div>
-            ))}
+              <div className="text-sm text-earth-700 dark:text-earth-300">{t('about.stats.totalItems')}</div>
+            </div>
+            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center">
+              <Users className="w-7 h-7 text-lsc-orange mx-auto mb-2" aria-hidden="true" />
+              <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
+                {libraryNumbers ? formatNumber(libraryNumbers.total_cardholders) : overview ? formatNumber(overview.total_cardholders) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded animate-pulse" />}
+              </div>
+              <div className="text-sm text-earth-700 dark:text-earth-300">{t('about.stats.cardHolders')}</div>
+            </div>
+            <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 text-center col-span-2 md:col-span-1">
+              <TrendingUp className="w-7 h-7 text-lsc-orange mx-auto mb-2" aria-hidden="true" />
+              <div className="text-3xl md:text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-1">
+                {overview ? formatNumber(overview.checkouts_this_year) : <span className="inline-block w-16 h-8 bg-earth-200 dark:bg-earth-600 rounded animate-pulse" />}
+              </div>
+              <div className="text-sm text-earth-700 dark:text-earth-300">{t('about.stats.checkoutsYear', 'Checkouts This Year')}</div>
+            </div>
           </div>
+          <p className="text-xs text-earth-500 dark:text-earth-400 text-center mt-3">Updated daily</p>
         </div>
       </section>
 
-      {/* Why We Own Our Digital Collection — only shown when indie platform is enabled */}
+      {/* Why We Own Our Digital Collection -- only shown when indie platform is enabled */}
       {isFeatureEnabled('indie_platform_enabled') && (
       <section aria-labelledby="about-digital" className="py-16 bg-white dark:bg-earth-800">
         <div className="container mx-auto px-4 max-w-5xl">

@@ -24,6 +24,7 @@ interface StepByStepGuideProps {
   onStepChange?: (stepIndex: number) => void
   markedComplete?: string[] // Array of completed step IDs
   onMarkComplete?: (stepId: string) => void
+  hideCompletion?: boolean
 }
 
 /**
@@ -54,7 +55,7 @@ function StepItem({
         <button
           onClick={onActivate}
           className={clsx(
-            'w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center font-bold text-base transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange',
+            'w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center font-bold text-base motion-safe:transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange',
             isCompleted
               ? 'bg-green-500 text-white shadow-md'
               : isActive
@@ -76,7 +77,7 @@ function StepItem({
         {!isLast && (
           <div
             className={clsx(
-              'w-1 flex-grow min-h-12 transition-colors',
+              'w-1 flex-grow min-h-12 motion-safe:transition-colors',
               isCompleted || isActive ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-lsc-brown/50'
             )}
             aria-hidden="true"
@@ -103,7 +104,7 @@ function StepItem({
               href={step.actionUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
               aria-label={`${step.actionLabel || 'Open link'} (opens in new tab)`}
             >
               {step.actionLabel || 'Open'}
@@ -115,7 +116,7 @@ function StepItem({
           {!isCompleted && (
             <button
               onClick={() => onMarkComplete(step.id)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream text-sm font-medium border-2 border-lsc-border dark:border-lsc-brown rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream text-sm font-medium border-2 border-lsc-border dark:border-lsc-brown rounded-xl motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
               aria-label={`Mark step ${stepNumber} as complete`}
             >
               Mark Done
@@ -148,6 +149,7 @@ export function StepByStepGuide({
   onStepChange,
   markedComplete = [],
   onMarkComplete,
+  hideCompletion,
 }: StepByStepGuideProps): React.ReactElement {
   const [localCurrentStep, setLocalCurrentStep] = useState(currentStep)
   const [localMarkedComplete, setLocalMarkedComplete] = useState<string[]>(markedComplete)
@@ -187,7 +189,7 @@ export function StepByStepGuide({
         {/* Progress bar */}
         <div className="w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden border border-lsc-border dark:border-lsc-brown">
           <div
-            className="h-full bg-lsc-orange transition-all duration-300 ease-out"
+            className="h-full bg-lsc-orange motion-safe:transition-all duration-300 ease-out"
             style={{ width: `${completionPercentage}%` }}
             role="progressbar"
             aria-valuenow={completionPercentage}
@@ -220,7 +222,7 @@ export function StepByStepGuide({
       </ol>
 
       {/* Completion message */}
-      {localMarkedComplete.length === steps.length && steps.length > 0 && (
+      {!hideCompletion && localMarkedComplete.length === steps.length && steps.length > 0 && (
         <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 border-2 border-green-300 dark:border-green-700 rounded-lg">
           <p className="flex items-center gap-2 text-sm font-semibold text-green-700 dark:text-green-400">
             <Check className="w-5 h-5" aria-hidden="true" />

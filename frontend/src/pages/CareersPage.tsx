@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Briefcase,
   Sparkles,
@@ -56,6 +57,19 @@ const values = [
 
 export default function CareersPage(): React.ReactElement {
   const { t } = useTranslation()
+  const [notifyEmail, setNotifyEmail] = useState("")
+  const [notifySubmitted, setNotifySubmitted] = useState(() => {
+    return localStorage.getItem("l30-career-notify-email") !== null
+  })
+
+  const handleNotifySubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (notifyEmail) {
+      localStorage.setItem("l30-career-notify-email", notifyEmail)
+      setNotifySubmitted(true)
+    }
+  }
+
   return (
     <StandardPageLayout
       title="Careers"
@@ -251,6 +265,54 @@ export default function CareersPage(): React.ReactElement {
                   <Mail className="w-4 h-4" />
                   {t('careers.noOpeningsCta', 'Introduce Yourself')}
                 </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/* Email Notification Signup */}
+      <section className="py-12 bg-lsc-cream dark:bg-lsc-dark">
+        <div className="container mx-auto px-4 max-w-4xl">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-500">
+            <div className="flex items-start gap-4">
+              <div className="flex-shrink-0 w-12 h-12 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-full flex items-center justify-center">
+                <Mail className="w-6 h-6 text-lsc-orange" />
+              </div>
+              <div className="flex-1">
+                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+                  Get notified when positions open
+                </h2>
+                <p className="text-earth-600 dark:text-earth-300 mb-6">
+                  Leave your email and we will reach out when we have openings that match your interests.
+                </p>
+                {notifySubmitted ? (
+                  <div className="flex items-center gap-3 bg-sage-50 dark:bg-sage-900/30 rounded-lg p-4 motion-safe:animate-fade-in">
+                    <CheckCircle2 className="w-5 h-5 text-sage-600 dark:text-sage-400 flex-shrink-0" />
+                    <p className="text-earth-700 dark:text-earth-300 font-medium">
+                      We will be in touch. Thank you for your interest.
+                    </p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleNotifySubmit} className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      type="email"
+                      required
+                      value={notifyEmail}
+                      onChange={(e) => setNotifyEmail(e.target.value)}
+                      placeholder="your@email.com"
+                      aria-label="Email address for job notifications"
+                      className="flex-1 px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 dark:placeholder:text-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 motion-safe:transition-shadow"
+                    />
+                    <button
+                      type="submit"
+                      className="px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg motion-safe:transition-colors"
+                    >
+                      Notify Me
+                    </button>
+                  </form>
+                )}
               </div>
             </div>
           </div>
