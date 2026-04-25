@@ -1,14 +1,15 @@
 import { Phone } from 'lucide-react'
+import { LIBRARY_PHONE, LIBRARY_PHONE_TEL } from '@/constants/contact'
 
 interface QuickContactCardProps {
   variant?: 'full' | 'compact'
 }
 
 const PHONE_NUMBERS = [
-  { label: 'Main Line', number: '(555) 123-4567', tel: '5551234567' },
-  { label: 'Tech Help', number: '(555) 123-4567 ext. 5', tel: '5551234567,5' },
-  { label: "Children's", number: '(555) 123-4567 ext. 3', tel: '5551234567,3' },
-  { label: 'Reference', number: '(555) 123-4567 ext. 2', tel: '5551234567,2' },
+  { label: 'Main Line', number: LIBRARY_PHONE, tel: LIBRARY_PHONE_TEL },
+  { label: 'Tech Help', number: `${LIBRARY_PHONE} ext. 5`, tel: `${LIBRARY_PHONE_TEL},5` },
+  { label: "Children's", number: `${LIBRARY_PHONE} ext. 3`, tel: `${LIBRARY_PHONE_TEL},3` },
+  { label: 'Reference', number: `${LIBRARY_PHONE} ext. 2`, tel: `${LIBRARY_PHONE_TEL},2` },
   { label: 'TTY', number: '(555) 123-4568', tel: '5551234568' },
 ]
 

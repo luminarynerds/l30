@@ -14,6 +14,7 @@ import {
   Users,
   ExternalLink,
 } from 'lucide-react'
+import { LIBRARY_PHONE, LIBRARY_PHONE_TEL } from '@/constants/contact'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useCommunityResources } from '@/hooks/useCommunityResources'
@@ -219,8 +220,8 @@ export default function LifeSituationsPage(): React.ReactElement {
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
                     <Phone aria-hidden="true" className="w-4 h-4" />
                     Not sure where to start? Call us at{' '}
-                    <a href="tel:5551234567" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
-                      (555) 123-4567
+                    <a href={`tel:${LIBRARY_PHONE_TEL}`} className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
+                      {LIBRARY_PHONE}
                     </a>
                   </p>
                 </div>
@@ -372,11 +373,11 @@ export default function LifeSituationsPage(): React.ReactElement {
             Chat with a Librarian
           </Link>
           <a
-            href="tel:5551234567"
+            href={`tel:${LIBRARY_PHONE_TEL}`}
             className="inline-flex items-center gap-2 px-5 py-2.5 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
           >
             <Phone aria-hidden="true" className="w-4 h-4" />
-            Call (555) 123-4567
+            Call {LIBRARY_PHONE}
           </a>
         </div>
       </div>

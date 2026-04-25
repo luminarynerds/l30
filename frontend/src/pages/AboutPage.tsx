@@ -26,7 +26,7 @@ import { useMemo } from 'react'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { CONTACT_EMAIL, LIBRARY_PHONE, LIBRARY_PHONE_TEL } from '@/constants/contact'
 
 interface TimelineEvent {
   year: string;
@@ -787,9 +787,9 @@ export default function AboutPage(): React.ReactElement {
               <Mail className="w-4 h-4" aria-hidden="true" />
               {CONTACT_EMAIL}
             </a>
-            <a href="tel:5551234567" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
+            <a href={`tel:${LIBRARY_PHONE_TEL}`} className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Phone className="w-4 h-4" aria-hidden="true" />
-              (555) 123-4567
+              {LIBRARY_PHONE}
             </a>
           </div>
         </div>

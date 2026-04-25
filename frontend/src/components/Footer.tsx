@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ChevronUp, Heart, Mail } from 'lucide-react'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { CONTACT_EMAIL, LIBRARY_PHONE } from '@/constants/contact'
 
 const BlueskyIcon = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} {...props}>
@@ -120,7 +120,7 @@ export default function Footer() {
                   {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
                 </span>
               </div>
-              <p className="text-xs text-[#908F89] mt-1 font-mono">(555) 123-4567</p>
+              <p className="text-xs text-[#908F89] mt-1 font-mono">{LIBRARY_PHONE}</p>
             </div>
 
             <div className="flex items-center gap-1">

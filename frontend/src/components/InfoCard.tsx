@@ -2,7 +2,7 @@ import React from 'react'
 import { Clock, MapPin } from 'lucide-react'
 import { useUnifiedAccessibility } from '../features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { CONTACT_EMAIL, LIBRARY_PHONE_TEL } from '@/constants/contact'
 
 interface InfoCardProps {
   type: 'hours' | 'location'
@@ -77,7 +77,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true, opensAt, close
           </p>
           <p>
             <a
-              href="tel:5551234567"
+              href={`tel:${LIBRARY_PHONE_TEL}`}
               className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
             >
               {t('home.location.phone')}

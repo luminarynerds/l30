@@ -17,11 +17,9 @@ export const MAKERSPACE_EMAIL = 'makerspace@l30.org'
 export const INDIE_EMAIL = 'indie@l30.org'
 export const EVENTS_EMAIL = 'events@l30.org'
 
-// Phone
-export const CONTACT_PHONE = ''
-
-// Support phone
-export const SUPPORT_PHONE = ''
+// Phone (display format and tel: link format)
+export const LIBRARY_PHONE = '(555) 123-4567'
+export const LIBRARY_PHONE_TEL = '5551234567'
 
 // Library address
 export const LIBRARY_ADDRESS = ''
