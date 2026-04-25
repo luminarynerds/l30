@@ -1,9 +1,7 @@
 /**
- * Contact Information Constants
- *
- * Centralized email addresses and contact info to avoid hardcoding
- * throughout the codebase. Update these values in one place when
- * contact details change.
+ * Contact information for this library instance.
+ * Fork? Update these values to match your library.
+ * Future: these will be fetched from /api/v1/branding
  */
 
 // Primary contact email
