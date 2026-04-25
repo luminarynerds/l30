@@ -7,6 +7,11 @@ const steps: WalkthroughStep[] = [
     title: 'Check Your Print Job Status',
     content: `Need to know if your print job is printing, waiting, or ready to pick up?
 
+Before you start, you will need:
+• Your library card number
+• Your library account password or PIN
+• A device with internet access (to check online)
+
 This guide covers:
 ✓ Where to check if your job is queued (waiting to print)
 ✓ How to see if your job is currently printing
