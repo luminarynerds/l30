@@ -484,7 +484,7 @@ INSERT INTO found_items (
     NULL, 'Common item -- we get 2-3 pairs a month. Posted on bulletin board.', 3),
 
 (2, 'Stainless steel water bottle, 32oz', 'drinkware', 'blue', 'Hydro Flask', NULL, 'good',
-    'Has a sticker on it that says \"LSC Panthers\" -- probably a high school student.',
+    'Has a sticker on it that says LSC Panthers -- probably a high school student.',
     'Teen Area', 'Left on the couch by the graphic novels',
     '2026-04-12 16:30:00-04', 1, false, 40.00,
     'stored', 30, '2026-05-12 16:30:00-04',
@@ -555,7 +555,7 @@ INSERT INTO collection_recovery_projects (
     assessment_procedure, treatment_procedures
 ) VALUES
 (1, 'General Damage Assessment 2026', 'Ongoing tracking of items returned damaged by patrons or found damaged during routine shelf checks.',
-    'patron_damage', '2026-01-01 00:00:00-05', '[\"Main Library - All Sections\"]',
+    'patron_damage', '2026-01-01 00:00:00-05', '{"areas": ["Main Library - All Sections"]}',
     20, 5, 3, 1,
     '2026-01-01 00:00:00-05', true, 3,
     200.00, 85.50,
