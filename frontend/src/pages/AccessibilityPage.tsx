@@ -1,6 +1,6 @@
 import { PersonStanding, Eye, Ear, Hand, Monitor, MessageCircle, Phone, Mail } from 'lucide-react'
 import { useTranslation } from '@/i18n'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { CONTACT_EMAIL, LIBRARY_PHONE } from '@/constants/contact'
 
 export default function AccessibilityPage(): JSX.Element {
   const { t } = useTranslation()
@@ -215,7 +215,7 @@ export default function AccessibilityPage(): JSX.Element {
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Phone aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>(555) 123-4567</span>
+            <span>{LIBRARY_PHONE}</span>
           </div>
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Mail aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />

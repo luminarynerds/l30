@@ -16,7 +16,7 @@ import StandardPageLayout from '@/components/StandardPageLayout'
 import QuickContactCard from '@/components/QuickContactCard'
 import { useTranslation} from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { CONTACT_EMAIL, LIBRARY_PHONE, LIBRARY_PHONE_TEL } from '@/constants/contact'
 
 const subjectOptionKeys = [
   'generalInquiry',
@@ -99,10 +99,10 @@ export default function ContactPage(): React.ReactElement {
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.phone')}</h2>
           <a
-            href="tel:5551234567"
+            href={`tel:${LIBRARY_PHONE_TEL}`}
             className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
-            (555) 123-4567
+            {LIBRARY_PHONE}
           </a>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             {t('contact.phoneHoursMonThu')}<br />

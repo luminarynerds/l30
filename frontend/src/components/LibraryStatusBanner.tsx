@@ -3,38 +3,27 @@
  *
  * Displays library open/closed status with today's hours.
  * Shows below the main header.
+ * Fetches hours from the API so staff-managed changes take effect immediately.
  */
 
-import { useMemo } from 'react'
 import { Clock, AlertCircle } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from '../i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
+import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
 
 interface LibraryStatusBannerProps {
   className?: string
   announcement?: string | null
 }
 
-// Library hours configuration
-const LIBRARY_HOURS: Record<number, { open: number; close: number } | null> = {
-  0: { open: 9, close: 20 },   // Sunday: 9 AM - 8 PM
-  1: { open: 9, close: 20 },   // Monday: 9 AM - 8 PM
-  2: { open: 9, close: 20 },   // Tuesday: 9 AM - 8 PM
-  3: { open: 9, close: 20 },   // Wednesday: 9 AM - 8 PM
-  4: { open: 9, close: 20 },   // Thursday: 9 AM - 8 PM
-  5: { open: 10, close: 18 },  // Friday: 10 AM - 6 PM
-  6: { open: 10, close: 18 },  // Saturday: 10 AM - 6 PM
-}
-
-function formatHour(hour: number): string {
-  if (hour === 0 || hour === 12) return '12'
-  return String(hour > 12 ? hour - 12 : hour)
-}
-
-function formatTime(hour: number): string {
-  const formattedHour = formatHour(hour)
+function formatTimestamp(time: string): string {
+  const parts = time.split(':').map(Number)
+  const hour = parts[0] ?? 0
+  const min = parts[1] ?? 0
   const period = hour >= 12 ? 'PM' : 'AM'
-  return `${formattedHour} ${period}`
+  const h12 = hour % 12 || 12
+  return min === 0 ? `${h12} ${period}` : `${h12}:${String(min).padStart(2, '0')} ${period}`
 }
 
 export default function LibraryStatusBanner({
@@ -43,32 +32,34 @@ export default function LibraryStatusBanner({
 }: LibraryStatusBannerProps): React.ReactElement {
   const { t } = useTranslation()
 
-  const { isOpen, todayHours, statusText } = useMemo(() => {
-    const now = new Date()
-    const dayOfWeek = now.getDay()
-    const currentHour = now.getHours()
-    const currentMinute = now.getMinutes()
-    const currentTime = currentHour + currentMinute / 60
+  const { data: openStatus } = useQuery({
+    queryKey: ['library-is-open'],
+    queryFn: getIsOpen,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+  })
 
-    const hours = LIBRARY_HOURS[dayOfWeek]
+  const { data: hoursData } = useQuery({
+    queryKey: ['library-hours-weekly'],
+    queryFn: getLibraryHours,
+    staleTime: 300_000,
+  })
 
-    if (!hours) {
-      return {
-        isOpen: false,
-        todayHours: t('home.hours.closed'),
-        statusText: t('home.hours.closed')
-      }
-    }
+  const isOpen = openStatus?.is_open ?? false
+  const statusText = isOpen ? t('home.hours.openNow') : t('home.hours.closed')
 
-    const isCurrentlyOpen = currentTime >= hours.open && currentTime < hours.close
-    const todayHoursText = `${formatTime(hours.open)} - ${formatTime(hours.close)}`
+  // Derive today's hours from API data
+  const todayHours = (() => {
+    if (!hoursData?.weekly) return null
+    const dayIndex = new Date().getDay()
+    const today = hoursData.weekly.find((d) => d.day_of_week === dayIndex)
+    if (!today || today.is_closed) return t('home.hours.closed')
+    if (!today.open_time || !today.close_time) return null
+    return `${formatTimestamp(today.open_time)} - ${formatTimestamp(today.close_time)}`
+  })()
 
-    return {
-      isOpen: isCurrentlyOpen,
-      todayHours: todayHoursText,
-      statusText: isCurrentlyOpen ? t('home.hours.openNow') : t('home.hours.closed')
-    }
-  }, [t])
+  // Don't render until we have data to avoid flash of wrong state
+  if (!openStatus || !todayHours) return <></>
 
   return (
     <div
@@ -100,7 +91,6 @@ export default function LibraryStatusBanner({
                 {statusText}
               </span>
             </div>
-            {/* Hours - show compact on mobile, full on desktop */}
             <div className="flex items-center gap-1.5 text-lsc-dark/70 dark:text-lsc-cream/70">
               <Clock aria-hidden="true" className="w-3.5 h-3.5 hidden sm:block" />
               <span className="text-xs sm:text-sm">
@@ -110,7 +100,6 @@ export default function LibraryStatusBanner({
             </div>
           </div>
 
-          {/* Announcement slot */}
           {announcement && (
             <div className="flex items-center gap-1.5 text-lsc-orange dark:text-lsc-orange-light">
               <AlertCircle aria-hidden="true" className="w-3.5 h-3.5 flex-shrink-0" />

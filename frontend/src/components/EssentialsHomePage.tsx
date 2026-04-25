@@ -1,28 +1,22 @@
 import { useState } from 'react'
 import { useTranslation} from '@/i18n'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
+import { getIsOpen, getLibraryHours } from '@/api/domains/content/homepage-content-api'
 
 import { Search } from 'lucide-react'
 
-// Library hours configuration (matches LibraryStatusBanner)
-const LIBRARY_HOURS: Record<number, { open: number; close: number }> = {
-  0: { open: 9, close: 20 },   // Sunday: 9 AM - 8 PM
-  1: { open: 9, close: 20 },   // Monday: 9 AM - 8 PM
-  2: { open: 9, close: 20 },   // Tuesday: 9 AM - 8 PM
-  3: { open: 9, close: 20 },   // Wednesday: 9 AM - 8 PM
-  4: { open: 9, close: 20 },   // Thursday: 9 AM - 8 PM
-  5: { open: 10, close: 18 },  // Friday: 10 AM - 6 PM
-  6: { open: 10, close: 18 },  // Saturday: 10 AM - 6 PM
-}
-
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-function formatTime(hour: number): string {
-  const h = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour
-  const period = hour >= 12 ? 'PM' : 'AM'
-  return `${h}:00 ${period}`
+function formatTo12Hour(time: string): string {
+  const parts = time.split(':').map(Number)
+  const h = parts[0] ?? 0
+  const m = parts[1] ?? 0
+  const suffix = h >= 12 ? 'PM' : 'AM'
+  const hour12 = h % 12 || 12
+  return m === 0 ? `${hour12}:00 ${suffix}` : `${hour12}:${String(m).padStart(2, '0')} ${suffix}`
 }
 
 export default function EssentialsHomePage() {
@@ -35,19 +29,27 @@ export default function EssentialsHomePage() {
   const [now] = useState(() => new Date())
   const today = now.getDay()
 
-  const hours = LIBRARY_HOURS[today] ?? { open: 9, close: 20 }
-  const currentTime = now.getHours() + now.getMinutes() / 60
+  const { data: openStatus } = useQuery({
+    queryKey: ['library-is-open'],
+    queryFn: getIsOpen,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+  })
+
+  const { data: hoursData } = useQuery({
+    queryKey: ['library-hours-weekly'],
+    queryFn: getLibraryHours,
+    staleTime: 300_000,
+  })
+
   const { isOpen, statusText } = (() => {
-    const open = currentTime >= hours.open && currentTime < hours.close
-    if (open) {
-      return { isOpen: true, statusText: `Open until ${formatTime(hours.close)}` }
+    if (!openStatus) return { isOpen: false, statusText: '' }
+    if (openStatus.is_open) {
+      const time = openStatus.closes_at ? formatTo12Hour(openStatus.closes_at) : ''
+      return { isOpen: true, statusText: `Open until ${time}` }
     }
-    if (currentTime < hours.open) {
-      return { isOpen: false, statusText: `Opens at ${formatTime(hours.open)}` }
-    }
-    const nextDay = (today + 1) % 7
-    const nextHours = LIBRARY_HOURS[nextDay] ?? { open: 9, close: 20 }
-    return { isOpen: false, statusText: `Opens ${DAY_NAMES[nextDay]} at ${formatTime(nextHours.open)}` }
+    const time = openStatus.opens_at ? formatTo12Hour(openStatus.opens_at) : ''
+    return { isOpen: false, statusText: time ? `Opens at ${time}` : 'Closed' }
   })()
 
   const handleSearch = (e: React.FormEvent) => {
@@ -120,9 +122,8 @@ export default function EssentialsHomePage() {
         {/* Quick actions as a simple list with borders */}
         <nav aria-label={t('aria.essentialsHomePage.quickActions')}>
           <div className="border border-[#E2E2DE] dark:border-[#333330] divide-y divide-[#E2E2DE] dark:divide-[#333330] rounded-xl overflow-hidden">
-            <a
-              href="/catalog"
-              onClick={(e) => { e.preventDefault(); navigate('/catalog') }}
+            <Link
+              to="/catalog"
               className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
             >
               <div>
@@ -130,11 +131,10 @@ export default function EssentialsHomePage() {
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.booksAudiobooksDvdsGamesDigital')}</span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
-            </a>
+            </Link>
 
-            <a
-              href="/account"
-              onClick={(e) => { e.preventDefault(); navigate('/account') }}
+            <Link
+              to="/account"
               className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
             >
               <div>
@@ -144,12 +144,11 @@ export default function EssentialsHomePage() {
                 </span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
-            </a>
+            </Link>
 
             {isFeatureEnabled('events_enabled') && (
-              <a
-                href="/events"
-                onClick={(e) => { e.preventDefault(); navigate('/events') }}
+              <Link
+                to="/events"
                 className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
               >
                 <div>
@@ -157,13 +156,12 @@ export default function EssentialsHomePage() {
                   <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.classesReadingsKidsProgramsCommunity')}</span>
                 </div>
                 <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
-              </a>
+              </Link>
             )}
 
             {isFeatureEnabled('meeting_rooms_enabled') && (
-              <a
-                href="/rooms"
-                onClick={(e) => { e.preventDefault(); navigate('/rooms') }}
+              <Link
+                to="/rooms"
                 className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
               >
                 <div>
@@ -171,12 +169,11 @@ export default function EssentialsHomePage() {
                   <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.studyRoomsMeetingSpacesRecording')}</span>
                 </div>
                 <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
-              </a>
+              </Link>
             )}
 
-            <a
-              href="/digital"
-              onClick={(e) => { e.preventDefault(); navigate('/digital') }}
+            <Link
+              to="/digital"
               className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
             >
               <div>
@@ -184,11 +181,10 @@ export default function EssentialsHomePage() {
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.databasesStreamingEBooksResearch')}</span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
-            </a>
+            </Link>
 
-            <a
-              href="/ask-librarian"
-              onClick={(e) => { e.preventDefault(); navigate('/ask-librarian') }}
+            <Link
+              to="/ask-librarian"
               className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
             >
               <div>
@@ -196,7 +192,7 @@ export default function EssentialsHomePage() {
                 <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.chatEmailOrCallFor')}</span>
               </div>
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
-            </a>
+            </Link>
           </div>
         </nav>
 
@@ -208,25 +204,35 @@ export default function EssentialsHomePage() {
           <div className="border border-[#E2E2DE] dark:border-[#333330] rounded-xl overflow-hidden">
             <table className="w-full text-sm" role="table">
               <tbody>
-                {[0, 1, 2, 3, 4, 5, 6].map((day) => {
-                  const hours = LIBRARY_HOURS[day] ?? { open: 9, close: 20 }
-                  const isToday = day === today
-                  return (
-                    <tr
-                      key={day}
-                      className={`border-b border-[#E2E2DE] dark:border-[#333330] last:border-b-0 ${
-                        isToday ? 'bg-[#FEF7F5] dark:bg-[#2A1A15]' : ''
-                      }`}
-                    >
-                      <td className={`px-4 py-2 font-mono text-xs ${isToday ? 'font-semibold text-[#A86060] dark:text-[#D49898]' : 'text-[#6B6B66] dark:text-[#A8A8A2]'}`}>
-                        {DAY_NAMES[day]}
-                      </td>
-                      <td className={`px-4 py-2 text-right font-mono text-xs ${isToday ? 'font-semibold text-[#111111] dark:text-[#F5F5F0]' : 'text-[#4D4D4A] dark:text-[#C8C8C2]'}`}>
-                        {formatTime(hours.open)} &ndash; {formatTime(hours.close)}
-                      </td>
-                    </tr>
-                  )
-                })}
+                {hoursData?.weekly
+                  ? hoursData.weekly.map((dayHours) => {
+                      const isToday = dayHours.day_of_week === today
+                      const hoursText = dayHours.is_closed || !dayHours.open_time || !dayHours.close_time
+                        ? 'Closed'
+                        : `${formatTo12Hour(dayHours.open_time)} \u2013 ${formatTo12Hour(dayHours.close_time)}`
+                      return (
+                        <tr
+                          key={dayHours.day_of_week}
+                          className={`border-b border-[#E2E2DE] dark:border-[#333330] last:border-b-0 ${
+                            isToday ? 'bg-[#FEF7F5] dark:bg-[#2A1A15]' : ''
+                          }`}
+                        >
+                          <td className={`px-4 py-2 font-mono text-xs ${isToday ? 'font-semibold text-[#A86060] dark:text-[#D49898]' : 'text-[#6B6B66] dark:text-[#A8A8A2]'}`}>
+                            {dayHours.label || DAY_NAMES[dayHours.day_of_week]}
+                          </td>
+                          <td className={`px-4 py-2 text-right font-mono text-xs ${isToday ? 'font-semibold text-[#111111] dark:text-[#F5F5F0]' : 'text-[#4D4D4A] dark:text-[#C8C8C2]'}`}>
+                            {hoursText}
+                          </td>
+                        </tr>
+                      )
+                    })
+                  : [0, 1, 2, 3, 4, 5, 6].map((day) => (
+                      <tr key={day} className="border-b border-[#E2E2DE] dark:border-[#333330] last:border-b-0">
+                        <td className="px-4 py-2 font-mono text-xs text-[#6B6B66]">{DAY_NAMES[day]}</td>
+                        <td className="px-4 py-2 text-right font-mono text-xs text-[#C8C8C2]">&mdash;</td>
+                      </tr>
+                    ))
+                }
               </tbody>
             </table>
           </div>
