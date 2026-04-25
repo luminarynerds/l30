@@ -16,7 +16,7 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlencode
 
-import aiohttp
+import httpx
 
 from .base_client import (
     AuthenticationError,
@@ -186,7 +186,7 @@ class SRUClient(BaseSearchClient):
             config: ServerConfig with SRU server details
         """
         super().__init__(config)
-        self.session: Optional[aiohttp.ClientSession] = None
+        self.session: Optional[httpx.AsyncClient] = None
         self.base_url = self._build_base_url()
         self.query_builder = SRUQueryBuilder()
 
@@ -202,8 +202,8 @@ class SRUClient(BaseSearchClient):
             ConnectionError: If connection fails
         """
         try:
-            timeout = aiohttp.ClientTimeout(total=self.config.timeout_seconds)
-            self.session = aiohttp.ClientSession(timeout=timeout)
+            timeout = httpx.Timeout(self.config.timeout_seconds)
+            self.session = httpx.AsyncClient(timeout=timeout, verify=False)
             self._connection = self.session
             self.logger.debug(f"Connected to SRU server: {self.base_url}")
         except Exception as e:
@@ -212,13 +212,13 @@ class SRUClient(BaseSearchClient):
     async def disconnect(self) -> None:
         """Close HTTP session."""
         if self.session:
-            await self.session.close()
+            await self.session.aclose()
             self.session = None
             self._connection = None
 
     async def _check_connection(self) -> bool:
         """Check if session is valid."""
-        return self.session is not None and not self.session.closed
+        return self.session is not None and self.session is not None
 
     # =========================================================================
     # Search Implementation
@@ -268,7 +268,7 @@ class SRUClient(BaseSearchClient):
 
             return results
 
-        except asyncio.TimeoutError as e:
+        except httpx.TimeoutException as e:
             raise TimeoutError(f"SRU search timed out after {self.config.timeout_seconds}s") from e
         except (ConnectionError, QueryError, TimeoutError):
             raise
@@ -325,24 +325,24 @@ class SRUClient(BaseSearchClient):
             "recordSchema": "info:srw/schema/1/marcxml-v1.1",  # MARCXML schema
         }
 
-        url = f"{self.base_url}?{urlencode(params)}"
+        url = f"{self.base_url}"
 
         try:
-            async with self.session.get(url, ssl=False) as response:
-                if response.status == 401:
+            response = await self.session.get(url, params=params)
+                if response.status_code == 401:
                     raise AuthenticationError("SRU server returned 401 Unauthorized")
-                if response.status == 400:
+                if response.status_code == 400:
                     raise QueryError("SRU server returned 400 Bad Request (invalid query)")
-                if response.status >= 500:
-                    raise ConnectionError(f"SRU server error: {response.status}")
-                if response.status >= 400:
-                    raise ClientError(f"SRU request failed: {response.status}")
+                if response.status_code >= 500:
+                    raise ConnectionError(f"SRU server error: {response.status_code}")
+                if response.status_code >= 400:
+                    raise ClientError(f"SRU request failed: {response.status_code}")
 
-                return await response.text()
+                return response.text
 
-        except asyncio.TimeoutError:
+        except httpx.TimeoutException:
             raise TimeoutError(f"SRU request to {self.config.id} timed out")
-        except aiohttp.ClientError as e:
+        except httpx.RequestError as e:
             raise ConnectionError(f"HTTP error contacting {self.config.id}: {e}")
 
     async def _execute_soap_request(self, query: str, max_results: int) -> str:
@@ -365,24 +365,19 @@ class SRUClient(BaseSearchClient):
         soap_body = self._build_soap_request(query, max_results)
 
         try:
-            async with self.session.post(
-                self.base_url,
-                data=soap_body,
-                headers={"Content-Type": "application/soap+xml; charset=utf-8"},
-                ssl=False,
-            ) as response:
-                if response.status == 401:
+            response = await self.session.post(self.base_url, content=soap_body, headers={"Content-Type": "application/soap+xml; charset=utf-8"})
+                if response.status_code == 401:
                     raise AuthenticationError("SRU server returned 401 Unauthorized")
-                if response.status >= 500:
-                    raise ConnectionError(f"SRU server error: {response.status}")
-                if response.status >= 400:
-                    raise ClientError(f"SOAP request failed: {response.status}")
+                if response.status_code >= 500:
+                    raise ConnectionError(f"SRU server error: {response.status_code}")
+                if response.status_code >= 400:
+                    raise ClientError(f"SOAP request failed: {response.status_code}")
 
-                return await response.text()
+                return response.text
 
-        except asyncio.TimeoutError:
+        except httpx.TimeoutException:
             raise TimeoutError(f"SRU SOAP request to {self.config.id} timed out")
-        except aiohttp.ClientError as e:
+        except httpx.RequestError as e:
             raise ConnectionError(f"HTTP error in SOAP request to {self.config.id}: {e}")
 
     # =========================================================================
