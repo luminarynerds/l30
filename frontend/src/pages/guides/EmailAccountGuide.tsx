@@ -8,6 +8,11 @@ const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
     title: t('emailAccountGuide.creatingYourEmailAccount'),
     content: `An email account allows you to send and receive messages online. This guide will help you create a free email address using Gmail, which is one of the most popular email services.
 
+Before you start, you will need:
+• A device with internet access
+• A phone number (for account verification)
+• About 10 minutes
+
 By the end of this guide, you'll have:
 ✓ Your own email address
 ✓ Knowledge of how to send and receive emails

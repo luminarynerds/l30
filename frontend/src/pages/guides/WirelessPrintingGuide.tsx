@@ -6,7 +6,12 @@ const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
   {
     id: 'intro',
     title: t('wirelessPrintingGuide.gettingStartedWithWirelessPrinting'),
-    content: `Wireless printing allows you to print documents from your device without needing cables. This guide will walk you through connecting to our library's wireless printers.`,
+    content: `Wireless printing allows you to print documents from your device without needing cables. This guide will walk you through connecting to our library's wireless printers.
+
+Before you start, you will need:
+• A charged device (phone, tablet, or laptop)
+• The document or webpage you want to print
+• Connection to the library WiFi network`,
     tips: [
       'Make sure your device is charged before starting',
       'You\'ll need to be connected to the library WiFi network',

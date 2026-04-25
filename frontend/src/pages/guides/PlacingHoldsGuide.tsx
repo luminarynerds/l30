@@ -6,7 +6,13 @@ const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [
   {
     id: 'search-catalog',
     title: t('placingHoldsGuide.step1.title'),
-    content: `Ready to find something to read, watch, or listen to? Here's how to search:
+    content: `Ready to find something to read, watch, or listen to?
+
+Before you start, you will need:
+• Your library card number
+• Your library account password or PIN
+
+Here's how to search:
 
 1. Go to the Catalog page (click "Catalog" in the top menu)
 2. Type what you're looking for in the search bar
