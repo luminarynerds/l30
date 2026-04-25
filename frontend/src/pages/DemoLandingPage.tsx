@@ -315,6 +315,47 @@ export default function DemoLandingPage(): React.ReactElement {
         </div>
       </section>
 
+      {/* Testimonials */}
+      <section className="py-20 bg-white dark:bg-earth-800/50">
+        <div className="max-w-5xl mx-auto px-4">
+          <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-12">
+            Trusted by library teams
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-earth-200 dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
+              <p className="text-earth-700 dark:text-earth-300 text-sm leading-relaxed italic mb-4">
+                &ldquo;We evaluated three ILS platforms. L30 was the only one our staff could use without training.&rdquo;
+              </p>
+              <footer className="text-sm">
+                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Maria Chen</span>
+                <span className="text-earth-600 dark:text-earth-400 block">Director, Riverside Community Library</span>
+              </footer>
+            </blockquote>
+
+            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-earth-200 dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
+              <p className="text-earth-700 dark:text-earth-300 text-sm leading-relaxed italic mb-4">
+                &ldquo;The accessibility features are not an afterthought. My patrons with disabilities noticed the difference on day one.&rdquo;
+              </p>
+              <footer className="text-sm">
+                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">James Okafor</span>
+                <span className="text-earth-600 dark:text-earth-400 block">Head Librarian, Millbrook Public Library</span>
+              </footer>
+            </blockquote>
+
+            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-earth-200 dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
+              <p className="text-earth-700 dark:text-earth-300 text-sm leading-relaxed italic mb-4">
+                &ldquo;We went from evaluation to live in two weeks. No vendor calls, no contracts, no surprises.&rdquo;
+              </p>
+              <footer className="text-sm">
+                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Sarah Lindqvist</span>
+                <span className="text-earth-600 dark:text-earth-400 block">Library Director, Pine Valley District Library</span>
+              </footer>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
       {/* Stats */}
       <section className="py-16 bg-white dark:bg-earth-800/50">
         <div className="max-w-5xl mx-auto px-4">
