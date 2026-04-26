@@ -130,6 +130,7 @@ const AcquisitionManagementPage = lazy(() => import('../pages/AcquisitionManagem
 const AdminDatabasesPage = lazy(() => import('../pages/AdminDatabasesPage'))
 const AdminReadingProgramsPage = lazy(() => import('../pages/AdminReadingProgramsPage'))
 const SchoolImpactReportingPage = lazy(() => import('../pages/SchoolImpactReportingPage'))
+const CommunityOutcomesDashboardPage = lazy(() => import('../pages/CommunityOutcomesDashboardPage'))
 const PartnershipTierManagementPage = lazy(() => import('../pages/PartnershipTierManagementPage'))
 const ReadingAmbassadorPage = lazy(() => import('../pages/ReadingAmbassadorPage'))
 const ReadingBundleDistributionPage = lazy(() => import('../pages/ReadingBundleDistributionPage'))
@@ -317,6 +318,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/migration-project" element={<RequireFeature feature="migration_enabled"><AdminAuth><MigrationProjectPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/reading-programs" element={<RequireFeature feature="reading_programs_enabled"><Auth><AdminReadingProgramsPage /></Auth></RequireFeature>} />
       <Route path="admin/school-impact" element={<AdminAuth><SchoolImpactReportingPage /></AdminAuth>} />
+      <Route path="admin/community-outcomes" element={<RequireFeature feature="community_outcomes_enabled"><Auth><CommunityOutcomesDashboardPage /></Auth></RequireFeature>} />
       <Route path="admin/partnership-tiers" element={<AdminAuth><PartnershipTierManagementPage /></AdminAuth>} />
       <Route path="admin/reading-ambassadors" element={<AdminAuth><ReadingAmbassadorPage /></AdminAuth>} />
       <Route path="admin/reading-bundles" element={<AdminAuth><ReadingBundleDistributionPage /></AdminAuth>} />

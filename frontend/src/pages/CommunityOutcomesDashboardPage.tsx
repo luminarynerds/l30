@@ -1,0 +1,229 @@
+import { useState, useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import {
+  Users, BookOpen, Handshake, Building2, DollarSign, Library,
+  Loader2, TrendingUp, Calendar,
+} from 'lucide-react'
+import {
+  LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
+} from 'recharts'
+import { AdminShell } from '../components/shells/AdminShell'
+import { getCommunityDashboard, getCommunityTrends, type CategoryMetrics } from '../api/community-outcomes-api'
+import { listBranches } from '@/api/branch-api'
+import { useTranslation } from '@/i18n'
+
+type PresetKey = 'last30' | 'mtd' | 'qtd' | 'ytd' | 'lastFy' | 'custom'
+
+function isoDate(d: Date): string {
+  return d.toISOString().slice(0, 10)
+}
+
+function presetRange(key: PresetKey): { start: string; end: string } {
+  const now = new Date()
+  const end = isoDate(now)
+  switch (key) {
+    case 'last30': {
+      const s = new Date(now)
+      s.setDate(s.getDate() - 30)
+      return { start: isoDate(s), end }
+    }
+    case 'mtd':
+      return { start: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`, end }
+    case 'qtd': {
+      const qMonth = Math.floor(now.getMonth() / 3) * 3
+      return { start: `${now.getFullYear()}-${String(qMonth + 1).padStart(2, '0')}-01`, end }
+    }
+    case 'ytd':
+      return { start: `${now.getFullYear()}-01-01`, end }
+    case 'lastFy': {
+      const fyStart = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1
+      return { start: `${fyStart}-07-01`, end: `${fyStart + 1}-06-30` }
+    }
+    default:
+      return { start: `${now.getFullYear()}-01-01`, end }
+  }
+}
+
+const CATEGORY_CONFIG: Record<string, { label: string; icon: React.ElementType; headline: string }> = {
+  program_reach: { label: 'Program Reach', icon: Users, headline: 'total_participants' },
+  educational: { label: 'Educational Outcomes', icon: BookOpen, headline: 'active_programs' },
+  partnerships: { label: 'Community Partnerships', icon: Handshake, headline: 'active_partnerships' },
+  space_utilization: { label: 'Space Utilization', icon: Building2, headline: 'total_events' },
+  cost_effectiveness: { label: 'Cost Effectiveness', icon: DollarSign, headline: 'cost_per_attendee' },
+  collection_impact: { label: 'Collection Impact', icon: Library, headline: 'total_checkouts' },
+}
+
+function StatCard({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+      <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
+      <p className="text-xl font-bold text-gray-900 dark:text-white">{value}</p>
+    </div>
+  )
+}
+
+function CategoryCard({
+  category,
+  metrics,
+  trendData,
+}: {
+  category: string
+  metrics: CategoryMetrics
+  trendData?: Array<{ period: string; value: number }>
+}) {
+  const config = CATEGORY_CONFIG[category]
+  if (!config) return null
+  const Icon = config.icon
+
+  const formatValue = (key: string, val: unknown): string => {
+    if (typeof val === 'number') {
+      if (key.includes('cost')) return `$${val}`
+      if (key.includes('rate')) return `${val}%`
+      return val.toLocaleString()
+    }
+    return String(val ?? '\u2014')
+  }
+
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-5">
+      <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
+        <Icon size={16} />
+        {config.label}
+      </h3>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+        {Object.entries(metrics)
+          .filter(([, v]) => typeof v === 'number')
+          .map(([key, val]) => (
+            <StatCard
+              key={key}
+              label={key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+              value={formatValue(key, val)}
+            />
+          ))}
+      </div>
+      {trendData && trendData.length > 1 && (
+        <div className="h-32">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={trendData}>
+              <XAxis dataKey="period" tick={{ fontSize: 10 }} />
+              <YAxis tick={{ fontSize: 10 }} width={40} />
+              <Tooltip />
+              <Line type="monotone" dataKey="value" stroke="#e97316" strokeWidth={2} dot={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function CommunityOutcomesDashboardPage() {
+  const { t } = useTranslation()
+  const [preset, setPreset] = useState<PresetKey>('ytd')
+  const [branchId, setBranchId] = useState<number | undefined>()
+
+  const range = useMemo(() => presetRange(preset), [preset])
+
+  const { data: branches } = useQuery({
+    queryKey: ['branches'],
+    queryFn: listBranches,
+  })
+
+  const { data: dashboard, isLoading } = useQuery({
+    queryKey: ['community-dashboard', range.start, range.end, branchId],
+    queryFn: () => getCommunityDashboard({
+      start_date: range.start,
+      end_date: range.end,
+      branch_id: branchId,
+    }),
+  })
+
+  const { data: trendData } = useQuery({
+    queryKey: ['community-trends-all', branchId],
+    queryFn: async () => {
+      const results: Record<string, Array<{ period: string; value: number }>> = {}
+      for (const cat of Object.keys(CATEGORY_CONFIG)) {
+        const trends = await getCommunityTrends(cat, 12, branchId)
+        const config = CATEGORY_CONFIG[cat]
+        results[cat] = trends.map((t) => ({
+          period: t.period,
+          value: (t.metrics[config.headline] as number) ?? 0,
+        }))
+      }
+      return results
+    },
+  })
+
+  const presets: { key: PresetKey; label: string }[] = [
+    { key: 'last30', label: 'Last 30 Days' },
+    { key: 'mtd', label: 'MTD' },
+    { key: 'qtd', label: 'QTD' },
+    { key: 'ytd', label: 'YTD' },
+    { key: 'lastFy', label: 'Last FY' },
+  ]
+
+  void t
+
+  return (
+    <AdminShell
+      title="Community Outcomes"
+      subtitle="Cross-cutting impact metrics across all library programs and services."
+      icon={<TrendingUp size={28} />}
+    >
+      <div className="flex flex-wrap items-center gap-3 mb-6">
+        <div className="flex gap-1">
+          {presets.map((p) => (
+            <button
+              key={p.key}
+              onClick={() => setPreset(p.key)}
+              className={`px-3 py-1.5 text-sm rounded-lg border ${
+                preset === p.key
+                  ? 'bg-lsc-orange text-white border-lsc-orange'
+                  : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        {branches && branches.length > 1 && (
+          <select
+            value={branchId ?? ''}
+            onChange={(e) => setBranchId(e.target.value ? Number(e.target.value) : undefined)}
+            className="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
+          >
+            <option value="">All Branches</option>
+            {branches.map((b: { id: number; name: string }) => (
+              <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
+        )}
+        <span className="text-xs text-gray-500 dark:text-gray-400 ml-auto">
+          <Calendar size={12} className="inline mr-1" />
+          {range.start} to {range.end}
+        </span>
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="animate-spin text-lsc-orange" size={32} />
+        </div>
+      ) : dashboard ? (
+        <div className="grid md:grid-cols-2 gap-6">
+          {Object.keys(CATEGORY_CONFIG).map((cat) => (
+            <CategoryCard
+              key={cat}
+              category={cat}
+              metrics={dashboard.categories[cat] || {}}
+              trendData={trendData?.[cat]}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="text-center text-gray-500 dark:text-gray-400 py-12">
+          No data available for the selected period.
+        </p>
+      )}
+    </AdminShell>
+  )
+}
