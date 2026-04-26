@@ -7,6 +7,48 @@
 -- =============================================================================
 
 BEGIN;
+-- Clean existing data
+DELETE FROM streaming_usage_stats;
+DELETE FROM streaming_checkouts;
+DELETE FROM streaming_budgets;
+DELETE FROM streaming_catalog_items;
+DELETE FROM ebook_access_cards;
+DELETE FROM ebook_card_tier_configs;
+DELETE FROM digital_access_cards;
+DELETE FROM digital_access_orders;
+DELETE FROM collectible_cards;
+DELETE FROM pod_orders;
+DELETE FROM pod_title_configs;
+DELETE FROM indie_ebook_versions;
+DELETE FROM indie_ebook_waitlist;
+DELETE FROM dmca_notices;
+DELETE FROM download_anomalies;
+DELETE FROM indie_ebooks;
+DELETE FROM indie_authors;
+DELETE FROM manybooks_favorites;
+DELETE FROM manybooks_downloads;
+DELETE FROM manybooks_sync_status;
+DELETE FROM manybooks_books;
+DELETE FROM feedbooks_favorites;
+DELETE FROM feedbooks_downloads;
+DELETE FROM feedbooks_sync_status;
+DELETE FROM feedbooks_books;
+DELETE FROM librivox_favorites;
+DELETE FROM librivox_listens;
+DELETE FROM librivox_sync_status;
+DELETE FROM librivox_audiobooks;
+DELETE FROM open_library_favorites;
+DELETE FROM open_library_downloads;
+DELETE FROM open_library_sync_status;
+DELETE FROM open_library_books;
+DELETE FROM standard_ebook_favorites;
+DELETE FROM standard_ebook_downloads;
+DELETE FROM standard_ebook_sync_status;
+DELETE FROM standard_ebooks;
+DELETE FROM gutenberg_favorites;
+DELETE FROM gutenberg_downloads;
+DELETE FROM gutenberg_sync_status;
+DELETE FROM gutenberg_books;
 
 -- =============================================================================
 -- PROJECT GUTENBERG (10 books, downloads, favorites)
@@ -274,22 +316,22 @@ INSERT INTO indie_authors (id) VALUES
 
 SELECT setval('indie_authors_id_seq', 5);
 
-INSERT INTO indie_ebooks (id, author_id) VALUES
-(1, 1), (2, 1), (3, 2), (4, 3), (5, 4), (6, 5);
+INSERT INTO indie_ebooks (id, metislib_ebook_id) VALUES
+(1, 1001), (2, 1002), (3, 1003), (4, 1004), (5, 1005), (6, 1006);
 
 SELECT setval('indie_ebooks_id_seq', 6);
 
-INSERT INTO indie_ebook_borrows (id, ebook_id, user_id, created_at) VALUES
-(1, 1, 20, '2026-04-10 09:00:00+00'),
-(2, 2, 25, '2026-04-11 14:00:00+00'),
-(3, 3, 30, '2026-04-12 10:30:00+00'),
-(4, 4, 35, '2026-04-13 16:00:00+00'),
-(5, 1, 40, '2026-04-14 08:20:00+00'),
-(6, 5, 45, '2026-04-15 11:00:00+00'),
-(7, 6, 50, '2026-04-16 13:15:00+00'),
-(8, 3, 55, '2026-04-17 09:45:00+00');
-
-SELECT setval('indie_ebook_borrows_id_seq', 8);
+-- INSERT INTO indie_ebook_borrows (id, ebook_id, user_id, created_at) VALUES
+-- (1, 1, 20, '2026-04-10 09:00:00+00'),
+-- (2, 2, 25, '2026-04-11 14:00:00+00'),
+-- (3, 3, 30, '2026-04-12 10:30:00+00'),
+-- (4, 4, 35, '2026-04-13 16:00:00+00'),
+-- (5, 1, 40, '2026-04-14 08:20:00+00'),
+-- (6, 5, 45, '2026-04-15 11:00:00+00'),
+-- (7, 6, 50, '2026-04-16 13:15:00+00'),
+-- (8, 3, 55, '2026-04-17 09:45:00+00');
+-- 
+-- SELECT setval('indie_ebook_borrows_id_seq', 8);
 
 -- =============================================================================
 -- DIGITAL ACCESS ORDERS & CARDS (MetisLib direct purchase)

@@ -192,7 +192,8 @@ INSERT INTO pto_balance (user_id, pto_type, annual_allotment, accrued_days, used
 (12, 'personal'::ptotype, 1, 1, 0, 0, 0, 0, 2026, '2026-04-01'),
 (13, 'personal'::ptotype, 1, 1, 0, 0, 0, 0, 2026, '2026-04-01'),
 (14, 'personal'::ptotype, 3, 3, 0, 0, 0, 0, 2026, '2026-04-01'),
-(15, 'personal'::ptotype, 3, 3, 0, 0, 0, 0, 2026, '2026-04-01');
+(15, 'personal'::ptotype, 3, 3, 0, 0, 0, 0, 2026, '2026-04-01')
+ON CONFLICT (user_id) DO NOTHING;
 
 
 -- ============================================================

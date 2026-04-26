@@ -147,12 +147,12 @@ SELECT setval('reading_log_entries_id_seq', 50);
 -- Staff and teachers certified to lead reading programs.
 -- partner_id references outreach_partners.
 
-INSERT INTO reading_ambassador_certifications (id, user_id, partner_id, certification_level, certification_name, required_modules_completed, total_modules_required, certified_at, expires_at, renewal_eligible_at, is_active, certification_number) VALUES
-(1, 1, 1, 'gold',   'Reading Ambassador - Gold',   6, 6, '2025-08-15 10:00:00-04', '2027-08-15 10:00:00-04', '2027-05-15 10:00:00-04', true,  'RA-001-082025'),
-(2, 3, 1, 'silver', 'Reading Ambassador - Silver',  4, 6, '2025-09-01 10:00:00-04', '2027-09-01 10:00:00-04', '2027-06-01 10:00:00-04', true,  'RA-003-092025'),
-(3, 5, 2, 'bronze', 'Reading Ambassador - Bronze',  2, 6, '2025-10-10 10:00:00-04', '2027-10-10 10:00:00-04', '2027-07-10 10:00:00-04', true,  'RA-005-102025'),
-(4, 8, 1, 'gold',   'Reading Ambassador - Gold',   6, 6, '2025-07-20 10:00:00-04', '2027-07-20 10:00:00-04', '2027-04-20 10:00:00-04', true,  'RA-008-072025'),
-(5, 12, 3, 'silver', 'Reading Ambassador - Silver', 4, 6, '2026-01-15 10:00:00-05', '2028-01-15 10:00:00-05', '2027-10-15 10:00:00-04', true,  'RA-012-012026');
+INSERT INTO reading_ambassador_certifications (id, user_id, partner_id, certification_level, certification_name, required_modules_completed, total_modules_required, certified_at, expires_at, renewal_eligible_at, is_active) VALUES
+(1, 1, 1, 'gold',   'Reading Ambassador - Gold',   6, 6, '2025-08-15 10:00:00-04', '2027-08-15 10:00:00-04', '2027-05-15 10:00:00-04', true),
+(2, 3, 1, 'silver', 'Reading Ambassador - Silver',  4, 6, '2025-09-01 10:00:00-04', '2027-09-01 10:00:00-04', '2027-06-01 10:00:00-04', true),
+(3, 5, 2, 'bronze', 'Reading Ambassador - Bronze',  2, 6, '2025-10-10 10:00:00-04', '2027-10-10 10:00:00-04', '2027-07-10 10:00:00-04', true),
+(4, 8, 1, 'gold',   'Reading Ambassador - Gold',   6, 6, '2025-07-20 10:00:00-04', '2027-07-20 10:00:00-04', '2027-04-20 10:00:00-04', true),
+(5, 12, 3, 'silver', 'Reading Ambassador - Silver', 4, 6, '2026-01-15 10:00:00-05', '2028-01-15 10:00:00-05', '2027-10-15 10:00:00-04', true);
 
 SELECT setval('reading_ambassador_certifications_id_seq', 5);
 
