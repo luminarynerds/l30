@@ -74,9 +74,9 @@ SELECT setval('database_subscriptions_id_seq', 5);
 -- =============================================================================
 
 INSERT INTO ebook_collections (id, title, description, status, display_order, created_by_id) VALUES
-(1, 'New Releases',       'The latest ebooks added to our digital collection this month.',  'PUBLISHED'::collection_status_enum, 1, 2),
-(2, 'Staff Picks Digital','Handpicked favorites from our librarians -- available digitally.','PUBLISHED'::collection_status_enum, 2, 5),
-(3, 'Ohio Authors',       'Celebrating writers from the Buckeye State.',                    'PUBLISHED'::collection_status_enum, 3, 3);
+(1, 'New Releases',       'The latest ebooks added to our digital collection this month.',  'published'::collection_status_enum, 1, 2),
+(2, 'Staff Picks Digital','Handpicked favorites from our librarians -- available digitally.','published'::collection_status_enum, 2, 5),
+(3, 'Ohio Authors',       'Celebrating writers from the Buckeye State.',                    'published'::collection_status_enum, 3, 3);
 
 SELECT setval('ebook_collections_id_seq', 3);
 

@@ -21,7 +21,7 @@ DELETE FROM programs;
 -- Mix of upcoming (next 2 weeks), this week, and past (last month)
 -- Dates are relative to CURRENT_DATE using date arithmetic
 
-INSERT INTO events (id, title, description, start_time, end_time, location, is_virtual, audience, category, tags, max_attendees, registration_required, is_published, is_featured, series_id, series_name, event_type) VALUES
+INSERT INTO events (id, title, description, start_time, end_time, location, is_virtual, audience, category, tags, max_attendees, registration_required, is_published, is_featured, series_id, series_name, share_count, event_type) VALUES
 
 -- === UPCOMING: Next 2 weeks ===
 (1, 'Toddler Storytime',
@@ -30,7 +30,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE + INTERVAL '3 days')::date + TIME '10:45',
  'Children''s Room, Main Library', false,
  'Children', 'Story Time', ARRAY['storytime', 'toddler', 'early-literacy'],
- NULL, false, true, false, 'storytime-spring-2026', 'Spring Storytime Series', 'standard'),
+ NULL, false, true, false, 'storytime-spring-2026', 'Spring Storytime Series', 0, 'standard'),
 
 (2, 'Teen Game Night',
  'Board games, video games, and snacks for teens in grades 6-12. Bring your friends or make new ones! We''ve got Mario Kart, Settlers of Catan, Codenames, and more.',
@@ -38,7 +38,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE + INTERVAL '5 days')::date + TIME '20:00',
  'Community Room, Main Library', false,
  'Teens', 'Social', ARRAY['gaming', 'social', 'teen'],
- 30, false, true, true, NULL, NULL, 'standard'),
+ 30, false, true, true, NULL, NULL, 0, 'standard'),
 
 (3, 'Adult Book Club: "Demon Copperhead"',
  'This month we''re reading Barbara Kingsolver''s Pulitzer Prize-winning novel set in Appalachian Virginia. Copies available at the circulation desk. New members always welcome.',
@@ -46,7 +46,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE + INTERVAL '8 days')::date + TIME '19:30',
  'Meeting Room A, Main Library', false,
  'Adults', 'Book Club', ARRAY['book-club', 'fiction', 'discussion'],
- 20, true, true, false, 'adult-book-club-2026', 'Adult Book Club 2026', 'standard'),
+ 20, true, true, false, 'adult-book-club-2026', 'Adult Book Club 2026', 0, 'standard'),
 
 (4, 'Tech Help Tuesday',
  'Need help with your phone, tablet, or laptop? Our tech volunteers are here to help with email, apps, online forms, and more. Walk-ins welcome, appointments preferred.',
@@ -54,7 +54,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE + INTERVAL '6 days')::date + TIME '16:00',
  'Computer Lab, Main Library', false,
  'Adults', 'Technology', ARRAY['technology', 'digital-literacy', 'help'],
- 8, true, true, false, 'tech-help-spring-2026', 'Tech Help Tuesdays', 'standard'),
+ 8, true, true, false, 'tech-help-spring-2026', 'Tech Help Tuesdays', 0, 'standard'),
 
 (5, 'Community Movie Night: "Finding Nemo"',
  'Free family movie night on the big screen! Popcorn and lemonade provided. Bring a blanket or pillow to get comfy. Rated G.',
@@ -62,7 +62,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE + INTERVAL '12 days')::date + TIME '20:30',
  'Community Room, Main Library', false,
  'All Ages', 'Entertainment', ARRAY['movie', 'family', 'free'],
- 60, false, true, true, NULL, NULL, 'standard'),
+ 60, false, true, true, NULL, NULL, 0, 'standard'),
 
 -- === THIS WEEK ===
 (6, 'Craft Club: Spring Watercolors',
@@ -71,7 +71,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE + INTERVAL '1 day')::date + TIME '15:00',
  'Community Room, Main Library', false,
  'Adults', 'Arts & Crafts', ARRAY['crafts', 'art', 'watercolor'],
- 15, true, true, false, 'craft-club-spring-2026', 'Spring Craft Club', 'standard'),
+ 15, true, true, false, 'craft-club-spring-2026', 'Spring Craft Club', 0, 'standard'),
 
 (7, 'Genealogy Workshop: Ohio Census Records',
  'Learn how to use census records to trace your Ohio family history. Hands-on workshop with access to Ancestry Library Edition and FamilySearch. Bring what you know about your family tree.',
@@ -79,7 +79,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE + INTERVAL '2 days')::date + TIME '12:00',
  'Computer Lab, Main Library', false,
  'Adults', 'Workshop', ARRAY['genealogy', 'history', 'research'],
- 10, true, true, false, NULL, NULL, 'standard'),
+ 10, true, true, false, NULL, NULL, 0, 'standard'),
 
 (8, 'ESL Conversation Circle',
  'Practice speaking English in a friendly, relaxed group. All levels welcome. Led by volunteer tutor Patricia Weber. Free and confidential.',
@@ -87,7 +87,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE)::date + TIME '12:00',
  'Meeting Room B, Main Library', false,
  'Adults', 'Education', ARRAY['esl', 'language', 'conversation'],
- 12, false, true, false, 'esl-spring-2026', 'ESL Conversation Circle', 'standard'),
+ 12, false, true, false, 'esl-spring-2026', 'ESL Conversation Circle', 0, 'standard'),
 
 (9, 'STEM Saturday: Bridge Building Challenge',
  'Can you build a bridge that holds 50 pennies? Kids ages 8-14 will design and test bridges using craft sticks, tape, and string. Fun hands-on engineering!',
@@ -95,7 +95,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE + INTERVAL '2 days')::date + TIME '14:30',
  'Children''s Room, Main Library', false,
  'Children', 'STEM', ARRAY['stem', 'engineering', 'hands-on'],
- 20, true, true, true, 'stem-saturday-spring-2026', 'STEM Saturdays', 'standard'),
+ 20, true, true, true, 'stem-saturday-spring-2026', 'STEM Saturdays', 0, 'standard'),
 
 (10, 'Author Visit: Janet Morgan',
  'Local author Janet Morgan reads from her new cozy mystery "Death by Dewey Decimal" set in a small Ohio library. Book signing to follow — copies available for purchase.',
@@ -103,7 +103,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE + INTERVAL '1 day')::date + TIME '20:30',
  'Community Room, Main Library', false,
  'Adults', 'Author Event', ARRAY['author', 'mystery', 'local', 'book-signing'],
- 40, false, true, true, NULL, NULL, 'standard'),
+ 40, false, true, true, NULL, NULL, 0, 'standard'),
 
 -- === PAST: Last month (completed) ===
 (11, 'Toddler Storytime',
@@ -112,7 +112,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE - INTERVAL '28 days')::date + TIME '10:45',
  'Children''s Room, Main Library', false,
  'Children', 'Story Time', ARRAY['storytime', 'toddler', 'early-literacy'],
- NULL, false, true, false, 'storytime-spring-2026', 'Spring Storytime Series', 'standard'),
+ NULL, false, true, false, 'storytime-spring-2026', 'Spring Storytime Series', 0, 'standard'),
 
 (12, 'Teen Advisory Board Meeting',
  'Monthly meeting of the Teen Advisory Board. Helped plan Summer Reading Program activities and voted on new YA purchases.',
@@ -120,7 +120,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE - INTERVAL '21 days')::date + TIME '17:00',
  'Meeting Room A, Main Library', false,
  'Teens', 'Meeting', ARRAY['teen', 'advisory', 'leadership'],
- 12, true, true, false, 'tab-2026', 'Teen Advisory Board 2026', 'standard'),
+ 12, true, true, false, 'tab-2026', 'Teen Advisory Board 2026', 0, 'standard'),
 
 (13, 'Adult Book Club: "The Women"',
  'Discussion of Kristin Hannah''s novel about women serving in Vietnam. Great turnout and lively conversation.',
@@ -128,7 +128,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE - INTERVAL '14 days')::date + TIME '19:30',
  'Meeting Room A, Main Library', false,
  'Adults', 'Book Club', ARRAY['book-club', 'fiction', 'discussion'],
- 20, true, true, false, 'adult-book-club-2026', 'Adult Book Club 2026', 'standard'),
+ 20, true, true, false, 'adult-book-club-2026', 'Adult Book Club 2026', 0, 'standard'),
 
 (14, 'Tech Help Tuesday',
  'One-on-one tech help with phones, tablets, and computers.',
@@ -136,7 +136,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE - INTERVAL '7 days')::date + TIME '16:00',
  'Computer Lab, Main Library', false,
  'Adults', 'Technology', ARRAY['technology', 'digital-literacy', 'help'],
- 8, true, true, false, 'tech-help-spring-2026', 'Tech Help Tuesdays', 'standard'),
+ 8, true, true, false, 'tech-help-spring-2026', 'Tech Help Tuesdays', 0, 'standard'),
 
 (15, 'Preschool Dance Party',
  'Wiggle, jump, and dance to kids'' favorites! Ages 2-5 with caregivers. We had a blast with freeze dance and the hokey pokey.',
@@ -144,7 +144,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE - INTERVAL '18 days')::date + TIME '11:15',
  'Community Room, Main Library', false,
  'Children', 'Entertainment', ARRAY['music', 'dance', 'preschool'],
- NULL, false, true, false, NULL, NULL, 'standard'),
+ NULL, false, true, false, NULL, NULL, 0, 'standard'),
 
 (16, 'Friends of the Library Book Sale',
  'Quarterly book sale hosted by the Friends of the Library. Paperbacks $0.50, hardcovers $1.00. All proceeds support library programs.',
@@ -152,7 +152,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE - INTERVAL '10 days')::date + TIME '15:00',
  'Community Room, Main Library', false,
  'All Ages', 'Fundraiser', ARRAY['book-sale', 'friends', 'fundraiser'],
- NULL, false, true, false, NULL, NULL, 'standard'),
+ NULL, false, true, false, NULL, NULL, 0, 'standard'),
 
 (17, 'STEM Saturday: Egg Drop Challenge',
  'Designed containers to protect an egg from a two-story drop. Lots of creative engineering and a few messy results!',
@@ -160,7 +160,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE - INTERVAL '16 days')::date + TIME '14:30',
  'Children''s Room, Main Library', false,
  'Children', 'STEM', ARRAY['stem', 'engineering', 'hands-on'],
- 20, true, true, false, 'stem-saturday-spring-2026', 'STEM Saturdays', 'standard'),
+ 20, true, true, false, 'stem-saturday-spring-2026', 'STEM Saturdays', 0, 'standard'),
 
 (18, 'Craft Club: Pressed Flower Bookmarks',
  'Made beautiful pressed flower bookmarks using dried flowers and laminating sheets. All supplies provided.',
@@ -168,7 +168,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  (CURRENT_DATE - INTERVAL '22 days')::date + TIME '15:00',
  'Community Room, Main Library', false,
  'Adults', 'Arts & Crafts', ARRAY['crafts', 'art', 'bookmarks'],
- 15, true, true, false, 'craft-club-spring-2026', 'Spring Craft Club', 'standard');
+ 15, true, true, false, 'craft-club-spring-2026', 'Spring Craft Club', 0, 'standard');
 
 -- ============================================================
 -- EVENT REGISTRATIONS (38 rows)
