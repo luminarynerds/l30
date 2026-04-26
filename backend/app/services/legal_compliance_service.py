@@ -16,8 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.legal_compliance import (
     LegalDocument, LegalComplianceRequirement, DocumentReviewCycle,
     ComplianceAlert, ComplianceDashboardMetric,
-    DocumentStatus, ComplianceStatus, ReviewStatus,
-    AlertSeverity, AlertStatus
+    LegalDocumentStatus, ComplianceStatus, ReviewStatus,
+    LegalAlertSeverity, AlertStatus
 )
 
 
@@ -38,7 +38,7 @@ class LegalComplianceService:
 
         active_docs = await db.execute(
             select(func.count(LegalDocument.id)).where(
-                LegalDocument.status == DocumentStatus.active
+                LegalDocument.status == LegalDocumentStatus.active
             )
         )
         active_documents = active_docs.scalar() or 0
@@ -152,7 +152,7 @@ class LegalComplianceService:
             select(func.count(ComplianceAlert.id)).where(
                 and_(
                     ComplianceAlert.status == AlertStatus.active,
-                    ComplianceAlert.severity == AlertSeverity.critical
+                    ComplianceAlert.severity == LegalAlertSeverity.critical
                 )
             )
         )
@@ -195,7 +195,7 @@ class LegalComplianceService:
 
         for doc in upcoming_docs:
             days_until = (doc.next_review_date - today).days
-            severity = AlertSeverity.high if days_until <= 7 else AlertSeverity.medium
+            severity = LegalAlertSeverity.high if days_until <= 7 else LegalAlertSeverity.medium
 
             alert = ComplianceAlert(
                 title=f"Document Review Due Soon: {doc.title}",
@@ -225,7 +225,7 @@ class LegalComplianceService:
             alert = ComplianceAlert(
                 title=f"OVERDUE: Document Review - {doc.title}",
                 message=f"Document review is {days_overdue} days overdue (was due {doc.next_review_date})",
-                severity=AlertSeverity.critical,
+                severity=LegalAlertSeverity.critical,
                 alert_type="review_overdue",
                 document_id=doc.id,
                 due_date=doc.next_review_date,
@@ -256,7 +256,7 @@ class LegalComplianceService:
 
         for req in upcoming_reqs:
             days_until = (req.deadline_date - today).days
-            severity = AlertSeverity.critical if days_until <= 7 else AlertSeverity.high
+            severity = LegalAlertSeverity.critical if days_until <= 7 else LegalAlertSeverity.high
 
             alert = ComplianceAlert(
                 title=f"Compliance Deadline Approaching: {req.title}",
@@ -281,7 +281,7 @@ class LegalComplianceService:
             alert = ComplianceAlert(
                 title=f"Non-Compliant Requirement: {req.title}",
                 message=f"Requirement {req.requirement_code} is currently non-compliant",
-                severity=AlertSeverity.critical if req.risk_level == "Critical" else AlertSeverity.high,
+                severity=LegalAlertSeverity.critical if req.risk_level == "Critical" else LegalAlertSeverity.high,
                 alert_type="non_compliant",
                 requirement_id=req.id,
                 due_date=req.deadline_date,
@@ -304,7 +304,7 @@ class LegalComplianceService:
                 LegalDocument.expiration_date.isnot(None),
                 LegalDocument.expiration_date <= today + timedelta(days=60),
                 LegalDocument.expiration_date > today,
-                LegalDocument.status == DocumentStatus.active
+                LegalDocument.status == LegalDocumentStatus.active
             )
         )
         result = await db.execute(expiring_query)
@@ -314,11 +314,11 @@ class LegalComplianceService:
             days_until = (doc.expiration_date - today).days
 
             if days_until <= 14:
-                severity = AlertSeverity.critical
+                severity = LegalAlertSeverity.critical
             elif days_until <= 30:
-                severity = AlertSeverity.high
+                severity = LegalAlertSeverity.high
             else:
-                severity = AlertSeverity.medium
+                severity = LegalAlertSeverity.medium
 
             alert = ComplianceAlert(
                 title=f"Document Expiring: {doc.title}",
@@ -445,7 +445,7 @@ class LegalComplianceService:
                 issues.append(f"Expiring in {days_until_expiration} days")
 
         # Check if approved
-        if document.status == DocumentStatus.draft:
+        if document.status == LegalDocumentStatus.draft:
             score -= 15
             issues.append("Document still in draft")
 

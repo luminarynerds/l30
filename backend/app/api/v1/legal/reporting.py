@@ -18,9 +18,9 @@ from sqlalchemy.orm import joinedload, selectinload
 from ....core.database import get_db
 from ....models.legal_compliance import (
     ComplianceDashboardMetric, ComplianceAlert, RegulatoryChange,
-    PolicyEnforcementTracking, AlertSeverity, AlertStatus, ChangeType,
+    PolicyEnforcementTracking, LegalAlertSeverity, AlertStatus, ChangeType,
     LegalDocument, LegalComplianceRequirement, DocumentReviewCycle,
-    DocumentStatus, ComplianceStatus, ReviewStatus
+    LegalDocumentStatus, ComplianceStatus, ReviewStatus
 )
 from ....models.user import User
 from ..dependencies import require_staff
@@ -93,7 +93,7 @@ async def get_dashboard_metrics(
 
 @router.get("/alerts")
 async def list_alerts(
-    severity: Optional[AlertSeverity] = None,
+    severity: Optional[LegalAlertSeverity] = None,
     status: Optional[AlertStatus] = None,
     alert_type: Optional[str] = None,
     assigned_to_me: bool = False,
@@ -168,7 +168,7 @@ async def list_alerts(
 async def create_alert(
     title: str,
     message: str,
-    severity: AlertSeverity,
+    severity: LegalAlertSeverity,
     alert_type: str,
     document_id: Optional[int] = None,
     requirement_id: Optional[int] = None,

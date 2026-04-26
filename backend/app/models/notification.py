@@ -68,6 +68,15 @@ class NotificationType(str, Enum):
     # Staff operational alerts
     STAFF_DAILY_ALERT = "staff_daily_alert"
 
+    # Shift swap notifications (shared with shift_swap module)
+    NEW_MATCH = "new_match"
+    MATCH_ACCEPTED = "match_accepted"
+    MATCH_REJECTED = "match_rejected"
+    SWAP_CLAIMED = "swap_claimed"
+    SWAP_EXPIRING = "swap_expiring"
+    CLAIM_APPROVED = "claim_approved"
+    CLAIM_REJECTED = "claim_rejected"
+
 
 class NotificationStatus(str, Enum):
     """Status of a notification in the queue"""

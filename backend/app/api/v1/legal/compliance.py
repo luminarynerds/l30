@@ -18,7 +18,7 @@ from sqlalchemy.orm import joinedload, selectinload
 from ....core.database import get_db
 from ....models.legal_compliance import (
     LegalComplianceRequirement, ComplianceDocumentLink, ComplianceChecklistItem,
-    RequirementType, ComplianceStatus, ComplianceAlert, AlertSeverity, AlertStatus
+    RequirementType, ComplianceStatus, ComplianceAlert, LegalAlertSeverity, AlertStatus
 )
 from ....models.user import User
 from ..dependencies import require_staff

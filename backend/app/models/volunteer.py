@@ -66,6 +66,7 @@ class VolunteerStatus(str, Enum):
     on_leave = "on_leave"
     suspended = "suspended"
     terminated = "terminated"
+    pending_approval = "pending_approval"
 
 
 class BackgroundCheckStatus(str, Enum):

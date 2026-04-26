@@ -20,7 +20,7 @@ class DrawerMode(str, Enum):
     day_based = "day_based"
 
 
-class SessionStatus(str, Enum):
+class CashSessionStatus(str, Enum):
     open = "open"
     pending_approval = "pending_approval"
     closed = "closed"
@@ -68,9 +68,9 @@ class CashDrawerSession(Base, TimestampMixin):
     closed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approved_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     status = Column(
-        SQLEnum(SessionStatus, name="cash_session_status", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(CashSessionStatus, name="cash_session_status", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
-        default=SessionStatus.open,
+        default=CashSessionStatus.open,
     )
     opening_float = Column(Numeric(10, 2), nullable=False)
     expected_total = Column(Numeric(10, 2), nullable=True)
