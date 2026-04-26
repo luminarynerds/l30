@@ -12,6 +12,7 @@ from .core.logging import setup_logging, get_logger
 from .core.monitoring import setup_sentry
 from .services.schedulers.main import init_scheduler
 from starlette.middleware.gzip import GZipMiddleware
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.performance_middleware import PerformanceMiddleware
 from .middleware.query_counter import QueryCounterMiddleware, install_query_counter_hook
@@ -74,6 +75,9 @@ app.add_middleware(
 _trusted = [h.strip() for h in settings.trusted_hosts.split(",") if h.strip()]
 if _trusted and _trusted != ["*"]:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=_trusted)
+
+# Proxy headers: trust X-Forwarded-Proto so redirects use https
+app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=["*"])
 
 # =====================================================================
 # Router registration — delegated to registry.py (single source of truth)

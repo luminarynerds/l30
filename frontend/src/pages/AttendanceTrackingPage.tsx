@@ -40,18 +40,11 @@ export default function AttendanceTrackingPage() {
   ]
 
   return (
-    <AdminShell title="Attendance Tracking">
-    <div className="max-w-7xl mx-auto px-4 py-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-          <ClipboardCheck size={28} />
-          Attendance Tracking
-        </h1>
-        <p className="text-gray-600 dark:text-gray-400 mt-1">
-          Digital sign-in for events and programs — no more paper sheets.
-        </p>
-      </div>
-
+    <AdminShell
+      title="Attendance Tracking"
+      subtitle="Digital sign-in for events and programs — no more paper sheets."
+      icon={<ClipboardCheck size={28} />}
+    >
       <div className="flex gap-1 mb-6 border-b border-gray-200 dark:border-gray-700">
         {tabs.map((tab) => (
           <button
@@ -99,7 +92,6 @@ export default function AttendanceTrackingPage() {
           }}
         />
       )}
-    </div>
     </AdminShell>
   )
 }

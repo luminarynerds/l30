@@ -101,9 +101,10 @@ export default function SchoolImpactReportingPage() {
       })
       if (response.ok) {
         const data = await response.json()
-        setSchools(data.schools || [])
-        if (data.schools && data.schools.length > 0) {
-          setSelectedSchoolId(data.schools[0].id)
+        const schools = Array.isArray(data) ? data : (data.schools || [])
+        setSchools(schools)
+        if (schools.length > 0) {
+          setSelectedSchoolId(String(schools[0].id))
         }
       }
     } catch (error) {
