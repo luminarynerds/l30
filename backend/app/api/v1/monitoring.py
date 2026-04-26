@@ -24,7 +24,7 @@ from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...core.performance_monitoring import get_monitor
 from ...models.monitoring import (
-    AlertSeverity, AlertThreshold, ModerationAlert, PrivacyAlert,
+    MonitoringAlertSeverity, AlertThreshold, ModerationAlert, PrivacyAlert,
     PrivacyChangeType, SystemHealth
 )
 from ...models.user import User, UserRole
@@ -342,10 +342,10 @@ async def get_privacy_alerts(
     )
     count_result = await db.execute(count_query)
     severity_counts = {
-        AlertSeverity.CRITICAL: 0,
-        AlertSeverity.HIGH: 0,
-        AlertSeverity.MEDIUM: 0,
-        AlertSeverity.LOW: 0,
+        MonitoringAlertSeverity.CRITICAL: 0,
+        MonitoringAlertSeverity.HIGH: 0,
+        MonitoringAlertSeverity.MEDIUM: 0,
+        MonitoringAlertSeverity.LOW: 0,
     }
     total_alerts = 0
     for severity, count in count_result.all():
@@ -354,10 +354,10 @@ async def get_privacy_alerts(
 
     return PrivacyAlertsResponse(
         total_alerts=total_alerts,
-        critical_alerts=severity_counts[AlertSeverity.CRITICAL],
-        high_alerts=severity_counts[AlertSeverity.HIGH],
-        medium_alerts=severity_counts[AlertSeverity.MEDIUM],
-        low_alerts=severity_counts[AlertSeverity.LOW],
+        critical_alerts=severity_counts[MonitoringAlertSeverity.CRITICAL],
+        high_alerts=severity_counts[MonitoringAlertSeverity.HIGH],
+        medium_alerts=severity_counts[MonitoringAlertSeverity.MEDIUM],
+        low_alerts=severity_counts[MonitoringAlertSeverity.LOW],
         alerts=[PrivacyAlertResponse.model_validate(a) for a in alerts]
     )
 
@@ -730,7 +730,7 @@ async def check_privacy_alerts(
         # Send notifications for high-severity alerts
         notification_service = AlertNotificationService(db)
         for alert in alerts:
-            if alert.severity in (AlertSeverity.HIGH, AlertSeverity.CRITICAL):
+            if alert.severity in (MonitoringAlertSeverity.HIGH, MonitoringAlertSeverity.CRITICAL):
                 await notification_service.notify_privacy_alert(alert)
 
         logger.info(
@@ -741,7 +741,7 @@ async def check_privacy_alerts(
         return {
             "message": "Privacy alert check completed",
             "alerts_detected": len(alerts),
-            "high_severity": sum(1 for a in alerts if a.severity in (AlertSeverity.HIGH, AlertSeverity.CRITICAL))
+            "high_severity": sum(1 for a in alerts if a.severity in (MonitoringAlertSeverity.HIGH, MonitoringAlertSeverity.CRITICAL))
         }
     except Exception as e:
         logger.error(f"Privacy alert check failed: {e}", exc_info=True)
@@ -767,7 +767,7 @@ async def check_moderation_alerts(
         # Send notifications for high-severity alerts
         notification_service = AlertNotificationService(db)
         for alert in alerts:
-            if alert.severity in (AlertSeverity.HIGH, AlertSeverity.CRITICAL):
+            if alert.severity in (MonitoringAlertSeverity.HIGH, MonitoringAlertSeverity.CRITICAL):
                 await notification_service.notify_moderation_alert(alert)
 
         logger.info(
@@ -778,7 +778,7 @@ async def check_moderation_alerts(
         return {
             "message": "Moderation alert check completed",
             "alerts_detected": len(alerts),
-            "high_severity": sum(1 for a in alerts if a.severity in (AlertSeverity.HIGH, AlertSeverity.CRITICAL))
+            "high_severity": sum(1 for a in alerts if a.severity in (MonitoringAlertSeverity.HIGH, MonitoringAlertSeverity.CRITICAL))
         }
     except Exception as e:
         logger.error(f"Moderation alert check failed: {e}", exc_info=True)

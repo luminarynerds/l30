@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.event_review import EventReview, ReviewModerationStatus
 from ..models.monitoring import (
-    AlertSeverity, AlertThreshold, ModerationAlert, PrivacyAlert,
+    MonitoringAlertSeverity, AlertThreshold, ModerationAlert, PrivacyAlert,
     PrivacyChangeType, SystemHealth
 )
 from ..models.reading_list import ReadingList
@@ -89,9 +89,9 @@ class PrivacyMonitoringService:
 
         for user_id, share_count in user_share_counts:
             if share_count >= threshold.critical_level:
-                severity = AlertSeverity.HIGH
+                severity = MonitoringAlertSeverity.HIGH
             elif share_count >= threshold.warning_level:
-                severity = AlertSeverity.MEDIUM
+                severity = MonitoringAlertSeverity.MEDIUM
             else:
                 continue
 
@@ -140,9 +140,9 @@ class PrivacyMonitoringService:
 
         for user_id, public_count in user_public_counts:
             if public_count >= threshold.critical_level:
-                severity = AlertSeverity.HIGH
+                severity = MonitoringAlertSeverity.HIGH
             elif public_count >= threshold.warning_level:
-                severity = AlertSeverity.MEDIUM
+                severity = MonitoringAlertSeverity.MEDIUM
             else:
                 continue
 
@@ -190,7 +190,7 @@ class PrivacyMonitoringService:
                 alert = PrivacyAlert(
                     user_id=user_id,
                     alert_type=PrivacyChangeType.BULK_CHANGE,
-                    severity=AlertSeverity.HIGH,
+                    severity=MonitoringAlertSeverity.HIGH,
                     change_count=public_lists,
                     resource_type="reading_lists",
                     description=f"User has made {public_lists} of {total_lists} reading lists public ({public_percentage:.0f}%)",
@@ -259,9 +259,9 @@ class ModerationMonitoringService:
             return alerts
 
         if pending_count >= threshold.critical_level:
-            severity = AlertSeverity.CRITICAL
+            severity = MonitoringAlertSeverity.CRITICAL
         elif pending_count >= threshold.warning_level:
-            severity = AlertSeverity.MEDIUM
+            severity = MonitoringAlertSeverity.MEDIUM
         else:
             return alerts
 
@@ -314,7 +314,7 @@ class ModerationMonitoringService:
         if overdue_count > 0:
             alert = ModerationAlert(
                 alert_type="overdue_item",
-                severity=AlertSeverity.HIGH,
+                severity=MonitoringAlertSeverity.HIGH,
                 overdue_count=overdue_count,
                 oldest_item_age_hours=24,
                 threshold_exceeded="age",
