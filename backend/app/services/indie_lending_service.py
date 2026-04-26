@@ -148,7 +148,7 @@ class IndieLendingService:
             meta = metadata_map.get(b.ebook.metislib_ebook_id, {}) if b.ebook.metislib_ebook_id else {}
             items.append({
                 "id": b.id,
-                "ebook_id": b.ebook_id,
+                "ebook_id": b.ebook.metislib_ebook_id or b.ebook_id,
                 "ebook_title": meta.get("title", "Unavailable"),
                 "ebook_cover_url": meta.get("cover_url"),
                 "author_pen_name": meta.get("author_name", "Unknown"),
