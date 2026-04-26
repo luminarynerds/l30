@@ -15,13 +15,13 @@ from datetime import datetime, timedelta, time, timezone
 import random
 
 from app.models.program import (
-    Program, ProgramRegistration, ProgramAudience, ProgramType,
+    Program, ProgramRegistration, ProgramAudience, LibraryProgramType,
     ProgramStatus, RegistrationStatus
 )
 from app.models.outreach import (
     OutreachPartner, OutreachVisit, OutreachDeposit,
     InstitutionalCard,
-    PartnerType, PartnerStatus, PartnershipTier, SchoolLevel,
+    PartnerType, OutreachPartnerStatus, PartnershipTier, SchoolLevel,
     VisitType, VisitStatus, DepositType, DepositStatus,
     InstitutionalCardStatus
 )
@@ -48,7 +48,7 @@ async def seed_programs_and_registrations(session):
         {
             "title": "Hispanic Heritage Celebration",
             "description": "Celebrate Hispanic culture with music, food, and crafts.",
-            "program_type": ProgramType.PERFORMANCE,
+            "program_type": LibraryProgramType.PERFORMANCE,
             "audience": ProgramAudience.FAMILY,
             "program_date": (datetime.now(timezone.utc) + timedelta(days=7)).date(),
             "start_time": time(14, 0),
@@ -61,7 +61,7 @@ async def seed_programs_and_registrations(session):
         {
             "title": "Black History Month Film Series",
             "description": "Documentary screening featuring influential African American figures.",
-            "program_type": ProgramType.PERFORMANCE,
+            "program_type": LibraryProgramType.PERFORMANCE,
             "audience": ProgramAudience.ADULT,
             "program_date": (datetime.now(timezone.utc) + timedelta(days=14)).date(),
             "start_time": time(18, 0),
@@ -74,7 +74,7 @@ async def seed_programs_and_registrations(session):
         {
             "title": "Asian Pacific Heritage Craft Workshop",
             "description": "Learn traditional paper folding and lantern making.",
-            "program_type": ProgramType.ARTS_CRAFTS,
+            "program_type": LibraryProgramType.ARTS_CRAFTS,
             "audience": ProgramAudience.FAMILY,
             "program_date": (datetime.now(timezone.utc) + timedelta(days=21)).date(),
             "start_time": time(10, 0),
@@ -87,7 +87,7 @@ async def seed_programs_and_registrations(session):
         {
             "title": "Pride Month Celebration & Rainbow Storytime",
             "description": "Inclusive storytime and community celebration.",
-            "program_type": ProgramType.STORYTIME,
+            "program_type": LibraryProgramType.STORYTIME,
             "audience": ProgramAudience.ALL_AGES,
             "program_date": (datetime.now(timezone.utc) + timedelta(days=28)).date(),
             "start_time": time(15, 0),
@@ -100,7 +100,7 @@ async def seed_programs_and_registrations(session):
         {
             "title": "Indigenous Peoples' Day Storytelling",
             "description": "Hear from local indigenous authors and storytellers.",
-            "program_type": ProgramType.LECTURE,
+            "program_type": LibraryProgramType.LECTURE,
             "audience": ProgramAudience.ADULT,
             "program_date": (datetime.now(timezone.utc) + timedelta(days=35)).date(),
             "start_time": time(19, 0),
@@ -113,7 +113,7 @@ async def seed_programs_and_registrations(session):
         {
             "title": "Diwali Light Festival",
             "description": "Celebrate Festival of Lights with lantern decorations and sweets.",
-            "program_type": ProgramType.PERFORMANCE,
+            "program_type": LibraryProgramType.PERFORMANCE,
             "audience": ProgramAudience.FAMILY,
             "program_date": (datetime.now(timezone.utc) + timedelta(days=42)).date(),
             "start_time": time(17, 0),
@@ -126,7 +126,7 @@ async def seed_programs_and_registrations(session):
         {
             "title": "Lunar New Year Celebration",
             "description": "Traditional games, dragon dance, and festive food.",
-            "program_type": ProgramType.PERFORMANCE,
+            "program_type": LibraryProgramType.PERFORMANCE,
             "audience": ProgramAudience.FAMILY,
             "program_date": (datetime.now(timezone.utc) + timedelta(days=49)).date(),
             "start_time": time(14, 0),
@@ -139,7 +139,7 @@ async def seed_programs_and_registrations(session):
         {
             "title": "Juneteenth Freedom Festival",
             "description": "Celebrate African American freedom and culture.",
-            "program_type": ProgramType.PERFORMANCE,
+            "program_type": LibraryProgramType.PERFORMANCE,
             "audience": ProgramAudience.ALL_AGES,
             "program_date": (datetime.now(timezone.utc) + timedelta(days=56)).date(),
             "start_time": time(13, 0),
@@ -206,7 +206,7 @@ async def seed_outreach_partners(session):
         {
             "name": "Lincoln Elementary School",
             "partner_type": PartnerType.SCHOOL,
-            "status": PartnerStatus.ACTIVE,
+            "status": OutreachPartnerStatus.ACTIVE,
             "partnership_tier": PartnershipTier.SILVER,
             "address_line1": "123 Main St",
             "city": "Somewhere Up North",
@@ -228,7 +228,7 @@ async def seed_outreach_partners(session):
         {
             "name": "L30 Middle School",
             "partner_type": PartnerType.SCHOOL,
-            "status": PartnerStatus.ACTIVE,
+            "status": OutreachPartnerStatus.ACTIVE,
             "partnership_tier": PartnershipTier.BRONZE,
             "address_line1": "456 Oak Ave",
             "city": "Somewhere Up North",
@@ -250,7 +250,7 @@ async def seed_outreach_partners(session):
         {
             "name": "Community Senior Center",
             "partner_type": PartnerType.SENIOR_CENTER,
-            "status": PartnerStatus.ACTIVE,
+            "status": OutreachPartnerStatus.ACTIVE,
             "partnership_tier": PartnershipTier.GOLD,
             "address_line1": "789 Pine Rd",
             "city": "Somewhere Up North",
@@ -268,7 +268,7 @@ async def seed_outreach_partners(session):
         {
             "name": "Elmdale Early Childhood Center",
             "partner_type": PartnerType.DAYCARE,
-            "status": PartnerStatus.ACTIVE,
+            "status": OutreachPartnerStatus.ACTIVE,
             "partnership_tier": PartnershipTier.SILVER,
             "address_line1": "321 Elm St",
             "city": "Somewhere Up North",
@@ -286,7 +286,7 @@ async def seed_outreach_partners(session):
         {
             "name": "Community Museum",
             "partner_type": PartnerType.NONPROFIT,
-            "status": PartnerStatus.ACTIVE,
+            "status": OutreachPartnerStatus.ACTIVE,
             "partnership_tier": PartnershipTier.BRONZE,
             "address_line1": "555 Heritage Way",
             "city": "Somewhere Up North",

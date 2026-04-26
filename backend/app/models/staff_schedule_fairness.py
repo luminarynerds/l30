@@ -29,7 +29,7 @@ from app.core.database import Base
 # ENUMS
 # =============================================================================
 
-class ShiftType(str, enum.Enum):
+class FairnessShiftType(str, enum.Enum):
     """Type of shift"""
     OPENING = "opening"          # Early shift, opens branch
     CLOSING = "closing"          # Late shift, closes branch
@@ -94,7 +94,7 @@ class StaffShift(Base):
 
     # Shift details
     shift_date = Column(Date, nullable=False, index=True)
-    shift_type = Column(SQLEnum(ShiftType, values_callable=lambda x: [e.value for e in x]), nullable=False)
+    shift_type = Column(SQLEnum(FairnessShiftType, values_callable=lambda x: [e.value for e in x]), nullable=False)
     status = Column(SQLEnum(ShiftStatus, values_callable=lambda x: [e.value for e in x]), default=ShiftStatus.UNSCHEDULED, nullable=False)
 
     # Time tracking
@@ -143,7 +143,7 @@ class ShiftPreference(Base):
 
     # Preference details
     day_of_week = Column(String(20), nullable=True)  # monday-sunday, null = all days
-    shift_type = Column(SQLEnum(ShiftType, values_callable=lambda x: [e.value for e in x]), nullable=True)  # null = all shifts
+    shift_type = Column(SQLEnum(FairnessShiftType, values_callable=lambda x: [e.value for e in x]), nullable=True)  # null = all shifts
     preference_type = Column(SQLEnum(PreferenceType, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
     # Time preferences

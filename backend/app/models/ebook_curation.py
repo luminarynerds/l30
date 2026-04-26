@@ -43,7 +43,7 @@ class EbookCollection(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
-    status = Column(SAEnum(CollectionStatus, name="collection_status_enum"), nullable=False, default=CollectionStatus.DRAFT)
+    status = Column(SAEnum(CollectionStatus, values_callable=lambda x: [e.value for e in x], name="collection_status_enum"), nullable=False, default=CollectionStatus.DRAFT)
     display_order = Column(Integer, nullable=False, default=0)
     created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

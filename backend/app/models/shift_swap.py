@@ -72,7 +72,7 @@ class SwapMatchStatus(str, Enum):
     completed = "completed"                        # Swap completed
 
 
-class NotificationType(str, Enum):
+class ShiftSwapNotificationType(str, Enum):
     """Type of shift swap notification"""
     new_match = "new_match"                  # New compatible match found
     match_accepted = "match_accepted"        # Other party accepted your match
@@ -389,7 +389,7 @@ class ShiftSwapNotification(Base):
 
     # What triggered the notification
     notification_type = Column(
-        SQLEnum(NotificationType, name="notificationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(ShiftSwapNotificationType, name="notificationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
 

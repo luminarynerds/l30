@@ -1,5 +1,5 @@
 from .member import BoardMember, BoardPosition
-from .meeting import BoardMeeting, MeetingType
+from .meeting import BoardMeeting, BoardMeetingType
 from .agenda import AgendaItem
 from .minutes import BoardMinutes, MinutesStatus
 from .document import BoardDocument, DocumentType, DocumentStatus
@@ -19,7 +19,7 @@ __all__ = [
     "BoardMember",
     "BoardPosition",
     "BoardMeeting",
-    "MeetingType",
+    "BoardMeetingType",
     "AgendaItem",
     "BoardMinutes",
     "MinutesStatus",

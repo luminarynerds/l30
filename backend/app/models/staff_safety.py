@@ -18,7 +18,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PanicAlertStatus(str, Enum):
+class StaffPanicAlertStatus(str, Enum):
     """Status of a panic alert"""
     ACTIVATED = "activated"      # Just triggered
     ACKNOWLEDGED = "acknowledged"  # Responder received notification
@@ -27,7 +27,7 @@ class PanicAlertStatus(str, Enum):
     FALSE_ALARM = "false_alarm"  # Cancelled before responder arrival
 
 
-class IncidentType(str, Enum):
+class SafetyIncidentType(str, Enum):
     """Types of staff incidents that can be reported"""
     THREAT = "threat"            # Physical threat or threat of violence
     HARASSMENT = "harassment"    # Verbal harassment or hostile behavior
@@ -39,7 +39,7 @@ class IncidentType(str, Enum):
     OTHER = "other"              # Other safety concerns
 
 
-class IncidentSeverity(str, Enum):
+class SafetyIncidentSeverity(str, Enum):
     """Severity level of incident"""
     LOW = "low"
     MEDIUM = "medium"
@@ -89,7 +89,7 @@ class StaffPanicAlert(Base):
     # Alert status
     status = Column(
         String(50),
-        default=PanicAlertStatus.ACTIVATED,
+        default=StaffPanicAlertStatus.ACTIVATED,
         nullable=False,
         index=True
     )
@@ -148,7 +148,7 @@ class StaffIncidentReport(Base):
 
     severity = Column(
         String(50),
-        default=IncidentSeverity.MEDIUM,
+        default=SafetyIncidentSeverity.MEDIUM,
         nullable=False
     )
 

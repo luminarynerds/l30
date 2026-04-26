@@ -35,7 +35,7 @@ class ProgramAudience(str, enum.Enum):
     ALL_AGES = "all_ages"
 
 
-class ProgramType(str, enum.Enum):
+class LibraryProgramType(str, enum.Enum):
     """Type/category of program"""
     STORYTIME = "storytime"
     WORKSHOP = "workshop"

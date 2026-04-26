@@ -31,7 +31,7 @@ class ComputerStatus(str, Enum):
     reserved = "reserved"  # Reserved but not yet in use
 
 
-class ReservationStatus(str, Enum):
+class ComputerReservationStatus(str, Enum):
     """Status of a computer reservation."""
     pending = "pending"  # Pending approval (guest passes)
     confirmed = "confirmed"  # Confirmed and approved
@@ -42,7 +42,7 @@ class ReservationStatus(str, Enum):
     extended = "extended"  # Session was extended
 
 
-class WaitlistStatus(str, Enum):
+class ComputerWaitlistStatus(str, Enum):
     """Status of a computer waitlist entry."""
     pending = "pending"  # Waiting for availability
     notified = "notified"  # Patron notified, awaiting confirmation
@@ -177,8 +177,8 @@ class ComputerReservation(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(ReservationStatus, name="computationreservationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=ReservationStatus.pending,
+        SQLEnum(ComputerReservationStatus, name="computationreservationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=ComputerReservationStatus.pending,
         nullable=False,
         index=True
     )
@@ -273,8 +273,8 @@ class ComputerWaitlist(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(WaitlistStatus, name="computerwaitliststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=WaitlistStatus.pending,
+        SQLEnum(ComputerWaitlistStatus, name="computerwaitliststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=ComputerWaitlistStatus.pending,
         nullable=False,
         index=True
     )

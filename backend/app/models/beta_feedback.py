@@ -13,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class FeedbackType(str, Enum):
+class BetaFeedbackType(str, Enum):
     BUG = "bug"
     SUGGESTION = "suggestion"
     CONFUSION = "confusion"
@@ -42,7 +42,7 @@ class BetaFeedback(Base):
     __tablename__ = "beta_feedback"
 
     id = Column(Integer, primary_key=True, index=True)
-    type = Column(SQLEnum(FeedbackType, name="beta_feedbacktype", create_type=False, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
+    type = Column(SQLEnum(BetaFeedbackType, name="beta_feedbacktype", create_type=False, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     status = Column(SQLEnum(FeedbackStatus, name="feedbackstatus", create_type=False, values_callable=lambda x: [e.value for e in x]), default=FeedbackStatus.NEW, nullable=False)
     priority = Column(SQLEnum(FeedbackPriority, name="feedbackpriority", create_type=False, values_callable=lambda x: [e.value for e in x]), default=FeedbackPriority.MEDIUM, nullable=False)
 

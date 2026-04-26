@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....models.catalog import CatalogItem
 from ....models.collection_alert import (
-    CollectionAlert, AlertType, AlertStatus, CollectionAlertSeverity
+    CollectionAlert, AlertType, CollectionAlertStatus, CollectionAlertSeverity
 )
 from ....models.user import User
 from ....services.collection_alert_service import (
@@ -55,7 +55,7 @@ class CollectionAlertResponse(BaseModel):
     item_author: Optional[str] = None
     alert_type: AlertType
     severity: CollectionAlertSeverity
-    status: AlertStatus
+    status: CollectionAlertStatus
     location: Optional[str] = None
     context: Optional[AlertContextInfo] = None
     created_at: datetime
@@ -98,7 +98,7 @@ async def get_collection_alerts(
     query = select(CollectionAlert, CatalogItem).join(
         CatalogItem, CollectionAlert.catalog_item_id == CatalogItem.id
     ).where(
-        CollectionAlert.status == AlertStatus.ACTIVE
+        CollectionAlert.status == CollectionAlertStatus.ACTIVE
     )
 
     # Apply filters
@@ -113,7 +113,7 @@ async def get_collection_alerts(
 
     # Get total count
     count_query = select(func.count(CollectionAlert.id)).where(
-        CollectionAlert.status == AlertStatus.ACTIVE
+        CollectionAlert.status == CollectionAlertStatus.ACTIVE
     )
     if alert_type:
         count_query = count_query.where(CollectionAlert.alert_type == alert_type)
@@ -142,7 +142,7 @@ async def get_collection_alerts(
         CollectionAlert.severity,
         func.count(CollectionAlert.id).label("count")
     ).where(
-        CollectionAlert.status == AlertStatus.ACTIVE
+        CollectionAlert.status == CollectionAlertStatus.ACTIVE
     ).group_by(CollectionAlert.severity)
 
     severity_result = await db.execute(severity_count_query)
@@ -331,7 +331,7 @@ async def get_collection_alerts_summary(
     # Total count
     total_result = await db.execute(
         select(func.count(CollectionAlert.id)).where(
-            CollectionAlert.status == AlertStatus.ACTIVE
+            CollectionAlert.status == CollectionAlertStatus.ACTIVE
         )
     )
     total = total_result.scalar() or 0
@@ -342,7 +342,7 @@ async def get_collection_alerts_summary(
             CollectionAlert.severity,
             func.count(CollectionAlert.id).label("count")
         ).where(
-            CollectionAlert.status == AlertStatus.ACTIVE
+            CollectionAlert.status == CollectionAlertStatus.ACTIVE
         ).group_by(CollectionAlert.severity)
     )
     severity_counts = {row[0]: row[1] for row in severity_result.all()}

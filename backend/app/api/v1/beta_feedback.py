@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from ...models.beta_feedback import BetaFeedback, FeedbackType, FeedbackStatus, FeedbackPriority
+from ...models.beta_feedback import BetaFeedback, BetaFeedbackType, FeedbackStatus, FeedbackPriority
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
 
@@ -19,7 +19,7 @@ router = APIRouter(prefix="/beta-feedback", tags=["beta"])
 
 # Schemas
 class FeedbackCreate(BaseModel):
-    type: FeedbackType
+    type: BetaFeedbackType
     subject: str = Field(..., min_length=3, max_length=200)
     description: str = Field(..., min_length=10)
     page_url: Optional[str] = Field(default=None, max_length=500)
@@ -28,7 +28,7 @@ class FeedbackCreate(BaseModel):
 
 class FeedbackResponse(BaseModel):
     id: int
-    type: FeedbackType
+    type: BetaFeedbackType
     status: FeedbackStatus
     priority: FeedbackPriority
     subject: str
@@ -72,7 +72,7 @@ async def submit_feedback(
 # Admin - list all feedback
 @router.get("/", response_model=List[FeedbackResponse])
 async def list_feedback(
-    type_filter: Optional[FeedbackType] = Query(default=None, alias="type"),
+    type_filter: Optional[BetaFeedbackType] = Query(default=None, alias="type"),
     status_filter: Optional[FeedbackStatus] = Query(default=None, alias="status"),
     limit: int = Query(default=50, le=100),
     offset: int = Query(default=0, ge=0),

@@ -33,7 +33,7 @@ from ..models.law_enforcement_request import LawEnforcementRequest
 from ..models.unified_compliance_audit import (
     AccessType, ComplianceIncident, ComplianceReport, UnifiedComplianceRequirement,
     ComplianceViolation, DataCategory, ImmutableAuditEntry, IncidentCategory,
-    IncidentSeverity, IncidentStatus, RegulationType, ReportStatus, ReportType,
+    ComplianceIncidentSeverity, IncidentStatus, RegulationType, ReportStatus, ReportType,
     RequirementStatus, RetentionAction, RetentionPolicyRule, StaffAccessLog,
     VerificationMethod, ViolationSeverity, ViolationStatus,
 )
@@ -638,7 +638,7 @@ class UnifiedComplianceService:
         organization_id: int,
         reported_by_id: int,
         category: IncidentCategory,
-        severity: IncidentSeverity,
+        severity: ComplianceIncidentSeverity,
         title: str,
         description: str,
         discovery_date: Optional[datetime] = None,
@@ -662,7 +662,7 @@ class UnifiedComplianceService:
         )
         db.add(incident)
 
-        if severity in (IncidentSeverity.critical, IncidentSeverity.major):
+        if severity in (ComplianceIncidentSeverity.critical, ComplianceIncidentSeverity.major):
             if category == IncidentCategory.data_breach:
                 incident.notification_required = True
                 incident.notification_deadline = now + timedelta(hours=72)

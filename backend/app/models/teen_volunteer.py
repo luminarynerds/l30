@@ -43,7 +43,7 @@ class TeenVolunteerStatus(str, Enum):
     completed = "completed"
 
 
-class ConsentStatus(str, Enum):
+class TeenConsentStatus(str, Enum):
     """Status of parent/guardian consent."""
     pending = "pending"
     approved = "approved"
@@ -270,8 +270,8 @@ class ParentGuardianConsent(Base):
 
     # Consent status
     status = Column(
-        SQLEnum(ConsentStatus, name="consentstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=ConsentStatus.pending,
+        SQLEnum(TeenConsentStatus, name="consentstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=TeenConsentStatus.pending,
         nullable=False
     )
 

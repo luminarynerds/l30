@@ -39,7 +39,7 @@ class OnboardingStatus(str, Enum):
     terminated = "terminated"
 
 
-class ChecklistItemStatus(str, Enum):
+class OnboardingChecklistItemStatus(str, Enum):
     """Status of individual checklist items."""
     not_started = "not_started"
     in_progress = "in_progress"
@@ -186,8 +186,8 @@ class PreArrivalChecklistItem(Base):
 
     # Status tracking
     status = Column(
-        SQLEnum(ChecklistItemStatus, name="checklistitemstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=ChecklistItemStatus.not_started,
+        SQLEnum(OnboardingChecklistItemStatus, name="checklistitemstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=OnboardingChecklistItemStatus.not_started,
         nullable=False, index=True
     )
     completed_at = Column(DateTime(timezone=True), nullable=True)
@@ -240,8 +240,8 @@ class OrientationSchedule(Base):
 
     # Completion tracking
     status = Column(
-        SQLEnum(ChecklistItemStatus, name="checklistitemstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=ChecklistItemStatus.not_started,
+        SQLEnum(OnboardingChecklistItemStatus, name="checklistitemstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=OnboardingChecklistItemStatus.not_started,
         nullable=False
     )
     completed_at = Column(DateTime(timezone=True), nullable=True)

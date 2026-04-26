@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..models.staff_safety import (
-    StaffPanicAlert, PanicAlertStatus,
+    StaffPanicAlert, StaffPanicAlertStatus,
     StaffIncidentReport, IncidentStatus, AnonymityLevel,
     AnonymousIncidentPattern,
     RetaliationPreventionPolicy,
@@ -58,7 +58,7 @@ class StaffSafetyService:
         alert = StaffPanicAlert(
             staff_id=staff_id,
             location=location,
-            status=PanicAlertStatus.ACTIVATED
+            status=StaffPanicAlertStatus.ACTIVATED
         )
         self.db.add(alert)
         await self.db.flush()
@@ -86,7 +86,7 @@ class StaffSafetyService:
         alert = await self.db.get(StaffPanicAlert, alert_id)
         alert.responder_id = responder_id
         alert.acknowledged_at = datetime.now(timezone.utc)
-        alert.status = PanicAlertStatus.ACKNOWLEDGED
+        alert.status = StaffPanicAlertStatus.ACKNOWLEDGED
         await self.db.commit()
         return alert
 
@@ -101,8 +101,8 @@ class StaffSafetyService:
         alert.resolved_at = datetime.now(timezone.utc)
         alert.response_notes = response_notes
         alert.status = (
-            PanicAlertStatus.FALSE_ALARM if is_false_alarm
-            else PanicAlertStatus.RESOLVED
+            StaffPanicAlertStatus.FALSE_ALARM if is_false_alarm
+            else StaffPanicAlertStatus.RESOLVED
         )
 
         # Set data retention expiration

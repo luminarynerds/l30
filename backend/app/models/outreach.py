@@ -36,7 +36,7 @@ class PartnerType(str, Enum):
     OTHER = "other"
 
 
-class PartnerStatus(str, Enum):
+class OutreachPartnerStatus(str, Enum):
     """Status of partnership."""
     PROSPECT = "prospect"
     ACTIVE = "active"
@@ -142,7 +142,7 @@ class OutreachPartner(Base):
     # Basic information
     name = Column(String(300), nullable=False)
     partner_type = Column(String(50), nullable=False, default=PartnerType.SCHOOL.value)
-    status = Column(String(50), nullable=False, default=PartnerStatus.ACTIVE.value)
+    status = Column(String(50), nullable=False, default=OutreachPartnerStatus.ACTIVE.value)
     partnership_tier = Column(String(50), nullable=False, default=PartnershipTier.BRONZE.value)  # Partnership tier level
 
     # Address
