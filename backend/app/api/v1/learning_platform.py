@@ -23,7 +23,7 @@ from app.models.user import User, UserRole
 from app.models.learning import Course, Enrollment
 from app.models.learning_platform_enhanced import (
     # Phase 1
-    Milestone, UserMilestone, LearningObjective, MilestoneType, ObjectiveStatus,
+    Milestone, UserMilestone, LearningObjective, LearningMilestoneType, ObjectiveStatus,
     # Phase 2
     LearningStreak, StudySession, ProgressCheckpoint, UserCheckpoint,
     # Phase 3

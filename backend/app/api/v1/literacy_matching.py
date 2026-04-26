@@ -17,7 +17,7 @@ from datetime import date, time
 from app.core.database import get_db
 from app.models.literacy_matching import (
     LiteracyTutorMatch, LiteracySessionSchedule, LiteracySessionLog,
-    LiteracySessionNotes, MatchStatus, SessionStatus, AttendanceStatus
+    LiteracySessionNotes, MatchStatus, LiteracySessionStatus, AttendanceStatus
 )
 from app.services.literacy_matching_service import TutorMatchingService
 from app.services.literacy_progress_service import ProgressTrackingService

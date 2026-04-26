@@ -17,7 +17,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models.literacy_matching import (
     LiteracyTutorMatch, LiteracySessionSchedule, LiteracySessionLog,
-    MatchStatus, SessionStatus, AttendanceStatus
+    MatchStatus, LiteracySessionStatus, AttendanceStatus
 )
 from app.models.literacy_learner import LiteracyLearner
 from app.models.literacy_tutor import TutorProfile, LiteracyTutorAvailability
@@ -237,7 +237,7 @@ class TutorMatchingService:
             scheduled_date=scheduled_date,
             start_time=start_time,
             duration_minutes=duration_minutes,
-            status=SessionStatus.SCHEDULED,
+            status=LiteracySessionStatus.SCHEDULED,
             location=location,
             is_remote=is_remote,
             meeting_url=meeting_url

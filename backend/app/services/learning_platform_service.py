@@ -22,7 +22,7 @@ from app.models.learning import Course, Enrollment
 from app.models.gamification import UserStats
 from app.models.learning_platform_enhanced import (
     # Phase 1
-    Milestone, UserMilestone, LearningObjective, MilestoneType, ObjectiveStatus,
+    Milestone, UserMilestone, LearningObjective, LearningMilestoneType, ObjectiveStatus,
     # Phase 2
     LearningStreak, StudySession, ProgressCheckpoint, UserCheckpoint,
     # Phase 3
@@ -126,7 +126,7 @@ class LearningPlatformService:
         """Calculate progress percentage for a milestone"""
         criteria = milestone.criteria
 
-        if milestone.milestone_type == MilestoneType.COURSE_COMPLETION:
+        if milestone.milestone_type == LearningMilestoneType.COURSE_COMPLETION:
             required_courses = criteria.get("courses", [])
             if not required_courses:
                 return 0
@@ -143,17 +143,17 @@ class LearningPlatformService:
             completed = result.scalar()
             return int((completed / len(required_courses)) * 100)
 
-        elif milestone.milestone_type == MilestoneType.XP_THRESHOLD:
+        elif milestone.milestone_type == LearningMilestoneType.XP_THRESHOLD:
             required_xp = criteria.get("min_xp", 0)
             current_xp = await self._get_user_xp(user_id)
             return min(int((current_xp / required_xp) * 100), 100) if required_xp > 0 else 0
 
-        elif milestone.milestone_type == MilestoneType.STREAK_ACHIEVEMENT:
+        elif milestone.milestone_type == LearningMilestoneType.STREAK_ACHIEVEMENT:
             required_streak = criteria.get("min_streak", 0)
             streak = await self.get_or_create_streak(user_id)
             return min(int((streak.current_streak / required_streak) * 100), 100) if required_streak > 0 else 0
 
-        elif milestone.milestone_type == MilestoneType.ASSESSMENT_PASSED:
+        elif milestone.milestone_type == LearningMilestoneType.ASSESSMENT_PASSED:
             required_assessments = criteria.get("assessments", [])
             if not required_assessments:
                 return 0
