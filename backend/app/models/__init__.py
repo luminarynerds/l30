@@ -368,9 +368,9 @@ from .legal_compliance import (
     DocumentReview, DocumentAuditLog, ComplianceDashboardMetric,
     ComplianceAlert, RegulatoryChange, PolicyEnforcementTracking,
     # Enums
-    DocumentType as LegalDocumentType, DocumentCategory, DocumentStatus as LegalDocumentStatus,
+    LegalDocumentType, DocumentCategory, LegalDocumentStatus,
     ComplianceStatus, RequirementType, ReviewFrequency, ReviewStatus,
-    AlertSeverity as LegalAlertSeverity, AlertStatus, ChangeType,
+    LegalAlertSeverity, AlertStatus, ChangeType,
     EnforcementAction, AuditEventType
 )
 from .learning_platform_enhanced import (
@@ -968,7 +968,7 @@ from .literacy_confidentiality import (
 from .ban_tracker import BanReport, BanAlertNotification, AdvocacyLetterTemplate, BanType, BanSource
 from .cash_drawer import (
     CashDrawer, CashDrawerSession, CashTransaction,
-    DrawerMode, SessionStatus as CashSessionStatus,
+    DrawerMode, CashSessionStatus,
     TransactionDirection, TransactionCategory,
 )
 

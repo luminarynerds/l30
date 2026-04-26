@@ -6,7 +6,7 @@ from typing import Optional
 from pydantic import BaseModel, Field
 
 from ..models.cash_drawer import (
-    DrawerMode, SessionStatus, TransactionCategory, TransactionDirection,
+    DrawerMode, CashSessionStatus, TransactionCategory, TransactionDirection,
 )
 
 
@@ -69,7 +69,7 @@ class CashDrawerSessionResponse(BaseModel):
     opened_by: int
     closed_by: int | None
     approved_by: int | None
-    status: SessionStatus
+    status: CashSessionStatus
     opening_float: Decimal
     expected_total: Decimal | None
     counted_total: Decimal | None
@@ -128,7 +128,7 @@ class SessionHistoryParams(BaseModel):
     start_date: datetime | None = None
     end_date: datetime | None = None
     staff_id: int | None = None
-    status: SessionStatus | None = None
+    status: CashSessionStatus | None = None
     page: int = Field(default=1, ge=1)
     per_page: int = Field(default=20, ge=1, le=100)
 

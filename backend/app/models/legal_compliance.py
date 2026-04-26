@@ -29,7 +29,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class DocumentType(str, Enum):
+class LegalDocumentType(str, Enum):
     """Type of legal document."""
     policy = "policy"
     procedure = "procedure"
@@ -64,7 +64,7 @@ class DocumentCategory(str, Enum):
     volunteer_management = "volunteer_management"
 
 
-class DocumentStatus(str, Enum):
+class LegalDocumentStatus(str, Enum):
     """Status of a legal document."""
     draft = "draft"
     in_review = "in_review"
@@ -118,13 +118,14 @@ class ReviewStatus(str, Enum):
     deferred = "deferred"
 
 
-class AlertSeverity(str, Enum):
+class LegalAlertSeverity(str, Enum):
     """Severity level of compliance alerts."""
     critical = "critical"
     high = "high"
     medium = "medium"
     low = "low"
     info = "info"
+    warning = "warning"
 
 
 class AlertStatus(str, Enum):
@@ -202,8 +203,8 @@ class LegalDocument(Base):
 
     # Status
     status = Column(
-        SQLEnum(DocumentStatus, name="legaldocumentstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=DocumentStatus.draft,
+        SQLEnum(LegalDocumentStatus, name="legaldocumentstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=LegalDocumentStatus.draft,
         nullable=False,
         index=True
     )
@@ -746,7 +747,7 @@ class ComplianceAlert(Base):
     title = Column(String(500), nullable=False)
     message = Column(Text, nullable=False)
     severity = Column(
-        SQLEnum(AlertSeverity, name="alertseverity", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(LegalAlertSeverity, name="alertseverity", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )

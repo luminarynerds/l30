@@ -17,8 +17,8 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from ....core.database import get_db
 from ....models.legal_compliance import (
-    LegalDocument, DocumentVersion, DocumentType, DocumentCategory,
-    DocumentStatus, AuditEventType, DocumentAuditLog
+    LegalDocument, DocumentVersion, LegalDocumentType, DocumentCategory,
+    LegalDocumentStatus, AuditEventType, DocumentAuditLog
 )
 from ....models.user import User
 from ..dependencies import require_staff
@@ -28,7 +28,7 @@ router = APIRouter(prefix="/legal/documents", tags=["legal-documents"])
 
 @router.get("")
 async def list_documents(
-    status: Optional[DocumentStatus] = None,
+    status: Optional[LegalDocumentStatus] = None,
     category: Optional[DocumentCategory] = None,
     document_type: Optional[str] = None,
     search: Optional[str] = None,
@@ -215,7 +215,7 @@ async def create_document(
         description=description,
         purpose=purpose,
         scope=scope,
-        status=DocumentStatus.draft,
+        status=LegalDocumentStatus.draft,
         authority_source=authority_source,
         authority_citation=authority_citation,
         responsible_department=responsible_department,
@@ -459,12 +459,12 @@ async def approve_document(
     if not document:
         raise HTTPException(status_code=404, detail="Document not found")
 
-    if document.status not in [DocumentStatus.draft, DocumentStatus.in_review]:
+    if document.status not in [LegalDocumentStatus.draft, LegalDocumentStatus.in_review]:
         raise HTTPException(status_code=400, detail="Document not in reviewable state")
 
     # Update document
     old_status = document.status
-    document.status = DocumentStatus.approved
+    document.status = LegalDocumentStatus.approved
     document.approved_by_id = staff_user.id
     document.approved_at = datetime.now()
 
@@ -474,7 +474,7 @@ async def approve_document(
         event_type=AuditEventType.approved,
         event_description=f"Document approved by {staff_user.first_name} {staff_user.last_name}",
         old_values={"status": old_status.value},
-        new_values={"status": DocumentStatus.approved.value, "approval_notes": approval_notes},
+        new_values={"status": LegalDocumentStatus.approved.value, "approval_notes": approval_notes},
         user_id=staff_user.id,
         user_role=str(staff_user.role)
     )

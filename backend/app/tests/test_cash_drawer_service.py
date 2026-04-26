@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.models.cash_drawer import (
     CashDrawer, CashDrawerSession, CashTransaction,
-    DrawerMode, SessionStatus, TransactionDirection, TransactionCategory,
+    DrawerMode, CashSessionStatus, TransactionDirection, TransactionCategory,
 )
 from app.models.user import User, UserRole
 from app.services.cash_drawer_service import (
@@ -146,7 +146,7 @@ async def test_open_session_creates_session(db, setup_data):
     assert session.drawer_id == setup_data["drawer_id"]
     assert session.opened_by == setup_data["user_id"]
     assert session.opening_float == Decimal("100.00")
-    assert session.status == SessionStatus.open
+    assert session.status == CashSessionStatus.open
 
 
 @pytest.mark.asyncio
@@ -196,7 +196,7 @@ async def test_close_session_auto_closes_within_threshold(db, setup_data):
     )
     await db.commit()
 
-    assert closed.status == SessionStatus.closed
+    assert closed.status == CashSessionStatus.closed
     assert closed.expected_total == Decimal("120.00")
     assert closed.counted_total == Decimal("121.00")
     assert closed.discrepancy == Decimal("1.00")
@@ -212,7 +212,7 @@ async def test_close_session_pending_approval_over_threshold(db, setup_data):
     )
     await db.commit()
 
-    assert closed.status == SessionStatus.pending_approval
+    assert closed.status == CashSessionStatus.pending_approval
     assert closed.discrepancy == Decimal("10.00")
 
 
@@ -225,12 +225,12 @@ async def test_approve_session_closes_pending(db, setup_data):
         db, session, setup_data["user_id"], counted_total=Decimal("120.00"),
     )
     await db.commit()
-    assert closed.status == SessionStatus.pending_approval
+    assert closed.status == CashSessionStatus.pending_approval
 
     approved = await approve_session(db, closed, setup_data["manager_id"], notes="Reviewed")
     await db.commit()
 
-    assert approved.status == SessionStatus.closed
+    assert approved.status == CashSessionStatus.closed
     assert approved.approved_by == setup_data["manager_id"]
     assert "Manager" in (approved.notes or "")
 

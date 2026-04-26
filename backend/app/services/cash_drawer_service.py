@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.cash_drawer import (
     CashDrawer, CashDrawerSession, CashTransaction,
-    SessionStatus, TransactionDirection, TransactionCategory,
+    CashSessionStatus, TransactionDirection, TransactionCategory,
 )
 from ..models.user import User
 from app.core.datetime_utils import utc_now
@@ -49,7 +49,7 @@ async def get_active_session(db: AsyncSession, drawer_id: int) -> CashDrawerSess
         select(CashDrawerSession).where(
             and_(
                 CashDrawerSession.drawer_id == drawer_id,
-                CashDrawerSession.status.in_([SessionStatus.open, SessionStatus.pending_approval]),
+                CashDrawerSession.status.in_([CashSessionStatus.open, CashSessionStatus.pending_approval]),
             )
         )
     )
@@ -74,7 +74,7 @@ async def open_session(
         drawer_id=drawer_id,
         opened_by=staff_id,
         opening_float=opening_float,
-        status=SessionStatus.open,
+        status=CashSessionStatus.open,
     )
     db.add(session)
     await db.flush()
@@ -132,7 +132,7 @@ async def close_session(
     denomination_breakdown: dict | None = None,
     notes: str | None = None,
 ) -> CashDrawerSession:
-    if session.status != SessionStatus.open:
+    if session.status != CashSessionStatus.open:
         raise ValueError("Session is not open")
 
     totals = await compute_session_totals(db, session.id)
@@ -151,9 +151,9 @@ async def close_session(
     session.closed_at = utc_now()
 
     if abs(discrepancy) <= threshold:
-        session.status = SessionStatus.closed
+        session.status = CashSessionStatus.closed
     else:
-        session.status = SessionStatus.pending_approval
+        session.status = CashSessionStatus.pending_approval
         logger.warning(
             "Cash drawer discrepancy exceeds threshold",
             extra={"session_id": session.id, "discrepancy": str(discrepancy), "threshold": str(threshold)},
@@ -166,11 +166,11 @@ async def close_session(
 async def approve_session(
     db: AsyncSession, session: CashDrawerSession, manager_id: int, notes: str | None = None,
 ) -> CashDrawerSession:
-    if session.status != SessionStatus.pending_approval:
+    if session.status != CashSessionStatus.pending_approval:
         raise ValueError("Session is not pending approval")
 
     session.approved_by = manager_id
-    session.status = SessionStatus.closed
+    session.status = CashSessionStatus.closed
     if notes:
         session.notes = (session.notes or "") + f"\n[Manager] {notes}"
     await db.flush()
@@ -198,7 +198,7 @@ async def log_transaction(
         select(CashDrawerSession).where(CashDrawerSession.id == session_id)
     )
     session = result.scalar_one_or_none()
-    if not session or session.status != SessionStatus.open:
+    if not session or session.status != CashSessionStatus.open:
         raise ValueError("No open session for this drawer")
 
     change_given = None
@@ -247,7 +247,7 @@ async def find_active_session_for_staff(db: AsyncSession, staff_id: int) -> Cash
         select(CashDrawerSession).where(
             and_(
                 CashDrawerSession.opened_by == staff_id,
-                CashDrawerSession.status == SessionStatus.open,
+                CashDrawerSession.status == CashSessionStatus.open,
             )
         )
     )
