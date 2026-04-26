@@ -50,7 +50,7 @@ class ResourceStatus(str, Enum):
     retired = "retired"
 
 
-class ReservationStatus(str, Enum):
+class MakerspaceReservationStatus(str, Enum):
     """Status of a makerspace reservation."""
     pending = "pending"           # Awaiting staff approval
     confirmed = "confirmed"       # Approved and scheduled
@@ -94,7 +94,7 @@ class CertificationStatus(str, Enum):
     revoked = "revoked"          # Permanently revoked
 
 
-class IncidentSeverity(str, Enum):
+class MakerspaceIncidentSeverity(str, Enum):
     """Severity level of safety incidents."""
     minor = "minor"              # No injury, minor issue
     moderate = "moderate"         # Minor injury or near-miss
@@ -377,8 +377,8 @@ class MakerspaceReservation(Base):
     )
 
     status = Column(
-        SQLEnum(ReservationStatus, name="reservationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=ReservationStatus.pending,
+        SQLEnum(MakerspaceReservationStatus, name="reservationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=MakerspaceReservationStatus.pending,
         nullable=False
     )
 
@@ -743,8 +743,8 @@ class SafetyIncident(Base):
     # Incident details
     incident_date = Column(DateTime(timezone=True), nullable=False)
     severity = Column(
-        SQLEnum(IncidentSeverity, name="incidentseverity", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=IncidentSeverity.minor,
+        SQLEnum(MakerspaceIncidentSeverity, name="incidentseverity", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=MakerspaceIncidentSeverity.minor,
         nullable=False
     )
 
@@ -806,7 +806,7 @@ class SafetyIncident(Base):
 # Equipment Waitlist
 # =============================================================================
 
-class WaitlistStatus(str, Enum):
+class MakerspaceWaitlistStatus(str, Enum):
     """Status of a waitlist entry."""
     waiting = "waiting"
     notified = "notified"
@@ -837,8 +837,8 @@ class MakerspaceWaitlist(Base):
     flexible_dates = Column(Boolean, default=False, nullable=False)  # Willing to take alternate dates
 
     status = Column(
-        SQLEnum(WaitlistStatus, name="waitliststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=WaitlistStatus.waiting,
+        SQLEnum(MakerspaceWaitlistStatus, name="waitliststatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=MakerspaceWaitlistStatus.waiting,
         nullable=False
     )
 
@@ -1009,7 +1009,7 @@ class MakerspaceWorkshop(Base):
     )
 
 
-class RegistrationStatus(str, Enum):
+class MakerspaceRegistrationStatus(str, Enum):
     """Status of a workshop registration."""
     registered = "registered"
     waitlisted = "waitlisted"
@@ -1035,8 +1035,8 @@ class WorkshopRegistration(Base, TimestampMixin):
     )
 
     status = Column(
-        SQLEnum(RegistrationStatus, name="workshopregistrationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=RegistrationStatus.registered,
+        SQLEnum(MakerspaceRegistrationStatus, name="workshopregistrationstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=MakerspaceRegistrationStatus.registered,
         nullable=False
     )
 

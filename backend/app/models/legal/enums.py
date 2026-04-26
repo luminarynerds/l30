@@ -83,7 +83,7 @@ class WizardSessionStatus(str, Enum):
     abandoned = "abandoned"
     referred_to_help = "referred_to_help"
 
-class ResourceType(str, Enum):
+class LegalResourceType(str, Enum):
     """Type of legal resource."""
     guide = "guide"
     form = "form"
@@ -101,7 +101,7 @@ class EmergencyResourceType(str, Enum):
     emergency_filing = "emergency_filing"
     police = "police"
 
-class FeedbackType(str, Enum):
+class LegalFeedbackType(str, Enum):
     """Type of feedback on legal content."""
     helpful = "helpful"
     not_helpful = "not_helpful"

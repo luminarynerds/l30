@@ -139,7 +139,7 @@ class DevelopmentActivityType(str, Enum):
     project_based = "project_based"
 
 
-class RecognitionType(str, Enum):
+class ProfessionalRecognitionType(str, Enum):
     """Types of expertise recognition."""
     peer_recognition = "peer_recognition"
     conference_presentation = "conference_presentation"
@@ -509,7 +509,7 @@ class ExpertiseRecognition(Base):
 
     # Recognition details
     recognition_type = Column(
-        SQLEnum(RecognitionType, name="recognition_type", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(ProfessionalRecognitionType, name="recognition_type", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False, index=True
     )
     title = Column(String(300), nullable=False)

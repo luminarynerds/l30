@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.inventory import ItemCopy, ItemCondition
-from ..models.collection_alert import CollectionAlert, AlertType, AlertStatus, CollectionAlertSeverity
+from ..models.collection_alert import CollectionAlert, AlertType, CollectionAlertStatus, CollectionAlertSeverity
 
 
 async def get_available_copy_count(
@@ -102,7 +102,7 @@ async def check_last_copy_alert(
             select(CollectionAlert).where(
                 CollectionAlert.catalog_item_id == catalog_item_id,
                 CollectionAlert.alert_type == AlertType.LAST_COPY_CHECKOUT,
-                CollectionAlert.status == AlertStatus.ACTIVE
+                CollectionAlert.status == CollectionAlertStatus.ACTIVE
             )
         )
         if not existing.scalar_one_or_none():
@@ -141,7 +141,7 @@ async def check_high_demand_hold_alert(
             select(CollectionAlert).where(
                 CollectionAlert.catalog_item_id == catalog_item_id,
                 CollectionAlert.alert_type == AlertType.HIGH_DEMAND_HOLD,
-                CollectionAlert.status == AlertStatus.ACTIVE
+                CollectionAlert.status == CollectionAlertStatus.ACTIVE
             )
         )
         if not existing.scalar_one_or_none():
@@ -181,7 +181,7 @@ async def check_long_hold_queue_alert(
             select(CollectionAlert).where(
                 CollectionAlert.catalog_item_id == catalog_item_id,
                 CollectionAlert.alert_type == AlertType.LONG_HOLD_QUEUE,
-                CollectionAlert.status == AlertStatus.ACTIVE
+                CollectionAlert.status == CollectionAlertStatus.ACTIVE
             )
         )
         if not existing.scalar_one_or_none():
@@ -226,7 +226,7 @@ async def check_low_inventory_alerts(
                 CollectionAlert.catalog_item_id == catalog_item_id,
                 CollectionAlert.alert_type == AlertType.LOW_INVENTORY,
                 CollectionAlert.location.is_(None),
-                CollectionAlert.status == AlertStatus.ACTIVE
+                CollectionAlert.status == CollectionAlertStatus.ACTIVE
             )
         )
         if not existing.scalar_one_or_none():
@@ -252,7 +252,7 @@ async def check_low_inventory_alerts(
                 CollectionAlert.catalog_item_id == catalog_item_id,
                 CollectionAlert.alert_type == AlertType.LOW_INVENTORY,
                 CollectionAlert.location == location,
-                CollectionAlert.status == AlertStatus.ACTIVE
+                CollectionAlert.status == CollectionAlertStatus.ACTIVE
             )
         )
         if not existing.scalar_one_or_none():
@@ -294,7 +294,7 @@ async def check_non_circulating_alert(
             select(CollectionAlert).where(
                 CollectionAlert.catalog_item_id == catalog_item_id,
                 CollectionAlert.alert_type == AlertType.NON_CIRCULATING,
-                CollectionAlert.status == AlertStatus.ACTIVE
+                CollectionAlert.status == CollectionAlertStatus.ACTIVE
             )
         )
         if not existing.scalar_one_or_none():
@@ -333,8 +333,8 @@ async def dismiss_alert(
     )
     alert = result.scalar_one_or_none()
 
-    if alert and alert.status == AlertStatus.ACTIVE:
-        alert.status = AlertStatus.DISMISSED
+    if alert and alert.status == CollectionAlertStatus.ACTIVE:
+        alert.status = CollectionAlertStatus.DISMISSED
         alert.dismissed_at = datetime.now(timezone.utc)
         alert.dismissed_by_id = user_id
         await db.flush()
@@ -352,8 +352,8 @@ async def resolve_alert(
     )
     alert = result.scalar_one_or_none()
 
-    if alert and alert.status == AlertStatus.ACTIVE:
-        alert.status = AlertStatus.RESOLVED
+    if alert and alert.status == CollectionAlertStatus.ACTIVE:
+        alert.status = CollectionAlertStatus.RESOLVED
         alert.resolved_at = datetime.now(timezone.utc)
         await db.flush()
 
@@ -368,7 +368,7 @@ async def get_active_alerts_for_item(
     result = await db.execute(
         select(CollectionAlert).where(
             CollectionAlert.catalog_item_id == catalog_item_id,
-            CollectionAlert.status == AlertStatus.ACTIVE
+            CollectionAlert.status == CollectionAlertStatus.ACTIVE
         )
     )
     return result.scalars().all()
@@ -383,7 +383,7 @@ async def get_all_active_alerts(
 ) -> List[CollectionAlert]:
     """Get paginated list of all active alerts, optionally filtered"""
     query = select(CollectionAlert).where(
-        CollectionAlert.status == AlertStatus.ACTIVE
+        CollectionAlert.status == CollectionAlertStatus.ACTIVE
     )
 
     if alert_type:
@@ -410,7 +410,7 @@ async def get_alert_count_by_type(
             CollectionAlert.alert_type,
             func.count(CollectionAlert.id).label("count")
         ).where(
-            CollectionAlert.status == AlertStatus.ACTIVE
+            CollectionAlert.status == CollectionAlertStatus.ACTIVE
         ).group_by(CollectionAlert.alert_type)
     )
 

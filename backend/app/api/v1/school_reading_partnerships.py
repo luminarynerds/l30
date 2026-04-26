@@ -19,7 +19,7 @@ from sqlalchemy.orm import selectinload
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
-from ...models.outreach import OutreachPartner, BulkCheckout, PartnershipTier, PartnerStatus
+from ...models.outreach import OutreachPartner, BulkCheckout, PartnershipTier, OutreachPartnerStatus
 from ...models.reading import (
     ReadingLogEntry,
     ReadingProgram,
@@ -1699,7 +1699,7 @@ async def list_active_schools(
         .where(
             and_(
                 OutreachPartner.partner_type == "school",
-                OutreachPartner.status == PartnerStatus.ACTIVE.value,
+                OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value,
             )
         )
         .order_by(OutreachPartner.name)

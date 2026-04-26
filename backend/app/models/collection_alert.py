@@ -34,7 +34,7 @@ class CollectionAlertSeverity(str, Enum):
     CRITICAL = "critical"
 
 
-class AlertStatus(str, Enum):
+class CollectionAlertStatus(str, Enum):
     """Alert status"""
     ACTIVE = "active"
     DISMISSED = "dismissed"
@@ -64,7 +64,7 @@ class CollectionAlert(Base, TimestampMixin):
     )
     status = Column(
         String(50),
-        default=AlertStatus.ACTIVE, nullable=False, index=True
+        default=CollectionAlertStatus.ACTIVE, nullable=False, index=True
     )
 
     # Context-specific data (JSON would be better, but using text for simplicity)

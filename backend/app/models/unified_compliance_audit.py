@@ -99,7 +99,7 @@ class RetentionAction(str, Enum):
     flag_for_review = "flag_for_review"
 
 
-class IncidentSeverity(str, Enum):
+class ComplianceIncidentSeverity(str, Enum):
     """Severity of a compliance incident."""
     critical = "critical"
     major = "major"
@@ -571,7 +571,7 @@ class ComplianceIncident(Base):
         nullable=False,
     )
     severity = Column(
-        SQLEnum(IncidentSeverity, name="incidentseverity_comp", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(ComplianceIncidentSeverity, name="incidentseverity_comp", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
     status = Column(

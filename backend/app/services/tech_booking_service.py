@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.config import get_settings
 from ..core.email import send_email, COLORS
 from ..models.tech_booking import (
-    BookingStatus, FollowUpStatus, SkillLevel, TechTopic,
+    BookingStatus, TechFollowUpStatus, SkillLevel, TechTopic,
     TechAssistanceBooking, TechAssistanceStaff, TechFollowUpBooking,
     TechResourceHandout, TechSessionNote, TechSkillImpact,
     TechVolunteerTutor
@@ -412,7 +412,7 @@ async def schedule_follow_up(
     """Schedule a follow-up session for a tech booking."""
     follow_up = TechFollowUpBooking(
         original_booking_id=original_booking_id,
-        status=FollowUpStatus.pending,
+        status=TechFollowUpStatus.pending,
         suggested_topics=suggested_topics or [],
         reason=reason,
         suggested_timing=suggested_timing,

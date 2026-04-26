@@ -55,7 +55,7 @@ class DeliveryFrequency(str, Enum):
     on_demand = "on_demand"
 
 
-class VolunteerStatus(str, Enum):
+class DeliveryVolunteerStatus(str, Enum):
     """Volunteer availability status."""
     active = "active"
     inactive = "inactive"
@@ -307,8 +307,8 @@ class DeliveryVolunteer(Base):
 
     # Volunteer status
     status = Column(
-        SQLEnum(VolunteerStatus, name="volunteerstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=VolunteerStatus.pending_approval,
+        SQLEnum(DeliveryVolunteerStatus, name="volunteerstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=DeliveryVolunteerStatus.pending_approval,
         nullable=False
     )
 

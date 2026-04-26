@@ -32,7 +32,7 @@ from ..core.database import Base
 # Enums - Compliance Statuses
 # ============================================================================
 
-class ComplianceStatus(str, Enum):
+class TrackingComplianceStatus(str, Enum):
     """General compliance status."""
     not_started = "not_started"
     in_progress = "in_progress"

@@ -51,7 +51,7 @@ class BookingStatus(str, Enum):
     rescheduled = "rescheduled"  # Moved to different time
 
 
-class FollowUpStatus(str, Enum):
+class TechFollowUpStatus(str, Enum):
     """Status of follow-up scheduling."""
     not_needed = "not_needed"
     pending = "pending"
@@ -259,8 +259,8 @@ class TechFollowUpBooking(Base):
 
     # Status of follow-up planning
     status = Column(
-        SQLEnum(FollowUpStatus, name="followupstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
-        default=FollowUpStatus.not_needed,
+        SQLEnum(TechFollowUpStatus, name="followupstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        default=TechFollowUpStatus.not_needed,
         nullable=False
     )
 

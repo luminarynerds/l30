@@ -137,7 +137,7 @@ class AlertStatus(str, Enum):
     escalated = "escalated"
 
 
-class ChangeType(str, Enum):
+class LegalChangeType(str, Enum):
     """Type of regulatory change."""
     new_regulation = "new_regulation"
     amendment = "amendment"
@@ -836,7 +836,7 @@ class RegulatoryChange(Base):
     # Change identification
     title = Column(String(500), nullable=False, index=True)
     change_type = Column(
-        SQLEnum(ChangeType, name="changetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(LegalChangeType, name="changetype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True
     )

@@ -6,7 +6,7 @@ from enum import Enum
 from ...core.database import Base
 
 
-class MeetingType(str, Enum):
+class BoardMeetingType(str, Enum):
     REGULAR = "regular"
     SPECIAL = "special"
     EMERGENCY = "emergency"

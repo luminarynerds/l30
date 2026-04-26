@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....models.staff_safety import (
-    PanicAlertStatus, IncidentType, IncidentSeverity, IncidentStatus, AnonymityLevel
+    StaffPanicAlertStatus, SafetyIncidentType, SafetyIncidentSeverity, IncidentStatus, AnonymityLevel
 )
 from ....models.user import User, UserRole
 from ....services.staff_safety_service import StaffSafetyService
@@ -136,7 +136,7 @@ class FileIncidentRequest(BaseModel):
     description: str
     witness_ids: Optional[List[int]] = None
     anonymity_level: str = AnonymityLevel.IDENTIFIED
-    severity: Optional[str] = IncidentSeverity.MEDIUM
+    severity: Optional[str] = SafetyIncidentSeverity.MEDIUM
 
 
 class UpdateIncidentRequest(BaseModel):
@@ -210,7 +210,7 @@ async def file_incident_report(
     - Data retention: Protected by policy
     """
     # Validate incident type
-    valid_types = [e.value for e in IncidentType]
+    valid_types = [e.value for e in SafetyIncidentType]
     if request.incident_type not in valid_types:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

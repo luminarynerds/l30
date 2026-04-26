@@ -20,7 +20,7 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from ..models.onboarding import (
     StaffOnboarding, OnboardingStatus, PreArrivalChecklistItem,
-    ChecklistItemStatus, OrientationSchedule, TrainingModule,
+    OnboardingChecklistItemStatus, OrientationSchedule, TrainingModule,
     TrainingModuleAssignment, TrainingModuleStatus, Policy,
     PolicyAcknowledgment, SystemAccess, SystemAccessProvisioning,
     SystemAccessStatus, CheckInMeeting, IntroductionAnnouncement,
@@ -52,7 +52,7 @@ class OrientationScheduleService:
             duration_minutes=duration_minutes,
             location=location,
             facilitator_id=facilitator_id,
-            status=ChecklistItemStatus.not_started,
+            status=OnboardingChecklistItemStatus.not_started,
         )
         db.add(schedule)
         await db.commit()
@@ -63,7 +63,7 @@ class OrientationScheduleService:
     async def update_item(
         db: AsyncSession,
         item_id: int,
-        status: Optional[ChecklistItemStatus] = None,
+        status: Optional[OnboardingChecklistItemStatus] = None,
         notes: Optional[str] = None,
     ) -> OrientationSchedule:
         """Update an orientation schedule item."""
@@ -76,7 +76,7 @@ class OrientationScheduleService:
 
         if status:
             item.status = status
-            if status == ChecklistItemStatus.completed:
+            if status == OnboardingChecklistItemStatus.completed:
                 item.completed_at = datetime.now(timezone.utc)
 
         if notes is not None:
@@ -238,13 +238,13 @@ class StaffOnboardingService:
         # Pre-arrival checklist
         for item in onboarding.pre_arrival_checklist:
             total_items += 1
-            if item.status == ChecklistItemStatus.completed:
+            if item.status == OnboardingChecklistItemStatus.completed:
                 completed_items += 1
 
         # Orientation schedule
         for item in onboarding.orientation_schedule:
             total_items += 1
-            if item.status == ChecklistItemStatus.completed:
+            if item.status == OnboardingChecklistItemStatus.completed:
                 completed_items += 1
 
         # Training modules
@@ -297,7 +297,7 @@ class PreArrivalChecklistService:
             category=category,
             description=description,
             assigned_to_id=assigned_to_id,
-            status=ChecklistItemStatus.not_started,
+            status=OnboardingChecklistItemStatus.not_started,
         )
         db.add(item)
         await db.commit()
@@ -308,7 +308,7 @@ class PreArrivalChecklistService:
     async def update_item(
         db: AsyncSession,
         item_id: int,
-        status: Optional[ChecklistItemStatus] = None,
+        status: Optional[OnboardingChecklistItemStatus] = None,
         notes: Optional[str] = None,
         evidence_url: Optional[str] = None,
     ) -> PreArrivalChecklistItem:
@@ -322,7 +322,7 @@ class PreArrivalChecklistService:
 
         if status:
             item.status = status
-            if status == ChecklistItemStatus.completed:
+            if status == OnboardingChecklistItemStatus.completed:
                 item.completed_at = datetime.now(timezone.utc)
 
         if notes is not None:

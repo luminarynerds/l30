@@ -21,7 +21,7 @@ class ContentType(str, Enum):
     FAQ = "faq"
 
 
-class FlagStatus(str, Enum):
+class KnowledgeFlagStatus(str, Enum):
     """Status for content flags."""
     PENDING = "pending"
     UNDER_REVIEW = "under_review"
@@ -353,7 +353,7 @@ class KnowledgeContentFlag(Base):
     reason = Column(String(100), nullable=False)  # "outdated", "incorrect", "unclear", etc.
     description = Column(Text, nullable=False)
 
-    status = Column(String(20), default="pending", nullable=False)  # Uses FlagStatus enum
+    status = Column(String(20), default="pending", nullable=False)  # Uses KnowledgeFlagStatus enum
     flagged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True)
     reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)

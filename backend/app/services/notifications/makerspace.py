@@ -159,7 +159,7 @@ class MakerspaceNotificationService(BaseNotificationService):
         db: AsyncSession, waitlist_entry, expires_in_hours: int = 24
     ) -> bool:
         """Notify user that a slot is available."""
-        from ...models.makerspace import MakerspaceResource, WaitlistStatus
+        from ...models.makerspace import MakerspaceResource, MakerspaceWaitlistStatus
 
         user = waitlist_entry.user or await db.get(User, waitlist_entry.user_id)
         if not user or not user.email:
@@ -174,7 +174,7 @@ class MakerspaceNotificationService(BaseNotificationService):
         success = await send_email(user.email, subject, body)
 
         if success:
-            waitlist_entry.status = WaitlistStatus.notified
+            waitlist_entry.status = MakerspaceWaitlistStatus.notified
             waitlist_entry.notified_at = datetime.now(timezone.utc)
             waitlist_entry.notification_expires_at = datetime.now(timezone.utc) + timedelta(hours=expires_in_hours)
             await db.commit()
@@ -276,7 +276,7 @@ class MakerspaceNotificationService(BaseNotificationService):
     @staticmethod
     async def send_reservation_reminders(db: AsyncSession) -> int:
         """Send reminders for reservations happening tomorrow. Returns count sent."""
-        from ...models.makerspace import MakerspaceReservation, MakerspaceResource, ReservationStatus
+        from ...models.makerspace import MakerspaceReservation, MakerspaceResource, MakerspaceReservationStatus
 
         tomorrow_start = datetime.now(timezone.utc).replace(
             hour=0, minute=0, second=0, microsecond=0
@@ -290,8 +290,8 @@ class MakerspaceNotificationService(BaseNotificationService):
                 selectinload(MakerspaceReservation.resource)
             )
             .where(MakerspaceReservation.status.in_([
-                ReservationStatus.pending,
-                ReservationStatus.confirmed
+                MakerspaceReservationStatus.pending,
+                MakerspaceReservationStatus.confirmed
             ]))
             .where(MakerspaceReservation.start_time >= tomorrow_start)
             .where(MakerspaceReservation.start_time < tomorrow_end)

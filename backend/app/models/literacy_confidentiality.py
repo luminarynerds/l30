@@ -22,7 +22,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class AuditAction(str, Enum):
+class LiteracyAuditAction(str, Enum):
     """Types of actions on learner data"""
     DATA_ACCESSED = "data_accessed"
     ASSESSMENT_VIEWED = "assessment_viewed"
@@ -37,7 +37,7 @@ class AuditAction(str, Enum):
     DATA_EXPORTED = "data_exported"
 
 
-class ConsentType(str, Enum):
+class LiteracyConsentType(str, Enum):
     """Types of consents from learners or guardians"""
     DATA_COLLECTION = "data_collection"  # Allow collecting learner data
     OUTCOME_REPORTING = "outcome_reporting"  # Use data in reports/publications
@@ -48,7 +48,7 @@ class ConsentType(str, Enum):
     REFERRAL = "referral"  # Allow referrals to partners
 
 
-class ConsentStatus(str, Enum):
+class LiteracyConsentStatus(str, Enum):
     """Status of a consent record"""
     PENDING = "pending"  # Not yet obtained
     ACCEPTED = "accepted"  # Learner/guardian consented
@@ -130,7 +130,7 @@ class LiteracyConsentRecord(Base, TimestampMixin):
     )
     status = Column(
         String(50),
-        default=ConsentStatus.PENDING,
+        default=LiteracyConsentStatus.PENDING,
         nullable=False,
         index=True
     )

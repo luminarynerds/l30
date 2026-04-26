@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.event import Event
 from ..models.event_registration import EventRegistration
 from ..models.equipment import Equipment, EquipmentReservation
-from ..models.home_delivery import DeliveryVolunteer, VolunteerSchedule, VolunteerStatus
+from ..models.home_delivery import DeliveryVolunteer, VolunteerSchedule, DeliveryVolunteerStatus
 from ..models.room import ReservationStatus as RoomReservationStatus
 from ..models.room import RoomReservation
 from ..models.user import User
@@ -218,7 +218,7 @@ class IntelligentSchedulingService:
             await db.execute(
                 select(DeliveryVolunteer, User)
                 .join(User, User.id == DeliveryVolunteer.user_id)
-                .where(DeliveryVolunteer.status == VolunteerStatus.active)
+                .where(DeliveryVolunteer.status == DeliveryVolunteerStatus.active)
                 .where(or_(DeliveryVolunteer.available_days.is_(None), DeliveryVolunteer.available_days.any(day_name)))
                 .order_by(DeliveryVolunteer.total_volunteer_hours.asc())
                 .limit(20)

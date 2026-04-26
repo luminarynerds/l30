@@ -19,8 +19,8 @@ from app.models.computer import (
     Computer, ComputerReservation, ComputerWaitlist,
     ComputerUsageStats, ComputerSystemLog,
     GuestPass, SessionExtensionRequest,
-    ComputerType, ComputerStatus, ReservationStatus,
-    WaitlistStatus, ExtensionStatus
+    ComputerType, ComputerStatus, ComputerReservationStatus,
+    ComputerWaitlistStatus, ExtensionStatus
 )
 from app.models.cipa_compliance import (
     ComputerSession, InternetPolicyAcceptance,
@@ -295,9 +295,9 @@ async def seed_computers():
                     reserved_end_time=end,
                     session_duration_minutes=60,
                     status=random.choice([
-                        ReservationStatus.completed,
-                        ReservationStatus.completed,
-                        ReservationStatus.no_show,
+                        ComputerReservationStatus.completed,
+                        ComputerReservationStatus.completed,
+                        ComputerReservationStatus.no_show,
                     ]),
                     checked_in_at=checked_in if random.random() > 0.2 else None,
                     actual_start_time=checked_in if random.random() > 0.2 else None,
@@ -318,13 +318,13 @@ async def seed_computers():
                     reserved_start_time=start,
                     reserved_end_time=end,
                     session_duration_minutes=60,
-                    status=random.choice([ReservationStatus.cancelled, ReservationStatus.extended]),
+                    status=random.choice([ComputerReservationStatus.cancelled, ComputerReservationStatus.extended]),
                     created_at=start - timedelta(days=random.randint(1, 20))
                 )
-                if res.status == ReservationStatus.extended:
+                if res.status == ComputerReservationStatus.extended:
                     res.extended_until = end + timedelta(hours=1)
                     res.extensions_used = 1
-                if res.status == ReservationStatus.cancelled:
+                if res.status == ComputerReservationStatus.cancelled:
                     res.cancelled_at = start - timedelta(minutes=random.randint(10, 120))
                     res.cancelled_by = random.choice(staff_ids)
                     res.cancellation_reason = random.choice([
@@ -344,7 +344,7 @@ async def seed_computers():
                     reserved_start_time=start,
                     reserved_end_time=end,
                     session_duration_minutes=60,
-                    status=ReservationStatus.confirmed,
+                    status=ComputerReservationStatus.confirmed,
                     confirmation_sent_at=datetime.now(utc) - timedelta(days=random.randint(1, 10))
                 )
                 reservations.append(res)
@@ -543,12 +543,12 @@ async def seed_computers():
                     patron_id=patron_id,
                     desired_start_time=desired_start,
                     desired_duration_minutes=60,
-                    status=random.choice([WaitlistStatus.pending, WaitlistStatus.notified]),
+                    status=random.choice([ComputerWaitlistStatus.pending, ComputerWaitlistStatus.notified]),
                     queue_position=i + 1,
                     expires_at=desired_start + timedelta(hours=24),
                     created_at=datetime.now(utc),
                 )
-                if entry.status == WaitlistStatus.notified:
+                if entry.status == ComputerWaitlistStatus.notified:
                     entry.notified_at = datetime.now(utc) - timedelta(hours=1)
                     entry.notification_method = random.choice(["sms", "email"])
 

@@ -27,7 +27,7 @@ from ...core.pagination_config import PaginationDefaults
 from ...models.unified_compliance_audit import (
     AccessType, ComplianceIncident, ComplianceReport, UnifiedComplianceRequirement,
     ComplianceViolation, DataCategory, ImmutableAuditEntry, IncidentCategory,
-    IncidentSeverity, IncidentStatus, RegulationType, ReportStatus, ReportType,
+    ComplianceIncidentSeverity, IncidentStatus, RegulationType, ReportStatus, ReportType,
     RequirementStatus, RetentionAction, RetentionPolicyRule, StaffAccessLog,
     VerificationMethod, ViolationSeverity, ViolationStatus,
 )
@@ -959,7 +959,7 @@ async def create_incident(
         organization_id=(current_user.home_library_system_id or 1),
         reported_by_id=current_user.id,
         category=IncidentCategory(data.category),
-        severity=IncidentSeverity(data.severity),
+        severity=ComplianceIncidentSeverity(data.severity),
         title=data.title,
         description=data.description,
         discovery_date=data.discovery_date,

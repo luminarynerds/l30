@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.tech_booking import (
-    BookingStatus, FollowUpStatus, TechAssistanceBooking, TechTopic,
+    BookingStatus, TechFollowUpStatus, TechAssistanceBooking, TechTopic,
     TechVolunteerTutor, SkillLevel, TechFollowUpBooking,
     TechResourceHandout, TechSessionNote, TechSkillImpact,
 )
@@ -659,7 +659,7 @@ async def accept_follow_up(
 
     follow_up.patron_agreed = True
     follow_up.patron_agreed_at = datetime.now(timezone.utc)
-    follow_up.status = FollowUpStatus.scheduled
+    follow_up.status = TechFollowUpStatus.scheduled
 
     await db.commit()
 
@@ -712,7 +712,7 @@ async def decline_follow_up(
         )
 
     follow_up.patron_agreed = False
-    follow_up.status = FollowUpStatus.declined
+    follow_up.status = TechFollowUpStatus.declined
 
     await db.commit()
 

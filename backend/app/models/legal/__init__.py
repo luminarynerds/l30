@@ -10,9 +10,9 @@ from .enums import (
     CourtType,
     FormCompletionStatus,
     WizardSessionStatus,
-    ResourceType,
+    LegalResourceType,
     EmergencyResourceType,
-    FeedbackType,
+    LegalFeedbackType,
     DeadlineType
 )
 from .taxonomy import (
@@ -63,9 +63,9 @@ __all__ = [
     'CourtType' ,
     'FormCompletionStatus' ,
     'WizardSessionStatus' ,
-    'ResourceType' ,
+    'LegalResourceType' ,
     'EmergencyResourceType' ,
-    'FeedbackType' ,
+    'LegalFeedbackType' ,
     'DeadlineType' ,
     'LegalTopic' ,
     'LegalGuide' ,

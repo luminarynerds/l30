@@ -536,7 +536,7 @@ class LessonBookmark(Base):
     lesson = relationship("Lesson")
 
 
-class FeedbackType(str, Enum):
+class LearningFeedbackType(str, Enum):
     HELPFUL = "helpful"
     NOT_HELPFUL = "not_helpful"
     CONTENT_ERROR = "content_error"
@@ -545,7 +545,7 @@ class FeedbackType(str, Enum):
     OTHER = "other"
 
 
-class FeedbackStatus(str, Enum):
+class LearningFeedbackStatus(str, Enum):
     PENDING = "pending"
     REVIEWED = "reviewed"
     RESOLVED = "resolved"

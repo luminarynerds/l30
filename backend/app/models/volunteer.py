@@ -128,7 +128,7 @@ class MilestoneType(str, Enum):
     years_5 = "years_5"
 
 
-class CommunicationType(str, Enum):
+class VolunteerCommunicationType(str, Enum):
     """Type of communication to volunteer."""
     email = "email"
     sms = "sms"
@@ -807,7 +807,7 @@ class VolunteerCommunication(Base):
     subject = Column(String(500), nullable=False)
     message_body = Column(Text, nullable=False)
     communication_type = Column(
-        SQLEnum(CommunicationType, name="communicationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(VolunteerCommunicationType, name="communicationtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 

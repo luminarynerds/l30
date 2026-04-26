@@ -13,7 +13,7 @@ from sqlalchemy.sql import func
 from ...core.database import Base
 
 from .enums import (
-    GuideReadingLevel, FeedbackType, DeadlineType
+    GuideReadingLevel, LegalFeedbackType, DeadlineType
 )
 
 # ============================================================================
@@ -385,7 +385,7 @@ class LegalContentFeedback(Base):
 
     # Feedback type
     feedback_type = Column(
-        SQLEnum(FeedbackType, name="feedbacktype", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(LegalFeedbackType, name="feedbacktype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
 
