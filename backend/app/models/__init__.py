@@ -1428,3 +1428,5 @@ __all__ = [
 ]
 
 from .session import ModuleSession, SessionRSVP  # noqa: F401
+
+from .community_metrics import CommunityMetricsSnapshot  # noqa: F401

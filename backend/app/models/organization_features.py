@@ -75,6 +75,7 @@ class OrganizationFeatures(Base, TimestampMixin):
     printing_enabled = Column(Boolean, nullable=False, default=True)
     ama_enabled = Column(Boolean, nullable=False, default=False)
     processing_queue_enabled = Column(Boolean, nullable=False, default=True)
+    community_outcomes_enabled = Column(Boolean, nullable=False, default=True)
 
     # Parent onboarding
     parent_onboarding_enabled = Column(Boolean, nullable=False, default=True)
