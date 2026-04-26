@@ -85,6 +85,7 @@ class OrganizationFeaturesBase(BaseModel):
     signage_enabled: bool = True
     printing_enabled: bool = True
     ama_enabled: bool = False
+    community_outcomes_enabled: bool = True
 
     # Array configurations
     enabled_focus_modes: List[str] = Field(default_factory=list)
@@ -171,6 +172,7 @@ class OrganizationFeaturesUpdate(BaseModel):
     signage_enabled: Optional[bool] = None
     printing_enabled: Optional[bool] = None
     ama_enabled: Optional[bool] = None
+    community_outcomes_enabled: Optional[bool] = None
 
     # Array configurations
     enabled_focus_modes: Optional[List[str]] = None
