@@ -19,7 +19,7 @@ from ..core.email import COLORS
 from ..core.frontend_routes import routes
 from ..models.user import User
 from ..models.circulation import Checkout, CheckoutStatus
-from ..models.event_registration import EventRegistration, RegistrationStatus
+from ..models.event_registration import EventRegistration, EventRegistrationStatus
 from ..models.notification import NotificationType, NotificationQueue
 from .notifications import notification_service
 

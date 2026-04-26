@@ -14,7 +14,7 @@ from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.event import Event
-from ...models.event_registration import EventRegistration, RegistrationStatus
+from ...models.event_registration import EventRegistration, EventRegistrationStatus
 from ...models.event_review import EventReview, ReviewModerationStatus
 from ...models.user import User
 from ...schemas.common import PaginatedResponse, PaginationInfo
@@ -167,7 +167,7 @@ async def list_events(
         count_result = await db.execute(
             select(EventRegistration.event_id, func.count(EventRegistration.id))
             .where(EventRegistration.event_id.in_(event_ids))
-            .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+            .where(EventRegistration.status == EventRegistrationStatus.CONFIRMED.value)
             .group_by(EventRegistration.event_id)
         )
         reg_counts = dict(count_result.all())
@@ -244,7 +244,7 @@ async def get_my_registrations(
         )
         .join(Event, Event.id == EventRegistration.event_id)
         .where(EventRegistration.patron_email == current_user.email)
-        .where(EventRegistration.status != RegistrationStatus.CANCELLED.value)
+        .where(EventRegistration.status != EventRegistrationStatus.CANCELLED.value)
         .where(Event.start_time >= datetime.now(timezone.utc))
         .order_by(Event.start_time.asc())
     )
@@ -282,7 +282,7 @@ async def get_event(
     count_result = await db.execute(
         select(func.count(EventRegistration.id))
         .where(EventRegistration.event_id == event_id)
-        .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+        .where(EventRegistration.status == EventRegistrationStatus.CONFIRMED.value)
     )
     reg_count = count_result.scalar() or 0
 
@@ -371,7 +371,7 @@ async def get_related_events(
         count_result = await db.execute(
             select(EventRegistration.event_id, func.count(EventRegistration.id))
             .where(EventRegistration.event_id.in_(event_ids))
-            .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+            .where(EventRegistration.status == EventRegistrationStatus.CONFIRMED.value)
             .group_by(EventRegistration.event_id)
         )
         reg_counts = dict(count_result.all())
@@ -429,7 +429,7 @@ async def update_event(
         count_result = await db.execute(
             select(func.count(EventRegistration.id))
             .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+            .where(EventRegistration.status == EventRegistrationStatus.CONFIRMED.value)
         )
         current_count = count_result.scalar() or 0
         if event_in.max_attendees < current_count:
@@ -513,8 +513,8 @@ async def register_for_event(
         .where(func.lower(EventRegistration.patron_email) == normalized_email)
         .where(
             EventRegistration.status.in_([
-                RegistrationStatus.CONFIRMED.value,
-                RegistrationStatus.WAITLISTED.value,
+                EventRegistrationStatus.CONFIRMED.value,
+                EventRegistrationStatus.WAITLISTED.value,
             ])
         )
     )
@@ -524,16 +524,16 @@ async def register_for_event(
         )
 
     # Check capacity (lock already held on event row)
-    reg_status = RegistrationStatus.CONFIRMED.value
+    reg_status = EventRegistrationStatus.CONFIRMED.value
     if event.max_attendees:
         count_result = await db.execute(
             select(func.count(EventRegistration.id))
             .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+            .where(EventRegistration.status == EventRegistrationStatus.CONFIRMED.value)
         )
         current_count = count_result.scalar() or 0
         if current_count >= event.max_attendees:
-            reg_status = RegistrationStatus.WAITLISTED.value
+            reg_status = EventRegistrationStatus.WAITLISTED.value
 
     new_registration = EventRegistration(
         event_id=event_id,
@@ -549,12 +549,12 @@ async def register_for_event(
 
     # Calculate waitlist position if waitlisted
     waitlist_position = None
-    if reg_status == RegistrationStatus.WAITLISTED.value:
+    if reg_status == EventRegistrationStatus.WAITLISTED.value:
         # Get all waitlisted registrations ordered by registration time
         waitlist_result = await db.execute(
             select(EventRegistration.id)
             .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
+            .where(EventRegistration.status == EventRegistrationStatus.WAITLISTED.value)
             .order_by(EventRegistration.registered_at)
         )
         waitlist_ids = [row[0] for row in waitlist_result.all()]
@@ -564,7 +564,7 @@ async def register_for_event(
             waitlist_position = len(waitlist_ids)
 
     # Send event registration confirmation email
-    if reg_status != RegistrationStatus.WAITLISTED.value and normalized_email:
+    if reg_status != EventRegistrationStatus.WAITLISTED.value and normalized_email:
         try:
             from app.services.notifications.email_sender import EmailSenderService
             from app.services.notifications.types import NotificationType as NType
@@ -604,15 +604,15 @@ async def get_event_registrations(
     event = await get_or_404(db, Event, event_id, "Event not found")
 
     # Build status filter
-    statuses = [RegistrationStatus.CONFIRMED.value]
+    statuses = [EventRegistrationStatus.CONFIRMED.value]
     if include_waitlist:
-        statuses.append(RegistrationStatus.WAITLISTED.value)
+        statuses.append(EventRegistrationStatus.WAITLISTED.value)
 
     # Count confirmed registrations (always needed for spots_remaining)
     confirmed_count_result = await db.execute(
         select(func.count(EventRegistration.id))
         .where(EventRegistration.event_id == event_id)
-        .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+        .where(EventRegistration.status == EventRegistrationStatus.CONFIRMED.value)
     )
     confirmed_count = confirmed_count_result.scalar() or 0
 
@@ -622,7 +622,7 @@ async def get_event_registrations(
         waitlist_count_result = await db.execute(
             select(func.count(EventRegistration.id))
             .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
+            .where(EventRegistration.status == EventRegistrationStatus.WAITLISTED.value)
         )
         waitlist_count = waitlist_count_result.scalar() or 0
 
@@ -683,11 +683,11 @@ async def cancel_registration(
         )
 
     # Check if already cancelled
-    if registration.status == RegistrationStatus.CANCELLED.value:
+    if registration.status == EventRegistrationStatus.CANCELLED.value:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration already cancelled")
 
-    was_confirmed = registration.status == RegistrationStatus.CONFIRMED.value
-    registration.status = RegistrationStatus.CANCELLED.value
+    was_confirmed = registration.status == EventRegistrationStatus.CONFIRMED.value
+    registration.status = EventRegistrationStatus.CANCELLED.value
 
     # Promote first waitlisted person if a confirmed spot was freed
     promoted_registration = None
@@ -695,13 +695,13 @@ async def cancel_registration(
         waitlist_result = await db.execute(
             select(EventRegistration)
             .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
+            .where(EventRegistration.status == EventRegistrationStatus.WAITLISTED.value)
             .order_by(EventRegistration.registered_at)
             .limit(1)
         )
         next_in_line = waitlist_result.scalar_one_or_none()
         if next_in_line:
-            next_in_line.status = RegistrationStatus.CONFIRMED.value
+            next_in_line.status = EventRegistrationStatus.CONFIRMED.value
             promoted_registration = next_in_line
 
     await db.commit()
@@ -739,11 +739,11 @@ async def staff_cancel_registration(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
     # Check if already cancelled
-    if registration.status == RegistrationStatus.CANCELLED.value:
+    if registration.status == EventRegistrationStatus.CANCELLED.value:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Registration already cancelled")
 
-    was_confirmed = registration.status == RegistrationStatus.CONFIRMED.value
-    registration.status = RegistrationStatus.CANCELLED.value
+    was_confirmed = registration.status == EventRegistrationStatus.CONFIRMED.value
+    registration.status = EventRegistrationStatus.CANCELLED.value
 
     # Promote first waitlisted person if a confirmed spot was freed
     promoted_registration = None
@@ -751,13 +751,13 @@ async def staff_cancel_registration(
         waitlist_result = await db.execute(
             select(EventRegistration)
             .where(EventRegistration.event_id == event_id)
-            .where(EventRegistration.status == RegistrationStatus.WAITLISTED.value)
+            .where(EventRegistration.status == EventRegistrationStatus.WAITLISTED.value)
             .order_by(EventRegistration.registered_at)
             .limit(1)
         )
         next_in_line = waitlist_result.scalar_one_or_none()
         if next_in_line:
-            next_in_line.status = RegistrationStatus.CONFIRMED.value
+            next_in_line.status = EventRegistrationStatus.CONFIRMED.value
             promoted_registration = next_in_line
 
     await db.commit()
@@ -819,7 +819,7 @@ async def submit_event_review(
         select(EventRegistration)
         .where(EventRegistration.event_id == event_id)
         .where(func.lower(EventRegistration.patron_email) == normalized_email)
-        .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+        .where(EventRegistration.status == EventRegistrationStatus.CONFIRMED.value)
     )
     registration = reg_result.scalar_one_or_none()
     if not registration:

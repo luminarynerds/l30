@@ -5,7 +5,7 @@ import enum
 from ..core.database import Base
 
 
-class RegistrationStatus(str, enum.Enum):
+class EventRegistrationStatus(str, enum.Enum):
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
     WAITLISTED = "waitlisted"
@@ -20,7 +20,7 @@ class EventRegistration(Base):
     patron_email = Column(String(255), nullable=False)
     patron_phone = Column(String(50), nullable=True)
     registered_at = Column(DateTime(timezone=True), server_default=func.now())
-    status = Column(String(20), default=RegistrationStatus.CONFIRMED.value)
+    status = Column(String(20), default=EventRegistrationStatus.CONFIRMED.value)
     reminder_requested = Column(Boolean, default=False)
 
     event = relationship("Event", backref="registrations")

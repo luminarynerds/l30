@@ -22,7 +22,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class AlertSeverity(str, Enum):
+class MonitoringAlertSeverity(str, Enum):
     """Alert severity levels."""
     LOW = "low"              # Yellow - monitor but not urgent
     MEDIUM = "medium"        # Orange - needs attention soon
@@ -52,10 +52,10 @@ class PrivacyAlert(Base):
     # Alert metadata
     alert_type = Column(SQLEnum(PrivacyChangeType, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     severity = Column(
-        SQLEnum(AlertSeverity, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(MonitoringAlertSeverity, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
-        default=AlertSeverity.MEDIUM
+        default=MonitoringAlertSeverity.MEDIUM
     )
 
     # Details about the pattern detected
@@ -106,10 +106,10 @@ class ModerationAlert(Base):
     # Alert type
     alert_type = Column(String(50), nullable=False, index=True)  # queue_backlog, overdue_item, etc.
     severity = Column(
-        SQLEnum(AlertSeverity, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(MonitoringAlertSeverity, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
         index=True,
-        default=AlertSeverity.MEDIUM
+        default=MonitoringAlertSeverity.MEDIUM
     )
 
     # Queue metrics that triggered alert

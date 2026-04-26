@@ -75,7 +75,7 @@ class SupplyItemStatus(str, enum.Enum):
     UNAVAILABLE = "unavailable"
 
 
-class BookingStatus(str, enum.Enum):
+class VenueBookingStatus(str, enum.Enum):
     """Status for room/equipment auto-booking."""
     PENDING = "pending"
     CONFIRMED = "confirmed"
@@ -494,7 +494,7 @@ class ProgramRoomBooking(Base, TimestampMixin):
 
     status = Column(
         String(50),
-        default=BookingStatus.PENDING,
+        default=VenueBookingStatus.PENDING,
         nullable=False
     )
     setup_notes = Column(Text, nullable=True)
@@ -530,7 +530,7 @@ class ProgramEquipmentBooking(Base, TimestampMixin):
     quantity = Column(Integer, default=1, nullable=False)
     status = Column(
         String(50),
-        default=BookingStatus.PENDING,
+        default=VenueBookingStatus.PENDING,
         nullable=False
     )
     notes = Column(Text, nullable=True)

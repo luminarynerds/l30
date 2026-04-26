@@ -111,7 +111,7 @@ class CraftComplexity(str, Enum):
     complex = "complex"
 
 
-class ResourceType(str, Enum):
+class StorytimeResourceType(str, Enum):
     """Types of resources in the library."""
     book = "book"
     song = "song"

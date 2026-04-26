@@ -72,7 +72,7 @@ class KPIFrequency(str, enum.Enum):
     ANNUALLY = "annually"
 
 
-class AlertSeverity(str, enum.Enum):
+class StrategicAlertSeverity(str, enum.Enum):
     """Alert severity levels."""
 
     INFO = "info"
@@ -90,7 +90,7 @@ class BudgetStatus(str, enum.Enum):
     CLOSED = "closed"
 
 
-class TransactionType(str, enum.Enum):
+class BudgetTransactionType(str, enum.Enum):
     """Budget transaction types."""
 
     ALLOCATION = "allocation"

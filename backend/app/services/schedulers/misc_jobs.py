@@ -18,7 +18,7 @@ from ...models.audit_log import AuditAction, AuditLog
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.event import Event
-from ...models.event_registration import EventRegistration, RegistrationStatus
+from ...models.event_registration import EventRegistration, EventRegistrationStatus
 from ...models.event_review import EventReview
 from ...models.fine import Fine, FineStatus, FineType
 from ...models.job_failure import JobSeverity

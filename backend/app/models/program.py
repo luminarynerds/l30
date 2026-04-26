@@ -63,7 +63,7 @@ class ProgramStatus(str, enum.Enum):
     POSTPONED = "postponed"
 
 
-class RegistrationStatus(str, enum.Enum):
+class ProgramRegistrationStatus(str, enum.Enum):
     """Status of a participant's registration"""
     REGISTERED = "registered"
     WAITLISTED = "waitlisted"
@@ -219,7 +219,7 @@ class ProgramRegistration(Base, TimestampMixin):
     # ==================== REGISTRATION STATUS ====================
     status = Column(
         String(50),
-        default=RegistrationStatus.REGISTERED,
+        default=ProgramRegistrationStatus.REGISTERED,
         nullable=False,
         index=True
     )

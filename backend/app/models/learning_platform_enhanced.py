@@ -28,7 +28,7 @@ from app.models.mixins import TimestampMixin
 # ENUMS
 # ============================================================================
 
-class MilestoneType(str, Enum):
+class LearningMilestoneType(str, Enum):
     """Types of learning milestones"""
     COURSE_COMPLETION = "course_completion"
     MODULE_COMPLETION = "module_completion"
