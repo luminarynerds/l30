@@ -7,7 +7,7 @@
 import { useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Sparkles, BookOpen } from 'lucide-react'
-import type { BookCard } from '@/api/indie-catalog-api'
+import { generateSlug, type BookCard } from '@/api/indie-catalog-api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { t } from '@/i18n'
 
@@ -29,7 +29,7 @@ function NewBookCard({
   return (
     <li className="flex-shrink-0 w-[70vw] sm:w-[180px]">
       <Link
-        to={`/indie/book/${book.slug}`}
+        to={`/indie/book/${book.slug || generateSlug(book.title, book.id)}`}
         aria-label={`${book.title} by ${book.author_pen_name} — new this week`}
         className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden group block"
       >

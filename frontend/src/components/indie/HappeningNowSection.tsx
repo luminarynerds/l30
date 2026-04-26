@@ -186,7 +186,7 @@ export default function HappeningNowSection({
               {data.new_releases.slice(0, 3).map((book) => (
                 <li key={book.id}>
                   <Link
-                    to={`/indie/book/${book.slug || book.id}`}
+                    to={`/indie/book/${book.slug || generateSlug(book.title, book.id)}`}
                     className="flex items-center gap-2 text-sm hover:text-lsc-orange transition-colors"
                   >
                     {book.cover_image_url ? (
