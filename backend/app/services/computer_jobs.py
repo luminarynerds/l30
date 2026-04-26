@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.config import get_settings
 from ..models.computer import (
     ComputerSession, ComputerReservation, ComputerWaitlist,
-    ReservationStatus, WaitlistStatus
+    ComputerReservationStatus, ComputerWaitlistStatus
 )
 from ..models.notification import Notification, NotificationStatus, NotificationType
 from . import computer_service
@@ -120,7 +120,7 @@ async def process_completed_reservations(db: AsyncSession) -> None:
     # Find reservations that have passed their end time
     query = (
         select(ComputerReservation)
-        .where(ComputerReservation.status == ReservationStatus.in_session)
+        .where(ComputerReservation.status == ComputerReservationStatus.in_session)
         .where(ComputerReservation.reserved_end_time <= now)
     )
 
@@ -130,7 +130,7 @@ async def process_completed_reservations(db: AsyncSession) -> None:
     for reservation in reservations:
         try:
             # Mark as completed
-            reservation.status = ReservationStatus.completed
+            reservation.status = ComputerReservationStatus.completed
 
             # Update usage stats
             await computer_service.record_usage_stats(
@@ -156,7 +156,7 @@ async def detect_no_shows(db: AsyncSession) -> None:
     # Find confirmed reservations past their start time that weren't checked in
     query = (
         select(ComputerReservation)
-        .where(ComputerReservation.status == ReservationStatus.confirmed)
+        .where(ComputerReservation.status == ComputerReservationStatus.confirmed)
         .where(ComputerReservation.reserved_start_time <= grace_window)
         .where(ComputerReservation.checked_in_at == None)
     )
@@ -166,7 +166,7 @@ async def detect_no_shows(db: AsyncSession) -> None:
 
     for reservation in no_shows:
         try:
-            reservation.status = ReservationStatus.no_show
+            reservation.status = ComputerReservationStatus.no_show
 
             logger.info(f"Marked reservation {reservation.id} as no-show")
 
@@ -183,7 +183,7 @@ async def cleanup_expired_waitlist_entries(db: AsyncSession) -> None:
     # Find expired pending waitlist entries
     query = (
         select(ComputerWaitlist)
-        .where(ComputerWaitlist.status == WaitlistStatus.pending)
+        .where(ComputerWaitlist.status == ComputerWaitlistStatus.pending)
         .where(ComputerWaitlist.expires_at <= now)
     )
 
@@ -192,7 +192,7 @@ async def cleanup_expired_waitlist_entries(db: AsyncSession) -> None:
 
     for entry in expired_entries:
         try:
-            entry.status = WaitlistStatus.expired
+            entry.status = ComputerWaitlistStatus.expired
 
             logger.info(
                 f"Expired waitlist entry {entry.id} "
@@ -205,7 +205,7 @@ async def cleanup_expired_waitlist_entries(db: AsyncSession) -> None:
     # Also clean up notified entries that expired
     query = (
         select(ComputerWaitlist)
-        .where(ComputerWaitlist.status == WaitlistStatus.notified)
+        .where(ComputerWaitlist.status == ComputerWaitlistStatus.notified)
         .where(ComputerWaitlist.expires_at <= now)
     )
 
@@ -214,7 +214,7 @@ async def cleanup_expired_waitlist_entries(db: AsyncSession) -> None:
 
     for entry in expired_notified:
         try:
-            entry.status = WaitlistStatus.expired
+            entry.status = ComputerWaitlistStatus.expired
 
         except Exception as e:
             logger.error(f"Error expiring notified entry {entry.id}: {e}")

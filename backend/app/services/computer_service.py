@@ -13,7 +13,7 @@ from ..core.email import send_email
 from ..models.computer import (
     Computer, ComputerReservation, ComputerSession, ComputerWaitlist,
     GuestPass, SessionExtensionRequest, ComputerUsageStats, ComputerSystemLog,
-    ComputerType, ComputerStatus, ReservationStatus, WaitlistStatus,
+    ComputerType, ComputerStatus, ComputerReservationStatus, ComputerWaitlistStatus,
     ExtensionStatus
 )
 from ..models.user import User
@@ -43,8 +43,8 @@ async def check_computer_availability(
         .where(ComputerReservation.computer_id == computer_id)
         .where(
             ComputerReservation.status.in_([
-                ReservationStatus.confirmed,
-                ReservationStatus.in_session,
+                ComputerReservationStatus.confirmed,
+                ComputerReservationStatus.in_session,
             ])
         )
         .where(
@@ -129,7 +129,7 @@ async def create_reservation(
         patron_id=patron_id,
         reserved_start_time=start_time,
         reserved_end_time=end_time,
-        status=ReservationStatus.confirmed if patron_id else ReservationStatus.pending,
+        status=ComputerReservationStatus.confirmed if patron_id else ComputerReservationStatus.pending,
         session_duration_minutes=duration_minutes,
         is_guest_pass=is_guest_pass,
         guest_pass_code=guest_pass_code,
@@ -170,7 +170,7 @@ async def check_in_reservation(
         return None
 
     # Update reservation
-    reservation.status = ReservationStatus.in_session
+    reservation.status = ComputerReservationStatus.in_session
     reservation.checked_in_at = datetime.now(timezone.utc)
     reservation.actual_start_time = datetime.now(timezone.utc)
 
@@ -227,7 +227,7 @@ async def end_session(
     # Update reservation
     reservation = await db.get(ComputerReservation, session.reservation_id)
     if reservation:
-        reservation.status = ReservationStatus.completed
+        reservation.status = ComputerReservationStatus.completed
         reservation.actual_end_time = datetime.now(timezone.utc)
 
     # Update computer status
@@ -418,7 +418,7 @@ async def add_to_waitlist(
     query = (
         select(func.max(ComputerWaitlist.queue_position))
         .where(ComputerWaitlist.computer_id == computer_id)
-        .where(ComputerWaitlist.status == WaitlistStatus.pending)
+        .where(ComputerWaitlist.status == ComputerWaitlistStatus.pending)
     )
     result = await db.execute(query)
     max_position = result.scalar() or 0
@@ -430,7 +430,7 @@ async def add_to_waitlist(
         guest_phone=guest_phone,
         desired_start_time=desired_start_time,
         desired_duration_minutes=duration_minutes,
-        status=WaitlistStatus.pending,
+        status=ComputerWaitlistStatus.pending,
         queue_position=max_position + 1,
         expires_at=datetime.now(timezone.utc) + timedelta(hours=WAITLIST_EXPIRY_HOURS),
     )
@@ -458,7 +458,7 @@ async def get_waitlist_queue(
     query = (
         select(ComputerWaitlist)
         .where(ComputerWaitlist.computer_id == computer_id)
-        .where(ComputerWaitlist.status == WaitlistStatus.pending)
+        .where(ComputerWaitlist.status == ComputerWaitlistStatus.pending)
         .order_by(ComputerWaitlist.queue_position)
     )
     result = await db.execute(query)
@@ -475,7 +475,7 @@ async def notify_next_in_waitlist(
         return None
 
     next_entry = queue[0]
-    next_entry.status = WaitlistStatus.notified
+    next_entry.status = ComputerWaitlistStatus.notified
     next_entry.notified_at = datetime.now(timezone.utc)
 
     # Try to send notification
@@ -537,9 +537,9 @@ async def record_usage_stats(
     reservations = list(result.scalars())
 
     stats.total_reservations = len(reservations)
-    stats.completed_sessions = len([r for r in reservations if r.status == ReservationStatus.completed])
-    stats.cancelled_reservations = len([r for r in reservations if r.status == ReservationStatus.cancelled])
-    stats.no_show_count = len([r for r in reservations if r.status == ReservationStatus.no_show])
+    stats.completed_sessions = len([r for r in reservations if r.status == ComputerReservationStatus.completed])
+    stats.cancelled_reservations = len([r for r in reservations if r.status == ComputerReservationStatus.cancelled])
+    stats.no_show_count = len([r for r in reservations if r.status == ComputerReservationStatus.no_show])
     stats.guest_sessions = len([r for r in reservations if r.is_guest_pass])
     stats.cardholders_sessions = stats.completed_sessions - stats.guest_sessions
 

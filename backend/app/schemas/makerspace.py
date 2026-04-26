@@ -9,8 +9,8 @@ from enum import Enum
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from ..models.makerspace import (
-    ResourceType, ResourceStatus, ReservationStatus, JobStatus, JobPriority,
-    CertificationStatus, IncidentSeverity, MaintenanceType, MaintenanceStatus,
+    ResourceType, ResourceStatus, MakerspaceReservationStatus, JobStatus, JobPriority,
+    CertificationStatus, MakerspaceIncidentSeverity, MaintenanceType, MaintenanceStatus,
     ConsumableUnit, PaymentStatus
 )
 from .common import PaginatedResponse
@@ -292,7 +292,7 @@ class ReservationResponse(BaseModel):
     id: int
     user_id: int | None
     resource_id: int
-    status: ReservationStatus
+    status: MakerspaceReservationStatus
     start_time: datetime
     end_time: datetime
     checked_in_at: datetime | None
@@ -604,7 +604,7 @@ class ConsumableUsageWithDetails(ConsumableUsageResponse):
 class SafetyIncidentBase(BaseModel):
     resource_id: int | None = None
     incident_date: datetime
-    severity: IncidentSeverity = IncidentSeverity.minor
+    severity: MakerspaceIncidentSeverity = MakerspaceIncidentSeverity.minor
     title: str = Field(..., min_length=1, max_length=300)
     description: str = Field(..., min_length=1)
     location: str | None = Field(None, max_length=200)
@@ -627,7 +627,7 @@ class SafetyIncidentCreate(SafetyIncidentBase):
 
 
 class SafetyIncidentUpdate(BaseModel):
-    severity: IncidentSeverity | None = None
+    severity: MakerspaceIncidentSeverity | None = None
     title: str | None = Field(None, max_length=300)
     description: str | None = None
     location: str | None = None
@@ -653,7 +653,7 @@ class SafetyIncidentResponse(BaseModel):
     reported_by_id: int | None
     involved_user_id: int | None
     incident_date: datetime
-    severity: IncidentSeverity
+    severity: MakerspaceIncidentSeverity
     title: str
     description: str
     location: str | None
@@ -1116,7 +1116,7 @@ class WorkshopLevel(str, Enum):
     all_levels = "all_levels"
 
 
-class RegistrationStatus(str, Enum):
+class MakerspaceRegistrationStatus(str, Enum):
     registered = "registered"
     waitlisted = "waitlisted"
     confirmed = "confirmed"
@@ -1316,7 +1316,7 @@ class WorkshopRegistrationResponse(BaseModel):
     id: int
     workshop_id: int
     user_id: int
-    status: RegistrationStatus
+    status: MakerspaceRegistrationStatus
     waitlist_position: int | None
     contact_email: str | None
     contact_phone: str | None
@@ -1355,7 +1355,7 @@ class MyWorkshopRegistration(BaseModel):
     workshop_location: str | None
     is_virtual: bool
     virtual_meeting_url: str | None
-    status: RegistrationStatus
+    status: MakerspaceRegistrationStatus
     waitlist_position: int | None
     is_waitlisted: bool
     confirmation_sent: bool

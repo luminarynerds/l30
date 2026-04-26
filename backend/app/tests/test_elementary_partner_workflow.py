@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.outreach import (
     OutreachPartner, OutreachPartnerContact,
-    PartnerType, PartnerStatus, PartnershipTier, SchoolLevel
+    PartnerType, OutreachPartnerStatus, PartnershipTier, SchoolLevel
 )
 
 
@@ -51,7 +51,7 @@ class TestElementaryPartnerWorkflow:
         partner = OutreachPartner(
             name=test_data["partner_name"],
             partner_type=PartnerType.SCHOOL.value,
-            status=PartnerStatus.PROSPECT.value,
+            status=OutreachPartnerStatus.PROSPECT.value,
             partnership_tier=PartnershipTier.BRONZE.value,
             school_level=SchoolLevel.ELEMENTARY.value,
             school_district=test_data["school_district"],
@@ -79,7 +79,7 @@ class TestElementaryPartnerWorkflow:
         assert partner.id is not None
         assert partner.name == test_data["partner_name"]
         assert partner.partner_type == PartnerType.SCHOOL.value
-        assert partner.status == PartnerStatus.PROSPECT.value
+        assert partner.status == OutreachPartnerStatus.PROSPECT.value
         assert partner.partnership_tier == PartnershipTier.BRONZE.value
         assert partner.school_level == SchoolLevel.ELEMENTARY.value
         assert partner.primary_contact_name == test_data["primary_contact"]["name"]
@@ -94,7 +94,7 @@ class TestElementaryPartnerWorkflow:
         partner = OutreachPartner(
             name=test_data["partner_name"],
             partner_type=PartnerType.SCHOOL.value,
-            status=PartnerStatus.PROSPECT.value,
+            status=OutreachPartnerStatus.PROSPECT.value,
             partnership_tier=PartnershipTier.BRONZE.value,
             school_level=SchoolLevel.ELEMENTARY.value,
             school_district=test_data["school_district"],
@@ -144,7 +144,7 @@ class TestElementaryPartnerWorkflow:
         partner = OutreachPartner(
             name=test_data["partner_name"],
             partner_type=PartnerType.SCHOOL.value,
-            status=PartnerStatus.PROSPECT.value,
+            status=OutreachPartnerStatus.PROSPECT.value,
             partnership_tier=PartnershipTier.BRONZE.value,
             school_level=SchoolLevel.ELEMENTARY.value,
             school_district=test_data["school_district"],
@@ -156,14 +156,14 @@ class TestElementaryPartnerWorkflow:
         partner_id = partner.id
 
         # Verify initial status
-        assert partner.status == PartnerStatus.PROSPECT.value
+        assert partner.status == OutreachPartnerStatus.PROSPECT.value
 
         # Update status
-        partner.status = PartnerStatus.ACTIVE.value
+        partner.status = OutreachPartnerStatus.ACTIVE.value
         await db.flush()
 
         # Verify status was updated
-        assert partner.status == PartnerStatus.ACTIVE.value
+        assert partner.status == OutreachPartnerStatus.ACTIVE.value
 
         await db.commit()
 
@@ -171,7 +171,7 @@ class TestElementaryPartnerWorkflow:
         query = select(OutreachPartner).where(OutreachPartner.id == partner_id)
         result = await db.execute(query)
         updated_partner = result.scalar_one()
-        assert updated_partner.status == PartnerStatus.ACTIVE.value
+        assert updated_partner.status == OutreachPartnerStatus.ACTIVE.value
 
     async def test_04_assign_staff_liaison_via_platinum_tier(self, db: AsyncSession, test_data):
         """Test assigning staff liaison by upgrading partnership tier to PLATINUM."""
@@ -179,7 +179,7 @@ class TestElementaryPartnerWorkflow:
         partner = OutreachPartner(
             name=test_data["partner_name"],
             partner_type=PartnerType.SCHOOL.value,
-            status=PartnerStatus.PROSPECT.value,
+            status=OutreachPartnerStatus.PROSPECT.value,
             partnership_tier=PartnershipTier.BRONZE.value,
             school_level=SchoolLevel.ELEMENTARY.value,
             created_by_id=1
@@ -212,7 +212,7 @@ class TestElementaryPartnerWorkflow:
         partner = OutreachPartner(
             name=test_data["partner_name"],
             partner_type=PartnerType.SCHOOL.value,
-            status=PartnerStatus.PROSPECT.value,
+            status=OutreachPartnerStatus.PROSPECT.value,
             partnership_tier=PartnershipTier.BRONZE.value,
             school_level=SchoolLevel.ELEMENTARY.value,
             school_district=test_data["school_district"],
@@ -250,7 +250,7 @@ class TestElementaryPartnerWorkflow:
         await db.flush()
 
         # STEP 3: Update status to ACTIVE
-        partner.status = PartnerStatus.ACTIVE.value
+        partner.status = OutreachPartnerStatus.ACTIVE.value
         await db.flush()
 
         # STEP 4: Assign staff liaison (upgrade to PLATINUM)
@@ -270,7 +270,7 @@ class TestElementaryPartnerWorkflow:
         assert verified_partner.id == partner_id
         assert verified_partner.name == test_data["partner_name"]
         assert verified_partner.partner_type == PartnerType.SCHOOL.value
-        assert verified_partner.status == PartnerStatus.ACTIVE.value
+        assert verified_partner.status == OutreachPartnerStatus.ACTIVE.value
         assert verified_partner.partnership_tier == PartnershipTier.PLATINUM.value
         assert verified_partner.school_level == SchoolLevel.ELEMENTARY.value
         assert verified_partner.school_district == test_data["school_district"]
@@ -310,7 +310,7 @@ class TestPartnerDataIntegrity:
         partner = OutreachPartner(
             name="Test Partner",
             partner_type=PartnerType.SCHOOL.value,
-            status=PartnerStatus.ACTIVE.value,
+            status=OutreachPartnerStatus.ACTIVE.value,
             created_by_id=1
         )
         db.add(partner)
@@ -350,7 +350,7 @@ class TestPartnerDataIntegrity:
         partner = OutreachPartner(
             name="Multi-Contact Partner",
             partner_type=PartnerType.SCHOOL.value,
-            status=PartnerStatus.ACTIVE.value,
+            status=OutreachPartnerStatus.ACTIVE.value,
             created_by_id=1
         )
         db.add(partner)
@@ -395,7 +395,7 @@ class TestPartnerDataIntegrity:
         partner = OutreachPartner(
             name="Status Test Partner",
             partner_type=PartnerType.SCHOOL.value,
-            status=PartnerStatus.PROSPECT.value,
+            status=OutreachPartnerStatus.PROSPECT.value,
             created_by_id=1
         )
         db.add(partner)
@@ -404,11 +404,11 @@ class TestPartnerDataIntegrity:
 
         # Test various status transitions
         statuses_to_test = [
-            PartnerStatus.PROSPECT.value,
-            PartnerStatus.ACTIVE.value,
-            PartnerStatus.INACTIVE.value,
-            PartnerStatus.SUSPENDED.value,
-            PartnerStatus.ACTIVE.value,  # Can go back to active
+            OutreachPartnerStatus.PROSPECT.value,
+            OutreachPartnerStatus.ACTIVE.value,
+            OutreachPartnerStatus.INACTIVE.value,
+            OutreachPartnerStatus.SUSPENDED.value,
+            OutreachPartnerStatus.ACTIVE.value,  # Can go back to active
         ]
 
         for status in statuses_to_test:
@@ -438,7 +438,7 @@ class TestPartnerDataIntegrity:
             partner = OutreachPartner(
                 name=f"Partner {tier.upper()}",
                 partner_type=PartnerType.SCHOOL.value,
-                status=PartnerStatus.ACTIVE.value,
+                status=OutreachPartnerStatus.ACTIVE.value,
                 partnership_tier=tier,
                 created_by_id=1
             )

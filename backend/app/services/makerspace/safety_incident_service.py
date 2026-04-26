@@ -15,7 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from ...models.makerspace import (
     SafetyIncident,
-    IncidentSeverity,
+    MakerspaceIncidentSeverity,
 )
 from .base_service import BaseMakerspaceService
 
@@ -37,7 +37,7 @@ class SafetyIncidentService(BaseMakerspaceService[SafetyIncident]):
         db: AsyncSession,
         *,
         resource_id: int | None = None,
-        severity: IncidentSeverity | None = None,
+        severity: MakerspaceIncidentSeverity | None = None,
         is_resolved: bool | None = None,
         start_date: date | None = None,
         end_date: date | None = None,

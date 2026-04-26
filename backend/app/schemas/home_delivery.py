@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, field_validator
 from ..models.home_delivery import (
     DeliveryFrequency, DeliveryItemStatus, DeliveryStatus,
     HomeDeliveryApplicationStatus, HomeDeliveryEnrollmentStatus,
-    RouteStatus, VolunteerStatus
+    RouteStatus, DeliveryVolunteerStatus
 )
 
 
@@ -248,7 +248,7 @@ class DeliveryVolunteerUpdate(BaseModel):
 
 class DeliveryVolunteerStatusUpdate(BaseModel):
     """Schema for updating volunteer status."""
-    status: VolunteerStatus
+    status: DeliveryVolunteerStatus
     background_check_completed: Optional[bool] = None
     background_check_date: Optional[date] = None
     background_check_expiry: Optional[date] = None
@@ -262,7 +262,7 @@ class DeliveryVolunteerResponse(BaseModel):
     user_id: int
     user_name: Optional[str] = None
     user_email: Optional[str] = None
-    status: VolunteerStatus
+    status: DeliveryVolunteerStatus
     phone: str
     emergency_contact_name: Optional[str] = None
     emergency_contact_phone: Optional[str] = None
@@ -675,7 +675,7 @@ class HomeDeliveryVolunteerReport(BaseModel):
     """Report on volunteer contributions."""
     volunteer_id: int
     volunteer_name: str
-    status: VolunteerStatus
+    status: DeliveryVolunteerStatus
     total_deliveries: int
     total_hours: float
     recognition_level: str

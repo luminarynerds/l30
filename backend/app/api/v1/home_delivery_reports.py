@@ -20,7 +20,7 @@ from ...core.database import get_db
 from ...models.home_delivery import (
     Delivery, DeliveryFeedback, DeliveryStatus, DeliveryVolunteer,
     HomeDeliveryApplication, HomeDeliveryApplicationStatus, HomeDeliveryEnrollment,
-    HomeDeliveryEnrollmentStatus, VolunteerHourLog, VolunteerStatus
+    HomeDeliveryEnrollmentStatus, VolunteerHourLog, DeliveryVolunteerStatus
 )
 from ...models.user import User
 from ...schemas.home_delivery import (
@@ -270,7 +270,7 @@ async def get_volunteer_recognition(
     top_by_hours = await db.execute(
         select(DeliveryVolunteer)
         .options(joinedload(DeliveryVolunteer.user))
-        .where(DeliveryVolunteer.status == VolunteerStatus.active)
+        .where(DeliveryVolunteer.status == DeliveryVolunteerStatus.active)
         .order_by(DeliveryVolunteer.total_volunteer_hours.desc())
         .limit(10)
     )
@@ -280,7 +280,7 @@ async def get_volunteer_recognition(
     top_by_deliveries = await db.execute(
         select(DeliveryVolunteer)
         .options(joinedload(DeliveryVolunteer.user))
-        .where(DeliveryVolunteer.status == VolunteerStatus.active)
+        .where(DeliveryVolunteer.status == DeliveryVolunteerStatus.active)
         .order_by(DeliveryVolunteer.total_deliveries.desc())
         .limit(10)
     )
@@ -318,7 +318,7 @@ async def get_volunteer_recognition(
             DeliveryVolunteer.recognition_level,
             func.count(DeliveryVolunteer.id)
         )
-        .where(DeliveryVolunteer.status == VolunteerStatus.active)
+        .where(DeliveryVolunteer.status == DeliveryVolunteerStatus.active)
         .group_by(DeliveryVolunteer.recognition_level)
     )
     level_distribution = {row[0]: row[1] for row in level_counts.all()}
@@ -668,7 +668,7 @@ async def get_volunteer_analytics(
 
     # Active volunteers
     active_query = select(func.count(DeliveryVolunteer.id)).where(
-        DeliveryVolunteer.status == VolunteerStatus.active
+        DeliveryVolunteer.status == DeliveryVolunteerStatus.active
     )
     active_volunteers = (await db.execute(active_query)).scalar() or 0
 

@@ -15,7 +15,7 @@ from sqlalchemy.orm import selectinload
 from ...models.makerspace import (
     MakerspaceResource, MakerspaceReservation, MakerspacePayment,
     SafetyIncident,
-    ReservationStatus, PaymentStatus, IncidentSeverity,
+    MakerspaceReservationStatus, PaymentStatus, MakerspaceIncidentSeverity,
 )
 
 logger = logging.getLogger(__name__)
@@ -52,7 +52,7 @@ class MakerspaceReportsService:
             reservations_result = await db.execute(
                 select(MakerspaceReservation)
                 .where(MakerspaceReservation.resource_id == resource.id)
-                .where(MakerspaceReservation.status == ReservationStatus.completed)
+                .where(MakerspaceReservation.status == MakerspaceReservationStatus.completed)
                 .where(MakerspaceReservation.start_time >= start_dt)
                 .where(MakerspaceReservation.end_time <= end_dt)
             )
@@ -135,7 +135,7 @@ class MakerspaceReportsService:
         reservations_result = await db.execute(
             select(MakerspaceReservation)
             .options(selectinload(MakerspaceReservation.resource))
-            .where(MakerspaceReservation.status == ReservationStatus.completed)
+            .where(MakerspaceReservation.status == MakerspaceReservationStatus.completed)
             .where(MakerspaceReservation.start_time >= start_dt)
             .where(MakerspaceReservation.end_time <= end_dt)
         )
@@ -215,7 +215,7 @@ class MakerspaceReportsService:
                     )
                 ).label("total_revenue")
             )
-            .where(MakerspaceReservation.status == ReservationStatus.completed)
+            .where(MakerspaceReservation.status == MakerspaceReservationStatus.completed)
             .where(MakerspaceReservation.start_time >= start_dt)
             .where(MakerspaceReservation.end_time <= end_dt)
             .group_by(MakerspaceReservation.resource_id)
@@ -259,7 +259,7 @@ class MakerspaceReportsService:
         )
         incidents = incidents_result.scalars().all()
 
-        by_severity = {s.value: 0 for s in IncidentSeverity}
+        by_severity = {s.value: 0 for s in MakerspaceIncidentSeverity}
         for incident in incidents:
             by_severity[str(incident.severity)] += 1
 

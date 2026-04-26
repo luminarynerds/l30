@@ -13,7 +13,7 @@ from ....models.outreach import (
     OutreachPartner, OutreachDeposit, OutreachVisit,
     InstitutionalCard, InstitutionalCheckout,
     BulkCheckout, OutreachStatistics,
-    PartnerStatus, DepositStatus, VisitStatus,
+    OutreachPartnerStatus, DepositStatus, VisitStatus,
     InstitutionalCardStatus, BulkCheckoutStatus
 )
 from ....models.user import User
@@ -42,7 +42,7 @@ async def get_outreach_dashboard(
 
     # Active partners count
     active_partners_query = select(func.count()).select_from(OutreachPartner).where(
-        OutreachPartner.status == PartnerStatus.ACTIVE.value
+        OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value
     )
     active_partners = (await db.execute(active_partners_query)).scalar() or 0
 
@@ -116,7 +116,7 @@ async def get_outreach_dashboard(
             func.count(BulkCheckout.id).label("checkout_count")
         )
         .join(BulkCheckout, BulkCheckout.partner_id == OutreachPartner.id)
-        .where(OutreachPartner.status == PartnerStatus.ACTIVE.value)
+        .where(OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value)
         .group_by(OutreachPartner.id)
         .order_by(func.count(BulkCheckout.id).desc())
         .limit(5)
@@ -135,7 +135,7 @@ async def get_outreach_dashboard(
         )
         .join(OutreachVisit, OutreachVisit.partner_id == OutreachPartner.id)
         .where(
-            OutreachPartner.status == PartnerStatus.ACTIVE.value,
+            OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value,
             OutreachVisit.status == VisitStatus.COMPLETED.value
         )
         .group_by(OutreachPartner.id)
@@ -191,7 +191,7 @@ async def get_outreach_statistics(
     total_partners = (await db.execute(total_partners_query)).scalar() or 0
 
     active_partners_query = select(func.count()).select_from(OutreachPartner).where(
-        OutreachPartner.status == PartnerStatus.ACTIVE.value
+        OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value
     )
     active_partners = (await db.execute(active_partners_query)).scalar() or 0
 
@@ -385,7 +385,7 @@ async def create_outreach_report(
     total_partners = (await db.execute(total_partners_query)).scalar() or 0
 
     active_partners_query = select(func.count()).select_from(OutreachPartner).where(
-        OutreachPartner.status == PartnerStatus.ACTIVE.value
+        OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value
     )
     if report_request.partner_types:
         active_partners_query = active_partners_query.where(
@@ -402,7 +402,7 @@ async def create_outreach_report(
     # Partners by type
     partners_by_type_query = (
         select(OutreachPartner.partner_type, func.count().label("count"))
-        .where(OutreachPartner.status == PartnerStatus.ACTIVE.value)
+        .where(OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value)
         .group_by(OutreachPartner.partner_type)
     )
     partners_by_type_result = await db.execute(partners_by_type_query)
@@ -555,7 +555,7 @@ async def create_outreach_report(
     if report_request.include_details:
         # Partner details
         partners_query = select(OutreachPartner).where(
-            OutreachPartner.status == PartnerStatus.ACTIVE.value
+            OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value
         )
         if report_request.partner_ids:
             partners_query = partners_query.where(
@@ -625,7 +625,7 @@ async def generate_outreach_report(
     total_partners = (await db.execute(total_partners_query)).scalar() or 0
 
     active_partners_query = select(func.count()).select_from(OutreachPartner).where(
-        OutreachPartner.status == PartnerStatus.ACTIVE.value
+        OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value
     )
     active_partners = (await db.execute(active_partners_query)).scalar() or 0
 

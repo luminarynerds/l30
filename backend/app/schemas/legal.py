@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from ..models.legal import (
     ClinicStatus, CourtType, DeadlineType, EmergencyResourceType,
-    FeedbackType, FormCompletionStatus, FormDifficulty, FormStatus,
+    LegalFeedbackType, FormCompletionStatus, FormDifficulty, FormStatus,
     GuideReadingLevel, ProviderType, RegistrationStatus, WizardSessionStatus
 )
 
@@ -1218,7 +1218,7 @@ class LegalContentFeedbackCreate(BaseModel):
     content_type: str = Field(..., max_length=50)
     content_id: int
     page_url: Optional[str] = Field(None, max_length=500)
-    feedback_type: FeedbackType
+    feedback_type: LegalFeedbackType
     was_helpful: Optional[bool] = None
     comments: Optional[str] = None
     what_looking_for: Optional[str] = None
@@ -1231,7 +1231,7 @@ class LegalContentFeedbackResponse(BaseModel):
     id: int
     content_type: str
     content_id: int
-    feedback_type: FeedbackType
+    feedback_type: LegalFeedbackType
     was_helpful: Optional[bool] = None
     comments: Optional[str] = None
     staff_reviewed: bool

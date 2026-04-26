@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..models.teen_volunteer import (
-    TeenVolunteer, TeenVolunteerStatus, ParentGuardianConsent, ConsentStatus,
+    TeenVolunteer, TeenVolunteerStatus, ParentGuardianConsent, TeenConsentStatus,
     TeenVolunteerHourLog, TeenVolunteerTask, TaskType, TaskDifficulty,
     SchoolVerificationLetter, SchoolVerificationLetterStatus,
     MentorshipPairing, MentorshipStatus, CollegeApplicationSupport,
@@ -209,7 +209,7 @@ class ParentGuardianConsentService:
         if not consent:
             raise ValueError("Consent record not found")
 
-        consent.status = ConsentStatus.approved.value
+        consent.status = TeenConsentStatus.approved.value
         consent.consent_signed_date = datetime.now(timezone.utc)
         consent.approved_by_name = guardian_name
         consent.approved_by_email = guardian_email

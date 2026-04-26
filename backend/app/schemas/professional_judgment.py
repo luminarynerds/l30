@@ -23,7 +23,7 @@ from ..models.professional_judgment import (
     PolicyFeedbackStatus,
     PolicyFeedbackType,
     ProjectStatus,
-    RecognitionType,
+    ProfessionalRecognitionType,
 )
 
 
@@ -364,7 +364,7 @@ class StaffExpertiseResponse(BaseModel):
 class ExpertiseRecognitionCreate(BaseModel):
     """Recognize a colleague's expertise."""
     staff_id: int
-    recognition_type: RecognitionType
+    recognition_type: ProfessionalRecognitionType
     title: str = Field(..., max_length=300)
     description: Optional[str] = None
     expertise_domain: Optional[str] = Field(None, max_length=200)
@@ -378,7 +378,7 @@ class ExpertiseRecognitionResponse(BaseModel):
     id: int
     organization_id: int
     staff_id: int
-    recognition_type: RecognitionType
+    recognition_type: ProfessionalRecognitionType
     title: str
     description: Optional[str]
     recognized_by_id: Optional[int]

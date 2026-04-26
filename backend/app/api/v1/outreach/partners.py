@@ -11,7 +11,7 @@ from ....core.logging import get_logger
 from ....models.outreach import (
     OutreachPartner, OutreachPartnerContact, OutreachDeposit,
     OutreachVisit, InstitutionalCard, BulkCheckout,
-    PartnerStatus, PartnerType, DepositStatus, VisitStatus,
+    OutreachPartnerStatus, PartnerType, DepositStatus, VisitStatus,
     InstitutionalCardStatus, BulkCheckoutStatus
 )
 from ....models.user import User
@@ -49,7 +49,7 @@ async def create_partner(
 
 @router.get("/partners", response_model=OutreachPartnerListResponse)
 async def list_partners(
-    status: Optional[PartnerStatus] = None,
+    status: Optional[OutreachPartnerStatus] = None,
     partner_type: Optional[PartnerType] = None,
     search: Optional[str] = None,
     limit: int = Query(default=50, le=200),
@@ -181,7 +181,7 @@ async def delete_partner(
     if not partner:
         raise HTTPException(status_code=404, detail="Partner not found")
 
-    partner.status = PartnerStatus.TERMINATED.value
+    partner.status = OutreachPartnerStatus.TERMINATED.value
     await db.commit()
 
     logger.info(f"Terminated outreach partner: {partner.name}", extra={"partner_id": partner_id})

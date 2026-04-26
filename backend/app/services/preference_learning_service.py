@@ -20,7 +20,7 @@ import logging
 
 from app.models.fair_scheduling import LearnedPreference
 from app.models.staff_schedule_fairness import (
-    StaffShift, ShiftPreference, ShiftType, ShiftStatus, PreferenceType,
+    StaffShift, ShiftPreference, FairnessShiftType, ShiftStatus, PreferenceType,
 )
 from app.models.shift_swap import (
     ShiftSwapListing, ShiftSwapClaim,

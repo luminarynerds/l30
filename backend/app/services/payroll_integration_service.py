@@ -24,7 +24,7 @@ from app.models.fair_scheduling import (
     StaffSchedulingProfile, EmploymentType,
 )
 from app.models.staff_schedule_fairness import (
-    StaffShift, ShiftType, ShiftStatus,
+    StaffShift, FairnessShiftType, ShiftStatus,
 )
 from app.models.user import User
 

@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.computer import (
     Computer, ComputerReservation, ComputerStatus,
-    ReservationStatus, SessionExtensionRequest, ExtensionStatus,
+    ComputerReservationStatus, SessionExtensionRequest, ExtensionStatus,
 )
 from app.models.cipa_compliance import ComputerSession
 
@@ -44,7 +44,7 @@ async def start_session(
         reserved_start_time=now,
         reserved_end_time=end_time,
         session_duration_minutes=duration_minutes,
-        status=ReservationStatus.in_session,
+        status=ComputerReservationStatus.in_session,
         checked_in_at=now,
         actual_start_time=now,
     )
@@ -68,7 +68,7 @@ async def get_current_session(
         select(ComputerReservation).where(
             and_(
                 ComputerReservation.patron_id == patron_id,
-                ComputerReservation.status == ReservationStatus.in_session,
+                ComputerReservation.status == ComputerReservationStatus.in_session,
             )
         )
     )
@@ -86,7 +86,7 @@ async def extend_session(
         select(ComputerReservation).where(
             and_(
                 ComputerReservation.patron_id == patron_id,
-                ComputerReservation.status == ReservationStatus.in_session,
+                ComputerReservation.status == ComputerReservationStatus.in_session,
             )
         ).with_for_update()
     )
@@ -133,7 +133,7 @@ async def end_session(
         select(ComputerReservation).where(
             and_(
                 ComputerReservation.patron_id == patron_id,
-                ComputerReservation.status == ReservationStatus.in_session,
+                ComputerReservation.status == ComputerReservationStatus.in_session,
             )
         ).with_for_update()
     )
@@ -142,7 +142,7 @@ async def end_session(
         raise HTTPException(status_code=404, detail="No active session found")
 
     now = datetime.now(timezone.utc)
-    reservation.status = ReservationStatus.completed
+    reservation.status = ComputerReservationStatus.completed
     reservation.actual_end_time = now
 
     # Lock computer row before status change
@@ -166,7 +166,7 @@ async def expire_sessions(db: AsyncSession) -> int:
     result = await db.execute(
         select(ComputerReservation).where(
             and_(
-                ComputerReservation.status == ReservationStatus.in_session,
+                ComputerReservation.status == ComputerReservationStatus.in_session,
                 ComputerReservation.reserved_end_time <= now,
             )
         ).with_for_update(skip_locked=True)
@@ -175,7 +175,7 @@ async def expire_sessions(db: AsyncSession) -> int:
 
     count = 0
     for reservation in expired:
-        reservation.status = ReservationStatus.completed
+        reservation.status = ComputerReservationStatus.completed
         reservation.actual_end_time = now
         comp_result = await db.execute(
             select(Computer).where(Computer.id == reservation.computer_id).with_for_update()
@@ -198,7 +198,7 @@ async def process_no_shows(db: AsyncSession, grace_minutes: int = 15) -> int:
     result = await db.execute(
         select(ComputerReservation).where(
             and_(
-                ComputerReservation.status == ReservationStatus.confirmed,
+                ComputerReservation.status == ComputerReservationStatus.confirmed,
                 ComputerReservation.reserved_start_time <= cutoff,
                 ComputerReservation.checked_in_at.is_(None),
             )
@@ -208,7 +208,7 @@ async def process_no_shows(db: AsyncSession, grace_minutes: int = 15) -> int:
 
     count = 0
     for reservation in no_shows:
-        reservation.status = ReservationStatus.no_show
+        reservation.status = ComputerReservationStatus.no_show
         comp_result = await db.execute(
             select(Computer).where(Computer.id == reservation.computer_id).with_for_update()
         )

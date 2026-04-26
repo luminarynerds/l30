@@ -26,7 +26,7 @@ import logging
 
 from app.models.staff_schedule_fairness import (
     StaffShift, ShiftPreference, FairnessPolicy,
-    ShiftType, ShiftStatus, PreferenceType, FairnessPolicyType,
+    FairnessShiftType, ShiftStatus, PreferenceType, FairnessPolicyType,
 )
 from app.models.fair_scheduling import (
     ScheduleGeneration, ScheduleExplanation, StaffSchedulingProfile,
@@ -48,7 +48,7 @@ class ShiftSlot:
     slot_id: int
     branch_id: int
     shift_date: date
-    shift_type: ShiftType
+    shift_type: FairnessShiftType
     start_time: time
     end_time: time
     hours: float
@@ -82,7 +82,7 @@ class StaffAvailability:
     """When a staff member is available."""
     staff_id: int
     day_of_week: Optional[str]  # None = all days
-    shift_type: Optional[ShiftType]
+    shift_type: Optional[FairnessShiftType]
     preference: PreferenceType
     start_time: Optional[time] = None
     end_time: Optional[time] = None
@@ -243,9 +243,9 @@ class ConstraintScheduleSolver:
             for shift_def in config.get("shifts_per_day", []):
                 shift_type_str = shift_def["type"]
                 try:
-                    shift_type = ShiftType(shift_type_str.upper()) if shift_type_str.upper() in ShiftType.__members__ else ShiftType.MIDDAY
+                    shift_type = FairnessShiftType(shift_type_str.upper()) if shift_type_str.upper() in FairnessShiftType.__members__ else FairnessShiftType.MIDDAY
                 except (ValueError, KeyError):
-                    shift_type = ShiftType.MIDDAY
+                    shift_type = FairnessShiftType.MIDDAY
 
                 start_parts = shift_def["start"].split(":")
                 end_parts = shift_def["end"].split(":")
@@ -506,7 +506,7 @@ class ConstraintScheduleSolver:
                     staff_last_shift[best_staff.staff_id] = (slot.shift_date, slot.end_time)
                     if slot.is_weekend:
                         staff_weekend_count[best_staff.staff_id] += 1
-                    if slot.shift_type == ShiftType.CLOSING:
+                    if slot.shift_type == FairnessShiftType.CLOSING:
                         staff_closing_week[best_staff.staff_id] += 1
                     if slot.is_desirable:
                         staff_desirable_count[best_staff.staff_id] += 1
