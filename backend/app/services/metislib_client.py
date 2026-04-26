@@ -46,6 +46,7 @@ class MetisLibClient:
         self._api_key = settings.metislib_api_key
         self._library_id = settings.metislib_library_id
         self._timeout = float(settings.metislib_timeout_seconds)
+        self._public_url = settings.metislib_public_url.rstrip('/')
         self._http_client: Optional[httpx.AsyncClient] = None
         self._redis_client: Optional[aioredis.Redis] = None
         # Shared circuit breaker for all metislib calls. Trips open after 5
@@ -208,7 +209,7 @@ class MetisLibClient:
             try:
                 cached = await redis.get(cache_key)
                 if cached:
-                    return json.loads(cached)
+                    return self._fix_cover_urls(json.loads(cached))
             except Exception:
                 logger.debug("MetisLib Redis cache read failed", exc_info=True)
 
@@ -226,7 +227,7 @@ class MetisLibClient:
             except Exception:
                 logger.debug("MetisLib Redis cache write failed", exc_info=True)
 
-        return data
+        return self._fix_cover_urls(data)
 
     async def _invalidate(self, *patterns: str):
         redis = await self._get_redis()
@@ -245,6 +246,17 @@ class MetisLibClient:
     def _hash_params(self, **kwargs) -> str:
         raw = json.dumps(kwargs, sort_keys=True, default=str)
         return hashlib.md5(raw.encode()).hexdigest()[:12]
+
+    def _fix_cover_urls(self, data):
+        """Prefix relative cover URLs with MetisLib public URL."""
+        if isinstance(data, dict):
+            if "cover_url" in data and data["cover_url"] and data["cover_url"].startswith("/"):
+                data["cover_url"] = self._public_url + data["cover_url"]
+            if "items" in data and isinstance(data["items"], list):
+                for item in data["items"]:
+                    if isinstance(item, dict) and "cover_url" in item and item["cover_url"] and item["cover_url"].startswith("/"):
+                        item["cover_url"] = self._public_url + item["cover_url"]
+        return data
 
     # ---- Catalog & Discovery ----
 
