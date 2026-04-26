@@ -18,7 +18,7 @@ from sqlalchemy.orm import joinedload, selectinload
 from ....core.database import get_db
 from ....models.legal_compliance import (
     ComplianceDashboardMetric, ComplianceAlert, RegulatoryChange,
-    PolicyEnforcementTracking, LegalAlertSeverity, AlertStatus, ChangeType,
+    PolicyEnforcementTracking, LegalAlertSeverity, AlertStatus, LegalChangeType,
     LegalDocument, LegalComplianceRequirement, DocumentReviewCycle,
     LegalDocumentStatus, ComplianceStatus, ReviewStatus
 )
@@ -265,7 +265,7 @@ async def resolve_alert(
 
 @router.get("/regulatory-changes")
 async def list_regulatory_changes(
-    change_type: Optional[ChangeType] = None,
+    change_type: Optional[LegalChangeType] = None,
     jurisdiction: Optional[str] = None,
     impact_level: Optional[str] = None,
     is_reviewed: Optional[bool] = None,
@@ -336,7 +336,7 @@ async def list_regulatory_changes(
 @router.post("/regulatory-changes")
 async def create_regulatory_change(
     title: str,
-    change_type: ChangeType,
+    change_type: LegalChangeType,
     description: str,
     announcement_date: date,
     jurisdiction: Optional[str] = None,

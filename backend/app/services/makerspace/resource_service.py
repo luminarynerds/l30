@@ -13,7 +13,7 @@ from sqlalchemy.orm import selectinload
 
 from ...models.makerspace import (
     MakerspaceResource, MakerspaceReservation,
-    ResourceType, ResourceStatus, ReservationStatus,
+    ResourceType, ResourceStatus, MakerspaceReservationStatus,
 )
 from .base_service import BaseMakerspaceService
 
@@ -124,9 +124,9 @@ class MakerspaceResourceService(BaseMakerspaceService[MakerspaceResource]):
             select(MakerspaceReservation)
             .where(MakerspaceReservation.resource_id == resource_id)
             .where(MakerspaceReservation.status.in_([
-                ReservationStatus.pending,
-                ReservationStatus.confirmed,
-                ReservationStatus.checked_in
+                MakerspaceReservationStatus.pending,
+                MakerspaceReservationStatus.confirmed,
+                MakerspaceReservationStatus.checked_in
             ]))
             .where(MakerspaceReservation.start_time < day_end)
             .where(MakerspaceReservation.end_time > day_start)

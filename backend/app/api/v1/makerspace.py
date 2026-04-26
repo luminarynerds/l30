@@ -21,9 +21,9 @@ from ...core.pagination_config import PaginationDefaults
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.makerspace import (
-    ResourceType, ResourceStatus, ReservationStatus, JobStatus,
-    CertificationStatus, PaymentStatus, WaitlistStatus, WorkshopStatus,
-    RegistrationStatus, MakerspaceWaitlist, MakerspaceWorkshop, WorkshopRegistration,
+    ResourceType, ResourceStatus, MakerspaceReservationStatus, JobStatus,
+    CertificationStatus, PaymentStatus, MakerspaceWaitlistStatus, WorkshopStatus,
+    MakerspaceRegistrationStatus, MakerspaceWaitlist, MakerspaceWorkshop, WorkshopRegistration,
     MakerspaceResource, MakerspaceCertificationType, MakerspaceCertification, ConsumableItem,
     MakerspaceJob
 )
@@ -302,7 +302,7 @@ async def submit_quiz(
 @limiter.limit("60/minute")
 async def get_my_reservations(
     request: Request,
-    status: ReservationStatus | None = Query(None),
+    status: MakerspaceReservationStatus | None = Query(None),
     start_date: date | None = Query(None),
     end_date: date | None = Query(None),
     page: int = Query(1, ge=1),
@@ -843,9 +843,9 @@ async def get_dynamic_availability(
         select(MakerspaceReservation)
         .where(MakerspaceReservation.resource_id == resource_id)
         .where(MakerspaceReservation.status.in_([
-            ReservationStatus.pending,
-            ReservationStatus.confirmed,
-            ReservationStatus.checked_in
+            MakerspaceReservationStatus.pending,
+            MakerspaceReservationStatus.confirmed,
+            MakerspaceReservationStatus.checked_in
         ]))
         .where(MakerspaceReservation.start_time >= start_dt)
         .where(MakerspaceReservation.end_time <= end_dt)
@@ -894,7 +894,7 @@ async def get_dynamic_availability(
         select(MakerspaceWaitlist)
         .where(MakerspaceWaitlist.resource_id == resource_id)
         .where(MakerspaceWaitlist.preferred_date == target_date)
-        .where(MakerspaceWaitlist.status == WaitlistStatus.waiting)
+        .where(MakerspaceWaitlist.status == MakerspaceWaitlistStatus.waiting)
     )
     waitlist_count = len(waitlist_result.scalars().all())
 
@@ -925,7 +925,7 @@ async def get_dynamic_availability(
 @limiter.limit("60/minute")
 async def get_my_waitlist_entries(
     request: Request,
-    status_filter: WaitlistStatus | None = Query(None, alias="status"),
+    status_filter: MakerspaceWaitlistStatus | None = Query(None, alias="status"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -979,7 +979,7 @@ async def join_waitlist(
         .where(MakerspaceWaitlist.user_id == current_user.id)
         .where(MakerspaceWaitlist.resource_id == waitlist_data.resource_id)
         .where(MakerspaceWaitlist.preferred_date == waitlist_data.preferred_date)
-        .where(MakerspaceWaitlist.status == WaitlistStatus.waiting)
+        .where(MakerspaceWaitlist.status == MakerspaceWaitlistStatus.waiting)
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
@@ -992,7 +992,7 @@ async def join_waitlist(
         select(func.count(MakerspaceWaitlist.id))
         .where(MakerspaceWaitlist.resource_id == waitlist_data.resource_id)
         .where(MakerspaceWaitlist.preferred_date == waitlist_data.preferred_date)
-        .where(MakerspaceWaitlist.status == WaitlistStatus.waiting)
+        .where(MakerspaceWaitlist.status == MakerspaceWaitlistStatus.waiting)
     )
     position = position_result.scalar() + 1
 
@@ -1009,7 +1009,7 @@ async def join_waitlist(
         contact_phone=waitlist_data.contact_phone,
         notes=waitlist_data.notes,
         position=position,
-        status=WaitlistStatus.waiting
+        status=MakerspaceWaitlistStatus.waiting
     )
     db.add(entry)
     await db.commit()
@@ -1046,7 +1046,7 @@ async def get_waitlist_position(
         select(func.count(MakerspaceWaitlist.id))
         .where(MakerspaceWaitlist.resource_id == entry.resource_id)
         .where(MakerspaceWaitlist.preferred_date == entry.preferred_date)
-        .where(MakerspaceWaitlist.status == WaitlistStatus.waiting)
+        .where(MakerspaceWaitlist.status == MakerspaceWaitlistStatus.waiting)
     )
     total = total_result.scalar()
 
@@ -1074,10 +1074,10 @@ async def leave_waitlist(
     if entry.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
-    if entry.status not in [WaitlistStatus.waiting, WaitlistStatus.notified]:
+    if entry.status not in [MakerspaceWaitlistStatus.waiting, MakerspaceWaitlistStatus.notified]:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot cancel this entry")
 
-    entry.status = WaitlistStatus.cancelled
+    entry.status = MakerspaceWaitlistStatus.cancelled
     await db.commit()
 
     logger.info(f"User {current_user.id} left waitlist entry {waitlist_id}")
@@ -1259,7 +1259,7 @@ async def register_for_workshop(
         select(WorkshopRegistration)
         .where(WorkshopRegistration.workshop_id == workshop_id)
         .where(WorkshopRegistration.user_id == current_user.id)
-        .where(WorkshopRegistration.status.notin_([RegistrationStatus.cancelled]))
+        .where(WorkshopRegistration.status.notin_([MakerspaceRegistrationStatus.cancelled]))
     )
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Already registered for this workshop")
@@ -1278,7 +1278,7 @@ async def register_for_workshop(
         waitlist_count_result = await db.execute(
             select(func.count(WorkshopRegistration.id))
             .where(WorkshopRegistration.workshop_id == workshop_id)
-            .where(WorkshopRegistration.status == RegistrationStatus.waitlisted)
+            .where(WorkshopRegistration.status == MakerspaceRegistrationStatus.waitlisted)
         )
         waitlist_position = waitlist_count_result.scalar() + 1
 
@@ -1286,7 +1286,7 @@ async def register_for_workshop(
     registration = WorkshopRegistration(
         workshop_id=workshop_id,
         user_id=current_user.id,
-        status=RegistrationStatus.waitlisted if is_waitlisted else RegistrationStatus.registered,
+        status=MakerspaceRegistrationStatus.waitlisted if is_waitlisted else MakerspaceRegistrationStatus.registered,
         waitlist_position=waitlist_position,
         contact_email=registration_data.contact_email or current_user.email,
         contact_phone=registration_data.contact_phone,
@@ -1352,7 +1352,7 @@ async def get_my_workshop_registrations(
             virtual_meeting_url=r.workshop.virtual_meeting_url if r.workshop else None,
             status=r.status,
             waitlist_position=r.waitlist_position,
-            is_waitlisted=r.status == RegistrationStatus.waitlisted,
+            is_waitlisted=r.status == MakerspaceRegistrationStatus.waitlisted,
             confirmation_sent=r.confirmation_sent_at is not None,
             reminder_sent=r.reminder_sent_at is not None
         )
@@ -1376,7 +1376,7 @@ async def cancel_workshop_registration(
         select(WorkshopRegistration)
         .where(WorkshopRegistration.workshop_id == workshop_id)
         .where(WorkshopRegistration.user_id == current_user.id)
-        .where(WorkshopRegistration.status.notin_([RegistrationStatus.cancelled]))
+        .where(WorkshopRegistration.status.notin_([MakerspaceRegistrationStatus.cancelled]))
     )
     registration = result.scalar_one_or_none()
 
@@ -1389,10 +1389,10 @@ async def cancel_workshop_registration(
     )
     workshop = workshop_result.scalar_one_or_none()
 
-    was_waitlisted = registration.status == RegistrationStatus.waitlisted
+    was_waitlisted = registration.status == MakerspaceRegistrationStatus.waitlisted
 
     # Update registration
-    registration.status = RegistrationStatus.cancelled
+    registration.status = MakerspaceRegistrationStatus.cancelled
     registration.cancelled_at = datetime.now(timezone.utc)
     registration.cancellation_reason = reason
 
@@ -1408,14 +1408,14 @@ async def cancel_workshop_registration(
                 waitlist_result = await db.execute(
                     select(WorkshopRegistration)
                     .where(WorkshopRegistration.workshop_id == workshop_id)
-                    .where(WorkshopRegistration.status == RegistrationStatus.waitlisted)
+                    .where(WorkshopRegistration.status == MakerspaceRegistrationStatus.waitlisted)
                     .order_by(WorkshopRegistration.waitlist_position)
                     .limit(1)
                 )
                 next_in_line = waitlist_result.scalar_one_or_none()
 
                 if next_in_line:
-                    next_in_line.status = RegistrationStatus.registered
+                    next_in_line.status = MakerspaceRegistrationStatus.registered
                     next_in_line.waitlist_position = None
                     workshop.current_participants += 1
                     workshop.waitlist_count -= 1

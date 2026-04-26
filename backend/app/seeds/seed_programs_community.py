@@ -16,7 +16,7 @@ import random
 
 from app.models.program import (
     Program, ProgramRegistration, ProgramAudience, LibraryProgramType,
-    ProgramStatus, RegistrationStatus
+    ProgramStatus, ProgramRegistrationStatus
 )
 from app.models.outreach import (
     OutreachPartner, OutreachVisit, OutreachDeposit,
@@ -184,9 +184,9 @@ async def seed_programs_and_registrations(session):
                 program_id=program.id,
                 patron_id=patron_id,
                 status=random.choice([
-                    RegistrationStatus.REGISTERED,
-                    RegistrationStatus.REGISTERED,
-                    RegistrationStatus.ATTENDED,
+                    ProgramRegistrationStatus.REGISTERED,
+                    ProgramRegistrationStatus.REGISTERED,
+                    ProgramRegistrationStatus.ATTENDED,
                 ]),
                 attended=random.random() < 0.4,
                 attended_at=datetime.now(timezone.utc) if random.random() < 0.4 else None,

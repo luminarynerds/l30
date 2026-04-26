@@ -21,7 +21,7 @@ from app.models.fair_scheduling import (
     StaffSchedulingProfile, StaffFatigueRecord, FatigueLevel,
 )
 from app.models.staff_schedule_fairness import (
-    StaffShift, ShiftType, ShiftStatus,
+    StaffShift, FairnessShiftType, ShiftStatus,
 )
 from app.models.shift_swap import (
     StaffPreferenceProfile, SwapperReliabilityScore,
@@ -123,7 +123,7 @@ class CalloutCoverageService:
             branch_id=request.branch_id,
             staff_id=covering_staff_id,
             shift_date=request.shift_date,
-            shift_type=ShiftType.MIDDAY,  # Will inherit from original
+            shift_type=FairnessShiftType.MIDDAY,  # Will inherit from original
             status=ShiftStatus.ASSIGNED,
             scheduled_start=request.shift_start,
             scheduled_end=request.shift_end,

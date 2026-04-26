@@ -17,7 +17,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models.literacy_resources import (
     LiteracyResource, LiteracyResourceRecommendation, LiteracyCollection,
-    LiteracyCollectionItem, ResourceType, AssessmentLevel
+    LiteracyCollectionItem, LiteracyResourceType, AssessmentLevel
 )
 from app.models.literacy_learner import LiteracyLearner
 

@@ -23,8 +23,8 @@ from ...core.pagination_config import PaginationDefaults
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
 from ...models.makerspace import (
-    ResourceType, ResourceStatus, ReservationStatus, JobStatus, JobPriority,
-    CertificationStatus, IncidentSeverity, MaintenanceType, MaintenanceStatus,
+    ResourceType, ResourceStatus, MakerspaceReservationStatus, JobStatus, JobPriority,
+    CertificationStatus, MakerspaceIncidentSeverity, MaintenanceType, MaintenanceStatus,
     PaymentStatus
 )
 from ...models.user import User
@@ -386,7 +386,7 @@ async def list_reservations(
     request: Request,
     user_id: int | None = Query(None),
     resource_id: int | None = Query(None),
-    status: ReservationStatus | None = Query(None),
+    status: MakerspaceReservationStatus | None = Query(None),
     start_date: date | None = Query(None),
     end_date: date | None = Query(None),
     page: int = Query(1, ge=1),
@@ -898,7 +898,7 @@ async def adjust_consumable_stock(
 async def list_incidents(
     request: Request,
     resource_id: int | None = Query(None),
-    severity: IncidentSeverity | None = Query(None),
+    severity: MakerspaceIncidentSeverity | None = Query(None),
     is_resolved: bool | None = Query(None),
     start_date: date | None = Query(None),
     end_date: date | None = Query(None),

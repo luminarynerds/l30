@@ -19,7 +19,7 @@ from app.models.catalog import CatalogItem, ItemStatus
 from app.models.inventory import ItemCopy, ItemCondition
 from app.models.outreach import (
     OutreachPartner, BulkCheckout, BulkCheckoutItem,
-    PartnerType, PartnerStatus, PartnershipTier, SchoolLevel,
+    PartnerType, OutreachPartnerStatus, PartnershipTier, SchoolLevel,
     BulkCheckoutStatus,
 )
 
@@ -34,7 +34,7 @@ class TestBulkCheckoutElementaryWorkflow:
         partner = OutreachPartner(
             name="Somewhere Up North Elementary",
             partner_type=PartnerType.SCHOOL.value,
-            status=PartnerStatus.ACTIVE.value,
+            status=OutreachPartnerStatus.ACTIVE.value,
             partnership_tier=PartnershipTier.SILVER.value,
             school_level=SchoolLevel.ELEMENTARY.value,
             school_district="Somewhere Up North School District",

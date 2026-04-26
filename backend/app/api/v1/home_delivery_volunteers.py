@@ -19,7 +19,7 @@ from sqlalchemy.orm import joinedload
 from ...core.database import get_db
 from ...models.home_delivery import (
     DeliveryVolunteer, HomeDeliveryEnrollment, VolunteerHourLog,
-    VolunteerSchedule, VolunteerStatus
+    VolunteerSchedule, DeliveryVolunteerStatus
 )
 from ...models.user import User
 from ...schemas.home_delivery import (
@@ -119,7 +119,7 @@ async def update_my_volunteer_profile(
 
 @router.get("", response_model=DeliveryVolunteerListResponse)
 async def list_volunteers(
-    status: Optional[VolunteerStatus] = Query(None),
+    status: Optional[DeliveryVolunteerStatus] = Query(None),
     search: Optional[str] = Query(None, description="Search by name or email"),
     available_on: Optional[date] = Query(None, description="Filter by availability on date"),
     limit: int = Query(50, ge=1, le=200),
@@ -275,7 +275,7 @@ async def update_volunteer_status(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer not found")
 
     # Handle approval
-    if data.status == VolunteerStatus.active and volunteer.status == VolunteerStatus.pending_approval:
+    if data.status == DeliveryVolunteerStatus.active and volunteer.status == DeliveryVolunteerStatus.pending_approval:
         try:
             # Update background check and training first if provided
             if data.background_check_completed is not None:

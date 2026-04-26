@@ -22,7 +22,7 @@ from sqlalchemy import and_, func
 from app.models.staff_schedule_fairness import (
     StaffShift, ShiftPreference, FairnessPolicy, PolicyException,
     ShiftConstraintViolation, ScheduleBalanceMetrics,
-    FairnessPolicyType, ViolationType, ShiftType, ShiftStatus, PreferenceType
+    FairnessPolicyType, ViolationType, FairnessShiftType, ShiftStatus, PreferenceType
 )
 from app.models.user import User
 from app.models.multi_branch import Branch
@@ -415,7 +415,7 @@ class StaffScheduleFairnessService:
                 StaffShift.branch_id == branch_id,
                 StaffShift.shift_date >= period_start,
                 StaffShift.shift_date < period_end,
-                StaffShift.shift_type == ShiftType.CLOSING,
+                StaffShift.shift_type == FairnessShiftType.CLOSING,
                 StaffShift.status != ShiftStatus.CANCELLED,
             )
         ).all()
@@ -429,7 +429,7 @@ class StaffScheduleFairnessService:
                     StaffShift.staff_id == staff_id,
                     StaffShift.branch_id == branch_id,
                     StaffShift.shift_date == next_day,
-                    StaffShift.shift_type == ShiftType.OPENING,
+                    StaffShift.shift_type == FairnessShiftType.OPENING,
                     StaffShift.status != ShiftStatus.CANCELLED,
                 )
             ).first()
@@ -732,10 +732,10 @@ class StaffScheduleFairnessService:
         overtime_hours = sum(s.scheduled_hours for s in shifts if s.is_overtime)
 
         # Count shift types
-        opening_count = sum(1 for s in shifts if s.shift_type == ShiftType.OPENING)
-        closing_count = sum(1 for s in shifts if s.shift_type == ShiftType.CLOSING)
-        midday_count = sum(1 for s in shifts if s.shift_type == ShiftType.MIDDAY)
-        evening_count = sum(1 for s in shifts if s.shift_type == ShiftType.EVENING)
+        opening_count = sum(1 for s in shifts if s.shift_type == FairnessShiftType.OPENING)
+        closing_count = sum(1 for s in shifts if s.shift_type == FairnessShiftType.CLOSING)
+        midday_count = sum(1 for s in shifts if s.shift_type == FairnessShiftType.MIDDAY)
+        evening_count = sum(1 for s in shifts if s.shift_type == FairnessShiftType.EVENING)
 
         weekend_count = sum(1 for s in shifts if s.is_weekend)
         holiday_count = sum(1 for s in shifts if s.is_holiday)
@@ -774,9 +774,9 @@ class StaffScheduleFairnessService:
         # Count clopening violations
         clopening_count = 0
         for i in range(len(shifts) - 1):
-            if shifts[i].shift_type == ShiftType.CLOSING:
+            if shifts[i].shift_type == FairnessShiftType.CLOSING:
                 if shifts[i + 1].shift_date - shifts[i].shift_date == timedelta(days=1):
-                    if shifts[i + 1].shift_type == ShiftType.OPENING:
+                    if shifts[i + 1].shift_type == FairnessShiftType.OPENING:
                         clopening_count += 1
 
         # Calculate fairness scores (0-100)

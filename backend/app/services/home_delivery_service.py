@@ -24,7 +24,7 @@ from ..models.home_delivery import (
     DeliveryItemStatus, DeliveryRoute, DeliveryStatus, DeliveryVolunteer,
     HomeDeliveryApplication, HomeDeliveryApplicationStatus, HomeDeliveryEnrollment,
     HomeDeliveryEnrollmentStatus, HomeDeliveryItemRequest, ReadingPreferenceProfile,
-    RouteStatus, VolunteerHourLog, VolunteerSchedule, VolunteerStatus
+    RouteStatus, VolunteerHourLog, VolunteerSchedule, DeliveryVolunteerStatus
 )
 from ..models.inventory import ItemCopy
 from ..models.user import User
@@ -279,7 +279,7 @@ class DeliveryVolunteerService:
 
         volunteer = DeliveryVolunteer(
             user_id=user_id,
-            status=VolunteerStatus.pending_approval,
+            status=DeliveryVolunteerStatus.pending_approval,
             **data
         )
         db.add(volunteer)
@@ -302,7 +302,7 @@ class DeliveryVolunteerService:
         if not volunteer:
             raise ValueError("Volunteer not found")
 
-        if volunteer.status != VolunteerStatus.pending_approval:
+        if volunteer.status != DeliveryVolunteerStatus.pending_approval:
             raise ValueError("Volunteer is not pending approval")
 
         if not volunteer.background_check_completed:
@@ -311,7 +311,7 @@ class DeliveryVolunteerService:
         if not volunteer.training_completed:
             raise ValueError("Training must be completed before approval")
 
-        volunteer.status = VolunteerStatus.active
+        volunteer.status = DeliveryVolunteerStatus.active
         volunteer.approved_at = datetime.now(timezone.utc)
         volunteer.approved_by_id = approved_by_id
 
@@ -382,7 +382,7 @@ class DeliveryVolunteerService:
         # Get active volunteers
         query = (
             select(DeliveryVolunteer)
-            .where(DeliveryVolunteer.status == VolunteerStatus.active)
+            .where(DeliveryVolunteer.status == DeliveryVolunteerStatus.active)
         )
 
         result = await db.execute(query)
@@ -954,7 +954,7 @@ class HomeDeliveryReportService:
         # Active volunteers
         active_volunteers = await db.execute(
             select(func.count(DeliveryVolunteer.id))
-            .where(DeliveryVolunteer.status == VolunteerStatus.active)
+            .where(DeliveryVolunteer.status == DeliveryVolunteerStatus.active)
         )
 
         # Deliveries this month

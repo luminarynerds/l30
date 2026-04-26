@@ -13,7 +13,7 @@ from .dependencies import get_current_user
 from ...models.computer import (
     Computer, ComputerReservation, ComputerSession, ComputerWaitlist,
     GuestPass, SessionExtensionRequest, ComputerUsageStats,
-    ComputerType, ComputerStatus, ReservationStatus, WaitlistStatus, ExtensionStatus
+    ComputerType, ComputerStatus, ComputerReservationStatus, ComputerWaitlistStatus, ExtensionStatus
 )
 from ...models.user import User, UserRole
 
@@ -261,7 +261,7 @@ async def cancel_reservation(
     if reservation.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Access denied")
 
-    reservation.status = ReservationStatus.cancelled
+    reservation.status = ComputerReservationStatus.cancelled
     reservation.cancelled_by = current_user.id
     reservation.cancellation_reason = reason or "User cancelled"
 
@@ -679,8 +679,8 @@ async def get_availability_slots(
         select(ComputerReservation).where(
             ComputerReservation.computer_id == computer_id,
             ComputerReservation.status.in_([
-                ReservationStatus.confirmed,
-                ReservationStatus.in_session,
+                ComputerReservationStatus.confirmed,
+                ComputerReservationStatus.in_session,
             ]),
             ComputerReservation.reserved_start_time < day_end,
             ComputerReservation.reserved_end_time > day_start,
@@ -728,13 +728,13 @@ async def delete_reservation(
     if reservation.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Access denied")
 
-    if reservation.status in (ReservationStatus.completed, ReservationStatus.cancelled):
+    if reservation.status in (ComputerReservationStatus.completed, ComputerReservationStatus.cancelled):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Reservation is already completed or cancelled"
         )
 
-    reservation.status = ReservationStatus.cancelled
+    reservation.status = ComputerReservationStatus.cancelled
     reservation.cancelled_by = current_user.id
     reservation.cancellation_reason = "Cancelled by patron"
     reservation.cancelled_at = datetime.now(timezone.utc)
@@ -762,14 +762,14 @@ async def check_in_reservation(
     if reservation.patron_id != current_user.id and not current_user.role in _STAFF_ROLES:
         raise HTTPException(status_code=403, detail="Access denied")
 
-    if reservation.status != ReservationStatus.confirmed:
+    if reservation.status != ComputerReservationStatus.confirmed:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot check in: reservation status is {reservation.status}"
         )
 
     now = datetime.now(timezone.utc)
-    reservation.status = ReservationStatus.in_session
+    reservation.status = ComputerReservationStatus.in_session
     reservation.checked_in_at = now
     reservation.actual_start_time = now
 

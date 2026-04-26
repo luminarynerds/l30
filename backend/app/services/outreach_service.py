@@ -23,7 +23,7 @@ from ..core.logging import get_logger
 from ..models.outreach import (
     OutreachPartner, OutreachVisit, OutreachDeposit, BulkCheckout,
     InstitutionalCard, InstitutionalCheckout, OutreachStatistics,
-    PartnerStatus, VisitStatus, BulkCheckoutStatus, DepositStatus,
+    OutreachPartnerStatus, VisitStatus, BulkCheckoutStatus, DepositStatus,
     InstitutionalCardStatus
 )
 from ..models.usage_statistics import ProgramStatistics
@@ -63,7 +63,7 @@ async def generate_monthly_outreach_statistics(
     total_partners = (await db.execute(total_partners_query)).scalar() or 0
 
     active_partners_query = select(func.count()).select_from(OutreachPartner).where(
-        OutreachPartner.status == PartnerStatus.ACTIVE.value
+        OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value
     )
     active_partners = (await db.execute(active_partners_query)).scalar() or 0
 

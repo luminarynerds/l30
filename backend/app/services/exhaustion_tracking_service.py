@@ -34,7 +34,7 @@ from app.models.fair_scheduling import (
     StaffFatigueRecord, FatigueLevel, StaffSchedulingProfile,
 )
 from app.models.staff_schedule_fairness import (
-    StaffShift, ShiftType, ShiftStatus,
+    StaffShift, FairnessShiftType, ShiftStatus,
 )
 
 logger = logging.getLogger(__name__)
@@ -83,7 +83,7 @@ class ExhaustionTrackingService:
         consecutive_days = self._count_consecutive_days(shifts_14d, check_date)
         hours_7d = self._sum_hours(shifts_14d, check_date - timedelta(days=7), check_date)
         hours_14d = self._sum_hours(shifts_14d, check_date - timedelta(days=14), check_date)
-        closing_7d = self._count_shift_type(shifts_14d, ShiftType.CLOSING, check_date - timedelta(days=7), check_date)
+        closing_7d = self._count_shift_type(shifts_14d, FairnessShiftType.CLOSING, check_date - timedelta(days=7), check_date)
         short_turnarounds = self._count_short_turnarounds(shifts_14d)
         overtime_30d = self._calculate_overtime(shifts_30d, staff_id)
         days_since_off = self._days_since_last_off(shifts_14d, check_date)
@@ -294,7 +294,7 @@ class ExhaustionTrackingService:
         )
 
     def _count_shift_type(
-        self, shifts: List[StaffShift], shift_type: ShiftType,
+        self, shifts: List[StaffShift], shift_type: FairnessShiftType,
         start: date, end: date
     ) -> int:
         """Count shifts of a given type in range."""

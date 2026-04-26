@@ -15,7 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from ...models.makerspace import (
     MakerspaceReservation, MakerspaceResource,
-    ResourceStatus, ReservationStatus,
+    ResourceStatus, MakerspaceReservationStatus,
 )
 from .base_service import BaseMakerspaceService
 
@@ -33,7 +33,7 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         *,
         user_id: int | None = None,
         resource_id: int | None = None,
-        status: ReservationStatus | None = None,
+        status: MakerspaceReservationStatus | None = None,
         start_date: date | None = None,
         end_date: date | None = None,
         page: int = 1,
@@ -139,9 +139,9 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
             select(MakerspaceReservation)
             .where(MakerspaceReservation.resource_id == resource_id)
             .where(MakerspaceReservation.status.in_([
-                ReservationStatus.pending,
-                ReservationStatus.confirmed,
-                ReservationStatus.checked_in
+                MakerspaceReservationStatus.pending,
+                MakerspaceReservationStatus.confirmed,
+                MakerspaceReservationStatus.checked_in
             ]))
             .where(MakerspaceReservation.start_time < end_time)
             .where(MakerspaceReservation.end_time > start_time)
@@ -163,7 +163,7 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
             project_description=project_description,
             notes=notes,
             estimated_cost=estimated_cost,
-            status=ReservationStatus.pending
+            status=MakerspaceReservationStatus.pending
         )
 
         db.add(reservation)
@@ -179,10 +179,10 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         notes: str | None = None
     ) -> MakerspaceReservation:
         """Approve a reservation."""
-        if reservation.status != ReservationStatus.pending:
+        if reservation.status != MakerspaceReservationStatus.pending:
             raise ValueError(f"Cannot approve reservation in {reservation.status} status")
 
-        reservation.status = ReservationStatus.confirmed
+        reservation.status = MakerspaceReservationStatus.confirmed
         reservation.approved_by_id = approved_by_id
         reservation.approved_at = datetime.now(timezone.utc)
         if notes:
@@ -199,10 +199,10 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         notes: str | None = None
     ) -> MakerspaceReservation:
         """Check in a patron for their reservation."""
-        if reservation.status not in [ReservationStatus.pending, ReservationStatus.confirmed]:
+        if reservation.status not in [MakerspaceReservationStatus.pending, MakerspaceReservationStatus.confirmed]:
             raise ValueError(f"Cannot check in reservation in {reservation.status} status")
 
-        reservation.status = ReservationStatus.checked_in
+        reservation.status = MakerspaceReservationStatus.checked_in
         reservation.checked_in_at = datetime.now(timezone.utc)
         if notes:
             reservation.notes = (reservation.notes or "") + f"\nCheck-in: {notes}"
@@ -227,10 +227,10 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         from .resource_service import MakerspaceResourceService
         from .consumable_service import ConsumableService
 
-        if reservation.status != ReservationStatus.checked_in:
+        if reservation.status != MakerspaceReservationStatus.checked_in:
             raise ValueError(f"Cannot check out reservation in {reservation.status} status")
 
-        reservation.status = ReservationStatus.completed
+        reservation.status = MakerspaceReservationStatus.completed
         reservation.checked_out_at = datetime.now(timezone.utc)
         if notes:
             reservation.notes = (reservation.notes or "") + f"\nCheck-out: {notes}"
@@ -280,13 +280,13 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
     ) -> MakerspaceReservation:
         """Cancel a reservation."""
         if reservation.status in [
-            ReservationStatus.completed,
-            ReservationStatus.cancelled,
-            ReservationStatus.no_show
+            MakerspaceReservationStatus.completed,
+            MakerspaceReservationStatus.cancelled,
+            MakerspaceReservationStatus.no_show
         ]:
             raise ValueError(f"Cannot cancel reservation in {reservation.status} status")
 
-        reservation.status = ReservationStatus.cancelled
+        reservation.status = MakerspaceReservationStatus.cancelled
         reservation.cancelled_at = datetime.now(timezone.utc)
         reservation.cancelled_by_id = cancelled_by_id
         reservation.cancellation_reason = reason
@@ -305,10 +305,10 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         reservation: MakerspaceReservation
     ) -> MakerspaceReservation:
         """Mark a reservation as no-show."""
-        if reservation.status not in [ReservationStatus.pending, ReservationStatus.confirmed]:
+        if reservation.status not in [MakerspaceReservationStatus.pending, MakerspaceReservationStatus.confirmed]:
             raise ValueError(f"Cannot mark as no-show: reservation is in {reservation.status} status")
 
-        reservation.status = ReservationStatus.no_show
+        reservation.status = MakerspaceReservationStatus.no_show
         await db.commit()
         await db.refresh(reservation)
         return reservation
