@@ -24,7 +24,7 @@ from ....core.logging import get_logger
 from ....models.outreach import (
     OutreachPartner, OutreachPartnerContact, OutreachDeposit,
     OutreachVisit, InstitutionalCard, BulkCheckout, BulkCheckoutItem,
-    OutreachStatistics, PartnerStatus, VisitStatus, BulkCheckoutStatus,
+    OutreachStatistics, OutreachPartnerStatus, VisitStatus, BulkCheckoutStatus,
     DepositStatus, InstitutionalCardStatus
 )
 from ....models.user import User
@@ -48,7 +48,7 @@ router = APIRouter(prefix="/staff/outreach", tags=["staff-outreach"])
 @router.post("/partners/bulk-status-update")
 async def bulk_update_partner_status(
     partner_ids: list[int],
-    new_status: PartnerStatus,
+    new_status: OutreachPartnerStatus,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_admin)
 ):
@@ -189,7 +189,7 @@ async def bulk_forfeit_deposits(
 
 @router.get("/export/partners")
 async def export_partners_csv(
-    status: Optional[PartnerStatus] = None,
+    status: Optional[OutreachPartnerStatus] = None,
     partner_type: Optional[str] = None,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff)
@@ -828,7 +828,7 @@ async def get_partner_engagement_audit(
 
     # Get all active partners
     partners_query = select(OutreachPartner).where(
-        OutreachPartner.status == PartnerStatus.ACTIVE.value
+        OutreachPartner.status == OutreachPartnerStatus.ACTIVE.value
     )
     partners_result = await db.execute(partners_query)
     partners = partners_result.scalars().all()
