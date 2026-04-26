@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.embeddings import (
     TextEmbedding, EmbeddingMetadata, SemanticSearchCache,
-    EntityType, EmbeddingStatus, EMBEDDING_DIM,
+    EmbeddingEntityType, EmbeddingStatus, EMBEDDING_DIM,
 )
 from ..models.catalog import CatalogItem
 from ..models.gutenberg import GutenbergBook
