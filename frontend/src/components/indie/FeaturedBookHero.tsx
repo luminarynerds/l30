@@ -108,7 +108,7 @@ export default function FeaturedBookHero({
           {/* Title */}
           <h2 className="max-w-2xl text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream md:text-3xl">
             <Link
-              to={`/indie/book/${book.slug}`}
+              to={`/indie/book/${book.slug || generateSlug(book.title, book.id)}`}
               className="hover:text-lsc-orange transition-colors"
             >
               {book.title}
@@ -151,7 +151,7 @@ export default function FeaturedBookHero({
             {/* Borrow / Unavailable CTA */}
             {isAvailable ? (
               <Link
-                to={`/indie/book/${book.slug}`}
+                to={`/indie/book/${book.slug || generateSlug(book.title, book.id)}`}
                 aria-label={`Borrow ${book.title}`}
                 className="inline-flex items-center gap-2 rounded-xl bg-lsc-orange px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
               >
