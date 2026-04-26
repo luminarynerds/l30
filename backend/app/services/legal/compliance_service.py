@@ -615,7 +615,7 @@ async def check_form_links(
     form_id: int
 ) -> list[LegalFormLinkCheck]:
     """Check all links for a form and record results."""
-    import httpx
+    import aiohttp
     from .document_service import get_form_by_id
 
     form = await get_form_by_id(db, form_id)
@@ -631,7 +631,7 @@ async def check_form_links(
         links_to_check.append(("example_url", form.example_url))
 
     results = []
-    async with httpx.AsyncClient() as session:
+    async with aiohttp.ClientSession() as session:
         for link_type, url in links_to_check:
             try:
                 async with session.head(url, timeout=10) as response:
@@ -639,8 +639,8 @@ async def check_form_links(
                         form_id=form_id,
                         link_type=link_type,
                         url=url,
-                        is_valid=response.status_code < 400,
-                        http_status=response.status_code
+                        is_valid=response.status < 400,
+                        http_status=response.status
                     )
             except Exception as e:
                 check = LegalFormLinkCheck(
