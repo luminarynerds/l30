@@ -6,7 +6,7 @@ import { getAccessToken } from '@/utils/tokenStore'
 // Types
 // ---------------------------------------------------------------------------
 
-export type ReportType = 'circulation' | 'financial' | 'patron_activity' | 'collection' | 'compliance'
+export type ReportType = 'circulation' | 'financial' | 'patron_activity' | 'collection' | 'compliance' | 'community_outcomes'
 export type OutputFormat = 'json' | 'csv' | 'excel' | 'pdf'
 
 export interface ReportTypesResponse {

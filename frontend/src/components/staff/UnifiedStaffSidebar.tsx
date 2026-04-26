@@ -11,7 +11,7 @@ import {
   Scale, Leaf, BookMarked, Handshake, Award, Building2,
   UserCog, Megaphone,
   ScanLine, AlertTriangle, CloudOff, LifeBuoy, FileCheck, Gavel,
-  FolderInput, RefreshCw, Newspaper,
+  FolderInput, RefreshCw, Newspaper, TrendingUp,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
@@ -225,6 +225,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Usage Stats', path: '/staff/usage-statistics', icon: Activity },
       { label: 'Attendance', path: '/staff/attendance', icon: ClipboardCheck, featureFlag: 'events_enabled' },
       { label: 'School Impact', path: '/staff/admin/school-impact', icon: GraduationCap },
+      { label: 'Community Outcomes', path: '/staff/admin/community-outcomes', icon: TrendingUp, featureFlag: 'community_outcomes_enabled' },
     ],
   },
   {
