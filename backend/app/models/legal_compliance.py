@@ -202,7 +202,7 @@ class LegalDocument(Base):
 
     # Status
     status = Column(
-        SQLEnum(DocumentStatus, name="documentstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        SQLEnum(DocumentStatus, name="legaldocumentstatus", create_type=False, values_callable=lambda x: [e.value for e in x]),
         default=DocumentStatus.draft,
         nullable=False,
         index=True
