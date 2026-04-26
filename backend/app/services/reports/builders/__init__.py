@@ -5,6 +5,7 @@ from .collection import CollectionReportBuilder
 from .compliance import ComplianceReportBuilder
 from .financial import FinancialReportBuilder
 from .patron_activity import PatronActivityReportBuilder
+from .community_outcomes import CommunityOutcomesReportBuilder
 
 __all__ = [
     "CirculationReportBuilder",
@@ -12,4 +13,5 @@ __all__ = [
     "ComplianceReportBuilder",
     "FinancialReportBuilder",
     "PatronActivityReportBuilder",
+    "CommunityOutcomesReportBuilder",
 ]

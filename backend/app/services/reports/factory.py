@@ -44,6 +44,7 @@ from .builders import (
     ComplianceReportBuilder,
     FinancialReportBuilder,
     PatronActivityReportBuilder,
+    CommunityOutcomesReportBuilder,
 )
 
 logger = logging.getLogger(__name__)
@@ -60,6 +61,7 @@ class ReportType(str, Enum):
     PATRON_ACTIVITY = "patron_activity"
     COLLECTION = "collection"
     COMPLIANCE = "compliance"
+    COMMUNITY_OUTCOMES = "community_outcomes"
 
 
 _BUILDER_REGISTRY: Dict[ReportType, Type[ReportBuilder]] = {
@@ -68,6 +70,7 @@ _BUILDER_REGISTRY: Dict[ReportType, Type[ReportBuilder]] = {
     ReportType.PATRON_ACTIVITY: PatronActivityReportBuilder,
     ReportType.COLLECTION: CollectionReportBuilder,
     ReportType.COMPLIANCE: ComplianceReportBuilder,
+    ReportType.COMMUNITY_OUTCOMES: CommunityOutcomesReportBuilder,
 }
 
 
@@ -81,6 +84,7 @@ DEFAULT_CACHE_TTL: Dict[ReportType, int] = {
     ReportType.PATRON_ACTIVITY: 600,   # 10 min - moderate volatility
     ReportType.COLLECTION: 900,        # 15 min - changes infrequently
     ReportType.COMPLIANCE: 14400,      # 4 hr   - annual data
+    ReportType.COMMUNITY_OUTCOMES: 600,   # 10 min - community metrics
 }
 
 
