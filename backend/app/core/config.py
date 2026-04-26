@@ -227,6 +227,7 @@ class Settings(BaseSettings):
     metislib_api_key: str = Field(default="", alias="METISLIB_API_KEY")
     metislib_library_id: str = Field(default="", alias="METISLIB_LIBRARY_ID")
     metislib_timeout_seconds: int = Field(default=10, alias="METISLIB_TIMEOUT_SECONDS")
+    metislib_public_url: str = Field(default="https://metislib.org", alias="METISLIB_PUBLIC_URL")
 
     # Watermark / Social DRM
     watermark_enabled: bool = Field(default=False, alias="WATERMARK_ENABLED")
