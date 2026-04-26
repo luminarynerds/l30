@@ -194,3 +194,7 @@ require_serials_enabled = _make_feature_guard(
 require_parent_onboarding_enabled = _make_feature_guard(
     "parent_onboarding_enabled", "Parent onboarding"
 )
+
+require_community_outcomes_enabled = _make_feature_guard(
+    "community_outcomes_enabled", "Community outcomes reporting"
+)
