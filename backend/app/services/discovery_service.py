@@ -16,11 +16,7 @@ Performance:
 
 import hashlib
 import json
-try:
-    import numpy as np
-    HAS_NUMPY = True
-except ImportError:
-    HAS_NUMPY = False
+import logging
 import time
 import numpy as np
 from datetime import datetime, timezone
@@ -169,8 +165,6 @@ class DiscoveryService:
         if not popular_vectors:
             return {"processed": 0, "errors": 0, "message": "No valid popular embeddings"}
 
-        if not HAS_NUMPY:
-            return {"processed": 0, "errors": 0, "message": "Numpy not installed, skipping calculation"}
         pop_matrix = np.array(popular_vectors)
         pop_norms = np.linalg.norm(pop_matrix, axis=1, keepdims=True)
         pop_matrix_normalized = pop_matrix / np.maximum(pop_norms, 1e-10)
@@ -547,8 +541,6 @@ class DiscoveryService:
             return None
 
         # Compute centroid
-        if not HAS_NUMPY:
-            return None
         vectors = np.array([list(e) for e in embeddings])
         centroid = np.mean(vectors, axis=0).tolist()
 
