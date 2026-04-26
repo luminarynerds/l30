@@ -19,6 +19,7 @@ from .digital_access import (
 )
 from .overflow_purchase import OverflowPurchase, OverflowPurchaseStatus
 from .collectible_card import CollectibleCard, CardEdition
+from .indie_ebook_borrow import IndieEbook, IndieEbookBorrow, IndieEbookWaitlist, BorrowStatus
 from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from .community_resource import CommunityResourceLink
 from .z3950_source import Z3950Source
