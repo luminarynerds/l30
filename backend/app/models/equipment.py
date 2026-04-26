@@ -73,7 +73,7 @@ class EquipmentCondition(str, enum.Enum):
     NON_FUNCTIONAL = "non_functional"
 
 
-class MaintenanceType(str, enum.Enum):
+class EquipmentMaintenanceType(str, enum.Enum):
     """Types of maintenance performed on equipment."""
     ROUTINE_CHECK = "routine_check"
     CLEANING = "cleaning"
@@ -88,7 +88,7 @@ class MaintenanceType(str, enum.Enum):
     OTHER = "other"
 
 
-class MaintenanceStatus(str, enum.Enum):
+class EquipmentMaintenanceStatus(str, enum.Enum):
     """Status of maintenance records."""
     SCHEDULED = "scheduled"
     IN_PROGRESS = "in_progress"
@@ -104,7 +104,7 @@ class AgreementStatus(str, enum.Enum):
     REVOKED = "revoked"
 
 
-class ReservationStatus(str, enum.Enum):
+class EquipmentReservationStatus(str, enum.Enum):
     """Status of equipment reservations."""
     PENDING = "pending"
     CONFIRMED = "confirmed"
@@ -417,7 +417,7 @@ class EquipmentMaintenance(Base):
     # Status
     status = Column(
         String(50),
-        default=MaintenanceStatus.SCHEDULED,
+        default=EquipmentMaintenanceStatus.SCHEDULED,
         nullable=False,
     )
 
@@ -497,7 +497,7 @@ class EquipmentReservation(Base):
     # Status
     status = Column(
         String(50),
-        default=ReservationStatus.PENDING,
+        default=EquipmentReservationStatus.PENDING,
         nullable=False,
     )
 

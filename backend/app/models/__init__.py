@@ -7,7 +7,7 @@ from .user import User, UserRole, RefreshToken
 from .oauth_account import OAuthAccount
 from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .event import Event
-from .event_registration import EventRegistration, RegistrationStatus
+from .event_registration import EventRegistration, EventRegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
 from .review_response import EventReviewResponse
 from .ebook_access_card import (
@@ -39,8 +39,8 @@ from .database_subscription import DatabaseSubscription
 from .edi import VendorEDIProfile
 from .equipment import (
     Equipment, EquipmentType, EquipmentStatus, EquipmentCondition, EquipmentCheckout,
-    EquipmentAgreement, AgreementStatus, EquipmentMaintenance, MaintenanceType,
-    MaintenanceStatus, EquipmentReservation, ReservationStatus, EquipmentConditionLog,
+    EquipmentAgreement, AgreementStatus, EquipmentMaintenance, EquipmentMaintenanceType,
+    EquipmentMaintenanceStatus, EquipmentReservation, EquipmentReservationStatus, EquipmentConditionLog,
     EquipmentAlert
 )
 from .patron_account import (
@@ -53,7 +53,7 @@ from .ebook_checkout_log import EbookCheckoutLog
 from .ebook_curation import EbookFeatured, EbookCollection, EbookCollectionItem, CollectionStatus
 from .weeding import WeedingCandidate, WeedingRule
 from .lifecycle import ItemLifecycleEvent
-from .program import Program, ProgramRegistration, ProgramType, ProgramAudience, ProgramStatus, RegistrationStatus
+from .program import Program, ProgramRegistration, ProgramType, ProgramAudience, ProgramStatus, ProgramRegistrationStatus
 from .multi_branch import Branch, BranchType, BranchStatus
 from .outreach import (
     OutreachPartner, OutreachPartnerContact, OutreachDeposit, DepositApplication,
@@ -296,7 +296,7 @@ from .storytime import (
     CommunicationTemplate,
     RepeatAttendeeStatus,
     SubLeaderStatus,
-    ResourceType,
+    StorytimeResourceType,
 )
 from .user import (
     PasswordHistory,
@@ -343,7 +343,7 @@ from .learning import (
     Skill, UserSkill, RoleRequiredSkill, SkillAssessmentQuestion,
     ExternalResource, ExternalResourceEnrollment, CourseFeedback,
     # Enums
-    AccessLevel, LessonType, ProgressStatus, FocusMode, Difficulty, ResourceType,
+    AccessLevel, LessonType, ProgressStatus, FocusMode, Difficulty, LearningResourceType,
     SkillCategory, FeedbackType, FeedbackStatus
 )
 from .learning_path import (
@@ -385,7 +385,7 @@ from .learning_platform_enhanced import (
     # Phase 5: Analytics & Reporting
     PlatformMetric, CourseAnalytics, UserLearningReport, EngagementEvent,
     # Enums
-    MilestoneType, ObjectiveStatus, CheckpointType, AssessmentType, QuestionType,
+    LearningMilestoneType, ObjectiveStatus, CheckpointType, AssessmentType, QuestionType,
     BadgeType, BadgeRarity, RecommendationType, RecommendationSource, InterestLevel,
     MetricType, AnalyticsPeriod, EventType
 )
@@ -406,7 +406,7 @@ from .strategic import (
     ExecutiveDashboard, DashboardWidget, ExecutiveReport, ReportSchedule,
     # Enums
     PlanStatus, GoalStatus, InitiativeStatus, RiskLevel, RiskStatus,
-    KPIFrequency, AlertSeverity, BudgetStatus, TransactionType, ReportFrequency
+    KPIFrequency, StrategicAlertSeverity, BudgetStatus, BudgetTransactionType, ReportFrequency
 )
 from .print import (
     # Models
@@ -545,7 +545,7 @@ from .program_planning import (
     TemplateCategory,
     BudgetItemCategory,
     SupplyItemStatus,
-    BookingStatus,
+    VenueBookingStatus,
     MarketingMilestoneType,
     VolunteerAssignmentStatus,
     EvaluationRating,
@@ -645,7 +645,7 @@ from .link_health import (
 )
 from .monitoring import (
     PrivacyAlert, ModerationAlert, AlertThreshold, SystemHealth,
-    AlertSeverity as MonitoringAlertSeverity, PrivacyChangeType,
+    MonitoringAlertSeverity, PrivacyChangeType,
 )
 from .signage_advanced import (
     SignageWeatherTrigger, SignageWeatherData, SignageOccupancySensor,
@@ -692,7 +692,7 @@ from .reading_goal import ReadingGoal as ReadingGoalModel  # DB model for yearly
 from .generated_content import ContentType, GeneratedContent
 from .collection_alert import (
     CollectionAlert, AlertType,
-    AlertSeverity as CollectionAlertSeverity,
+    CollectionAlertSeverity,
     AlertStatus as CollectionAlertStatus,
 )
 from .cohort import (
@@ -942,7 +942,7 @@ from .literacy_matching import (
     LiteracySessionLog, LiteracySessionNotes,
     MatchStatus as LiteracyMatchStatus,
     MatchReason,
-    SessionStatus as LiteracySessionStatus,
+    LiteracySessionStatus,
     AttendanceStatus as LiteracyAttendanceStatus,
 )
 from .literacy_outcomes import (
@@ -953,7 +953,7 @@ from .literacy_outcomes import (
 from .literacy_resources import (
     LiteracyResource, LiteracyResourceRecommendation,
     LiteracyCollection, LiteracyCollectionItem,
-    ResourceType as LiteracyResourceType,
+    LiteracyResourceType,
     ResourceFormat, AssessmentLevel, ResourceTheme,
 )
 from .literacy_confidentiality import (
@@ -1004,7 +1004,7 @@ __all__ = [
     # Catalog
     'CatalogItem', 'ItemType', 'ItemStatus', 'CatalogingStatus',
     # Events
-    'Event', 'EventRegistration', 'RegistrationStatus', 'EventReview', 'ReviewModerationStatus', 'EventReviewResponse',
+    'Event', 'EventRegistration', 'EventRegistrationStatus', 'EventReview', 'ReviewModerationStatus', 'EventReviewResponse',
     # Circulation
     'Checkout', 'Hold', 'CheckoutStatus', 'HoldStatus',
     # Fines
@@ -1028,8 +1028,8 @@ __all__ = [
     # Equipment
     'Equipment', 'EquipmentType', 'EquipmentStatus', 'EquipmentCondition',
     'EquipmentCheckout', 'EquipmentAgreement', 'AgreementStatus',
-    'EquipmentMaintenance', 'MaintenanceType', 'MaintenanceStatus',
-    'EquipmentReservation', 'ReservationStatus', 'EquipmentConditionLog',
+    'EquipmentMaintenance', 'EquipmentMaintenanceType', 'EquipmentMaintenanceStatus',
+    'EquipmentReservation', 'EquipmentReservationStatus', 'EquipmentConditionLog',
     'EquipmentAlert',
     # Patron Account & Billing
     'PatronAccount', 'PatronTransaction',
@@ -1060,7 +1060,7 @@ __all__ = [
     # Lifecycle
     'ItemLifecycleEvent',
     # Programs
-    'Program', 'ProgramRegistration', 'ProgramType', 'ProgramAudience', 'ProgramStatus', 'RegistrationStatus',
+    'Program', 'ProgramRegistration', 'ProgramType', 'ProgramAudience', 'ProgramStatus', 'ProgramRegistrationStatus',
     # Multi-Branch
     'Branch', 'BranchType', 'BranchStatus',
     # Outreach
@@ -1110,7 +1110,7 @@ __all__ = [
     'CommunicationTemplate',
     'RepeatAttendeeStatus',
     'SubLeaderStatus',
-    'ResourceType',
+    'StorytimeResourceType',
     # Manga Cataloging
     'MangaCatalogingTemplate', 'MangaVolumeRecord',
     # AI Configuration
@@ -1291,7 +1291,7 @@ __all__ = [
     # Learning Center - Courses
     'Course', 'Module', 'Lesson', 'LessonResource', 'LessonVariant', 'QuizQuestion',
     'Enrollment', 'LessonProgress', 'UserPreferences', 'Certificate', 'QuizAttempt',
-    'AccessLevel', 'LessonType', 'ProgressStatus', 'FocusMode', 'Difficulty', 'ResourceType',
+    'AccessLevel', 'LessonType', 'ProgressStatus', 'FocusMode', 'Difficulty', 'LearningResourceType',
     # Learning Center - Skills
     'Skill', 'UserSkill', 'RoleRequiredSkill', 'SkillAssessmentQuestion',
     'SkillCategory',
@@ -1311,7 +1311,7 @@ __all__ = [
     # Learning Platform Enhanced - Phase 5
     'PlatformMetric', 'CourseAnalytics', 'UserLearningReport', 'EngagementEvent',
     # Learning Platform Enhanced - Enums
-    'MilestoneType', 'ObjectiveStatus', 'CheckpointType', 'AssessmentType', 'QuestionType',
+    'LearningMilestoneType', 'ObjectiveStatus', 'CheckpointType', 'AssessmentType', 'QuestionType',
     'BadgeType', 'BadgeRarity', 'RecommendationType', 'RecommendationSource', 'InterestLevel',
     'MetricType', 'AnalyticsPeriod', 'EventType',
     # Strategic Leadership - Core
@@ -1330,7 +1330,7 @@ __all__ = [
     'ExecutiveDashboard', 'DashboardWidget', 'ExecutiveReport', 'ReportSchedule',
     # Strategic Leadership - Enums
     'PlanStatus', 'GoalStatus', 'InitiativeStatus', 'RiskLevel', 'RiskStatus',
-    'KPIFrequency', 'AlertSeverity', 'BudgetStatus', 'TransactionType', 'ReportFrequency',
+    'KPIFrequency', 'StrategicAlertSeverity', 'BudgetStatus', 'BudgetTransactionType', 'ReportFrequency',
     # Legal Compliance
     'LegalDocument', 'DocumentVersion', 'LegalComplianceRequirement',
     'ComplianceDocumentLink', 'ComplianceChecklistItem', 'DocumentReviewCycle',
@@ -1415,7 +1415,7 @@ __all__ = [
     'ProgramSupplyItem', 'ProgramRoomBooking', 'ProgramEquipmentBooking',
     'ProgramMarketingMilestone', 'ProgramVolunteerAssignment',
     'ProgramEvaluation', 'TemplateCategory', 'BudgetItemCategory',
-    'SupplyItemStatus', 'BookingStatus', 'MarketingMilestoneType',
+    'SupplyItemStatus', 'VenueBookingStatus', 'MarketingMilestoneType',
     'VolunteerAssignmentStatus', 'EvaluationRating',
     # Ban Tracker & Advocacy Hub
     'BanReport', 'BanAlertNotification', 'AdvocacyLetterTemplate', 'BanType', 'BanSource',

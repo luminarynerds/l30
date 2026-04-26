@@ -22,7 +22,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class ResourceType(str, Enum):
+class LiteracyResourceType(str, Enum):
     """Type of literacy resource"""
     BOOK = "book"
     AUDIOBOOK = "audiobook"

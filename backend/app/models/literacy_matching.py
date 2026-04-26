@@ -43,7 +43,7 @@ class MatchReason(str, Enum):
     PERSONALITY_FIT = "personality_fit"
 
 
-class SessionStatus(str, Enum):
+class LiteracySessionStatus(str, Enum):
     """Status of scheduled tutoring sessions"""
     SCHEDULED = "scheduled"
     CONFIRMED = "confirmed"
@@ -141,7 +141,7 @@ class LiteracySessionSchedule(Base, TimestampMixin):
     duration_minutes = Column(Integer, nullable=False)  # e.g., 60 for 1 hour
     status = Column(
         String(50),
-        default=SessionStatus.SCHEDULED,
+        default=LiteracySessionStatus.SCHEDULED,
         nullable=False,
         index=True
     )

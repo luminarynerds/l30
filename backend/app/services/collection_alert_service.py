@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.inventory import ItemCopy, ItemCondition
-from ..models.collection_alert import CollectionAlert, AlertType, AlertStatus, AlertSeverity
+from ..models.collection_alert import CollectionAlert, AlertType, AlertStatus, CollectionAlertSeverity
 
 
 async def get_available_copy_count(
@@ -114,7 +114,7 @@ async def check_last_copy_alert(
             alert = CollectionAlert(
                 catalog_item_id=catalog_item_id,
                 alert_type=AlertType.LAST_COPY_CHECKOUT,
-                severity=AlertSeverity.CRITICAL,
+                severity=CollectionAlertSeverity.CRITICAL,
                 context_data=json.dumps(context)
             )
             db.add(alert)
@@ -153,7 +153,7 @@ async def check_high_demand_hold_alert(
             alert = CollectionAlert(
                 catalog_item_id=catalog_item_id,
                 alert_type=AlertType.HIGH_DEMAND_HOLD,
-                severity=AlertSeverity.WARNING,
+                severity=CollectionAlertSeverity.WARNING,
                 context_data=json.dumps(context)
             )
             db.add(alert)
@@ -194,7 +194,7 @@ async def check_long_hold_queue_alert(
             alert = CollectionAlert(
                 catalog_item_id=catalog_item_id,
                 alert_type=AlertType.LONG_HOLD_QUEUE,
-                severity=AlertSeverity.WARNING,
+                severity=CollectionAlertSeverity.WARNING,
                 context_data=json.dumps(context)
             )
             db.add(alert)
@@ -238,7 +238,7 @@ async def check_low_inventory_alerts(
             alert = CollectionAlert(
                 catalog_item_id=catalog_item_id,
                 alert_type=AlertType.LOW_INVENTORY,
-                severity=AlertSeverity.WARNING,
+                severity=CollectionAlertSeverity.WARNING,
                 context_data=json.dumps(context)
             )
             db.add(alert)
@@ -265,7 +265,7 @@ async def check_low_inventory_alerts(
             alert = CollectionAlert(
                 catalog_item_id=catalog_item_id,
                 alert_type=AlertType.LOW_INVENTORY,
-                severity=AlertSeverity.CRITICAL,
+                severity=CollectionAlertSeverity.CRITICAL,
                 location=location,
                 context_data=json.dumps(context)
             )
@@ -312,7 +312,7 @@ async def check_non_circulating_alert(
             alert = CollectionAlert(
                 catalog_item_id=catalog_item_id,
                 alert_type=AlertType.NON_CIRCULATING,
-                severity=AlertSeverity.INFO,
+                severity=CollectionAlertSeverity.INFO,
                 context_data=json.dumps(context)
             )
             db.add(alert)

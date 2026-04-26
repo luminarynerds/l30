@@ -26,10 +26,10 @@ class AlertNotificationService(BaseNotificationService):
 
     async def notify_privacy_alert(self, alert, db: AsyncSession) -> bool:
         """Send notification for a privacy alert."""
-        from ...models.monitoring import AlertSeverity
+        from ...models.monitoring import MonitoringAlertSeverity
 
         try:
-            if alert.severity not in (AlertSeverity.HIGH, AlertSeverity.CRITICAL):
+            if alert.severity not in (MonitoringAlertSeverity.HIGH, MonitoringAlertSeverity.CRITICAL):
                 return False
 
             admins = await self._get_admin_users(db)
@@ -70,10 +70,10 @@ class AlertNotificationService(BaseNotificationService):
 
     async def notify_moderation_alert(self, alert, db: AsyncSession) -> bool:
         """Send notification for a moderation alert."""
-        from ...models.monitoring import AlertSeverity
+        from ...models.monitoring import MonitoringAlertSeverity
 
         try:
-            if alert.severity not in (AlertSeverity.HIGH, AlertSeverity.CRITICAL):
+            if alert.severity not in (MonitoringAlertSeverity.HIGH, MonitoringAlertSeverity.CRITICAL):
                 return False
 
             admins = await self._get_admin_users(db)
@@ -113,7 +113,7 @@ class AlertNotificationService(BaseNotificationService):
 
     async def send_daily_digest(self, db: AsyncSession) -> bool:
         """Send daily digest of all alerts to admins."""
-        from ...models.monitoring import AlertSeverity, ModerationAlert, PrivacyAlert
+        from ...models.monitoring import MonitoringAlertSeverity, ModerationAlert, PrivacyAlert
 
         try:
             one_day_ago = datetime.now(timezone.utc) - timedelta(hours=24)
@@ -223,7 +223,7 @@ Alert ID: {alert.id}
 
     @staticmethod
     def _format_daily_digest_email(privacy_alerts, mod_alerts) -> str:
-        from ...models.monitoring import AlertSeverity
+        from ...models.monitoring import MonitoringAlertSeverity
 
         privacy_by_severity = {}
         for alert in privacy_alerts:
@@ -239,8 +239,8 @@ Alert ID: {alert.id}
             if not by_severity:
                 return f"{title}: None"
             lines = [f"{title}:"]
-            for sev in [AlertSeverity.CRITICAL.value, AlertSeverity.HIGH.value,
-                        AlertSeverity.MEDIUM.value, AlertSeverity.LOW.value]:
+            for sev in [MonitoringAlertSeverity.CRITICAL.value, MonitoringAlertSeverity.HIGH.value,
+                        MonitoringAlertSeverity.MEDIUM.value, MonitoringAlertSeverity.LOW.value]:
                 count = by_severity.get(sev, 0)
                 if count > 0:
                     lines.append(f"  - {sev.title()}: {count}")
@@ -262,7 +262,7 @@ Generated: {datetime.now().isoformat()}
 Summary:
 - Total Privacy Alerts: {len(privacy_alerts)}
 - Total Moderation Alerts: {len(mod_alerts)}
-- Critical Issues: {sum(1 for a in privacy_alerts if a.severity == AlertSeverity.CRITICAL) + sum(1 for a in mod_alerts if a.severity == AlertSeverity.CRITICAL)}
+- Critical Issues: {sum(1 for a in privacy_alerts if a.severity == MonitoringAlertSeverity.CRITICAL) + sum(1 for a in mod_alerts if a.severity == MonitoringAlertSeverity.CRITICAL)}
 
 Please review the monitoring dashboard for details on all alerts.
 """

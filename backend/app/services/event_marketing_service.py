@@ -34,7 +34,7 @@ from ..models.event_marketing import (
     GraphicFormat,
     SocialMediaConfig,
 )
-from ..models.event_registration import EventRegistration, RegistrationStatus
+from ..models.event_registration import EventRegistration, EventRegistrationStatus
 
 logger = logging.getLogger(__name__)
 
@@ -909,7 +909,7 @@ class EventMarketingService:
         reg_result = await db.execute(
             select(func.count(EventRegistration.id))
             .where(EventRegistration.event_id == campaign.event_id)
-            .where(EventRegistration.status == RegistrationStatus.CONFIRMED.value)
+            .where(EventRegistration.status == EventRegistrationStatus.CONFIRMED.value)
         )
         total_registrations = reg_result.scalar() or 0
 

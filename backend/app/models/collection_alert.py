@@ -27,7 +27,7 @@ class AlertType(str, Enum):
     LONG_HOLD_QUEUE = "long_hold_queue"  # 5+ items waiting
 
 
-class AlertSeverity(str, Enum):
+class CollectionAlertSeverity(str, Enum):
     """Alert severity levels"""
     INFO = "info"
     WARNING = "warning"
@@ -60,7 +60,7 @@ class CollectionAlert(Base, TimestampMixin):
     )
     severity = Column(
         String(50),
-        default=AlertSeverity.WARNING, nullable=False
+        default=CollectionAlertSeverity.WARNING, nullable=False
     )
     status = Column(
         String(50),

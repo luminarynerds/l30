@@ -42,7 +42,7 @@ class Difficulty(str, Enum):
     ADVANCED = "advanced"
 
 
-class ResourceType(str, Enum):
+class LearningResourceType(str, Enum):
     PDF = "pdf"
     CHECKLIST = "checklist"
     SCRIPT = "script"
