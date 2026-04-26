@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.board import (
     BoardMember, BoardPosition,
-    BoardMeeting, MeetingType,
+    BoardMeeting, BoardMeetingType,
     AgendaItem,
     BoardMinutes, MinutesStatus,
     BoardMotion, MotionType, MotionStatus,
@@ -397,7 +397,7 @@ async def seed_board_data(session: AsyncSession) -> bool:
         meeting_date = _third_tuesday(year, month)
         meeting = BoardMeeting(
             title=f"Regular Board Meeting — {meeting_date.strftime('%B %Y')}",
-            meeting_type=MeetingType.REGULAR,
+            meeting_type=BoardMeetingType.REGULAR,
             scheduled_date=meeting_date.date(),
             start_time=_at_time(meeting_date, 18, 0),
             end_time=_at_time(meeting_date, 19, 30),
@@ -424,7 +424,7 @@ async def seed_board_data(session: AsyncSession) -> bool:
     upcoming_date = _third_tuesday(next_year, next_month)
     upcoming_meeting = BoardMeeting(
         title=f"Regular Board Meeting — {upcoming_date.strftime('%B %Y')}",
-        meeting_type=MeetingType.REGULAR,
+        meeting_type=BoardMeetingType.REGULAR,
         scheduled_date=upcoming_date.date(),
         start_time=_at_time(upcoming_date, 18, 0),
         end_time=_at_time(upcoming_date, 19, 30),
