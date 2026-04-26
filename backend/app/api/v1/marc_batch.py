@@ -28,7 +28,7 @@ def _get_service(db: AsyncSession = Depends(get_db)) -> MarcBatchService:
 @router.post("/import/upload", response_model=MarcImportPreviewResponse, status_code=201)
 async def upload_marc_file(
     file: UploadFile = File(...),
-    file_format: str = Query("marc21", regex="^(marc21|marcxml)$"),
+    file_format: str = Query("marc21", pattern="^(marc21|marcxml)$"),
     current_user: User = Depends(require_staff),
     service: MarcBatchService = Depends(_get_service),
     db: AsyncSession = Depends(get_db),

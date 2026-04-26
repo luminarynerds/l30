@@ -27,9 +27,9 @@ from app.models.equipment import (
     EquipmentReservation,
     EquipmentStatus,
     EquipmentType,
-    MaintenanceStatus,
-    MaintenanceType,
-    ReservationStatus,
+    EquipmentMaintenanceStatus,
+    EquipmentMaintenanceType,
+    EquipmentReservationStatus,
     get_agreement_template,
 )
 from app.models.fine import Fine, FineStatus, FineType
@@ -375,7 +375,7 @@ async def checkout_equipment(
     if equipment.status != EquipmentStatus.AVAILABLE:
         # Check if there's a confirmed reservation for this patron
         reservation = await _get_active_reservation(db, equipment_id, patron_id)
-        if not reservation or reservation.status != ReservationStatus.READY_FOR_PICKUP:
+        if not reservation or reservation.status != EquipmentReservationStatus.READY_FOR_PICKUP:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Equipment not available (status: {equipment.status})"
@@ -466,7 +466,7 @@ async def checkout_equipment(
     # Update reservation if applicable
     reservation = await _get_active_reservation(db, equipment_id, patron_id)
     if reservation:
-        reservation.status = ReservationStatus.CHECKED_OUT
+        reservation.status = EquipmentReservationStatus.CHECKED_OUT
 
     try:
         await db.commit()
@@ -578,7 +578,7 @@ async def return_equipment(
     next_reservation = await _get_next_reservation(db, equipment.id)
     if next_reservation:
         equipment.status = EquipmentStatus.RESERVED
-        next_reservation.status = ReservationStatus.READY_FOR_PICKUP
+        next_reservation.status = EquipmentReservationStatus.READY_FOR_PICKUP
         next_reservation.notified_at = now
         next_reservation.pickup_deadline = now + timedelta(days=2)
 
@@ -793,9 +793,9 @@ async def create_reservation(
         select(EquipmentReservation).where(
             EquipmentReservation.equipment_id == equipment_id,
             EquipmentReservation.status.in_([
-                ReservationStatus.PENDING,
-                ReservationStatus.CONFIRMED,
-                ReservationStatus.READY_FOR_PICKUP,
+                EquipmentReservationStatus.PENDING,
+                EquipmentReservationStatus.CONFIRMED,
+                EquipmentReservationStatus.READY_FOR_PICKUP,
             ]),
             or_(
                 and_(
@@ -821,9 +821,9 @@ async def create_reservation(
             EquipmentReservation.equipment_id == equipment_id,
             EquipmentReservation.user_id == patron_id,
             EquipmentReservation.status.in_([
-                ReservationStatus.PENDING,
-                ReservationStatus.CONFIRMED,
-                ReservationStatus.READY_FOR_PICKUP,
+                EquipmentReservationStatus.PENDING,
+                EquipmentReservationStatus.CONFIRMED,
+                EquipmentReservationStatus.READY_FOR_PICKUP,
             ]),
         )
     )
@@ -845,7 +845,7 @@ async def create_reservation(
         position=position,
         purpose=purpose,
         notes=notes,
-        status=ReservationStatus.PENDING if conflicting else ReservationStatus.CONFIRMED,
+        status=EquipmentReservationStatus.PENDING if conflicting else EquipmentReservationStatus.CONFIRMED,
     )
     db.add(reservation)
 
@@ -882,13 +882,13 @@ async def cancel_reservation(
             detail="Cannot cancel another patron's reservation"
         )
 
-    if reservation.status in [ReservationStatus.COMPLETED, ReservationStatus.CANCELLED]:
+    if reservation.status in [EquipmentReservationStatus.COMPLETED, EquipmentReservationStatus.CANCELLED]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot cancel reservation with status: {reservation.status}"
         )
 
-    reservation.status = ReservationStatus.CANCELLED
+    reservation.status = EquipmentReservationStatus.CANCELLED
     reservation.cancelled_at = utc_now()
     reservation.cancelled_by_id = user_id
     reservation.cancellation_reason = reason
@@ -914,9 +914,9 @@ async def get_equipment_reservations(
     if not include_past:
         query = query.where(
             EquipmentReservation.status.in_([
-                ReservationStatus.PENDING,
-                ReservationStatus.CONFIRMED,
-                ReservationStatus.READY_FOR_PICKUP,
+                EquipmentReservationStatus.PENDING,
+                EquipmentReservationStatus.CONFIRMED,
+                EquipmentReservationStatus.READY_FOR_PICKUP,
             ])
         )
 
@@ -935,9 +935,9 @@ async def get_patron_reservations(
     query = select(EquipmentReservation).where(
         EquipmentReservation.user_id == patron_id,
         EquipmentReservation.status.in_([
-            ReservationStatus.PENDING,
-            ReservationStatus.CONFIRMED,
-            ReservationStatus.READY_FOR_PICKUP,
+            EquipmentReservationStatus.PENDING,
+            EquipmentReservationStatus.CONFIRMED,
+            EquipmentReservationStatus.READY_FOR_PICKUP,
         ]),
     )
 
@@ -963,7 +963,7 @@ async def get_patron_reservations(
 async def schedule_maintenance(
     db: AsyncSession,
     equipment_id: int,
-    maintenance_type: MaintenanceType,
+    maintenance_type: EquipmentMaintenanceType,
     scheduled_date: Optional[date] = None,
     description: Optional[str] = None,
     staff_id: Optional[int] = None,
@@ -979,7 +979,7 @@ async def schedule_maintenance(
     maintenance = EquipmentMaintenance(
         equipment_id=equipment_id,
         maintenance_type=maintenance_type,
-        status=MaintenanceStatus.SCHEDULED,
+        status=EquipmentMaintenanceStatus.SCHEDULED,
         description=description,
         scheduled_date=scheduled_date or date.today(),
         condition_before=equipment.condition,
@@ -1011,7 +1011,7 @@ async def start_maintenance(
             detail="Maintenance record not found"
         )
 
-    if maintenance.status != MaintenanceStatus.SCHEDULED:
+    if maintenance.status != EquipmentMaintenanceStatus.SCHEDULED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot start maintenance with status: {maintenance.status}"
@@ -1022,7 +1022,7 @@ async def start_maintenance(
     if equipment and equipment.status == EquipmentStatus.AVAILABLE:
         equipment.status = EquipmentStatus.IN_MAINTENANCE
 
-    maintenance.status = MaintenanceStatus.IN_PROGRESS
+    maintenance.status = EquipmentMaintenanceStatus.IN_PROGRESS
     maintenance.started_at = utc_now()
     maintenance.performed_by_id = staff_id
 
@@ -1060,14 +1060,14 @@ async def complete_maintenance(
             detail="Maintenance record not found"
         )
 
-    if maintenance.status not in [MaintenanceStatus.SCHEDULED, MaintenanceStatus.IN_PROGRESS]:
+    if maintenance.status not in [EquipmentMaintenanceStatus.SCHEDULED, EquipmentMaintenanceStatus.IN_PROGRESS]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot complete maintenance with status: {maintenance.status}"
         )
 
     # Update maintenance
-    maintenance.status = MaintenanceStatus.COMPLETED
+    maintenance.status = EquipmentMaintenanceStatus.COMPLETED
     maintenance.completed_at = utc_now()
     maintenance.work_performed = work_performed
     maintenance.condition_after = condition_after
@@ -1108,7 +1108,7 @@ async def complete_maintenance(
         next_reservation = await _get_next_reservation(db, equipment.id)
         if next_reservation:
             equipment.status = EquipmentStatus.RESERVED
-            next_reservation.status = ReservationStatus.READY_FOR_PICKUP
+            next_reservation.status = EquipmentReservationStatus.READY_FOR_PICKUP
             next_reservation.notified_at = utc_now()
             next_reservation.pickup_deadline = utc_now() + timedelta(days=2)
         else:
@@ -1348,8 +1348,8 @@ async def _get_active_reservation(
             EquipmentReservation.equipment_id == equipment_id,
             EquipmentReservation.user_id == patron_id,
             EquipmentReservation.status.in_([
-                ReservationStatus.CONFIRMED,
-                ReservationStatus.READY_FOR_PICKUP,
+                EquipmentReservationStatus.CONFIRMED,
+                EquipmentReservationStatus.READY_FOR_PICKUP,
             ]),
         )
     )
@@ -1365,8 +1365,8 @@ async def _get_next_reservation(
         select(EquipmentReservation).where(
             EquipmentReservation.equipment_id == equipment_id,
             EquipmentReservation.status.in_([
-                ReservationStatus.PENDING,
-                ReservationStatus.CONFIRMED,
+                EquipmentReservationStatus.PENDING,
+                EquipmentReservationStatus.CONFIRMED,
             ]),
         ).order_by(EquipmentReservation.position)
     )
@@ -1382,9 +1382,9 @@ async def _has_pending_reservations(
         select(func.count()).select_from(EquipmentReservation).where(
             EquipmentReservation.equipment_id == equipment_id,
             EquipmentReservation.status.in_([
-                ReservationStatus.PENDING,
-                ReservationStatus.CONFIRMED,
-                ReservationStatus.READY_FOR_PICKUP,
+                EquipmentReservationStatus.PENDING,
+                EquipmentReservationStatus.CONFIRMED,
+                EquipmentReservationStatus.READY_FOR_PICKUP,
             ]),
         )
     )
@@ -1401,8 +1401,8 @@ async def _promote_reservations(
         select(EquipmentReservation).where(
             EquipmentReservation.equipment_id == equipment_id,
             EquipmentReservation.status.in_([
-                ReservationStatus.PENDING,
-                ReservationStatus.CONFIRMED,
+                EquipmentReservationStatus.PENDING,
+                EquipmentReservationStatus.CONFIRMED,
             ]),
         ).order_by(EquipmentReservation.position)
     )

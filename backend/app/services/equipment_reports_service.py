@@ -21,7 +21,7 @@ from app.models.equipment import (
     EquipmentReservation,
     EquipmentStatus,
     EquipmentType,
-    ReservationStatus,
+    EquipmentReservationStatus,
 )
 from app.models.user import User
 from app.core.datetime_utils import utc_now
@@ -65,9 +65,9 @@ async def get_equipment_summary(db: AsyncSession) -> dict:
     reservation_result = await db.execute(
         select(func.count()).select_from(EquipmentReservation).where(
             EquipmentReservation.status.in_([
-                ReservationStatus.PENDING,
-                ReservationStatus.CONFIRMED,
-                ReservationStatus.READY_FOR_PICKUP,
+                EquipmentReservationStatus.PENDING,
+                EquipmentReservationStatus.CONFIRMED,
+                EquipmentReservationStatus.READY_FOR_PICKUP,
             ])
         )
     )
@@ -645,9 +645,9 @@ async def get_demand_analytics(
             func.count(func.distinct(case((Equipment.status == EquipmentStatus.CHECKED_OUT, Equipment.id)))).label("checked_out_now"),
             func.count(func.distinct(case((EquipmentCheckout.status == "overdue", EquipmentCheckout.id)))).label("overdue_checkouts"),
             func.count(func.distinct(case((EquipmentReservation.status.in_([
-                ReservationStatus.PENDING,
-                ReservationStatus.CONFIRMED,
-                ReservationStatus.READY_FOR_PICKUP,
+                EquipmentReservationStatus.PENDING,
+                EquipmentReservationStatus.CONFIRMED,
+                EquipmentReservationStatus.READY_FOR_PICKUP,
             ]), EquipmentReservation.id)))).label("active_reservations"),
             func.count(func.distinct(case((EquipmentCheckout.checked_out_at >= start_dt, EquipmentCheckout.id)))).label("period_checkouts"),
             func.count(func.distinct(case((EquipmentCheckout.checked_out_at >= start_dt, EquipmentCheckout.user_id)))).label("unique_patrons"),

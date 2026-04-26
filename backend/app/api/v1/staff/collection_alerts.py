@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....models.catalog import CatalogItem
 from ....models.collection_alert import (
-    CollectionAlert, AlertType, AlertStatus, AlertSeverity
+    CollectionAlert, AlertType, AlertStatus, CollectionAlertSeverity
 )
 from ....models.user import User
 from ....services.collection_alert_service import (
@@ -54,7 +54,7 @@ class CollectionAlertResponse(BaseModel):
     item_title: Optional[str] = None
     item_author: Optional[str] = None
     alert_type: AlertType
-    severity: AlertSeverity
+    severity: CollectionAlertSeverity
     status: AlertStatus
     location: Optional[str] = None
     context: Optional[AlertContextInfo] = None
@@ -84,7 +84,7 @@ class CollectionAlertsResponse(BaseModel):
 @router.get("/collection-alerts", response_model=CollectionAlertsResponse)
 async def get_collection_alerts(
     alert_type: Optional[AlertType] = Query(None, description="Filter by alert type"),
-    severity: Optional[AlertSeverity] = Query(None, description="Filter by severity"),
+    severity: Optional[CollectionAlertSeverity] = Query(None, description="Filter by severity"),
     location: Optional[str] = Query(None, description="Filter by branch location"),
     page: int = Query(1, ge=1, description="Page number"),
     per_page: int = Query(20, ge=1, le=100, description="Items per page"),
@@ -177,9 +177,9 @@ async def get_collection_alerts(
     pages = (total + per_page - 1) // per_page
     summary = CollectionAlertsSummary(
         total_active=total,
-        critical_count=severity_counts.get(AlertSeverity.CRITICAL, 0),
-        warning_count=severity_counts.get(AlertSeverity.WARNING, 0),
-        info_count=severity_counts.get(AlertSeverity.INFO, 0),
+        critical_count=severity_counts.get(CollectionAlertSeverity.CRITICAL, 0),
+        warning_count=severity_counts.get(CollectionAlertSeverity.WARNING, 0),
+        info_count=severity_counts.get(CollectionAlertSeverity.INFO, 0),
         by_type=summary_counts,
     )
 
@@ -352,8 +352,8 @@ async def get_collection_alerts_summary(
 
     return CollectionAlertsSummary(
         total_active=total,
-        critical_count=severity_counts.get(AlertSeverity.CRITICAL, 0),
-        warning_count=severity_counts.get(AlertSeverity.WARNING, 0),
-        info_count=severity_counts.get(AlertSeverity.INFO, 0),
+        critical_count=severity_counts.get(CollectionAlertSeverity.CRITICAL, 0),
+        warning_count=severity_counts.get(CollectionAlertSeverity.WARNING, 0),
+        info_count=severity_counts.get(CollectionAlertSeverity.INFO, 0),
         by_type=type_counts,
     )

@@ -13,9 +13,9 @@ from app.models.equipment import (
     EquipmentCondition,
     EquipmentStatus,
     EquipmentType,
-    MaintenanceStatus,
-    MaintenanceType,
-    ReservationStatus,
+    EquipmentMaintenanceStatus,
+    EquipmentMaintenanceType,
+    EquipmentReservationStatus,
 )
 
 
@@ -286,15 +286,15 @@ class AgreementStatusResponse(BaseModel):
 class MaintenanceCreate(BaseModel):
     """Schema for creating maintenance record."""
     equipment_id: int
-    maintenance_type: MaintenanceType
+    maintenance_type: EquipmentMaintenanceType
     description: Optional[str] = None
     scheduled_date: Optional[date] = None
 
 
 class MaintenanceUpdate(BaseModel):
     """Schema for updating maintenance record."""
-    maintenance_type: Optional[MaintenanceType] = None
-    status: Optional[MaintenanceStatus] = None
+    maintenance_type: Optional[EquipmentMaintenanceType] = None
+    status: Optional[EquipmentMaintenanceStatus] = None
     description: Optional[str] = None
     issues_found: Optional[str] = None
     work_performed: Optional[str] = None
@@ -328,8 +328,8 @@ class MaintenanceResponse(BaseModel):
     """Schema for maintenance record response."""
     id: int
     equipment_id: int
-    maintenance_type: MaintenanceType
-    status: MaintenanceStatus
+    maintenance_type: EquipmentMaintenanceType
+    status: EquipmentMaintenanceStatus
     description: Optional[str] = None
     issues_found: Optional[str] = None
     work_performed: Optional[str] = None
@@ -402,7 +402,7 @@ class ReservationResponse(BaseModel):
     id: int
     equipment_id: int
     user_id: int
-    status: ReservationStatus
+    status: EquipmentReservationStatus
     start_date: date
     end_date: date
     position: int

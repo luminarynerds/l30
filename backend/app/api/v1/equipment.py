@@ -24,8 +24,8 @@ from ...models.equipment import (
     EquipmentCondition,
     EquipmentStatus,
     EquipmentType,
-    MaintenanceStatus,
-    MaintenanceType,
+    EquipmentMaintenanceStatus,
+    EquipmentMaintenanceType,
 )
 from ...models.user import User
 from ...schemas.equipment import (

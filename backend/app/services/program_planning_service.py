@@ -27,7 +27,7 @@ from app.models.program_planning import (
     TemplateMarketingMilestone, ProgramPlan, ProgramBudgetItem,
     ProgramSupplyItem, ProgramRoomBooking, ProgramEquipmentBooking,
     ProgramMarketingMilestone, ProgramVolunteerAssignment,
-    ProgramEvaluation, BookingStatus, SupplyItemStatus,
+    ProgramEvaluation, VenueBookingStatus, SupplyItemStatus,
     VolunteerAssignmentStatus, MarketingMilestoneType,
 )
 from app.models.room import Room
@@ -432,7 +432,7 @@ class ProgramPlanningService:
         booking = ProgramRoomBooking(
             plan_id=plan_id,
             room_id=room_id,
-            status=BookingStatus.CONFIRMED if room_id else BookingStatus.PENDING,
+            status=VenueBookingStatus.CONFIRMED if room_id else VenueBookingStatus.PENDING,
         )
         self.db.add(booking)
         await self.db.commit()

@@ -37,6 +37,7 @@ WORKDIR /app
 
 # Copy Python packages from builder
 COPY --from=builder /root/.local /home/appuser/.local
+RUN chown -R appuser:appuser /home/appuser
 
 # Copy application code
 COPY --chown=appuser:appuser pyproject.toml .
