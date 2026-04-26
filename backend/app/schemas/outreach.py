@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from ..models.outreach import (
     BulkCheckoutStatus, DepositStatus, DepositType, InstitutionalCardStatus,
-    PartnerStatus, PartnerType, SchoolLevel, VisitStatus, VisitType
+    OutreachPartnerStatus, PartnerType, SchoolLevel, VisitStatus, VisitType
 )
 
 
@@ -55,7 +55,7 @@ class OutreachPartnerCreate(BaseModel):
     """Schema for creating an outreach partner."""
     name: str = Field(..., min_length=1, max_length=300)
     partner_type: PartnerType = PartnerType.SCHOOL
-    status: PartnerStatus = PartnerStatus.ACTIVE
+    status: OutreachPartnerStatus = OutreachPartnerStatus.ACTIVE
 
     # Address
     address_line1: Optional[str] = Field(None, max_length=255)
@@ -103,7 +103,7 @@ class OutreachPartnerUpdate(BaseModel):
     """Schema for updating an outreach partner."""
     name: Optional[str] = Field(None, min_length=1, max_length=300)
     partner_type: Optional[PartnerType] = None
-    status: Optional[PartnerStatus] = None
+    status: Optional[OutreachPartnerStatus] = None
 
     address_line1: Optional[str] = Field(None, max_length=255)
     address_line2: Optional[str] = Field(None, max_length=255)
