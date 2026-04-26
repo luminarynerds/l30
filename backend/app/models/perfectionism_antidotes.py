@@ -34,6 +34,9 @@ class SessionStatus(str, Enum):
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
+    CONFIRMED = "confirmed"
+    RESCHEDULED = "rescheduled"
+    NO_SHOW = "no_show"
 
 
 class AdoptionStatus(str, Enum):
