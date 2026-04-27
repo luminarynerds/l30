@@ -403,7 +403,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
         <div className="bg-lsc-cream dark:bg-lsc-dark rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
           {/* Event Image Banner */}
           {event.image_url && !imageError ? (
-            <div className="relative h-48 sm:h-64 rounded-t-2xl overflow-hidden">
+            <div className="relative h-48 sm:h-64 rounded-t-xl overflow-hidden">
               <img
                 src={event.image_url}
                 alt={`Image for ${event.title}`}
@@ -469,7 +469,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
             </div>
           ) : (
             /* Header without image */
-            <div className={`sticky top-0 bg-gradient-to-r ${headerGradient} p-6 rounded-t-2xl`}>
+            <div className={`sticky top-0 bg-gradient-to-r ${headerGradient} p-6 rounded-t-xl`}>
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-start gap-2 mb-2">
