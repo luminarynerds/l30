@@ -8,7 +8,6 @@ import {
   BarChart3,
   Loader2,
 } from 'lucide-react'
-import { AdminShell } from '../../components/shells/AdminShell'
 import type { RecommendationStats } from '../../api/recommendations-api'
 
 interface StatCardProps {
@@ -28,7 +27,7 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
 
   return (
 
-    <AdminShell title="Recommendations">    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
+    <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
       <div className="flex items-center gap-4">
         <div className={`p-3 rounded-lg ${colorClasses[color]}`}>
           <Icon className="h-6 w-6" />
@@ -39,7 +38,6 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
         </div>
       </div>
     </div>
-  </AdminShell>
   )
 }
 

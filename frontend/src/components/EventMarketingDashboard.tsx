@@ -609,7 +609,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
 
   return (
 
-    <StaffLayout title="Event Marketing Automation">    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
@@ -695,7 +695,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
         </div>
       )}
     </div>
-  </StaffLayout>
+
   );
 };
 
