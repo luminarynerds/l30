@@ -57,7 +57,7 @@ class LegalTopicUpdate(BaseModel):
 class LegalTopicResponse(LegalTopicBase):
     """Response schema for legal topic."""
     id: int
-    view_count: int
+    view_count: Optional[int] = 0
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
@@ -174,7 +174,7 @@ class LegalFormResponse(LegalFormBase):
     """Response schema for legal form."""
     id: int
     download_count: int
-    view_count: int
+    view_count: Optional[int] = 0
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     created_by_id: Optional[int] = None
@@ -405,7 +405,7 @@ class LegalGuideUpdate(BaseModel):
 class LegalGuideResponse(LegalGuideBase):
     """Response schema for legal guide."""
     id: int
-    view_count: int
+    view_count: Optional[int] = 0
     helpful_count: int
     not_helpful_count: int
     created_at: Optional[datetime] = None
@@ -998,7 +998,7 @@ class LegalGlossaryTermUpdate(BaseModel):
 class LegalGlossaryTermResponse(LegalGlossaryTermBase):
     """Response schema for glossary term."""
     id: int
-    view_count: int
+    view_count: Optional[int] = 0
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
@@ -1099,7 +1099,7 @@ class KnowYourRightsGuideResponse(BaseModel):
     video_url: Optional[str] = None
     languages_available: list[str]
     is_published: bool
-    view_count: int
+    view_count: Optional[int] = 0
 
     class Config:
         from_attributes = True
@@ -1253,7 +1253,7 @@ class LegalResourceStatisticsResponse(BaseModel):
     resource_name: Optional[str] = None
     period_date: date
     period_type: str
-    view_count: int
+    view_count: Optional[int] = 0
     download_count: int
     helpful_count: int
     not_helpful_count: int
