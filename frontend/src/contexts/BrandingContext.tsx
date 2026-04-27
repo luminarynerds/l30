@@ -18,11 +18,16 @@ export interface Branding {
   card_prefix: string
   product_name: string
   product_tagline: string
+  hero_title: string
+  hero_subtitle: string
+  tagline: string
 }
 
 interface BrandingContextType {
   branding: Branding
   loading: boolean
+  setupComplete: boolean
+  hasAdmin: boolean
   refetch: () => Promise<void>
 }
 
@@ -42,6 +47,9 @@ const DEFAULT_BRANDING: Branding = {
   card_prefix: '',
   product_name: '',
   product_tagline: '',
+  hero_title: '',
+  hero_subtitle: 'You belong here.',
+  tagline: '',
 }
 
 const BrandingContext = createContext<BrandingContextType | undefined>(undefined)
@@ -49,6 +57,8 @@ const BrandingContext = createContext<BrandingContextType | undefined>(undefined
 export function BrandingProvider({ children }: { children: ReactNode }) {
   const [branding, setBranding] = useState<Branding>(DEFAULT_BRANDING)
   const [loading, setLoading] = useState(true)
+  const [setupComplete, setSetupComplete] = useState(true)
+  const [hasAdmin, setHasAdmin] = useState(true)
 
   const fetchBranding = useCallback(async () => {
     try {
@@ -67,11 +77,40 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     fetchBranding()
   }, [fetchBranding])
 
+  useEffect(() => {
+    fetchApi<{ setup_complete: boolean; has_admin: boolean }>('/branding/setup-status')
+      .then(data => {
+        setSetupComplete(data.setup_complete)
+        setHasAdmin(data.has_admin)
+      })
+      .catch(() => {
+        setSetupComplete(true)
+        setHasAdmin(true)
+      })
+  }, [])
+
+  useEffect(() => {
+    if (!branding.primary_color) return
+    const hexToRgb = (hex: string) => {
+      const r = parseInt(hex.slice(1, 3), 16)
+      const g = parseInt(hex.slice(3, 5), 16)
+      const b = parseInt(hex.slice(5, 7), 16)
+      return `${r} ${g} ${b}`
+    }
+    const root = document.documentElement
+    root.style.setProperty('--accent-orange', branding.primary_color)
+    root.style.setProperty('--accent-orange-rgb', hexToRgb(branding.primary_color))
+    root.style.setProperty('--accent-orange-light', branding.accent_color)
+    root.style.setProperty('--accent-orange-light-rgb', hexToRgb(branding.accent_color))
+  }, [branding.primary_color, branding.accent_color])
+
   const contextValue = useMemo(() => ({
     branding,
     loading,
+    setupComplete,
+    hasAdmin,
     refetch: fetchBranding,
-  }), [branding, loading, fetchBranding])
+  }), [branding, loading, setupComplete, hasAdmin, fetchBranding])
 
   return (
     <BrandingContext.Provider value={contextValue}>
