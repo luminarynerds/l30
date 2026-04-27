@@ -1,6 +1,6 @@
 {
-  "name": "L/30 Library",
-  "short_name": "L/30",
+  "name": "Library",
+  "short_name": "Lib",
   "description": "Search the catalog, reserve a room, check your holds, find events.",
   "start_url": "/",
   "display": "standalone",

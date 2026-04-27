@@ -3,9 +3,10 @@
  */
 import { Activity } from 'lucide-react'
 import type { FAQCategory } from './types'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import type { Branding } from '@/contexts/BrandingContext'
 
-export const systemStatusCategory: FAQCategory = {
+export function getSystemStatusCategory(branding: Branding): FAQCategory {
+  return {
   id: 'system-status',
   title: 'System Status & Technical',
   icon: <Activity className="w-5 h-5" aria-hidden="true" />,
@@ -57,7 +58,7 @@ export const systemStatusCategory: FAQCategory = {
           <p>Contact us directly:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Call: <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></li>
-            <li>Email: <a href={`mailto:${CONTACT_EMAIL}`} className="text-lsc-orange hover:underline">{CONTACT_EMAIL}</a></li>
+            <li>Email: <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a></li>
             <li>Ask staff at the library</li>
           </ul>
           <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">
@@ -67,4 +68,5 @@ export const systemStatusCategory: FAQCategory = {
       ),
     },
   ],
+}
 }

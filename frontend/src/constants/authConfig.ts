@@ -39,6 +39,29 @@ export const COMMON_PASSWORDS: Set<string> = new Set([
   'welcome',
 ])
 
+
+/**
+ * Build card-specific config from a card prefix.
+ * React components should call this with branding.card_prefix;
+ * non-React code can use the static AUTH_CONFIG default.
+ */
+export function getCardConfig(cardPrefix: string) {
+  const numDigits = 6
+  return {
+    PREFIX: cardPrefix,
+    LENGTH: cardPrefix.length + numDigits,
+    NUM_DIGITS: numDigits,
+    PATTERN: new RegExp(`^${cardPrefix}\\d{${numDigits}}$`),
+    EXAMPLE: `${cardPrefix}123456`,
+    MESSAGES: {
+      CARD_REQUIRED: "Pop in your library card number - you'll find it on your physical card",
+      CARD_INVALID: `Library card numbers look like ${cardPrefix} followed by ${numDigits} digits - for example, ${cardPrefix}123456. Check your physical card!`,
+    },
+  }
+}
+
+const DEFAULT_CARD = getCardConfig('LSC')
+
 export const AUTH_CONFIG = {
   // Password requirements
   PASSWORD: {
@@ -50,8 +73,8 @@ export const AUTH_CONFIG = {
 
   // Library card format
   LIBRARY_CARD: {
-    PREFIX: 'LSC',
-    LENGTH: 9, // LSC + 6 digits
+    PREFIX: DEFAULT_CARD.PREFIX,
+    LENGTH: DEFAULT_CARD.LENGTH,
   },
 
   // PIN requirements
@@ -76,8 +99,8 @@ export const AUTH_CONFIG = {
     PASSWORD_NEEDS_DIGIT: 'Add a number to your password (0-9) to make it stronger',
     PASSWORD_TOO_COMMON: "That password is too easy to guess. Try something more unique that only you would know!",
     PASSWORD_MISMATCH: "Those passwords don't match. Try typing them both again?",
-    CARD_REQUIRED: "Pop in your library card number - you'll find it on your physical card",
-    CARD_INVALID: 'Library card numbers look like LSC followed by 6 digits - for example, LSC123456. Check your physical card!',
+    CARD_REQUIRED: DEFAULT_CARD.MESSAGES.CARD_REQUIRED,
+    CARD_INVALID: DEFAULT_CARD.MESSAGES.CARD_INVALID,
     PIN_REQUIRED: 'Your PIN is the 4-6 digit number you created when you signed up',
     PIN_INVALID: 'PINs are 4 to 6 digits, numbers only - like 1234 or 123456',
     PHONE_INVALID: "That phone number doesn't look quite right. Please double-check and try again.",

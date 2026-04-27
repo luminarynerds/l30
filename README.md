@@ -1,6 +1,10 @@
 # L30 Library System
 
-L30 is a full-stack Integrated Library System (ILS) with patron, staff, and operations workflows. Live at [l30.org](https://l30.org).
+L30 is an open-source Integrated Library System (ILS) for small and medium
+libraries. Patron accounts, circulation, catalog, events, reading programs,
+and more -- packaged as Docker containers that any library can run.
+
+Licensed under AGPL-3.0. Live demo at [l30.org](https://l30.org).
 
 ## What is in this repository
 
@@ -8,7 +12,30 @@ L30 is a full-stack Integrated Library System (ILS) with patron, staff, and oper
 - **Frontend app** (`frontend/`): React + Vite + Tailwind.
 - **Ops config** (`docker-compose.yml`, `nginx/`): containerized production-style runtime.
 
-## Quick start
+## Quick Start for Other Libraries
+
+Want to run your own instance? You do not need the source code. Download
+three files and run the setup script:
+
+```bash
+mkdir -p /opt/l30 && cd /opt/l30
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/docker-compose.dist.yml
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/.env.dist
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/setup.sh
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/branding.json.example
+chmod +x setup.sh
+./setup.sh
+docker compose -f docker-compose.dist.yml up -d
+```
+
+The setup script generates secrets, asks for your library name and domain,
+and creates your configuration files. Pre-built images are pulled from
+GitHub Container Registry -- no build step required.
+
+For detailed instructions, see [INSTALL.md](INSTALL.md) (for non-technical
+librarians) or [SELF_HOSTING.md](SELF_HOSTING.md) (for sysadmins).
+
+## Quick start (development)
 
 ### Prerequisites
 
@@ -69,4 +96,5 @@ Vite default URL is `http://localhost:5173`.
 ## Status
 
 - Version: `0.1.0`
-- Last updated: March 2026
+- License: AGPL-3.0
+- Last updated: April 2026

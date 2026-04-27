@@ -2,7 +2,7 @@ import { useMemo, useRef, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { Printer, X, Calendar } from 'lucide-react'
 import type { Event } from '@/api/api'
-import { CONTACT_EMAIL, LIBRARY_PHONE } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 import { t } from '@/i18n'
 
 interface PrintableCalendarProps {
@@ -35,6 +35,7 @@ export default function PrintableCalendar({
   onClose,
   month = new Date()
 }: PrintableCalendarProps): React.ReactElement | null {
+  const branding = useBranding()
   const printRef = useRef<HTMLDivElement>(null)
 
   const year = month.getFullYear()
@@ -442,7 +443,7 @@ export default function PrintableCalendar({
             {/* Footer */}
             <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 print:border-earth-300 print:text-earth-600">
               <p>
-                L/30 Community Library | {LIBRARY_PHONE} | {CONTACT_EMAIL}
+                L/30 Community Library | {branding.phone} | {branding.contact_email}
               </p>
               <p className="mt-1">
                 Printed on {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}

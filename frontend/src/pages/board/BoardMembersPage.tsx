@@ -4,7 +4,7 @@ import { LayoutGrid, List } from "lucide-react";
 import api from "../../api/api";
 import BoardMemberGallery from "../../components/board/BoardMemberGallery";
 import { API_BASE } from '@/api/types'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 import { t } from '@/i18n'
 
 interface BoardMember {
@@ -58,6 +58,7 @@ function formatDate(dateString: string): string {
 type ViewMode = "gallery" | "list";
 
 export default function BoardMembersPage() {
+  const branding = useBranding()
   const [members, setMembers] = useState<BoardMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -253,10 +254,10 @@ export default function BoardMembersPage() {
         <p className="text-earth-600 dark:text-earth-200">
           If you have questions or would like to contact the board, please email{" "}
           <a
-            href={`mailto:${CONTACT_EMAIL}`}
+            href={`mailto:${branding.contact_email}`}
             className="text-lsc-orange hover:underline"
           >
-            {CONTACT_EMAIL}
+            {branding.contact_email}
           </a>
           .
         </p>

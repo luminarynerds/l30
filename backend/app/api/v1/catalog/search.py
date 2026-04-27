@@ -14,6 +14,7 @@ from ....core.database import get_db
 from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
+from ....core.branding import branding
 from ....core.pagination_config import PaginationDefaults
 from ....core.rate_limit import limiter
 from ....models.catalog import CatalogItem, ItemStatus, ItemType
@@ -155,13 +156,13 @@ async def export_catalog_marc_batch(
             return StreamingResponse(
                 generate_marc_binary(),
                 media_type="application/marc",
-                headers={"Content-Disposition": f"attachment; filename=LSC-catalog-export-{total}-records.mrc"},
+                headers={"Content-Disposition": f"attachment; filename={branding.CARD_PREFIX}-catalog-export-{total}-records.mrc"},
             )
         else:
             return StreamingResponse(
                 generate_marc_xml(),
                 media_type="application/xml",
-                headers={"Content-Disposition": f"attachment; filename=LSC-catalog-export-{total}-records.xml"},
+                headers={"Content-Disposition": f"attachment; filename={branding.CARD_PREFIX}-catalog-export-{total}-records.xml"},
             )
     except Exception:
         logger.exception("Failed to export batch MARC")
@@ -471,7 +472,7 @@ async def export_item_marc(
                 content=marc_data,
                 media_type="application/marc",
                 headers={
-                    "Content-Disposition": f"attachment; filename=LSC-CAT-{item.id:08d}.mrc"
+                    "Content-Disposition": f"attachment; filename={branding.CARD_PREFIX}-CAT-{item.id:08d}.mrc"
                 },
             )
         elif format == "marcxml":
@@ -481,7 +482,7 @@ async def export_item_marc(
                 content=marc_xml,
                 media_type="application/xml",
                 headers={
-                    "Content-Disposition": f"attachment; filename=LSC-CAT-{item.id:08d}.xml"
+                    "Content-Disposition": f"attachment; filename={branding.CARD_PREFIX}-CAT-{item.id:08d}.xml"
                 },
             )
         elif format == "dc":
@@ -490,7 +491,7 @@ async def export_item_marc(
                 content=dc_xml,
                 media_type="application/xml",
                 headers={
-                    "Content-Disposition": f"attachment; filename=LSC-CAT-{item.id:08d}-dc.xml"
+                    "Content-Disposition": f"attachment; filename={branding.CARD_PREFIX}-CAT-{item.id:08d}-dc.xml"
                 },
             )
         else:

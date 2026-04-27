@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
-import { GIVING_EMAIL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 interface DonationTier {
@@ -38,6 +38,7 @@ interface ImpactArea {
 
 export default function DonatePage(): React.ReactElement {
   usePageTitle('Support Your Library', 'Support L/30 Library with a tax-deductible donation. Every gift helps us provide free access to books, programs, and technology.')
+    const branding = useBranding()
   const { t } = useTranslation()
 
   const donationTiers: DonationTier[] = useMemo(() => [
@@ -78,7 +79,7 @@ export default function DonatePage(): React.ReactElement {
       benefits: [
         'All Patron benefits',
         'Invitation to annual community appreciation event',
-        'Direct line to giving@l30.org for program input',
+        `Direct line to ${branding.giving_email} for program input`,
       ],
       icon: <HandHeart className="w-6 h-6" />,
     },
@@ -195,11 +196,11 @@ export default function DonatePage(): React.ReactElement {
               {t('donate.donateByEmailDescription', 'Contact us to arrange your donation. We accept checks, transfers, and card payments over the phone.')}
             </p>
             <a
-              href={`mailto:${GIVING_EMAIL}?subject=Donation%20Inquiry`}
+              href={`mailto:${branding.giving_email}?subject=Donation%20Inquiry`}
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white font-medium rounded-xl text-sm hover:bg-lsc-orange/80 transition-colors"
             >
               <Mail aria-hidden="true" className="w-4 h-4" />
-              {GIVING_EMAIL}
+              {branding.giving_email}
             </a>
           </div>
 
@@ -210,13 +211,13 @@ export default function DonatePage(): React.ReactElement {
             </div>
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">{t('donate.byMail', 'By Mail')}</h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              {t('donate.byMailDescription', 'Contact us at giving@l30.org for mailing information.')}
+              {t('donate.byMailDescription', 'Contact us for mailing information.')}
             </p>
             <a
-              href={`mailto:${GIVING_EMAIL}?subject=Mailing%20Address%20Request`}
+              href={`mailto:${branding.giving_email}?subject=Mailing%20Address%20Request`}
               className="text-sm text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light dark:hover:text-lsc-orange font-medium"
             >
-              {GIVING_EMAIL}
+              {branding.giving_email}
             </a>
           </div>
 
@@ -365,11 +366,11 @@ export default function DonatePage(): React.ReactElement {
           </p>
           <div className="flex items-center justify-center">
             <a
-              href={`mailto:${GIVING_EMAIL}`}
+              href={`mailto:${branding.giving_email}`}
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
             >
               <Mail aria-hidden="true" className="w-4 h-4" />
-              {GIVING_EMAIL}
+              {branding.giving_email}
             </a>
           </div>
         </div>

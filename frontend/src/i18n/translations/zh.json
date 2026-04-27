@@ -179,7 +179,7 @@
     "noErnieSightings": "No recent Ernie sightings. Where could he be?",
     "noStaffBios": "No staff bios available yet.",
     "pageSubtitle": "Meet our team, track Ernie, and discover this week's cookie!",
-    "pageTitle": "About L/30 Library",
+    "pageTitle": "About {{libraryName}}",
     "reportedBy": "Reported by",
     "setBy": "Set by",
     "spotted": "Spotted",
@@ -720,7 +720,7 @@
     "addOptionalFields": "+ Add phone & address (optional)",
     "address": "Address",
     "addressHint": "(optional - helps us verify you live in our service area)",
-    "addressPlaceholder": "123 Main St, L30",
+    "addressPlaceholder": "123 Main St, {{cityName}}",
     "almostDone": "Almost done!",
     "alreadyHaveAccount": "Already have an account?",
     "authenticationFailed": "Authentication failed",
@@ -773,10 +773,10 @@
     "leaveAnyway": "Leave anyway",
     "leaveWithoutSaving": "Leave without saving?",
     "libraryCard": "Library Card",
-    "libraryCardHint": "Your library card number starts with LSC",
-    "libraryCardHintExtended": "Your library card number starts with LSC followed by 6 digits. Find this on your physical library card. Example: LSC123456",
+    "libraryCardHint": "Your library card number starts with {{cardPrefix}}",
+    "libraryCardHintExtended": "Your library card number starts with {{cardPrefix}} followed by 6 digits. Find this on your physical library card. Example: {{cardPrefix}}123456",
     "libraryCardNumber": "Library Card Number",
-    "libraryCardPlaceholder": "LSC123456",
+    "libraryCardPlaceholder": "{{cardPrefix}}123456",
     "loggedInSuccessfully": "Logged in 成功",
     "loggedOutSuccessfully": "Logged out 成功",
     "login": "登录",
@@ -840,7 +840,7 @@
     "showPassword": "Show password",
     "showPin": "Show PIN",
     "signInNow": "Sign In Now",
-    "signInToAccount": "Sign in to your L/30 Library account",
+    "signInToAccount": "Sign in to your {{libraryName}} account",
     "signedInStartExploring": "You're now signed in. Start exploring!",
     "signingIn": "Signing you in...",
     "signingYouIn": "Signing you in...",
@@ -860,7 +860,7 @@
     "verifying": "Verifying...",
     "welcome": "Welcome!",
     "welcomeBack": "Welcome Back",
-    "welcomeToLibrary": "Welcome to L/30 Library!",
+    "welcomeToLibrary": "Welcome to {{libraryName}}!",
     "yourLibraryCardNumber": "Your Library Card Number:",
     "yourName": "Your Name",
     "youreAllSet": "You're all set!",
@@ -1386,7 +1386,7 @@
   "contact": {
     "address": "Address",
     "addressLine1": "123 Main Street",
-    "addressLine2": "L30, SN",
+    "addressLine2": "{{cityState}}",
     "addressLine3": "12345",
     "bikeRacks": "Bike racks available at the front entrance",
     "bikeRacksBold": "Bike racks",
@@ -1395,7 +1395,7 @@
     "busStopBold": "Bus Stop",
     "busStopText": "- Route 12 stops directly in front of the library",
     "directions": "Directions",
-    "directionsText": "The library is located in downtown L30, on the corner of Main Street and Library Lane, directly across from the Town Hall. Look for the historic brick building with the green awning.",
+    "directionsText": "The library is located in downtown {{cityName}}, on the corner of Main Street and Library Lane, directly across from the Town Hall. Look for the historic brick building with the green awning.",
     "email": "Email",
     "emailLabel": "Email",
     "emailPlaceholder": "your.email@example.com",
@@ -1408,7 +1408,7 @@
         "q": "Do you offer interlibrary loan?"
       },
       "libraryCard": {
-        "a": "Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all L30 residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.",
+        "a": "Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all {{cityName}} residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.",
         "q": "How do I get a library card?"
       },
       "loanPeriods": {
@@ -1424,7 +1424,7 @@
         "q": "How do I renew items?"
       },
       "reportIssue": {
-        "a": "First, check our System Status page to see if we already know about the issue. If everything shows \"operational\" but something still isn't working, call us at (555) 123-4567 or email howdy@l30.org. Please describe what you were trying to do - that helps us fix it faster.",
+        "a": "First, check our System Status page to see if we already know about the issue. If everything shows \"operational\" but something still isn't working, call us at {{phone}} or email {{contactEmail}}. Please describe what you were trying to do - that helps us fix it faster.",
         "q": "Something seems broken. Where do I report it?"
       },
       "systemStatus": {
@@ -1432,15 +1432,15 @@
         "q": "Is the system down? How do I check the status?"
       },
       "wifi": {
-        "a": "Our public WiFi network is \"L30-Library-Guest\" and no password is required. For faster speeds on \"L30-Library-Plus\", use your library card number as the password. Free WiFi is available during all open hours.",
+        "a": "Our public WiFi network is \"{{libraryShortName}}-Library-Guest\" and no password is required. For faster speeds on \"{{libraryShortName}}-Library-Plus\", use your library card number as the password. Free WiFi is available during all open hours.",
         "q": "What is the WiFi password?"
       }
     },
     "faqSection": "Frequently Asked Questions",
     "faqTitle": "Frequently Asked Questions",
     "friSat": "Friday - Saturday",
-    "fromHighway": "From Highway 7: Take Exit 42 toward L30. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
-    "fromHighwayText": "Take Exit 42 toward L30. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
+    "fromHighway": "From Highway 7: Take Exit 42 toward {{cityName}}. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
+    "fromHighwayText": "Take Exit 42 toward {{cityName}}. Continue on County Road 15 for 3 km, then turn left onto Main Street. The library is 200 meters on your right.",
     "gettingHere": "Getting Here",
     "holidays": "Holidays",
     "holidaysNote": "Closed on statutory holidays. Check our Events page for special hours.",
@@ -1722,7 +1722,7 @@
     "new": "New!",
     "newEventLabel": "New event 已添加 this week",
     "noEventsScheduled": "No events scheduled at this time",
-    "pageSubtitle": "Upcoming events at L/30 Library",
+    "pageSubtitle": "Upcoming events at {{libraryName}}",
     "pageSubtitlePast": "Browse historical events from the library archive",
     "pageTitle": "Events & Programs",
     "pastEvent": "Past Event",
@@ -1790,7 +1790,7 @@
     "contactUsBtn": "Contact Us",
     "foundResults": "Found {count} results for \"{query}\"",
     "noResults": "No FAQs found matching your search. Try different keywords or",
-    "pageSubtitle": "Find answers to common questions about the L/30 Library.",
+    "pageSubtitle": "Find answers to common questions about {{libraryName}}.",
     "pageTitle": "Frequently Asked Questions",
     "searchLabel": "Search FAQs",
     "searchPlaceholder": "Search FAQs...",
@@ -1808,7 +1808,7 @@
     "backToTop": "Back to top",
     "boardMeetings": "Board Meetings",
     "careers": "Careers",
-    "city": "L30, SN 12345",
+    "city": "{{cityStateZip}}",
     "closedNow": "Currently closed",
     "collapseAll": "Collapse all sections",
     "collapseSection": "Collapse {section}",
@@ -1816,7 +1816,7 @@
     "collapseSectionsDesc": "Keep footer sections collapsed until you expand them",
     "contact": "Contact",
     "contactUs": "Contact Us",
-    "copyright": "© 2026 L/30 Library",
+    "copyright": "© 2026 {{libraryName}}",
     "days": {
       "friday": "Friday",
       "monday": "Monday",
@@ -1829,7 +1829,7 @@
     "dmcaNotice": "DMCA Notice",
     "donate": "Donate",
     "donateMessage": "Your donation keeps the library free, open, and growing for everyone.",
-    "email": "howdy@l30.org",
+    "email": "{{contactEmail}}",
     "emailOpensApp": "Opens email app",
     "emailPlaceholder": "Enter your email",
     "emailUs": "Email Us",
@@ -1927,8 +1927,8 @@
     "essentialsMode": "Calm",
     "fullMode": "Enhanced",
     "languageSelector": "Select language",
-    "libraryFullName": "L/30 Library",
-    "libraryName": "L/30",
+    "libraryFullName": "{{libraryName}}",
+    "libraryName": "{{libraryShortName}}",
     "librarySubtitle": "Community Library",
     "switchToDarkMode": "Switch to dark mode",
     "switchToEssentialsMode": "Switch to calm mode",
@@ -1939,7 +1939,7 @@
     "about": {
       "boardMeetings": "Board Meetings",
       "learnMore": "About us",
-      "mission": "The L/30 Library connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
+      "mission": "{{libraryName}} connects our community to knowledge, opportunity, and each other. Free and open to all — always.",
       "title": "Your Community Library"
     },
     "announcements": {
@@ -2054,8 +2054,8 @@
     },
     "location": {
       "address": "123 Main Street",
-      "cityState": "L30, SN 12345",
-      "email": "howdy@l30.org",
+      "cityState": "{{cityStateZip}}",
+      "email": "{{contactEmail}}",
       "parkingNote": "Parking in back. Accessible entrance on Main St.",
       "phone": "(555) 123-4567",
       "title": "Where to Find Us"
@@ -3864,8 +3864,8 @@
       "securityAudits": "Regular security audits and updates",
       "staffTraining": "Staff training on privacy and confidentiality"
     },
-    "headerDescription": "L/30 Library is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
-    "headerText": "L30, Somewhere North is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
+    "headerDescription": "{{libraryName}} is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
+    "headerText": "{{libraryName}} is committed to protecting your privacy and ensuring the confidentiality of your personal information.",
     "howWeUse": "How We Use Your Information",
     "howWeUseItems": {
       "complyLegal": "To comply with legal requirements",
@@ -3882,7 +3882,7 @@
     },
     "lastUpdated": "Last 已更新: January 2026",
     "pageTitle": "Privacy Policy",
-    "privacyEmail": "privacy@l30.org",
+    "privacyEmail": "{{privacyEmail}}",
     "protection1": "Encrypted data transmission and storage (your information is scrambled when 已发送 to our servers and locked in secure storage, so others cannot read it)",
     "protection2": "Regular security audits and updates",
     "protection3": "Staff training on privacy and confidentiality",
@@ -3927,7 +3927,7 @@
   },
   "terms": {
     "accountTermination": "Account Termination",
-    "agreementText1": "These Terms of Service govern your use of the L/30 Library's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
+    "agreementText1": "These Terms of Service govern your use of {{libraryName}}'s physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
     "agreementText2": "If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.",
     "agreementToTerms": "Agreement to Terms",
     "borrow1": "Standard loan period is 21 days for books and 7 days for high-demand items",
@@ -3936,7 +3936,7 @@
     "borrow4": "You are responsible for replacement costs for lost or damaged materials",
     "borrow5": "Accounts with fines over $10.00 will have borrowing privileges suspended",
     "borrowingPolicies": "Borrowing Policies and Fines",
-    "card1": "Library cards are free for residents of the L30 service area",
+    "card1": "Library cards are free for residents of the {{libraryShortName}} service area",
     "card2": "Your library card is for your personal use only and may not be shared with others",
     "card3": "You are responsible for all materials checked out using your card",
     "card4": "Report lost or stolen cards immediately to prevent unauthorized use",
@@ -3958,7 +3958,7 @@
     "conduct3": "Children under 10 must be accompanied by a responsible adult or guardian",
     "conduct4": "Handle library materials and property with care",
     "conduct5": "Food and covered beverages are permitted; please clean up after yourself",
-    "headerText": "Welcome to L30, Somewhere North. By using our services, facilities, and resources, you agree to these terms and conditions.",
+    "headerText": "Welcome to {{libraryName}}. By using our services, facilities, and resources, you agree to these terms and conditions.",
     "intellectualProperty": "Intellectual Property",
     "ip1": "Use materials for personal, non-commercial purposes",
     "ip2": "Share links to our website and resources",
@@ -3970,7 +3970,7 @@
     "liability2": "The accuracy, completeness, or currency of information in our collection",
     "liability3": "Security of personal property left unattended on library premises",
     "liability4": "Content accessed through external links or third-party databases",
-    "liabilityIntro": "L/30 Library provides services and resources in good faith but cannot guarantee:",
+    "liabilityIntro": "{{libraryName}} provides services and resources in good faith but cannot guarantee:",
     "liabilityLimit": "The library shall not be liable for any indirect, incidental, or consequential damages arising from your use of our services. Our total liability is limited to the amount of any fees you have paid to the library.",
     "libraryCardUsage": "Library Card Usage",
     "limitationOfLiability": "Limitation of Liability",
@@ -4235,7 +4235,7 @@
     "childrensPrograms": "Children's Programs",
     "onlineDonationsComingSoon": "Online donations coming soon",
     "onlineDescription": "We're finalizing our online giving platform. In the meantime, please email us to make a gift.",
-    "byMailDescription": "Contact us at giving@l30.org for mailing information.",
+    "byMailDescription": "Contact us at {{givingEmail}} for mailing information.",
     "inPersonDescription": "Visit the circulation desk during library hours to make a donation by cash, check, or card.",
     "viewHoursAndLocation": "View hours & location",
     "whereYourDonationGoes": "Where Your Donation Goes",
@@ -4284,7 +4284,7 @@
     "whatWeValue": "What We Value",
     "valuesSubtitle": "These are not just words on a wall. They guide every decision we make.",
     "openPositions": "Open Positions",
-    "openPositionsSubtitle": "Current opportunities at L30 Public Library",
+    "openPositionsSubtitle": "Current opportunities at {{libraryName}}",
     "featured": "Featured",
     "benefits": {
       "health": "Full health, dental, and vision insurance",
@@ -4462,7 +4462,7 @@
   "aITools": {
     "getHelpBrainstormingEditingDrafting": "Get help brainstorming, editing, drafting cover letters, or getting unstuck. Runs entirely on library computers.",
     "tellUsWhatYouLiked": "Tell us what you liked (or didn\\",
-    "augmentedRealityWalkingToursOf": "Augmented reality walking tours of L30. Point your device at buildings and landmarks to see how they looked in the past.",
+    "augmentedRealityWalkingToursOf": "Augmented reality walking tours of {{cityName}}. Point your device at buildings and landmarks to see how they looked in the past.",
     "createProfessionalPodcastsWithAi": "Create professional podcasts with AI-powered script writing, voice cloning, and audio editing. Perfect for local creators, businesses, and storytellers.",
     "aiAtTheLibrary": "AI at the Library",
     "smartToolsThatRunLocally": "Smart tools that run locally, respect your privacy, and actually help.",
@@ -4493,7 +4493,7 @@
     "stevieChecksItMondaysBob": "Stevie checks it Mondays. Bob (from the garage) helped with cooling.",
     "everyModelIsFineTuned": "Every model is fine-tuned with custom system prompts, content filters, and hard limits. No medical, legal, or financial advice. Family-friendly. Admits when it doesn't know.",
     "thereSAPlugIf": "There's a plug. If anything goes sideways, we unplug it. Every tool can be turned off independently without breaking anything else. Reversibility is one of our eight criteria.",
-    "youAreAReaderS": "You are a reader's advisory assistant for L30. You help patrons discover their next great read.",
+    "youAreAReaderS": "You are a reader's advisory assistant for {{libraryShortName}}. You help patrons discover their next great read.",
     "suggestBooksBasedOnWhat": "Suggest books based on what patrons have enjoyed before",
     "considerMoodReadingLevelAnd": "Consider mood, reading level, and format preferences",
     "drawFromPattySYears": "Draw from Patty's 30 years of read-alike recommendations",
@@ -5150,7 +5150,7 @@
     "provingOurWorthInDollars": "Proving Our Worth in Dollars and Lives",
     "findingWhatMattersFast": "Finding What Matters, Fast",
     "aLibraryForEveryPatron": "A Library for Every Patron",
-    "whatMakesLscSpecial": "What Makes L30 Special",
+    "whatMakesLscSpecial": "What Makes {{libraryShortName}} Special",
     "todayAposSAgendaMinutes": "Today&apos;s Agenda (30 minutes)",
     "autoExpirationAfterDaysOn": "Auto-expiration after 7 days on shelf",
     "multiChannelNotificationsSmsEmail": "Multi-channel notifications (SMS, email, push)",
@@ -5164,7 +5164,7 @@
     "staffLookupPatronIdBy": "STAFF_LOOKUP patron_id=4821 by=staff_jsmith reason=&quot;checkout&quot;",
     "adminExportTypeQuotReading": "ADMIN_EXPORT type=&quot;reading_history&quot; patron_id=4821",
     "adminExportTypeQuotReading2": "ADMIN_EXPORT type=&quot;reading_history&quot; patron_id=4821",
-    "builtForL30": "Built for L30"
+    "builtForL30": "Built for {{libraryShortName}}"
   },
   "boardTreasurerDashboard": {
     "youDonTHavePermission": "You don't have permission to access this page.",
@@ -6117,7 +6117,7 @@
     "costPerUserSlot": "Cost per user slot"
   },
   "migrationWizard": {
-    "mapSourceColumnsToLsc": "Map source columns to L30 fields:",
+    "mapSourceColumnsToLsc": "Map source columns to {{libraryShortName}} fields:",
     "yourDataHasBeenSuccessfully": "Your data has been 成功 已导入.",
     "importDataFromYourPrevious": "Import data from your previous library system",
     "dragYourFileHereOr": "Drag your file here or click to select"
@@ -6152,7 +6152,7 @@
     "notificationsWillBeHeldUntil": "Notifications will be held until quiet hours end"
   },
   "onboardingMigration": {
-    "welcomeToLscLibrary": "Welcome to L/30 Library"
+    "welcomeToLscLibrary": "Welcome to {{libraryName}}"
   },
   "partnershipTierManagement": {
     "failedToLoadPartnershipTiers": "无法 load partnership tiers",
@@ -6544,7 +6544,7 @@
     "patronsHaveDisputedItemsMarked": "Patrons have disputed items marked as not returned.",
     "startExpressCheckInLane": "Start express check-in lane",
     "openHoldShelfTriage": "Open hold shelf triage",
-    "meaningfulImpactInLsc": "Meaningful Impact in L30",
+    "meaningfulImpactInLsc": "Meaningful Impact in {{libraryShortName}}",
     "connectDailyWorkToMeaningful": "Connect daily work to meaningful outcomes.",
     "rememberWhyThisMattersEvery": "Remember why this matters: every checkout, return, and conversation can be the moment someone feels seen, learns a new skill, or takes a step toward stability.",
     "gatheringHistoryToForecastToday": "Gathering history to forecast today&apos;s rush.",
@@ -7531,7 +7531,7 @@
       "eventDetailsAndWhatTo": "Event details and what to expect..."
     },
     "footer": {
-      "l30Library": "L/30 Library"
+      "l30Library": "{{libraryName}}"
     },
     "guidanceComponentsExample": {
       "whyRemoveYourPersonalData": "Why Remove Your Personal Data?",
@@ -7560,7 +7560,7 @@
     "layout": {
       "chatEmailOrCallFor": "Chat, email, or call for research help",
       "browseAndBorrowDigitalBooks": "Browse and borrow digital books",
-      "l30Library": "L/30 Library",
+      "l30Library": "{{libraryName}}",
       "focusTunnelIsOn": "Focus tunnel is on.",
       "thisNarrowsPageWidthTo": "This narrows page width to reduce distractions."
     },
@@ -9998,7 +9998,7 @@
       "enterYourPassword": "Enter your password",
       "enterYourPin": "Enter your PIN",
       "jane": "Jane",
-      "lsc123456": "LSC123456",
+      "lsc123456": "{{cardPrefix}}123456",
       "youremailexamplecom": "your.email@example.com"
     },
     "bankruptcyFilings": {
@@ -10381,7 +10381,7 @@
       "egSpringfieldPublicLibrary": "e.g., Springfield Public Library Migration"
     },
     "migrationWizard": {
-      "l30FieldName": "L30 field name"
+      "l30FieldName": "{{libraryShortName}} field name"
     },
     "mobileInventoryScan": {
       "searchSections": "Search sections..."
