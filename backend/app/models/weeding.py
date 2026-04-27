@@ -9,7 +9,7 @@ from datetime import date, datetime
 
 from sqlalchemy import Boolean, Column, Date, DateTime, Float, String
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, Numeric, Text
+from sqlalchemy import ForeignKey, Index, Integer, Numeric, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -87,6 +87,9 @@ class WeedingCandidate(Base):
     """Items marked for potential weeding with full workflow tracking"""
 
     __tablename__ = "weeding_candidates"
+    __table_args__ = (
+        Index("ix_weeding_candidates_crew_score", "crew_score"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
 
