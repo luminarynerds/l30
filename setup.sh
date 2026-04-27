@@ -108,6 +108,8 @@ $SED_I "s|^SECRET_KEY=.*|SECRET_KEY=$SECRET_KEY|" .env
 $SED_I "s|^JWT_SECRET=.*|JWT_SECRET=$JWT_SECRET|" .env
 $SED_I "s|^PII_ENCRYPTION_ENABLED=.*|PII_ENCRYPTION_ENABLED=$PII_ENABLED|" .env
 $SED_I "s|^PII_ENCRYPTION_KEY=.*|PII_ENCRYPTION_KEY=$PII_KEY|" .env
+$SED_I "s|^WATERMARK_SECRET_SALT=.*|WATERMARK_SECRET_SALT=$(openssl rand -base64 32)|" .env
+$SED_I "s|^DOWNLOAD_IP_HASH_SALT=.*|DOWNLOAD_IP_HASH_SALT=$(openssl rand -base64 32)|" .env
 
 # --- Create branding.json ---
 if [ -f branding.json ]; then
