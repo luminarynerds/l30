@@ -137,7 +137,7 @@ class ILLRequestStaffCreate(BaseModel):
     needed_by: date | None = None
     pickup_branch_id: int | None = None
     shipping_method: ShippingMethod | None = None
-    estimated_cost: Decimal = Decimal("0")
+    estimated_cost: Decimal | None = Decimal("0")
 
 
 class ILLRequestUpdate(BaseModel):
@@ -201,8 +201,8 @@ class ILLRequestResponse(BaseModel):
     shipping_method: ShippingMethod | None = None
     outbound_tracking: str | None = None
     return_tracking: str | None = None
-    estimated_cost: Decimal
-    actual_cost: Decimal
+    estimated_cost: Decimal | None = Decimal("0")
+    actual_cost: Decimal | None = Decimal("0")
     renewal_count: int
     max_renewals: int
     created_at: datetime | None = None
