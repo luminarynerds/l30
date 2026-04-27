@@ -57,6 +57,19 @@ class BrandingSettings(BaseSettings):
     phone: str = "(555) 123-4567"
     address_line1: str = "123 Main Street"
     address_line2: str = "Somewhere Up North"
+    city: str = "Somewhere Up North"
+    state: str = "ON"
+    zip_code: str = "L1R 1R3"
+    country: str = "Canada"
+    fax: str = ""
+
+    # Legal / institutional
+    legal_name: str = ""
+    tax_id: str = ""
+    state_library_id: str = ""
+    governance_type: str = "municipal"
+    fiscal_year_start_month: int = 1
+    timezone: str = "America/Toronto"
 
     # Visual identity
     primary_color: str = "#E89B44"

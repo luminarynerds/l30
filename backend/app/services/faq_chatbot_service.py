@@ -229,9 +229,9 @@ class FAQChatbotService:
             if not question_keywords:
                 continue
 
-            # Calculate keyword overlap
+            # Score: fraction of question keywords found in pattern keywords
             overlap = len(question_keywords & pattern_keywords)
-            total = len(question_keywords | pattern_keywords)
+            total = len(question_keywords)  # recall: what fraction of question words matched
             score = overlap / total if total > 0 else 0
 
             if score > best_score and score >= threshold:
