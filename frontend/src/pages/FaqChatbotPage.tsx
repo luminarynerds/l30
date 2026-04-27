@@ -16,7 +16,6 @@ interface Message {
 }
 
 const SUGGESTED_QUESTIONS = [
-  "What are your hours?",
   "How do I get a library card?",
   "Do you have Wi-Fi?",
   "How do I place a hold?",

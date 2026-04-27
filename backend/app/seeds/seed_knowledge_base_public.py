@@ -337,36 +337,36 @@ READ_ALIKES = [
         "is_featured": True,
     },
     {
-        "title": "If You Liked Where the Crawdads Sing",
-        "if_you_liked": "Where the Crawdads Sing",
-        "if_you_liked_author": "Delia Owens",
-        "then_try": "The Great Alone",
-        "then_try_author": "Kristin Hannah",
-        "reason": "Both feature resilient young women navigating isolation in vivid natural settings. If the marshlands of North Carolina captivated you, the wilds of 1970s Alaska will pull you in just as deeply.",
+        "title": "If You Liked Tomorrow, and Tomorrow, and Tomorrow",
+        "if_you_liked": "Tomorrow, and Tomorrow, and Tomorrow",
+        "if_you_liked_author": "Gabrielle Zevin",
+        "then_try": "The Invisible Life of Addie LaRue",
+        "then_try_author": "V.E. Schwab",
+        "reason": "Both are sweeping stories about creative partnership, identity, and the passage of time. If you loved Sam and Sadie's decades-long bond, Addie's centuries-long fight to be remembered hits the same emotional notes.",
         "category": "Services",
-        "tags": "read-alike,fiction,nature,survival,book recommendation",
+        "tags": "read-alike,fiction,literary fiction,friendship,book recommendation",
         "is_featured": False,
     },
     {
-        "title": "If You Liked Educated",
-        "if_you_liked": "Educated",
-        "if_you_liked_author": "Tara Westover",
-        "then_try": "The Glass Castle",
-        "then_try_author": "Jeannette Walls",
-        "reason": "Both are gripping memoirs about growing up in unconventional families and the transformative power of education. Walls' story of resilience and self-invention pairs perfectly with Westover's journey.",
-        "category": "Services",
-        "tags": "read-alike,memoir,nonfiction,education,resilience,book recommendation",
-        "is_featured": False,
-    },
-    {
-        "title": "If You Liked Anxious People",
-        "if_you_liked": "Anxious People",
-        "if_you_liked_author": "Fredrik Backman",
-        "then_try": "A Man Called Ove",
-        "then_try_author": "Fredrik Backman",
-        "reason": "Same author, same big heart. If you loved the quirky ensemble cast and the way Anxious People found humor in human connection, A Man Called Ove delivers the same warmth through one unforgettable grumpy neighbor.",
+        "title": "If You Liked Lessons in Chemistry",
+        "if_you_liked": "Lessons in Chemistry",
+        "if_you_liked_author": "Bonnie Garmus",
+        "then_try": "Remarkably Bright Creatures",
+        "then_try_author": "Shelby Van Pelt",
+        "reason": "Both feature unconventional protagonists who defy expectations with quiet determination and dry wit. If Elizabeth Zott won you over, the unlikely bond between a widow and an octopus will charm you just as much.",
         "category": "Services",
         "tags": "read-alike,fiction,humor,heartwarming,book recommendation",
+        "is_featured": False,
+    },
+    {
+        "title": "If You Liked The House in the Cerulean Sea",
+        "if_you_liked": "The House in the Cerulean Sea",
+        "if_you_liked_author": "TJ Klune",
+        "then_try": "Legends & Lattes",
+        "then_try_author": "Travis Baldree",
+        "reason": "Both are cozy, low-stakes fantasies about found family and building something meaningful. If Linus Baker's journey to the island warmed your heart, an orc barbarian opening a coffee shop will do the same.",
+        "category": "Services",
+        "tags": "read-alike,fantasy,cozy,found family,book recommendation",
         "is_featured": False,
     },
 ]
@@ -401,6 +401,8 @@ FAQ_PATTERNS = {
         {"pattern_text": "How do I get ebooks?", "pattern_keywords": "ebooks,download,digital,get", "priority": 9},
         {"pattern_text": "How does Libby work?", "pattern_keywords": "libby,app,ebooks,how", "priority": 8},
         {"pattern_text": "Can I borrow ebooks from the library?", "pattern_keywords": "borrow,ebooks,library,digital", "priority": 7},
+        {"pattern_text": "What digital resources do you offer?", "pattern_keywords": "digital,resources,ebooks,online", "priority": 6},
+        {"pattern_text": "Do you have ebooks?", "pattern_keywords": "ebooks,digital,borrow", "priority": 5},
     ],
     "How do I renew my books?": [
         {"pattern_text": "How do I renew a book?", "pattern_keywords": "renew,book,extend,due date", "priority": 9},
@@ -414,6 +416,15 @@ FAQ_PATTERNS = {
         {"pattern_text": "When does summer reading start?", "pattern_keywords": "summer,reading,start,when,program", "priority": 9},
         {"pattern_text": "How do I sign up for summer reading?", "pattern_keywords": "summer,reading,sign up,register", "priority": 8},
         {"pattern_text": "Is there a summer program for kids?", "pattern_keywords": "summer,kids,program,reading,children", "priority": 7},
+    ],
+    "How to Place a Hold": [
+        {"pattern_text": "How do I place a hold?", "pattern_keywords": "hold,place,reserve,waiting", "priority": 9},
+        {"pattern_text": "Can I reserve a book?", "pattern_keywords": "reserve,book,hold", "priority": 7},
+    ],
+    "Can I print from my phone or laptop?": [
+        {"pattern_text": "Where can I print?", "pattern_keywords": "print,printing,printer", "priority": 9},
+        {"pattern_text": "Can I print from my phone?", "pattern_keywords": "print,phone,mobile,wireless", "priority": 8},
+        {"pattern_text": "How much does printing cost?", "pattern_keywords": "print,cost,price,printing", "priority": 7},
     ],
 }
 
@@ -460,14 +471,16 @@ async def seed_knowledge_base_public(db: AsyncSession) -> bool:
 
     Idempotent: skips if knowledge_entries already has more than 5 rows.
     """
-    # Check if already seeded
+    # Check if patron-facing FAQ entries already exist
     count_result = await db.execute(
-        select(func.count()).select_from(KnowledgeEntry)
+        select(func.count()).select_from(KnowledgeEntry).where(
+            KnowledgeEntry.entry_type == "faq"
+        )
     )
-    entry_count = count_result.scalar()
+    faq_count = count_result.scalar()
 
-    if entry_count > 5:
-        logger.info(f"Knowledge base already seeded ({entry_count} entries). Skipping.")
+    if faq_count > 5:
+        logger.info(f"Knowledge base already has {faq_count} FAQ entries. Skipping.")
         return True
 
     logger.info("Seeding patron-facing public knowledge base...")
