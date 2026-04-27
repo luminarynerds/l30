@@ -1,5 +1,12 @@
 #!/bin/sh
 set -eu
+# Substitute domain variable in nginx config
+# Only substitute ${DOMAIN} -- leave nginx's own $variables untouched
+DOMAIN="${DOMAIN:-localhost}"
+export DOMAIN
+envsubst '${DOMAIN}' < /etc/nginx/nginx.conf > /tmp/nginx-rendered.conf
+mv /tmp/nginx-rendered.conf /etc/nginx/nginx.conf
+echo "Configured nginx for domain: $DOMAIN"
 
 CONFIG_FILE="${CONFIG_FILE:-/etc/nginx/nginx.conf}"
 

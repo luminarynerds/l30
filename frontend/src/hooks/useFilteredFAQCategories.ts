@@ -1,19 +1,21 @@
 import { useMemo } from 'react'
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
-import { faqCategories } from '@/data/faq'
+import { getFAQCategories } from '@/data/faq'
 import type { FAQCategory } from '@/data/faq'
+import { useBranding } from '@/contexts/BrandingContext'
 
 /**
  * Returns FAQ categories filtered by organization feature flags.
  * Categories without a featureFlag are always included.
  */
 export function useFilteredFAQCategories(): FAQCategory[] {
+  const branding = useBranding()
   const { isFeatureEnabled } = useOrganizationFeatures()
 
   return useMemo(
-    () => faqCategories.filter(cat =>
+    () => getFAQCategories(branding).filter(cat =>
       !cat.featureFlag || isFeatureEnabled(cat.featureFlag as keyof OrganizationFeatures)
     ),
-    [isFeatureEnabled]
+    [branding, isFeatureEnabled]
   )
 }

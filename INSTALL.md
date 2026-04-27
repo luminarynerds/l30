@@ -18,6 +18,67 @@ computer that stays on) and your patrons access it through a web browser.
 - SSH access to your server (your VPS provider will give you this)
 - About 2 hours on a quiet Sunday
 
+## Path A: Install from Pre-Built Images (Recommended)
+
+This is the fastest path. No source code, no building. You download three
+files, run a setup script, and start the system.
+
+### Download the distribution files
+
+After connecting to your server (see "What you need" above), run:
+
+```
+mkdir -p /opt/l30 && cd /opt/l30
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/docker-compose.dist.yml
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/.env.dist
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/setup.sh
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/branding.json.example
+chmod +x setup.sh
+```
+
+### Run the setup script
+
+```
+./setup.sh
+```
+
+The script will:
+- Generate all required secrets automatically
+- Ask for your library name, domain, and contact email
+- Create your `.env` and `branding.json` files
+
+You can also pass values directly:
+
+```
+./setup.sh --domain yourlibrary.org --email admin@yourlibrary.org --name "Your Library Name"
+```
+
+### Start the system
+
+```
+docker compose -f docker-compose.dist.yml up -d
+```
+
+This pulls pre-built images from GitHub Container Registry. No compilation,
+no build step. Check that everything is running:
+
+```
+docker compose -f docker-compose.dist.yml ps
+```
+
+You should see 5 services: database, redis, backend, frontend, nginx.
+Wait until all show "healthy" (2-3 minutes after startup).
+
+Now skip to [Step 7: Set up SSL](#step-7-set-up-ssl-https) to configure
+HTTPS, then [Step 8: Create your admin account](#step-8-create-your-admin-account).
+
+---
+
+## Path B: Build from Source
+
+Use this path if you want to modify the code or contribute to development.
+Most libraries should use Path A above.
+
 ## Step 1: Connect to your server
 
 Open Terminal (Mac) or PowerShell (Windows) and connect:
@@ -63,7 +124,7 @@ ufw enable
 Type "y" when it asks to confirm. This allows SSH, web traffic, and
 nothing else.
 
-## Step 4: Download L30
+## Step 4: Download L30 source code
 
 ```
 cd /opt
@@ -121,10 +182,10 @@ Find and update these lines (use Ctrl+W to search in nano):
 | `SECRET_KEY=GENERATE_SECRET...` | Paste your generated secret key |
 | `JWT_SECRET=GENERATE_JWT...` | Paste your generated JWT secret |
 | `PII_ENCRYPTION_KEY=GENERATE_FERNET...` | Paste your generated encryption key |
-| `FRONTEND_URL=https://l30.org` | `https://yourlibrary.org` |
+| `FRONTEND_URL=https://...` | `https://yourlibrary.org` |
 | `CORS_ORIGINS=https://yourdomain...` | `https://yourlibrary.org` |
 | `FROM_EMAIL=noreply@l30.org` | `noreply@yourlibrary.org` |
-| `EMAIL_DOMAIN=l30.org` | `yourlibrary.org` |
+| `EMAIL_DOMAIN=...` | `yourlibrary.org` |
 
 Save with Ctrl+O, Enter, Ctrl+X.
 

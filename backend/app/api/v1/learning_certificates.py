@@ -20,6 +20,7 @@ from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...core.config import get_settings
+from ...core.branding import branding
 from ...models.learning import Certificate, Enrollment, Lesson, LessonProgress, Module
 from ...models.user import User
 from ...schemas.learning import CertificateResponse, CertificateVerify
@@ -78,7 +79,7 @@ async def generate_certificate(
             detail=f"Please complete all lessons first ({completed_lessons}/{total_lessons} done)",
         )
 
-    cert_number = f"LSC-{uuid.uuid4().hex[:8].upper()}"
+    cert_number = f"{branding.CARD_PREFIX}-{uuid.uuid4().hex[:8].upper()}"
     certificate = Certificate(
         user_id=current_user.id, course_id=course_id, certificate_number=cert_number
     )

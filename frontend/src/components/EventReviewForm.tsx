@@ -2,7 +2,7 @@ import { CheckCircle, X } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { Event } from '@/api/api'
 import { useTranslation } from '@/i18n/I18nContext'
-import { EVENTS_EMAIL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface EventReviewFormProps {
   event: Event
@@ -11,6 +11,7 @@ interface EventReviewFormProps {
 }
 
 export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess }: EventReviewFormProps): React.ReactElement {
+  const branding = useBranding()
   const { t } = useTranslation()
   // Form is temporarily disabled to prevent spam
   return (
@@ -68,8 +69,8 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
               </p>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
                 {t('events.review.feedbackPrefix')}{' '}
-                <a href={`mailto:${EVENTS_EMAIL}`} className="text-lsc-orange hover:underline">
-                  {EVENTS_EMAIL}
+                <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">
+                  {branding.contact_email}
                 </a>{' '}
                 {t('events.review.feedbackSuffix')}
               </p>

@@ -2,7 +2,7 @@ import React from 'react'
 import { Clock, MapPin } from 'lucide-react'
 import { useUnifiedAccessibility } from '../features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
-import { CONTACT_EMAIL, LIBRARY_PHONE_TEL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface InfoCardProps {
   type: 'hours' | 'location'
@@ -12,6 +12,7 @@ interface InfoCardProps {
 }
 
 const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true, opensAt, closesAt }) => {
+  const branding = useBranding()
   const { t } = useTranslation()
 
   // Access accessibility settings for reduce motion
@@ -76,16 +77,16 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true, opensAt, close
             {t('home.location.cityState')}
           </p>
           <p>
-            <a
-              href={`tel:${LIBRARY_PHONE_TEL}`}
+            {branding.phone && <a
+              href={`tel:${branding.phone.replace(/\D/g, '')}`}
               className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
             >
               {t('home.location.phone')}
-            </a>
+            </a>}
           </p>
           <p>
             <a
-              href={`mailto:${CONTACT_EMAIL}`}
+              href={`mailto:${branding.contact_email}`}
               className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
             >
               {t('home.location.email')}

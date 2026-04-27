@@ -6,22 +6,24 @@
  */
 
 // Re-export types
+import type { FAQCategory } from './types'
 export type { FAQItem, FAQCategory } from './types'
+import type { Branding } from '@/contexts/BrandingContext'
 
 // Import individual categories
 import { libraryCardsCategory } from './library-cards'
 import { borrowingCategory } from './borrowing'
 import { digitalCategory } from './digital'
 import { programsCategory } from './programs'
-import { facilitiesCategory } from './facilities'
+import { getFacilitiesCategory } from './facilities'
 import { accessibilityCategory } from './accessibility'
 import { welcomeCategory } from './welcome'
 import { readingProgramsCategory } from './reading-programs'
 import { aiToolsCategory } from './ai-tools'
 import { accountFeaturesCategory } from './account-features'
 import { learningCategory } from './learning'
-import { indieCatalogCategory } from './indie-catalog'
-import { systemStatusCategory } from './system-status'
+import { getIndieCatalogCategory } from './indie-catalog'
+import { getSystemStatusCategory } from './system-status'
 import { youthResourcesCategory } from './youth-resources'
 import { intellectualFreedomCategory } from './intellectual-freedom'
 import { ebookProtectionCategory } from './ebook-protection'
@@ -32,38 +34,39 @@ export {
   borrowingCategory,
   digitalCategory,
   programsCategory,
-  facilitiesCategory,
+  getFacilitiesCategory,
   accessibilityCategory,
   welcomeCategory,
   readingProgramsCategory,
   aiToolsCategory,
   accountFeaturesCategory,
   learningCategory,
-  indieCatalogCategory,
-  systemStatusCategory,
+  getIndieCatalogCategory,
+  getSystemStatusCategory,
   youthResourcesCategory,
   intellectualFreedomCategory,
   ebookProtectionCategory,
 }
 
-// Combined array for backwards compatibility (preserves original order)
-import type { FAQCategory } from './types'
+// Combined function for backwards compatibility (preserves original order)
 
-export const faqCategories: FAQCategory[] = [
-  libraryCardsCategory,
-  borrowingCategory,
-  digitalCategory,
-  programsCategory,
-  facilitiesCategory,
-  accessibilityCategory,
-  welcomeCategory,
-  readingProgramsCategory,
-  aiToolsCategory,
-  accountFeaturesCategory,
-  learningCategory,
-  indieCatalogCategory,
-  systemStatusCategory,
-  youthResourcesCategory,
-  intellectualFreedomCategory,
-  ebookProtectionCategory,
-]
+export function getFAQCategories(branding: Branding): FAQCategory[] {
+  return [
+    libraryCardsCategory,
+    borrowingCategory,
+    digitalCategory,
+    programsCategory,
+    getFacilitiesCategory(branding),
+    accessibilityCategory,
+    welcomeCategory,
+    readingProgramsCategory,
+    aiToolsCategory,
+    accountFeaturesCategory,
+    learningCategory,
+    getIndieCatalogCategory(branding),
+    getSystemStatusCategory(branding),
+    youthResourcesCategory,
+    intellectualFreedomCategory,
+    ebookProtectionCategory,
+  ]
+}

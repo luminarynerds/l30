@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 const benefits = [
   'Comprehensive health, dental, and vision insurance',
@@ -56,6 +56,7 @@ const values = [
 ];
 
 export default function CareersPage(): React.ReactElement {
+    const branding = useBranding()
   const { t } = useTranslation()
   const [notifyEmail, setNotifyEmail] = useState("")
   const [notifySubmitted, setNotifySubmitted] = useState(() => {
@@ -94,7 +95,7 @@ export default function CareersPage(): React.ReactElement {
                     We're not your grandmother's library — though your grandmother would love it here, and she might be using our genealogy DNA tools to find a cousin she didn't know about.
                   </p>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                    L30 is a next-generation library platform that powers everything from AI-assisted research and semantic search to legal aid resources, indie author publishing, Makerspace workshops, and home delivery for homebound patrons. Our team runs all of it — librarians, technologists, community navigators, makers, and privacy specialists.
+                    This is a next-generation library platform that powers everything from AI-assisted research and semantic search to legal aid resources, indie author publishing, Makerspace workshops, and home delivery for homebound patrons. Our team runs all of it — librarians, technologists, community navigators, makers, and privacy specialists.
                   </p>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
                     We're hiring people who believe a library card is the most powerful tool in a community. People who can teach a teenager to evaluate AI outputs, help a retiree self-publish a memoir, guide a family through bankruptcy resources with dignity, and keep patron data safe while doing it all. If that sounds like you, keep reading.
@@ -259,7 +260,7 @@ export default function CareersPage(): React.ReactElement {
                   )}
                 </p>
                 <a
-                  href={`mailto:${CONTACT_EMAIL}?subject=Future Openings`}
+                  href={`mailto:${branding.contact_email}?subject=Future Openings`}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
                 >
                   <Mail className="w-4 h-4" />
@@ -369,7 +370,7 @@ export default function CareersPage(): React.ReactElement {
                     </li>
                   </ul>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-6">
-                    Email your application materials to <a href={`mailto:${CONTACT_EMAIL}`} className="text-lsc-orange hover:underline">{CONTACT_EMAIL}</a> with the job title in the subject line. We review applications on a rolling basis and will contact qualified candidates for interviews.
+                    Email your application materials to <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a> with the job title in the subject line. We review applications on a rolling basis and will contact qualified candidates for interviews.
                   </p>
                   <p className="text-earth-600 dark:text-earth-300 text-sm">
                     L/30 Community Library is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees.
@@ -393,11 +394,11 @@ export default function CareersPage(): React.ReactElement {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
             <a
-              href={`mailto:${CONTACT_EMAIL}`}
+              href={`mailto:${branding.contact_email}`}
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
             >
               <Mail className="w-4 h-4" />
-              {CONTACT_EMAIL}
+              {branding.contact_email}
             </a>
             <a
               href="/about"

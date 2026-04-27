@@ -11,7 +11,7 @@
 
 import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 import {
   Search,
   Database,
@@ -38,6 +38,7 @@ import {
 import { t } from '@/i18n'
 
 export default function DatabasesPage(): React.ReactElement {
+  const branding = useBranding()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('')
   const [showFeaturedOnly, setShowFeaturedOnly] = useState(false)
@@ -299,10 +300,10 @@ export default function DatabasesPage(): React.ReactElement {
             <strong>Questions?</strong> Contact the Reference Desk at (555)
             123-4567 or{' '}
             <a
-              href={`mailto:${CONTACT_EMAIL}`}
+              href={`mailto:${branding.contact_email}`}
               className="underline hover:no-underline"
             >
-              {CONTACT_EMAIL}
+              {branding.contact_email}
             </a>
           </p>
         </div>

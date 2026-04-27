@@ -20,6 +20,7 @@ from sqlalchemy.orm import joinedload
 
 from ...core.coppa import COPPA_AGE_THRESHOLD, calculate_age, is_under_coppa_age
 from ...core.database import get_db
+from ...core.branding import branding
 from ...models.card_application import CardApplicationStatus, LibraryCardApplication
 from ...models.user import User
 from ...schemas.card_application import (
@@ -38,10 +39,10 @@ router = APIRouter(prefix="/card-applications", tags=["card-applications"])
 
 def generate_card_number() -> str:
     """Generate a unique library card number."""
-    # Format: LSC-XXXXXX (6 alphanumeric characters)
+    # Format: {CARD_PREFIX}-XXXXXX (6 alphanumeric characters)
     chars = string.ascii_uppercase + string.digits
     random_part = ''.join(secrets.choice(chars) for _ in range(6))
-    return f"LSC-{random_part}"
+    return f"{branding.CARD_PREFIX}-{random_part}"
 
 
 def _build_application_response(

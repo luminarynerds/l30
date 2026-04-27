@@ -4,9 +4,10 @@ import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
 import { validateEmailLogin, validateCardLogin, validateRegistration } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
-import { AUTH_CONFIG } from '../constants/authConfig'
+import { AUTH_CONFIG, getCardConfig } from '../constants/authConfig'
 import ConfirmDialog from './ConfirmDialog'
 import { t } from '@/i18n'
+import { useBranding } from '../contexts/BrandingContext'
 
 interface AuthModalsProps {
   isOpen: boolean
@@ -25,6 +26,8 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
   const previousActiveElement = useRef<HTMLElement | null>(null)
 
   const { login, register } = useAuth()
+  const branding = useBranding()
+  const cardConfig = getCardConfig(branding.card_prefix || AUTH_CONFIG.LIBRARY_CARD.PREFIX)
 
   // Store the previously focused element and restore on close
   useEffect(() => {
@@ -86,7 +89,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
     if (loginMethod === 'email') {
       validationResult = validateEmailLogin(loginData.email, loginData.password)
     } else {
-      validationResult = validateCardLogin(loginData.card, loginData.pin)
+      validationResult = validateCardLogin(loginData.card, loginData.pin, branding.card_prefix)
     }
 
     if (!validationResult.isValid) {
@@ -208,7 +211,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 flex items-center justify-between p-4 sm:p-6 border-b border-lsc-border dark:border-earth-700 z-10">
           <h2 id="auth-modal-title" className="text-xl sm:text-2xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {success
-              ? (mode === 'login' ? 'Welcome Back!' : 'Welcome to L30!')
+              ? (mode === 'login' ? 'Welcome Back!' : 'Welcome!')
               : (mode === 'login' ? 'Sign In' : 'Create Your Account')}
           </h2>
           <button
@@ -365,10 +368,10 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         value={loginData.card}
                         onChange={(e) => setLoginData({ ...loginData, card: e.target.value })}
                         className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
-                        placeholder={t('placeholder.authModals.lsc123456')}
+                        placeholder={t('placeholder.authModals.lsc123456', { cardPrefix: cardConfig.PREFIX })}
                       />
                       <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        Your library card number starts with LSC followed by 6 digits. Find this on your physical library card. Example: LSC123456
+                        Your library card number starts with {cardConfig.PREFIX} followed by {cardConfig.NUM_DIGITS} digits. Find this on your physical library card. Example: {cardConfig.EXAMPLE}
                       </p>
                     </div>
 

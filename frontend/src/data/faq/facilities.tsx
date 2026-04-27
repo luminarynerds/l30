@@ -4,9 +4,10 @@
 import { Link } from 'react-router-dom'
 import { Building } from 'lucide-react'
 import type { FAQCategory } from './types'
-import { PRINT_EMAIL, MAKERSPACE_EMAIL } from '@/constants/contact'
+import type { Branding } from '@/contexts/BrandingContext'
 
-export const facilitiesCategory: FAQCategory = {
+export function getFacilitiesCategory(branding: Branding): FAQCategory {
+  return {
   id: 'facilities',
   title: 'Facilities & Services',
   icon: <Building className="w-5 h-5" aria-hidden="true" />,
@@ -33,16 +34,16 @@ export const facilitiesCategory: FAQCategory = {
     },
     {
       question: 'What is the WiFi password?',
-      quickAnswer: 'L30-Library-Guest = no password. L30-Library-Plus = your card number.',
+      quickAnswer: 'Library-Guest = no password. Library-Plus = your card number.',
       answer: (
         <div className="space-y-3">
           <div className="grid gap-2 text-sm">
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <p className="font-medium">Network: L30-Library-Guest</p>
+              <p className="font-medium">Network: Library-Guest</p>
               <p className="text-lsc-orange font-bold">No password needed</p>
             </div>
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <p className="font-medium">Network: L30-Library-Plus (faster)</p>
+              <p className="font-medium">Network: Library-Plus (faster)</p>
               <p className="text-lsc-orange font-bold">Password: Your library card number</p>
             </div>
           </div>
@@ -87,7 +88,7 @@ export const facilitiesCategory: FAQCategory = {
             </div>
           </div>
           <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>Print from your phone/laptop:</strong> Email your document to <a href={`mailto:${PRINT_EMAIL}`} className="text-lsc-orange hover:underline">{PRINT_EMAIL}</a>
+            <strong>Print from your phone/laptop:</strong> Email your document to <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a>
           </p>
         </div>
       ),
@@ -192,7 +193,7 @@ export const facilitiesCategory: FAQCategory = {
           </ul>
           <p className="font-medium mt-4">How to submit:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Bring your file on a USB drive, or email it to <a href={`mailto:${MAKERSPACE_EMAIL}`} className="text-lsc-orange hover:underline">{MAKERSPACE_EMAIL}</a></li>
+            <li>Bring your file on a USB drive, or email it to <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a></li>
             <li>Staff review your file and add it to the print queue</li>
             <li>You'll be notified when your print is ready for pickup</li>
           </ol>
@@ -319,4 +320,5 @@ export const facilitiesCategory: FAQCategory = {
       ),
     },
   ],
+}
 }

@@ -21,6 +21,7 @@ from sqlalchemy import JSON
 from sqlalchemy.sql import func
 
 from ..core.database import Base
+from ..core.branding import branding
 
 
 class ConfidentialityStrength(str, Enum):
@@ -549,7 +550,7 @@ class VPATReport(Base):
     vpat_version = Column(String(20), default="2.4", nullable=False)  # VPAT template version
 
     # Product information
-    product_name = Column(String(255), nullable=False, default="L30 Library System")
+    product_name = Column(String(255), nullable=False, default=branding.PRODUCT_FULL_NAME)
     product_version = Column(String(50), nullable=True)
     product_description = Column(Text, nullable=True)
 

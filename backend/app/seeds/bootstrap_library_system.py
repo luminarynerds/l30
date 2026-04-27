@@ -1,5 +1,5 @@
 """
-Bootstrap seed script for Bébé Memorial Library System.
+Bootstrap seed script for the library system.
 
 This script creates the initial library system structure with:
 - Main library system entry
@@ -28,6 +28,7 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.branding import branding
 from app.core.database import AsyncSessionLocal
 from app.models.multi_branch import (
     LibrarySystem,
@@ -52,7 +53,7 @@ logger = logging.getLogger(__name__)
 
 class LibrarySystemBootstrap:
     """
-    Bootstrap the Bébé Memorial Library system with initial data.
+    Bootstrap the library system with initial data.
 
     This class handles the creation of:
     - Library system record
@@ -84,7 +85,7 @@ class LibrarySystemBootstrap:
     async def system_exists(self) -> bool:
         """Check if the library system already exists."""
         result = await self.session.execute(
-            select(LibrarySystem).where(LibrarySystem.code == "L30")
+            select(LibrarySystem).where(LibrarySystem.code == branding.CARD_PREFIX)
         )
         return result.scalar_one_or_none() is not None
 
@@ -96,32 +97,32 @@ class LibrarySystemBootstrap:
             LibrarySystem instance or None if already exists
         """
         if await self.system_exists():
-            logger.info("Library system 'Bébé Memorial Library' already exists")
+            logger.info(f"Library system {branding.library_name!r} already exists")
             result = await self.session.execute(
-                select(LibrarySystem).where(LibrarySystem.code == "L30")
+                select(LibrarySystem).where(LibrarySystem.code == branding.CARD_PREFIX)
             )
             return result.scalar_one()
 
-        logger.info("Creating library system 'Bébé Memorial Library'")
+        logger.info(f"Creating library system {branding.library_name!r}")
 
         system = LibrarySystem(
-            code="L30",
-            name="Bébé Memorial Library",
-            legal_name="Bébé Memorial Library System, Inc.",
-            website="https://www.library2030.org",
-            email="info@library2030.org",
-            phone="(555) 123-4567",
-            fax="(555) 123-4568",
-            address_line1="42 Main Street",
-            city="Somewhere Up North",
-            state="ON",
-            zip_code="L1R 1R3",
-            country="Canada",
-            tax_id="12-3456789",
-            state_library_id="ON-LSC-001",
-            governance_type="regional",
-            fiscal_year_start_month=7,  # July
-            timezone="America/Toronto",
+            code=branding.CARD_PREFIX,
+            name=branding.library_name,
+            legal_name=branding.legal_name or branding.library_name,
+            website=branding.PRODUCT_URL,
+            email=branding.contact_email,
+            phone=branding.phone,
+            fax=branding.fax or None,
+            address_line1=branding.address_line1,
+            city=branding.city,
+            state=branding.state,
+            zip_code=branding.zip_code,
+            country=branding.country,
+            tax_id=branding.tax_id or None,
+            state_library_id=branding.state_library_id or None,
+            governance_type=branding.governance_type,
+            fiscal_year_start_month=branding.fiscal_year_start_month,
+            timezone=branding.timezone,
             is_active=True,
         )
 
@@ -259,6 +260,9 @@ class LibrarySystemBootstrap:
         Returns:
             Dictionary mapping branch codes to Branch instances
         """
+        # Derive branch email domain from contact_email
+        _email_domain = branding.contact_email.split("@")[-1]
+
         branches_data = [
             {
                 "code": "MAIN",
@@ -266,13 +270,13 @@ class LibrarySystemBootstrap:
                 "name": "Main Branch",
                 "short_name": "Main",
                 "branch_type": BranchType.MAIN,
-                "address_line1": "42 Main Street",
-                "city": "Somewhere Up North",
-                "state": "ON",
-                "zip_code": "L1R 1R3",
-                "phone": "(555) 123-4560",
-                "email": "main@library2030.org",
-                "website": "https://www.library2030.org",
+                "address_line1": branding.address_line1,
+                "city": branding.city,
+                "state": branding.state,
+                "zip_code": branding.zip_code,
+                "phone": branding.phone,
+                "email": f"main@{_email_domain}",
+                "website": branding.PRODUCT_URL,
                 "latitude": 43.5890,
                 "longitude": -79.6441,
                 "square_footage": 12000,
@@ -303,11 +307,11 @@ class LibrarySystemBootstrap:
                 "short_name": "Elmdale",
                 "branch_type": BranchType.BRANCH,
                 "address_line1": "156 Oak Avenue",
-                "city": "Somewhere Up North",
-                "state": "ON",
-                "zip_code": "L2M 2M2",
-                "phone": "(555) 234-5671",
-                "email": "north@library2030.org",
+                "city": branding.city,
+                "state": branding.state,
+                "zip_code": branding.zip_code,
+                "phone": branding.phone,
+                "email": f"north@{_email_domain}",
                 "latitude": 43.6890,
                 "longitude": -79.5441,
                 "square_footage": 8500,
@@ -334,15 +338,15 @@ class LibrarySystemBootstrap:
             {
                 "code": "SOUTH1",
                 "region_code": "SOUTH",
-                "name": "Jamie Chick Community Annex",
-                "short_name": "Jamie Chick",
+                "name": "Community Annex",
+                "short_name": "Annex",
                 "branch_type": BranchType.BRANCH,
                 "address_line1": "289 Pine Road",
-                "city": "Somewhere Up North",
-                "state": "ON",
-                "zip_code": "L3N 3N3",
-                "phone": "(555) 345-6782",
-                "email": "south@library2030.org",
+                "city": branding.city,
+                "state": branding.state,
+                "zip_code": branding.zip_code,
+                "phone": branding.phone,
+                "email": f"south@{_email_domain}",
                 "latitude": 43.4890,
                 "longitude": -79.7441,
                 "square_footage": 6500,
@@ -372,12 +376,12 @@ class LibrarySystemBootstrap:
                 "name": "Bookmobile",
                 "short_name": "Bookmobile",
                 "branch_type": BranchType.BOOKMOBILE,
-                "address_line1": "42 Main Street",
-                "city": "Somewhere Up North",
-                "state": "ON",
-                "zip_code": "L4P 4P4",
-                "phone": "(555) 456-7893",
-                "email": "northeast@library2030.org",
+                "address_line1": branding.address_line1,
+                "city": branding.city,
+                "state": branding.state,
+                "zip_code": branding.zip_code,
+                "phone": branding.phone,
+                "email": f"bookmobile@{_email_domain}",
                 "latitude": 43.7290,
                 "longitude": -79.4441,
                 "square_footage": 5500,
@@ -524,7 +528,7 @@ class LibrarySystemBootstrap:
         """
         try:
             logger.info("=" * 60)
-            logger.info("Bébé Memorial Library - Bootstrap Seeding")
+            logger.info(f"{branding.library_name} - Bootstrap Seeding")
             logger.info("=" * 60)
 
             if self.dry_run:
@@ -585,7 +589,7 @@ async def bootstrap(dry_run: bool = False, verbose: bool = False) -> bool:
 async def main():
     """Entry point when run as a script."""
     parser = ArgumentParser(
-        description="Bootstrap the Bébé Memorial Library system"
+        description=f"Bootstrap the {branding.library_name} system"
     )
     parser.add_argument(
         "--dry-run",

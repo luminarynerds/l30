@@ -12,6 +12,7 @@ from app.models.catalog import CatalogItem, ItemType, ItemStatus
 from app.models.circulation import Checkout
 from app.models.user import User, UserRole
 from app.models.event import Event
+from app.core.branding import branding
 
 logger = logging.getLogger(__name__)
 
@@ -106,7 +107,7 @@ class PLSExportService:
 
         return {
             "fiscal_year": fiscal_year,
-            "library_name": "L30 Library",
+            "library_name": branding.library_name,
             "fscs_id": None,
             "elements": elements,
             "auto_calculated": auto_count,

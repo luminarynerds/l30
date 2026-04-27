@@ -188,7 +188,7 @@
     "noErnieSightings": "No hay avistamientos recientes de Ernie. ¿Dónde se habrá metido?",
     "noStaffBios": "Todavía no hay biografías del personal disponibles.",
     "pageSubtitle": "Conozca a nuestro equipo, siga a Ernie y descubra la galleta de esta semana.",
-    "pageTitle": "Acerca de la Biblioteca Comunitaria L30",
+    "pageTitle": "Acerca de {{libraryName}}",
     "reportedBy": "Reportado por",
     "setBy": "Publicado por",
     "spotted": "Visto",
@@ -729,7 +729,7 @@
     "addOptionalFields": "+ Agregar teléfono y dirección (opcional)",
     "address": "Dirección",
     "addressHint": "(opcional: nos ayuda a verificar que usted vive en nuestra área de servicio)",
-    "addressPlaceholder": "123 Calle Principal, L30",
+    "addressPlaceholder": "123 Calle Principal, {{cityName}}",
     "almostDone": "¡Casi listo!",
     "alreadyHaveAccount": "¿Ya tiene una cuenta?",
     "authenticationFailed": "Error de autenticación",
@@ -782,10 +782,10 @@
     "leaveAnyway": "Salir de todos modos",
     "leaveWithoutSaving": "¿Salir sin guardar?",
     "libraryCard": "Tarjeta de biblioteca",
-    "libraryCardHint": "Su número de tarjeta de biblioteca comienza con LSC",
-    "libraryCardHintExtended": "Su número de tarjeta de biblioteca comienza con LSC seguido de 6 dígitos. Lo encontrará en su tarjeta física. Ejemplo: LSC123456",
+    "libraryCardHint": "Su número de tarjeta de biblioteca comienza con {{cardPrefix}}",
+    "libraryCardHintExtended": "Su número de tarjeta de biblioteca comienza con {{cardPrefix}} seguido de 6 dígitos. Lo encontrará en su tarjeta física. Ejemplo: {{cardPrefix}}123456",
     "libraryCardNumber": "Número de tarjeta de biblioteca",
-    "libraryCardPlaceholder": "LSC123456",
+    "libraryCardPlaceholder": "{{cardPrefix}}123456",
     "loggedInSuccessfully": "Sesión iniciada con éxito",
     "loggedOutSuccessfully": "Sesión cerrada con éxito",
     "login": "Iniciar sesión",
@@ -849,7 +849,7 @@
     "showPassword": "Mostrar contraseña",
     "showPin": "Mostrar PIN",
     "signInNow": "Iniciar sesión ahora",
-    "signInToAccount": "Inicie sesión en su cuenta de la Biblioteca Comunitaria L30",
+    "signInToAccount": "Inicie sesión en su cuenta de {{libraryName}}",
     "signedInStartExploring": "Ya ha iniciado sesión. ¡Empiece a explorar!",
     "signingIn": "Iniciando su sesión...",
     "signingYouIn": "Iniciando su sesión...",
@@ -869,7 +869,7 @@
     "verifying": "Verificando...",
     "welcome": "¡Bienvenido!",
     "welcomeBack": "Bienvenido de nuevo",
-    "welcomeToLibrary": "¡Bienvenido a la Biblioteca Comunitaria L30!",
+    "welcomeToLibrary": "¡¡Bienvenido a {{libraryName}}!",
     "yourLibraryCardNumber": "Su número de tarjeta de biblioteca:",
     "yourName": "Su nombre",
     "youreAllSet": "¡Todo listo!",
@@ -1416,7 +1416,7 @@
   "contact": {
     "address": "Dirección",
     "addressLine1": "123 Main Street",
-    "addressLine2": "L30, SN",
+    "addressLine2": "{{cityState}}",
     "addressLine3": "12345",
     "bikeRacks": "Aparcamiento para bicicletas disponible en la entrada principal",
     "bikeRacksBold": "Aparcamiento para bicicletas",
@@ -1425,7 +1425,7 @@
     "busStopBold": "Parada de autobús",
     "busStopText": "- La ruta 12 se detiene justo enfrente de la biblioteca",
     "directions": "Cómo llegar",
-    "directionsText": "La biblioteca se encuentra en el centro de L30, en la esquina de Main Street y Library Lane, justo enfrente del Ayuntamiento. Busque el edificio histórico de ladrillo con el toldo verde.",
+    "directionsText": "La biblioteca se encuentra en el centro de {{cityName}}, en la esquina de Main Street y Library Lane, justo enfrente del Ayuntamiento. Busque el edificio histórico de ladrillo con el toldo verde.",
     "email": "Correo electrónico",
     "emailLabel": "Correo electrónico",
     "emailPlaceholder": "your.email@example.com",
@@ -1438,7 +1438,7 @@
         "q": "¿Ofrecen préstamo interbibliotecario?"
       },
       "libraryCard": {
-        "a": "Visítenos con un comprobante de domicilio (factura de servicios, contrato de alquiler o identificación oficial) y una identificación con foto. Las tarjetas son gratuitas para todos los residentes de L30. Los no residentes pueden adquirir una por $50/año. También puede iniciar el proceso en línea desde nuestra página de Cuenta.",
+        "a": "Visítenos con un comprobante de domicilio (factura de servicios, contrato de alquiler o identificación oficial) y una identificación con foto. Las tarjetas son gratuitas para todos los residentes de {{cityName}}. Los no residentes pueden adquirir una por $50/año. También puede iniciar el proceso en línea desde nuestra página de Cuenta.",
         "q": "¿Cómo puedo obtener una tarjeta de biblioteca?"
       },
       "loanPeriods": {
@@ -1454,7 +1454,7 @@
         "q": "¿Cómo puedo renovar mis materiales?"
       },
       "reportIssue": {
-        "a": "Primero, consulte nuestra página de Estado del Sistema para ver si ya conocemos el problema. Si todo aparece como \"operativo\" pero algo sigue sin funcionar, llámenos al (555) 123-4567 o envíe un correo a howdy@l30.org. Por favor, describa lo que intentaba hacer — eso nos ayuda a solucionarlo más rápido.",
+        "a": "Primero, consulte nuestra página de Estado del Sistema para ver si ya conocemos el problema. Si todo aparece como \"operativo\" pero algo sigue sin funcionar, llámenos al {{phone}} o envíe un correo a {{contactEmail}}. Por favor, describa lo que intentaba hacer — eso nos ayuda a solucionarlo más rápido.",
         "q": "Algo parece no funcionar. ¿Dónde puedo reportarlo?"
       },
       "systemStatus": {
@@ -1462,15 +1462,15 @@
         "q": "¿Está caído el sistema? ¿Cómo puedo comprobar su estado?"
       },
       "wifi": {
-        "a": "Nuestra red WiFi pública es \"L30-Library-Guest\" y no requiere contraseña. Para mayor velocidad en \"L30-Library-Plus\", use el número de su tarjeta de biblioteca como contraseña. El WiFi gratuito está disponible durante todo el horario de atención.",
+        "a": "Nuestra red WiFi pública es \"{{libraryShortName}}-Library-Guest\" y no requiere contraseña. Para mayor velocidad en \"{{libraryShortName}}-Library-Plus\", use el número de su tarjeta de biblioteca como contraseña. El WiFi gratuito está disponible durante todo el horario de atención.",
         "q": "¿Cuál es la contraseña del WiFi?"
       }
     },
     "faqSection": "Preguntas frecuentes",
     "faqTitle": "Preguntas frecuentes",
     "friSat": "Viernes - Sábado",
-    "fromHighway": "Desde la autopista 7: Tome la salida 42 en dirección a L30. Continúe por County Road 15 durante 3 km, luego gire a la izquierda en Main Street. La biblioteca se encuentra a 200 metros a su derecha.",
-    "fromHighwayText": "Tome la salida 42 en dirección a L30. Continúe por County Road 15 durante 3 km, luego gire a la izquierda en Main Street. La biblioteca se encuentra a 200 metros a su derecha.",
+    "fromHighway": "Desde la autopista 7: Tome la salida 42 en dirección a {{cityName}}. Continúe por County Road 15 durante 3 km, luego gire a la izquierda en Main Street. La biblioteca se encuentra a 200 metros a su derecha.",
+    "fromHighwayText": "Tome la salida 42 en dirección a {{cityName}}. Continúe por County Road 15 durante 3 km, luego gire a la izquierda en Main Street. La biblioteca se encuentra a 200 metros a su derecha.",
     "gettingHere": "Cómo llegar",
     "holidays": "Días festivos",
     "holidaysNote": "Cerrado en días festivos oficiales. Consulte nuestra página de Eventos para conocer los horarios especiales.",
@@ -1756,7 +1756,7 @@
     "new": "¡Nuevo!",
     "newEventLabel": "Nuevo evento añadido esta semana",
     "noEventsScheduled": "No hay eventos programados en este momento",
-    "pageSubtitle": "Próximos eventos en la Biblioteca Comunitaria L30",
+    "pageSubtitle": "Próximos eventos en {{libraryName}}",
     "pageSubtitlePast": "Explore los eventos históricos del archivo de la biblioteca",
     "pageTitle": "Eventos y programas",
     "pastEvent": "Evento pasado",
@@ -1824,7 +1824,7 @@
     "contactUsBtn": "Contáctenos",
     "foundResults": "Se encontraron {count} resultados para \"{query}\"",
     "noResults": "No se encontraron preguntas que coincidan con su búsqueda. Pruebe con otras palabras clave o",
-    "pageSubtitle": "Encuentre respuestas a las preguntas más frecuentes sobre la Biblioteca Comunitaria L30.",
+    "pageSubtitle": "Encuentre respuestas a las preguntas más frecuentes sobre {{libraryName}}.",
     "pageTitle": "Preguntas frecuentes",
     "searchLabel": "Buscar en las preguntas frecuentes",
     "searchPlaceholder": "Buscar en las preguntas frecuentes...",
@@ -1842,7 +1842,7 @@
     "backToTop": "Volver arriba",
     "boardMeetings": "Reuniones de la junta",
     "careers": "Carreras",
-    "city": "L30, SN 12345",
+    "city": "{{cityStateZip}}",
     "closedNow": "Cerrado actualmente",
     "collapseAll": "Contraer todas las secciones",
     "collapseSection": "Contraer {section}",
@@ -1850,7 +1850,7 @@
     "collapseSectionsDesc": "Mantenga las secciones del pie de página contraídas hasta que las expanda",
     "contact": "Contacto",
     "contactUs": "Contáctenos",
-    "copyright": "© 2026 L/30 Library. Todos los derechos reservados.",
+    "copyright": "© 2026 {{libraryName}}. Todos los derechos reservados.",
     "days": {
       "friday": "Viernes",
       "monday": "Lunes",
@@ -1863,7 +1863,7 @@
     "dmcaNotice": "Aviso DMCA",
     "donate": "Donar",
     "donateMessage": "Su apoyo mantiene los programas y servicios de la biblioteca accesibles para todos.",
-    "email": "howdy@l30.org",
+    "email": "{{contactEmail}}",
     "emailOpensApp": "Abre la aplicación de correo",
     "emailPlaceholder": "Introduzca su correo electrónico",
     "emailUs": "Envíenos un correo",
@@ -1962,8 +1962,8 @@
     "essentialsMode": "Modo esencial",
     "fullMode": "Mejorado",
     "languageSelector": "Seleccionar idioma",
-    "libraryFullName": "Biblioteca Comunitaria L30",
-    "libraryName": "L/30",
+    "libraryFullName": "{{libraryName}}",
+    "libraryName": "{{libraryShortName}}",
     "librarySubtitle": "Biblioteca comunitaria",
     "switchToDarkMode": "Cambiar a modo oscuro",
     "switchToEssentialsMode": "Cambiar a modo tranquilo",
@@ -1974,7 +1974,7 @@
     "about": {
       "boardMeetings": "Reuniones de la junta",
       "learnMore": "Más información",
-      "mission": "La Biblioteca Comunitaria de L30 conecta a nuestra comunidad con el conocimiento, las oportunidades y con las demás personas. Gratuita y abierta a todos — siempre.",
+      "mission": "{{libraryName}} conecta a nuestra comunidad con el conocimiento, las oportunidades y con las demás personas. Gratuita y abierta a todos — siempre.",
       "title": "Su biblioteca comunitaria"
     },
     "announcements": {
@@ -2089,8 +2089,8 @@
     },
     "location": {
       "address": "123 Main Street",
-      "cityState": "L30, SN 12345",
-      "email": "howdy@l30.org",
+      "cityState": "{{cityStateZip}}",
+      "email": "{{contactEmail}}",
       "parkingNote": "Estacionamiento en la parte trasera. Entrada accesible por Main St.",
       "phone": "(555) 123-4567",
       "title": "Dónde encontrarnos"
@@ -3913,8 +3913,8 @@
       "securityAudits": "Auditorías y actualizaciones de seguridad periódicas",
       "staffTraining": "Formación del personal en privacidad y confidencialidad"
     },
-    "headerDescription": "La Biblioteca Comunitaria L30 se compromete a proteger su privacidad y a garantizar la confidencialidad de su información personal.",
-    "headerText": "L30, Somewhere North se compromete a proteger su privacidad y a garantizar la confidencialidad de su información personal.",
+    "headerDescription": "{{libraryName}} se compromete a proteger su privacidad y a garantizar la confidencialidad de su información personal.",
+    "headerText": "{{libraryName}} se compromete a proteger su privacidad y a garantizar la confidencialidad de su información personal.",
     "howWeUse": "Cómo utilizamos su información",
     "howWeUseItems": {
       "complyLegal": "Para cumplir con los requisitos legales",
@@ -3931,7 +3931,7 @@
     },
     "lastUpdated": "Última actualización: enero de 2026",
     "pageTitle": "Política de privacidad",
-    "privacyEmail": "privacy@l30.org",
+    "privacyEmail": "{{privacyEmail}}",
     "protection1": "Transmisión y almacenamiento de datos cifrados (su información se cifra al enviarse a nuestros servidores y queda protegida en almacenamiento seguro, de modo que otros no puedan leerla)",
     "protection2": "Auditorías y actualizaciones de seguridad periódicas",
     "protection3": "Formación del personal en privacidad y confidencialidad",
@@ -3976,7 +3976,7 @@
   },
   "terms": {
     "accountTermination": "Cancelación de la cuenta",
-    "agreementText1": "Estos Términos de servicio rigen el uso de las instalaciones físicas, el sitio web, los recursos digitales y todos los servicios relacionados de la Biblioteca Comunitaria L30. Al obtener una tarjeta de la biblioteca, acceder a nuestro sitio web o utilizar cualquiera de nuestros servicios, usted reconoce que ha leído, comprendido y acepta estar sujeto a estos términos.",
+    "agreementText1": "Estos Términos de servicio rigen el uso de las instalaciones físicas, el sitio web, los recursos digitales y todos los servicios relacionados de {{libraryName}}. Al obtener una tarjeta de la biblioteca, acceder a nuestro sitio web o utilizar cualquiera de nuestros servicios, usted reconoce que ha leído, comprendido y acepta estar sujeto a estos términos.",
     "agreementText2": "Si no está de acuerdo con alguna parte de estos términos, póngase en contacto con nosotros para comentar sus inquietudes o absténgase de utilizar nuestros servicios.",
     "agreementToTerms": "Aceptación de los términos",
     "borrow1": "El período estándar de préstamo es de 21 días para libros y 7 días para artículos de alta demanda",
@@ -3985,7 +3985,7 @@
     "borrow4": "Usted es responsable del costo de reposición de los materiales perdidos o dañados",
     "borrow5": "Las cuentas con multas superiores a 10,00 USD verán suspendidos sus privilegios de préstamo",
     "borrowingPolicies": "Políticas de préstamo y multas",
-    "card1": "Las tarjetas de la biblioteca son gratuitas para los residentes del área de servicio de L30",
+    "card1": "Las tarjetas de la biblioteca son gratuitas para los residentes del área de servicio de {{libraryShortName}}",
     "card2": "Su tarjeta de la biblioteca es de uso personal y no puede compartirse con otras personas",
     "card3": "Usted es responsable de todos los materiales prestados con su tarjeta",
     "card4": "Notifique de inmediato la pérdida o el robo de su tarjeta para evitar un uso no autorizado",
@@ -4007,7 +4007,7 @@
     "conduct3": "Los niños menores de 10 años deben estar acompañados por un adulto responsable o tutor",
     "conduct4": "Manipule los materiales y la propiedad de la biblioteca con cuidado",
     "conduct5": "Se permiten los alimentos y las bebidas con tapa; por favor, recoja cuando termine",
-    "headerText": "Bienvenido a L30, Somewhere North. Al utilizar nuestros servicios, instalaciones y recursos, usted acepta estos términos y condiciones.",
+    "headerText": "Bienvenido a {{libraryName}}. Al utilizar nuestros servicios, instalaciones y recursos, usted acepta estos términos y condiciones.",
     "intellectualProperty": "Propiedad intelectual",
     "ip1": "Utilizar los materiales con fines personales y no comerciales",
     "ip2": "Compartir enlaces a nuestro sitio web y recursos",
@@ -4019,7 +4019,7 @@
     "liability2": "La exactitud, integridad o actualidad de la información de nuestra colección",
     "liability3": "La seguridad de los bienes personales dejados sin vigilancia en las instalaciones de la biblioteca",
     "liability4": "El contenido al que se accede a través de enlaces externos o bases de datos de terceros",
-    "liabilityIntro": "La Biblioteca Comunitaria L30 presta servicios y recursos de buena fe, pero no puede garantizar:",
+    "liabilityIntro": "{{libraryName}} presta servicios y recursos de buena fe, pero no puede garantizar:",
     "liabilityLimit": "La biblioteca no será responsable de ningún daño indirecto, incidental o consecuente derivado del uso de nuestros servicios. Nuestra responsabilidad total se limita al importe de las tarifas que haya abonado a la biblioteca.",
     "libraryCardUsage": "Uso de la tarjeta de la biblioteca",
     "limitationOfLiability": "Limitación de responsabilidad",
@@ -4284,7 +4284,7 @@
     "childrensPrograms": "Children's Programs",
     "onlineDonationsComingSoon": "Online donations coming soon",
     "onlineDescription": "We're finalizing our online giving platform. In the meantime, please email us to make a gift.",
-    "byMailDescription": "Contact us at giving@l30.org for mailing information.",
+    "byMailDescription": "Contact us at {{givingEmail}} for mailing information.",
     "inPersonDescription": "Visit the circulation desk during library hours to make a donation by cash, check, or card.",
     "viewHoursAndLocation": "View hours & location",
     "whereYourDonationGoes": "Where Your Donation Goes",
@@ -4333,7 +4333,7 @@
     "whatWeValue": "Lo que valoramos",
     "valuesSubtitle": "No son solo palabras en una pared. Guían cada decisión que tomamos.",
     "openPositions": "Puestos vacantes",
-    "openPositionsSubtitle": "Oportunidades actuales en la Biblioteca Pública L30",
+    "openPositionsSubtitle": "Oportunidades actuales en {{libraryName}}",
     "featured": "Destacado",
     "benefits": {
       "health": "Seguro médico, dental y de la vista completo",
@@ -4511,7 +4511,7 @@
   "aITools": {
     "getHelpBrainstormingEditingDrafting": "Obtenga ayuda para generar ideas, editar, redactar cartas de presentación o desbloquearse. Se ejecuta completamente en los ordenadores de la biblioteca.",
     "tellUsWhatYouLiked": "Cuéntenos qué le gustó (o qué no...",
-    "augmentedRealityWalkingToursOf": "Recorridos a pie en realidad aumentada por L30. Apunte su dispositivo a edificios y lugares emblemáticos para ver cómo se veían en el pasado.",
+    "augmentedRealityWalkingToursOf": "Recorridos a pie en realidad aumentada por {{cityName}}. Apunte su dispositivo a edificios y lugares emblemáticos para ver cómo se veían en el pasado.",
     "createProfessionalPodcastsWithAi": "Cree pódcasts profesionales con redacción de guiones, clonación de voz y edición de audio impulsadas por IA. Perfecto para creadores locales, empresas y narradores.",
     "aiAtTheLibrary": "IA en la biblioteca",
     "smartToolsThatRunLocally": "Herramientas inteligentes que se ejecutan localmente, respetan su privacidad y realmente ayudan.",
@@ -4542,7 +4542,7 @@
     "stevieChecksItMondaysBob": "Stevie lo revisa los lunes. Bob (del taller) ayudó con la refrigeración.",
     "everyModelIsFineTuned": "Cada modelo está ajustado con prompts del sistema personalizados, filtros de contenido y límites estrictos. Sin consejos médicos, legales o financieros. Apto para toda la familia. Admite cuando no sabe algo.",
     "thereSAPlugIf": "Hay un enchufe. Si algo sale mal, lo desenchufamos. Cada herramienta se puede apagar de forma independiente sin romper nada más. La reversibilidad es uno de nuestros ocho criterios.",
-    "youAreAReaderS": "Usted es un asistente de recomendaciones de lectura para L30. Ayuda a los usuarios a descubrir su próxima gran lectura.",
+    "youAreAReaderS": "Usted es un asistente de recomendaciones de lectura para {{libraryShortName}}. Ayuda a los usuarios a descubrir su próxima gran lectura.",
     "suggestBooksBasedOnWhat": "Sugiera libros basados en lo que los usuarios han disfrutado antes",
     "considerMoodReadingLevelAnd": "Considere el estado de ánimo, el nivel de lectura y las preferencias de formato",
     "drawFromPattySYears": "Aproveche los 30 años de recomendaciones de lecturas similares de Patty",
@@ -5224,7 +5224,7 @@
     "provingOurWorthInDollars": "Proving Our Worth in Dollars and Lives",
     "findingWhatMattersFast": "Finding What Matters, Fast",
     "aLibraryForEveryPatron": "A Library for Every Patron",
-    "whatMakesLscSpecial": "What Makes L30 Special",
+    "whatMakesLscSpecial": "What Makes {{libraryShortName}} Special",
     "todayAposSAgendaMinutes": "Today&apos;s Agenda (30 minutes)",
     "autoExpirationAfterDaysOn": "Auto-expiration after 7 days on shelf",
     "multiChannelNotificationsSmsEmail": "Multi-channel notifications (SMS, email, push)",
@@ -5238,7 +5238,7 @@
     "staffLookupPatronIdBy": "STAFF_LOOKUP patron_id=4821 by=staff_jsmith reason=&quot;checkout&quot;",
     "adminExportTypeQuotReading": "ADMIN_EXPORT type=&quot;reading_history&quot; patron_id=4821",
     "adminExportTypeQuotReading2": "ADMIN_EXPORT type=&quot;reading_history&quot; patron_id=4821",
-    "builtForL30": "Built for L30"
+    "builtForL30": "Built for {{libraryShortName}}"
   },
   "boardTreasurerDashboard": {
     "youDonTHavePermission": "You don't have permission to access this page.",
@@ -6433,7 +6433,7 @@
     "costPerUserSlot": "Cost per user slot"
   },
   "migrationWizard": {
-    "mapSourceColumnsToLsc": "Map source columns to L30 fields:",
+    "mapSourceColumnsToLsc": "Map source columns to {{libraryShortName}} fields:",
     "yourDataHasBeenSuccessfully": "Your data has been successfully imported.",
     "importDataFromYourPrevious": "Import data from your previous library system",
     "dragYourFileHereOr": "Drag your file here or click to select"
@@ -6468,7 +6468,7 @@
     "notificationsWillBeHeldUntil": "Las notificaciones se retendrán hasta que termine el horario de silencio"
   },
   "onboardingMigration": {
-    "welcomeToLscLibrary": "Welcome to L/30 Library"
+    "welcomeToLscLibrary": "Welcome to {{libraryName}}"
   },
   "partnershipTierManagement": {
     "failedToLoadPartnershipTiers": "No se pudieron cargar los niveles de asociación",
@@ -6860,7 +6860,7 @@
     "patronsHaveDisputedItemsMarked": "Patrons have disputed items marked as not returned.",
     "startExpressCheckInLane": "Start express check-in lane",
     "openHoldShelfTriage": "Open hold shelf triage",
-    "meaningfulImpactInLsc": "Meaningful Impact in L30",
+    "meaningfulImpactInLsc": "Meaningful Impact in {{libraryShortName}}",
     "connectDailyWorkToMeaningful": "Connect daily work to meaningful outcomes.",
     "rememberWhyThisMattersEvery": "Remember why this matters: every checkout, return, and conversation can be the moment someone feels seen, learns a new skill, or takes a step toward stability.",
     "gatheringHistoryToForecastToday": "Gathering history to forecast today&apos;s rush.",
@@ -7847,7 +7847,7 @@
       "eventDetailsAndWhatTo": "Detalles del evento y qué esperar..."
     },
     "footer": {
-      "l30Library": "Biblioteca Comunitaria L30"
+      "l30Library": "{{libraryName}}"
     },
     "guidanceComponentsExample": {
       "whyRemoveYourPersonalData": "¿Por qué eliminar sus datos personales?",
@@ -7887,7 +7887,7 @@
     "layout": {
       "chatEmailOrCallFor": "Chatee, envíe un correo electrónico o llame para obtener ayuda con su investigación",
       "browseAndBorrowDigitalBooks": "Explore y tome prestados libros digitales",
-      "l30Library": "Biblioteca Comunitaria L30",
+      "l30Library": "{{libraryName}}",
       "focusTunnelIsOn": "El túnel de enfoque está activado.",
       "thisNarrowsPageWidthTo": "Esto reduce el ancho de la página para minimizar las distracciones.",
       "turnOff": "Desactivar"
@@ -10326,7 +10326,7 @@
       "enterYourPassword": "Ingrese your password",
       "enterYourPin": "Ingrese your PIN",
       "jane": "[ES] Jane",
-      "lsc123456": "[ES] LSC123456",
+      "lsc123456": "{{cardPrefix}}123456",
       "youremailexamplecom": "[ES] your.email@example.com"
     },
     "bankruptcyFilings": {
@@ -10709,7 +10709,7 @@
       "egSpringfieldPublicLibrary": "[ES] e.g., Springfield Public Library Migration"
     },
     "migrationWizard": {
-      "l30FieldName": "[ES] L30 field name"
+      "l30FieldName": "{{libraryShortName}} field name"
     },
     "mobileInventoryScan": {
       "searchSections": "Buscar sections..."
@@ -11357,7 +11357,7 @@
         "passwordShort": "Tu contraseña debe tener al menos 8 caracteres - ¡un poco más larga para mayor seguridad!",
         "passwordNeedsNumber": "Añade un número a tu contraseña (0-9) para hacerla más fuerte",
         "passwordMismatch": "Las contraseñas no coinciden. ¿Intentas escribirlas ambas de nuevo?",
-        "libraryCard": "Los números de tarjeta se ven como L30 seguido de 6 dígitos - por ejemplo, L30123456. ¡Revisa tu tarjeta física!",
+        "libraryCard": "Los números de tarjeta se ven como {{cardPrefix}} seguido de 6 dígitos - por ejemplo, {{cardPrefix}}123456. ¡Revisa tu tarjeta física!",
         "pin": "Los PIN son de 4 a 6 dígitos, solo números - como 1234 o 123456",
         "phone": "Ese número de teléfono no se ve del todo bien. Por favor verifícalo e inténtalo de nuevo.",
         "url": "Esa URL no se ve del todo bien. Asegúrate de que comience con http:// o https://",
@@ -11378,7 +11378,7 @@
       "deleted": "¡Listo! Eso ha sido eliminado.",
       "updated": "¡Actualizado! Tus cambios ya están activos.",
       "loggedIn": "¡Bienvenido de vuelta! Qué gusto verte.",
-      "registered": "¡Bienvenido a L30! Tu cuenta está lista.",
+      "registered": "¡Bienvenido a {{libraryShortName}}! Tu cuenta está lista.",
       "passwordReset": "¡Revisa tu correo! Te hemos enviado un enlace para restablecer tu contraseña.",
       "holdPlaced": "¡Reserva realizada! Te avisaremos cuando esté lista para recoger.",
       "itemReturned": "¡Gracias por devolver eso! Ya está registrado."
@@ -11409,7 +11409,7 @@
       },
       "auth": {
         "loginFailed": "Hmm, no pudimos encontrar esa combinación. ¿Revisas tu correo y contraseña? Si olvidaste tu contraseña, el enlace 'Olvidaste tu contraseña' puede ayudarte.",
-        "cardLoginFailed": "No pudimos encontrar esa tarjeta y PIN. Tómate un momento para verificar ambos - tu número de tarjeta comienza con L30 seguido de 6 dígitos (como L30123456).",
+        "cardLoginFailed": "No pudimos encontrar esa tarjeta y PIN. Tómate un momento para verificar ambos - tu número de tarjeta comienza con {{cardPrefix}} seguido de 6 dígitos (como {{cardPrefix}}123456).",
         "registrationFailed": "No pudimos crear tu cuenta aún. Esto suele pasar cuando:\n- El correo electrónico ya está en uso\n- La contraseña no cumple nuestros requisitos\n- Hay un problema de conexión\n\nIntentar de nuevo, y si sigue sin funcionar, pasa por la biblioteca - estamos aquí para ayudar.",
         "sessionExpired": "Tu sesión ha expirado por seguridad. No te preocupes - solo inicia sesión de nuevo y estarás de vuelta donde estabas.",
         "accountLocked": "Por tu seguridad, hemos bloqueado temporalmente esta cuenta después de varios intentos. Puedes intentar de nuevo en 30 minutos, o pasa por la biblioteca y te ayudaremos.",

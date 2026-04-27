@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ChevronUp, Heart, Mail } from 'lucide-react'
-import { CONTACT_EMAIL, LIBRARY_PHONE } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 const BlueskyIcon = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} {...props}>
@@ -29,6 +29,7 @@ function formatTo12Hour(time: string): string {
 }
 
 export default function Footer() {
+  const branding = useBranding()
   const { t } = useTranslation()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const [showBackToTop, setShowBackToTop] = useState(false)
@@ -89,7 +90,7 @@ export default function Footer() {
   const socialLinks = [
     { href: 'https://bsky.app/profile/library2030.org', label: 'Bluesky', icon: BlueskyIcon },
     { href: 'https://mastodon.social/@library2030', label: 'Mastodon', icon: MastodonIcon },
-    { href: `mailto:${CONTACT_EMAIL}`, label: t('footer.emailUs'), icon: Mail },
+    { href: `mailto:${branding.contact_email}`, label: t('footer.emailUs'), icon: Mail },
   ]
 
   return (
@@ -120,7 +121,7 @@ export default function Footer() {
                   {t(libraryStatus.statusKey, libraryStatus.statusParams) || libraryStatus.statusText}
                 </span>
               </div>
-              <p className="text-xs text-[#908F89] mt-1 font-mono">{LIBRARY_PHONE}</p>
+              <p className="text-xs text-[#908F89] mt-1 font-mono">{branding.phone}</p>
             </div>
 
             <div className="flex items-center gap-1">

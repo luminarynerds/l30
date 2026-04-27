@@ -34,6 +34,7 @@ import { I18nProvider } from "../../i18n/I18nContext"
 import { OrganizationFeaturesProvider } from "../../contexts/OrganizationFeaturesContext"
 import { OnboardingProvider } from "../../contexts/OnboardingContext"
 import { EssentialsModeProvider } from "../../contexts/EssentialsModeContext"
+import { BrandingProvider } from "../../contexts/BrandingContext"
 
 // Create a fresh QueryClient for each test
 function createTestQueryClient() {
@@ -376,6 +377,7 @@ function AllProviders({ children }: AllProvidersProps) {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <BrandingProvider>
       <I18nProvider>
         <UnifiedAccessibilityProvider>
           <TestAuthProvider>
@@ -393,6 +395,7 @@ function AllProviders({ children }: AllProvidersProps) {
           </TestAuthProvider>
         </UnifiedAccessibilityProvider>
       </I18nProvider>
+      </BrandingProvider>
     </QueryClientProvider>
   )
 }
