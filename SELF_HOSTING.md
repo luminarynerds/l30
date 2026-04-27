@@ -2,10 +2,34 @@
 
 A practical guide for deploying your own L30 library instance. Assumes familiarity with Docker, Docker Compose, and basic Linux server administration.
 
-## Quick Start
+## Quick Start (Pre-Built Images)
+
+The recommended way to run L30 is with pre-built Docker images. No source
+code or build step needed.
 
 ```bash
-git clone https://github.com/your-org/l30.git
+mkdir -p /opt/l30 && cd /opt/l30
+
+# Download distribution files
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/docker-compose.dist.yml
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/.env.dist
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/setup.sh
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/branding.json.example
+chmod +x setup.sh
+
+# Generate secrets and configure your library
+./setup.sh
+
+# Start the stack
+docker compose -f docker-compose.dist.yml up -d
+```
+
+### Building from source
+
+If you need to modify the code, clone the repository and build locally:
+
+```bash
+git clone https://github.com/luminarynerds/l30.git
 cd l30
 cp .env.example .env.prod
 
@@ -33,9 +57,9 @@ Set these environment variables in `.env.prod`:
 | Variable | Purpose | Default |
 |----------|---------|---------|
 | `LIBRARY_NAME` | Appears in emails, SIP2, and API responses | `My Library` |
-| `FROM_EMAIL` | Sender address for all outgoing email | `noreply@l30.org` |
-| `EMAIL_DOMAIN` | Domain used for email addresses | `l30.org` |
-| `FRONTEND_URL` | Base URL of your public site | `https://l30.org` |
+| `FROM_EMAIL` | Sender address for all outgoing email | `noreply@yourlibrary.org` |
+| `EMAIL_DOMAIN` | Domain used for email addresses | `yourlibrary.org` |
+| `FRONTEND_URL` | Base URL of your public site | `https://yourlibrary.org` |
 
 ### Frontend
 
@@ -180,11 +204,18 @@ Email templates are in `backend/app/templates/email/`. The current templates cov
 
 The backend builds all email links using the frontend route configuration described above, so setting `FRONTEND_URL` and any necessary `ROUTE_*` overrides is usually sufficient.
 
+## License
+
+L30 is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+If you modify the source code and make it available over a network, you must
+publish your modifications under the same license. Running unmodified pre-built
+images does not trigger this requirement. See the LICENSE file for details.
+
 ## Security Checklist
 
 Before going live:
 
-- [ ] Generate unique values for `SECRET_KEY`, `JWT_SECRET`, `DB_PASSWORD`, `REDIS_PASSWORD`, and `PII_ENCRYPTION_KEY`. Never reuse the example values.
+- [ ] Generate unique values for `SECRET_KEY`, `JWT_SECRET`, `DB_PASSWORD`, `REDIS_PASSWORD`, and `PII_ENCRYPTION_KEY`. Never reuse the example values. (The `setup.sh` script does this automatically.)
 - [ ] Set `PII_ENCRYPTION_ENABLED=true` (required for patron data protection).
 - [ ] Set `DEBUG=false` and `API_DOCS_ENABLED=false`.
 - [ ] Set `CORS_ORIGINS` to only your domain(s). Do not use `*`.
