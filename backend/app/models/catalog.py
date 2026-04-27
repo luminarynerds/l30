@@ -231,6 +231,7 @@ class CatalogItem(Base, TimestampMixin):
             "share_count >= 0",
             name="ck_catalog_item_share_count_non_negative",
         ),
+        Index("ix_catalog_items_title_author_pubyear", "title", "author", "publication_year"),
     )
 
     # Relationships with cascade delete for related records
