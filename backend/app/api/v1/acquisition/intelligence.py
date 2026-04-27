@@ -24,6 +24,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
+from ....core.cache import get_cached, set_cached, make_cache_key
+from ....core.cache_strategies import CacheTTL
 from ....models.acquisition import (
     Fund, FundStatus, PurchaseOrder, PurchaseOrderItem, PurchaseOrderStatus,
     SelectionListItem, SelectionPriority, SelectionSource, Vendor, OrderTemplate,
@@ -230,13 +232,21 @@ class DashboardResponse(BaseModel):
 # =============================================================================
 
 
-async def _fetch_open_library_data(isbn: str | None, title: str | None, author: str | None) -> dict | None:
+async def _fetch_open_library_data(isbn: str | None, title: str | None, author: str | None, client: httpx.AsyncClient | None = None) -> dict | None:
     """Fetch book data from Open Library API."""
     if not isbn and not title:
         return None
 
+    cache_key = make_cache_key("l30:acq:openlibrary", isbn=isbn or "", title=title or "", author=author or "")
+    cached = await get_cached(cache_key)
+    if cached is not None:
+        return cached
+
+    owns_client = client is None
+    if owns_client:
+        client = httpx.AsyncClient(timeout=10.0)
+
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
             if isbn:
                 url = f"https://openlibrary.org/api/books?bibkeys=ISBN:{isbn}&format=json&jscmd=data"
                 resp = await client.get(url)
@@ -258,13 +268,15 @@ async def _fetch_open_library_data(isbn: str | None, title: str | None, author: 
                                 break
                         subjects = book.get("subjects", [])
                         description = ", ".join(s.get("name", "") for s in subjects[:5]) if subjects else None
-                        return {
+                        result = {
                             "cover_url": cover_url,
                             "publisher": publisher,
                             "publication_year": pub_year,
                             "description": description,
                             "source_api": "open_library",
                         }
+                        await set_cached(cache_key, result, CacheTTL.DAILY)
+                        return result
 
             if title:
                 query = title
@@ -282,28 +294,41 @@ async def _fetch_open_library_data(isbn: str | None, title: str | None, author: 
                         publishers = doc.get("publisher", [])
                         publisher = publishers[0] if publishers else None
                         pub_year = doc.get("first_publish_year")
-                        return {
+                        result = {
                             "cover_url": cover_url,
                             "publisher": publisher,
                             "publication_year": pub_year,
                             "description": None,
                             "source_api": "open_library",
                         }
+                        await set_cached(cache_key, result, CacheTTL.DAILY)
+                        return result
     except httpx.TimeoutException:
         logger.warning("Open Library API timeout for isbn=%s title=%s", isbn, title)
     except Exception:
         logger.exception("Open Library API error for isbn=%s title=%s", isbn, title)
+    finally:
+        if owns_client:
+            await client.aclose()
 
     return None
 
 
-async def _fetch_google_books_price(isbn: str | None, title: str | None, author: str | None) -> float | None:
+async def _fetch_google_books_price(isbn: str | None, title: str | None, author: str | None, client: httpx.AsyncClient | None = None) -> float | None:
     """Fetch estimated price from Google Books API."""
     if not isbn and not title:
         return None
 
+    cache_key = make_cache_key("l30:acq:googlebooks", isbn=isbn or "", title=title or "", author=author or "")
+    cached = await get_cached(cache_key)
+    if cached is not None:
+        return cached
+
+    owns_client = client is None
+    if owns_client:
+        client = httpx.AsyncClient(timeout=10.0)
+
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
             if isbn:
                 query = f"isbn:{isbn}"
             else:
@@ -320,14 +345,21 @@ async def _fetch_google_books_price(isbn: str | None, title: str | None, author:
                     sale_info = items[0].get("saleInfo", {})
                     list_price = sale_info.get("listPrice")
                     if list_price:
-                        return float(list_price.get("amount", 0))
+                        price = float(list_price.get("amount", 0))
+                        await set_cached(cache_key, price, CacheTTL.DAILY)
+                        return price
                     retail_price = sale_info.get("retailPrice")
                     if retail_price:
-                        return float(retail_price.get("amount", 0))
+                        price = float(retail_price.get("amount", 0))
+                        await set_cached(cache_key, price, CacheTTL.DAILY)
+                        return price
     except httpx.TimeoutException:
         logger.warning("Google Books API timeout for isbn=%s title=%s", isbn, title)
     except Exception:
         logger.exception("Google Books API error for isbn=%s title=%s", isbn, title)
+    finally:
+        if owns_client:
+            await client.aclose()
 
     return None
 
@@ -547,26 +579,30 @@ async def batch_auto_enrich(
     skipped_count = 0
     errors: list[str] = []
 
-    for item in items:
-        try:
-            ol_data = await _fetch_open_library_data(item.isbn, item.title, item.author)
-            estimated_price = await _fetch_google_books_price(item.isbn, item.title, item.author)
-
-            if ol_data or estimated_price:
-                if ol_data:
-                    if ol_data.get("cover_url") and not item.cover_url:
-                        item.cover_url = ol_data["cover_url"]
-                if estimated_price and not item.estimated_price:
-                    item.estimated_price = Decimal(str(estimated_price))
-                enriched_count += 1
-            else:
+    async with httpx.AsyncClient(timeout=10.0) as http_client:
+        for item in items:
+            if item.cover_url and item.estimated_price:
                 skipped_count += 1
-        except Exception:
-            logger.exception("Failed to enrich item %s", item.id)
-            errors.append(f"Failed to enrich item {item.id}: {item.title}")
-            skipped_count += 1
+                continue
+            try:
+                ol_data = await _fetch_open_library_data(item.isbn, item.title, item.author, client=http_client)
+                estimated_price = await _fetch_google_books_price(item.isbn, item.title, item.author, client=http_client)
 
-    await db.commit()
+                if ol_data or estimated_price:
+                    if ol_data:
+                        if ol_data.get("cover_url") and not item.cover_url:
+                            item.cover_url = ol_data["cover_url"]
+                    if estimated_price and not item.estimated_price:
+                        item.estimated_price = Decimal(str(estimated_price))
+                    enriched_count += 1
+                else:
+                    skipped_count += 1
+            except Exception:
+                logger.exception("Failed to enrich item %s", item.id)
+                errors.append(f"Failed to enrich item {item.id}: {item.title}")
+                skipped_count += 1
+
+    await db.flush()
 
     logger.info("Auto-enrich complete: enriched=%s skipped=%s errors=%s", enriched_count, skipped_count, len(errors))
 
