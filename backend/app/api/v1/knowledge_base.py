@@ -159,6 +159,10 @@ async def search_knowledge_base(
     if hidden:
         query = query.where(KnowledgeEntry.category.notin_(hidden))
 
+    # Only show patron-facing entry types on public endpoint
+    PUBLIC_ENTRY_TYPES = ("faq", "guide", "policy", "how-to", "read-alike")
+    query = query.where(KnowledgeEntry.entry_type.in_(PUBLIC_ENTRY_TYPES))
+
     if category:
         query = query.where(KnowledgeEntry.category == category)
 
@@ -245,6 +249,10 @@ async def get_faqs(
     hidden = await _get_hidden_categories(db)
     if hidden:
         query = query.where(KnowledgeEntry.category.notin_(hidden))
+
+    # Only show patron-facing entry types on public endpoint
+    PUBLIC_ENTRY_TYPES = ("faq", "guide", "policy", "how-to", "read-alike")
+    query = query.where(KnowledgeEntry.entry_type.in_(PUBLIC_ENTRY_TYPES))
 
     if category:
         query = query.where(KnowledgeEntry.category == category)
