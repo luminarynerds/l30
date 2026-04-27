@@ -71,6 +71,8 @@ class ScheduleType(str, Enum):
     DATA_RETENTION = "data_retention"
     CACHE_REFRESH = "cache_refresh"
     OPERATIONAL_ALERTS = "operational_alerts"
+    COMMUNITY_METRICS = "community_metrics"
+    COMMUNITY_METRICS_SNAPSHOT = "community_metrics_snapshot"
 
 
 @dataclass

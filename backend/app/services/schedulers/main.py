@@ -90,6 +90,7 @@ from .ban_tracker_jobs import (
 # Payout jobs removed - MetisLib handles payouts
 from .release_ingestion_jobs import process_release_ingestion
 from .embedding_jobs import backfill_catalog_embeddings
+from .community_metrics_jobs import generate_community_metrics_snapshots
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -419,6 +420,16 @@ def init_scheduler() -> None:
         CronTrigger(day=1, hour=5, minute=0),
         id="outreach_monthly_statistics",
         name="Outreach Monthly Statistics Aggregation",
+        replace_existing=True,
+        misfire_grace_time=86400,
+    )
+
+    # Community outcomes: Monthly snapshot generation on 1st of month at 2 AM
+    scheduler.add_job(
+        generate_community_metrics_snapshots,
+        CronTrigger(day=1, hour=2, minute=0),
+        id="community_metrics_monthly_snapshot",
+        name="Community Metrics Monthly Snapshot",
         replace_existing=True,
         misfire_grace_time=86400,
     )
