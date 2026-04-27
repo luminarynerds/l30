@@ -2,7 +2,7 @@
  * Authentication form validation utilities
  */
 
-import { AUTH_CONFIG, COMMON_PASSWORDS } from '../constants/authConfig'
+import { AUTH_CONFIG, COMMON_PASSWORDS, getCardConfig } from '../constants/authConfig'
 
 /**
  * Validate email format
@@ -61,18 +61,19 @@ export function validatePasswordMatch(
 /**
  * Validate library card format
  */
-export function validateLibraryCard(card: string): { isValid: boolean; error?: string } {
+export function validateLibraryCard(card: string, cardPrefix?: string): { isValid: boolean; error?: string } {
   if (!card) {
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.CARD_REQUIRED }
   }
 
-  const cardRegex = /^LSC\d{6}$/
-  if (!cardRegex.test(card.toUpperCase())) {
-    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.CARD_INVALID }
+  const config = cardPrefix ? getCardConfig(cardPrefix) : getCardConfig(AUTH_CONFIG.LIBRARY_CARD.PREFIX)
+  if (!config.PATTERN.test(card.toUpperCase())) {
+    return { isValid: false, error: config.MESSAGES.CARD_INVALID }
   }
 
   return { isValid: true }
 }
+
 
 /**
  * Validate PIN (4-6 digits)
@@ -156,10 +157,10 @@ export function validateEmailLogin(email: string, password: string): { isValid: 
 /**
  * Validate login form data (card/PIN method)
  */
-export function validateCardLogin(card: string, pin: string): { isValid: boolean; errors: Record<string, string> } {
+export function validateCardLogin(card: string, pin: string, cardPrefix?: string): { isValid: boolean; errors: Record<string, string> } {
   const errors: Record<string, string> = {}
 
-  const cardValidation = validateLibraryCard(card)
+  const cardValidation = validateLibraryCard(card, cardPrefix)
   if (!cardValidation.isValid && cardValidation.error) {
     errors.card = cardValidation.error
   }

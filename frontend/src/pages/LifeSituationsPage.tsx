@@ -379,7 +379,7 @@ export default function LifeSituationsPage(): React.ReactElement {
           >
             <Phone aria-hidden="true" className="w-4 h-4" />
             Call {branding.phone}
-          </a>
+          </a>}
         </div>
       </div>
     </StandardPageLayout>
