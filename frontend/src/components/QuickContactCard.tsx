@@ -1,17 +1,11 @@
 import { Phone } from 'lucide-react'
-import { LIBRARY_PHONE, LIBRARY_PHONE_TEL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface QuickContactCardProps {
   variant?: 'full' | 'compact'
 }
 
-const PHONE_NUMBERS = [
-  { label: 'Main Line', number: LIBRARY_PHONE, tel: LIBRARY_PHONE_TEL },
-  { label: 'Tech Help', number: `${LIBRARY_PHONE} ext. 5`, tel: `${LIBRARY_PHONE_TEL},5` },
-  { label: "Children's", number: `${LIBRARY_PHONE} ext. 3`, tel: `${LIBRARY_PHONE_TEL},3` },
-  { label: 'Reference', number: `${LIBRARY_PHONE} ext. 2`, tel: `${LIBRARY_PHONE_TEL},2` },
-  { label: 'TTY', number: '(555) 123-4568', tel: '5551234568' },
-]
+
 
 const CRISIS_NUMBERS = [
   { label: '211', description: 'Community services', tel: '211' },
@@ -20,6 +14,15 @@ const CRISIS_NUMBERS = [
 ]
 
 export default function QuickContactCard({ variant = 'full' }: QuickContactCardProps) {
+  const branding = useBranding()
+  const phoneTel = branding.phone.replace(/\D/g, '')
+  const PHONE_NUMBERS = [
+    { label: 'Main Line', number: branding.phone, tel: phoneTel },
+    { label: 'Tech Help', number: `${branding.phone} ext. 5`, tel: `${phoneTel},5` },
+    { label: "Children's", number: `${branding.phone} ext. 3`, tel: `${phoneTel},3` },
+    { label: 'Reference', number: `${branding.phone} ext. 2`, tel: `${phoneTel},2` },
+    { label: 'TTY', number: '(555) 123-4568', tel: '5551234568' },
+  ]
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
       <div className="flex items-center gap-2 mb-4">

@@ -28,8 +28,9 @@ from ..models.board.minutes import BoardMinutes
 from ..models.board.vote import BoardVote, BoardVoteCast
 
 import os
+from ..core.branding import branding
 
-_LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
+_LIBRARY_NAME = branding.library_name
 
 # Library branding colors (consistent with other PDFs)
 LIBRARY_COLORS = {
@@ -48,12 +49,12 @@ LIBRARY_COLORS = {
 # Library configuration
 LIBRARY_CONFIG = {
     "name": _LIBRARY_NAME,
-    "short_name": "LSCRL",
-    "address": "123 Library Lane",
-    "city_state_zip": os.environ.get("LIBRARY_CITY_STATE_ZIP", ""),
-    "phone": "(555) 123-4567",
-    "email": "board@library2030.org",
-    "website": "www.library2030.org",
+    "short_name": branding.library_short_name,
+    "address": branding.address_line1,
+    "city_state_zip": branding.address_line2,
+    "phone": branding.phone,
+    "email": branding.contact_email,
+    "website": branding.domain,
 }
 
 

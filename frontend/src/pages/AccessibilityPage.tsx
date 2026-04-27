@@ -1,8 +1,9 @@
 import { PersonStanding, Eye, Ear, Hand, Monitor, MessageCircle, Phone, Mail } from 'lucide-react'
 import { useTranslation } from '@/i18n'
-import { CONTACT_EMAIL, LIBRARY_PHONE } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 export default function AccessibilityPage(): JSX.Element {
+  const branding = useBranding()
   const { t } = useTranslation()
   return (
     <div className="space-y-8">
@@ -215,11 +216,11 @@ export default function AccessibilityPage(): JSX.Element {
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Phone aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>{LIBRARY_PHONE}</span>
+            <span>{branding.phone}</span>
           </div>
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Mail aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>{CONTACT_EMAIL}</span>
+            <span>{branding.contact_email}</span>
           </div>
         </div>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-4">

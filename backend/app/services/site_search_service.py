@@ -10,6 +10,7 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
+from ..core.branding import branding
 from ..models.announcements import Announcement, AnnouncementStatus
 from ..models.catalog import CatalogItem, CatalogingStatus
 from ..models.event import Event
@@ -29,7 +30,7 @@ _STATIC_PAGES: list[tuple[str, str, str, list[str], str | None]] = [
     ("Streaming", "/streaming", "Stream movies, music, and video content", ["movies", "video", "music", "stream", "palace project"], "streaming_enabled"),
     ("AI Tools", "/ai", "Artificial intelligence tools and resources for library patrons", ["ai", "artificial intelligence", "chatgpt", "chatbot"], "ai_tools_enabled"),
     ("FAQ", "/faq", "Frequently asked questions about library services", ["faq", "questions", "help", "how to", "information"], None),
-    ("About", "/about/library", "About L30 Library", ["about", "library", "history", "mission", "hours", "location"], None),
+    ("About", "/about/library", f"About {branding.library_name}", ["about", "library", "history", "mission", "hours", "location"], None),
     ("Contact", "/contact", "Contact the library, hours, and location", ["contact", "address", "phone", "email", "hours", "location", "directions"], None),
     ("Programs", "/programs", "Reading programs and challenges", ["reading programs", "summer reading", "challenges", "reading logs"], "reading_programs_enabled"),
     ("Room Booking", "/rooms", "Reserve a meeting room or study room", ["room", "meeting room", "study room", "reserve", "book a room", "conference"], "meeting_rooms_enabled"),

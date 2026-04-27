@@ -12,6 +12,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 from reportlab.lib import colors
 import qrcode
+from ..core.branding import branding
 
 
 ACCENT_COLOR = "#D4783C"
@@ -43,7 +44,7 @@ async def generate_library_pitch_pdf() -> bytes:
     # "L30" title
     c.setFont("Times-Bold", 36)
     c.setFillColor(colors.HexColor(ACCENT_COLOR))
-    c.drawString(0.5 * inch, y, "L30")
+    c.drawString(0.5 * inch, y, branding.library_short_name)
 
     # Subtitle
     c.setFont("Helvetica", 14)
@@ -63,7 +64,7 @@ async def generate_library_pitch_pdf() -> bytes:
     # Section title
     c.setFont("Helvetica-Bold", 11)
     c.setFillColor(colors.HexColor(PRIMARY_TEXT))
-    c.drawString(0.5 * inch, y, "Why L30 Indie Vault?")
+    c.drawString(0.5 * inch, y, f"Why {branding.library_short_name} Indie Vault?")
 
     y -= 0.25 * inch
 
@@ -84,7 +85,7 @@ async def generate_library_pitch_pdf() -> bytes:
     c.setFillColor(colors.HexColor(PRIMARY_TEXT))
     c.drawString(table_x_left + 0.05 * inch, y - 0.17 * inch, "")
     c.drawString(table_x_left + col_1_width + 0.05 * inch, y - 0.17 * inch, "OverDrive")
-    c.drawString(table_x_left + col_1_width + col_2_width + 0.05 * inch, y - 0.17 * inch, "L30 Vault")
+    c.drawString(table_x_left + col_1_width + col_2_width + 0.05 * inch, y - 0.17 * inch, f"{branding.library_short_name} Vault")
 
     y -= row_height
 
@@ -184,7 +185,7 @@ async def generate_library_pitch_pdf() -> bytes:
         box_size=8,
         border=2,
     )
-    qr.add_data("https://l30.org/indie/vault/subscribe")
+    qr.add_data(f"{branding.domain}/indie/vault/subscribe")
     qr.make(fit=True)
 
     qr_img = qr.make_image(fill_color="black", back_color="white")
@@ -206,8 +207,8 @@ async def generate_library_pitch_pdf() -> bytes:
 
     c.setFont("Helvetica", 9)
     c.setFillColor(colors.HexColor(PRIMARY_TEXT))
-    c.drawString(footer_text_x, footer_y + 0.15 * inch, "hello@l30.org")
-    c.drawString(footer_text_x, footer_y, "l30.org/indie")
+    c.drawString(footer_text_x, footer_y + 0.15 * inch, branding.contact_email)
+    c.drawString(footer_text_x, footer_y, f"{branding.domain}/indie")
 
     # Finalize PDF
     c.save()

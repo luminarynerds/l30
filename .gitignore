@@ -138,3 +138,4 @@ frontend/playwright-report/
 frontend/test-results/
 TEST_ACCOUNTS.txt
 docs/archive/
+!.env.dist

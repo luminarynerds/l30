@@ -1,8 +1,9 @@
 import { Shield, Lock, Eye, FileText, UserCheck, Database, Bell, HelpCircle, Cookie, BarChart3 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
-import { PRIVACY_EMAIL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 export default function PrivacyPage(): React.ReactElement {
+  const branding = useBranding()
   const { t } = useTranslation()
   return (
     <div className="space-y-8">
@@ -255,7 +256,7 @@ export default function PrivacyPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Bell aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>{PRIVACY_EMAIL}</span>
+            <span>{branding.privacy_email}</span>
           </div>
         </div>
       </section>

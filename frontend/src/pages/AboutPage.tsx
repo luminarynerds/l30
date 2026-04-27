@@ -30,7 +30,7 @@ import { useMemo, useState, useEffect } from 'react'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
-import { CONTACT_EMAIL, LIBRARY_PHONE, LIBRARY_PHONE_TEL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface TimelineEvent {
   year: string;
@@ -80,6 +80,7 @@ function formatAddress(branch: Branch): string {
 }
 
 export default function AboutPage(): React.ReactElement {
+  const branding = useBranding()
   const { t } = useTranslation()
   const { isFeatureEnabled } = useOrganizationFeatures()
   usePageTitle(t('about.aboutTheLibrary'))
@@ -654,7 +655,7 @@ export default function AboutPage(): React.ReactElement {
 
           <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed max-w-3xl">
             {t('about.alaStatement')}{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-lsc-orange hover:underline">{CONTACT_EMAIL}</a>.
+            <a href={`mailto:${branding.contact_email}`} className="text-lsc-orange hover:underline">{branding.contact_email}</a>.
           </p>
         </div>
       </section>
@@ -823,14 +824,14 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="flex items-center justify-center gap-6 text-sm text-earth-600 dark:text-earth-300">
-            <a href={`mailto:${CONTACT_EMAIL}`} className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
+            <a href={`mailto:${branding.contact_email}`} className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Mail className="w-4 h-4" aria-hidden="true" />
-              {CONTACT_EMAIL}
+              {branding.contact_email}
             </a>
-            <a href={`tel:${LIBRARY_PHONE_TEL}`} className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
+            {branding.phone && <a href={`tel:${branding.phone.replace(/\D/g, '')}`} className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Phone className="w-4 h-4" aria-hidden="true" />
-              {LIBRARY_PHONE}
-            </a>
+              {branding.phone}
+            </a>}
           </div>
         </div>
       </section>

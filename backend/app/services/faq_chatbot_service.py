@@ -60,6 +60,7 @@ class FAQChatbotService:
         # Convert to lowercase, remove extra whitespace, remove punctuation
         normalized = question.lower().strip()
         normalized = re.sub(r'[?!.,;:]', '', normalized)
+        normalized = normalized.replace("-", "")  # wifi == wi-fi
         normalized = re.sub(r'\s+', ' ', normalized)
         return normalized
 
@@ -72,7 +73,9 @@ class FAQChatbotService:
             'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for',
             'of', 'with', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
             'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may',
-            'what', 'which', 'who', 'when', 'where', 'why', 'how', 'can', 'you', 'your'
+            'what', 'which', 'who', 'when', 'where', 'why', 'how', 'can', 'you', 'your',
+            'have', 'has', 'had', 'get', 'got', 'need', 'want', 'like', 'there', 'here',
+            'just', 'about', 'some', 'any', 'not', 'also', 'much', 'many'
         }
         words = [w for w in normalized.split() if w not in stopwords and len(w) > 2]
         return words
@@ -194,15 +197,33 @@ class FAQChatbotService:
                 if kb_entry:
                     return (kb_entry, pattern, 100)
 
-        # Try keyword matching
+        # Try keyword matching -- load keyword patterns (exact patterns checked above)
+        kw_stmt = select(FAQPattern).where(
+            and_(
+                FAQPattern.is_active == True,
+                FAQPattern.match_type == "keyword"
+            )
+        ).order_by(desc(FAQPattern.priority))
+
+        kw_result = await db.execute(kw_stmt)
+        keyword_patterns = kw_result.scalars().all()
+
         keywords = self.extract_keywords(question)
         best_match = None
         best_score = 0
 
-        for pattern in patterns:
-            pattern_keywords = set(
-                self.extract_keywords(pattern.pattern_text)
-            )
+        for pattern in keyword_patterns:
+            # Use curated pattern_keywords if available, else extract from text
+            if getattr(pattern, "pattern_keywords", None):
+                pattern_keywords = set(
+                    kw.strip().lower().replace("-", "")
+                    for kw in pattern.pattern_keywords.split(",")
+                    if kw.strip()
+                )
+            else:
+                pattern_keywords = set(
+                    self.extract_keywords(pattern.pattern_text)
+                )
             question_keywords = set(keywords)
 
             if not question_keywords:
@@ -230,7 +251,7 @@ class FAQChatbotService:
 
         # Try string similarity matching on FAQ titles
         stmt = select(KnowledgeEntry).where(
-            KnowledgeEntry.category == "faq"
+            KnowledgeEntry.entry_type == "faq"
         ).order_by(desc(KnowledgeEntry.view_count))
 
         result = await db.execute(stmt)

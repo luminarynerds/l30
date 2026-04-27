@@ -24,6 +24,7 @@ from cryptography.fernet import Fernet
 import bcrypt
 
 from .config import get_settings
+from .branding import branding
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -31,7 +32,7 @@ settings = get_settings()
 # Recovery code hashing (bcrypt, same as passwords)
 
 # TOTP configuration
-TOTP_ISSUER = "L30 Library"
+TOTP_ISSUER = branding.library_name
 TOTP_DIGITS = 6
 TOTP_INTERVAL = 30  # seconds
 TOTP_VALID_WINDOW = 1  # Allow 1 period before/after (handles clock drift)

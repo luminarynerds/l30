@@ -6,6 +6,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from .core.config import get_settings
+from .core.branding import branding
 from .core.exceptions import APIError
 from .core.rate_limit import limiter
 from .core.logging import setup_logging, get_logger
@@ -27,8 +28,8 @@ logger = get_logger(__name__)
 settings = get_settings()
 
 app = FastAPI(
-    title=settings.app_name,
-    description="L30 Library Platform API",
+    title=branding.API_TITLE,
+    description=branding.API_DESCRIPTION,
     version="0.1.0",
     docs_url="/docs" if settings.api_docs_enabled else None,
     redoc_url="/redoc" if settings.api_docs_enabled else None,
@@ -88,7 +89,7 @@ register_all_routers(app, debug=settings.debug)
 @app.on_event("startup")
 async def startup_event():
     """Log application startup and validate security configuration."""
-    logger.info("L30 Library API starting up", extra={
+    logger.info(f"{branding.library_name} API starting up", extra={
         "version": settings.app_version,
         "environment": settings.environment,
         "debug": settings.debug,
@@ -145,7 +146,7 @@ def _validate_pii_encryption_startup() -> None:
 @app.on_event("shutdown")
 async def shutdown_event():
     """Log application shutdown."""
-    logger.info("L30 Library API shutting down")
+    logger.info(f"{branding.library_name} API shutting down")
 
 
 @app.get("/health")

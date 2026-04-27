@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from './contexts/AuthContext'
+import { BrandingProvider } from './contexts/BrandingContext'
 import { EssentialsModeProvider } from './contexts/EssentialsModeContext'
 import { PreferencesProvider } from './contexts/PreferencesContext'
 import { OrganizationFeaturesProvider } from './contexts/OrganizationFeaturesContext'
@@ -38,6 +39,7 @@ const queryClient = new QueryClient({
 export default function App(): React.ReactElement {
   return (
     <QueryClientProvider client={queryClient}>
+      <BrandingProvider>
       <I18nProvider>
         <AuthProvider>
           <EssentialsModeProvider>
@@ -58,6 +60,7 @@ export default function App(): React.ReactElement {
           </EssentialsModeProvider>
         </AuthProvider>
       </I18nProvider>
+      </BrandingProvider>
     </QueryClientProvider>
   )
 }

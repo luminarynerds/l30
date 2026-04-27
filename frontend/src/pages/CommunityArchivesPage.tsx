@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface PublishedSubmission {
   id: number
@@ -82,6 +82,7 @@ function StepCard({ step, isExpanded, onToggle }: { step: Step; isExpanded: bool
 }
 
 export default function CommunityArchivesPage(): React.ReactElement {
+  const branding = useBranding()
   const { t } = useTranslation()
   const [expandedStep, setExpandedStep] = useState<string | null>('prepare')
   const [faqOpen, setFaqOpen] = useState<Record<string, boolean>>({})
@@ -432,7 +433,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           Questions?
         </h3>
         <p className="text-earth-900 dark:text-earth-200">
-          Contact Patricia Williams at <strong>{CONTACT_EMAIL}</strong> or call the library with questions about submitting items.
+          Contact Patricia Williams at <strong>{branding.contact_email}</strong> or call the library with questions about submitting items.
         </p>
       </div>
     </div>
