@@ -252,7 +252,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
 
   if (variant === 'compact') {
     return (
-      <div className={`flex items-center gap-1 ${className}`}>
+      <div className={`relative flex items-center gap-1 ${className}`}>
         <button
           onClick={() => setIsOpen(!isOpen)}
           className="p-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
@@ -267,7 +267,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         )}
 
         {isOpen && (
-          <div className="absolute right-0 mt-2 bg-white dark:bg-earth-800 rounded-lg shadow-lg border border-earth-200 dark:border-earth-700 p-2 z-50 flex gap-1">
+          <div className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-lg shadow-lg border border-earth-200 dark:border-earth-700 p-2 z-50 flex gap-1">
             {enabledPlatforms.map(platform => (
               <button
                 key={platform}
