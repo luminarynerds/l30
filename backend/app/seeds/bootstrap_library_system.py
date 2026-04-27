@@ -178,6 +178,7 @@ class LibrarySystemBootstrap:
             enable_floating_collections=False,
             enable_reciprocal_borrowing=False,
             enable_self_checkout=True,
+            setup_complete=False,
         )
 
         self.session.add(settings)

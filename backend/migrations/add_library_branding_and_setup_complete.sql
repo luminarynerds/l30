@@ -24,3 +24,6 @@ CREATE TABLE IF NOT EXISTS library_branding (
     updated_at TIMESTAMP DEFAULT NOW(),
     CONSTRAINT singleton_branding CHECK (id = 1)
 );
+
+-- For existing L30 instance: mark setup as already complete
+UPDATE system_settings SET setup_complete = TRUE WHERE id = 1;
