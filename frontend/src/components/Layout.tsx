@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, useCallback, memo, Component, type ReactN
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { BookOpen, Calendar, User, Sun, Moon, LogIn, Briefcase, MessageCircle, Compass, Bell, CreditCard, LogOut, ChevronRight, Scale, ShoppingCart, Settings, GraduationCap, Sparkles, Monitor, ArrowRightLeft, BookMarked, Feather, Search, Bookmark, Gavel, Laptop, DoorOpen, MapPin, Wrench, Truck, Heart, Phone as PhoneIcon } from 'lucide-react'
 import { usePreferences } from '../contexts/PreferencesContext'
+import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useEssentialsMode } from '../contexts/EssentialsModeContext'
@@ -89,6 +90,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   const { t } = useTranslation()
   const { isDark, toggleTheme } = useThemeToggle()
   const { preferences } = usePreferences()
+  const branding = useBranding()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const { isSticky, isVisible } = useStickyHeader(80)
   const { isEssentialsMode, toggleMode, isLoading } = useEssentialsMode()
@@ -277,7 +279,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 className="hidden lg:flex items-center gap-2.5 shrink-0 text-lg font-bold text-earth-900 dark:text-white hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors whitespace-normal"
               >
                 <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-                L30
+                {branding.library_short_name}
               </Link>
 
               {/* ─── Desktop Navigation ─── */}
@@ -671,7 +673,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               >
                 <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
                 <span className="hidden sm:inline">{t('components.layout.l30Library')}</span>
-                <span className="sm:hidden">L30</span>
+                <span className="sm:hidden">{branding.library_short_name}</span>
               </Link>
               <div className="flex lg:hidden items-center gap-1">
                 {isStaffUser && <HeaderSOSButton variant="mobile" />}

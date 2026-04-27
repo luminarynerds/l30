@@ -185,7 +185,7 @@ function parseICUMessage(message: string, params: Record<string, unknown> = {}):
 
   // Handle simple variables
   Object.entries(params).forEach(([key, value]) => {
-    message = message.split("{" + key + "}").join(String(value))
+    message = message.split("{{" + key + "}}").join(String(value)).split("{" + key + "}").join(String(value))
   })
 
   return message
