@@ -1,0 +1,233 @@
+import { useState, useEffect, useCallback } from 'react'
+import { Check } from 'lucide-react'
+
+interface SetupConfig {
+  library_name: string
+  library_short_name: string
+  contact_email: string
+  phone: string
+  address_line1: string
+  address_line2: string
+  admin_name: string
+  admin_email: string
+  admin_password: string
+  feature_preset: 'small' | 'medium' | 'full'
+  feature_overrides: Record<string, boolean>
+  primary_color: string
+  accent_color: string
+  hero_title: string
+  hero_subtitle: string
+  tagline: string
+}
+
+interface Props {
+  config: SetupConfig
+  onChange: (config: SetupConfig) => void
+  onBack: () => void
+  onNext: () => void
+}
+
+interface ColorPreset {
+  id: string
+  name: string
+  primary: string
+  accent: string
+}
+
+const COLOR_PRESETS: ColorPreset[] = [
+  { id: 'terracotta', name: 'Warm Terracotta', primary: '#C4704B', accent: '#8B5E5E' },
+  { id: 'ocean', name: 'Ocean Blue', primary: '#2E86AB', accent: '#1B4965' },
+  { id: 'forest', name: 'Forest Green', primary: '#4A7C59', accent: '#2D4A3E' },
+  { id: 'berry', name: 'Berry Purple', primary: '#7B4B8A', accent: '#5C2D5C' },
+  { id: 'sunset', name: 'Sunset Orange', primary: '#D4613E', accent: '#8B3A2A' },
+  { id: 'navy', name: 'Classic Navy', primary: '#34495E', accent: '#2C3E50' },
+]
+
+function hexToRgb(hex: string): string {
+  const r = parseInt(hex.slice(1, 3), 16)
+  const g = parseInt(hex.slice(3, 5), 16)
+  const b = parseInt(hex.slice(5, 7), 16)
+  return `${r} ${g} ${b}`
+}
+
+export default function SetupStepColors({ config, onChange, onBack, onNext }: Props): React.ReactElement {
+  const [customOpen, setCustomOpen] = useState(false)
+
+  const selectedPreset = COLOR_PRESETS.find(
+    (p) => p.primary === config.primary_color && p.accent === config.accent_color,
+  )
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--accent-orange', config.primary_color)
+    document.documentElement.style.setProperty('--accent-orange-rgb', hexToRgb(config.primary_color))
+    document.documentElement.style.setProperty('--accent-orange-light', config.accent_color)
+    document.documentElement.style.setProperty('--accent-orange-light-rgb', hexToRgb(config.accent_color))
+  }, [config.primary_color, config.accent_color])
+
+  const selectPreset = useCallback(
+    (preset: ColorPreset) => {
+      onChange({ ...config, primary_color: preset.primary, accent_color: preset.accent })
+    },
+    [config, onChange],
+  )
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-8">
+      <h1 className="text-3xl font-bold text-earth-900 dark:text-white mb-2">
+        Pick your style
+      </h1>
+      <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
+        Choose colors that represent your library.
+      </p>
+
+      {/* Preset grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        {COLOR_PRESETS.map((preset) => {
+          const selected = selectedPreset?.id === preset.id
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => selectPreset(preset)}
+              className={`relative rounded-xl border-2 overflow-hidden transition-all ${
+                selected
+                  ? 'border-earth-900 dark:border-white ring-2 ring-earth-900/20 dark:ring-white/20'
+                  : 'border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600'
+              }`}
+            >
+              {selected && (
+                <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-earth-900 dark:bg-white flex items-center justify-center z-10">
+                  <Check aria-hidden="true" className="w-4 h-4 text-white dark:text-earth-900" />
+                </div>
+              )}
+              {/* Mini preview */}
+              <div
+                className="h-10 flex items-center px-3"
+                style={{ backgroundColor: preset.primary }}
+              >
+                <span className="text-xs font-medium text-white truncate">Your Library</span>
+              </div>
+              <div className="p-3 bg-white dark:bg-earth-800">
+                <div
+                  className="w-16 h-6 rounded-lg text-xs text-white flex items-center justify-center font-medium"
+                  style={{ backgroundColor: preset.accent }}
+                >
+                  Button
+                </div>
+              </div>
+              <div className="px-3 pb-3 bg-white dark:bg-earth-800">
+                <p className="text-sm font-medium text-earth-900 dark:text-white">{preset.name}</p>
+                <p className="text-xs text-earth-500">
+                  {preset.primary} / {preset.accent}
+                </p>
+              </div>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Custom colors accordion */}
+      <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm mb-6">
+        <button
+          type="button"
+          onClick={() => setCustomOpen(!customOpen)}
+          className="w-full flex items-center justify-between px-6 py-4 text-left"
+        >
+          <span className="font-medium text-earth-900 dark:text-white">Custom Colors</span>
+          <span className="text-sm text-earth-500">{customOpen ? 'Close' : 'Open'}</span>
+        </button>
+
+        {customOpen && (
+          <div className="px-6 pb-6 space-y-4">
+            <div className="flex items-center gap-4">
+              <label htmlFor="primary_color" className="text-sm font-medium text-earth-700 dark:text-earth-300 w-28">
+                Primary color
+              </label>
+              <input
+                id="primary_color"
+                type="color"
+                value={config.primary_color}
+                onChange={(e) => onChange({ ...config, primary_color: e.target.value })}
+                className="w-10 h-10 rounded-lg border border-earth-200 dark:border-earth-700 cursor-pointer"
+              />
+              <input
+                type="text"
+                value={config.primary_color}
+                onChange={(e) => {
+                  const v = e.target.value
+                  if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) onChange({ ...config, primary_color: v })
+                }}
+                className="w-28 px-3 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm font-mono"
+              />
+            </div>
+            <div className="flex items-center gap-4">
+              <label htmlFor="accent_color" className="text-sm font-medium text-earth-700 dark:text-earth-300 w-28">
+                Accent color
+              </label>
+              <input
+                id="accent_color"
+                type="color"
+                value={config.accent_color}
+                onChange={(e) => onChange({ ...config, accent_color: e.target.value })}
+                className="w-10 h-10 rounded-lg border border-earth-200 dark:border-earth-700 cursor-pointer"
+              />
+              <input
+                type="text"
+                value={config.accent_color}
+                onChange={(e) => {
+                  const v = e.target.value
+                  if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) onChange({ ...config, accent_color: v })
+                }}
+                className="w-28 px-3 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-earth-900 dark:text-white text-sm font-mono"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Live preview */}
+      <div className="rounded-xl overflow-hidden border border-earth-200 dark:border-earth-700 mb-8">
+        <div
+          className="h-12 flex items-center px-4"
+          style={{ backgroundColor: config.primary_color }}
+        >
+          <span className="text-white font-bold text-sm">
+            {config.library_name || 'Your Library'}
+          </span>
+        </div>
+        <div className="p-6 bg-white dark:bg-earth-800 flex items-center gap-4">
+          <span className="text-sm text-earth-600 dark:text-earth-400">Preview</span>
+          <span
+            className="px-4 py-2 rounded-xl text-sm font-medium text-white"
+            style={{ backgroundColor: config.accent_color }}
+          >
+            Action Button
+          </span>
+          <span
+            className="text-sm font-medium"
+            style={{ color: config.primary_color }}
+          >
+            Link Text
+          </span>
+        </div>
+      </div>
+
+      <div className="flex justify-between">
+        <button
+          type="button"
+          onClick={onBack}
+          className="px-6 py-3 rounded-xl font-medium text-earth-700 dark:text-earth-300 border border-earth-300 dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+        >
+          Back
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-orange hover:bg-lsc-orange/90 transition-colors"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  )
+}

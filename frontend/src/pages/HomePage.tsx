@@ -20,6 +20,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { useBrandingContext } from '@/contexts/BrandingContext'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { libraryCardsCategory, borrowingCategory } from '@/data/faq'
 
@@ -73,6 +74,14 @@ export default function HomePage(): React.ReactElement {
   const { shouldShowPatronOnboarding } = useOnboarding()
   const { isEssentialsMode } = useEssentialsMode()
   const { isFeatureEnabled } = useOrganizationFeatures()
+  const { setupComplete } = useBrandingContext()
+
+  // Redirect to setup wizard if setup not complete
+  useEffect(() => {
+    if (!setupComplete) {
+      navigate('/setup', { replace: true })
+    }
+  }, [setupComplete, navigate])
 
   // Redirect to onboarding if first login / never completed
   useEffect(() => {

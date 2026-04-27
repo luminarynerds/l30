@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Search, IdCard, Printer, DoorOpen, Wifi, ArrowRight } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface HeroSectionProps {
   title?: string
@@ -19,8 +20,9 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState('')
+  const branding = useBranding()
 
-  const displayTitle = title ?? t('home.hero.title')
+  const displayTitle = branding.hero_title || title || t('home.hero.title')
 
   const subtitleOpening = t('home.hero.subtitle.opening') as string
   const subtitleClosing = t('home.hero.subtitle.closing') as string

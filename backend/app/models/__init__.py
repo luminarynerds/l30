@@ -709,6 +709,7 @@ from .joy_capture import (
     JoyVisibility, MoodType, JoyMomentType,
 )
 from .organization_features import OrganizationFeatures
+from .library_branding import LibraryBranding
 from .recent_search import RecentSearch
 
 # --- Batch registration: 44 previously unregistered model files ---
