@@ -64,13 +64,16 @@ All test accounts use the password: Patron@LSC2026!
 
 | Role | Email | Access Level |
 |------|-------|-------------|
-| Director | director@l30.org | Full admin + sensitive operations |
-| Admin | admin@l30.org | Administrative functions |
-| Staff | staff@l30.org | Staff tools and patron management |
-| Patron | elena.vasquez@l30.org | Patron-facing features |
-| Child | yuki.sato@l30.org | Age-restricted patron account |
+| Director | director@yourlibrary.org | Full admin + sensitive operations |
+| Admin | admin@yourlibrary.org | Administrative functions |
+| Staff | staff@yourlibrary.org | Staff tools and patron management |
+| Patron | elena.vasquez@yourlibrary.org | Patron-facing features |
+| Child | yuki.sato@yourlibrary.org | Age-restricted patron account |
 
-Additional patron accounts: marcus.chen@, priya.sharma@, jamal.washington@, sophie.dubois@ (all @l30.org).
+Additional patron accounts: marcus.chen@, priya.sharma@, jamal.washington@, sophie.dubois@ (all @yourlibrary.org).
+
+The email domain for seed accounts comes from `EMAIL_DOMAIN` in your `.env` file.
+In the L30 production instance, this is `l30.org`.
 
 ## Useful Commands
 
@@ -99,7 +102,8 @@ Additional patron accounts: marcus.chen@, priya.sharma@, jamal.washington@, soph
 
 ## Production vs Local
 
-Production uses docker-compose.prod.yml with:
+Production uses docker-compose.prod.yml (build from source) or
+docker-compose.dist.yml (pre-built images from GHCR). Both configure:
 - Pinned container names (l30-backend, l30-frontend, etc.)
 - Pinned volume names (l30_postgres_data, etc.)
 - Resource limits and security settings
@@ -107,9 +111,25 @@ Production uses docker-compose.prod.yml with:
 
 Do not use docker-compose.prod.yml for local development. The default docker-compose.yml is configured for local use.
 
+## Branding
+
+Library identity (name, domain, contact info, colors) is configured in
+`branding.json`. Copy `branding.json.example` to get started:
+
+```
+cp branding.json.example branding.json
+```
+
+The frontend reads branding values at build time. The backend reads
+`LIBRARY_NAME`, `FROM_EMAIL`, `FRONTEND_URL`, and `EMAIL_DOMAIN` from
+environment variables in `.env`.
+
 ## Primary Domain
 
-The production site is at l30.org. A second domain (librarians.cloud) also resolves to the same application, left over from testing.
+The L30 production site is at l30.org. A second domain (librarians.cloud)
+also resolves to the same application, left over from testing. Other
+instances will use whatever domain is configured in `DOMAIN` and
+`FRONTEND_URL`.
 
 ## Repository
 
