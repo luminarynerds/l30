@@ -121,8 +121,40 @@ export default function SchoolImpactReportingPage() {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       })
       if (response.ok) {
-        const data = await response.json()
-        setImpactData(data)
+        const raw = await response.json()
+        // Map backend flat response to frontend SchoolImpactData shape
+        const agg = raw.aggregate_metrics || {}
+        const mapped: SchoolImpactData = {
+          schoolId: String(raw.school_id),
+          schoolName: raw.school_name || '',
+          readingActivityAggregation: {
+            totalMinutes: agg.total_minutes_read || 0,
+            totalBooks: agg.total_books_read || 0,
+            totalPages: 0,
+            averageReadingMinutes: agg.average_minutes_per_student || 0,
+          },
+          participationMetrics: {
+            totalStudents: agg.total_students || 0,
+            activeStudents: agg.total_students || 0,
+            participationRate: agg.total_students > 0 ? 100 : 0,
+          },
+          readingGoals: {
+            goalMinutes: 0,
+            achievedMinutes: agg.total_minutes_read || 0,
+            goalAchievementPercentage: 0,
+          },
+          badgeEarnings: {
+            totalBadgesEarned: 0,
+            uniqueBadgesEarned: 0,
+            badgesByType: [],
+          },
+          programMetrics: {
+            activePrograms: (raw.programs || []).length,
+            totalPrograms: (raw.programs || []).length,
+            averageProgramParticipation: 0,
+          },
+        }
+        setImpactData(mapped)
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
