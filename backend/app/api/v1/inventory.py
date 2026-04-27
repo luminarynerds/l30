@@ -14,6 +14,7 @@ from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
+from ...core.branding import branding
 from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus
 from ...models.inventory import (AcquisitionSource, AuditScan, ConditionChange,
@@ -108,7 +109,7 @@ def validate_condition_transition(
 
 def generate_barcode() -> str:
     """Generate a unique barcode"""
-    return f"LSC-{uuid.uuid4().hex[:8].upper()}"
+    return f"{branding.CARD_PREFIX}-{uuid.uuid4().hex[:8].upper()}"
 
 
 # ============ Dashboard ============

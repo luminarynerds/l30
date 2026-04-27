@@ -26,7 +26,7 @@
 
 import { AlertCircle, AlertTriangle, Info, RefreshCw, X, ExternalLink } from 'lucide-react'
 import { ReactNode, useState } from 'react'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 import { t } from '@/i18n'
 
 export interface ErrorAlertProps {
@@ -79,12 +79,14 @@ export function ErrorAlert({
   onAction,
   actionText = 'Go back',
   showSupport = false,
-  supportLink = `mailto:${CONTACT_EMAIL}`,
+  supportLink,
   errorCode,
   dismissible = false,
   onDismiss,
   className = '',
 }: ErrorAlertProps) {
+  const branding = useBranding()
+  const resolvedSupportLink = supportLink ?? `mailto:${branding.contact_email}`
   const [isDismissed, setIsDismissed] = useState(false)
 
   const handleDismiss = () => {
@@ -183,7 +185,7 @@ export function ErrorAlert({
 
               {showSupport && (
                 <a
-                  href={supportLink}
+                  href={resolvedSupportLink}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${styles.buttonOutline}`}
                   aria-label={t('aria.ui.contactSupport')}
                 >

@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import { Component, ReactNode } from 'react'
 import { RefreshCw, Home, Info, Shield, BookOpen } from 'lucide-react'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface Props {
   children: ReactNode
@@ -23,6 +23,7 @@ interface State {
 // ErrorBoundary renders outside I18nProvider when the provider itself crashes,
 // so we can't use useTranslation(). Use plain English strings instead.
 function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | null; onRefresh: () => void }) {
+  const branding = useBranding()
   return (
     <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark p-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 max-w-2xl w-full">
@@ -71,10 +72,10 @@ function ErrorBoundaryFallbackContent({ error, onRefresh }: { error: Error | nul
             <li className="pl-2">
               <strong>Contact us</strong> - If the problem continues, please email{' '}
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
+                href={`mailto:${branding.contact_email}`}
                 className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
               >
-                {CONTACT_EMAIL}
+                {branding.contact_email}
               </a>
             </li>
           </ol>

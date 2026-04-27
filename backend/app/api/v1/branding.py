@@ -28,4 +28,7 @@ async def get_branding_config():
         "address_line2": branding.address_line2,
         "primary_color": branding.primary_color,
         "accent_color": branding.accent_color,
+        "card_prefix": branding.CARD_PREFIX,
+        "product_name": branding.PRODUCT_NAME,
+        "product_tagline": branding.PRODUCT_TAGLINE,
     }

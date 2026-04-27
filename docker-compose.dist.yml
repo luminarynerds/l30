@@ -1,0 +1,260 @@
+# =============================================================================
+# L30 Library System - Distribution Docker Compose
+# =============================================================================
+# Use this file to run L30 from pre-built images (no source code needed).
+#
+# Quick start:
+#   1. Run ./setup.sh to generate secrets and configure your library
+#   2. docker compose -f docker-compose.dist.yml up -d
+#   3. Visit http://your-domain (set up a reverse proxy for HTTPS)
+#
+# Images are pulled from GitHub Container Registry (ghcr.io).
+# =============================================================================
+
+services:
+  database:
+    image: pgvector/pgvector:pg16
+    container_name: l30-database
+    environment:
+      POSTGRES_USER: ${DB_USER:-l30}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:-l30_library}
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=100"
+      - "-c"
+      - "shared_buffers=256MB"
+      - "-c"
+      - "effective_cache_size=768MB"
+      - "-c"
+      - "work_mem=4MB"
+      - "-c"
+      - "maintenance_work_mem=128MB"
+      - "-c"
+      - "shared_preload_libraries=pg_stat_statements"
+    volumes:
+      - l30_postgres_data:/var/lib/postgresql/data
+      - ./backups:/backups:rw
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-l30} -d ${DB_NAME:-l30_library}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: always
+    networks:
+      - l30_network
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+  redis:
+    image: redis:7-alpine
+    container_name: l30-redis
+    env_file: .env
+    command: ["sh", "-c", "redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy allkeys-lru --requirepass $$REDIS_PASSWORD --protected-mode yes"]
+    volumes:
+      - l30_redis_data:/data
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD --no-auth-warning ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: always
+    networks:
+      - l30_network
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 192M
+        reservations:
+          cpus: '0.25'
+          memory: 64M
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+  backend:
+    image: ghcr.io/luminarynerds/l30/backend:latest
+    container_name: l30-backend
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${DB_USER:-l30}:${DB_PASSWORD}@database:5432/${DB_NAME:-l30_library}
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - SECRET_KEY=${SECRET_KEY}
+      - JWT_SECRET=${JWT_SECRET}
+      - DEBUG=false
+      - ENVIRONMENT=production
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - FROM_EMAIL=${FROM_EMAIL:-noreply@localhost}
+      - CORS_ORIGINS=${CORS_ORIGINS}
+      - WORKERS=${WORKERS:-2}
+      - RATE_LIMIT_ENABLED=true
+      - TRUSTED_HOSTS=${DOMAIN:-localhost},www.${DOMAIN:-localhost},localhost,l30-nginx
+      - API_DOCS_ENABLED=false
+      - SEARCH_ENGINE=postgresql
+      - STORAGE_BACKEND=local
+      - STORAGE_LOCAL_PATH=/app/uploads
+      - DB_POOL_SIZE=${DB_POOL_SIZE:-10}
+      - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-15}
+      - AUDIT_LOG_ENABLED=true
+      - AUDIT_LOG_PATH=/var/log/l30/audit.log
+      - SKIP_SEEDS=${SKIP_SEEDS:-true}
+    volumes:
+      - l30_uploads:/app/uploads
+      - l30_audit_logs:/var/log/l30
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-H", "X-Forwarded-Proto: https", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    restart: always
+    networks:
+      - l30_network
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+  frontend:
+    image: ghcr.io/luminarynerds/l30/frontend:latest
+    container_name: l30-frontend
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: always
+    networks:
+      - l30_network
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 128M
+        reservations:
+          cpus: '0.25'
+          memory: 64M
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+  nginx:
+    image: ghcr.io/luminarynerds/l30/nginx:latest
+    container_name: l30-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - l30_nginx_cache:/var/cache/nginx
+    environment:
+      - DOMAIN=${DOMAIN:-localhost}
+      - API_BACKEND=http://l30-backend:8000
+      - FRONTEND_BACKEND=http://l30-frontend:80
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    restart: always
+    networks:
+      - l30_network
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 128M
+        reservations:
+          cpus: '0.25'
+          memory: 64M
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+volumes:
+  l30_postgres_data:
+    name: l30_postgres_data
+    driver: local
+  l30_redis_data:
+    name: l30_redis_data
+    driver: local
+  l30_nginx_cache:
+    name: l30_nginx_cache
+    driver: local
+  l30_uploads:
+    name: l30_uploads
+    driver: local
+  l30_audit_logs:
+    name: l30_audit_logs
+    driver: local
+
+networks:
+  l30_network:
+    name: l30_network
+    driver: bridge

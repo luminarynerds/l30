@@ -6,7 +6,7 @@ import {
   Lock, Zap,
 } from 'lucide-react'
 import { usePageTitle } from '@/hooks/usePageTitle'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 import { getDemoFeatures, toggleDemoFeature } from '@/api/demo-api'
 import type { DemoFeatures } from '@/api/demo-api'
 
@@ -130,6 +130,7 @@ const TIERS: Tier[] = [
 // ── Dashboard ────────────────────────────────────────────────────
 
 export default function DemoDashboardPage(): React.ReactElement {
+  const branding = useBranding()
   usePageTitle('Demo Dashboard')
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token') || localStorage.getItem('demo_token') || ''
@@ -239,7 +240,7 @@ export default function DemoDashboardPage(): React.ReactElement {
               </span>
             </div>
             <a
-              href={`mailto:${CONTACT_EMAIL}?subject=L30 Demo Inquiry`}
+              href={`mailto:${branding.contact_email}?subject=Demo Inquiry`}
               className="flex items-center gap-1.5 text-sm text-[#8B5E5E] hover:text-[#6E4A4A] transition-colors font-medium min-h-[44px] px-2"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
@@ -420,7 +421,7 @@ export default function DemoDashboardPage(): React.ReactElement {
           </div>
           {activeCount === totalCount ? (
             <a
-              href={`mailto:${CONTACT_EMAIL}?subject=L30 Demo — Ready to Talk`}
+              href={`mailto:${branding.contact_email}?subject=Demo — Ready to Talk`}
               className="inline-flex items-center gap-2 bg-[#8B5E5E] hover:bg-[#6E4A4A] text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />

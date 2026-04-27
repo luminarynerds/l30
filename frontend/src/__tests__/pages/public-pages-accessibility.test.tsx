@@ -25,6 +25,7 @@ import { OrganizationFeaturesProvider } from "../../contexts/OrganizationFeature
 import { OnboardingProvider } from "../../contexts/OnboardingContext"
 import { AccessibilityProvider, UnifiedAccessibilityProvider } from "../../features/accessibility"
 import { EssentialsModeProvider } from "../../contexts/EssentialsModeContext"
+import { BrandingProvider } from "../../contexts/BrandingContext"
 
 // Import all public pages
 import HomePage from "../../pages/HomePage"
@@ -168,6 +169,7 @@ function renderPage(PageComponent: React.ComponentType, initialRoute = "/") {
 
   return render(
     <QueryClientProvider client={queryClient}>
+      <BrandingProvider>
       <I18nProvider>
         <AuthProvider>
           <OnboardingProvider>
@@ -189,6 +191,7 @@ function renderPage(PageComponent: React.ComponentType, initialRoute = "/") {
           </OnboardingProvider>
         </AuthProvider>
       </I18nProvider>
+      </BrandingProvider>
     </QueryClientProvider>
   )
 }

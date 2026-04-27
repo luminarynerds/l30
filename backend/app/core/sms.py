@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from .config import get_settings
+from .branding import branding
 from .logging import get_logger
 
 settings = get_settings()
@@ -495,7 +496,7 @@ async def _track_sms(template: str, recipient: str, *, success: bool, **kwargs) 
 async def send_verification_sms(
     to_phone: str,
     verification_code: str,
-    library_name: str = "L30 Library"
+    library_name: str = branding.library_name
 ) -> dict:
     """
     Send a phone verification SMS.

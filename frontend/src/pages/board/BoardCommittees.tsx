@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Users, Calendar, ChevronRight, Filter } from "lucide-react";
 import api from "../../api/api";
 import { API_BASE } from '@/api/types'
-import { CONTACT_EMAIL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 interface Committee {
   id: number;
@@ -52,6 +52,7 @@ const statusColors: Record<string, string> = {
 };
 
 export default function BoardCommittees() {
+  const branding = useBranding()
   const [committees, setCommittees] = useState<Committee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -203,10 +204,10 @@ export default function BoardCommittees() {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
           For questions about committee activities, please contact{" "}
           <a
-            href={`mailto:${CONTACT_EMAIL}`}
+            href={`mailto:${branding.contact_email}`}
             className="text-lsc-orange hover:underline"
           >
-            {CONTACT_EMAIL}
+            {branding.contact_email}
           </a>
           .
         </p>

@@ -35,6 +35,11 @@ from ....schemas.fine import FineResponse
 from ....schemas.user import UserResponse, UserUpdate
 from ..dependencies import require_staff
 
+
+# Cardholders = patrons + any user (staff, board, etc.) with a library card.
+# Used in list/search so circ desk can look up staff who borrow materials.
+_cardholder_filter = or_(User.role == UserRole.PATRON, User.library_card.isnot(None))
+
 router = APIRouter(prefix="/staff/patrons", tags=["staff-patron-operations"])
 
 
@@ -565,8 +570,8 @@ async def list_patrons(
     - Multiple sort options with direction control
     """
     # Base query for patrons
-    query = select(User).where(User.role == UserRole.PATRON)
-    count_query = select(func.count(User.id)).where(User.role == UserRole.PATRON)
+    query = select(User).where(_cardholder_filter)
+    count_query = select(func.count(User.id)).where(_cardholder_filter)
 
     # Text search filter
     normalized_search = search.strip() if search else None
@@ -606,7 +611,7 @@ async def list_patrons(
         query = query.outerjoin(fines_subquery, User.id == fines_subquery.c.user_id)
         count_query_base = (
             select(func.count(User.id))
-            .where(User.role == UserRole.PATRON)
+            .where(_cardholder_filter)
             .outerjoin(fines_subquery, User.id == fines_subquery.c.user_id)
         )
 
@@ -651,7 +656,7 @@ async def list_patrons(
 
         count_query = (
             select(func.count(User.id))
-            .where(User.role == UserRole.PATRON)
+            .where(_cardholder_filter)
             .outerjoin(checkout_subquery, User.id == checkout_subquery.c.user_id)
             .where(func.coalesce(checkout_subquery.c.total_checkouts, 0) >= checkout_count_min)
         )
@@ -674,14 +679,14 @@ async def list_patrons(
             query = query.where(User.id.in_(select(overdue_subquery.c.user_id)))
             count_query = (
                 select(func.count(User.id))
-                .where(User.role == UserRole.PATRON)
+                .where(_cardholder_filter)
                 .where(User.id.in_(select(overdue_subquery.c.user_id)))
             )
         elif has_overdue == OverdueFilter.no_overdue:
             query = query.where(User.id.notin_(select(overdue_subquery.c.user_id)))
             count_query = (
                 select(func.count(User.id))
-                .where(User.role == UserRole.PATRON)
+                .where(_cardholder_filter)
                 .where(User.id.notin_(select(overdue_subquery.c.user_id)))
             )
 
@@ -748,7 +753,7 @@ async def list_patrons(
 
     # Fuzzy fallback for minor misspellings in names when normal search has no results.
     if not patrons and normalized_search and len(normalized_search) >= 3:
-        fuzzy_base_query = select(User).where(User.role == UserRole.PATRON)
+        fuzzy_base_query = select(User).where(_cardholder_filter)
         if is_active is not None:
             fuzzy_base_query = fuzzy_base_query.where(User.is_active == is_active)
 

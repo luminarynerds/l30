@@ -16,7 +16,7 @@ import StandardPageLayout from '@/components/StandardPageLayout'
 import QuickContactCard from '@/components/QuickContactCard'
 import { useTranslation} from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
-import { CONTACT_EMAIL, LIBRARY_PHONE, LIBRARY_PHONE_TEL } from '@/constants/contact'
+import { useBranding } from '@/contexts/BrandingContext'
 
 const subjectOptionKeys = [
   'generalInquiry',
@@ -28,6 +28,7 @@ const subjectOptionKeys = [
 ] as const
 
 export default function ContactPage(): React.ReactElement {
+    const branding = useBranding()
   const { t } = useTranslation()
   usePageTitle(t('contact.pageTitle'))
   const [formData, setFormData] = useState({
@@ -98,12 +99,12 @@ export default function ContactPage(): React.ReactElement {
             <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.phone')}</h2>
-          <a
-            href={`tel:${LIBRARY_PHONE_TEL}`}
+          {branding.phone && <a
+            href={`tel:${branding.phone.replace(/\D/g, '')}`}
             className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
-            {LIBRARY_PHONE}
-          </a>
+            {branding.phone}
+          </a>}
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             {t('contact.phoneHoursMonThu')}<br />
             {t('contact.phoneHoursFriSat')}<br />
@@ -117,12 +118,12 @@ export default function ContactPage(): React.ReactElement {
             <Mail aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.email')}</h2>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
+          {branding.contact_email && <a
+            href={`mailto:${branding.contact_email}`}
             className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
-            {CONTACT_EMAIL}
-          </a>
+            {branding.contact_email}
+          </a>}
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             {t('contact.emailResponseTime')}
           </p>
@@ -136,12 +137,12 @@ export default function ContactPage(): React.ReactElement {
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('contact.address')}</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
             Contact us at{' '}
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
+            {branding.contact_email && <a
+              href={`mailto:${branding.contact_email}`}
               className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
             >
-              {CONTACT_EMAIL}
-            </a>{' '}
+              {branding.contact_email}
+            </a>}{' '}
             for mailing information.
           </p>
         </div>
