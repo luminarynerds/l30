@@ -9,7 +9,7 @@ from decimal import Decimal
 
 from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, Numeric, String, Text, UniqueConstraint
+from sqlalchemy import ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -70,6 +70,7 @@ class ItemCopy(Base):
             "replacement_cost IS NULL OR replacement_cost >= 0",
             name="ck_item_copy_replacement_cost_non_negative",
         ),
+        Index("ix_item_copies_catalog_item_condition", "catalog_item_id", "condition"),
     )
 
     id = Column(Integer, primary_key=True, index=True)

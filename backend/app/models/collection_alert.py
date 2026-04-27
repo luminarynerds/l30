@@ -10,7 +10,7 @@ Tracks alerts for staff regarding collection health and inventory management:
 """
 from enum import Enum
 from datetime import datetime
-from sqlalchemy import Column, DateTime, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean
+from sqlalchemy import Column, DateTime, Index, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.models.mixins import TimestampMixin
@@ -44,6 +44,9 @@ class CollectionAlertStatus(str, Enum):
 class CollectionAlert(Base, TimestampMixin):
     """Collection management alert for staff"""
     __tablename__ = "collection_alerts"
+    __table_args__ = (
+        Index("ix_collection_alerts_item_type_status", "catalog_item_id", "alert_type", "status"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
 

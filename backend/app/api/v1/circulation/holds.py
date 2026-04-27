@@ -28,10 +28,7 @@ from ....schemas.circulation import (
 )
 from ....schemas.common import PaginatedResponse, PaginationInfo
 from ....services.checkout_service import renew_checkout
-from ....services.collection_alert_service import (
-    check_high_demand_hold_alert,
-    check_long_hold_queue_alert,
-)
+from ....services.collection_alert_service import check_hold_alerts
 from ....services.hold_service import (
     check_and_expire_hold,
     process_expired_holds,
@@ -221,8 +218,7 @@ async def place_hold(
     await db.refresh(hold)
 
     # Check for collection alerts after hold is created
-    await check_high_demand_hold_alert(db, hold.item_id)
-    await check_long_hold_queue_alert(db, hold.item_id)
+    await check_hold_alerts(db, hold.item_id)
 
     # Invalidate catalog cache since item status may have changed
     await invalidate_catalog_cache()

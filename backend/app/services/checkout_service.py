@@ -22,7 +22,7 @@ from ..core.authorization import (
 )
 from .hold_service import process_expired_holds
 from .fine_service import check_and_create_overdue_fine
-from .collection_alert_service import check_last_copy_alert, check_low_inventory_alerts
+from .collection_alert_service import check_checkout_alerts
 from . import operations_audit_service as ops_audit
 from ..core.errors import APIError
 from ..core.exceptions import ConflictError
@@ -323,8 +323,7 @@ async def create_checkout(
         )
 
         # Check for collection alerts after checkout is created
-        await check_last_copy_alert(db, item_id)
-        await check_low_inventory_alerts(db, item_id, item.location)
+        await check_checkout_alerts(db, item_id, item.location)
 
         return CheckoutResult(
             checkout=checkout,
